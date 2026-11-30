@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conditional ZFC + I₀ independence for a 469-state Turing machine"
+  description: >-
+    The formalization identifies an arithmetic sentence that describes
+    blank-tape halting for the exact 469-state, two-symbol machine. A closed membership-language sentence represents that
+    arithmetic assertion in every ZF model. For the specified first-order
+    presentation of ZFC + I₀, consistency implies that the machine runs forever
+    and that the theory cannot prove its nonhalting. Arithmetic Sigma1 soundness
+    implies that the theory can prove neither halting nor nonhalting. The
+    argument calibrates the literal proof search in PA and uses a model
+    construction that preserves the interpreted halting sentence to obtain
+    the provability transfer for the exact presentations. The package also
+    gives exact startup replays and proves blank-tape halting equivalence with
+    the rehomed unmerged S32 machine.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: "MIT"
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03D10", "03F30", "03E40", "03E55"]
+
+sources:
+  - title: "Direct ZFC+I0: 469 physical states"
+    type: "other"
+    location: "I0-469/paper/PROOF-469.md"
+    relationship: "formalizes"
+    note: "Proof notes for the 469-state machine and its state merge. The numbered and named machine tables accompany the proof."
+  - title: "Even ordinals and the Kunen inconsistency"
+    authors: ["Gabriel Goldberg"]
+    type: "paper"
+    location: "https://arxiv.org/abs/2006.01084v3"
+    relationship: "adapts"
+    note: "Theorem 6.20 and the short-choice transfer of Theorem 6.21 and Corollary 6.22 guide the reverse construction. The formalization tracks the interpreted machine sentence and its provability in the specified effective theories."
+  - title: "On the consistency of ZF with an elementary embedding from V_{λ+2} into V_{λ+2}"
+    authors: ["Farmer Schlutzenberg"]
+    type: "paper"
+    location: "https://arxiv.org/abs/2006.01077v4"
+    relationship: "adapts"
+    note: "The proper ultrapower presentation, the diagonal restriction and preservation of subsets of the carrier inform the model constructions."
+  - title: "Suitable extender models I"
+    authors: ["W. Hugh Woodin"]
+    type: "paper"
+    location: "Journal of Mathematical Logic 10 (2010), 101–339, Theorem 226"
+    relationship: "adapts"
+    note: "Source of the Easton-style iteration used in Goldberg's reverse consistency construction."
+  - title: "Inverse limit reflection and the structure of L(V_{λ+1})"
+    authors: ["Scott S. Cramer"]
+    type: "paper"
+    location: "https://sites.math.rutgers.edu/~ssc127/papers/i0reflection.pdf"
+    relationship: "adapts"
+    note: "The formalization uses inverse-limit reflection to transfer the fixed bad-rule sentence at a specified length, including the version needed for a bounded forcing prefix."
+  - title: "Dependent Choice, Properness, and Generic Absoluteness"
+    authors: ["David Asperó", "Asaf Karagila"]
+    type: "paper"
+    location: "https://arxiv.org/abs/1806.04077v2"
+    relationship: "adapts"
+    note: "Section 8 describes the set-indexed Lévy collapse used for the successor iterand."
+  - title: "Large cardinals, structural reflection, and the HOD Conjecture"
+    authors: ["Juan P. Aguilera", "Joan Bagaria", "Philipp Lücke"]
+    type: "paper"
+    location: "https://arxiv.org/abs/2411.11568v1"
+    relationship: "adapts"
+    note: "The proof of Theorem 6.6 details the support policy, singular-limit widths, and master-condition construction."
+  - title: "Busy Beaver developments"
+    authors: ["Jeff Ketchersid"]
+    location: "https://github.com/jeff87654/busy-beaver/tree/cde3649e0f1f3ae57454be7a5bed8bf19f8115d7"
+    relationship: "background"
+    note: "Source used by the machine compiler."
+
+related_formalizations:
+  - id: "https://github.com/elliotglazer/k230-rocq/tree/3142e4dd980f0be12f4abb636c4ae2528afc17eb"
+    authors: ["Elliot Glazer"]
+    relationship: "builds-on"
+    note: "Source of the binary tape operations."
+  - id: "https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679"
+    relationship: "builds-on"
+    note: "Lean mathematics library used throughout the formalization."
+  - id: "https://github.com/FormalizedFormalLogic/Foundation/tree/b2d8f55e995dede4fdb809423bb4e83f55c14446"
+    relationship: "builds-on"
+    note: "Provides the first-order logic, arithmetic, and set-theory libraries."
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "ChatGPT"
+  notes: "James Chang developed the I0-469 Lean proof using ChatGPT."
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  scope: >-
+    The Solution assembles the standalone conditional independence theorem,
+    exact loader replay and state-merge equivalence. The clean Linux build
+    and 505-declaration axiom audit passed. Comparator matched all three theorems
+    and both definitions. The bundled NanoDa kernel accepted the full Solution export.
+  main_results:
+    - declaration: "PalomarI0469.Standalone.exactClaim"
+      file: "I0-469/ProofSources/Solution.lean"
+      comparator_config: "I0-469/comparator.json"
+    - declaration: "PalomarI0469.loaderReplay"
+      file: "I0-469/ProofSources/Solution.lean"
+      comparator_config: "I0-469/comparator.json"
+    - declaration: "PalomarI0469.halts_iff_unmerged"
+      file: "I0-469/ProofSources/Solution.lean"
+      comparator_config: "I0-469/comparator.json"
+  known_gaps:
+    - "The independent Lean default-kernel replay is deferred to hosted Palomar verification."
+
+fidelity:
+  divergences: >-
+    The theorem fixes the 469-state machine table and the exact effective axiom
+    presentations. The reverse model construction preserves the interpreted
+    arithmetic halting sentence, which is the transfer needed for the
+    standalone unprovability theorem.
+
+review:
+  status: "unchecked"
+  notes: "Human review and hosted Palomar verification are pending."
+
+alignment:
+  namespace: "PalomarI0469"
+  statements:
+    - source: "The exact conditional nonhalting and independence claim for the direct 469-state machine."
+      lean: "PalomarI0469.Standalone.exactClaim"
+      module: "Solution"
+      status: "proved"
+    - source: "Exact blank-tape loader and calibration replays."
+      lean: "PalomarI0469.loaderReplay"
+      module: "Solution"
+      status: "proved"
+    - source: "Blank-tape halting equivalence after the 469-state merge."
+      lean: "PalomarI0469.halts_iff_unmerged"
+      module: "Solution"
+      status: "proved"

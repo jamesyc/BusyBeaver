@@ -1,0 +1,52 @@
+name = "I0_469"
+version = "0.1.0"
+# Bound an individual Lean worker within the 4 GiB verification budget.
+weakLeanArgs = ["-j1", "-M2560"]
+defaultTargets = ["Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+# Resolve the entry modules before the identically named files in I0-451.
+[[lean_lib]]
+name = "Solution"
+srcDir = "ProofSources"
+
+[[lean_lib]]
+name = "Challenge"
+srcDir = "ProofSources"
+
+[[lean_lib]]
+name = "ZF192Support"
+srcDir = "../ZF192/Support"
+globs = ["ZF192Support.Machine.BinaryTape"]
+
+[[lean_lib]]
+name = "M6"
+srcDir = "../I0-451/ProofSources"
+globs = ["M6.Source.Cantor"]
+
+[[lean_lib]]
+name = "CKernel"
+srcDir = "../I0-451/ProofSources"
+globs = ["CKernel.Logic"]
+
+[[lean_lib]]
+name = "I0451"
+srcDir = "../I0-451/ProofSources"
+globs = ["I0451.+"]
+
+[[lean_lib]]
+name = "Internal"
+srcDir = "../I0-451/ProofSources"
+globs = ["Internal.Arith.+"]
+
+[[lean_lib]]
+name = "Foundation"
+srcDir = "../I0-451/Vendor"
+
+[[lean_lib]]
+name = "I0469"
+srcDir = "ProofSources"

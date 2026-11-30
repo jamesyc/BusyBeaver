@@ -1,0 +1,121 @@
+module
+public import I0469.SetForcingCarrierClock
+public import I0469.I0Nonhalting
+public import I0469.ChoiceForcingGround
+public import I0469.ChoiceForcingCritical
+public import I0469.I0LimitOrbitTransfer
+public import I0469.InternalForcingAbsoluteness
+
+public section
+namespace PalomarI0469.SetForcing
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
+open I0451.AssignmentCode (At)
+open I0451.Logic.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevel_mono)
+open RelativeHierarchy I0Witness SetTheoryClosure
+
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
+
+/-- The inner class with the adjoined diagonal carries the source rank
+theory. Every subset of its carrier was already in the smaller
+constructible class on which the diagonal is elementary. -/
+structure DiagonalGround (Y k : V) : Prop where
+  transitive : IsTransitive Y
+  subsets : ∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a
+  model : (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory
+  graph : letI := class_zf Y; k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val
+  presentation : letI := class_zf Y; CarrierPresentation (carrierPoint Y)
+  choice : letI := class_zf Y; InternalChoice.PointedDC (ConstructiblePoint Y)
+  embedding : letI := class_zf Y
+    ∃ j : ConstructiblePoint Y → ConstructiblePoint Y, I0451.Identity.Elementary (· ∈ ·) j ∧
+      (∀ x ∈ ℘ (carrierPoint Y), At (fun a b : V => a ∈ b) k x.val (j x).val) ∧
+      ∃ h c v : ConstructiblePoint Y, ClassOrbit h c v j ∧ Seq v ∧ carrierPoint Y = cumulativeLevel (succ h)
+
+/-- Normalize a proper witness in a countable ground with ordinal
+covers and ordinary dependent choice. Adjoining its first-limit
+diagonal gives a rank embedding without adding subsets of its carrier. -/
+theorem normalize_in_generated_ground {height κ W X U graph C : V}
+    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (criticalOrbit : letI := class_zf X
+      ∃ v : ConstructiblePoint X, Seq v ∧ ClassOrbit
+        (⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩ : ConstructiblePoint X)
+        (⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩ : ConstructiblePoint X) v w.classMap)
+    (dc : InternalChoice.PointedDC V) (pop : IsNonempty C)
+    (covers : ∀ A : V, IsNonempty A → OrdinalCover C A) :
+    ∃ Y k : V, DiagonalGround Y k := by
+  letI := class_zf X
+  let C₀ := carrierPoint X
+  obtain ⟨q,fn,surj⟩ := RankStage.class_carrier_square C₀ w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier
+  have pairs : q.val ∈ (X ×ˢ X) ^ X := by
+    simpa only [class_product_val,C₀,carrierPoint] using (class_function_iff q C₀ (C₀ ×ˢ C₀)).mp fn
+  have onto : range q.val = X ×ˢ X := (class_range_val q).symm.trans ((congrArg Subtype.val surj).trans (class_product_val C₀ C₀))
+  have numbers : (ω : V) ⊆ X := w.carrier.symm ▸
+    subset_trans w.naturals_below_height (cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ))
+  have clock := range_clock_from_covers pop covers (numbers _ zero_mem_ω) (numbers _ (ofNat_mem_ω 1)) SetTheory.one_ne_zero pairs onto
+  obtain ⟨s,_,_,start,each⟩ := w.iteration_history closed
+  obtain ⟨Y,carrier,tr,ident⟩ := w.first_limit_is_constructible closed clock pairs onto each zero_mem_ω
+  letI := class_zf Y
+  let D := ℘ (carrierPoint Y)
+  obtain ⟨k,graphFn,edges,rank⟩ := w.first_limit_rank_extension closed clock pairs onto each start carrier ident
+  have agree (a : V) (sub : a ⊆ Y) (inside : RelativeConstructible (extensionBase Y k) a) :
+      RelativeConstructible Y a :=
+    (ident a).mp (w.no_new_diagonal_subsets closed clock pairs onto start each carrier
+      ((ident Y).mpr (base_in_class Y)) ((ident D.val).mpr D.property) graphFn
+      (fun x hx y => (I0451.Logic.SetAssignments.at_iff_mem_kpair k x y).symm.trans (edges x hx y)) sub inside)
+  obtain ⟨chart,pointed⟩ := ForwardConsistency.first_limit_choice w closed clock dc pairs onto each carrier ident
+  letI := class_zf (extensionBase Y k)
+  have members := ForwardConsistency.graph_members_constructible graphFn
+  have model := ForwardConsistency.rank_model (extension_pointed_of_agreement tr members agree chart pointed) (rank agree)
+  have classes : AmbientCollapsed X s = RelativeConstructible Y := funext fun z => propext (ident z)
+  let obtainsMap (P : V → Prop) := ∃ j : Subtype P → Subtype P,
+    I0451.Identity.Elementary (fun a b : Subtype P => a.val ∈ b.val) j ∧
+    ∀ (x : Subtype P) (y : V), DiagonalAt X s x.val y ↔ y = (j x).val
+  have map := w.diagonal_elementary closed clock pairs onto each
+  obtain ⟨j,elem,acts⟩ := (classes ▸ (show obtainsMap (AmbientCollapsed X s) from map) : obtainsMap (RelativeConstructible Y))
+  obtain ⟨v,sq,orbit⟩ := criticalOrbit
+  exact ⟨Y,k,tr,agree,model,graphFn,chart,pointed,j,elem,(fun x hx => (edges x.val hx (j x).val).mpr ((acts x (j x).val).mpr rfl)),
+    w.diagonal_has_orbit closed clock pairs onto start each ident carrier tr j acts v sq orbit⟩
+
+/-- Starting from the actual rank-and-DC search theory, pass to an
+ordinal-covered constructible class containing its given graph, then
+normalize the proper witness there. Both class inclusions preserve
+the source model's arithmetic, including its nonstandard integers. -/
+theorem normalized_source (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory) :
+    ∃ B : V, letI := class_zf B
+      ∃ Y k : ConstructiblePoint B, DiagonalGround Y k ∧
+        ∀ σ : ArithmeticSentence, letI := class_zf (extensionBase Y k)
+          V↓[ℒₛₑₜ] ⊧ ZF207.OmegaInterpretation.arithmeticTranslation.translate σ ↔
+          (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧ ZF207.OmegaInterpretation.arithmeticTranslation.translate σ := by
+  have rank := model.models_set (show RankStatement.rankEmbeddingSentence ∈ RankChoiceTheory.theory from .inr (.inr rfl))
+  have dc := InternalChoice.models_iff_pointed.mp (model.models_set
+    (show InternalChoice.pointedSentence ∈ RankChoiceTheory.theory from .inr (.inl rfl)))
+  obtain ⟨γ,code,coded,moved⟩ := RankStatement.models_iff_embedding.mp rank
+  obtain ⟨δ,limit,naturals,_,inner⟩ := containing_rank_embedding γ coded moved
+  let B := cumulativeLevel δ.succ.val
+  letI := class_zf B
+  let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
+  let height := ((class_ordinal_iff h).mpr γ.ordinal).toOrdinal
+  obtain ⟨g,gCode,changes⟩ := inner
+  have localRank := (RankStatement.models_iff_embedding (V := ConstructiblePoint B)).mpr ⟨height,g,gCode,changes⟩
+  have localDC := rank_constructible_pointed δ limit naturals (X := B) rfl dc
+  have chart := rank_carrier_presentation δ limit naturals (X := B) rfl
+  obtain ⟨level,closed,_,⟨e,elementary,nontrivial⟩,least⟩ := RankStatement.embedding_at_least_limit localRank
+  obtain ⟨κ,below,moves,fixes⟩ := rank_graph_has_critical level closed elementary nontrivial
+  obtain ⟨s,inside,orbit,sup,w,agrees⟩ := minimal_rank_iteration level κ closed elementary nontrivial least below moves fixes localDC
+  let X := cumulativeLevel level.succ.val
+  letI := class_zf X
+  let v : ConstructiblePoint X := ⟨s,class_mem (base_in_class X) inside⟩
+  let levelPoint : ConstructiblePoint X := ⟨level,class_ordinal X level⟩
+  have fn : v ∈ levelPoint ^ (ω : ConstructiblePoint X) := by
+    apply (class_function_iff v _ levelPoint).mpr
+    rw [class_omega_val]
+    exact orbit.indexed
+  have seq : Seq v := ⟨IsFunction.of_mem fn,ω,domain_eq_of_mem_function fn,inferInstance⟩
+  have structured := class_orbit_data level κ closed below (X := X) rfl elementary fixes orbit inside sup w.classMap_elementary agrees
+  obtain ⟨Y,k,normalized⟩ := normalize_in_generated_ground w closed ⟨v,seq,structured⟩ localDC chart.populated chart.covers
+  letI := class_zf (extensionBase Y k)
+  have old := TransitiveClass.ContainsOmega.omega_mem (P := RelativeConstructible B)
+  have new := TransitiveClass.ContainsOmega.omega_mem (P := RelativeConstructible (extensionBase Y k))
+  exact ⟨B,Y,k,normalized,fun σ => (ArithmeticAbsoluteness.models_iff old σ).symm.trans
+    (ArithmeticAbsoluteness.models_iff new σ).symm⟩
+
+end PalomarI0469.SetForcing

@@ -1,0 +1,113 @@
+{
+  "all_exact_scope": 42251,
+  "edges": 54257,
+  "old_E": {
+    "000": [
+      [
+        "op",
+        "prooflist",
+        "decnz"
+      ],
+      [
+        "001",
+        "0100"
+      ]
+    ],
+    "001": [
+      [
+        "break",
+        1
+      ],
+      [
+        "10000"
+      ]
+    ],
+    "0100": [
+      [
+        "op",
+        "nextproof",
+        "decnz"
+      ],
+      [
+        "010100",
+        "01100"
+      ]
+    ],
+    "010100": [
+      [
+        "op",
+        "prooflist",
+        "inc"
+      ],
+      [
+        "010101"
+      ]
+    ],
+    "010101": [
+      [
+        "op",
+        "scratch1",
+        "inc"
+      ],
+      [
+        "01011"
+      ]
+    ],
+    "01011": [
+      [
+        "continue",
+        2
+      ],
+      [
+        "0100"
+      ]
+    ],
+    "01100": [
+      [
+        "op",
+        "nextproof",
+        "inc"
+      ],
+      [
+        "01101"
+      ]
+    ],
+    "01101": [
+      [
+        "op",
+        "scratch1",
+        "decnz"
+      ],
+      [
+        "0111",
+        "10000"
+      ]
+    ],
+    "0111": [
+      [
+        "continue",
+        1
+      ],
+      [
+        "01100"
+      ]
+    ]
+  },
+  "substitution": [
+    "010101",
+    "01101"
+  ],
+  "actual_no_mid_ingress_except_fresh": "000",
+  "true_read_resume": "10000",
+  "distinct_compatible_scratch_roles": {
+    "nextproof": 0,
+    "topwff": 1,
+    "wffstack": 2,
+    "axiomcode": 3,
+    "param1": 4,
+    "param2": 5,
+    "scratch1": 6,
+    "scratch2": 7,
+    "prooflist": 8
+  }
+}

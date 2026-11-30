@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["PalomarI0469.Standalone.exactClaim", "PalomarI0469.loaderReplay", "PalomarI0469.halts_iff_unmerged"],
+  "definition_names": ["PalomarI0469.Standalone.i0Axiom", "PalomarI0469.Standalone.haltingArithmetic"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

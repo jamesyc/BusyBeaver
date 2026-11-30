@@ -1,0 +1,179 @@
+module
+public import I0469.I0DiagonalLowerGraph
+public import I0469.ChoiceForcingReflectingCardinals
+import Mathlib.Tactic.FinCases
+
+public section
+namespace PalomarI0469.I0Witness
+open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
+open RankStage SetTheoryClosure RelativeHierarchy
+open I0451.Identity (Formula)
+open I0451.Logic.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
+open I0451.Logic.SetAssignments (PreservesSatisfaction preservesSatisfactionDef preservesSatisfaction_defines at_iff_mem_kpair)
+
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+
+private def OrbitGraph (h k s g : V) : Prop :=
+  IsOrdinal h ∧ IsOrdinal k ∧ k ∈ h ∧ k ∈ value g k ∧
+  g ∈ cumulativeLevel h ^ cumulativeLevel h ∧ PreservesSatisfaction (cumulativeLevel h) (cumulativeLevel h) g ∧
+  (∀ x ∈ cumulativeLevel k, value g x = x) ∧ znth s (0 : V) = k ∧
+  (∀ n ∈ (ω : V), value g (znth s n) = znth s (succ n)) ∧ (∀ n ∈ (ω : V), znth s n ∈ h) ∧
+  ∀ b ∈ h, ∃ n ∈ (ω : V), b ∈ znth s n
+
+private def orbitGraphDef : SetTheorySemisentence 4 :=
+  “h k s g. !IsOrdinal.dfn h ∧ !IsOrdinal.dfn k ∧ k ∈ h ∧ ∃ next D K z w,
+    !value.dfn next g k ∧ k ∈ next ∧ !cumulativeLevelDef D h ∧ !cumulativeLevelDef K k ∧ !isEmpty z ∧ !isω w ∧
+    !I0Theory.functionGraph g D D ∧ !preservesSatisfactionDef D D g ∧ (∀ x ∈ K, !value.dfn x g x) ∧ !znth.dfn k s z ∧
+    (∀ n ∈ w, ∃ a m b, !znth.dfn a s n ∧ !succ.dfn m n ∧ !znth.dfn b s m ∧ !value.dfn b g a) ∧
+    (∀ n ∈ w, ∃ a ∈ h, !znth.dfn a s n) ∧ ∀ b ∈ h, ∃ n ∈ w, ∃ a, !znth.dfn a s n ∧ b ∈ a”
+
+private theorem orbitGraph_defines : ℒₛₑₜ-relation₄[V] OrbitGraph via orbitGraphDef := by
+  have empty : Defined (fun v : Fin 1 → V => v 0 = ∅) isEmpty :=
+    .mk fun v => by simpa [isEmpty,SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := v 0))
+  refine .mk fun v => ?_
+  simp [orbitGraphDef,OrbitGraph,IsOrdinal.defined.iff,value.defined.iff,cumulativeLevel_defines.iff,
+    I0Theory.functionGraph_defines.iff,preservesSatisfaction_defines.iff,empty.iff,ω.defined.iff,znth.defined.iff,succ.defined.iff,
+    Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,zero_def,eq_comm]
+
+private theorem orbitGraph_iff {h k s g : V} {j : V → V} (rep : ∀ x ∈ cumulativeLevel h, value g x = j x)
+    (fixed : j h = h) (typed : g ∈ cumulativeLevel h ^ cumulativeLevel h) :
+    OrbitGraph h k s g ↔ ClassOrbit h k s j := by
+  constructor
+  · rintro ⟨ord,kord,below,rise,fn,elem,fix,first,shift,stages,cover⟩
+    have low := ordinal_subset_level ord.toOrdinal
+    have sub := cumulativeLevel_mono (show kord.toOrdinal ≤ ord.toOrdinal from le_of_lt below)
+    exact ⟨ord,kord,below,rep k (low k below) ▸ rise,⟨g,fn,elem,rep⟩,
+      fun x hx => (rep x (sub x hx)).symm.trans (fix x hx),fixed,first,
+      fun n hn => (rep _ (low _ (stages n hn))).symm.trans (shift n hn),stages,cover⟩
+  · intro data
+    have low := ordinal_subset_level data.heightOrdinal.toOrdinal
+    have sub := cumulativeLevel_mono (show data.criticalOrdinal.toOrdinal ≤ data.heightOrdinal.toOrdinal from le_of_lt data.below)
+    obtain ⟨g',fn,el,read⟩ := data.lowerGraph
+    have eq : g = g' := by
+      apply function_ext typed fn
+      intro x hx y _ edge
+      letI := IsFunction.of_mem typed
+      have same : value g' x = y := (read x hx).trans ((rep x hx).symm.trans (value_of_entry edge))
+      exact same ▸ function_value_entry fn hx
+    exact ⟨data.heightOrdinal,data.criticalOrdinal,data.below,(rep k (low k data.below)).symm ▸ data.rises,
+      typed,eq.symm ▸ el,fun x hx => (rep x (sub x hx)).trans (data.fixed x hx),data.first,
+      fun n hn => (rep _ (low _ (data.stages n hn))).trans (data.shift n hn),data.stages,data.cofinal⟩
+
+/-- Transfer the critical orbit using a single formula about the lower
+graph. Its quantifiers range over all of the target model's natural numbers. -/
+theorem ClassOrbit.transport {N : Type} [SetStructure N] [Nonempty N] [N↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+    {h k s g : V} {j : V → V} (o : ClassOrbit h k s j) (f : V → N)
+    (el : ∀ {n : Nat} (φ : Formula n) (v : Fin n → V), φ.eval (· ∈ ·) v ↔ φ.eval (· ∈ ·) (f ∘ v))
+    {J : N → N} (fixed : J (f h) = f h)
+    (fn : g ∈ cumulativeLevel h ^ cumulativeLevel h) (rep : ∀ x ∈ cumulativeLevel h, value g x = j x)
+    (reads : ∀ x ∈ cumulativeLevel (f h), value (f g) x = J x) :
+    ClassOrbit (f h) (f k) (f s) J := by
+  let args : Fin 4 → V := ![h,k,s,g]
+  have source := (orbitGraph_iff rep o.fixedHeight fn).mpr o
+  have old := (orbitGraph_defines.iff args).mpr source
+  have moved := (firstOrder_across f el orbitGraphDef args).mp old
+  have target : OrbitGraph (f h) (f k) (f s) (f g) := (orbitGraph_defines.iff (f ∘ args)).mp moved
+  exact (orbitGraph_iff reads fixed target.2.2.2.2.1).mp target
+
+variable {height κ W X U g s square Y : V}
+variable (w : Witness height κ W X U g) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
+variable (first : znth s 0 = (⟨U,g⟩ₖ : V))
+variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth s n) ∧ Advances X (znth s n) (znth s (succ n)))
+variable (ident : ∀ x, AmbientCollapsed X s x ↔ I0451.Logic.ZFModel.RelativeConstructible Y x)
+local notation "A" => ConstructiblePoint X
+local notation "B" => ConstructiblePoint Y
+
+
+private theorem Witness.source_orbit_levels [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
+    let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
+    cumulativeLevel h = ⋃ˢ carrierPoint X ∧ cumulativeLevel (succ h) = carrierPoint X := by
+  let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
+  let low := ⋃ˢ carrierPoint X
+  have named : (⟨w.heightOrdinal.toOrdinal.succ,class_ordinal X w.heightOrdinal.toOrdinal.succ⟩ : A) = succ h :=
+    Subtype.ext (TransitiveClass.succ_val h).symm
+  have localLevel (a : Ordinal V) (le : a ≤ w.heightOrdinal.toOrdinal.succ) :
+      (cumulativeLevel (⟨a,class_ordinal X a⟩ : A)).val = cumulativeLevel a.val :=
+    TransitiveClass.cumulativeLevel_val w.heightOrdinal.toOrdinal.succ
+      (w.carrier ▸ (carrierPoint X).property) (class_ordinal X) a le
+  have lowEq : cumulativeLevel h = low := Subtype.ext
+    ((localLevel w.heightOrdinal.toOrdinal w.heightOrdinal.toOrdinal.lt_succ.le).trans (w.lowerLevel.symm.trans w.lowerPoint_val.symm))
+  have carrierEq : cumulativeLevel (succ h) = carrierPoint X := by
+    rw [← named]
+    exact Subtype.ext ((localLevel w.heightOrdinal.toOrdinal.succ le_rfl).trans w.carrier.symm)
+  exact ⟨lowEq,carrierEq⟩
+
+private theorem Witness.source_orbit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
+    let low := ⋃ˢ carrierPoint X
+    let seed : A := ⟨g,w.proper⟩
+    seed ∈ low ^ low ∧ ∀ a ∈ low, value seed a = w.classMap a := by
+  let low := ⋃ˢ carrierPoint X
+  let seed : A := ⟨g,w.proper⟩
+  have lowVal : low.val = W := w.lowerPoint_val
+  have atLow : seed ∈ low ^ low := (class_function_iff seed low low).mpr (by
+    change g ∈ low.val ^ low.val
+    rw [lowVal]
+    exact w.restriction.1)
+  refine ⟨atLow,?_⟩
+  intro a ha
+  have here : a.val ∈ low.val := ha
+  have inside : a.val ∈ W := lowVal ▸ here
+  have hit := (w.restriction.map_iff inside).mp (w.classMap_at a)
+  letI := IsFunction.of_mem atLow
+  have old : I0451.AssignmentCode.At (fun u v : V => u ∈ v) g a.val (w.classMap a).val := (at_iff_mem_kpair _ _ _).mpr hit
+  have inner := (class_at_iff seed a (w.classMap a)).mpr old
+  exact value_of_entry (f := seed) ((at_iff_mem_kpair seed a (w.classMap a)).mp inner)
+
+private theorem transport_rank_parameters {N : Type} [SetStructure N] [Nonempty N] [N↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+    (f : V → N) (elem : ∀ {n : Nat} (φ : Formula n) (e : Fin n → V),
+      φ.eval (· ∈ ·) e ↔ φ.eval (· ∈ ·) (f ∘ e)) {h low seed v : V}
+    (lowEq : cumulativeLevel h = low) (atLow : seed ∈ low ^ low) (sq : Seq v) :
+    f low = cumulativeLevel (f h) ∧ f (cumulativeLevel (succ h)) = cumulativeLevel (succ (f h)) ∧
+    f seed ∈ (f low) ^ (f low) ∧ Seq (f v) := by
+  have mapped (a : V) : f (cumulativeLevel a) = cumulativeLevel (f a) := by
+    let args : Fin 2 → V := ![cumulativeLevel a,a]
+    exact (cumulativeLevel_defines.iff (f ∘ args)).mp
+      ((firstOrder_across f elem cumulativeLevelDef args).mp ((cumulativeLevel_defines.iff args).mpr rfl))
+  have fs (a : V) : f (succ a) = succ (f a) := by
+    let args : Fin 2 → V := ![succ a,a]
+    exact (succ.defined.iff (f ∘ args)).mp ((firstOrder_across f elem succ.dfn args).mp ((succ.defined.iff args).mpr rfl))
+  have typed : f seed ∈ (f low) ^ (f low) := by
+    let args : Fin 3 → V := ![seed,low,low]
+    exact (I0Theory.functionGraph_defines.iff (f ∘ args)).mp
+      ((firstOrder_across f elem I0Theory.functionGraph args).mp ((I0Theory.functionGraph_defines.iff args).mpr atLow))
+  let args : Fin 1 → V := ![v]
+  have targetSeq : Seq (f v) := (seq.defined.iff (f ∘ args)).mp
+    ((firstOrder_across f elem seq.dfn args).mp ((seq.defined.iff args).mpr sq))
+  exact ⟨(congrArg f lowEq.symm).trans (mapped h),(mapped (succ h)).trans (congrArg cumulativeLevel (fs h)),typed,targetSeq⟩
+
+set_option maxHeartbeats 300000 in
+include w closed clock pairs onto first each ident in
+theorem Witness.diagonal_has_orbit [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+    (carrier : LimitValueAt X s 0 X Y) (tr : IsTransitive Y) (J : B → B)
+    (acts : ∀ x z, DiagonalAt X s x.val z ↔ z = (J x).val)
+    (v : A) (sq : Seq v)
+    (source : ClassOrbit (⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩ : A)
+      (⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩ : A) v w.classMap) :
+    ∃ h k u : B, ClassOrbit h k u J ∧ Seq u ∧ carrierPoint Y = cumulativeLevel (succ h) := by
+  obtain ⟨f,legs,elem⟩ := w.constructible_limit_leg closed clock pairs onto each ident zero_mem_ω
+  let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
+  let k : A := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let seed : A := ⟨g,w.proper⟩
+  let low := ⋃ˢ carrierPoint X
+  obtain ⟨lowEq,carrierEq⟩ := w.source_orbit_levels
+  obtain ⟨atLow,atSeed⟩ := w.source_orbit_seed
+  have rep (a : A) (ha : a ∈ cumulativeLevel h) : value seed a = w.classMap a := atSeed a (lowEq ▸ ha)
+  obtain ⟨lower,next,typed,targetSeq⟩ := transport_rank_parameters f elem lowEq atLow sq
+  have present : f (carrierPoint X) = carrierPoint Y := Subtype.ext ((legs (carrierPoint X) Y).mp carrier).symm
+  have fixed : J (f h) = f h := by
+    apply Subtype.ext
+    exact ((acts (f h) (f h).val).mp ⟨0,zero_mem_ω,h.val,h.val,(legs h _).mpr rfl,
+      by simpa only [first,kpair.π₁_kpair] using w.fixesHeight,(legs h _).mpr rfl⟩).symm
+  have reads (x : B) (hx : x ∈ cumulativeLevel (f h)) : value (f seed) x = J x := by
+    letI := IsFunction.of_mem typed
+    have atX := w.diagonal_reads_limit_seed closed clock pairs onto first each ident carrier tr f legs elem J acts x (lower.symm ▸ hx)
+    exact value_of_entry ((at_iff_mem_kpair _ _ _).mp atX)
+  exact ⟨f h,f k,f v,ClassOrbit.transport (h := h) (k := k) (s := v) (g := seed) (j := w.classMap) (J := J) source f elem fixed (lowEq.symm ▸ atLow) rep reads,targetSeq,
+    present.symm.trans ((congrArg f carrierEq.symm).trans next)⟩
+
+end PalomarI0469.I0Witness

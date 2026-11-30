@@ -14,6 +14,7 @@ table, theorem statement, and reproduction instructions.
 | [I3-334](I3-334/README.md) | 334 | ZFC + I₃ |
 | [I3-380](I3-380/README.md) | 380 | ZFC + I₃ |
 | [I0-451](I0-451/README.md) | 451 | ZFC + I₀, with additional assumptions involving a Berkeley cardinal |
+| [I0-469](I0-469/README.md) | 469 | ZFC + I₀ |
 
 The ZF and large-cardinal results are conditional. The project statements
 spell out the consistency, soundness, and proof assumptions used in each
