@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nonhalting and ZF independence for a 186-state Turing machine"
+  description: >-
+    The exact binary Turing machine with 186 working states runs forever on the
+    blank tape if first-order Zermelo–Fraenkel set theory is consistent, and ZF
+    then cannot prove its nonhalting. If ZF is arithmetically Sigma-1-sound, it
+    cannot prove either halting or nonhalting. The halting sentence codes the
+    literal machine's execution using the natural numbers internal to each ZF
+    model. The result concerns state bounds for Busy Beaver independence.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: "MIT"
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "Nonhalting and ZF independence for a 186-state Turing machine"
+    authors: ["James Chang"]
+    type: paper
+    location: "paper/zf186.pdf in the Lean project"
+    relationship: formalizes
+    contributors:
+      - name: "Elliot Glazer"
+        role: "Negative-matrix gate"
+  - title: "Negative-matrix gate for small Busy Beaver machines"
+    authors: ["Elliot Glazer"]
+    type: other
+    id: "https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt"
+    relationship: background
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: builds-on
+    note: "Supplies the proof architecture, tape simulation, and Foundation integration."
+
+status:
+  scope: >-
+    Both conclusions of the paper's main theorem for the exact transition table.
+    The checked reduction uses standard-model halting equivalence and a forward
+    simulation from coded refutations in arbitrary PA models.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      framework: "Codex"
+      tool_setup: "Developed the Lean proof from the ZF192 baseline and the paper, recovered finite certificates directly from the literal machine, and ran the verification tools."
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The standalone build, axiom audit, and sandboxed local Comparator replay
+    with Lean and NanoDa passed. See docs/reproduction.md.
+    Hosted review is pending.
+
+alignment:
+  namespace: "PalomarZF186"
+  statements:
+    - source: "Unprovability of nonhalting under ZF consistency and two-sided unprovability under arithmetic Sigma-1 soundness."
+      lean: "PalomarZF186.exact186Claim"
+      module: "ZF186.Solution"
+      status: "proved"
+    - source: "Blank-tape nonhalting under ZF consistency."
+      lean: "PalomarZF186.nonhalting_of_consistent"
+      module: "ZF186.Solution"
+      status: "proved"

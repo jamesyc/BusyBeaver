@@ -7,6 +7,7 @@ table, theorem statement, and reproduction instructions.
 | Project | Working states | Theory |
 | --- | ---: | --- |
 | [PA196](PA196/README.md) | 196 | Peano arithmetic |
+| [ZF186](ZF186/README.md) | 186 | First-order ZF |
 | [ZF192](ZF192/README.md) | 192 | First-order ZF |
 | [ZF207](ZF207/README.md) | 207 | First-order ZF |
 | [ZF209](ZF209/README.md) | 209 | First-order ZF |

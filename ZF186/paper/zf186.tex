@@ -1,0 +1,889 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xurl}
+\usepackage[hidelinks,pdftitle={Nonhalting and ZF independence for a 186-state Turing machine},
+  pdfauthor={James Chang},pdfkeywords={Busy Beaver, ZF, Turing machine, Lean}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ZF}{\mathrm{ZF}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\Ione}{\mathrm{I}\Sigma_1}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\bit}[1]{\mathtt{#1}}
+\newcommand{\halt}{H_{186}}
+\DeclareMathOperator{\AX}{AX}
+\DeclareMathOperator{\MP}{MP}
+\DeclareMathOperator{\SHIFT}{SHIFT}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title{Nonhalting and ZF independence\\for a 186-state Turing machine}
+\author{James Chang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give the transition table of a two-symbol Turing machine with
+186 working states. If first-order Zermelo--Fraenkel set theory is
+consistent, the machine runs forever on the blank tape and ZF does
+not prove its nonhalting. If ZF is arithmetically $\Sigma_1$-sound,
+it does not prove halting either. The machine implements a
+nine-register search for refutations in a coded calculus. Its decoder
+shares paths between addresses and uses register selectors to read
+neighboring address bits. The proof for the exact table is formalized
+in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Yedidia and Aaronson~\cite{yedidia-aaronson} gave an upper bound
+on the number of states needed for a Turing machine with a halting
+statement independent of ZFC. We consider first-order
+Zermelo--Fraenkel set theory, denoted by $\ZF$, and give an
+explicit table with 186 working states.
+
+Arithmetic $\Sigma_1$-soundness of $\ZF$ means that every closed
+arithmetic $\Sigma_1$ sentence whose natural-number interpretation
+is provable in $\ZF$ holds in the standard naturals.
+
+\begin{theorem}\label{thm:main}
+Let $M$ be the machine of Appendix~\ref{app:table}. There is a
+closed set-theoretic sentence $\halt$ that, in every model of
+$\ZF$, asserts the existence of a blank-tape halting history
+of $M$ in the internal natural numbers.
+\begin{enumerate}
+\item If $\ZF$ is consistent, $M$ runs forever on a blank tape
+and $\ZF\nvdash\neg\halt$.
+\item If $\ZF$ is arithmetically $\Sigma_1$-sound, then
+$\ZF\nvdash\halt$ and $\ZF\nvdash\neg\halt$.
+\end{enumerate}
+\end{theorem}
+
+Over the standard natural numbers, the machine halts exactly when
+the coded calculus has a refutation. In a model of $\ZF$, soundness
+of the calculus excludes such a refutation. The unprovability argument
+uses the simulation inside models of Peano arithmetic, denoted by
+$\PA$. There a coded refutation of an auxiliary theory $T$ yields a
+coded halting history. A $\ZF$ proof of nonhalting would consequently
+give $T$ a proof of its own consistency.
+
+We use the tape representation, register routines, and command
+language of ZF192~\cite{zf192}. The axiom command uses Elliot Glazer's
+negative-matrix gate~\cite{glazer}. The decoder saves states by merging
+address paths and using the register selectors themselves to distinguish
+some addresses. We give the relevant transitions in
+Section~\ref{sec:comparison}.
+
+\section{The refutation program}\label{sec:search}
+
+Let $C$ be the calculus of Appendix~\ref{app:calculus}. It has
+seven ordinary axiom schemas and a guarded hull schema, with modus
+ponens and universal generalization as its rules of inference.
+A $C$-refutation is a derivation of code $1$, the code of $x_0\in x_0$.
+
+\subsection{Encoding command words}
+
+The register program keeps a store $(t,w,d,h)$ from one candidate
+to the next, initially all zero. At dispatch, the formula codes $t$
+and $h$ occupy native registers $2$ and $7$, the stack code $w$
+occupies register $0$, and the offset $d$ occupies register $3$.
+Registers $6$ and $1$ hold the candidate number and the command
+pointer, respectively.
+
+Let $\pair ab=(a+b)(a+b+1)/2+b$ be the Cantor pairing.
+For a remaining pointer $k$, the command codes are
+\[
+\begin{array}{c@{\qquad}l}
+\text{Command} & \text{Code} \\
+\SHIFT & \pair{0}{k} \\
+\MP(x) & \pair{1}{\pair{x}{k}} \\
+\AX(a,x,y) & \pair{a+2}{\pair{y}{\pair{x}{k}}}.
+\end{array}
+\]
+Pointer zero ends a word. At a positive pointer $p$, the program
+decodes $p-1$. Each component of a Cantor pair is at most the
+pair's code, so the next pointer is strictly less than $p$.
+The search begins candidate $n$ at pointer $n+1$ and advances
+to $n+1$ when that word ends, retaining the store. This coding
+also represents finite words internally in models of $\PA$.
+
+The fetch at site $25$ dispatches to sites $4351$, $4244$,
+and $50$ for $\SHIFT$, $\MP$, and $\AX$, respectively.
+The remaining arguments are in the pointer register at each entry,
+with $a$ in register $4$ for $\AX$.
+
+\begin{description}
+\item[\(\SHIFT\)] Halt if $t+h=1$. Otherwise set $t$ to the old
+$h$ and pop $w$ into $h$. Popping the empty stack returns zero
+and leaves it empty.
+\item[\(\MP(x)\)] Put $v=d+x$. Test whether $h$ codes the
+implication from $t$ to $v$. On success set $t=v$ and push
+zero. On failure set $t=0$. In both cases set $d=v$ and $h=0$.
+\item[\(\AX(a,x,y)\)] Push the seven heads at
+$(a,d+x,h+y;d)$, the generalization of the incoming $h$ with
+binder $d$, and the incoming $t$, in the order of
+Appendix~\ref{app:calculus}. Place the gate for $(a,d+x,h+y)$
+in $t$ if $a$ differs from both other inputs, and place zero
+there otherwise. Set $d=h=0$.
+\end{description}
+
+Copying, addition, and comparison use transfer loops. Each iteration
+decreases a source register or its scratch copy. To unpair $z$,
+find the greatest $s$ with $s(s+1)/2\le z$ and put $b=z-s(s+1)/2$.
+The components are then $(s-b,b)$. The formula and stack operations
+use the same pairing, with the tags of Appendix~\ref{app:calculus}
+for formulas. Induction on the loop counters and on the list of
+operations proves the command specifications over $\PA$. A command
+returns to the dispatcher with zero scratch registers and the
+restored tail pointer, or reaches the halt at native site $10$.
+
+\subsection{Soundness and completeness of the search}
+
+\begin{lemma}[Refutations and native halting]\label{lem:search}
+In the standard naturals, a native halt gives a derivation of
+code $1$ in the calculus $C$ of Appendix~\ref{app:calculus}.
+In every model of $\PA$, a coded $C$-refutation gives a
+coded native halting history from the clean candidate-two
+configuration.
+\end{lemma}
+
+\begin{proof}
+The invariant is that $t,h$ and every stack entry are derivable
+in $C$. It holds initially because code $0$ is a tautology. The
+$\AX$ command adds axiom instances and a generalization, and its
+seventh schema applies since $d\le d+x$. A successful $\MP$ is
+an application of modus ponens. The $\SHIFT$ command only moves
+derived formulas until its halt test succeeds. At a halt, $t+h=1$,
+so one of the two codes is $1$.
+
+Now work in a model of $\PA$ and fix a coded derivation of $1$.
+Induction on the derivation constructs the word of
+Appendix~\ref{app:compiler} and an execution witness for it.
+The word forces a halt from the store left by the preceding
+candidate. By induction on the pointer, each earlier candidate
+either halts or completes its word and advances. A second induction,
+on the candidate number, yields the native halting history.
+\end{proof}
+
+\section{The tape machine}\label{sec:machine}
+
+The tape is indexed by $\mathbb{Z}$. On blank input all cells
+are zero and the head is at cell $0$ in state $0$. The working
+states are $0,\ldots,185$, and $186$ is terminal. A row
+$(q,b,w,D,t)$ means that state $q$ on reading $b$ writes $w$,
+moves one cell in direction $D$, and enters $t$. The table in
+Appendix~\ref{app:table} has $372$ rows, one for each pair
+of working state and read bit. Only $(160,0,0,\mathsf{L},186)$
+enters the halt state.
+
+\subsection{Tape frames and the blank run}\label{sec:frame}
+
+A \emph{frame} encodes a program site and nine register values.
+Number the cells in its 47-cell window from $0$ to $46$. The head
+is at cell $38$ in state $105$, the decoder root. If the address
+is $a_0a_1\cdots$ in traversal order, cell $38-i$ contains
+$1-a_i$. The unused address cells contain $1$, so appending zeros
+to the address does not change the window. The home marker and
+guard $\bit{01111110}$ occupy cells $39$ through $46$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Region & Contents \\
+\midrule
+Window cells $0$ through $38$ & Complemented address, read from right to left \\
+Window cells $39$ through $46$ & Home marker and guard $\bit{01111110}$ \\
+Immediately left of the window & $n$ padding ones, then the delimiter $\bit{00}$ \\
+Farther left, in decreasing cell order & Nine blocks $1^{v+1}0$, then blank tape \\
+Right of the window & Arbitrary bits of finite support \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The padding length $n$ is arbitrary. Even a zero register has
+one body bit, so its block can be distinguished from the
+delimiter $\bit{00}$. Number the physical slots from $0$, starting
+at the delimiter and moving left. In native register order
+$0,\ldots,8$, the physical slots are $(7,8,2,4,1,3,0,5,6)$.
+Those same native registers have contextual numbers
+$(5,6,2,1,8,7,0,3,4)$, so the physical slots in contextual order
+are $(0,4,2,5,6,7,8,3,1)$. These permutations remain fixed.
+
+\begin{lemma}[The blank-tape prefix]\label{lem:startup}
+After exactly $86{,}524$ steps from blank, the head is at cell $-8$
+in state $105$. The tape is a frame for contextual site $22$,
+with $158$ extra padding ones, value $3$ in physical slot $0$,
+and all other registers zero. The tape beyond the frame is blank.
+\end{lemma}
+
+\begin{proof}
+Run the packed evaluator on the literal table in eleven intervals.
+Lean checks the resulting packed configuration against the stated
+frame and proves that evaluation agrees with the ordinary tape
+semantics. Since the replay reaches a working state, it executes
+the entire prefix without halting.
+\end{proof}
+
+The native search begins at site $25$ with $2$ in candidate
+register $6$ and zero in the other registers. After $70$
+instructions it returns to site $25$ with candidate $3$ and an
+empty store. In the corresponding contextual prefix the initial
+site is $22$ and physical slot $0$ holds $2$. At instruction
+$46$ the program is back at site $22$ with $3$ in slot $0$ and
+$1$ in slot $8$. After $64$ instructions it reaches the tape
+checkpoint, where slot $0$ is the sole nonzero slot. Both
+prefixes complete without halting.
+
+\subsection{Decoding a program address}\label{sec:decoder}
+
+Follow the machine from the root until it exits the window on
+the left in a register selector, returns to the root after a
+jump, or enters state $186$. In the first case the check identifies
+the exit control and verifies that cell $0$ still contains $1$.
+For each arithmetic outcome, start a second trace at cell $1$
+in the appropriate return control with the intermediate window
+left by the first trace. Check that it returns to the root
+with the successor address. All the reads in these traces lie
+in the window, so the checks apply to any permitted exterior.
+
+Starting at the window of Lemma~\ref{lem:startup}, follow each
+increment and jump successor and both branches of every
+test-and-decrement. Of the $3{,}393$ sites in the resulting
+contextual graph, $1{,}743$ are increments, $1{,}309$ are
+test-and-decrements, $340$ are jumps, and one is a halt. There
+are $4{,}361$ checked arithmetic returns. The longest window
+segment takes $144$ steps. The lengths of the scans outside
+the window depend on the tape.
+
+\subsection{Increment and test-and-decrement}\label{sec:engine}
+
+States $1,2$ copy the register blocks, states $3,4$ begin and
+test a decrement, and states $5,6$ scan back after a zero test
+and a successful update, respectively. State $7$ recognizes
+the delimiter during the successful scan. States $28$ and $29$
+scan the padding after a successful update and a zero test,
+respectively.
+
+For physical slot $r$, the increment selectors $9$--$17$ and
+decrement selectors $19$--$27$ start at depth $r+2$ in their
+respective chains. A selector scans left on $1$ and descends
+one level on $0$. After the two delimiter zeros and $r$ block
+separators, the head reads the first $1$ in the selected block.
+
+\begin{description}
+\item[Zero test.] State $3$ steps left from the first $1$.
+If state $4$ sees a separator, the selected register is zero.
+State $5$ then scans right, crossing each isolated separator
+along $5\to3\to4\to5$. At the two consecutive zeros of the
+delimiter the scan enters $29$. This branch leaves the file
+and delimiter unchanged.
+
+\item[Positive decrement.] If state $4$ sees a second $1$, it
+writes $0$ and moves right into state $6$. The zero immediately
+left of the head marks the position for the next copy. At a body
+bit the scan replaces $\bit{01}$ by $\bit{10}$, and at an
+isolated separator it replaces $\bit{001}$ by $\bit{010}$.
+These operations advance the marker one or two cells. The two
+moves through state $7$ at the delimiter complete the shift and
+enter $28$. The selected block loses one body cell, and the
+delimiter moves one cell left.
+
+\item[Increment.] State $1$ scans left across the selected
+block, writes $1$ at its separator, and enters state $2$.
+On reading $1$, state $2$ writes $0$ and resumes the leftward
+scan in state $1$. Thus each farther block $\bit{0}1^{u+1}$
+becomes $1^{u+1}\bit{0}$ in the same cells. By the time the
+head reaches the left exterior, the increment is complete.
+State $2$ writes $1$ on the outer separator and turns right
+into $4$. That state writes $0$ on the adjacent $1$ and
+begins the same marker scan as in the positive-decrement case.
+The scan moves the updated file and delimiter one cell left
+and preserves the other eight values.
+\end{description}
+
+An increment or positive decrement adds one padding cell. A
+zero test leaves the padding length unchanged. After crossing
+the padding and the $1$ in window cell $0$, the head is at
+cell $1$ in the control required by the return trace. Together
+with the window checks, these routines realize each contextual
+instruction in a positive number of steps. Every nonhalting
+instruction ends at a frame for its successor.
+
+\section{Simulation of the register program}\label{sec:simulation}
+
+\subsection{Correspondence of program counters}
+
+Order the contextual sites by decreasing packed window value.
+Replace each increment with a nonconsecutive successor by an
+increment followed by a jump. For a decrement whose positive
+branch returns to the same site, insert a jump on that branch.
+The native program obtained this way has $4{,}363$ rows.
+
+Write $A(p)$ for the contextual site corresponding to native
+counter $p$ after following unconditional jumps. A native jump
+changes neither $A(p)$ nor the registers. For an increment or
+decrement, the instruction at $A(p)$ uses the corresponding
+operation and physical slot. If $p'$ is the native successor,
+at most three contextual jumps after the operation lead to $A(p')$.
+Native jump chains also have length at most three. The halt
+is at site $10$ in both programs. These claims are checked for
+every native row, including both branches of each decrement.
+
+\begin{lemma}[Halting over the standard natural numbers]\label{lem:simulation}
+The blank-tape machine halts if and only if the native program
+terminates from the clean candidate-two configuration.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:startup} the blank run reaches a frame for
+the clean candidate-three configuration. The finite native prefix
+from candidate two reaches that same configuration. Simulate the
+remaining native instructions by concatenating the window traces
+and register segments of Section~\ref{sec:machine}. If the native
+run terminates, the trace for its halt instruction enters state
+$186$. If the native run is infinite, the bound on jump chains
+forces infinitely many register operations. Each takes at least one
+tape step, so the blank run has arbitrarily long nonhalting prefixes.
+By determinism it cannot also have a halting prefix.
+\end{proof}
+
+\subsection{Coded histories in models of PA}
+
+Encode a configuration by its state and the two binary numerals
+$(\ell,b+2r)$, where $\ell$ encodes the tape strictly left of the
+head, $b$ is the scanned bit, and $r$ encodes the tape strictly to
+its right. In each numeral the nearest bit is least significant.
+A right move writing $w$ changes the pair to $(w+2\ell,r)$.
+For a left move, write $\ell=c+2u$ with $c\in\{0,1\}$. The
+new pair is $(u,c+2w+4r)$. These equations and the finite
+transition table make the step relation primitive recursive.
+A halting history is a coded list from the blank configuration
+to a terminal configuration with a valid step at every adjacent
+pair. Over $\PA$, existence of such a list is equivalent to a
+$\Sigma_1$ sentence. Its interpretation in the natural numbers
+of $\ZF$ is $\halt$, so in each model of $\ZF$ the list and step
+checks are internal to that model.
+
+The finite window traces give identities for arbitrary numerals
+encoding the exterior. For the register loops, induct on the
+length of a run of ones or the number of cells still to be copied.
+Both inductions take place in arithmetic, so the resulting coded
+histories apply to register blocks of nonstandard length. The
+blank-tape prefix supplies an initial history whose last
+configuration satisfies the frame relation. That relation is the
+invariant in the induction along a coded native run.
+
+\begin{lemma}[Simulation in models of PA]\label{lem:internal}
+In every model of $\PA$, a coded native halting history from
+the clean search checkpoint yields a coded halting history
+of the literal machine from blank.
+\end{lemma}
+
+\begin{proof}
+Work in the given model. For each native step, use the alignment
+and the arithmetized frame lemmas to extend the tape history. A
+witness to the frame relation records the padding length and right
+exterior at that step. At native site $10$, concatenate the
+checked halt trace to obtain a coded terminal configuration.
+\end{proof}
+
+Determinism also yields a converse for the contextual computation
+in arithmetic. Suppose the tape machine halts after $s$ steps
+and the contextual program executes $s+1$ nonhalting instructions
+from the shared frame. The local frame lemmas then give more than
+$s$ nonhalting tape steps, a contradiction. The formal proof of
+independence uses the standard equivalence in
+Lemma~\ref{lem:simulation} and the internal implication in
+Lemma~\ref{lem:internal}.
+
+\section{Comparison with ZF192}\label{sec:comparison}
+
+The seven arithmetic controls, twenty selector controls, and two
+return controls are common to the two machines up to relabeling.
+All 56 rows of the arithmetic protocol agree under this relabeling.
+For the remaining controls, trace each certified window. Call the
+segment before the first changed bit or right move the initial
+left scan. The table counts the controls that occur in this
+segment, then those that occur only later in a window trace.
+The last class consists of controls used only in the blank prefix.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Working controls & ZF192 & ZF186 \\
+\midrule
+Arithmetic, selectors, and return scans & 29 & 29 \\
+Initial left scan, outside the register routines & 133 & 129 \\
+Other controls in window traces & 29 & 28 \\
+Blank prefix only & 1 & 0 \\
+\midrule
+Total & 192 & 186 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Merging address paths.}
+The windows for ZF186 sites $1486$ and $972$ occur at ZF192
+sites $1621$ and $1155$, respectively. Each instruction tests
+and decrements native register $2$. On reading $\bit{11001}$,
+both machines preserve the bits and move left along the following
+paths.
+\begin{align*}
+\text{ZF186, both windows}\quad&
+ 57\to158\to132\to131\to130\to128,\\
+\text{ZF192, site 1621}\quad&
+ 60\to41\to12\to22\to37\to34,\\
+\text{ZF192, site 1155}\quad&
+ 23\to39\to40\to18\to29\to34 .
+\end{align*}
+ZF186 merges the two paths before reading the common suffix.
+Among 32 windows with corresponding native operations, this
+five-row path in ZF186 replaces four paths in ZF192.
+
+\paragraph{Decoding with register selectors.}
+The two rows of ZF186 state $122$ are
+\[
+  (122,0,1,\mathsf{L},11),\qquad (122,1,0,\mathsf{R},27).
+\]
+On reading $1$, state $122$ writes $0$ and steps right to the
+preceding address bit. Selector $27$ moves left on either bit.
+On $1$ it stays in $27$, and on $0$ it enters $26$. Reading
+the newly written $0$ then descends one more level, so the head
+reaches the same cell in state $26$ or $25$, according to the
+preceding bit. At sites $3367$ and $3345$ this selects native
+registers $0$ and $8$, which occupy adjacent slots $7$ and $6$.
+The read-$0$ row of $122$ selects an increment of native
+register $2$. The corresponding ZF192 states are $38$ and $86$.
+Their read-$1$ successors are $56$ and $50$, and both have
+read-$0$ successor $26$.
+
+\paragraph{A direct transition to the selector.}
+At site $5$, both machines use the same window and test and
+decrement physical slot $5$. When state $155$ reads $1$ in ZF192,
+the path to the selector is
+\[
+155\to95\to110\to11\to21\to36.
+\]
+The first four moves preserve the tape and take the head right
+twice and left twice. The fifth writes $0$ and moves left into
+the selector. ZF186 performs the fifth move directly from the
+same cell using $(129,1,0,\mathsf{L},24)$. The read-$0$ row of
+$129$ enters the success-return control for the jump at site $6$.
+
+\paragraph{Reuse of state zero.}
+ZF192 has no incoming transition to state $0$. The ZF186
+decoder enters $0$ from $89$ at sites $3274$ and $3284$.
+The next rows are $(0,1,1,\mathsf{L},150)$ and
+$(0,0,1,\mathsf{R},92)$, respectively. The second is also
+the first transition on blank input. More generally, every
+row of the ZF186 blank prefix occurs in a window trace or
+in the register protocol.
+
+\section{Nonhalting and independence}\label{sec:independence}
+
+\subsection{Nonhalting from consistency}
+
+If $\ZF$ is consistent, first-order completeness gives a model.
+The axioms of $C$ hold under all assignments in that model by
+Appendix~\ref{app:calculus}, including the hull schema.
+Both rules preserve validity. Foundation makes $x_0\in x_0$
+false under every assignment, so code $1$ has no derivation.
+Lemmas~\ref{lem:search} and~\ref{lem:simulation} now imply
+that the machine runs forever on blank input.
+
+\subsection{The auxiliary arithmetic theory}
+
+We use two theories with derivations encoded in their axioms.
+Let $\top^n$ denote a fixed nesting of $n$ conjunctions with
+truth. For a closed set sentence $\theta$, put
+$\theta\land\top^n$ in $U$ when $n$ codes a $C$-derivation of
+the translation of $\theta$. For a closed arithmetic sentence
+$\sigma$, put $\sigma\land\top^n$ in $T$ when $n$ codes a
+$C$-derivation of $K(\sigma)$, defined below. In each case,
+the syntax of the axiom determines the certificate. Checking its
+derivation makes the axiom predicate $\Delta_1$ over $\Ione$.
+
+In a model of $U$, first identify objects that have the same
+membership behavior in both arguments. Apply the hull principle
+to the empty relation to obtain an empty object $e$. An object
+is marked if it contains $e$. On the marked objects take the
+quotient by set-coded membership bisimulation, using only marked
+members, and retain its internally well-founded part. The
+unpointed hull principle supplies the sets required by the
+interpreted $\ZF$ axioms. The natural numbers of this
+interpretation give a reading of $\sigma$. Let $K(\sigma)$
+assert that this reading holds for every choice of empty marker.
+
+\begin{lemma}[Calibration]\label{lem:calibration}
+The theory $T$ extends $\Ione$ and satisfies the following
+properties.
+\begin{enumerate}
+\item If $\ZF$ is consistent, $T$ is consistent.
+\item If $\ZF$ proves the natural-number interpretation of
+an arithmetic sentence $\sigma$, then $T\vdash\sigma$.
+\item In every model of $\PA$, a coded $T$-refutation yields
+a coded $C$-refutation.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Assume $\ZF$ is consistent and take a model of it. Soundness of
+$C$ makes all certified translations true there. At an empty
+marker their arithmetic readings give a model of $T$.
+
+Suppose $\ZF$ proves the arithmetic interpretation of $\sigma$.
+In each model of $U$ this interpretation holds in the $\ZF$
+model at every empty marker. Thus $U\models K(\sigma)$ and,
+by completeness, $U\vdash K(\sigma)$. Translate the inferences
+into $C$ and substitute the recorded derivations for the axioms
+used in the proof. The resulting certificate supplies an axiom
+of $T$ with conjunct $\sigma$, so $T\vdash\sigma$. This applies
+to the axioms of $\PA$, and in particular to those of $\Ione$.
+
+For the third claim, work in a model of $\PA$ and take a coded
+$T$-refutation. Translate its lines using a parameter for the empty
+marker. The certificate in each padded axiom gives its translation
+at that marker. Translation of the logical inferences yields a
+contradiction over $U$ under the marker hypothesis. The hull
+schema proves the existence of an empty marker, which discharges
+the hypothesis. Substituting the axiom certificates in the resulting
+$U$-refutation gives a coded $C$-refutation. These constructions
+preserve coded witnesses by induction on the proof, including when
+its length is nonstandard.
+\end{proof}
+
+\subsection{Independence of the halting sentence}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $H^{\mathrm{ar}}_{186}$ be the arithmetic sentence of
+Section~\ref{sec:simulation}. Its interpretation is $\halt$.
+It remains to prove the two unprovability claims, since
+consistency already gives nonhalting. In any model of $\PA$,
+Lemma~\ref{lem:calibration} sends a coded $T$-refutation to
+a coded $C$-refutation. Lemma~\ref{lem:search} gives a native
+halting history. After the finite prefix from candidate two,
+Lemma~\ref{lem:internal} lifts it to a halting tape history.
+By first-order completeness for $\PA$,
+\[
+  \PA\vdash \neg\Con(T)\to H^{\mathrm{ar}}_{186},
+  \qquad
+  \PA\vdash \neg H^{\mathrm{ar}}_{186}\to\Con(T).
+\]
+A $\ZF$ proof of $\neg\halt$ would give a $\ZF$ proof of
+the natural-number interpretation of $\Con(T)$. Hence
+$T\vdash\Con(T)$ by Lemma~\ref{lem:calibration}. Under
+consistency of $\ZF$, the theory $T$ is consistent, extends
+$\Ione$, and has a $\Delta_1$ axiom predicate.
+G\"odel's second incompleteness theorem~\cite{godel}
+rules out $T\vdash\Con(T)$.
+
+If $\ZF$ is arithmetically $\Sigma_1$-sound, it is consistent
+and the blank run is infinite. A proof of $\halt$ in $\ZF$
+would imply truth of the arithmetic $\Sigma_1$ halting
+assertion in the standard natural numbers. That assertion
+would give a finite halting history, a contradiction.
+\end{proof}
+
+\clearpage
+\section{Formalization in Lean}\label{sec:lean}
+
+The module \file{ZF186.Challenge} defines the transition table
+and the meaning of a halting history in a model of $\ZF$.
+The corresponding theorems in \file{ZF186.Solution} are
+\begin{quote}\small
+\file{PalomarZF186.exact186Claim}\\
+\file{PalomarZF186.nonhalting_of_consistent}.
+\end{quote}
+The first theorem constructs the closed formula and proves the
+unprovability claims. The second proves blank-tape nonhalting
+from consistency.
+
+The Lean certificates cover all eleven intervals of the blank
+prefix, the native and contextual prefixes, the $3{,}393$ windows,
+and the $4{,}363$ native rows. The source checker recovers the
+window graph, native program, control alignment, and register
+placement directly from the literal table. It compares them with
+\file{data/source.json} and the Lean certificates. \file{Audit.lean}
+checks the two compared theorems and eleven supporting declarations,
+including the simulation and calibration. It permits the axioms
+\file{propext}, \file{Classical.choice}, and \file{Quot.sound}.
+
+The following commands check the sources, build the proofs, and
+run the audit from \file{ZF186} with Lean 4.35.0.
+\begin{verbatim}
+bash scripts/check.sh
+lake exe cache get
+bash scripts/check.sh --full
+\end{verbatim}
+Fetching the Mathlib cache is optional. The sandboxed statement
+comparison and NanoDa replay use Linux with Bubblewrap and user
+namespaces enabled.
+\begin{verbatim}
+lake comparator --config comparator.json
+\end{verbatim}
+
+\paragraph{Acknowledgments.}
+The negative-matrix gate is due to Elliot Glazer. The Lean
+formalization builds on the ZF192 development and was
+prepared with assistance from ChatGPT.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{yedidia-aaronson}
+Adam Yedidia and Scott Aaronson.
+\newblock A relatively small Turing machine whose behavior is independent
+of set theory.
+\newblock \href{https://arxiv.org/abs/1605.04343}{arXiv:1605.04343}, 2016.
+
+\bibitem{zf192}
+James Chang.
+\newblock Conditional ZF-independence of a 192-state Turing machine.
+\newblock 2026.
+\href{https://github.com/jamesyc/BusyBeaver/blob/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192/paper/zf192.pdf}{Paper}
+and
+\href{https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192}{Lean formalization}.
+
+\bibitem{glazer}
+Elliot Glazer.
+\newblock Negative-matrix gate for small Busy Beaver machines.
+\newblock \href{https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt}{K215 research notes}.
+
+\bibitem{godel}
+Kurt G\"odel.
+\newblock \"Uber formal unentscheidbare S\"atze der \emph{Principia
+  Mathematica} und verwandter Systeme I.
+\newblock \emph{Monatshefte f\"ur Mathematik und Physik}, 38:173--198,
+  1931. \href{https://doi.org/10.1007/BF01700692}{doi:10.1007/BF01700692}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The numerical calculus}\label{app:calculus}
+
+\subsection{Formula codes and axiom schemas}
+
+Write $I,M,Q,E$ for the code constructors for implication,
+membership, universal quantification, and equality.
+\[
+ I(a,b)=4\pair ab,\quad M(a,b)=4\pair ab+1,\quad
+ Q_x(a)=4\pair ax+2,\quad E(a,b)=4\pair ab+3.
+\]
+Code $0$ denotes truth. A refutation derives the code $F=1$.
+Write $a\to b$ for $I(a,b)$ with right association. For inputs
+$(a,d,h;u)$ the seven ordinary schemas have the following codes.
+\begin{align*}
+ A_1 &= Q_d(a)\to Q_d(a\to h)\to Q_d(h),\\
+ A_2 &= Q_d(E(h,d)\to F)\to F,\\
+ A_3 &= E(h,d)\to M(a,h)\to M(a,d),\\
+ A_4 &= M(h,d)\to E(h,a)\to M(a,d),\\
+ A_5 &= Q_d(Q_a(h))\to Q_a(Q_d(h)),\\
+ A_6 &= \bigl(Q_d(Q_d(h)\to F)\to F\bigr)\to h,\\
+ A_7 &= \bigl((h\to u)\to d\bigr)\to(d\to h)\to a\to h .
+\end{align*}
+The last schema requires $u\le d$ and is valid by a truth-table
+calculation. The other six follow from the semantics of the
+logical operations. Code $0$ and the hull schema below complete
+the axioms. The inference rules are modus ponens and universal
+generalization.
+
+\subsection{The hull schema}
+
+Fix $a,d,h$ with $a\ne d$ and $a\ne h$. Set
+\begin{align*}
+ B &= Q_d(M(d,a)\to a), &
+ R &= Q_d(B\to a),\\
+ S &= Q_a(M(a,h)\to M(a,d)), &
+ L &= Q_h(S\to R),\\
+ K &= Q_d\bigl(Q_h(L\to a)\to M(d,a)\to F\bigr).
+\end{align*}
+The gate is
+\[
+ \bigl((E(h,d)\to Q_a(E(h,d)))\to
+ (M(h,d)\to Q_a(M(h,d)))\to Q_a(R\to K\to F)\bigr)\to F .
+\]
+Here $a$ is both a formula code and a variable label. The first
+two implications give equality and membership vacuity at that
+label. When $a$ codes the negative matrix of a definable relation,
+the formula asserts an unpointed hull. Given a domain element $u$,
+the hull contains a witness for $u$ whenever one exists. Each
+member of the hull has a predecessor, and every subset of a
+hull member that has a witness has one in the hull.
+
+To construct the hull in $\ZF$, start with the singleton of a
+witness for $u$ if there is one, and with the empty set otherwise.
+For each subset of a member of the current set, adjoin its
+witnesses of least rank if it has any. Replacement and union
+give the next set. Every member added this way has a predecessor,
+and the union over $\omega$ is closed under the required witness
+operation. If $d=h$, the matrix gives a unary condition on the
+target. The same construction applies to the relation depending
+only on that target. The translated instances give the hull
+principle for models of $U$ in Section~\ref{sec:independence}.
+
+\subsection{From derivations to command words}\label{app:compiler}
+
+After $\AX(a,x,y)$ the new stack has
+$(A_1,\ldots,A_7,Q_d(h),t)$ above the old stack, from top to
+bottom. Evaluate the seven schemas at the updated inputs of
+Section~\ref{sec:search}. The generalization and the saved top
+use the incoming store.
+
+Write $S$ for $\SHIFT$ and use juxtaposition for concatenation.
+The table gives the effect of each word if it returns.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llp{0.37\linewidth}@{}}
+\toprule
+Word & Commands & Effect \\
+\midrule
+$P$ & $\AX(0,0,0)S^8\MP(0)$ &
+Pushes the incoming $t$ and clears $t,d,h$. \\
+$L$ & $\AX(0,0,0)S^{10}$ &
+Pops the old stack into $h$, preserves $t$, and clears $d$. \\
+$D$ & $\MP(1)\AX(1,0,0)S^9\MP(0)$ &
+Clears $t,d,h$ and preserves the stack when $d=h=0$. \\
+$J_i$ & $\MP(i)$ for $i>0$, empty for $i=0$ &
+Sets $d=i$ from $t=d=h=0$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Substitute the commands into their store equations to check the
+table. The generalization code has tag $2$ and so cannot pass an
+implication test during clearing. Starting from $d=h=0$, each
+word below either halts or places the indicated axiom in $t$,
+preserves the stack, and clears $d,h$.
+\[
+\begin{array}{ll}
+0 & D \\
+A_j,\ 1\le j\le6 & D\AX(a,d,h)S^{j+1}L^{8-j} \\
+A_7 & DJ_u\AX(a,d-u,h)S^8L \\
+\text{Gate} & D\AX(a,d,h)L^9 .
+\end{array}
+\]
+For generalization with binder $i$, append
+$PJ_iS\AX(i,0,0)S^9$ to the word for $a$. For modus ponens,
+run the words for $I(a,b)$ and $a$ in that order, appending
+$P$ to each. The top two entries are then $a$ and $I(a,b)$.
+If $S^2\MP(b)\AX(b,0,0)S^{10}$ returns, it leaves $b$ in
+$t$ with the original stack and $d=h=0$. This completes the
+induction on the derivation. For a refutation, prepend $P$
+to clear the incoming formula registers, run the word for
+code $1$, and append $S$. If execution reaches the final
+shift, it halts there. The first command of $P$ is an axiom
+command, so the candidate number is at least $2$.
+
+\clearpage
+\section{The transition table}\label{app:table}
+
+The SHA-256 digest of \file{data/zf186.tm}, with its original
+CRLF line endings, is
+\begin{quote}\small
+\file{1a4fbcd42d16ca24e09240cf4b06387b491a167304666c4c35a8efc0bcc0e097}
+\end{quote}
+Each entry is $(\text{write},\text{direction},\text{next state})$.
+The initial state is $0$ and the halt label is $186$.
+
+\newcommand{\MachineState}[7]{#1 & $(#2,\mathsf{#3},#4)$ & $(#5,\mathsf{#6},#7)$}
+% The following entries are transcribed from data/zf186.tm.
+
+\subsection*{States 0--92}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular}{@{}rll@{\hspace{1.1em}}rll@{\hspace{1.1em}}rll@{}}
+\toprule
+State & Read 0 & Read 1 & State & Read 0 & Read 1 & State & Read 0 & Read 1 \\
+\midrule
+\MachineState{0}{1}{R}{92}{1}{L}{150} & \MachineState{31}{0}{L}{33}{1}{R}{32} & \MachineState{62}{0}{L}{60}{1}{L}{61} \\
+\MachineState{1}{1}{L}{2}{1}{L}{1} & \MachineState{32}{0}{R}{31}{1}{R}{31} & \MachineState{63}{0}{L}{52}{0}{L}{12} \\
+\MachineState{2}{1}{R}{4}{0}{L}{1} & \MachineState{33}{0}{R}{32}{1}{L}{34} & \MachineState{64}{0}{L}{62}{1}{L}{56} \\
+\MachineState{3}{0}{R}{29}{1}{L}{4} & \MachineState{34}{0}{R}{28}{1}{L}{35} & \MachineState{65}{0}{L}{64}{1}{L}{55} \\
+\MachineState{4}{0}{R}{5}{0}{R}{6} & \MachineState{35}{0}{R}{28}{1}{L}{36} & \MachineState{66}{0}{L}{168}{1}{L}{146} \\
+\MachineState{5}{0}{R}{3}{1}{R}{5} & \MachineState{36}{0}{L}{105}{1}{L}{34} & \MachineState{67}{0}{L}{62}{1}{L}{66} \\
+\MachineState{6}{0}{R}{7}{1}{L}{6} & \MachineState{37}{1}{R}{28}{1}{R}{7} & \MachineState{68}{0}{L}{67}{1}{L}{181} \\
+\MachineState{7}{1}{R}{28}{1}{L}{2} & \MachineState{38}{1}{R}{38}{1}{R}{30} & \MachineState{69}{0}{R}{60}{1}{R}{170} \\
+\MachineState{8}{0}{L}{1}{1}{L}{8} & \MachineState{39}{1}{R}{37}{0}{L}{25} & \MachineState{70}{0}{L}{69}{1}{R}{59} \\
+\MachineState{9}{0}{L}{8}{1}{L}{9} & \MachineState{40}{1}{R}{38}{1}{L}{39} & \MachineState{71}{0}{L}{70}{1}{L}{70} \\
+\MachineState{10}{0}{L}{9}{1}{L}{10} & \MachineState{41}{0}{L}{176}{1}{L}{167} & \MachineState{72}{0}{L}{163}{1}{R}{75} \\
+\MachineState{11}{0}{L}{10}{1}{L}{11} & \MachineState{42}{0}{L}{185}{1}{L}{180} & \MachineState{73}{0}{L}{63}{0}{L}{26} \\
+\MachineState{12}{0}{L}{11}{1}{L}{12} & \MachineState{43}{0}{L}{42}{1}{L}{140} & \MachineState{74}{0}{L}{72}{1}{L}{162} \\
+\MachineState{13}{0}{L}{12}{1}{L}{13} & \MachineState{44}{0}{L}{57}{1}{L}{72} & \MachineState{75}{0}{L}{66}{1}{L}{74} \\
+\MachineState{14}{0}{L}{13}{1}{L}{14} & \MachineState{45}{0}{L}{44}{1}{L}{43} & \MachineState{76}{0}{L}{75}{1}{L}{59} \\
+\MachineState{15}{0}{L}{14}{1}{L}{15} & \MachineState{46}{0}{L}{45}{1}{L}{136} & \MachineState{77}{0}{L}{162}{1}{L}{154} \\
+\MachineState{16}{0}{L}{15}{1}{L}{16} & \MachineState{47}{0}{L}{46}{1}{L}{106} & \MachineState{78}{0}{L}{124}{1}{L}{77} \\
+\MachineState{17}{0}{L}{16}{1}{L}{17} & \MachineState{48}{0}{L}{159}{0}{L}{11} & \MachineState{79}{0}{L}{78}{1}{L}{76} \\
+\MachineState{18}{0}{L}{3}{1}{L}{18} & \MachineState{49}{0}{L}{182}{1}{L}{170} & \MachineState{80}{0}{L}{79}{1}{L}{71} \\
+\MachineState{19}{0}{L}{18}{1}{L}{19} & \MachineState{50}{0}{L}{49}{1}{L}{48} & \MachineState{81}{0}{L}{80}{1}{L}{68} \\
+\MachineState{20}{0}{L}{19}{1}{L}{20} & \MachineState{51}{0}{L}{50}{1}{L}{47} & \MachineState{82}{0}{L}{81}{1}{L}{159} \\
+\MachineState{21}{0}{L}{20}{1}{L}{21} & \MachineState{52}{1}{R}{39}{1}{L}{41} & \MachineState{83}{1}{L}{16}{0}{L}{22} \\
+\MachineState{22}{0}{L}{21}{1}{L}{22} & \MachineState{53}{0}{L}{149}{1}{L}{51} & \MachineState{84}{0}{L}{82}{1}{L}{65} \\
+\MachineState{23}{0}{L}{22}{1}{L}{23} & \MachineState{54}{0}{L}{53}{1}{L}{149} & \MachineState{85}{0}{R}{135}{0}{L}{23} \\
+\MachineState{24}{0}{L}{23}{1}{L}{24} & \MachineState{55}{0}{L}{174}{1}{R}{50} & \MachineState{86}{0}{L}{85}{1}{L}{176} \\
+\MachineState{25}{0}{L}{24}{1}{L}{25} & \MachineState{56}{0}{L}{171}{1}{L}{173} & \MachineState{87}{1}{R}{38}{1}{L}{0} \\
+\MachineState{26}{0}{L}{25}{1}{L}{26} & \MachineState{57}{0}{R}{174}{1}{L}{158} & \MachineState{88}{0}{L}{87}{1}{L}{86} \\
+\MachineState{27}{0}{L}{26}{1}{L}{27} & \MachineState{58}{0}{R}{49}{1}{R}{61} & \MachineState{89}{0}{L}{88}{1}{L}{0} \\
+\MachineState{28}{0}{L}{31}{1}{R}{28} & \MachineState{59}{0}{L}{58}{1}{R}{164} & \MachineState{90}{0}{L}{89}{1}{L}{84} \\
+\MachineState{29}{1}{R}{30}{1}{R}{29} & \MachineState{60}{0}{L}{148}{1}{L}{57} & \MachineState{91}{0}{L}{90}{1}{L}{54} \\
+\MachineState{30}{0}{L}{29}{0}{R}{31} & \MachineState{61}{0}{L}{60}{1}{R}{79} & \MachineState{92}{0}{L}{91}{1}{R}{101} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection*{States 93--185}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular}{@{}rll@{\hspace{1.1em}}rll@{\hspace{1.1em}}rll@{}}
+\toprule
+State & Read 0 & Read 1 & State & Read 0 & Read 1 & State & Read 0 & Read 1 \\
+\midrule
+\MachineState{93}{0}{L}{83}{1}{L}{73} & \MachineState{124}{0}{L}{123}{0}{R}{22} & \MachineState{155}{0}{L}{154}{1}{R}{45} \\
+\MachineState{94}{0}{L}{140}{1}{L}{150} & \MachineState{125}{0}{L}{122}{0}{L}{12} & \MachineState{156}{0}{L}{133}{0}{L}{20} \\
+\MachineState{95}{0}{L}{94}{1}{L}{104} & \MachineState{126}{1}{R}{39}{1}{L}{125} & \MachineState{157}{0}{L}{118}{1}{L}{156} \\
+\MachineState{96}{0}{L}{95}{1}{L}{153} & \MachineState{127}{0}{L}{126}{1}{R}{157} & \MachineState{158}{0}{L}{157}{1}{L}{132} \\
+\MachineState{97}{0}{L}{96}{1}{L}{92} & \MachineState{128}{0}{L}{127}{1}{L}{124} & \MachineState{159}{0}{L}{154}{1}{L}{158} \\
+\MachineState{98}{1}{R}{39}{1}{L}{97} & \MachineState{129}{1}{R}{28}{0}{L}{24} & \MachineState{160}{0}{L}{186}{1}{L}{150} \\
+\MachineState{99}{0}{L}{98}{0}{L}{20} & \MachineState{130}{0}{L}{83}{1}{L}{128} & \MachineState{161}{0}{L}{146}{0}{L}{11} \\
+\MachineState{100}{0}{L}{135}{1}{L}{104} & \MachineState{131}{0}{L}{130}{1}{L}{122} & \MachineState{162}{0}{L}{161}{1}{L}{132} \\
+\MachineState{101}{0}{L}{100}{1}{L}{99} & \MachineState{132}{0}{L}{131}{1}{L}{104} & \MachineState{163}{0}{L}{162}{1}{L}{148} \\
+\MachineState{102}{0}{L}{101}{1}{L}{121} & \MachineState{133}{1}{R}{176}{0}{L}{11} & \MachineState{164}{0}{L}{155}{1}{R}{49} \\
+\MachineState{103}{1}{R}{176}{1}{L}{102} & \MachineState{134}{0}{R}{157}{0}{L}{24} & \MachineState{165}{0}{L}{164}{1}{L}{159} \\
+\MachineState{104}{1}{R}{15}{1}{R}{128} & \MachineState{135}{0}{L}{104}{1}{L}{134} & \MachineState{166}{0}{L}{165}{1}{L}{155} \\
+\MachineState{105}{0}{L}{103}{1}{L}{107} & \MachineState{136}{0}{L}{135}{1}{L}{132} & \MachineState{167}{1}{R}{38}{0}{L}{25} \\
+\MachineState{106}{0}{L}{104}{1}{R}{153} & \MachineState{137}{1}{L}{13}{0}{L}{25} & \MachineState{168}{0}{L}{147}{1}{L}{158} \\
+\MachineState{107}{0}{L}{106}{1}{L}{160} & \MachineState{138}{0}{L}{137}{1}{L}{85} & \MachineState{169}{0}{L}{168}{1}{L}{136} \\
+\MachineState{108}{1}{R}{38}{1}{R}{117} & \MachineState{139}{0}{L}{40}{1}{L}{129} & \MachineState{170}{0}{L}{149}{1}{L}{148} \\
+\MachineState{109}{0}{L}{40}{0}{L}{24} & \MachineState{140}{0}{L}{138}{1}{L}{132} & \MachineState{171}{0}{L}{146}{1}{L}{168} \\
+\MachineState{110}{1}{R}{176}{0}{L}{17} & \MachineState{141}{1}{R}{141}{0}{L}{11} & \MachineState{172}{1}{R}{141}{1}{L}{69} \\
+\MachineState{111}{0}{L}{110}{0}{L}{19} & \MachineState{142}{1}{R}{181}{1}{L}{141} & \MachineState{173}{0}{L}{172}{1}{L}{136} \\
+\MachineState{112}{0}{L}{39}{0}{L}{9} & \MachineState{143}{1}{R}{122}{1}{L}{142} & \MachineState{174}{0}{L}{173}{1}{L}{171} \\
+\MachineState{113}{0}{L}{112}{1}{L}{111} & \MachineState{144}{0}{L}{143}{1}{R}{41} & \MachineState{175}{0}{L}{55}{1}{L}{169} \\
+\MachineState{114}{0}{L}{113}{1}{L}{108} & \MachineState{145}{0}{L}{144}{1}{L}{128} & \MachineState{176}{1}{L}{15}{0}{L}{22} \\
+\MachineState{115}{0}{L}{63}{0}{L}{27} & \MachineState{146}{0}{L}{145}{1}{L}{93} & \MachineState{177}{0}{L}{175}{1}{L}{166} \\
+\MachineState{116}{1}{L}{17}{0}{L}{22} & \MachineState{147}{0}{L}{141}{1}{L}{146} & \MachineState{178}{0}{L}{177}{1}{L}{153} \\
+\MachineState{117}{0}{L}{116}{1}{L}{115} & \MachineState{148}{0}{L}{147}{1}{L}{140} & \MachineState{179}{0}{L}{178}{1}{L}{146} \\
+\MachineState{118}{1}{L}{10}{0}{L}{25} & \MachineState{149}{0}{L}{148}{1}{L}{136} & \MachineState{180}{0}{L}{169}{1}{L}{179} \\
+\MachineState{119}{0}{L}{118}{1}{L}{117} & \MachineState{150}{0}{L}{139}{1}{L}{120} & \MachineState{181}{0}{L}{57}{0}{L}{11} \\
+\MachineState{120}{1}{R}{39}{1}{L}{109} & \MachineState{151}{0}{L}{140}{1}{L}{137} & \MachineState{182}{1}{R}{141}{1}{L}{58} \\
+\MachineState{121}{0}{L}{119}{1}{L}{114} & \MachineState{152}{0}{L}{151}{1}{L}{117} & \MachineState{183}{0}{L}{182}{1}{L}{181} \\
+\MachineState{122}{1}{L}{11}{0}{R}{27} & \MachineState{153}{0}{L}{146}{1}{L}{152} & \MachineState{184}{0}{L}{183}{1}{L}{159} \\
+\MachineState{123}{1}{R}{176}{0}{L}{12} & \MachineState{154}{0}{L}{146}{1}{R}{180} & \MachineState{185}{0}{L}{184}{1}{L}{183} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
