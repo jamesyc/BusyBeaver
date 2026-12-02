@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nonhalting and ZF independence for a 180-state Turing machine"
+  description: >-
+    The exact binary Turing machine with 180 working states runs forever on
+    the blank tape if first-order Zermelo–Fraenkel set theory is consistent, and
+    ZF then cannot prove its nonhalting. If ZF is arithmetically Sigma-1-sound,
+    it cannot prove either halting or nonhalting. The sentence describes the
+    literal machine's execution on the natural numbers internal to each ZF
+    model. This gives a state bound for Busy Beaver independence.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "Nonhalting and ZF independence for a 180-state Turing machine"
+    type: original-proof
+    relationship: other
+    location: "paper/zf180.pdf and ProofSources/ZF180 in the Lean project"
+  - title: "Nonhalting and ZF independence for a 186-state Turing machine"
+    authors: ["James Chang"]
+    type: paper
+    id: "https://github.com/jamesyc/BusyBeaver/blob/cad4a97993a9fdcb1ea5d3bd7aaaa2cdf472367f/ZF186/paper/zf186.tex"
+    relationship: background
+  - title: "Negative-matrix gate for small Busy Beaver machines"
+    authors: ["Elliot Glazer"]
+    type: other
+    id: "https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt"
+    relationship: background
+  - title: "Full NF: 164 states"
+    authors: ["R. Gutin", "E. Glazer"]
+    type: other
+    id: "https://github.com/wlad-svennik/notes/tree/604f0f54fd564de283a92776e3c874ed9b529f9c/nf-bb164"
+    relationship: background
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/cad4a97993a9fdcb1ea5d3bd7aaaa2cdf472367f/ZF186"
+    relationship: builds-on
+    note: "Supplies the negative-matrix calculus, Foundation integration, and tape simulation."
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: builds-on
+    note: "Supplies the shared register proof and arithmetization architecture."
+
+status:
+  scope: >-
+    The exact blank-tape computation, unprovability of its nonhalting from ZF
+    consistency, and both unprovability directions from arithmetic Sigma-1
+    soundness. The proof covers the leading Shift of a fresh candidate,
+    the positive residual fetch, and the four shared comparisons.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: >-
+        Reused the checked ZF186 and ZF192 architecture, recovered finite
+        certificates from the literal machine table, and formalized the
+        revised comparison routines and the fetch paths.
+
+review:
+  status: agent-reviewed
+  notes: >-
+    The standalone build and 17-declaration axiom audit passed.
+    Sandboxed Comparator matched both statements, and Lean, NanoDa, and
+    con-ron accepted the proof export. See docs/reproduction.md.
+
+alignment:
+  namespace: PalomarZF180
+  statements:
+    - source: "Unprovability of nonhalting under ZF consistency and both unprovability directions under arithmetic Sigma-1 soundness."
+      lean: PalomarZF180.exact180Claim
+      module: ZF180.Solution
+      status: proved
+    - source: "Blank-tape nonhalting under ZF consistency."
+      lean: PalomarZF180.nonhalting_of_consistent
+      module: ZF180.Solution
+      status: proved

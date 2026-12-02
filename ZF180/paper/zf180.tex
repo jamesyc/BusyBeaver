@@ -1,0 +1,700 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Nonhalting and ZF independence for a 180-state Turing machine},
+  pdfauthor={James Chang}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\Ione}{\mathsf{I}\Sigma_1}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\Shift}{\mathsf{Shift}}
+\newcommand{\MP}{\mathsf{MP}}
+\newcommand{\AX}{\mathsf{AX}}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Nonhalting and ZF independence\\for a 180-state Turing machine}
+\author{James Chang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an explicit two-symbol Turing machine with 180 working states.
+If first-order Zermelo--Fraenkel set theory is consistent, the machine
+runs forever from a blank tape and ZF does not prove its nonhalting.
+Arithmetic $\Sigma_1$-soundness of ZF also excludes a proof of halting.
+The machine implements a nine-register search for a contradiction in a
+coded calculus. Each new candidate begins with a shift of the formula
+stack, and the proof of completeness accounts for this shift in arbitrary
+models of Peano arithmetic. The proof for the literal transition table
+is formalized in Lean~4.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+03F30, 03D10.
+
+\section{Introduction}\label{sec:intro}
+
+Yedidia and Aaronson~\cite{yedidia-aaronson} constructed a Turing machine
+whose blank-tape behavior is independent of ZFC under a soundness
+hypothesis. Here we give a machine for first-order Zermelo--Fraenkel set
+theory, denoted by $\ZF$. Our machine has 180 working states. It uses
+the register program and calculus underlying ZF186~\cite{zf186} and
+ZF192~\cite{zf192}, with a different choice of physical register slots
+and a change to the start of each search candidate.
+
+For a closed arithmetic sentence $\varphi$, write $\varphi^\omega$ for
+its interpretation in the natural numbers of a model of $\ZF$.
+Arithmetic $\Sigma_1$-soundness of $\ZF$ means that for every closed
+arithmetic $\Sigma_1$ sentence $\varphi$, if $\ZF\vdash\varphi^\omega$,
+then $\mathbb N\models\varphi$.
+
+\begin{theorem}\label{thm:main}
+Let $M$ be the machine in Appendix~\ref{app:table}. There is a closed
+set-theoretic sentence $H$ that asserts, in every model of $\ZF$, the
+existence of a blank-tape halting history of $M$ in the internal natural
+numbers.
+\begin{enumerate}
+\item If $\ZF$ is consistent, $M$ runs forever from the blank tape and
+  $\ZF\nvdash\neg H$.
+\item If $\ZF$ is arithmetically $\Sigma_1$-sound, then $\ZF\nvdash H$
+  and $\ZF\nvdash\neg H$.
+\end{enumerate}
+\end{theorem}
+
+The proof uses two directions of simulation. Over $\mathbb N$, a halt
+produces a derivation of a formula that is false in every model of
+$\ZF$. For the converse, we turn an internally coded refutation of a
+calibrated arithmetic theory $T$ into a halting history in each model of
+Peano arithmetic ($\PA$). First-order completeness then gives a
+$\PA$ proof that nonhalting implies $\Con(T)$.
+
+\clearpage
+\section{The machine and its register program}\label{sec:machine}
+
+The tape is indexed by $\mathbb Z$, with alphabet $\{0,1\}$. The machine
+starts in state $0$, reading cell $0$ of the all-zero tape. A transition
+$(q,b,w,D,t)$ reads $b$ in state $q$, writes $w$, moves one cell in
+direction $D$, and enters $t$. There are two rows for each working state
+$0\le q\le179$. The only row that enters the terminal state $180$ is
+$(177,0,0,\mathsf L,180)$. The machine-readable table is
+\code{data/zf180.tm}, with SHA-256 digest
+\begin{quote}\small
+\nolinkurl{1d4d03fbb00ec2bac804a673be7d6d70ab2469ef21ced1fbee59aa38cb11d329}.
+\end{quote}
+
+\subsection{Tape frames and initialization}
+
+At an instruction boundary the head reads cell $36$ of a $45$-cell
+window in state $179$. If $a_0a_1\cdots$ is the site address in traversal
+order, cell $36-i$ holds $1-a_i$. Unused address cells are ones. Cells
+$37$ through $44$ hold \texttt{01111110}. To the left of the window,
+reading leftward, there are $m$ padding ones, two delimiter zeros, and
+nine unary blocks $1^{v+1}0$. An unbounded blank exterior follows the
+last block. The right exterior may be any binary word of finite support.
+
+Number the physical register slots from $0$ in order of increasing
+distance from the delimiter. In native register order $0,\ldots,8$ the
+physical slots are
+\[
+  (5,6,2,7,1,8,0,3,4).
+\]
+We call the window, padding and register file together a frame.
+
+\begin{lemma}[Startup]\label{lem:startup}
+After $62{,}736$ steps from the blank tape, the machine is at decoder
+site $21$ in state $179$, with the head at absolute cell $-22$.
+Its frame has $111$ padding ones. Physical slot $0$ holds $3$ and the
+other slots hold zero. The right-exterior ones are at head-relative
+offsets $9$, $13$, and $16$ through $21$.
+\end{lemma}
+
+\begin{proof}
+The packed evaluator stores the two half tapes as binary integers, with
+the nearest cells in their low bits. Seven intervals of $8{,}000$ steps
+and a final interval of $6{,}736$ steps give the checkpoint. Lean
+verifies the eight intervals and the expansion of the final packed
+configuration into the stated frame. Each interval ends in a working
+state. The packed moves agree with the ordinary tape moves, so the
+whole prefix is a run from blank input.
+\end{proof}
+
+Native counter $25$ corresponds to decoder site $21$. At the frame in
+Lemma~\ref{lem:startup}, native register $6$ holds $3$ and the other
+native registers hold zero. Lean also checks that the clean native
+configuration for candidate $2$ reaches this configuration in $87$
+instructions. The corresponding decoder program takes $76$ instructions.
+
+\subsection{Decoder and unary register operations}
+
+A window trace starts with the head at the root. It stops at the next
+root visit, at the halt, or just as the head crosses the left edge in
+a register selector. For an arithmetic instruction, the trace preserves
+a one in window cell $0$. The return trace starts in cell $1$ in state
+$28$ after a successful update or in state $29$ after a zero test.
+Both traces read only cells inside the window. They therefore work
+with arbitrary exteriors consistent with a frame.
+
+Starting at the window of Lemma~\ref{lem:startup}, the source checker
+follows every successor and both test-and-decrement branches. It recovers
+$1{,}743$ increments, $1{,}325$ test-and-decrements, $318$ jumps and one
+halt, for a total of $3{,}387$ sites. The arithmetic instructions have
+$4{,}393$ return traces. The longest window segment has $130$ transitions.
+
+To select slot $r$, the increment and decrement scans start in states
+$9+r$ and $19+r$. Both scans go left on ones and drop one level on each
+zero. Two zeros belong to the delimiter and $r$ to earlier blocks, so
+the scan reaches the first one of the requested block. The rest of
+the operation is independent of the address.
+
+For a decrement, states $3$ and $4$ inspect the cell just beyond the
+first one of the block. If it is the separator, state $5$ scans right
+and crosses each isolated separator through states $3$ and $4$. The
+two delimiter zeros send the scan to state $29$, leaving the frame
+unchanged. If the inspected cell is a second one, the machine erases
+it and starts a rightward scan in state $6$, with a zero marker just
+left of the head. On the body of a block the scan changes
+\texttt{01} to \texttt{10}, and across an isolated separator it changes
+\texttt{001} to \texttt{010}. In each case the marker advances. At the
+delimiter the scan enters state $28$. The selected block has lost one
+one, and the delimiter and register file have shifted one cell left.
+
+For an increment, states $1$ and $2$ scan left, changing the selected
+separator to one and carrying the separator through the blocks farther
+left. The turn at the blank exterior starts the same rightward marker
+scan. This leaves the selected block one cell longer and moves the
+delimiter and file one cell left. The other register values are
+preserved. An increment or a positive decrement thus adds one padding
+cell. State $28$ or $29$ crosses the padding and the preserved one in
+cell $0$, leaving the head at the start of the checked return trace.
+
+\subsection{Native control and standard halting}
+
+Order the decoder sites by decreasing packed window value. Expand each
+increment with a nonconsecutive successor into an increment and a jump,
+and insert a jump on each positive decrement branch that returns to
+the same site. This gives $4{,}366$ rows. Put the four comparison blocks
+into the same ten-row layout by removing two local jumps and adding
+one exit jump in each. Place the fetch and restore loops' shared register
+test at native row $32$, with jumps at rows $26$ and $33$.
+This gives the $4{,}363$ native rows used in the proof. The alignment maps
+a native counter to the decoder site reached after unconditional jumps.
+Native jumps preserve the aligned counter and register values.
+The remaining instructions agree with their aligned instructions under
+the register permutation. Their successor counters agree after at most
+three decoder jumps. Lean checks these facts at every native row. Native
+jump chains also have length at most three. The halt is at native row
+$10$ and decoder site $9$.
+
+\begin{lemma}[Standard simulation]\label{lem:standard}
+Over $\mathbb N$, the blank-tape machine halts if and only if the native
+program terminates from the clean candidate-three configuration.
+\end{lemma}
+
+\begin{proof}
+The startup puts the tape in the frame for that configuration. A finite
+native run lifts to a tape run by the alignment, the window traces, and
+the unary register operations. At native site $10$ the halt trace
+reaches state $180$. An infinite native run contains infinitely many
+non-jump instructions by the bound on jump chains. Every simulated
+nonhalting instruction takes a positive number of tape steps, so such a
+run yields arbitrarily long nonhalting prefixes. The literal table is
+deterministic, which excludes a finite halting history in this case.
+\end{proof}
+
+\section{The refutation search}\label{sec:search}
+
+\subsection{Stores and commands}
+
+The native program searches for a derivation of code $1$ in the calculus
+$C$ of Appendix~\ref{app:calculus}. This code denotes $x_0\in x_0$.
+The search retains a store $(t,w,d,h)$, initially all zero. Native
+registers $2,0,3,7$ hold $t,w,d,h$, respectively. Registers $6$ and $1$
+hold the candidate counter and the residual command pointer.
+
+Put $\pair{a}{b}=(a+b)(a+b+1)/2+b$. Given a residual pointer $k$,
+the commands $\Shift$, $\MP(x)$, and $\AX(a,x,y)$ have codes
+\[
+   \pair{0}{k},\qquad
+   \pair{1}{\pair{x}{k}},\qquad
+   \pair{a+2}{\pair{y}{\pair{x}{k}}}.
+\]
+A positive pointer $p$ executes the command coded by $p-1$.
+Its residual pointer is at most $p-1$, since each component of a
+Cantor pair is at most the pair's code. Pointer zero ends the word.
+The command entry sites are $4351$, $4244$, and $50$, respectively.
+
+\begin{description}
+\item[$\Shift$] The machine halts if $t+h=1$. Otherwise it moves $h$
+  to $t$, pops the stack $w$ into $h$, and leaves $d$ unchanged.
+  The empty stack pops to code zero and remains empty.
+\item[$\MP(x)$] Put $v=d+x$. If $h$ is the code of $t\to v$, set
+  $t=v$ and push zero. Otherwise set $t=0$ and preserve the stack.
+  In both cases leave $d=v$ and $h=0$.
+\item[$\AX(a,x,y)$] Set $D=d+x$ and $G=h+y$. Place the seven heads
+  of Appendix~\ref{app:calculus} at $(a,D,G;d)$ above the
+  generalization of the incoming $h$ with binder $d$ and the incoming
+  $t$, followed by the old stack. Put the gate at $(a,D,G)$ in $t$
+  when $a$ differs from $D$ and $G$, and put zero in $t$ otherwise.
+  Clear $d$ and $h$.
+\end{description}
+
+Transfer and copy loops implement addition and comparison. The Cantor
+unpairing loop follows the diagonals $a+b=\text{constant}$ by
+decrementing its input, with separate registers for the two
+coordinates. The command proofs use the same loops for pointers,
+formulas and stacks. Induction on the loop counters gives the
+specifications in every model of $\PA$.
+
+\subsection{The comparison routine}
+
+The Shift halt test, the two axiom-command gates, and the modus ponens
+test use the same comparison routine. The loop decrements both operands
+as long as both are positive. A successful round returns to a second
+copy of the first test. If both operands run out together, the program
+takes the equality exit. Otherwise the cleanup drains register $8$,
+then register $7$. The final test of register $8$ takes the inequality
+exit because that register is already zero.
+
+The Lean proof uses separate inductions for the two drains and one
+induction for comparison from either copy of the first test. These
+inductions give the two exits with both operands zero and the other
+registers preserved in any model of $\PA$.
+
+\subsection{The first command of a candidate}
+
+The increment at native row $28$ targets register $5$ in ZF180.
+In ZF186 it targets register $1$~\cite{zf186}. This changes the effect
+of a fetch at residual pointer zero.
+
+\begin{lemma}[Fresh fetch]\label{lem:fresh}
+At native counter $25$, suppose the candidate is $n$, the residual
+pointer is zero, and the auxiliary registers $4,5,8$ are zero. The
+program increments the candidate counter and enters the $\Shift$
+body with residual pointer $n$ and the original store.
+\end{lemma}
+
+\begin{proof}
+The drain loop consumes register $6$ and puts one copy of $n$ into
+register $5$ and one into register $8$. The restore loop consumes
+register $8$ and ends at row $34$ with register $6$ equal to $n+1$.
+Register $1$ is still zero, so the unpairing countdown takes its
+zero branch. The loop at row $42$ transfers the copy in register $5$
+to register $1$. At row $48$ the command tag in register $4$ is zero
+and the residual pointer in register $1$ is $n$. The dispatcher
+therefore enters $\Shift$ with that pointer. The store registers are
+unchanged. The drain and transfer calculations are inductions in
+arithmetic, so the result holds for $n$ in any model of $\PA$.
+\end{proof}
+
+Thus the live pointer at the start of candidate $n$ is
+$\pair{0}{n}+1$. The initial shift participates in the halt test
+and can modify the retained store.
+
+For a positive residual pointer, row $25$ subtracts one from the
+pointer and row $26$ jumps to the restore test at row $32$.
+Register $8$ is zero at dispatch, so the zero branch goes to row $34$.
+The unpairing loop at that row decodes the decremented pointer, with
+the candidate and store preserved by the extra test.
+
+\subsection{Soundness and completeness}
+
+\begin{lemma}[Refutations and search]\label{lem:search}
+In the standard natural numbers a native halt from the clean
+candidate-three configuration implies a derivation of code $1$ in
+$C$. In every model of $\PA$, a coded $C$-refutation implies a
+coded native halting history from that configuration.
+\end{lemma}
+
+\begin{proof}
+For soundness, $t$ and $h$ and every entry of $w$ are derivable in
+$C$. Initially all formula codes are zero. The axiom command
+preserves the invariant by the schemas and generalization, with
+$d\le d+x$ for the restricted head. The successful modus ponens
+test infers its conclusion from $t$ and $h$. A failing test
+leaves a truth code in $t$. Shift only moves formulas until it
+finds $t+h=1$, which implies that $t=1$ or $h=1$. This includes the
+shift at the beginning of a candidate.
+
+For completeness, fix an internally coded derivation of $1$.
+The compilation of Appendix~\ref{app:compiler} gives a positive
+pointer $p\ge4$ for a word that halts from every store. For candidate
+$p$, Lemma~\ref{lem:fresh} first executes a shift. If that shift halts,
+the search has already succeeded. Otherwise the residual pointer is
+$p$, and the compiled word halts from the resulting store.
+
+Induction on the residual pointer proves that each candidate either
+halts or returns with its counter advanced by one. A second induction
+on the candidate counter gives a halting history by candidate $p$.
+The inductions concatenate internally coded histories in $\PA$.
+They apply to a refutation whose length is nonstandard in the given
+model.
+\end{proof}
+
+\section{Arithmetization and independence}\label{sec:independence}
+
+\subsection{Coded histories in arithmetic}
+
+In arithmetic, represent a tape configuration by $(q,\ell,b+2r)$.
+Here $\ell$ encodes the cells strictly to the left of the head, $b$ is
+the scanned bit, and $r$ encodes the cells strictly to the right.
+A right move writing $w$ changes the two tape numerals to
+$(w+2\ell,r)$. For a left move express $\ell=c+2u$ with $c<2$.
+The new pair is $(u,c+2w+4r)$. These operations and the literal
+transition table give a primitive recursive step relation.
+
+Use nested Cantor pairing for configurations and the list constructor
+$(x,y)\mapsto\pair{x}{y}+1$, with zero for the empty list.
+A halting history is a coded list rooted at the blank initial
+configuration, with a valid step at every adjacent pair and a terminal
+configuration at its head. The arithmetic sentence $H_{\rm ar}$ for
+such a list is equivalent over $\PA$ to a $\Sigma_1$ sentence.
+Indeed, the checks have $\Sigma_1$ representations and terminal
+control is the finite test that the state differs from every working
+state. Take $H=H_{\rm ar}^{\omega}$. The representation theorem in
+Lean identifies it with the literal blank-tape history predicate in
+every model of $\ZF$.
+
+\begin{lemma}[Internal simulation]\label{lem:internal}
+In every model of $\PA$, a coded native halting history from the clean
+candidate-three configuration gives a coded halting history of $M$
+from blank input.
+\end{lemma}
+
+\begin{proof}
+In the model, start with the coded startup history. The frame relation
+records a native state and its aligned decoder site with the same
+register values in unary, together with the padding length and right
+exterior. For each native step the alignment and the window contracts
+extend the tape history. Outside the window, induction on the block
+lengths and the distance to the return site gives the coded trace of
+the register operation. The frame relation is arithmetical, so
+induction along an internally coded native history applies even to
+nonstandard lengths. At native site $10$ the halt trace ends the
+tape history.
+\end{proof}
+
+\subsection{An auxiliary arithmetic theory}
+
+We use the calibration of the calculus $C$ developed for ZF186 and
+ZF192~\cite{zf186,zf192}. Here are the definitions and the properties
+needed in the reduction. For a closed set sentence $\theta$, put the
+sentence $\theta\land\top^e$ into a theory $U$ when $e$ codes a
+derivation in $C$ of the translation of $\theta$. The term $\top^e$
+denotes a fixed syntactic padding by truth that recovers $e$. Similarly,
+for a closed arithmetic sentence $\sigma$, put $\sigma\land\top^e$
+into $T$ when $e$ codes a derivation of $K(\sigma)$ in $C$. The
+certificate is recoverable from the axiom itself. Thus the axiom
+predicate of $T$ is $\Delta_1$ over $\Ione$.
+
+The translation $K$ comes from an interpretation of $\ZF$ in $U$.
+First identify objects with the same membership behavior in both
+arguments. The hull schema yields an empty object $e_0$. Mark the
+objects containing $e_0$. On the marked objects take the quotient by
+set-coded membership bisimulation, using the marked members of each
+object. The internally well-founded part of this quotient gives the
+interpreted model of $\ZF$. The hull schema supplies the witness sets
+for its axioms. The formula $K(\sigma)$ asserts that $\sigma$ holds
+in the natural numbers of the interpreted model for each empty
+marker.
+
+\begin{lemma}[Calibration]\label{lem:calibration}
+The theory $T$ deductively extends $\Ione$. It is consistent if
+$\ZF$ is consistent. For every closed arithmetic sentence $\sigma$,
+if $\ZF\vdash\sigma^\omega$, then $T\vdash\sigma$. In every model
+of $\PA$, an internally coded refutation of $T$ gives an internally
+coded refutation in $C$.
+\end{lemma}
+
+\begin{proof}
+A model of $\ZF$ satisfies the $C$-derivations recorded by the axioms.
+Interpreting them at an empty marker gives a model of $T$. Conversely,
+if $\ZF\vdash\sigma^\omega$, then $K(\sigma)$ holds in every model of
+$U$ by the interpretation just described. First-order completeness gives
+a proof in $U$. Translate this proof into $C$ and replace each use of a
+$U$ axiom by its recorded derivation. The result is a certificate
+for a $T$ axiom with conjunct $\sigma$. Applying this to arithmetic
+axioms proves the extension claim.
+
+For the internal refutation claim, translate a coded proof of contradiction
+from $T$ line by line using a parameter for an empty marker. The padded
+axioms supply the needed translations at that marker. The result is a
+contradiction over $U$ under the marker hypothesis. The hull schema
+proves that an empty marker exists, so the hypothesis can be discharged.
+Substitute the recorded $C$-derivations for the $U$ axioms in the
+resulting refutation. The translation and substitution are arithmetized
+inductions on the coded proof.
+\end{proof}
+
+\subsection{Proof of the main theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume that $\ZF$ is consistent and take a model by first-order
+completeness. All axioms of $C$ hold under every assignment in this
+model. Modus ponens and generalization preserve this property.
+Foundation makes $x_0\in x_0$ false under every assignment, so $C$
+has no derivation of $1$. Lemmas~\ref{lem:standard} and~\ref{lem:search}
+now give blank-tape nonhalting.
+
+For unprovability, combine the internal direction of
+Lemmas~\ref{lem:calibration} and~\ref{lem:search} with
+Lemma~\ref{lem:internal}. The result holds in every model of $\PA$.
+By first-order completeness,
+\[
+ \PA\vdash \neg\Con(T)\longrightarrow H_{\rm ar},
+ \qquad
+ \PA\vdash \neg H_{\rm ar}\longrightarrow\Con(T).
+\]
+A $\ZF$ proof of $\neg H$ would therefore give a proof of
+$\Con(T)^\omega$ in $\ZF$. Calibration would give $T\vdash\Con(T)$.
+Under consistency of $\ZF$, the theory $T$ is consistent, has a
+$\Delta_1$ axiom predicate and extends $\Ione$. G\"odel's second
+incompleteness theorem excludes this proof~\cite{godel}.
+
+If $\ZF$ is arithmetically $\Sigma_1$-sound, it is consistent, since
+an inconsistent theory proves the interpretation of $0=1$. A
+$\ZF$ proof of $H$ would imply that the $\Sigma_1$ presentation of
+$H_{\rm ar}$ is true in $\mathbb N$. This would give a finite
+blank-tape halting history, contrary to nonhalting.
+\end{proof}
+
+\section{Lean verification}\label{sec:lean}
+
+The standalone module \code{ZF180.Challenge} presents the literal
+table and the halting predicate in a model of $\ZF$. The corresponding
+declarations in \code{ZF180.Solution} are
+\begin{quote}\small
+\code{PalomarZF180.exact180Claim}\\
+\code{PalomarZF180.nonhalting_of_consistent}.
+\end{quote}
+The first gives the set-theoretic sentence and both conditional
+unprovability claims. The second gives blank-tape nonhalting from
+consistency. The certificate files cover the eight startup intervals,
+both register prefixes, all decoder sites, and all native rows. The
+source checker recovers these finite data directly from the table and
+also checks the printed appendix. The axiom audit covers both
+compared declarations and fifteen supporting declarations. Its
+permitted axioms are \code{propext}, \code{Classical.choice}, and
+\code{Quot.sound}.
+
+The Lean project is in the \code{ZF180} directory of the
+\href{https://github.com/jamesyc/BusyBeaver}{BusyBeaver repository}.
+It uses Lean~4.35.0, pinned Mathlib and bundled Foundation~\cite{foundation}.
+From that directory, the following commands verify the package and run
+the audit.
+\begin{verbatim}
+bash scripts/check.sh
+lake exe cache get
+LEAN_NUM_THREADS=3 bash scripts/check.sh --full
+\end{verbatim}
+The Mathlib cache is optional. The script
+\code{scripts/verify-comparator.sh} runs the sandboxed statement
+comparison and replays the export with Lean, NanoDa and con-ron.
+
+\paragraph{Acknowledgments.}
+The negative-matrix gate is due to Elliot Glazer~\cite{glazer}.
+The Full NF notes of R.~Gutin and E.~Glazer~\cite{nf164} informed the
+search for a smaller machine. Their construction reassociates the source
+tree, fuses register instructions with continuation jumps, and reorders
+the physical register blocks. They shorten the decoder guard to merge
+two checking states and use the two read branches of state~0 for blank
+initialization and normal computation.
+The Lean development builds on ZF186 and ZF192. ChatGPT assisted with
+the formalization, recovery of the finite certificates, verification
+and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{yedidia-aaronson}
+Adam Yedidia and Scott Aaronson.
+\newblock A relatively small Turing machine whose behavior is independent
+  of set theory.
+\newblock \href{https://arxiv.org/abs/1605.04343}{arXiv:1605.04343}, 2016.
+
+\bibitem{zf186}
+James Chang.
+\newblock Nonhalting and ZF independence for a 186-state Turing machine.
+\newblock 2026.
+\href{https://github.com/jamesyc/BusyBeaver/blob/cad4a97993a9fdcb1ea5d3bd7aaaa2cdf472367f/ZF186/paper/zf186.pdf}{Paper}
+and
+\href{https://github.com/jamesyc/BusyBeaver/tree/cad4a97993a9fdcb1ea5d3bd7aaaa2cdf472367f/ZF186}{Lean formalization}.
+
+\bibitem{zf192}
+James Chang.
+\newblock Conditional ZF-independence of a 192-state Turing machine.
+\newblock 2026.
+\href{https://github.com/jamesyc/BusyBeaver/blob/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192/paper/zf192.pdf}{Paper}
+and
+\href{https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192}{Lean formalization}.
+
+\bibitem{glazer}
+Elliot Glazer.
+\newblock Negative-matrix gate for small Busy Beaver machines.
+\newblock \href{https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt}{K215 research notes}.
+
+\bibitem{nf164}
+R.~Gutin and E.~Glazer.
+\newblock Full NF: 164 states.
+\newblock \href{https://github.com/wlad-svennik/notes/tree/604f0f54fd564de283a92776e3c874ed9b529f9c/nf-bb164}{Research notes and verification package}, 2026.
+
+\bibitem{godel}
+Kurt G\"odel.
+\newblock \"Uber formal unentscheidbare S\"atze der \emph{Principia
+  Mathematica} und verwandter Systeme I.
+\newblock \emph{Monatshefte f\"ur Mathematik und Physik}, 38:173--198,
+  1931. \href{https://doi.org/10.1007/BF01700692}{doi:10.1007/BF01700692}.
+
+\bibitem{foundation}
+FormalizedFormalLogic contributors.
+\newblock Foundation.
+\newblock \href{https://github.com/FormalizedFormalLogic/Foundation}{Lean library for mathematical logic}.
+
+\end{thebibliography}
+
+\appendix
+\section{The coded calculus and compiler}\label{app:calculus}
+
+\subsection{Formula codes and axiom schemas}
+
+Use the constructors
+\[
+ I(a,b)=4\pair{a}{b},\qquad M(a,b)=4\pair{a}{b}+1,\qquad
+ Q_i(a)=4\pair{a}{i}+2,\qquad E(a,b)=4\pair{a}{b}+3.
+\]
+They encode implication, membership, universal quantification, and
+equality, respectively. Code $0$ denotes truth and $F=1$ denotes
+$x_0\in x_0$. Write $a\to b$ for $I(a,b)$, associating to the right.
+The heads at $(a,d,h;u)$ are
+\begin{align*}
+ A_1 &= Q_d(a)\to Q_d(a\to h)\to Q_d(h),\\
+ A_2 &= Q_d(E(h,d)\to F)\to F,\\
+ A_3 &= E(h,d)\to M(a,h)\to M(a,d),\\
+ A_4 &= M(h,d)\to E(h,a)\to M(a,d),\\
+ A_5 &= Q_d(Q_a(h))\to Q_a(Q_d(h)),\\
+ A_6 &= \bigl(Q_d(Q_d(h)\to F)\to F\bigr)\to h,\\
+ A_7 &= \bigl((h\to u)\to d\bigr)\to(d\to h)\to a\to h .
+\end{align*}
+Head $A_7$ is available when $u\le d$. Its propositional schema is
+valid for arbitrary truth values of its inputs. Modus ponens and
+universal generalization are the inference rules.
+
+\subsection{The hull schema}
+
+Assume $a\ne d$ and $a\ne h$. Define
+\begin{align*}
+ B&=Q_d(M(d,a)\to a), & R&=Q_d(B\to a),\\
+ S&=Q_a(M(a,h)\to M(a,d)), & L&=Q_h(S\to R),\\
+ K&=Q_d\bigl(Q_h(L\to a)\to M(d,a)\to F\bigr).
+\end{align*}
+The gate is
+\[
+ \bigl((E(h,d)\to Q_a(E(h,d)))\to
+       (M(h,d)\to Q_a(M(h,d)))\to Q_a(R\to K\to F)\bigr)\to F.
+\]
+The same number $a$ is a formula code and a variable label. The
+subformula bounds for the code constructors make this label fresh
+for the matrix with code $a$. The two antecedents inside the outer
+negation assert vacuity for the equality and membership atoms.
+
+With $a$ the negative matrix of a definable relation, the remaining
+part asserts an unpointed hull~\cite{zf186,glazer}. For a given domain
+element the hull contains a witness when one exists. Each hull member
+has a predecessor, and every subset of a hull member that has a
+witness has one in the hull. In $\ZF$, begin with a singleton
+containing a witness for the given element, or the empty set if there
+is none. At each step adjoin, for every subset of a current member,
+the witnesses of least rank if there are any. Replacement and union
+give the next set. The union over $\omega$ has the required closure,
+and each object added at a finite stage has its predecessor.
+When $d=h$, the matrix defines a unary condition on the target,
+and the same construction applies. Together with the ordinary heads
+this yields soundness of the calculus in models of $\ZF$.
+
+\subsection{Compiling derivations}\label{app:compiler}
+
+Let $S=\Shift$. The stack inserted by $\AX$ has
+$A_1,\ldots,A_7,Q_d(h),t$ from top to bottom, followed by the old
+stack. The heads use the updated inputs of Section~\ref{sec:search}.
+The generalization and saved top use the incoming store.
+
+The following words are used in the proof compiler. Their stated
+effects apply if they return.
+\begin{center}
+\small
+\begin{tabular}{@{}llp{0.42\linewidth}@{}}
+\toprule
+Word & Commands & Effect \\
+\midrule
+$P$ & $\AX(0,0,0)S^8\MP(0)$
+    & Pushes the incoming $t$ and clears $t,d,h$. \\
+$L$ & $\AX(0,0,0)S^{10}$
+    & Pops the old stack into $h$, preserves $t$, and clears $d$. \\
+$D$ & $\MP(1)\AX(1,0,0)S^9\MP(0)$
+    & Clears $t,d,h$ and preserves $w$ when $d=h=0$. \\
+$J_i$ & $\MP(i)$ for $i>0$, empty for $i=0$
+      & Sets $d=i$ when $t=d=h=0$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The effects follow by substitution in the store equations. Starting
+with $d=h=0$, the following words either halt or put the indicated
+code in $t$, with the original stack and $d=h=0$.
+\[
+\begin{array}{ll}
+0 & D \\
+A_j\ (1\le j\le6) & D\AX(a,d,h)S^{j+1}L^{8-j} \\
+A_7 & DJ_u\AX(a,d-u,h)S^8L \\
+\text{Gate} & D\AX(a,d,h)L^9 .
+\end{array}
+\]
+Here the inputs to the last three lines are the parameters of the
+desired head or gate, with $u\le d$ on the third line. For
+generalization at $i$, append $PJ_iS\AX(i,0,0)S^9$ to the word
+for the premise. For modus ponens run the words for $a\to b$ and
+$a$ in that order, each followed by $P$. If
+$S^2\MP(b)\AX(b,0,0)S^{10}$ returns, it leaves $b$ in $t$,
+restores the stack, and clears $d,h$. These identities give the
+compilation by induction on the derivation.
+
+For a refutation, prepend $P$ to clear the incoming formula registers
+and append $S$ to test the resulting code $1$. This word halts from
+every incoming store. Its leading axiom command has Cantor tag at
+least $2$, so its code is at least $3$ and its positive pointer is at
+least $4$, as used in Lemma~\ref{lem:search}.
+
+\clearpage
+\section{The transition table}\label{app:table}
+
+Each group gives a state $q$ and the two values of
+$\delta(q,b)=(w,D,t)$ in read-symbol order $b=0,1$.
+The working states are $0$ through $179$.
+
+\newcommand{\MachineState}[7]{#1 & $(#2,\mathsf{#3},#4)$ & $(#5,\mathsf{#6},#7)$}
+\newcommand{\MachineBlock}[2]{%
+  \subsection*{States #1}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}rcc@{\qquad}rcc@{\qquad}rcc@{}}
+  \toprule
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ &
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ &
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ \\
+  \midrule
+  #2
+  \bottomrule
+  \end{tabular}
+  \end{center}
+}
+\input{transition-table.tex}
+
+\end{document}

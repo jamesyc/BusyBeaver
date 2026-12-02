@@ -1,12 +1,13 @@
 # Busy Beaver independence proofs
 
 These Lean projects verify blank-tape halting statements for explicit binary
-Turing machines. Each project page links to its paper, exact transition
-table, theorem statement, and reproduction instructions.
+Turing machines. Each project page links to its exact transition table,
+theorem statement, reproduction instructions, and any accompanying paper.
 
 | Project | Working states | Theory |
 | --- | ---: | --- |
 | [PA196](PA196/README.md) | 196 | Peano arithmetic |
+| [ZF180](ZF180/README.md) | 180 | First-order ZF |
 | [ZF186](ZF186/README.md) | 186 | First-order ZF |
 | [ZF192](ZF192/README.md) | 192 | First-order ZF |
 | [ZF207](ZF207/README.md) | 207 | First-order ZF |
@@ -23,8 +24,8 @@ result.
 ## Reproduction and Palomar
 
 Use the Lean toolchain and check commands documented in the project you want
-to reproduce. The repository-level `scripts/check.sh` covers PA196, ZF192,
-ZF207, and ZF209.
+to reproduce. The repository-level `scripts/check.sh` covers PA196, ZF180,
+ZF186, ZF192, ZF207, ZF209, and I0-469.
 
 I3-334 is a standalone Lake project with bundled proof support and Foundation
 sources. Its [reproduction instructions](I3-334/docs/reproduction.md) cover
