@@ -7,16 +7,38 @@ on:
         description: Full source commit SHA to verify
         type: string
       project:
-        description: Project path to verify
+        description: Machine to verify
         type: choice
-        options: [PA196, ZF180, ZF186, ZF192, ZF207, ZF209, I3-334, I3-380, I0-451, I0-469]
+        options: [PA196, ZF171, ZF180, ZF186, ZF192, ZF207, ZF209, I3-334, I3-380, I0-451, I0-469]
         default: PA196
 
 permissions:
   contents: read
 
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      project: ${{ steps.project.outputs.path }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
+      - id: project
+        env:
+          COMMIT: ${{ inputs.commit || github.sha }}
+          PROJECT: ${{ inputs.project || 'PA196' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          [[ "$PROJECT" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 1
+          if [[ -f "$PROJECT/formalization/comparator.json" ]]; then PROJECT+=/formalization; fi
+          test -f "$PROJECT/comparator.json"
+          echo "path=$PROJECT" >> "$GITHUB_OUTPUT"
+
   preflight:
+    needs: resolve
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@14aa8d6b3c2f14a8540605e37144560b9a00e7e7
     with:
       repository: ${{ github.repository }}
@@ -26,6 +48,6 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: >-
-        {"project_path":"${{ inputs.project || 'PA196' }}",
-         "comparator_config_path":"${{ inputs.project || 'PA196' }}/comparator.json",
+        {"project_path":"${{ needs.resolve.outputs.project }}",
+         "comparator_config_path":"${{ needs.resolve.outputs.project }}/comparator.json",
          "authorization_relationship":"I am a responsible author or maintainer"}

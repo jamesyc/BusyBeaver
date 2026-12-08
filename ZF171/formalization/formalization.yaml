@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Conditional two-sided ZF independence of the exact 171-state machine"
+  description: >-
+    The literal blank-tape machine never halts. For one closed membership
+    sentence representing its internal run, consistency of ordinary ZF
+    precludes a ZF proof of nonhalting. Arithmetic Sigma-1 soundness precludes
+    proofs of either polarity. The source development contains the proof checker
+    translation, the arithmetic calibration, and the transferred Gödel argument.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10", "03B35"]
+sources:
+  - title: "Conditional ZF-independence of a 192-state Turing machine"
+    authors: ["James Chang"]
+    type: paper
+    id: "https://github.com/jamesyc/BusyBeaver/blob/bd3f7575b2277addb6c043201b0404d6016564be/ZF192/paper/zf192.tex"
+    relationship: background
+  - title: "173-state ZF consistency machine"
+    authors: ["H. Hernan Moraldo"]
+    type: other
+    id: "https://github.com/google-deepmind/cryptids/tree/272ee417001e81d245a497d6b3ceb1e8ecd0a380/artifacts/zf_173"
+    relationship: adapts
+related_formalizations:
+  - id: "https://github.com/google-deepmind/cryptids/tree/272ee417001e81d245a497d6b3ceb1e8ecd0a380"
+    relationship: builds-on
+    note: >-
+      ZF173 supplies the predecessor machine, simulator, proof enumerator,
+      and the connection to O'Rear's Hilbert checker in arbitrary PA models.
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/e8013f2f3288098361f53018b7e8e576ac9b1f9b/ZF180"
+    relationship: builds-on
+    note: >-
+      ZF171 reuses ZF180's Craig-padded arithmetic theory and formal
+      second-incompleteness argument through the shared ordinary-ZF modules to derive unprovability of nonhalting from ZF consistency.
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/bd3f7575b2277addb6c043201b0404d6016564be/ZF192"
+    relationship: builds-on
+    note: >-
+      ZF192 supplies the earlier conditional independence proof architecture
+      and the register-program machinery inherited through Cryptids.
+status:
+  scope: >-
+    Four public declarations are compared. They state exact standard-run
+    calibration, standard nonhalting, positive unprovability, and conditional
+    two-sided ordinary-ZF independence. The four deliberate proof holes are
+    confined to the standalone Challenge. This is the substantive project.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: "ChatGPT"
+      tool_setup: >-
+        ChatGPT contributed to the ZF171 Lean formalization and adaptation of
+        the inherited proof code. The development uses Lean 4.36.0, pinned
+        Mathlib, finite certificates, an independent Python decoder, and a Lean
+        axiom audit.
+    - method: agent
+      framework: "AgentDuel"
+      models: ["Gemini 4 Neon", "GPT-6.2 Sol"]
+      tool_setup: >-
+        AgentDuel coordinated Gemini 4 Neon and GPT-6.2 Sol in developing the
+        DAG compiler for ZF171. See the pinned contribution account at
+        https://github.com/jamesyc/BusyBeaver/blob/20f40a6263e7aa7d11ed9144e12e4852865ca238/ZF171/docs/provenance.md
+fidelity:
+  divergences: >-
+    The ZF192 theorem supplies the form of the conditional result. The ZF171
+    table and enumerator entry differ from ZF173. A new arithmetic proof
+    translation connects the imported seven-head calculus
+    to O'Rear refutation. The proof of positive unprovability uses Lean's
+    cumulative hierarchy. James Chang confirmed MIT licensing for the table.
+    Third-party sources retain their original MIT or Apache-2.0 notices.
+review:
+  status: agent-reviewed
+  notes: "Lean build, axiom audit, source checks, and local Comparator replay are recorded in ../docs/verification.md."
+alignment:
+  namespace: ZF171
+  statements:
+    - source: "Exact standard-run calibration for ZF171"
+      lean: ZF171.halts_iff_refutation
+      module: Solution
+      status: proved
+    - source: "Nonhalting of the concrete blank-tape run"
+      lean: ZF171.nonhalting
+      module: Solution
+      status: proved
+    - source: "A concrete closed halting sentence is unprovable in ordinary ZF"
+      lean: ZF171.unprovable_halting_sentence
+      module: Solution
+      status: proved
+    - source: "The arithmetic biconditional for the 171-state machine"
+      lean: ZF171.Internal.pa_proves_halting_iff_inconsistent
+      module: ZF171.Internal.PAEquivalence
+      status: proved
+    - source: "Ordinary ZF derives the O'Rear-refutation to literal-halting implication"
+      lean: ZF171.Logic.provable_orear_refutation_implies_H171
+      module: ZF171.Logic.ORearCalibration
+      status: proved
+    - source: "Conditional two-sided unprovability for one fixed sentence representing the literal machine"
+      lean: ZF171.two_sided_independence
+      module: Solution
+      status: proved
+    - source: "PA proves the seven-head-checker to O'Rear-refutation implication"
+      lean: ZF171.Logic.checker_comparison
+      module: ZF171.Calibration.Independence
+      status: proved

@@ -1,0 +1,33 @@
+import Turing.Machine.Tape.SymbolicRun
+import Turing.Machine.Tape.ModelReplay
+
+set_option warningAsError true in
+assert_not_imported Cryptids.Zf173.Core.TuringMachine
+
+open Turing.Machine.Packed Turing.Machine.Tape Turing.ArithmeticMachine
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
+open scoped FFL.FirstOrder.Arithmetic
+
+private def tiny : Machine ⟨1⟩ := Machine.ofLiteral ⟨1⟩ 1 0
+private def tinyStandard : StandardMachine := Machine.ofLiteral .standard 1 0
+private def start : WordConfig := ⟨0, true, [], [.bit false]⟩
+private def finish : WordConfig := ⟨0, false, [.bit false], []⟩
+
+example : Realizes tiny start finish :=
+  Trace.realizes (symStep_sound (carryTicks := fun _ => 0) (by simp) (by simp))
+    (replay_trace (show replay (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide))
+
+example : Trace (symStep tiny [] []) start finish :=
+  replay_trace (show replay (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide)
+
+example {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
+    Turing.Machine.Tape.Model.RealizesIn (M := M) tinyStandard start finish :=
+  Turing.Machine.Tape.Model.trace_model
+    (Turing.Machine.Tape.Model.symbolic_step (by simp) (by simp))
+    (replay_trace (show replay (symStep tinyStandard [] []) (fun c => !c.right) 1 start = some finish by decide))
+
+example {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (v : Nat → Nat) (tail : Nat) :
+    Turing.Machine.Tape.Model.wordAfter (fun i => (v i : M)) [.bit true, .rep 0] (tail : M) =
+      (packAfter v [.bit true, .rep 0] tail : M) :=
+  Turing.Machine.Tape.Model.wordAfter_cast v _ tail

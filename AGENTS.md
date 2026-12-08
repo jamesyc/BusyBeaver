@@ -1,44 +1,87 @@
 # Maintaining the proof packages
 
-Read the [paper](PA196/paper/pa196.tex), [theorem statements](PA196/docs/result.md), and
-[reproduction instructions](PA196/docs/reproduction.md) before changing the package.
+Start with the machine’s README, paper, theorem statements, and reproduction instructions.
+For PA196, read the [paper](PA196/paper/pa196.tex), [statements](PA196/docs/result.md), and
+[reproduction instructions](PA196/docs/reproduction.md).
 
-- Preserve the machine bytes, theorem statements, and explicit assumptions.
-- Keep the literal PA196 proof in the default build and both compared declarations in the axiom audit.
-- Run `bash scripts/check.sh` for packaging changes. For changes to proofs,
-  imports, or dependencies, build the affected targets and run the axiom audit.
-- Keep source identities and license notices accurate. Preserve original validation data verbatim.
-- Retain the required support libraries under their original names. Publish
-  only the PA196, ZF209, ZF207, I3-380 and ZF192 papers, proofs, machine data, and reproduction materials.
-- PA196 is a separate Lake project under `PA196/`. Its shared engine and
-  arithmetic support live under `ProofSources/PA196/Engine` and
-  `ProofSources/PA196/ArithmeticSupport`; preserve their declaration namespaces.
-- Keep build caches, private files, and experiments outside the publication tree.
-- ZF209 is a separate Lake project under `ZF209/`. Preserve its standalone
-  Challenge, exact machine bytes, and explicit consistency/soundness assumptions.
-  Keep the per-process memory cap and audit the final compared declaration.
-  Batch proof-family changes before compiling; independently replay the final proof.
-- ZF207 is a separate Lake project under `ZF207/`, derived from ZF209 with the
-  table, state renumbering, startup run and row-count lemmas replaced. The
-  same rules as ZF209 apply. Regenerate `paper/machine-table.tex` with
-  `scripts/machine_table.py`; keep `scripts/compare_zf209.py` passing.
-- I3-380 is a separate Lake project under `I3-380/`. Keep the literal
-  380-state table, standalone Challenge, and explicit consistency and
-  arithmetic soundness assumptions. Run `bash scripts/check.sh --full`
-  from `I3-380/` for proof changes, and use `comparator.json` to compare
-  `PalomarI3380.exactClaim`. Keep the paper's appendix synchronized with
-  `data/zfc-i3-native-380.tm` and preserve the decoder reference data.
-- ZF192 is a standalone Lake project. Preserve its exact table, the blank-run replay and the checked register
-  invariants. Keep both compared statements and the calibration and simulation
-  declarations in its axiom audit.
-- Push, release, or change repository visibility only on the user's instruction.
+## Package layout
 
-## General proof maintenance
+- Keep one top-level folder per machine. The root README indexes the machines and links to reproduction
+  instructions. Keep the repository license, ignore rules, and check dispatcher at the root.
+- For new or migrated machines, use `data/` for the literal table and reference data, `paper/` for TeX and
+  PDF, `docs/` for reproduction and provenance, and `scripts/` for checks, generators, and replay tools.
+  Each machine’s `scripts/check.sh` runs source checks in Python-only CI. Its `--full` mode builds and
+  audits the proof.
+- Use `formalization/` as the machine’s Lake project, with the toolchain, Lake files, manifest, and
+  machine-specific Lean modules there. Pin Lean 4.36.0 and a compatible mathlib revision. For a port, first
+  build and audit the existing layout on the target toolchain.
+- Migrate only the selected machines. Prioritize the smallest ZF, I3, and I0 machines, plus ZF192. Preserve
+  other machines’ required support libraries and declaration namespaces.
 
-- Aim for a simpler final codebase, even when that takes a larger change. Remove obsolete layers and organize modules by responsibility.
-- Reuse existing libraries and favor reusable mathematical arguments. Keep generated checks focused on concrete data.
-- Measure project-owned code separately from dependencies. Consider readability, proof size, and build cost together.
-- Preserve theorem statements, assumptions, and reference inputs. Build and audit affected proofs, replay substantial changes where supported, and report what was verified.
-- Keep papers and public artifacts self-contained and current. Verify attribution and keep private references out of published material.
-- Use the user-designated inputs. Treat supplied papers and archives as references and follow the user’s instructions for the task.
-- Keep changes uncommitted unless asked.
+## Shared library and dependencies
+
+- The repository root is the `Turing` Lake package. Migrated machines require `../..` from `formalization/`
+  and import `Turing.*`. Consult the [Turing library guide](Turing/README.md) before writing a proof and
+  update it when public imports, obligations, or workflows change.
+- Prefer existing mathlib, Foundation, and Turing results. Organize project-owned proofs by mathematical
+  object or operation under `Turing.*`. One machine is enough to justify an extraction when a related
+  machine could reuse the proof with different data or semantics.
+- Keep machine and Palomar names out of the library, including imports and comments. Machines own their
+  literal inputs, decoder certificates and leaf bounds, startup replays, compatibility with historical
+  statements, and final theorem assembly.
+- Import Foundation under its own name and publish local declarations under Turing. Check public
+  declarations and aliases with `lake env lean --run .github/checks/NamespaceOwnership.lean`. Compile
+  public consumer examples with their actual imports. Test distinct import boundaries in separate Lean
+  processes.
+- Keep modified dependencies, licenses, original validation records, and pinned provenance in `Vendor/`.
+  Mirror the complete upstream Cryptids module folder in `Vendor/Cryptids/Cryptids/`. Keep compatibility
+  patches in `Vendor/CryptidsPort/` and optional translations in its `Bridge/` package. Core Turing must
+  build without Cryptids.
+- When a vendor pin changes, update source hashes, subtree and license IDs, and patch notes. Compare the
+  prepared port from the mirror and upstream checkout. Where adapted code originated in this repo, check
+  both versions’ semantics and retain contributor notices.
+
+## Portability and verification
+
+- Keep one maintained source copy. Pin externally fetched dependencies to immutable revisions. For
+  unpublished work, document the standalone export via the machine’s `scripts/export.sh` and the common
+  `Turing/export.sh`. Include root Lake files, library sources, dependencies selected by the manifest, and
+  their notices. Build it in a fresh directory with the original checkout and removed providers off the
+  import path.
+- Keep `Challenge.lean`, `Solution.lean`, `Audit.lean`, `comparator.json`, and `formalization.yaml` at
+  the Lake project root. Preserve exact machine bytes, published declarations and types, and explicit
+  assumptions. The Challenge uses Palomar-supported statement imports. The Solution proves the claims
+  independently of Challenge placeholders. Audit every compared declaration against explicit permitted
+  axioms.
+- Add new machine folder names to the dropdown in `.github/workflows/palomar-preflight.yml`.
+  Preflight finds the project at `<machine>/formalization` or the machine root in the selected commit.
+  Keep paper, metadata, and README links synchronized.
+- Publication CI discovers machines via their check scripts and Lake manifests. Keep new package paths and
+  build inputs covered by `.github/ci.py`. The `publication` job aggregates the selected checks.
+- Run `bash check.sh` for packaging changes. For proof, dependency, or import changes, build affected
+  targets and consumers, audit axioms, and independently replay substantial changes. Record the actual
+  toolchain, checked statements, and completed replay results for the verified source.
+- Batch edits before long builds. Delegate long builds, axiom audits, and Comparator replays to a GPT-6.2
+  Sol subagent to monitor through exit and investigate failures. When only verification remains, report its
+  status and ask the user for the next task while the agent continues.
+
+## Existing machine contracts
+
+- **ZF171.** Preserve all four compared theorems and intermediate audit declarations. Compare with
+  `ZF171/docs/axioms.txt` and the independent Python decoder. Have the Lean printer enumerate the native
+  program’s own labels and check its exit status before hashing its output.
+- **PA196.** Keep the literal proof in the default build and both compared declarations in the audit.
+  Preserve the separate Lake project and the namespaces of `ProofSources/PA196/Engine` and
+  `ProofSources/PA196/ArithmeticSupport`.
+- **ZF209 and ZF207.** Preserve their standalone Challenges, exact tables, explicit assumptions, per-process
+  memory caps, final axiom audits, and independent replays. For ZF207, regenerate `paper/machine-table.tex`
+  with `scripts/machine_table.py` and keep `scripts/compare_zf209.py` passing.
+- **I3-380.** Preserve its standalone Challenge, literal table, decoder reference, and consistency and
+  arithmetic soundness assumptions. Keep the paper appendix synchronized with `data/zfc-i3-native-380.tm`.
+  Run `bash scripts/check.sh --full` from the machine folder and compare `PalomarI3380.exactClaim`.
+- **ZF192.** Preserve the standalone project, exact table, blank-run replay, checked register invariants,
+  and both compared statements. Audit the calibration and simulation declarations as well.
+
+Use the designated inputs, keep papers self-contained, and verify attribution. Keep publication artifacts
+scoped to the authorized machines and exclude caches, experiments, and private material. Leave changes
+uncommitted. Commit, push, release, or change visibility only on the user’s instruction.

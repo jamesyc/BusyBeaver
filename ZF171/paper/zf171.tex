@@ -1,0 +1,325 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,xurl}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks,pdftitle={Nonhalting and ZF independence for a 171-state Turing machine},
+  pdfauthor={James Chang}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\np}{\mathsf{np}}
+\newcommand{\sTwo}{\mathsf{s2}}
+\newcommand{\pl}{\mathsf{pl}}
+\newcommand{\Shift}{\mathsf{SHIFT}}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Nonhalting and ZF independence\\for a 171-state Turing machine}
+\author{James Chang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a binary Turing machine with 171 working states whose blank-tape
+run never halts. For the exact transition table, we construct a closed
+sentence $H$ in the language of set theory that asserts halting in the
+internal natural numbers of every model of first-order Zermelo--Fraenkel
+set theory ($\ZF$). If $\ZF$ is consistent, it does not prove $\neg H$.
+If $\ZF$ is arithmetically $\Sigma_1$-sound, it proves neither $H$ nor
+$\neg H$. The proof translates refutations from a seven-head calculus
+to O'Rear's Hilbert calculus inside arbitrary models of Peano arithmetic
+and applies the second incompleteness theorem to a calibrated arithmetic
+theory. The machine, the translation, and the unprovability statements
+are formalized in Lean~4.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+03F30, 03D10, 03B35.
+
+\section{Introduction}
+
+Let $M$ be the machine in Appendix~\ref{app:table}. Its run from a blank
+tape searches for a refutation in a coded calculus. The ZF173 development
+connects that calculus to O'Rear's Hilbert presentation~\cite{zf173}.
+The machine-level contribution is a two-state reduction of ZF173 that
+retains its proof calculus. The first saving changes how each trial
+begins. The second changes only the implementation of a branch.
+The logical contribution is a separate translation from the seven-head
+calculus to O'Rear's presentation, used to derive the independence
+statement by the arithmetic calibration of ZF192~\cite{zf192}.
+
+Write $\ZF$ for ordinary first-order Zermelo--Fraenkel set theory and
+$\PA$ for first-order Peano arithmetic. In the formal soundness
+hypothesis, let $\varphi$ be a closed arithmetic $\Sigma_1$ sentence in
+the specified syntax and let $\psi$ be a closed membership sentence
+that represents $\varphi$ on the internal naturals of every $\ZF$ model.
+Arithmetic $\Sigma_1$-soundness asserts that
+$\ZF\vdash\psi$ implies $\mathbb{N}\models\varphi$ for every such pair.
+
+\begin{theorem}\label{thm:main}
+There is a closed membership sentence $H$ such that in every model of
+$\ZF$, $H$ holds exactly when the model contains a blank-tape halting
+history of $M$ of some internally finite length. The standard blank-tape run of
+$M$ never halts. If $\ZF$ is consistent, then $\ZF\nvdash\neg H$.
+If $\ZF$ is arithmetically $\Sigma_1$-sound, then $\ZF\nvdash H$ and
+$\ZF\nvdash\neg H$.
+\end{theorem}
+
+\section{The machine and its halting sentence}\label{sec:sentence}
+
+The tape is indexed by $\mathbb{Z}$, with alphabet $\{0,1\}$. At time
+zero the machine is in state $0$, reading cell $0$ of the all-zero tape.
+The working states are $0,\ldots,170$. An instruction writes a bit,
+moves the head one cell, and changes the state. The entry for state
+$120$ reading $0$ is the unique undefined entry. The machine halts
+when it reaches that entry.
+
+Encode the two half-tapes as binary stacks. The low bit of the right
+stack is the scanned cell, and the low bit of the left stack is its left
+neighbor. A right move pops the scanned bit from the right stack and
+pushes the written bit onto the left stack. A left move takes the top
+bit from the left stack and places it above the written bit on the
+right stack. Arithmetic on these stacks expresses each move in the
+model's natural numbers.
+
+The sentence $H$ quantifies over an internal natural number $k$ and
+three set-coded functions with domain $k+1$. They record the state and
+the two stacks at each time. Their values at $0$ are all zero. For each
+$i<k$, the values at $i$ and $i+1$ must satisfy the transition relation
+obtained from the literal table. At time $k$ the state is $120$ and the
+low bit of the right stack is zero. The Lean definition
+\code{ZF171.Logic.H171} expresses these conditions in the membership
+language. Its representation theorem applies to the internal histories
+of every nonempty $\ZF$ model.
+
+\section{Two state reductions from ZF173}\label{sec:construction}
+
+\subsection{Launching a trial through a scratch register}
+
+Write $\np$ for the next trial counter, $\pl$ for the pending word,
+and $\sTwo$ for a scratch register. A positive pending value $\pl$
+encodes the raw index $\pl-1$. At refill, $\np=N$ and both $\sTwo$ and
+$\pl$ are zero. ZF173 copies $N$ directly into $\pl$ and increments
+$\np$. In ZF171 the refill copies $N$ into $\sTwo$ and leaves $\pl$ at
+zero. The two paths, with registers ordered as $(\np,\sTwo,\pl)$,
+are
+\begin{equation}\label{eq:refill}
+\begin{array}{@{}l@{\qquad}c@{\qquad\qquad}c@{}}
+ & \text{ZF173} & \text{ZF171} \\[.5ex]
+ \text{Before refill} & (N,0,0) & (N,0,0) \\[.3ex]
+ & \downarrow\;\text{refill }\pl & \downarrow\;\text{refill }\sTwo \\[.3ex]
+ \text{Decoder entrance} & (N+1,0,N) & (N+1,N,0) \\[.3ex]
+ & \downarrow & \downarrow\;\substack{\text{transfer }\sTwo\text{ to }\pl\\\text{and execute }\Shift} \\[.5ex]
+ \text{Raw index} & N-1 & N-1\text{ if the shift returns.}
+\end{array}
+\end{equation}
+The scratch-register refill uses a decoder path that already transfers
+the scratch value to the pending register and enters the handler for
+$\Shift$. The recoded refill and the redirected caller share that
+path, freeing one physical state row. The encoded trial is the same in
+both paths. In ZF171 it is preceded by an additional command on the
+proof store.
+
+\subsection{Using a tape bit to merge two states}
+
+Consider the two branch states after the refill change. Both write zero,
+move left, and enter $q_{42}$ on a scanned zero. On a scanned one they
+both erase it and move left, but one enters $q_{24}$ and the other
+$q_{25}$. Use the state labels of the completed table for the merged
+state and the surviving destinations. The callers already distinguish
+the two cases in cell $x+1$, where $x$ is the cell read by the branch.
+The call through $q_{117}$ leaves zero there and needs $q_{24}$.
+The call through $q_{130}$ leaves one and needs $q_{25}$. The remaining
+call, through $q_{105}$, returns to a zero just written by $q_{106}$,
+so it takes the common zero branch.
+
+The merged state $q_{118}$ erases a scanned one and moves right to
+$q_{26}$. Write $(q,x)$ for the state and head position, and label
+an arrow by $b/w,D$ for a read of $b$, a write of $w$, and a move in
+direction $D$. The two paths are
+\[
+\begin{aligned}
+ \text{tag }0:\quad
+ (q_{118},x) &\xrightarrow{1/0,\,\mathsf R} (q_{26},x+1)
+ \xrightarrow{0/0,\,\mathsf L} (q_{25},x)
+ \xrightarrow{0/0,\,\mathsf L} (q_{24},x-1),\\[.5ex]
+ \text{tag }1:\quad
+ (q_{118},x) &\xrightarrow{1/0,\,\mathsf R} (q_{26},x+1)
+ \xrightarrow{1/1,\,\mathsf L} (q_{26},x)
+ \xrightarrow{0/0,\,\mathsf L} (q_{25},x-1).
+\end{aligned}
+\]
+The existing selector transitions preserve the tag. In each case the
+final state, the head at $x-1$, and the full tape agree with the direct
+branch, since cell $x$ is the only cell that changes. The merge saves
+one state and costs two extra moves on the branch that reads one.
+
+\section{Simulation of the proof search}\label{sec:search}
+
+\subsection{Initialization and instruction decoding}
+
+The blank-tape computation reaches its first register frame after
+$7{,}358$ transitions, in state $106$ with the head at $-8$ and $64$
+marked cells. Lean checks this prefix in segments. A frame stores the
+program address and the register file. The decoder certificates cover
+all $2{,}626$ sites and specify the instruction and each successor
+address. The simulation combines these certificates with the tape
+operations on the register file. Register initialization takes $205$
+interpreted instructions. A separate replay checks the full tape at
+entry to the enumerator after $72{,}604$ machine transitions. Its trial
+counter is $2$ and the other registers are zero.
+
+\subsection{Preservation of the halting criterion}
+
+The register program enumerates words in three proof commands. At the
+start of trial $N$, the two launch paths in~\eqref{eq:refill} can have
+different proof stacks. The invariant for ZF171 requires that both
+formula registers and all entries on its own stack contain derivable
+formulas. The initial $\Shift$ is the same command used within a word.
+If it halts, it has found the refutation code in one of the formula
+registers. If it returns, it moves formulas already in the store and
+preserves the invariant. The remaining proof commands preserve it as
+well. Thus every halt produces a genuine refutation.
+
+For the converse, a refutation compiles to a reset-and-proof word with
+a raw index $K$ for which $K+1$ is among the trials. The reset prepares
+the store needed by the compiled proof from any valid store, including
+one returned by the opening $\Shift$. To see that the required trial is
+reached, consider a nonempty pending word with value $p>0$. The decoder
+runs on raw code $p-1$. Its tail is obtained by taking projections of
+the pairing code, each bounded by its input. Any further projection in
+the axiom command also satisfies this bound. Consequently, if the
+command returns with pending value $p'$, then $p'\le p-1$. A trial
+therefore either halts or drains its pending word to zero. Each refill
+advances the trial counter by one, so induction reaches trial $K+1$
+unless the machine has already halted. If the opening $\Shift$ there
+returns, the reset-and-proof word forces a halt. The proof depends on
+the validity of the store and the decrease of the pending value. The
+additional $\Shift$ can change the command trace.
+
+Let $R_{\mathrm O}$ be the arithmetic sentence asserting the existence
+of a Hilbert derivation of $v_0\in v_0$ in O'Rear's presentation. Write
+$H^{\mathrm{ar}}$ for the arithmetic halting sentence for $M$, and
+$R_{\mathrm O}^{\omega}$ for the representation of $R_{\mathrm O}$ in
+the language of set theory.
+
+\begin{proposition}\label{prop:calibration}
+The standard blank-tape run of $M$ halts if and only if there is an
+O'Rear refutation. Moreover,
+\[
+  \PA\vdash H^{\mathrm{ar}}\leftrightarrow R_{\mathrm O},
+  \qquad
+  \ZF\vdash R_{\mathrm O}^{\omega}\to H.
+\]
+\end{proposition}
+
+\begin{proof}
+The standard equivalence follows from the tape simulation, the two
+search arguments, and the equivalence of the enumerated calculus with
+the Hilbert system in the ZF173 development. For the first formal
+derivation, the simulation and search arguments apply to the arithmetic
+of each $\PA$ model. Completeness gives a derivation in $\PA$. For the
+second, apply the arithmetic implication to the internal naturals of a
+$\ZF$ model. The arithmetic run code supplies the three set-coded
+histories of Section~\ref{sec:sentence}. Completeness for $\ZF$ then
+gives the stated implication.
+\end{proof}
+
+\section{Translation of refutations and independence}\label{sec:proof}
+
+Let $T$ be the Craig-padded arithmetic theory used in the calibration
+and let $R_7$ assert a refutation in the seven-head calculus. We use the
+calibration of ZF192~\cite{zf192} in its seven-head specialization.
+An internal $T$-proof of contradiction yields a certificate for $R_7$.
+The machine-specific comparison is the derivation
+\[
+  \PA\vdash R_7\to R_{\mathrm O}.
+\]
+To prove it, decode the source formulas in an arbitrary $\PA$ model.
+Code $0$ represents truth and can also be returned by the implication
+constructor. Code $1$ is the source refutation target. The decoder
+supplies the formula equivalences needed at the exceptional codes. The
+ordinary axiom heads have derivations in the target system. For the
+remaining gate, instantiate the well-founded hull theorem from the
+ZF173 development with the negation of the source matrix. Formula
+equivalences then recover the source gate. Induction on the internally
+coded proof trace preserves derivability at each line and gives an
+O'Rear refutation. First-order completeness turns the resulting
+modelwise implication into the displayed $\PA$ derivation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:sentence} gives the sentence $H$. In Lean's ambient
+metatheory, Mathlib's cumulative hierarchy validates the Hilbert
+axioms and rules, and $v_0\in v_0$ is false under the assignment sending
+$v_0$ to the empty set. The standard equivalence in
+Proposition~\ref{prop:calibration} therefore excludes halting. A
+$\ZF$ proof of $H$ would make $H$ true in that same hierarchy. There,
+a halting history yields a standard finite run, so $\ZF\nvdash H$.
+
+Suppose $\ZF\vdash\neg H$. In the internal arithmetic of a $\ZF$
+model, a $T$-proof of contradiction gives a seven-head refutation,
+then an O'Rear refutation, and hence a history satisfying $H$ by
+Proposition~\ref{prop:calibration}. Soundness of the assumed
+$\ZF$ proof excludes this history. By completeness, $\ZF$ proves the
+arithmetic interpretation of $\Con(T)$. The calibration lifts this
+derivation to $T\vdash\Con(T)$. Consistency of $\ZF$ implies
+consistency of $T$, so the second incompleteness theorem excludes the
+purported proof. Finally, arithmetic $\Sigma_1$-soundness implies
+consistency, since an inconsistent theory would prove the membership
+translation of a false existential arithmetic sentence. This gives
+both unprovability assertions under the stated soundness hypothesis.
+\end{proof}
+
+\section{Formalization}
+
+The project pins Lean~4.36.0 and
+\href{https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842}{Mathlib revision \texttt{fc4f59e5}}.
+Comparator matches four declarations, including the conditional independence
+theorem. Both results about a representing sentence use the witness
+\code{ZF171.Logic.H171}. The axiom audit reports \code{propext},
+\code{Classical.choice}, and \code{Quot.sound}. See \code{docs/reproduction.md}.
+
+\paragraph{Acknowledgments.}
+The machine design draws on state-reduction techniques from NF159.
+The Lean formalization and adaptation were developed with ChatGPT.
+
+\begin{samepage}
+\begin{thebibliography}{9}
+\bibitem{zf173} H.~Hernan Moraldo.
+\emph{ZF173 development}, Google DeepMind Cryptids.
+\href{https://github.com/google-deepmind/cryptids/tree/272ee417001e81d245a497d6b3ceb1e8ecd0a380/artifacts/zf_173}{Pinned artifact}.
+\bibitem{zf192} James Chang.
+\emph{Conditional ZF-independence of a 192-state Turing machine}.
+\href{https://github.com/jamesyc/BusyBeaver/blob/bd3f7575b2277addb6c043201b0404d6016564be/ZF192/paper/zf192.tex}{Pinned source}.
+\end{thebibliography}
+\end{samepage}
+
+\appendix
+\section{The transition table}\label{app:table}
+
+Each entry gives the bit written, the direction of motion, and the next
+state. The entry \verb|---| is undefined. The table is generated from
+\code{data/zf171.tm}. Its 1,831 bytes have SHA-256 digest
+\begin{quote}\small
+\nolinkurl{49f8c8288ff7166d3875938a09473964e78432e7723976d6cefc6ee37b970dd5}.
+\end{quote}
+
+\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{@{}rll@{\qquad}rll@{}}
+\toprule
+State & Read 0 & Read 1 & State & Read 0 & Read 1 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{transition-table.tex}
+\end{longtable}
+
+\end{document}

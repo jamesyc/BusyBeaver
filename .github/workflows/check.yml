@@ -1,17 +1,128 @@
 name: Publication checks
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: publication-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+env:
+  PYTHON_VERSION: '3.15'
+  LEAN_NUM_THREADS: '2'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
 jobs:
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      public: ${{ steps.plan.outputs.public }}
+      ownership: ${{ steps.plan.outputs.ownership }}
+      fixtures: ${{ steps.plan.outputs.fixtures }}
+      bridge: ${{ steps.plan.outputs.bridge }}
+      machines: ${{ steps.plan.outputs.machines }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Test package selection
+        run: python3 .github/test_ci.py
+      - id: plan
+        name: Select affected packages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 .github/ci.py plan "$BASE" | tee -a "$GITHUB_OUTPUT"
+      - name: Verify the pinned Cryptids source tree
+        run: |
+          test "$(git rev-parse HEAD:Vendor/Cryptids/Cryptids)" = f4b8ba8c08184526f0b365a17441f68309682558
+          test "$(git rev-parse HEAD:Vendor/Cryptids/LICENSE)" = d645695673349e3947e8e5ae42332d0ac3164cd7
+      - run: bash check.sh
+
+  public-library:
+    needs: package
+    if: needs.package.outputs.public == 'true' || needs.package.outputs.bridge == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: '3.12'
-      - run: bash scripts/check.sh
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: ./.github/actions/setup-lean
+        with:
+          project: ${{ needs.package.outputs.bridge == 'true' && 'Vendor/CryptidsPort/Bridge' || '.' }}
+      - name: Build the public library
+        if: needs.package.outputs.public == 'true'
+        run: lake build Turing
+      - name: Check namespace ownership and its fixtures
+        if: needs.package.outputs.ownership == 'true'
+        run: |
+          lake env lean --run .github/checks/NamespaceOwnership.lean
+          lake env bash .github/checks/check-namespace-ownership.sh
+      - name: Check public APIs in separate Lean processes
+        if: needs.package.outputs.fixtures != '[]'
+        env:
+          FIXTURES: ${{ needs.package.outputs.fixtures }}
+        run: |
+          lake env bash -eu -o pipefail -c '
+            jq -r ".[]" <<< "$FIXTURES" | while IFS= read -r src; do lean "$src"; done'
+      - name: Check the optional Cryptids bridges
+        if: needs.package.outputs.bridge == 'true'
+        working-directory: Vendor/CryptidsPort/Bridge
+        run: |
+          lake build
+          lake env lean ../../../.github/checks/CryptidsRegister.lean
+
+  machines:
+    needs: [package, public-library]
+    if: >-
+      !cancelled() && needs.package.result == 'success' &&
+      (needs.public-library.result == 'success' || needs.public-library.result == 'skipped') &&
+      needs.package.outputs.machines != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.package.outputs.machines) }}
+    name: Verify ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: ./.github/actions/setup-lean
+        with:
+          project: ${{ matrix.project }}
+      - name: Build and audit
+        env:
+          MACHINE: ${{ matrix.name }}
+        run: |
+          bash check.sh "$MACHINE" --full 2>&1 | tee "$RUNNER_TEMP/proof.log"
+          awk '/] Built / { built++ } END { print "Fresh Lake targets:", built+0 }' "$RUNNER_TEMP/proof.log" >> "$GITHUB_STEP_SUMMARY"
+          echo "Build and audit: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
+
+  publication:
+    if: always()
+    needs: [package, public-library, machines]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all selected checks
+        env:
+          PACKAGE: ${{ needs.package.result }}
+          SHARED: ${{ needs.public-library.result }}
+          MACHINES: ${{ needs.machines.result }}
+          EXPECT_SHARED: ${{ needs.package.outputs.public == 'true' || needs.package.outputs.bridge == 'true' }}
+          EXPECT_MACHINES: ${{ needs.package.outputs.machines != '[]' }}
+        run: |
+          test "$PACKAGE" = success
+          expected() { if [[ $1 == true ]]; then echo success; else echo skipped; fi; }
+          test "$SHARED" = "$(expected "$EXPECT_SHARED")"
+          test "$MACHINES" = "$(expected "$EXPECT_MACHINES")"

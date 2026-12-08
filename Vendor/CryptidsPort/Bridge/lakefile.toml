@@ -1,0 +1,20 @@
+name = "TuringCryptids"
+packagesDir = "../../../.lake/packages"
+defaultTargets = ["TuringCryptids.RegisterMachine", "TuringCryptids.UnaryHardware", "TuringCryptids.CGB2"]
+
+[[require]]
+name = "Turing"
+path = "../../.."
+
+[[require]]
+name = "Cryptids"
+path = ".."
+
+[[lean_lib]]
+name = "TuringCryptids.RegisterMachine"
+
+[[lean_lib]]
+name = "TuringCryptids.UnaryHardware"
+
+[[lean_lib]]
+name = "TuringCryptids.CGB2"

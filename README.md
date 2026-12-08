@@ -1,12 +1,25 @@
-# Busy Beaver independence proofs
+# Turing Machine Formalization
 
-These Lean projects verify blank-tape halting statements for explicit binary
-Turing machines. Each project page links to its exact transition table,
-theorem statement, reproduction instructions, and any accompanying paper.
+`Turing` is a Lean 4 library for proofs about Turing machines. Starting with a
+binary transition table, you can check a run from a blank tape or write down the
+claim “this machine halts on a blank tape” as a sentence of first-order set
+theory. If you designed the machine to run a register program, you can use the
+library’s simulation lemmas to prove that it runs the program correctly.
+
+**[Turing library README](Turing/README.md)** — find the modules to reuse for
+your proof and follow a worked two-state example.
+
+Build the library from the repository root with `lake build Turing`.
+
+## Machine proofs
+
+These projects study blank-tape halting and independence for explicit binary
+Turing machines. Each links to its transition table and theorem statement.
 
 | Project | Working states | Theory |
 | --- | ---: | --- |
 | [PA196](PA196/README.md) | 196 | Peano arithmetic |
+| [ZF171](ZF171/README.md) | 171 | First-order ZF |
 | [ZF180](ZF180/README.md) | 180 | First-order ZF |
 | [ZF186](ZF186/README.md) | 186 | First-order ZF |
 | [ZF192](ZF192/README.md) | 192 | First-order ZF |
@@ -23,14 +36,15 @@ result.
 
 ## Reproduction and Palomar
 
-Use the Lean toolchain and check commands documented in the project you want
-to reproduce. The repository-level `scripts/check.sh` covers PA196, ZF180,
-ZF186, ZF192, ZF207, ZF209, and I0-469.
+Run `bash check.sh` from the repository root to check all machines. To check one,
+run `bash check.sh MACHINE`, replacing `MACHINE` with its folder name. Add
+`--full` to build and audit its proof. Each machine’s README gives its toolchain
+and standalone reproduction instructions.
 
-I3-334 is a standalone Lake project with bundled proof support and Foundation
-sources. Its [reproduction instructions](I3-334/docs/reproduction.md) cover
-the build, axiom audit, and Comparator. For Palomar, use project path
-`I3-334` and configuration `I3-334/comparator.json` with the full commit SHA.
+For a portable bundle, machines with an exporter support
+`bash MACHINE/scripts/export.sh NEW_DIRECTORY`. For
+[Palomar preflight](.github/workflows/palomar-preflight.yml), supply the machine
+folder name and the full commit SHA.
 
-The repository uses the [MIT license](LICENSE). Vendored libraries retain
-their own notices.
+The repository uses the [MIT license](LICENSE). [Vendored libraries](Vendor/README.md)
+retain their own notices.

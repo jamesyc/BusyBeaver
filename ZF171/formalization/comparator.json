@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ZF171.halts_iff_refutation",
+    "ZF171.nonhalting",
+    "ZF171.unprovable_halting_sentence",
+    "ZF171.two_sided_independence"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

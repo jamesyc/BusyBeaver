@@ -1,0 +1,51 @@
+name: Set up an incremental Lean build
+description: Restore the selected project's local build layers and fetch its mathlib imports
+inputs:
+  project:
+    description: Repository-relative Lake project directory
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: keys
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+      run: python3 .github/ci.py cache-keys "$PROJECT" >> "$GITHUB_OUTPUT"
+
+    - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+      with:
+        lake-package-directory: ${{ inputs.project }}
+        auto-config: 'false'
+        use-github-cache: 'false'
+        use-mathlib-cache: 'false'
+
+    - name: Restore Turing and Foundation
+      if: steps.keys.outputs.core_key != ''
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ steps.keys.outputs.core_paths }}
+        key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.core_key }}
+        restore-keys: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.core_prefix }}
+
+    - name: Restore Cryptids and its bridge
+      if: steps.keys.outputs.bridge_key != ''
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ steps.keys.outputs.bridge_paths }}
+        key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.bridge_key }}
+        restore-keys: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.bridge_prefix }}
+
+    - name: Restore machine build
+      if: steps.keys.outputs.machine_key != ''
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ steps.keys.outputs.machine_paths }}
+        key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.machine_key }}
+        restore-keys: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.machine_prefix }}
+
+    - name: Fetch mathlib imports for this project
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+      run: python3 .github/ci.py mathlib "$PROJECT"

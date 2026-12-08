@@ -1,0 +1,11 @@
+name = "Turing"
+defaultTargets = ["Turing"]
+weakLeanArgs = ["-j1", "-M2048"]
+
+[[require]]
+name = "Foundation"
+path = "Vendor"
+
+[[lean_lib]]
+name = "Turing"
+globs = ["Turing.+"]

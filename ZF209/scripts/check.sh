@@ -10,6 +10,6 @@ if [[ $# -eq 1 ]]; then
   lake build +Solution +Challenge
   audit=$(mktemp)
   trap 'rm -f "$audit"' EXIT
-  lake env lean -j1 -M1536 Audit.lean | tee "$audit"
+  lake env lean -j1 -M4096 Audit.lean | tee "$audit"
   python3 check.py --audit "$audit"
 fi

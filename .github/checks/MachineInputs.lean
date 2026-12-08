@@ -1,0 +1,64 @@
+import Turing.Machine.Packed.Table
+import Turing.SetTheory.PackedHalting
+import Turing.Arithmetic.StandardRun
+
+open Turing.Machine Turing.Machine.Binary
+
+-- Numeric targets must fit before they become finite state labels.
+example : (Action.checked true .right 1 : Action (Fin 2)).next.val = 1 := by
+  fail_if_success have bad : Action (Fin 2) := Action.checked true .right 2
+  rfl
+
+private def labels : StateEncoding Bool where
+  states := [true, false]
+  covers := by intro b; cases b <;> decide
+  code := ⟨fun b => if b then 17 else 4, by
+    intro a b h
+    cases a <;> cases b <;> simp_all⟩
+
+/--
+error: Tactic `decide` proved that the proposition
+  true ∈ [false]
+is false
+-/
+#guard_msgs in
+example : StateEncoding Bool :=
+  ⟨[false], by intro b; cases b <;> decide, labels.code⟩
+
+/-- Largest representable halt label, then the first overflowing label. -/
+example : (Packed.Machine.ofTransitions .standard [(⟨511, false, false⟩, ⟨511, true, true⟩)]).map
+    (fun m => m.row? 0 true) = .ok (some ⟨511, true, true⟩) := rfl
+example : Packed.Machine.ofTransitions .standard [(⟨0, false, false⟩, ⟨512, false, true⟩)] =
+    .error 512 := rfl
+
+open Turing.Machine.Packed Turing.ArithmeticMachine
+
+/-- The same literal has a different first digit at each of these widths. -/
+def standard : StandardMachine :=
+  Machine.ofLiteral (format := .standard) (workingStates := 1) 2048
+
+def tenBits : RowFormat := ⟨10⟩
+
+def wider : Machine tenBits :=
+  Machine.ofLiteral (format := tenBits) (workingStates := 1) 2048
+
+example : standard.row? 0 false = some ⟨0, false, false⟩ := rfl
+example : run wider 1 blank = some ⟨512, 0, 0⟩ := rfl
+example : run wider 2 blank = none := rfl
+
+example : True := by
+  fail_if_success have _ := rowDef wider.table
+  fail_if_success have _ := tickDef wider
+  fail_if_success have _ := clockBlueprint wider
+  fail_if_success have _ := haltsDef wider
+  trivial
+
+-- Two distinct terminal numerals survive in the symbolic encoding.
+open Turing.Theory.ZF.Standard
+
+def wideMachine : Machine ⟨21⟩ :=
+  Machine.ofLiteral ⟨21⟩ 1 ((4 * 1048576 + 1) + 2^23 * (4 * 1234567 + 3))
+
+example : stateCodes wideMachine 0 = [0, 1048576, 1234567] := by decide +kernel
+
+example : stateCodes wideMachine 9 = [9, 0, 1048576, 1234567] := by decide +kernel

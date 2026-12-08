@@ -7,12 +7,12 @@ other proof packages.
 
 ```sh
 lake exe cache get
-bash scripts/check.sh
+bash scripts/check.sh --full
 ```
 
-The cache download is optional. The script checks the literal table
-and reference data, verifies the generated Lean declarations and
-paper table, builds the package, and runs the [axiom audit](../Audit.lean).
+The cache download is optional. Running `bash scripts/check.sh` checks the literal
+table, reference data, generated Lean declarations, and paper table. Adding
+`--full` builds the package and runs the [axiom audit](../Audit.lean).
 
 Compare the full independence theorem with the standalone Challenge.
 
