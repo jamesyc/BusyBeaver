@@ -1,0 +1,50 @@
+module
+public import Turing.Equations.Guarded.Dictionary
+public import I3_276.Proof.DictionaryCoverage
+public import Turing.Calculus.GuardedEquations.Search.TrialChecker
+public import Turing.Calculus.GuardedEquations
+@[expose] public section
+
+open Turing
+
+open Turing.Rewriting
+
+namespace I3_276.PackedCaptures
+
+open Turing.Equations Turing.Equational
+
+/-- Adapt the packed reader to the four fields expected by the original
+term parser. The third field starts immediately after the first term of b. -/
+def coordinates (word : Nat) : Dictionary :=
+  let a := (Turing.Encoding.Pairing.Cantor.unpair word).2
+  let b := (Turing.Encoding.Pairing.Cantor.unpair (Turing.Encoding.Pairing.Cantor.unpair word).1).2
+  let c := (scanRaw 0 b 1).2
+  ⟨a, b, c, word⟩
+
+def fields (word : Nat) (i : Fin 4) : RawTerm := (coordinates word).capture i
+
+private theorem terms_eq {x y : RawTerm} (h : x.tokens = y.tokens) : x = y :=
+  (RawTerm.prefix_unique (xs := []) (ys := []) (by simpa only [List.append_nil] using h)).1
+
+theorem fields_coverage : Turing.Equations.Guarded.Dictionary.Coverage fields := by
+  constructor
+  · intro a b c
+    obtain ⟨w,decoded,_⟩ := ordinary_coverage a b c 0
+    have components := Prod.mk.inj decoded
+    have rest := Prod.mk.inj components.2
+    exact ⟨w,
+      terms_eq (((coordinates w).capture_tokens 0).trans components.1),
+      terms_eq (((coordinates w).capture_tokens 1).trans rest.1),
+      terms_eq (((coordinates w).capture_tokens 2).trans rest.2)⟩
+  · intro d hd
+    obtain ⟨w,decoded⟩ := guarded_coverage d hd
+    exact ⟨w,terms_eq (((coordinates w).capture_tokens 3).trans decoded)⟩
+  · exact fun w => (coordinates w).capture_guarded
+
+/-- In the reference signature the optimized dictionary induces the exact
+original congruence. -/
+theorem packed_proves_iff_derives (s t : RawTerm) :
+    Turing.Equations.Guarded.Dictionary.Proves fields s t ↔ Derives s t :=
+  Turing.Equations.Guarded.Dictionary.proves_iff_derives fields_coverage s t
+
+end I3_276.PackedCaptures

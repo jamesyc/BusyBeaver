@@ -1,0 +1,102 @@
+module
+public import I3_276.Search.PrimitiveReplay
+public import I3_276.Search.Layout
+public import Turing.Calculus.GuardedEquations.Search.TrialOutput
+@[expose] public section
+
+open Turing
+namespace I3_276.Search
+
+open Turing.Equations Turing.Machine.Packed
+open Turing.Compiler (Store Executes)
+open Turing.Equational.SearchProgram (Scheduler TrialHeader TrieInput Scratch contextResult)
+
+/-- One or more transfers between named blocks are composed at the store level. -/
+inductive Visits : Label → Store → Label → Store → Prop
+  | refl (l s) : Visits l s l s
+  | next : Runs (program l) s (.go k) t → Visits k t m v → Visits l s m v
+
+theorem Visits.trans {a s b t d v} (p : Visits a s b t) (q : Visits b t d v) : Visits a s d v := by
+  induction p with
+  | refl => exact q
+  | next h _ ih => exact .next h (ih q)
+
+theorem Visits.refines {a s b t c} (placed : ∀ l, Layout c (program l) (labelPC l) c.size)
+    (v : Visits a s b t) : Path c (stateOf (labelPC a) s) (stateOf (labelPC b) t) := by
+  induction v with
+  | refl => exact .refl _
+  | next h _ ih => exact (runs_refine h (placed _) : Path _ _ _).trans ih
+
+theorem append_normal {ps qs s t v out} (h : Runs (.seq ps) s .normal t)
+    (k : Runs (.seq qs) t out v) : Runs (.seq (ps ++ qs)) s out v := by
+  induction ps generalizing s with
+  | nil => cases h; exact k
+  | cons p ps ih =>
+    cases h with
+    | cons head tail => exact .cons head (ih tail)
+    | consExit ex _ => exact (ex rfl).elim
+
+theorem context_to_rows (n : Nat) (rev : Bool) (s : Store) (clean : Scratch s)
+    (code : s Turing.Equational.SearchProgram.goal = 2*n + rev.toNat) :
+    Visits .context s .rows (contextResult n rev s) := by
+  induction n generalizing s with
+  | zero =>
+    cases rev with
+    | false =>
+      have empty : s Turing.Equational.SearchProgram.goal = 0 := by simpa using code
+      have same : contextResult 0 false s = s := by
+        simp only [contextResult,Turing.Compiler.Source.prefixSummary,Turing.Equational.SearchProgram.markedIf,Bool.false_eq_true,↓reduceIte,← empty,Store.set_same]
+      rw [same]
+      exact .next (.zero empty (.go _ _)) (.refl _ _)
+    | true =>
+      have one : s Turing.Equational.SearchProgram.goal = 1 := by simpa using code
+      let middle := s.set Turing.Equational.SearchProgram.goal 0
+      have decr : debit s goal = middle := by change s.set Turing.Equational.SearchProgram.goal (s Turing.Equational.SearchProgram.goal - 1) = _; rw [one]
+      have stop : middle Turing.Equational.SearchProgram.goal = 0 := Store.get_set _ _ _
+      have swap := Turing.Equational.SearchProgram.run_exchange middle (by simpa [middle,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty)
+      have eq : (middle.set Turing.Equational.SearchProgram.fr (middle Turing.Equational.SearchProgram.lv)).set Turing.Equational.SearchProgram.lv (middle Turing.Equational.SearchProgram.fr) = contextResult 0 true s := by
+        funext i
+        by_cases x : i = Turing.Equational.SearchProgram.fr <;> by_cases y : i = Turing.Equational.SearchProgram.lv <;> by_cases z : i = Turing.Equational.SearchProgram.gues <;>
+          simp [middle,contextResult,Turing.Compiler.Source.prefixSummary,Store.set,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.markedIf,x,y,z]
+      rw [eq] at swap
+      apply Visits.next (k := .rows) _ (.refl _ _)
+      apply Runs.pos (show s (reg goal) ≠ 0 by change s Turing.Equational.SearchProgram.goal ≠ 0; omega)
+      rw [decr]
+      exact .zero stop (.cons (replayRules.exchange swap).2 (.consExit (by decide) (.go _ _)))
+  | succ n ih =>
+    let one := debit s goal
+    let two := s.set Turing.Equational.SearchProgram.goal (2*n+rev.toNat)
+    let after := Turing.Equational.SearchProgram.contextTokenEffect two
+    have next : one Turing.Equational.SearchProgram.goal = s Turing.Equational.SearchProgram.goal-1 := Store.get_set _ _ _
+    have value : debit one goal = two := by
+      change (s.set Turing.Equational.SearchProgram.goal (s Turing.Equational.SearchProgram.goal-1)).set Turing.Equational.SearchProgram.goal (one Turing.Equational.SearchProgram.goal-1) = _
+      simp only [two,next,Store.set_set]
+      congr 1
+      omega
+    have clean₂ : Scratch two := ⟨
+      by simpa [two,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.expected] using clean.expectedEmpty,
+      by simpa [two,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.tok] using clean.tokenEmpty,
+      by simpa [two,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty⟩
+    have token := Turing.Equational.SearchProgram.run_contextToken two clean₂
+    have fields := (seq_replay replayRules.field replayRules.field token).2
+    have afterClean : Scratch after := by
+      refine ⟨?_,?_,?_⟩ <;>
+        simp [after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.expected,Turing.Equational.SearchProgram.tok,Turing.Equational.SearchProgram.u,
+          clean.expectedEmpty,clean.tokenEmpty,clean.auxiliaryEmpty]
+    have code' : after Turing.Equational.SearchProgram.goal = 2*n+rev.toNat := by
+      simp [after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.gues]
+    have finish := ih after afterClean code'
+    have output : contextResult n rev after = contextResult (n+1) rev s := by
+      funext i
+      cases rev <;> by_cases a : i = Turing.Equational.SearchProgram.fr <;> by_cases b : i = Turing.Equational.SearchProgram.lv <;>
+        by_cases c : i = Turing.Equational.SearchProgram.goal <;> by_cases d : i = Turing.Equational.SearchProgram.gues <;>
+        simp [contextResult,Turing.Compiler.Source.prefixSummary,after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,a,b,c,d,
+          Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.markedIf_and, Bool.and_eq_true, beq_iff_eq, and_assoc] <;> rfl
+    rw [output] at finish
+    apply Visits.next (k := .context) _ finish
+    apply Runs.pos (show s (reg goal) ≠ 0 by change s Turing.Equational.SearchProgram.goal ≠ 0; omega)
+    apply Runs.pos (show one (reg goal) ≠ 0 by change one Turing.Equational.SearchProgram.goal ≠ 0; omega)
+    rw [show debit (debit s goal) goal = two from value]
+    exact append_normal fields (.consExit (by decide) (.go .context after) : Runs (.seq [.go .context]) _ _ _)
+
+end I3_276.Search

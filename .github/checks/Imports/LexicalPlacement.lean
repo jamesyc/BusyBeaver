@@ -1,7 +1,7 @@
 import Turing.Search.Compiler.LexicalPlacement
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic I3_276.Search.Compile
 
 open Turing.Compiler Turing.Compiler.Lexical
 

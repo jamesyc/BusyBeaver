@@ -1,0 +1,41 @@
+module
+public import I3_276.Search.RowPaths
+public import Turing.Calculus.GuardedEquations.Search.Model.TrialExit
+@[expose] public section
+
+open Turing
+namespace I3_276.ModelSearch
+open Turing.Compiler
+open Turing.Equational.SearchProgram
+open Turing.Equations.Guarded.Templates (Instruction)
+open I3_276.Search.RowPaths (Tree tree Event)
+
+def prepare (i : Fin 4) : List Program :=
+  if i = 2 then [] else
+    ([Source.clear goal,Source.clear tmp,copy dc tmp] ++
+      (if i = 0 then [dictionaryPart false] else if i = 1 then [dictionaryPart true,dictionaryPart false] else []))
+
+/-- Reify each post-test scan by one mandatory scan body followed by the
+reference scanner's pre-test loop. -/
+def scan (i : Fin 4) : Program := Source.block (prepare i ++
+  [scanBody i,Source.whilePositive goal (scanBody i)])
+
+def instruction : Instruction → Program
+  | .capture i => scan i
+  | .reverse => exchange
+  | .literal t => literalToken t
+
+def branch (r : Register) (p q : Program) : Program :=
+  .seq (.seq (Source.dec r) (.seq p (Source.break_ 1))) q
+
+def code : Tree → Program
+  | .done => Source.break_ 0
+  | .token i t => .seq (instruction i) (code t)
+  | .read t => .seq (read goal) (code t)
+  | .test b x y => branch (if b then tmp else goal) (code x) (code y)
+
+def main : Program :=
+  Source.block ([Source.ifZero pl restart,produce,read goal,contextScan,read dc] ++
+    [code tree] ++ output ++ [accept])
+
+end I3_276.ModelSearch

@@ -1,0 +1,86 @@
+module
+public import I3_276.Proof.Enumeration
+public import I3_276.Search.Program
+@[expose] public section
+
+open Turing
+
+open Turing.Rewriting
+open Turing.Encoding.Words
+
+namespace I3_276.Enumeration
+
+open Turing.Equations.Guarded.Templates
+open PackedCaptures (fields)
+
+def Choice.equation : Choice → Equation
+  | .converse => converse_nand
+  | .identity => right_identity
+  | .assoc => product_assoc
+  | .stage => stage_equation
+  | .bundle => guarded_bundle
+  | .domain => Turing.Equations.Guarded.Templates.domain
+  | .closure => domain_closure
+  | .boolR => boolean_right
+  | .boolL => boolean_left
+  | .seed => membership_seed
+
+def Choice.dropCount : Choice → Nat
+  | .converse => 1
+  | .assoc => 2
+  | _ => 0
+
+def Choice.sides (c : Choice) : List Instruction × List Instruction :=
+  let e := c.equation
+  let lhs := (Calculus.pattern e.1).instructions
+  let rhs := (Calculus.pattern e.2).instructions
+  (lhs.take (lhs.length - c.dropCount), rhs.take (rhs.length - c.dropCount))
+
+def order : List Choice :=
+  [.converse, .identity, .assoc, .stage, .bundle, .domain, .closure, .boolR, .boolL, .seed]
+
+theorem matches_program : (order.map fun c => c.sides.1 ++ [.reverse] ++ c.sides.2) = Search.words := rfl
+
+/-- No token side crosses an internal side-exchange instruction. -/
+theorem one_exchange (c : Choice) : .reverse ∉ c.sides.1 ∧ .reverse ∉ c.sides.2 := by
+  cases c <;> decide +kernel
+
+/-- Substituting the concrete packed captures into every emitted line of the
+source produces exactly the token pair used by the numerical trial relation. -/
+theorem source_side_tokens (c : Choice) (w : Nat) :
+    (c.sides.1.flatMap (substituteInstruction (fields w)),
+      c.sides.2.flatMap (substituteInstruction (fields w))) = TokenTrial.words c.branch w := by
+  cases c <;> simp only [Choice.sides,Choice.equation,Choice.dropCount,Choice.branch,TokenTrial.words,
+    Nat.sub_zero,List.take_length, ←Pattern.instantiate_instructions]
+  all_goals rfl
+
+/-- A projection of the source trie retaining its selector operations and
+the identity of the emitted word. Single-key nodes consume no selector. -/
+abbrev Line := List Instruction × Choice
+
+def labelTrie (fuel : Nat) (entries : List Line) : SelectorTree :=
+  (Turing.Compiler.Source.PrefixTree.build fuel entries).fold .fail
+    (fun labels => match labels with | [label] => .leaf label | _ => .fail)
+    (fun _ arms => match arms with
+      | [] => .fail
+      | [(_, one)] => one
+      | _ => .arms (Search.usesSuffix (arms.map Prod.fst)) (arms.map Prod.snd))
+
+def selectorTree : SelectorTree := labelTrie
+  (Search.words.foldl (fun n w => max n w.length) 0 + 1)
+  (Search.words.zip order)
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 8000000 in
+theorem concrete_selector_tree : selectorTree = referenceTree := by rfl
+
+/-- For every stream and dictionary, the selector tree of the real source
+chooses exactly the scheduler's row and leaves exactly its claimed suffix. -/
+theorem selectorTree_run (dict codes : Nat) :
+    selectorTree.run Turing.Encoding.Pairing.Cantor.unpair
+      (fun value index => decide (value = index)) (fun () => TokenTrial.afterA dict) selectorDepth codes =
+        some (choose dict codes) := by
+  rw [concrete_selector_tree]
+  exact referenceTree_run _ _ _ _
+
+end I3_276.Enumeration

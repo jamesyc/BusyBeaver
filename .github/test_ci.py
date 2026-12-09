@@ -13,8 +13,12 @@ class PublicationRouting(unittest.TestCase):
         return result
 
     def test_documentation_and_audit_baseline(self):
-        self.check_route(["README.md", "ZF171/paper/zf171.tex"])
+        self.check_route(["README.md", "ZF171/paper/zf171.tex", "I3-276/docs/reproduction.md"])
         self.check_route(["ZF171/docs/axioms.txt"], ["ZF171"])
+
+    def test_both_sides_of_machine_rename(self):
+        self.check_route(["ZF171/formalization/Old.lean", "I3-276/formalization/New.lean"],
+                         ["ZF171", "I3-276"])
 
     def test_standalone_machine(self):
         self.check_route(["I3-380/vendor/Foundation/lakefile.toml"], ["I3-380"])

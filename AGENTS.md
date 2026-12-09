@@ -67,6 +67,9 @@ For PA196, read the [paper](PA196/paper/pa196.tex), [statements](PA196/docs/resu
 
 ## Existing machine contracts
 
+- **I3-276.** Build Challenge, Solution, and HaltGate. Keep `I3_276.exactClaim` and
+  `I3_276.nonhalting_iff_consistency` in Comparator and the axiom audit. Check the literal table,
+  106,890-step startup, and reference decoder graph.
 - **ZF171.** Preserve all four compared theorems and intermediate audit declarations. Compare with
   `ZF171/docs/axioms.txt` and the independent Python decoder. Have the Lean printer enumerate the native
   program’s own labels and check its exit status before hashing its output.

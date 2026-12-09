@@ -1,0 +1,604 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Nonhalting and ZFC + I3 independence for a 276-state Turing machine},
+  pdfauthor={James Chang}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\Ithree}{\mathsf{I}_3}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\conv}[1]{{#1}^{\smile}}
+\newcommand{\nand}{\mathbin{\uparrow}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Nonhalting and \texorpdfstring{$\ZFC+\Ithree$}{ZFC + I3} independence\\
+for a 276-state Turing machine}
+\author{James Chang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a binary Turing machine with 276 working states whose
+blank-tape nonhalting is equivalent to the syntactic consistency of
+$\ZFC+\Ithree$. If the theory is consistent, it cannot prove that the
+machine runs forever. If it is arithmetically $\Sigma_1$-sound, it can
+prove neither halting nor nonhalting. The machine searches for an
+equality in a guarded equational calculus. Two of the comparisons omit
+common suffixes of the equation sides. The proof reconstructs the
+omitted terms and verifies the search both over the standard natural
+numbers and inside models of arithmetic. The result for the literal
+transition table is formalized in Lean~4.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+03F30, 03D10, 03E55.
+
+\section{Introduction}\label{sec:intro}
+
+Yedidia and Aaronson~\cite{yedidia-aaronson} used proof search to
+construct a binary Turing machine whose nonhalting is unprovable in
+ZFC under consistency. Here the theory is $T=\ZFC+\Ithree$. The axiom
+$\Ithree$ asserts that, for some nonzero limit ordinal $\lambda$, there
+is a nonidentity elementary embedding
+$j\colon V_\lambda\to V_\lambda$~\cite{corazza}. In the first-order
+sentence used here, elementarity is expressed using satisfaction
+for the set structure $V_\lambda$. In a model of $T$, the satisfaction
+condition ranges over that model's formula codes.
+
+Write $\Halt(M)$ for the existence of an actual finite halting run of
+$M$ on the blank tape. If $\varphi$ is a closed arithmetic sentence,
+write $\varphi^\omega$ for its interpretation in the natural numbers
+of a model of $T$. Arithmetic $\Sigma_1$-soundness means that
+$\mathbb N\models\varphi$ whenever $\varphi$ is closed and $\Sigma_1$
+and $T\vdash\varphi^\omega$.
+
+\begin{theorem}\label{thm:main}
+Let $M$ be the machine in Appendix~\ref{app:table}. There is a closed
+set-theoretic sentence $H_M$ that holds in a model of $T$ exactly when
+that model contains an internally finite blank-tape halting history
+of $M$.
+\begin{enumerate}
+\item $\neg\Halt(M)$ is equivalent to the syntactic consistency of $T$.
+\item If $T$ is consistent, then $T\nvdash\neg H_M$.
+\item If $T$ is arithmetically $\Sigma_1$-sound, then $T\nvdash H_M$
+  and $T\nvdash\neg H_M$.
+\end{enumerate}
+\end{theorem}
+
+The equational calculus is the one used for the 334-state
+machine~\cite{i3-334}. The 276-state machine reads its substitutions
+from a single dictionary word and shares part of the comparison code
+between equations. The standard simulation gives the equivalence in
+part~1. Part~2 also requires a simulation for internally coded
+refutations of an auxiliary arithmetic theory, since a model can
+contain a proof code that does not describe a standard finite proof.
+
+\section{The machine and its decoder}\label{sec:machine}
+
+The tape is indexed by $\mathbb Z$ and its alphabet is $\{0,1\}$.
+The machine starts in state $0$ at cell $0$ on an all-zero tape.
+There are two rows for each working state $0\le q<276$. A row
+$(q,b,w,D,t)$ reads $b$, writes $w$, moves one cell in direction $D$,
+and enters state $t$. The only row entering the halt label $276$ is
+$(107,0,0,\mathsf R,276)$. The SHA-256 digest of the machine-readable
+table \code{data/i3-276.tm} is
+\begin{quote}\small
+\code{fcf17b455fb6519203d210b02cb38a99b662dcdf73b73e59be767e503133b663}.
+\end{quote}
+
+\subsection{Tape frames and startup}
+
+At a decoder boundary the head is in state $78$. The cells to its
+left encode the fixed word $1011111$ in order of increasing distance
+from the head, followed by zeros. Starting at the scanned cell and
+reading to the right, the tape contains the binary address, padding
+ones, a zero, and the eleven register blocks. The blocks appear in
+reverse slot order. A slot of value $v$ occupies $0\,1^{v+1}$.
+The decoder checks a window consisting of the address and enough
+padding to make 64 cells. The frame may have further padding beyond
+this window.
+
+\begin{lemma}[Startup]\label{lem:startup}
+After $106{,}890$ steps on the blank tape, $M$ is at the empty decoder
+address with $198$ padding ones and all eleven registers zero.
+\end{lemma}
+
+\begin{proof}
+Encode each half tape by a natural number with the nearest bit least
+significant. The first $40{,}140$ steps reach a frame at address
+$0010010$, in traversal order, with $88$ padding ones and value $7$
+in physical slot $2$. All other slots are zero. The next $66{,}750$
+steps reach the stated scheduler frame. Lean checks both portions
+using the literal table. It divides each portion into intervals of
+at most $2{,}048$ steps, checks the endpoint equalities by kernel
+reduction, and concatenates the intervals.
+\end{proof}
+
+\subsection{Local traces and register operations}
+
+The decoded register graph contains $11{,}130$ control addresses.
+It has $3{,}000$ increments, $5{,}434$ test-and-decrement instructions,
+$2{,}695$ jumps, and one halt. The graph is recovered by following both
+branches of each test from the empty address. The formal verification
+uses local tape traces to check the recovered instructions.
+
+A local trace over the binary header can be extended by arbitrary
+unread tape on either end. For a register operation, the header trace
+ends in the selector for the required slot. The register proof then
+handles the unbounded unary part of the tape. There are three cases
+for each slot. An increment increases the slot by one, a zero
+test leaves the register file unchanged, and a positive decrement
+decreases the slot by one. An increment or positive decrement adds
+one padding cell. Finally a second header trace returns to the root
+with the successor address. The checks cover both exits of a
+test-and-decrement. A jump has a header trace with no register update.
+
+The address directory packs common prefixes and shares equal pages
+and instruction patterns. The kernel checks the resulting addresses,
+instructions and targets against the literal table. One lemma handles
+a straight scan across eight equal bits whenever the corresponding
+row preserves the state and direction. Each completed nonhalting
+instruction includes at least one literal step.
+
+\subsection{Source control}
+
+The source program uses the same address slots as the decoder. It
+permutes the register indices and follows up to four consecutive
+unconditional jumps on each edge. A remaining jump is kept as a
+source instruction. A separate structural check identifies the
+program fragments for entry, context traversal and equation
+dispatch at their physical addresses.
+
+\begin{lemma}[Standard simulation]\label{lem:simulation}
+The blank-tape run of $M$ halts if and only if the source program
+terminates from its entry with all registers zero.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:startup} places the machine at the corresponding
+entry frame. The local traces lift an increment, a decrement or a
+jump to the tape. Repeated application of the jump rule verifies the
+bounded shortcut used in the source program. A source halt has a
+checked trace to state $276$. If the source run is infinite, the
+positive-length instruction traces give arbitrarily long prefixes
+ending in working states. Determinism excludes a finite halting
+run in that case.
+\end{proof}
+
+\section{The equational search}\label{sec:search}
+
+\subsection{Derivations and the dictionary}
+
+The calculus of Appendix~\ref{app:equations} uses ten equations.
+An instance can be used in either direction in a term context.
+The constants $D$ and $J$ denote the diagonal of the rank
+$V_\lambda$ and the graph of $j$, respectively, in the relation
+interpretation of the calculus.
+
+\begin{lemma}[Equational characterization]\label{lem:calculus}
+The guarded calculus derives $D=J$ if and only if $T$ is inconsistent.
+\end{lemma}
+
+\begin{proof}
+In a model of $T$ the relation interpretation satisfies the
+equations and separates $D$ from $J$ because $j$ is nonidentity.
+Conversely, if the guarded term algebra separates $D$ and $J$, the
+representation of that algebra gives a model of $T$. In the
+representation, a class is guarded when it has a representative
+whose tags are all at least three. This is the guarded-class
+construction for the 334-state calculus~\cite{i3-334}, which is
+reused in the Lean proof.
+\end{proof}
+
+Write $p(x,y)=(x+y)(x+y+1)/2+y$ for the Cantor pairing function.
+A trial reads one dictionary word. The right component of its
+Cantor unpairing supplies the stream for the first ordinary term.
+The program unpairs the left component once more and reads the
+second term from the new right component. The unread suffix of
+that stream supplies the third term. The guarded slot is read from
+the original dictionary word and adds three to each decoded tag.
+Every ordinary triple can be realized by writing its three prefix
+words into the indicated streams. Every guarded term can likewise
+be realized in the fourth slot.
+
+The two coverage properties are separate. The nine ordinary
+equations do not depend on the guarded slot. In the bundled
+equation, the factor containing the guarded variable depends only
+on that slot. The proof uses these projections when recovering the
+equations of Appendix~\ref{app:equations} from the dictionary.
+
+\subsection{Comparison of two term words}
+
+A trial specifies a proposed term word, a context position, an
+orientation, a dictionary word and equation selectors. The program
+first compares the portions before the proposed rewrite. It then
+matches the two instantiated sides and compares what remains.
+The right identity and associativity use the suffix left after the
+first ordinary dictionary scan to distinguish their cases.
+
+Write terms in prefix order, with each symbol carrying its arity.
+For the NAND--converse equation, the comparisons stop just before
+the common final term $b$. For associativity they stop before the
+common final terms $b,c$. Matching an initial fragment fixes the
+number of subtrees still to be read because each symbol specifies
+how many children it needs. Prefix parsing of the equal remaining
+words recovers the same omitted subtree or subtrees on both sides.
+This verifies the corresponding full rewrite. The converse follows
+by removing the common terms from a genuine instance of either
+equation. Appending an arbitrary ambient suffix preserves these
+arguments.
+
+\subsection{Enumeration and acceptance}
+
+The scheduler keeps an outer index, a pending word and the incumbent
+term. When the pending word is zero it starts the next candidate
+with incumbent $D$. These constants have codes $4$ for $D$ and $1$
+for $J$. A trial passes its proposed term to the next trial if the
+comparison succeeds. A failed trial returns marker zero, and the
+literal halt is taken only when the successful marker is $1$.
+
+\begin{lemma}[Scheduler]\label{lem:scheduler}
+The source program from clean entry terminates if and only if the
+guarded calculus derives $D=J$.
+\end{lemma}
+
+\begin{proof}
+An accepted comparison from a well-formed incumbent gives a
+contextual rewrite by the parsing argument above. The scheduler
+therefore maintains a derivation from $D$ whenever the incumbent is
+a well-formed accepted proposal. The successful marker $1$ yields
+$D=J$.
+
+For the converse, choose a finite chain of contextual rewrites
+from $D$ to $J$. For each link one can choose the context position,
+orientation and selectors from the rewrite and encode the requested
+terms in the dictionary. Assemble the trial words from the last
+link to the first. Between trials the scheduler spends one unit of
+the pending word, so each continuing suffix is encoded with one
+added to its pointer. For any fixed candidate index $N$, a finite
+number of trials suffices to reach it if the program has not already
+halted. For index $i\le N$ and pending word $u$, the quantity
+$(N-i)(N+1)+u$ decreases until the scheduler reaches index $N$
+with no pending word. A continuing trial spends at least one unit
+of $u$. A fresh trial increments $i$ and leaves at most $i$ units,
+where $i$ is the old index. At the assembled candidate the final
+trial gives marker $1$. The corresponding Lean statement is
+\code{I3_276.Enumeration.terminates_iff}.
+\end{proof}
+
+By Lemmas~\ref{lem:simulation}, \ref{lem:calculus}, and
+\ref{lem:scheduler}, $\Halt(M)$ holds exactly when $T$ is
+inconsistent. This proves part~1 of Theorem~\ref{thm:main}.
+
+\section{The internal halting sentence}\label{sec:arithmetic}
+
+\subsection{Halting histories}
+
+Represent a tape configuration by $(q,\ell,b+2r)$. The scanned bit
+is $b$, $\ell$ encodes the cells strictly left of the head, and $r$
+encodes the cells strictly right of it. The nearest cell is the
+least significant bit of either half tape. A right move writing
+$w$ changes the tape pair to $(2\ell+w,r)$. For a left move, write
+$\ell=2u+c$ with $c<2$. The new pair is $(u,4r+2w+c)$.
+
+The literal rows and these formulas give the step relation. In a
+set model, $H_M$ asserts that for some internal $n$ there is a
+function on $n+1$ whose entries code configurations. The first
+configuration is $(0,0,0)$, the last has state $276$, and consecutive
+entries satisfy the step relation. The construction of the closed
+formula and its evaluation in every model of $T$ are checked in
+\code{I3_276.haltingSentence_represents}. In arithmetic the
+corresponding history predicate has a $\Sigma_1$ representation.
+The proof identifies its reading on a model's natural numbers with
+the set-theoretic predicate just described.
+
+\subsection{Internal refutations and the machine}
+
+Let $A$ be the arithmetic theory from the calibration of the guarded
+calculus~\cite{i3-334}. Its axioms are sentences $\varphi\wedge\top^e$
+for which $e$ is a proof in the graph theory of the translation of
+$\varphi$. Here $\top^e$ is a fixed syntactic padding by truth from
+which $e$ can be read. The certificate check gives a $\Delta_1$
+axiom predicate. The theory $A$ extends $\PA$, and consistency of
+$T$ implies consistency of $A$. It also satisfies
+the following closure property for closed arithmetic sentences
+$\varphi$:
+\[
+       T\vdash \varphi^\omega \quad\Longrightarrow\quad A\vdash\varphi.
+\]
+Here $A$ comes from the interpretation of $T$ in the coded
+relational calculus. The closure property is the theorem
+\code{arithmeticTheory_absorb} in the bundled support library.
+
+\begin{lemma}[Internal consistency implication]\label{lem:internal}
+$T\vdash\neg H_M\to\Con(A)^\omega$, where $\Con(A)$ is formed with
+the standard provability predicate for the calibrated presentation
+of $A$.
+\end{lemma}
+
+\begin{proof}
+Work in the natural numbers of an arbitrary model of $T$. If the
+coded ground-term algebra for the interpretation separates $D$
+and $J$, its coded presentation and truth table exclude an
+internally coded refutation of $A$. Thus an internal refutation
+forces equality of those two classes.
+
+The formalized transport turns this equality into a chain of
+dictionary trials in the native equations. Its interpretation of
+guarded classes uses a representative with the required tag bound.
+The proof of the physical search uses arithmetic induction on the
+coded trial words and on the counters of its loops. It reuses the
+checked layouts of the entry, context and equation fragments to
+extend a physical trace. Register blocks, padding lengths and
+histories are coded in the arithmetic of the given model, so the
+trace construction applies to a chain of internally finite length.
+At the successful trial it gives a history ending in state $276$.
+This is the content of the model simulation in
+\code{I3_276.codedCollapseAccepted}.
+
+Consequently an internal refutation of $A$ implies $H_M$ in the
+same set model. The representation theorem and first-order
+completeness give the stated implication in $T$.
+\end{proof}
+
+\subsection{Unprovability in both directions}
+
+Assume $T$ is consistent. If $T$ proved $\neg H_M$,
+Lemma~\ref{lem:internal} and the closure property would give
+$A\vdash\Con(A)$. The second incompleteness theorem applies to the
+consistent theory $A$ and its standard provability
+predicate~\cite{goedel}. This proves part~2 of Theorem~\ref{thm:main}.
+
+Arithmetic $\Sigma_1$-soundness of $T$ implies consistency.
+If $T\vdash H_M$, the $\Sigma_1$ representation of the arithmetic
+history predicate would give an actual halting run by soundness.
+This contradicts part~1. Together with part~2 this proves part~3.
+
+\clearpage
+\section{Formal verification}\label{sec:lean}
+
+The development uses Lean~4.36.0 and the Foundation
+library~\cite{foundation}. The theory predicate
+\code{I3_276.Theory.Axiom} combines the ZF axioms with Choice and
+$\Ithree$. The standalone statement is in \code{Challenge},
+and the proof is in \code{Solution}. Table~\ref{tab:lean}
+lists the declarations that identify the formal statements with
+the claims of the paper.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{0.55\linewidth}p{0.39\linewidth}@{}}
+\toprule
+Lean declaration & Result \\
+\midrule
+\code{I3_276.literal_binding} & Binding of the 552 literal rows \\
+\code{I3_276.blank_to_scheduler} & Exact blank-tape startup \\
+\code{I3_276.haltingSentence_represents} & Meaning of $H_M$ in set models \\
+\code{I3_276.nonhalting_iff_consistency} & Standard nonhalting equivalence \\
+\code{I3_276.exactClaim} & Conditional independence for the exact table \\
+\bottomrule
+\end{tabular}
+\caption{Main formal declarations.}
+\label{tab:lean}
+\end{table}
+
+The audit checks the compared proofs, table binding, startup,
+decoder, simulations and calibration. The two compared theorems
+depend on \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The accompanying source includes the machine data and reproduction
+commands.
+
+\paragraph{Acknowledgment.}
+Codex assisted with Lean formalization, verification and paper preparation.
+
+\begin{thebibliography}{9}
+
+\bibitem{yedidia-aaronson}
+A.~Yedidia and S.~Aaronson.
+\newblock A relatively small Turing machine whose behavior is independent
+of set theory.
+\newblock \href{https://arxiv.org/abs/1605.04343}{arXiv:1605.04343}, 2016.
+
+\bibitem{corazza}
+P.~Corazza.
+\newblock The gap between $\mathrm I_3$ and the wholeness axiom.
+\newblock \emph{Fundamenta Mathematicae} \textbf{179} (2003), 43--60.
+\newblock \href{https://doi.org/10.4064/fm179-1-4}{doi:10.4064/fm179-1-4}.
+
+\bibitem{i3-334}
+J.~Chang.
+\newblock Conditional $\ZFC+\Ithree$ independence for a 334-state
+Turing machine.
+\newblock Companion manuscript. The equational calculus and calibration
+used here are included in the accompanying Lean sources.
+
+\bibitem{goedel}
+K.~G\"odel.
+\newblock \"Uber formal unentscheidbare S\"atze der Principia Mathematica
+und verwandter Systeme I.
+\newblock \emph{Monatshefte f\"ur Mathematik und Physik}
+\textbf{38} (1931), 173--198.
+\newblock \href{https://doi.org/10.1007/BF01700692}{doi:10.1007/BF01700692}.
+
+\bibitem{foundation}
+S.~Saitou and M.~Noguchi.
+\newblock \emph{Foundation: Formalizing mathematical logic in Lean 4}.
+\newblock \url{https://github.com/FormalizedFormalLogic/Foundation}.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The ten equations}\label{app:equations}
+
+Each symbol is a pair $(k,t)$ of arity and tag. The constants
+$J,D,E,K,I$ have tags $0,1,2,3,5$. At arity one the choice operation
+$\ch$, complement $\neg$ and converse have tags $1,3,4$. At arity
+two NAND $\nand$ and product $\cdot$ have tags $3,4$. Put
+\[
+  x\wedge y=\neg(x\nand y),\qquad
+  U=(\neg E)\nand E,\qquad
+  P=\neg(\conv E\cdot\neg E),\qquad S=\conv{\ch(P)}\cdot\ch(P).
+\]
+Variables $a,b,c$ range over all ground terms. The variable $d$
+ranges over ground terms in which every tag is at least three.
+With $F=\ch(a)\wedge a$ and $X=\conv E\cdot F$, set
+\begin{align*}
+B_1 &= \bigl(\neg((\neg X)\cdot E)\wedge
+                \neg(\conv E\cdot(F\cdot\neg E))\bigr)\cdot U,\\
+B_2 &= (\conv a\cdot(\neg(a\cdot b)\wedge c))\nand b,\\
+B_3 &= (d\cdot J)\nand(J\cdot\neg d),\\
+B_4 &= a\nand\neg(F\cdot U),\\
+B_5 &= (\conv{\ch(a)}\cdot\ch(a))\nand\neg I,\\
+B_6 &= (\conv P)\nand(P\wedge\neg I).
+\end{align*}
+The equations, in the order of the Lean template list, are
+\begin{align*}
+(\conv a)\nand(\conv b)&=\conv{(a\nand b)},\\
+a\cdot I&=a,\\
+B_1\wedge(B_2\wedge(B_3\wedge(B_4\wedge(B_5\wedge B_6))))&=U,\\
+P\cdot(S\cdot(E\cdot S))&=E\cdot S,\\
+a&=\neg\neg((\neg a)\nand b)\wedge a,\\
+a\cdot(b\cdot c)&=(a\cdot b)\cdot c,\\
+I\wedge(J\cdot U)&=D,\\
+b\wedge(c\wedge a)&=\neg\neg((\neg a)\nand b)\wedge(c\wedge b),\\
+I\wedge(K\cdot(S\cdot U))&=D,\\
+K&=E\cdot D.
+\end{align*}
+These are tags in the logical term language. The Lean proof checks
+the renaming to the machine's physical tags.
+
+\clearpage
+\section{Exact transition table}\label{app:table}
+
+For each working state $q$, the two actions are
+$\delta(q,0)$ and $\delta(q,1)$. Each is written as a triple
+$(w,D,t)$ giving the written bit, direction and successor state.
+
+\newcommand{\MachineState}[7]{#1 & $(#2,\mathsf{#3},#4)$ & $(#5,\mathsf{#6},#7)$}
+\newcommand{\MachineBlock}[2]{%
+  \subsection*{States #1}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}rcc@{\qquad}rcc@{\qquad}rcc@{}}
+  \toprule
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ &
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ &
+  $q$ & $\delta(q,0)$ & $\delta(q,1)$ \\
+  \midrule
+  #2
+  \bottomrule
+  \end{tabular}
+  \end{center}
+}
+% Literal transitions, generated from data/i3-276.tm.
+\MachineBlock{0--131}{
+\MachineState{0}{1}{R}{1}{1}{R}{2} & \MachineState{44}{0}{R}{58}{1}{R}{44} & \MachineState{88}{0}{R}{93}{1}{R}{94} \\
+\MachineState{1}{0}{R}{3}{1}{L}{4} & \MachineState{45}{0}{R}{42}{1}{R}{45} & \MachineState{89}{0}{R}{95}{1}{R}{96} \\
+\MachineState{2}{0}{R}{5}{1}{R}{6} & \MachineState{46}{0}{R}{30}{1}{R}{59} & \MachineState{90}{0}{R}{97}{0}{R}{44} \\
+\MachineState{3}{0}{R}{7}{1}{R}{8} & \MachineState{47}{1}{L}{60}{1}{R}{61} & \MachineState{91}{0}{L}{98}{0}{L}{52} \\
+\MachineState{4}{0}{R}{9}{0}{R}{10} & \MachineState{48}{0}{R}{62}{1}{R}{48} & \MachineState{92}{0}{R}{99}{0}{R}{30} \\
+\MachineState{5}{0}{R}{11}{1}{R}{12} & \MachineState{49}{1}{R}{63}{0}{R}{52} & \MachineState{93}{0}{R}{100}{1}{R}{101} \\
+\MachineState{6}{1}{L}{13}{0}{R}{14} & \MachineState{50}{1}{R}{31}{1}{L}{64} & \MachineState{94}{0}{R}{102}{1}{R}{86} \\
+\MachineState{7}{0}{R}{15}{1}{R}{16} & \MachineState{51}{0}{R}{63}{1}{R}{51} & \MachineState{95}{0}{R}{103}{0}{R}{14} \\
+\MachineState{8}{1}{L}{17}{0}{R}{18} & \MachineState{52}{0}{R}{18}{1}{R}{52} & \MachineState{96}{0}{R}{104}{1}{R}{86} \\
+\MachineState{9}{0}{L}{16}{0}{R}{19} & \MachineState{53}{0}{L}{13}{1}{L}{65} & \MachineState{97}{1}{L}{49}{0}{R}{57} \\
+\MachineState{10}{0}{R}{14}{1}{R}{10} & \MachineState{54}{1}{L}{54}{0}{R}{31} & \MachineState{98}{0}{R}{50}{1}{R}{105} \\
+\MachineState{11}{0}{R}{20}{1}{R}{21} & \MachineState{55}{0}{R}{37}{0}{R}{56} & \MachineState{99}{0}{R}{106}{1}{R}{107} \\
+\MachineState{12}{1}{L}{22}{0}{L}{23} & \MachineState{56}{0}{R}{22}{1}{R}{56} & \MachineState{100}{0}{R}{108}{1}{R}{109} \\
+\MachineState{13}{0}{L}{13}{1}{L}{24} & \MachineState{57}{0}{R}{34}{1}{R}{57} & \MachineState{101}{0}{R}{110}{1}{R}{111} \\
+\MachineState{14}{0}{R}{25}{1}{R}{14} & \MachineState{58}{0}{R}{66}{1}{R}{58} & \MachineState{102}{0}{R}{112}{1}{R}{104} \\
+\MachineState{15}{0}{L}{26}{1}{R}{26} & \MachineState{59}{1}{L}{13}{0}{R}{43} & \MachineState{103}{0}{R}{113}{1}{R}{114} \\
+\MachineState{16}{0}{R}{27}{0}{R}{28} & \MachineState{60}{1}{L}{13}{1}{L}{60} & \MachineState{104}{1}{L}{36}{0}{R}{44} \\
+\MachineState{17}{1}{L}{17}{1}{L}{29} & \MachineState{61}{0}{R}{30}{1}{R}{67} & \MachineState{105}{0}{R}{115}{0}{R}{37} \\
+\MachineState{18}{0}{R}{30}{1}{R}{18} & \MachineState{62}{1}{R}{68}{1}{R}{62} & \MachineState{106}{0}{R}{91}{1}{R}{54} \\
+\MachineState{19}{0}{R}{31}{1}{R}{19} & \MachineState{63}{0}{R}{19}{1}{R}{63} & \MachineState{107}{0}{R}{276}{1}{R}{116} \\
+\MachineState{20}{0}{R}{32}{1}{R}{33} & \MachineState{64}{0}{R}{49}{1}{R}{69} & \MachineState{108}{0}{R}{117}{1}{R}{118} \\
+\MachineState{21}{1}{R}{34}{1}{L}{35} & \MachineState{65}{0}{L}{13}{1}{R}{70} & \MachineState{109}{0}{R}{119}{1}{R}{120} \\
+\MachineState{22}{0}{R}{36}{1}{R}{22} & \MachineState{66}{0}{L}{71}{1}{R}{72} & \MachineState{110}{0}{R}{121}{1}{R}{108} \\
+\MachineState{23}{0}{R}{37}{1}{R}{23} & \MachineState{67}{1}{L}{17}{0}{R}{43} & \MachineState{111}{0}{L}{122}{1}{R}{119} \\
+\MachineState{24}{0}{L}{13}{1}{L}{38} & \MachineState{68}{1}{L}{72}{0}{R}{62} & \MachineState{112}{0}{R}{123}{1}{R}{96} \\
+\MachineState{25}{0}{R}{23}{1}{R}{25} & \MachineState{69}{0}{R}{73}{0}{R}{25} & \MachineState{113}{0}{R}{35}{1}{R}{41} \\
+\MachineState{26}{0}{R}{39}{1}{R}{40} & \MachineState{70}{0}{R}{74}{1}{R}{70} & \MachineState{114}{0}{R}{124}{0}{R}{14} \\
+\MachineState{27}{1}{L}{41}{0}{R}{42} & \MachineState{71}{1}{L}{29}{1}{L}{71} & \MachineState{115}{1}{L}{60}{1}{R}{125} \\
+\MachineState{28}{0}{R}{43}{1}{R}{28} & \MachineState{72}{0}{L}{75}{0}{L}{76} & \MachineState{116}{1}{L}{17}{0}{L}{18} \\
+\MachineState{29}{1}{L}{29}{0}{L}{13} & \MachineState{73}{1}{L}{60}{1}{R}{77} & \MachineState{117}{0}{R}{126}{1}{R}{127} \\
+\MachineState{30}{0}{R}{44}{1}{R}{30} & \MachineState{74}{1}{L}{13}{1}{R}{78} & \MachineState{118}{0}{R}{128}{1}{R}{6} \\
+\MachineState{31}{0}{R}{45}{1}{R}{31} & \MachineState{75}{0}{L}{66}{1}{L}{75} & \MachineState{119}{0}{R}{129}{1}{R}{129} \\
+\MachineState{32}{0}{R}{46}{0}{R}{43} & \MachineState{76}{0}{L}{79}{1}{R}{76} & \MachineState{120}{0}{R}{130}{0}{R}{22} \\
+\MachineState{33}{0}{R}{47}{0}{R}{44} & \MachineState{77}{0}{R}{80}{0}{R}{45} & \MachineState{121}{0}{R}{131}{1}{L}{132} \\
+\MachineState{34}{0}{R}{48}{1}{R}{34} & \MachineState{78}{0}{R}{81}{1}{R}{82} & \MachineState{122}{0}{R}{133}{1}{R}{134} \\
+\MachineState{35}{0}{R}{49}{1}{R}{50} & \MachineState{79}{1}{L}{83}{1}{R}{68} & \MachineState{123}{0}{R}{135}{0}{R}{14} \\
+\MachineState{36}{0}{R}{51}{1}{R}{36} & \MachineState{80}{0}{R}{40}{1}{R}{67} & \MachineState{124}{1}{L}{115}{1}{R}{136} \\
+\MachineState{37}{0}{R}{52}{1}{R}{37} & \MachineState{81}{0}{R}{84}{1}{R}{85} & \MachineState{125}{0}{R}{21}{1}{R}{137} \\
+\MachineState{38}{0}{L}{13}{1}{L}{53} & \MachineState{82}{0}{R}{86}{1}{R}{3} & \MachineState{126}{0}{R}{138}{1}{R}{59} \\
+\MachineState{39}{0}{R}{54}{1}{R}{55} & \MachineState{83}{0}{L}{13}{1}{L}{83} & \MachineState{127}{0}{R}{139}{1}{R}{140} \\
+\MachineState{40}{1}{L}{56}{0}{R}{52} & \MachineState{84}{0}{R}{87}{1}{R}{88} & \MachineState{128}{0}{R}{141}{1}{R}{142} \\
+\MachineState{41}{1}{L}{45}{0}{L}{23} & \MachineState{85}{0}{R}{89}{1}{R}{90} & \MachineState{129}{0}{R}{143}{0}{R}{22} \\
+\MachineState{42}{0}{R}{57}{1}{R}{42} & \MachineState{86}{0}{R}{41}{1}{R}{91} & \MachineState{130}{0}{R}{144}{1}{R}{145} \\
+\MachineState{43}{0}{R}{10}{1}{R}{43} & \MachineState{87}{0}{R}{92}{1}{R}{0} & \MachineState{131}{0}{R}{113}{1}{R}{130} \\
+}
+\clearpage
+\MachineBlock{132--275}{
+\MachineState{132}{0}{R}{146}{1}{R}{147} & \MachineState{180}{0}{R}{186}{1}{R}{148} & \MachineState{228}{0}{R}{238}{1}{R}{239} \\
+\MachineState{133}{0}{R}{148}{1}{R}{149} & \MachineState{181}{0}{R}{187}{1}{R}{188} & \MachineState{229}{0}{R}{239}{1}{R}{221} \\
+\MachineState{134}{0}{R}{120}{1}{R}{150} & \MachineState{182}{0}{R}{189}{1}{R}{190} & \MachineState{230}{0}{R}{217}{1}{R}{108} \\
+\MachineState{135}{1}{L}{17}{1}{R}{151} & \MachineState{183}{1}{L}{17}{1}{R}{191} & \MachineState{231}{1}{L}{17}{1}{R}{235} \\
+\MachineState{136}{0}{R}{152}{1}{R}{152} & \MachineState{184}{0}{R}{192}{0}{R}{43} & \MachineState{232}{0}{R}{240}{1}{R}{108} \\
+\MachineState{137}{0}{R}{116}{0}{R}{45} & \MachineState{185}{1}{L}{17}{1}{R}{193} & \MachineState{233}{0}{R}{241}{1}{R}{236} \\
+\MachineState{138}{0}{R}{153}{1}{R}{154} & \MachineState{186}{0}{R}{194}{1}{R}{195} & \MachineState{234}{0}{L}{242}{1}{R}{108} \\
+\MachineState{139}{1}{R}{19}{1}{L}{80} & \MachineState{187}{0}{R}{196}{1}{R}{197} & \MachineState{235}{0}{R}{243}{1}{L}{194} \\
+\MachineState{140}{0}{R}{73}{0}{R}{23} & \MachineState{188}{0}{R}{158}{1}{R}{198} & \MachineState{236}{0}{R}{213}{1}{R}{119} \\
+\MachineState{141}{0}{R}{12}{1}{R}{4} & \MachineState{189}{0}{R}{199}{0}{R}{14} & \MachineState{237}{0}{R}{244}{1}{R}{171} \\
+\MachineState{142}{1}{L}{13}{0}{R}{23} & \MachineState{190}{0}{R}{96}{1}{R}{147} & \MachineState{238}{1}{L}{17}{1}{R}{211} \\
+\MachineState{143}{0}{R}{145}{0}{R}{22} & \MachineState{191}{0}{R}{200}{1}{R}{201} & \MachineState{239}{0}{R}{245}{1}{R}{118} \\
+\MachineState{144}{0}{L}{109}{1}{L}{132} & \MachineState{192}{0}{L}{16}{0}{R}{51} & \MachineState{240}{0}{R}{246}{1}{R}{242} \\
+\MachineState{145}{0}{R}{155}{0}{R}{22} & \MachineState{193}{0}{R}{202}{1}{R}{150} & \MachineState{241}{0}{R}{134}{1}{R}{200} \\
+\MachineState{146}{0}{R}{156}{0}{R}{22} & \MachineState{194}{0}{R}{203}{1}{R}{204} & \MachineState{242}{0}{R}{247}{1}{R}{132} \\
+\MachineState{147}{0}{R}{119}{1}{R}{146} & \MachineState{195}{0}{R}{205}{1}{R}{150} & \MachineState{243}{0}{R}{145}{1}{R}{145} \\
+\MachineState{148}{0}{R}{157}{1}{R}{158} & \MachineState{196}{0}{R}{206}{1}{R}{207} & \MachineState{244}{0}{R}{159}{1}{R}{248} \\
+\MachineState{149}{0}{R}{159}{0}{R}{22} & \MachineState{197}{0}{R}{108}{1}{R}{208} & \MachineState{245}{0}{R}{117}{1}{R}{249} \\
+\MachineState{150}{0}{R}{144}{1}{R}{129} & \MachineState{198}{0}{R}{209}{1}{R}{150} & \MachineState{246}{0}{R}{250}{1}{R}{200} \\
+\MachineState{151}{0}{R}{160}{1}{R}{161} & \MachineState{199}{1}{L}{17}{1}{R}{210} & \MachineState{247}{0}{R}{239}{1}{R}{251} \\
+\MachineState{152}{0}{R}{155}{1}{R}{64} & \MachineState{200}{0}{L}{208}{1}{L}{211} & \MachineState{248}{0}{R}{252}{0}{R}{14} \\
+\MachineState{153}{1}{L}{60}{0}{R}{14} & \MachineState{201}{0}{R}{212}{0}{R}{14} & \MachineState{249}{0}{R}{253}{1}{R}{140} \\
+\MachineState{154}{0}{R}{155}{1}{R}{162} & \MachineState{202}{0}{R}{150}{1}{R}{209} & \MachineState{250}{0}{R}{254}{1}{R}{255} \\
+\MachineState{155}{0}{R}{20}{1}{R}{98} & \MachineState{203}{0}{R}{204}{1}{R}{113} & \MachineState{251}{0}{R}{138}{1}{R}{256} \\
+\MachineState{156}{0}{R}{129}{1}{R}{145} & \MachineState{204}{0}{R}{205}{1}{R}{213} & \MachineState{252}{0}{R}{257}{1}{R}{156} \\
+\MachineState{157}{0}{R}{163}{1}{R}{146} & \MachineState{205}{0}{R}{133}{1}{R}{122} & \MachineState{253}{0}{R}{52}{1}{R}{139} \\
+\MachineState{158}{0}{R}{164}{1}{R}{146} & \MachineState{206}{0}{R}{214}{1}{R}{215} & \MachineState{254}{0}{R}{258}{1}{R}{159} \\
+\MachineState{159}{0}{R}{155}{1}{R}{145} & \MachineState{207}{0}{R}{158}{1}{R}{163} & \MachineState{255}{0}{R}{259}{1}{L}{188} \\
+\MachineState{160}{0}{R}{165}{1}{R}{166} & \MachineState{208}{0}{R}{216}{1}{R}{147} & \MachineState{256}{0}{R}{234}{1}{R}{150} \\
+\MachineState{161}{0}{R}{167}{0}{R}{14} & \MachineState{209}{0}{R}{150}{1}{L}{217} & \MachineState{257}{1}{L}{17}{1}{R}{195} \\
+\MachineState{162}{0}{R}{168}{1}{R}{127} & \MachineState{210}{0}{R}{218}{1}{R}{219} & \MachineState{258}{0}{R}{260}{1}{R}{261} \\
+\MachineState{163}{0}{R}{143}{1}{R}{145} & \MachineState{211}{0}{R}{220}{1}{R}{221} & \MachineState{259}{0}{R}{262}{1}{R}{118} \\
+\MachineState{164}{0}{R}{163}{1}{R}{134} & \MachineState{212}{0}{R}{222}{1}{R}{156} & \MachineState{260}{0}{R}{263}{1}{R}{200} \\
+\MachineState{165}{0}{R}{108}{1}{R}{169} & \MachineState{213}{0}{R}{163}{1}{L}{206} & \MachineState{261}{0}{R}{264}{1}{R}{150} \\
+\MachineState{166}{0}{R}{170}{1}{R}{171} & \MachineState{214}{0}{R}{223}{1}{R}{157} & \MachineState{262}{0}{R}{153}{1}{R}{265} \\
+\MachineState{167}{1}{L}{17}{1}{R}{172} & \MachineState{215}{0}{R}{197}{1}{R}{150} & \MachineState{263}{0}{R}{266}{1}{R}{234} \\
+\MachineState{168}{0}{R}{127}{1}{R}{173} & \MachineState{216}{0}{R}{108}{1}{R}{149} & \MachineState{264}{0}{R}{255}{1}{R}{159} \\
+\MachineState{169}{0}{R}{174}{1}{R}{108} & \MachineState{217}{0}{R}{224}{1}{R}{225} & \MachineState{265}{0}{R}{129}{1}{R}{162} \\
+\MachineState{170}{0}{R}{175}{0}{R}{14} & \MachineState{218}{0}{R}{226}{1}{R}{227} & \MachineState{266}{0}{R}{267}{1}{R}{215} \\
+\MachineState{171}{0}{R}{96}{1}{R}{150} & \MachineState{219}{0}{R}{228}{0}{R}{14} & \MachineState{267}{0}{R}{268}{1}{R}{233} \\
+\MachineState{172}{0}{R}{176}{1}{R}{177} & \MachineState{220}{0}{R}{229}{1}{R}{230} & \MachineState{268}{0}{R}{269}{1}{R}{216} \\
+\MachineState{173}{0}{R}{145}{1}{R}{178} & \MachineState{221}{0}{R}{138}{1}{R}{147} & \MachineState{269}{0}{R}{270}{1}{R}{216} \\
+\MachineState{174}{0}{R}{131}{1}{R}{179} & \MachineState{222}{0}{R}{231}{1}{R}{113} & \MachineState{270}{0}{R}{271}{1}{R}{144} \\
+\MachineState{175}{1}{L}{17}{1}{R}{180} & \MachineState{223}{0}{R}{232}{1}{R}{233} & \MachineState{271}{0}{R}{272}{1}{R}{273} \\
+\MachineState{176}{0}{R}{181}{1}{R}{182} & \MachineState{224}{0}{R}{234}{1}{R}{132} & \MachineState{272}{0}{R}{274}{1}{R}{275} \\
+\MachineState{177}{0}{R}{183}{0}{R}{14} & \MachineState{225}{0}{R}{132}{1}{R}{113} & \MachineState{273}{0}{R}{148}{1}{R}{111} \\
+\MachineState{178}{0}{R}{40}{1}{R}{184} & \MachineState{226}{0}{R}{235}{1}{R}{236} & \MachineState{274}{0}{R}{236}{1}{R}{121} \\
+\MachineState{179}{0}{R}{185}{0}{R}{23} & \MachineState{227}{0}{R}{237}{1}{R}{130} & \MachineState{275}{0}{R}{111}{1}{R}{146} \\
+}
+
+\end{document}

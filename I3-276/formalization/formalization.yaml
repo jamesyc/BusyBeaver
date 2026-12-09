@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nonhalting and ZFC + I3 independence for a 276-state Turing machine"
+  description: >-
+    The exact 276-state binary machine runs forever on the blank tape if and
+    only if ZFC + I3 is syntactically consistent. Consistency rules out a proof
+    of nonhalting. Arithmetic Sigma-1 soundness rules out proofs of both
+    halting and nonhalting. The halting sentence represents the literal
+    machine in every model of ZFC + I3, including models with nonstandard
+    natural numbers.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10", "03E55"]
+
+sources:
+  - title: "Nonhalting and ZFC + I3 independence for a 276-state Turing machine"
+    authors: ["James Chang"]
+    type: original-proof
+    relationship: other
+    location: "I3-276/paper/i3-276.pdf in this repository"
+  - title: "The gap between I3 and the wholeness axiom"
+    authors: ["Paul Corazza"]
+    type: article
+    id: "https://doi.org/10.4064/fm179-1-4"
+    relationship: background
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/e71174d78877133222a7784fa371ced827fa6aca/I3-334"
+    relationship: builds-on
+    note: "Supplies the guarded equational calculus and its arithmetic calibration."
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/bd3f7575b2277addb6c043201b0404d6016564be/ZF192"
+    relationship: builds-on
+    note: "Reference for the tape-window traces and decoder verification."
+
+status:
+  scope: >-
+    The conditional independence theorem includes the exact representation
+    of blank-tape halting in every model of ZFC + I3. The separate consistency
+    equivalence concerns the actual finite computation. Both statements use
+    the literal 552-row table.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: "Assisted with Lean formalization, verification, and paper preparation."
+
+review:
+  status: self-assessed
+  notes: >-
+    The standalone Lean build and axiom audit passed. Local comparison matched
+    both statements, and NanoDa and con-ron accepted the proof export. The
+    paper states the same hypotheses as the Challenge.
+
+alignment:
+  namespace: I3_276
+  statements:
+    - source: "Theorem 1.1, representation and parts 2 and 3"
+      lean: I3_276.exactClaim
+      module: Solution
+      status: proved
+      note: "The consistency implication also gives actual blank-tape nonhalting."
+    - source: "Theorem 1.1, part 1"
+      lean: I3_276.nonhalting_iff_consistency
+      module: Solution
+      status: proved
