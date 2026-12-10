@@ -27,11 +27,11 @@ theorem CriticalRun.bound_assignment {w heights stages limit : V}
     (covers : ∀ x, N.mem x limit → ∃ n stage, Internal.At N.mem stages n stage ∧ N.mem x stage) :
     ∀ arity, N.mem arity w → ∀ env, Internal.FunctionInto N.mem env arity limit →
       ∃ i stage, Internal.At N.mem stages i stage ∧ Internal.FunctionInto N.mem env arity stage := by
-  have input := Definable.functionInto (N := N.toSetContext) (n := 5) (i := 0) (j := 1) (k := 3)
+  have input := Definable.functionInto (N := N.toSquareContext) (n := 5) (i := 0) (j := 1) (k := 3)
     (by decide) (by decide) (by decide)
-  have output := Definable.functionInto (N := N.toSetContext) (n := 7) (i := 2) (j := 3) (k := 0)
+  have output := Definable.functionInto (N := N.toSquareContext) (n := 7) (i := 2) (j := 3) (k := 0)
     (by decide) (by decide) (by decide)
-  have lookup := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 6) (j := 1) (k := 0)
+  have lookup := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 6) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
   have desc := Definable.all (input.implies (Definable.ex (Definable.ex (lookup.and output))))
   apply N.omega_induction omega [limit,stages] desc w

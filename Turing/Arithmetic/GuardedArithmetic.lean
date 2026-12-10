@@ -34,7 +34,8 @@ theorem allNaturalArguments_eval (omega : V) (n : Nat) (env : Nat → V) :
       exact ⟨fun i hi => all i (Nat.lt_trans hi (Nat.lt_succ_self n)),
         all n (Nat.lt_succ_self n)⟩
 
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
 def guardedArithmetic {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n) (params : ξ → D.Points) :
     Formula V :=
@@ -77,7 +78,7 @@ theorem OmegaDomain.separate_arithmetic {ξ : Type} (p : Semiformula ℒₒᵣ �
       (fun i hi => by
         have eq : i=0 := by omega
         rw [eq])⟩
-  obtain ⟨subset,meaning⟩ := L.separation pred named D.omega (Classical.choice inhabited)
+  obtain ⟨subset,meaning⟩ := L.schemas.separation pred named D.omega (Classical.choice inhabited)
   refine ⟨subset,fun x => (meaning x).trans ?_⟩
   change E x D.omega ∧ eval E G form (fun _ => x) ↔ _
   rw [guardedArithmetic_eval]

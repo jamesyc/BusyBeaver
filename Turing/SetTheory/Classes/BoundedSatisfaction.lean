@@ -59,12 +59,12 @@ theorem truth_value_unique {w a c r stage left right : V} (omega : Internal.Omeg
     (first : Internal.TruthSet N.mem a c r stage left) (second : Internal.TruthSet N.mem a c r stage right) :
     ∀ i, N.mem i c → ∀ env, Internal.FunctionInto N.mem env a stage →
       (Internal.At N.mem left i env ↔ Internal.At N.mem right i env) := by
-  have ord := (N.omega_ordinal omega).of_mem N.toSetContext code.2.1
-  have typed := Definable.functionInto (N := N.toSetContext) (n := 7) (i := 0) (j := 3) (k := 4)
+  have ord := (N.omega_ordinal omega).of_mem N.toSquareContext code.2.1
+  have typed := Definable.functionInto (N := N.toSquareContext) (n := 7) (i := 0) (j := 3) (k := 4)
     (by decide) (by decide) (by decide)
-  have yes := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 5) (j := 1) (k := 0)
+  have yes := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 5) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
-  have iffYes := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 6) (j := 1) (k := 0)
+  have iffYes := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 6) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
   have defn := Definable.all (typed.implies (yes.iff iffYes))
   apply N.order_induction ord.ordered [a,stage,left,right] defn

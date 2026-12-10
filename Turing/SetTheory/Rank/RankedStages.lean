@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Rank.RankRelations
+public import Turing.SetTheory.Order.Cardinal
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -17,7 +18,7 @@ theorem stage {n i : Nat} (hi : i < n) :
 
 theorem unranked {n i : Nat} (hi : i < n) :
     N.square.Definable n (fun s => ¬ ∃ height, N.Rank height (s i)) :=
-  not (ex (rank (N := N.toSetContext) (n := n + 1) (i := 0) (j := i + 1) (by omega) (by omega)))
+  not (ex (rank (N := N.toSquareContext) (n := n + 1) (i := 0) (j := i + 1) (by omega) (by omega)))
 
 theorem active {n i : Nat} (hi : i < n) :
     N.square.Definable n (fun s => N.square.activePoint (s i)) :=
@@ -44,7 +45,7 @@ theorem stage_cardinal_increase {a b α β : V}
   have contained := N.injects_trans ca.equinumerous.1
     (N.injects_trans (N.injects_sub boundAlpha) cb.equinumerous.2)
   obtain ⟨f, injection⟩ := contained
-  obtain ⟨formula, bound, meanings⟩ := Definable.graphValue (N := N.toSetContext) (n := 3) (i := 2) (j := 0) (k := 1)
+  obtain ⟨formula, bound, meanings⟩ := Definable.graphValue (N := N.toSquareContext) (n := 3) (i := 2) (j := 0) (k := 1)
     (by decide) (by decide) (by decide)
   obtain ⟨edge, described⟩ := N.square.represented_binary N.projections N.names [f] formula bound
   have desc (x y : V) : N.square.rel edge x y ↔ Internal.At N.mem f x y :=
@@ -60,8 +61,8 @@ private theorem successor_heights (a : V) :
       ∃ before, N.mem before a ∧ N.square.Stage before ∧
         ∃ height, N.Rank height before ∧ length = N.succ height := by
   have described := (Definable.stage (N := N) (n := 2) (i := 0) (by decide)).and
-    (Definable.ex ((Definable.rank (N := N.toSetContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
-      (Definable.successor (N := N.toSetContext) (n := 3) (i := 0) (j := 2) (by decide) (by decide))))
+    (Definable.ex ((Definable.rank (N := N.toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
+      (Definable.successor (N := N.toSquareContext) (n := 3) (i := 0) (j := 2) (by decide) (by decide))))
   have one (x y z : V) :
       (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Internal.Succ N.mem h y) →
       (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Internal.Succ N.mem h z) → y = z := by
@@ -114,7 +115,7 @@ theorem stage_rank {a : V} (stage : N.square.Stage a) : ∃ height, N.Rank heigh
   obtain ⟨card, measures⟩ := N.cardinal_exists a
   let bound := N.succ card
   have rule := Definable.ex ((Definable.stage (N := N) (n := 3) (i := 0) (by decide)).and
-    ((Definable.cardinal (N := N.toSetContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
+    ((Definable.cardinal (N := N.toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
       (Definable.unranked (N := N) (n := 3) (i := 0) (by decide))))
   obtain ⟨bad, spec⟩ := N.separate [] rule bound a
   have hit : N.NonemptySet bad := ⟨card, (spec card).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl),
@@ -134,7 +135,7 @@ theorem stage_rank {a : V} (stage : N.square.Stage a) : ∃ height, N.Rank heigh
   have wrong := (spec o).mpr ⟨below, predecessor, stagePred, hCard, absentPred⟩
   rcases minimum o wrong with same | greater
   · exact hOrd.ordered.irrefl first bounded (same.symm ▸ less)
-  · exact WellOrderOn.asymm N.toSetContext hOrd.ordered below bounded less greater
+  · exact SquareContext.WellOrderOn.asymm N.toSquareContext hOrd.ordered below bounded less greater
 
 theorem every_set_in_rank (x : V) : ∃ height stage, N.Rank height stage ∧ N.mem x stage := by
   obtain ⟨a, stage, sub⟩ := N.square.stage_choice N.laws x

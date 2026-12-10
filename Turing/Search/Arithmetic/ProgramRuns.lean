@@ -50,7 +50,7 @@ def Op.Runs (op : Op) (out : Flow) (start finish : M) : Prop :=
       (out = .escape 0 ∧ Store.ofCode start r = 0 ∧ finish = start) ∨
       (out = .normal ∧ Store.ofCode start r ≠ 0 ∧
         finish = Store.writeCode r start (Store.ofCode start r-1))
-  | .break_ n => out = (Op.effect (V := Nat) (.break_ n) (fun _ => 0)).1 ∧ finish = start
+  | .break_ n => out = (Op.effect (V := Nat) (Reg := Register) (.break_ n) (fun _ => 0)).1 ∧ finish = start
   | .continue_ n => out = .repeatAt n ∧ finish = start
   | .halt => out = .halt ∧ finish = start
 

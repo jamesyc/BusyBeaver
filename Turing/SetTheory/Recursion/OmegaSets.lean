@@ -11,7 +11,7 @@ variable {A V : Type} {M : Algebra A}
 
 namespace Definable
 
-variable {N : SetContext M V}
+variable {N : SquareContext M V}
 
 theorem inductiveSet {n i : Nat} (hi : i < n) :
     N.square.Definable n (fun s => Internal.Inductive N.mem (s i)) := by
@@ -26,9 +26,9 @@ theorem inductiveSet {n i : Nat} (hi : i < n) :
 end Definable
 
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 theorem omega_unique {w z : V} (hw : Internal.Omega N.mem w) (hz : Internal.Omega N.mem z) : w = z :=
   N.subset_antisymm (hw.2 z hz.1) (hz.2 w hw.1)
@@ -72,5 +72,5 @@ theorem omega_ordinal {w : V} (hw : Internal.Omega N.mem w) : N.Ordinal w := by
   exact N.ordinal_of_transitive_members (fun x hx => (all x hx).2) (fun x hx => (all x hx).1)
 
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

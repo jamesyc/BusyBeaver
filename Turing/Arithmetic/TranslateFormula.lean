@@ -71,7 +71,8 @@ theorem translateFormula_scope (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ n)
     refine ⟨⟨atZero,inside⟩,ih inside (fun i => ?_) (fun j => Argument.bound_shift (hf j))⟩
     exact Fin.cases atZero (fun j => Argument.bound_shift (hb j)) i
 
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
 theorem arithmeticAtom_eval (less : Bool) (terms : Fin 2 → FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
     (bound : Fin n → Argument V) (free : ξ → Argument V) (env : Nat → V)

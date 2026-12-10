@@ -3,7 +3,8 @@ public import Turing.Encoding.Lists.MemberCodeGraph
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability
 
 /-- Prove substitution semantics before instantiating the large concrete graph. -/
 def memberOutputOne (φ : 𝚺ᴬ₁.Semisentence 3) : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
@@ -23,4 +24,9 @@ lemma memberFormula_eval (x n : M) : memberFormula.val.Evalb ![x,n] ↔ modelMem
  rw [memberOutputOne_eval,memberCodeGraph_eval]
  exact eq_comm
 
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (memberOutputOne memberOutputOne_eval memberFormula memberFormula_eval)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

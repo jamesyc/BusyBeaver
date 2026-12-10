@@ -4,15 +4,15 @@ public import Foundation.FirstOrder.SetTheory.ZF.Basic
 @[expose] public section
 /-! # The well-founded part of a model of ZF without Foundation
 
-`ZFMinus` states, semantically, the ZF axioms other than Foundation, with
-Separation and Replacement for definable predicates, plus the existence of a
-transitive set containing any given set. The elements lying in a transitive,
-well-founded set then form a model of Foundation's `𝗭𝗙`. -/
+`ZFWithoutFoundationWithTransitiveSupersets` includes Separation and Replacement
+for definable predicates, Power Set, and a transitive superset for each set.
+The elements lying in internally well-founded transitive sets form a model of
+Foundation’s `𝗭𝗙`. -/
 namespace Turing.GateModel
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 /-- ZF without Foundation, together with transitive supersets. -/
-class ZFMinus (M : Type*) [SetStructure M] : Prop where
+class ZFWithoutFoundationWithTransitiveSupersets (M : Type*) [SetStructure M] : Prop where
   ext : ∀ x y : M, (∀ z, z ∈ x ↔ z ∈ y) → x = y
   empty : ∃ e : M, ∀ z, z ∉ e
   pair : ∀ a b : M, ∃ p : M, ∀ z, z ∈ p ↔ z = a ∨ z = b
@@ -25,23 +25,33 @@ class ZFMinus (M : Type*) [SetStructure M] : Prop where
     ∀ x ∈ I, ∃ s ∈ I, ∀ z, z ∈ s ↔ z = x ∨ z ∈ x
   trans : ∀ x : M, ∃ T : M, x ∈ T ∧ ∀ y ∈ T, ∀ z ∈ y, z ∈ T
 
+/-- Compatibility spelling for the axiom bundle. -/
+abbrev ZFMinus := ZFWithoutFoundationWithTransitiveSupersets
+
+namespace ZFMinus
+export ZFWithoutFoundationWithTransitiveSupersets (mk ext empty pair union power sep repl infinity trans)
+end ZFMinus
+
 variable {M : Type*} [SetStructure M]
 
 /-- `T` is transitive. -/
 def IsTransSet (T : M) : Prop := ∀ y ∈ T, ∀ z ∈ y, z ∈ T
 
-/-- Every nonempty subset of `T` has a membership-minimal element. -/
-def IsWFdSet (T : M) : Prop :=
+/-- Every inhabited subset object of `T` in the model has a membership-minimal element. -/
+def InternallyWellFoundedSet (T : M) : Prop :=
   ∀ S : M, (∀ z ∈ S, z ∈ T) → (∃ z, z ∈ S) → ∃ m ∈ S, ∀ z ∈ S, z ∉ m
 
-/-- `x` lies in a transitive, well-founded set. -/
-def IsWF (x : M) : Prop := ∃ T : M, x ∈ T ∧ IsTransSet T ∧ IsWFdSet T
+/-- Compatibility spelling for internal well-foundedness. -/
+abbrev IsWFdSet := InternallyWellFoundedSet (M := M)
+
+/-- `x` lies in an internally well-founded transitive set. -/
+def IsWF (x : M) : Prop := ∃ T : M, x ∈ T ∧ IsTransSet T ∧ InternallyWellFoundedSet T
 
 instance IsTransSet.definable : ℒₛₑₜ-predicate (IsTransSet (M := M)) := by
   unfold IsTransSet; definability
 
-instance IsWFdSet.definable : ℒₛₑₜ-predicate (IsWFdSet (M := M)) := by
-  unfold IsWFdSet; definability
+instance InternallyWellFoundedSet.definable : ℒₛₑₜ-predicate (InternallyWellFoundedSet (M := M)) := by
+  unfold InternallyWellFoundedSet; definability
 
 instance IsWF.definable : ℒₛₑₜ-predicate (IsWF (M := M)) := by
   unfold IsWF; definability
@@ -50,28 +60,28 @@ lemma IsWF.mem {x y : M} (hy : IsWF y) (hx : x ∈ y) : IsWF x := by
   obtain ⟨T, hyT, hT, hW⟩ := hy
   exact ⟨T, hT y hyT x hx, hT, hW⟩
 
-variable [ZFMinus M]
+variable [ZFWithoutFoundationWithTransitiveSupersets M]
 
 /-- A set all of whose members are well-founded is well-founded. -/
 lemma IsWF.of_forall_mem {x : M} (h : ∀ y ∈ x, IsWF y) : IsWF x := by
-  obtain ⟨T₀, hxT₀, hT₀⟩ := ZFMinus.trans x
-  obtain ⟨W, hW⟩ := ZFMinus.sep IsWF inferInstance T₀
+  obtain ⟨T₀, hxT₀, hT₀⟩ := ZFWithoutFoundationWithTransitiveSupersets.trans x
+  obtain ⟨W, hW⟩ := ZFWithoutFoundationWithTransitiveSupersets.sep IsWF inferInstance T₀
   have hWtrans : IsTransSet W := by
     intro y hy z hz
     obtain ⟨hyT, hyW⟩ := (hW y).mp hy
     exact (hW z).mpr ⟨hT₀ y hyT z hz, hyW.mem hz⟩
-  have hWwf : IsWFdSet W := by
+  have hWwf : InternallyWellFoundedSet W := by
     rintro S hS ⟨z, hz⟩
     obtain ⟨-, T, hzT, hT, hTw⟩ := (hW z).mp (hS z hz)
-    obtain ⟨S', hS'⟩ := ZFMinus.sep (fun s => s ∈ T) (by definability) S
+    obtain ⟨S', hS'⟩ := ZFWithoutFoundationWithTransitiveSupersets.sep (fun s => s ∈ T) (by definability) S
     by_cases hne : ∃ s, s ∈ S'
     · obtain ⟨m, hm, hmin⟩ := hTw S' (fun s hs => ((hS' s).mp hs).2) hne
       obtain ⟨hmS, hmT⟩ := (hS' m).mp hm
       exact ⟨m, hmS, fun w hw hwm => hmin w ((hS' w).mpr ⟨hw, hT m hmT w hwm⟩) hwm⟩
     · exact ⟨z, hz, fun w hw hwz => hne ⟨w, (hS' w).mpr ⟨hw, hT z hzT w hwz⟩⟩⟩
-  obtain ⟨sx, hsx⟩ := ZFMinus.pair x x
-  obtain ⟨pr, hpr⟩ := ZFMinus.pair W sx
-  obtain ⟨T, hT⟩ := ZFMinus.union pr
+  obtain ⟨sx, hsx⟩ := ZFWithoutFoundationWithTransitiveSupersets.pair x x
+  obtain ⟨pr, hpr⟩ := ZFWithoutFoundationWithTransitiveSupersets.pair W sx
+  obtain ⟨T, hT⟩ := ZFWithoutFoundationWithTransitiveSupersets.union pr
   have hTm : ∀ z, z ∈ T ↔ z ∈ W ∨ z = x := by
     intro z
     rw [hT]
@@ -90,7 +100,7 @@ lemma IsWF.of_forall_mem {x : M} (h : ∀ y ∈ x, IsWF y) : IsWF x := by
     · exact (hTm z).mpr (Or.inl (hWtrans y hy z hz))
     · exact (hTm z).mpr (Or.inl (hxW z hz))
   · intro S hS hne
-    obtain ⟨S', hS'⟩ := ZFMinus.sep (fun s => s ∈ W) (by definability) S
+    obtain ⟨S', hS'⟩ := ZFWithoutFoundationWithTransitiveSupersets.sep (fun s => s ∈ W) (by definability) S
     by_cases hne' : ∃ s, s ∈ S'
     · obtain ⟨m, hm, hmin⟩ := hWwf S' (fun s hs => ((hS' s).mp hs).2) hne'
       obtain ⟨hmS, hmW⟩ := (hS' m).mp hm
@@ -112,7 +122,7 @@ instance : SetStructure (WFPart M) := ⟨fun Y X => X.1 ∈ Y.1⟩
 lemma WFPart.mem_iff {X Y : WFPart M} : X ∈ Y ↔ X.1 ∈ Y.1 := Iff.rfl
 
 lemma exists_wf_empty : ∃ e : M, IsWF e ∧ ∀ z, z ∉ e := by
-  obtain ⟨e, he⟩ := ZFMinus.empty (M := M)
+  obtain ⟨e, he⟩ := ZFWithoutFoundationWithTransitiveSupersets.empty (M := M)
   exact ⟨e, IsWF.of_forall_mem fun y hy => (he y hy).elim, he⟩
 
 instance : Nonempty (WFPart M) :=
@@ -156,14 +166,14 @@ lemma wf_pullback_rel {R : WFPart M → WFPart M → Prop} (hR : ℒₛₑₜ-re
 namespace WFPart
 
 lemma ext {X Y : WFPart M} (h : ∀ Z : WFPart M, Z ∈ X ↔ Z ∈ Y) : X = Y :=
-  Subtype.ext <| ZFMinus.ext X.1 Y.1 fun z =>
+  Subtype.ext <| ZFWithoutFoundationWithTransitiveSupersets.ext X.1 Y.1 fun z =>
     ⟨fun hz => (h ⟨z, X.2.mem hz⟩).mp hz, fun hz => (h ⟨z, Y.2.mem hz⟩).mpr hz⟩
 
 lemma exists_empty : ∃ E : WFPart M, ∀ Z : WFPart M, Z ∉ E :=
   let ⟨e, he, hz⟩ := exists_wf_empty (M := M); ⟨⟨e, he⟩, fun Z => hz Z.1⟩
 
 lemma exists_pair (A B : WFPart M) : ∃ P : WFPart M, ∀ Z, Z ∈ P ↔ Z = A ∨ Z = B := by
-  obtain ⟨p, hp⟩ := ZFMinus.pair A.1 B.1
+  obtain ⟨p, hp⟩ := ZFWithoutFoundationWithTransitiveSupersets.pair A.1 B.1
   have hwf : IsWF p := IsWF.of_forall_mem fun y hy => by
     rcases (hp y).mp hy with rfl | rfl
     · exact A.2
@@ -172,7 +182,7 @@ lemma exists_pair (A B : WFPart M) : ∃ P : WFPart M, ∀ Z, Z ∈ P ↔ Z = A 
     fun h => (hp Z.1).mpr (h.imp (congrArg Subtype.val) (congrArg Subtype.val))⟩⟩
 
 lemma exists_union (X : WFPart M) : ∃ U : WFPart M, ∀ Z, Z ∈ U ↔ ∃ Y ∈ X, Z ∈ Y := by
-  obtain ⟨u, hu⟩ := ZFMinus.union X.1
+  obtain ⟨u, hu⟩ := ZFWithoutFoundationWithTransitiveSupersets.union X.1
   have hwf : IsWF u := IsWF.of_forall_mem fun z hz => by
     obtain ⟨y, hy, hzy⟩ := (hu z).mp hz
     exact (X.2.mem hy).mem hzy
@@ -181,7 +191,7 @@ lemma exists_union (X : WFPart M) : ∃ U : WFPart M, ∀ Z, Z ∈ U ↔ ∃ Y �
   exact ⟨⟨y, X.2.mem hy⟩, hy, hzy⟩
 
 lemma exists_power (X : WFPart M) : ∃ P : WFPart M, ∀ Y, Y ∈ P ↔ ∀ Z ∈ Y, Z ∈ X := by
-  obtain ⟨p, hp⟩ := ZFMinus.power X.1
+  obtain ⟨p, hp⟩ := ZFWithoutFoundationWithTransitiveSupersets.power X.1
   have hsub : ∀ y ∈ p, IsWF y := fun y hy =>
     IsWF.of_forall_mem fun z hz => X.2.mem ((hp y).mp hy z hz)
   refine ⟨⟨p, IsWF.of_forall_mem hsub⟩, fun Y => ⟨fun hY Z hZ => (hp Y.1).mp hY Z.1 hZ,
@@ -195,7 +205,7 @@ lemma foundation (X : WFPart M) (hX : ∃ Z, Z ∈ X) : ∃ Y ∈ X, ∀ Z ∈ X
 
 lemma exists_sep (X : WFPart M) (P : WFPart M → Prop) (hP : ℒₛₑₜ-predicate P) :
     ∃ S : WFPart M, ∀ Z, Z ∈ S ↔ Z ∈ X ∧ P Z := by
-  obtain ⟨s, hs⟩ := ZFMinus.sep _ (wf_pullback_pred hP) X.1
+  obtain ⟨s, hs⟩ := ZFWithoutFoundationWithTransitiveSupersets.sep _ (wf_pullback_pred hP) X.1
   have hwf : IsWF s := IsWF.of_forall_mem fun z hz => X.2.mem ((hs z).mp hz).1
   refine ⟨⟨s, hwf⟩, fun Z => ⟨fun hZ => ?_, fun ⟨hZ, hPZ⟩ => (hs Z.1).mpr ⟨hZ, Z.2, hPZ⟩⟩⟩
   obtain ⟨hzx, _, hPz⟩ := (hs Z.1).mp hZ
@@ -204,7 +214,7 @@ lemma exists_sep (X : WFPart M) (P : WFPart M → Prop) (hP : ℒₛₑₜ-predi
 lemma exists_repl (X : WFPart M) (F : WFPart M → WFPart M → Prop) (hF : ℒₛₑₜ-relation F)
     (hfun : ∀ A B C, F A B → F A C → B = C) :
     ∃ R : WFPart M, ∀ Z, Z ∈ R ↔ ∃ A ∈ X, F A Z := by
-  obtain ⟨r, hr⟩ := ZFMinus.repl _ (wf_pullback_rel hF) (fun a b c ⟨ha, hb, h₁⟩ ⟨ha', hc, h₂⟩ =>
+  obtain ⟨r, hr⟩ := ZFWithoutFoundationWithTransitiveSupersets.repl _ (wf_pullback_rel hF) (fun a b c ⟨ha, hb, h₁⟩ ⟨ha', hc, h₂⟩ =>
     congrArg Subtype.val (hfun _ _ _ h₁ h₂)) X.1
   have hwf : IsWF r := IsWF.of_forall_mem fun z hz => by
     obtain ⟨_, _, _, hz', _⟩ := (hr z).mp hz
@@ -215,16 +225,16 @@ lemma exists_repl (X : WFPart M) (F : WFPart M → WFPart M → Prop) (hF : ℒ�
 
 lemma exists_inductive : ∃ I : WFPart M, (∀ E : WFPart M, (∀ Z, Z ∉ E) → E ∈ I) ∧
     ∀ X ∈ I, ∀ X' : WFPart M, (∀ Z, Z ∈ X' ↔ Z = X ∨ Z ∈ X) → X' ∈ I := by
-  obtain ⟨I₀, ⟨e₀, he₀I, he₀⟩, hI₀⟩ := ZFMinus.infinity (M := M)
-  obtain ⟨i, hi⟩ := ZFMinus.sep IsWF inferInstance I₀
+  obtain ⟨I₀, ⟨e₀, he₀I, he₀⟩, hI₀⟩ := ZFWithoutFoundationWithTransitiveSupersets.infinity (M := M)
+  obtain ⟨i, hi⟩ := ZFWithoutFoundationWithTransitiveSupersets.sep IsWF inferInstance I₀
   have hwf : IsWF i := IsWF.of_forall_mem fun z hz => ((hi z).mp hz).2
   refine ⟨⟨i, hwf⟩, fun E hE => ?_, fun X hX X' hX' => ?_⟩
-  · have : E.1 = e₀ := ZFMinus.ext _ _ fun z =>
+  · have : E.1 = e₀ := ZFWithoutFoundationWithTransitiveSupersets.ext _ _ fun z =>
       ⟨fun hz => (hE ⟨z, E.2.mem hz⟩ hz).elim, fun hz => (he₀ z hz).elim⟩
     exact (hi E.1).mpr ⟨this ▸ he₀I, E.2⟩
   · obtain ⟨hXI₀, -⟩ := (hi X.1).mp hX
     obtain ⟨s, hsI₀, hs⟩ := hI₀ X.1 hXI₀
-    have : X'.1 = s := ZFMinus.ext _ _ fun z => by
+    have : X'.1 = s := ZFWithoutFoundationWithTransitiveSupersets.ext _ _ fun z => by
       constructor
       · intro hz
         rcases (hX' ⟨z, X'.2.mem hz⟩).mp hz with h | h

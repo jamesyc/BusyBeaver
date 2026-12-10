@@ -1,13 +1,14 @@
 module
 public import Turing.SetTheory.Rank.RankOrder
+public import Turing.SetTheory.Order.WellOrdering
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def SumOrder (domain first second x y : V) : Prop :=
   (N.mem x domain ∧ N.mem y domain ∧ Internal.At N.mem first x y) ∨
@@ -63,7 +64,7 @@ theorem sumOrder_order {a b f g : V}
       exact (minimum y hy).elim Or.inl
         (fun h => Or.inr (Or.inr (Or.inr ⟨outsideAll x hx,outsideAll y hy,h⟩)))
 
-theorem WellOrderOn.congr {N : SetContext M V} {a : V} {r s : V → V → Prop}
+theorem WellOrderOn.congr {N : SquareContext M V} {a : V} {r s : V → V → Prop}
     (h : N.WellOrderOn r a) (same : ∀ x y, N.mem x a → N.mem y a → (r x y ↔ s x y)) :
     N.WellOrderOn s a where
   irrefl x hx hs := h.irrefl x hx ((same x x hx hx).mpr hs)
@@ -73,6 +74,14 @@ theorem WellOrderOn.congr {N : SetContext M V} {a : V} {r s : V → V → Prop}
   least b subset some := by
     obtain ⟨x,hx,least⟩ := h.least b subset some
     exact ⟨x,hx,fun y hy => (or_congr Iff.rfl (same x y (subset x hx) (subset y hy))).mp (least y hy)⟩
+
+end Turing.SquareRepresentation.SquareContext
+
+namespace Turing.SquareRepresentation.SetContext
+
+open Turing.Equations Turing.Logic.FirstOrder
+
+variable {A V : Type} {M : Algebra A} (N : SetContext M V)
 
 theorem extend_rankOrder {p a old f b stage : V} (before : N.RankOrder p a old f)
     (next : N.Rank b stage) (sub : N.Subset a b) :
@@ -96,14 +105,14 @@ theorem extend_rankOrder {p a old f b stage : V} (before : N.RankOrder p a old f
   have extension : N.EndExtends a old f b stage graph := by
     refine ⟨sub,fun x hx y hy => ?_,fun x hx y hy notOld => ?_⟩
     · refine Iff.trans ?_ (direction x y (inclusion x hx) (inclusion y hy))
-      simp [SumOrder,hx,hy]
+      simp [SquareContext.SumOrder,hx,hy]
     · exact (direction x y (inclusion x hx) hy).mp (Or.inr (Or.inl ⟨hx,notOld⟩))
   exact ⟨code,graph,cond,a,old,f,b,stage,graph,before,cond,extension⟩
 
 theorem any_rankOrder {a stage : V} (ranked : N.Rank a stage) :
     ∃ code graph, N.RankOrder code a stage graph := by
   obtain ⟨r, ordered⟩ := N.wellOrdering stage
-  have definition := Definable.graphValue (N := N) (n := 3) (i := 2) (j := 0) (k := 1)
+  have definition := Definable.graphValue (N := N.toSquareContext) (n := 3) (i := 2) (j := 0) (k := 1)
     (by decide) (by decide) (by decide)
   obtain ⟨g, contents, shaped⟩ := N.binary_graph [r] definition stage stage
   have exactness (x y : V) (hx : N.mem x stage) (hy : N.mem y stage) :

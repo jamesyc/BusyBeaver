@@ -60,7 +60,8 @@ theorem Values.shift {k ts : M} (typed : IsUTermVec GraphLanguage k ts) (b f x f
   have hi : i<k := typed.lh.symm ▸ inside
   rw [nth_termShiftVec typed hi,variableValue_shift (typed.nth hi) _ _ _ _ advance]
 
-variable {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain L inhabited) {P : Presentation D} (T : TruthTable D P)
 
 theorem tableRelation_shift {k r ts : D.Points} (typed : IsUTermVec GraphLanguage k ts)

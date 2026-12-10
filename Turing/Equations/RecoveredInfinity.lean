@@ -21,7 +21,7 @@ theorem limit_is_inductive {a : V} (ho : N.Ordinal a) (notEmpty : a ≠ N.empty)
     ((N.ordinal_subset_iff N.ordinal_empty ho).mp (fun x hx => (N.empty_mem x hx).elim)).resolve_right
       (fun h => notEmpty h.symm)
   refine ⟨⟨N.empty, N.empty_mem, zero⟩, fun b hb => ?_⟩
-  have hbOrd := ho.of_mem N.toSetContext hb
+  have hbOrd := ho.of_mem N.toSquareContext hb
   have sub : N.Subset (N.succ b) a := by
     intro x hx
     rcases (N.mem_succ _ _).mp hx with h | rfl
@@ -38,7 +38,7 @@ def RankFixed (a : V) : Prop :=
 
 private theorem rank_fixed_definable {n i : Nat} (hi : i < n) :
     N.square.Definable n (fun s => N.RankFixed (s i)) := by
-  have hRank := Definable.rank (N := N.toSetContext) (n := n + 1) (i := i + 1) (j := 0) (by omega) (by omega)
+  have hRank := Definable.rank (N := N.toSquareContext) (n := n + 1) (i := i + 1) (j := 0) (by omega) (by omega)
   have act := Definable.active (N := N) (n := n + 1) (i := 0) (by omega)
   have point := Definable.atom (S := N.square) (n := n + 1) (M.constant .J)
     (i := 0) (j := 0) (by omega) (by omega)
@@ -71,7 +71,7 @@ theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬I
       fun x hx => (hasNone x hx).elim⟩
   · subst b
     have earlier : N.mem c (N.succ c) := (N.mem_succ _ _).mpr (Or.inr rfl)
-    have ordC : N.Ordinal c := vb.1.of_mem N.toSetContext earlier
+    have ordC : N.Ordinal c := vb.1.of_mem N.toSquareContext earlier
     obtain ⟨w, rankW⟩ := N.rank_exists ordC
     have wIn := N.rank_member rankW vb earlier
     let previous : N.Active := ⟨w, active_transitive N.laws dV wIn⟩
@@ -109,9 +109,9 @@ variable (N : NamedModel M V)
 
 theorem active_omega_exists : ∃ w, N.square.activePoint w ∧ Internal.Omega N.mem w := by
   obtain ⟨start, active, inductiveSet⟩ := N.active_inductive_exists
-  have described := Definable.all ((Definable.inductiveSet (N := N.toSetContext)
+  have described := Definable.all ((Definable.inductiveSet (N := N.toSquareContext)
     (n := 3) (i := 0) (by decide)).implies
-    (Definable.mem (N := N.toSetContext) (n := 3) (i := 1) (j := 0) (by decide) (by decide)))
+    (Definable.mem (N := N.toSquareContext) (n := 3) (i := 1) (j := 0) (by decide) (by decide)))
   obtain ⟨w, spec⟩ := N.separate [] described start start
   have sub : N.Subset w start := fun x hx => ((spec x).mp hx).1
   refine ⟨w, active_subset N.laws active sub, ⟨⟨?_, ?_⟩, ?_⟩⟩

@@ -8,23 +8,24 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded Turing.SquareRepresentation
 
-variable {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain L inhabited)
 
-noncomputable abbrev context (_ : OmegaDomain L inhabited) := L.context inhabited
+noncomputable abbrev context (_ : OmegaDomain L inhabited) := L.squareContext inhabited
 
-noncomputable def TruthData.toKey (N : SetContext (ClassRelation.algebra E G) V) (d : TruthData V) : V :=
+noncomputable def TruthData.toKey (N : SquareContext (ClassRelation.algebra E G) V) (d : TruthData V) : V :=
   N.orderedPair d.omega (N.orderedPair d.domain (N.orderedPair d.atoms d.fallback))
 
-def TruthData.Reads (N : SetContext (ClassRelation.algebra E G) V) (key : V) (d : TruthData V) : Prop :=
+def TruthData.Reads (N : SquareContext (ClassRelation.algebra E G) V) (key : V) (d : TruthData V) : Prop :=
   ∃ rest last, Internal.OrderedPair N.mem d.omega rest key ∧
     Internal.OrderedPair N.mem d.domain last rest ∧ Internal.OrderedPair N.mem d.atoms d.fallback last
 
-theorem TruthData.reads_key (N : SetContext (ClassRelation.algebra E G) V) (d : TruthData V) :
+theorem TruthData.reads_key (N : SquareContext (ClassRelation.algebra E G) V) (d : TruthData V) :
     d.Reads N (d.toKey N) :=
   ⟨_,_,N.orderedPair_intro ..,N.orderedPair_intro ..,N.orderedPair_intro ..⟩
 
-theorem TruthData.reads_unique {N : SetContext (ClassRelation.algebra E G) V}
+theorem TruthData.reads_unique {N : SquareContext (ClassRelation.algebra E G) V}
     {key : V} {d e : TruthData V} (first : d.Reads N key) (second : e.Reads N key) : d=e := by
   obtain ⟨r,l,p,q,s⟩ := first
   obtain ⟨r',l',p',q',s'⟩ := second
@@ -35,12 +36,12 @@ theorem TruthData.reads_unique {N : SetContext (ClassRelation.algebra E G) V}
   cases e
   simp_all
 
-def FormulaUpdate (N : SetContext (ClassRelation.algebra E G) V) (key p prior env : V) : Prop :=
+def FormulaUpdate (N : SquareContext (ClassRelation.algebra E G) V) (key p prior env : V) : Prop :=
   ∃ d : TruthData V, d.Reads N key ∧ FormulaLayer N d p prior env
 
-theorem formulaUpdate_definable (laws : ClassAxioms E G) (inhabited : Nonempty V) :
-    Definable.Relation4 (laws.context inhabited) (FormulaUpdate (laws.context inhabited)) := by
-  let N := laws.context inhabited
+theorem formulaUpdate_definable (laws : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
+    Definable.Relation4 (laws.squareContext inhabited) (FormulaUpdate (laws.squareContext inhabited)) := by
+  let N := (laws.squareContext inhabited)
   intro n key i f e hk hi hf he
   have first := Definable.orderedPair (N := N) (n := n+6) (i := 5) (j := 1) (k := key+6)
     (by omega) (by omega) (by omega)

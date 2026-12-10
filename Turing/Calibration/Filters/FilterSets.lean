@@ -8,7 +8,7 @@ namespace Turing.Calibration.TermWords
 open Turing.Equations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
-open Turing.Logic.FirstOrder.Expanded (ClassAxioms OmegaDomain)
+open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -45,7 +45,8 @@ theorem chosenCode_meaning (laws : RelationLaws (stagedAlgebra (M := M))) (seed 
   exact ⟨And.right,fun member => ⟨x.property,member⟩⟩
 
 variable {V : Type} {E G : V → V → Prop}
-    {laws : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain laws inhabited)
+    {base : Prop} [GuardedArithmeticBase E base]
+    {laws : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain laws inhabited)
 
 theorem chosen_set :
     letI : D.Points↓[ℒₒᵣ] ⊧* 𝗣𝗔 := D.models_peano

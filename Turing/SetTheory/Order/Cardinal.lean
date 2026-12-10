@@ -12,7 +12,7 @@ variable {A V : Type} {M : Algebra A}
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j : Nat}
+variable {N : SquareContext M V} {n i j : Nat}
 
 theorem injects (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.Injects (s i) (s j)) := by
@@ -31,9 +31,9 @@ theorem injects (hi : i < n) (hj : j < n) :
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 theorem injects_sub {a b : V} (h : N.Subset a b) : N.Injects a b := by
   obtain ⟨f, onFunction, values⟩ := N.functionOf [] (Definable.eq (S := N.square)
@@ -80,7 +80,8 @@ theorem injects_trans {a b c : V} (ab : N.Injects a b) (bc : N.Injects b c) : N.
     cases same
     exact hf.unique x y i ix jy
 
-def Equinumerous (a b : V) : Prop := N.Injects a b ∧ N.Injects b a
+/-- Historical name for mutual internal embeddability, witnessed by two injection graphs. -/
+abbrev Equinumerous (a b : V) := Turing.SetTheory.Membership.MutuallyEmbeddable N.mem a b
 
 theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : N.WellOrderOn r a)
     (type : N.OrderType r a height) : N.Equinumerous a height := by
@@ -112,11 +113,11 @@ structure Cardinal (a height : V) : Prop where
   equinumerous : N.Equinumerous a height
   minimal : ∀ x, N.mem x height → ¬N.Equinumerous a x
 
-end SetContext
+end SquareContext
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j : Nat}
+variable {N : SquareContext M V} {n i j : Nat}
 
 theorem equinumerous (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.Equinumerous (s i) (s j)) :=
@@ -131,30 +132,24 @@ theorem cardinal (hi : i < n) (hj : j < n) :
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
-theorem cardinal_exists (a : V) : ∃ height, N.Cardinal a height := by
-  obtain ⟨relation, ordered⟩ := N.wellOrdering a
-  obtain ⟨height, ht⟩ := N.orderType_exists a relation (Definable.graph_relation (N := N)) ordered
-  have ordinal : N.Ordinal height := by obtain ⟨_, h⟩ := ht; exact h.ordinal
-  have equivalence := N.orderType_cardinal ordered ht
-  let bound := N.succ height
-  have hBound := N.ordinal_succ ordinal
-  obtain ⟨candidates, known⟩ := N.separate [] (Definable.equinumerous (N := N)
-    (n := 2) (i := 1) (j := 0) (by decide) (by decide)) bound a
-  have existsCandidate : N.NonemptySet candidates :=
-    ⟨height, (known height).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl), equivalence⟩⟩
-  have sub : N.Subset candidates bound := fun x hx => ((known x).mp hx).1
-  obtain ⟨least, hl, minimal⟩ := hBound.ordered.least candidates sub existsCandidate
-  obtain ⟨hb, eq⟩ := (known least).mp hl
-  refine ⟨least, hBound.of_mem N hb, eq, fun x hx h => ?_⟩
-  have below : N.mem x bound := hBound.transitive least hb x hx
-  have option := (known x).mpr ⟨below, h⟩
-  rcases minimal x option with same | reverse
-  · exact hBound.ordered.irrefl least hb (same.symm ▸ hx)
-  · exact WellOrderOn.asymm N hBound.ordered below hb hx reverse
+theorem cardinal_exists_of_wellOrder (a relation : V) (ordered : N.WellOrderOn (Internal.At N.mem relation) a) :
+    ∃ height, N.Cardinal a height := by
+  obtain ⟨o, ht⟩ := N.orderType_exists a relation (Definable.graph_relation (N := N)) ordered
+  obtain ⟨_, info⟩ := ht
+  have same := N.orderType_cardinal ordered ⟨_, info⟩
+  have rep : Turing.SetTheory.Membership.OrdinalRepresentative N.mem a o :=
+    ⟨⟨info.ordinal.transitive, info.ordinal.members_transitive⟩, info.ordinal.ordered, same.symm⟩
+  obtain ⟨k, hk⟩ := Turing.SetTheory.Membership.initialOrdinal_exists N.pureSchemas.separation rep
+  exact ⟨k, ⟨hk.ordinal.1, hk.ordinal.2, hk.ordered⟩, hk.size.symm,
+    fun x hx h => hk.minimal x hx h.symm⟩
+
+theorem cardinal_exists (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (a : V) : ∃ height, N.Cardinal a height := by
+  obtain ⟨r, order⟩ := N.wellOrdering choice a
+  exact N.cardinal_exists_of_wellOrder a r order
 
 theorem cardinal_unique {a x y : V} (hx : N.Cardinal a x) (hy : N.Cardinal a y) : x = y := by
   rcases N.ordinal_compare hx.ordinal hy.ordinal with less | eq | greater
@@ -162,6 +157,12 @@ theorem cardinal_unique {a x y : V} (hx : N.Cardinal a x) (hy : N.Cardinal a y) 
   · exact eq
   · exact (hx.minimal y greater hy.equinumerous).elim
 
+
+end SquareContext
+namespace SetContext
+
+theorem cardinal_exists (N : SetContext M V) (a : V) : ∃ height, N.Cardinal a height :=
+  N.toSquareContext.cardinal_exists N.choiceSet a
 
 end SetContext
 end Turing.SquareRepresentation

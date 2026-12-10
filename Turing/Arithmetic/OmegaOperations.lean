@@ -12,7 +12,7 @@ variable {A V : Type} {M : Algebra A}
 
 namespace Definable
 
-variable {N : SetContext M V}
+variable {N : SquareContext M V}
 
 theorem ternary_levels {r : V → V → V → Prop} (form : Nat → Nat → Nat → SetFormula)
     (bounded : ∀ {n a b c}, a < n → b < n → c < n → SetFormula.Scoped n (form a b c))
@@ -35,9 +35,9 @@ theorem ternary_levels {r : V → V → V → Prop} (form : Nat → Nat → Nat 
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 def IteratedValue (step : V → V → V → Prop) (a w start i x : V) : Prop :=
   ∃ graph, N.NaturalHistory step a graph w start i ∧ Internal.At N.mem graph i x
@@ -213,5 +213,5 @@ theorem mul_numerals {w : V} (omega : Internal.Omega N.mem w) (a b : Nat) :
   | zero => exact N.mul_zero omega (N.numeral_in_omega omega a)
   | succ b h => exact N.mul_succ omega h (N.add_numerals omega (a*b) a)
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

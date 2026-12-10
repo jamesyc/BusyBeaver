@@ -3,7 +3,8 @@ public import Turing.Encoding.Lists.TailIterationLaws
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Histories
+open Turing.Encoding.Lists
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 lemma modelTrace_zero (R : M → M → Prop) : modelTrace R 0 := by
  refine ⟨modelTailIter_zero 0,?_⟩
@@ -37,4 +38,9 @@ lemma modelTrace_cons (R : M → M → Prop) (a b : M) : modelTrace R (modelList
      by_cases hlb:l<b
      · exact h.2 l hlb
      · exact Or.inl (modelTailIter_stops l b (le_of_not_gt hlb))
+end Turing.Encoding.Histories
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Histories
+  (modelTrace_zero modelTrace_cons)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Classes.TruthRecursion
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 /-- A row of a set-valued recursion is formed by separation from an
 assignment space. The key supplies that space and the layer's parameters. -/
@@ -72,4 +72,4 @@ theorem setValuedRecursion {domain : V} (ordinal : N.Ordinal domain)
   exact ⟨fun ⟨row,read,yes⟩ => ((unique row read).trans (unique value atValue).symm) ▸ yes,
     fun yes => ⟨value,atValue,yes⟩⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

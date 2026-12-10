@@ -1,0 +1,69 @@
+module
+public import Turing.Arithmetic.Presentation.EnumeratedTheory
+@[expose] public section
+
+namespace Turing.Arithmetic
+
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+/-- A chosen Σ₁ enumeration of the axioms of a first-order theory in an effective language.
+Its correctness concerns standard sentence codes. -/
+structure EffectivePresentation {L : Language} [L.Encodable] [L.LORDefinable] (T : Theory L) where
+  enumeration : 𝚺ᴬ₁.Semisentence 1
+  correct : ∀ p : FFL.FirstOrder.Sentence L, p ∈ T ↔ enumeration.val.Evalb ![(⌜p⌝ : Nat)]
+
+namespace EffectivePresentation
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} (P : EffectivePresentation T)
+
+noncomputable abbrev certificates := Craig.CertificateCheck.ofEnumeration P.enumeration
+
+noncomputable abbrev padded := Craig.Language.paddedTheory L P.certificates
+
+theorem certified (p : FFL.FirstOrder.Sentence L) : p ∈ T ↔
+    ∃ n : Nat, P.certificates.formula.val.Evalb ![(⌜p⌝ : Nat), n] :=
+  (P.correct p).trans (Craig.certified_iff P.enumeration _)
+
+theorem proves_axiom {p : FFL.FirstOrder.Sentence L} (hp : p ∈ T) : P.padded ⊢ p := by
+  obtain ⟨n, h⟩ := (P.certified p).mp hp
+  exact Craig.Language.proves_of_certificate L _ _ n h
+
+omit [L.Encodable] [L.LORDefinable] in
+private theorem models_verums (V : Type*) [Tarski.Structure L V] [Nonempty V] (n : Nat) :
+    V↓[L] ⊧ Craig.Language.verums L n := by
+  induction n with
+  | zero => simp [Craig.Language.verums]
+  | succ n ih => simpa [Craig.Language.verums, models_iff] using ih
+
+theorem models_iff (V : Type*) [Tarski.Structure L V] [Nonempty V] :
+    V↓[L] ⊧* P.padded ↔ V↓[L] ⊧* T := by
+  constructor
+  · intro model
+    apply models_theory_iff.mpr
+    intro p hp
+    exact consequence_iff.mp (Theory.Proof.sound (P.proves_axiom hp)) V model
+  · intro model
+    apply models_theory_iff.mpr
+    intro p hp
+    obtain ⟨φ, n, rfl, ok⟩ := Craig.Language.unpad L P.certificates hp
+    simpa [FFL.FirstOrder.models_iff] using
+      And.intro (models_theory_iff.mp model φ ((P.certified φ).mpr ⟨n, ok⟩)) (models_verums (L := L) V n)
+
+/-- Ordinary derivability agrees with the original axiom predicate by completeness. -/
+theorem padded_derives_iff (p : FFL.FirstOrder.Sentence L) : P.padded ⊢ p ↔ T ⊢ p := by
+  constructor
+  · intro hp
+    apply Theory.Proof.small_complete
+    exact consequence_iff.mpr fun V _ _ h => consequence_iff.mp (Theory.Proof.sound hp) V ((P.models_iff V).mpr h)
+  · intro hp
+    apply Theory.Proof.small_complete
+    exact consequence_iff.mpr fun V _ _ h => consequence_iff.mp (Theory.Proof.sound hp) V ((P.models_iff V).mp h)
+
+/-- Two presentations of the same mathematical theory have the same ordinary theorems. -/
+theorem derives_iff (Q : EffectivePresentation T) (p : FFL.FirstOrder.Sentence L) :
+    P.padded ⊢ p ↔ Q.padded ⊢ p :=
+  (P.padded_derives_iff p).trans (Q.padded_derives_iff p).symm
+
+end EffectivePresentation
+end Turing.Arithmetic

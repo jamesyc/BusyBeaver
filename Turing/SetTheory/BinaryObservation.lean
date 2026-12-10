@@ -8,7 +8,7 @@ membership structure and compare them with native execution. -/
 
 @[expose] public section
 
-namespace Turing.Theory.ZF.Standard
+namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
 open Turing.SetTheory.Arithmetic
@@ -137,4 +137,12 @@ theorem eval_binaryObservation_missingRow_iff_run (encoding : StateEncoding Q) (
     (holds_missingRowFormula encoding.states encoding.code table encoding.covers)]
   simp only [missingBinaryRow_iff]
 
+end Turing.SetTheory.Standard
+
+namespace Turing.Theory.ZF.Standard
+export Turing.SetTheory.Standard (
+  blankStart_iff zipperStart_iff stateObservation_iff missingBinaryRow_iff
+  eval_binaryHistory_iff_run eval_binaryObservation_iff_run
+  eval_binaryObservation_iff_execute eval_observeState_iff_execute
+  eval_binaryObservation_missingRow_iff_run)
 end Turing.Theory.ZF.Standard

@@ -8,12 +8,13 @@ open Turing.Equations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.Logic.FirstOrder (SetFormula)
-open Turing.Logic.FirstOrder.Expanded (ClassAxioms OmegaDomain)
+open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 open Turing.Arithmetic.Interpretation (Reads)
 
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
 variable (C : FilterModel A)
-variable {laws : ClassAxioms C.mem (fun _ _ => False)} {inhabited : Nonempty C.Domain}
+variable {base : Prop} [GuardedArithmeticBase C.mem base]
+variable {laws : GuardedArithmeticModel C.mem (fun _ _ => False) base} {inhabited : Nonempty C.Domain}
 variable (D : OmegaDomain laws inhabited)
 
 /-- In the graph structure, the arithmetic templates read the model's
@@ -40,8 +41,8 @@ theorem reads_filter_arithmetic (marker : A) (default : C.Representative) :
     have scope : SetFormula.Scoped 1 (SetFormula.numeral 0 0) := SetFormula.scope_numeral _ (by decide)
     change (markedTemplate 1 (SetFormula.numeral 0 0)).Evalb (marker :> ![x]) ↔ readValue C D x = 0
     rw [markedTemplate_eval C D _ scope _ marker default,SetFormula.holds_numeral _ (by decide)]
-    change Turing.Logic.FirstOrder.Internal.Numeral (laws.context inhabited).mem 0 _ ↔ _
-    rw [(laws.context inhabited).numeral_def]
+    change Turing.Logic.FirstOrder.Internal.Numeral (laws.squareContext inhabited).mem 0 _ ↔ _
+    rw [(laws.squareContext inhabited).numeral_def]
     simp only [naturalLevels,show 0 < 1 by decide,↓reduceDIte]
     change (readValue C D x).val = (0 : D.Points).val ↔ _
     exact Subtype.ext_iff.symm
@@ -49,8 +50,8 @@ theorem reads_filter_arithmetic (marker : A) (default : C.Representative) :
     have scope : SetFormula.Scoped 1 (SetFormula.numeral 1 0) := SetFormula.scope_numeral _ (by decide)
     change (markedTemplate 1 (SetFormula.numeral 1 0)).Evalb (marker :> ![x]) ↔ readValue C D x = 1
     rw [markedTemplate_eval C D _ scope _ marker default,SetFormula.holds_numeral _ (by decide)]
-    change Turing.Logic.FirstOrder.Internal.Numeral (laws.context inhabited).mem 1 _ ↔ _
-    rw [(laws.context inhabited).numeral_def]
+    change Turing.Logic.FirstOrder.Internal.Numeral (laws.squareContext inhabited).mem 1 _ ↔ _
+    rw [(laws.squareContext inhabited).numeral_def]
     simp only [naturalLevels,show 0 < 1 by decide,↓reduceDIte]
     change (readValue C D x).val = (1 : D.Points).val ↔ _
     exact Subtype.ext_iff.symm

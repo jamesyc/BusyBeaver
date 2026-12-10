@@ -26,12 +26,17 @@ def clear (r : Register) : Program := .seq (dec r) (continue_ 0)
 
 def ifPositive (r : Register) (body : Program) : Program := .seq (dec r) body
 
-def ifZero (r : Register) (body : Program) : Program :=
+/-- Test the original value. Zero runs the body with the store intact. A positive value
+skips the body and consumes one unit of the tested register. -/
+def ifZeroElseDecrement (r : Register) (body : Program) : Program :=
   .seq (.seq (dec r) (break_ 1)) body
+
+/-- Historical name for the consuming zero test. -/
+abbrev ifZero := ifZeroElseDecrement
 
 def move (src dst : Register) : Program := whilePositive src (inc dst)
 
 def unpair (first second src : Register) : Program :=
-  whilePositive src (.seq (inc second) (ifZero first (move second first)))
+  whilePositive src (.seq (inc second) (ifZeroElseDecrement first (move second first)))
 
 end Turing.Compiler.Source

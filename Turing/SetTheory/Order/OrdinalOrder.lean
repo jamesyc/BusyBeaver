@@ -2,24 +2,21 @@ module
 public import Turing.SetTheory.SetModel
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 /-- Least means least among the members of an actual set of the model.
 A subset of the external carrier does not enter this definition. -/
 def Least (r : V → V → Prop) (a x : V) : Prop :=
   N.mem x a ∧ ∀ y, N.mem y a → x = y ∨ r x y
 
-structure WellOrderOn (r : V → V → Prop) (a : V) : Prop where
-  irrefl : ∀ x, N.mem x a → ¬ r x x
-  trans : ∀ x y z, N.mem x a → N.mem y a → N.mem z a → r x y → r y z → r x z
-  compare : ∀ x y, N.mem x a → N.mem y a → r x y ∨ x = y ∨ r y x
-  least : ∀ b, N.Subset b a → N.NonemptySet b → ∃ x, N.Least r b x
+abbrev WellOrderOn (r : V → V → Prop) (a : V) :=
+  Turing.SetTheory.Membership.WellOrderOn N.mem r a
 
 theorem WellOrderOn.restrict {r : V → V → Prop} {a b : V} (h : N.WellOrderOn r a) (hab : N.Subset b a) :
     N.WellOrderOn r b where
@@ -177,4 +174,4 @@ theorem ordinal_union (a : V) (all : ∀ x, N.mem x a → N.Ordinal x) : N.Ordin
   obtain ⟨b, hb, belongs⟩ := (N.mem_union a x).mp hx
   exact (all b hb).of_mem N belongs
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

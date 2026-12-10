@@ -1,4 +1,5 @@
 module
+public import Turing.Theory.ZF.SchemaScope
 public import Turing.Logic.Completeness
 public import Turing.Theory.I3.Model
 

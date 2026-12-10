@@ -14,7 +14,7 @@ variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 theorem rank_to_internal {a stage : V} (rank : N.Rank a stage) : Internal.RankLike N.mem a stage := by
   obtain ⟨ordinal, graph, info, value⟩ := rank
   exact ⟨⟨ordinal.transitive, ordinal.members_transitive⟩, N.succ a, graph, N.mem_succ a,
-    ⟨info.functionOn, fun b _ s entry => info.members b s entry⟩, value⟩
+    info.internal N.toSquareContext, value⟩
 
 theorem limit_graph {w heights stages limit : V} (run : N.CriticalRun w heights stages)
     (omega : Internal.Omega N.mem w)

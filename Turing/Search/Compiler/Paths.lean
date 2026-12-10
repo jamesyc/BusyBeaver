@@ -9,7 +9,8 @@ namespace Turing.Compiler
 
 open Turing.Machine.Packed
 
-open Turing.Engine (incrementReversed stripThrough zeros)
+open Turing.Compiler.ControlWords (incrementReversed stripThrough)
+open Turing.Engine (zeros)
 
 def trimPC (path : List Bool) : List Bool := (path.reverse.dropWhile (!·)).reverse
 

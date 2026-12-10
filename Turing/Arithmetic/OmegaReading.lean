@@ -116,7 +116,8 @@ private theorem expandedArithmeticReading_map {V : Type} (φ : ArithmeticSentenc
     exact i.elim
 
 theorem readArithmetic_eval {V : Type} {E : V → V → Prop}
-    {h : ClassAxioms E (fun _ _ => False)} {inhabited : Nonempty V} (D : OmegaDomain h inhabited)
+    {base : Prop} [GuardedArithmeticBase E base]
+    {h : GuardedArithmeticModel E (fun _ _ => False) base} {inhabited : Nonempty V} (D : OmegaDomain h inhabited)
     (φ : ArithmeticSentence) (env : Nat → V) :
     Turing.Logic.FirstOrder.eval E (readArithmetic φ) env ↔ φ.Evalb (![] : Fin 0 → D.Points) := by
   let syntax' : Expanded.Formula V := expandedArithmeticReading φ
@@ -146,7 +147,7 @@ theorem readArithmetic_eval {V : Type} {E : V → V → Prop}
     translateFormula_eval D φ (.variable 0) Fin.elim0 Empty.elim (pushValue env D.omega) ![] Empty.elim rfl (fun i => i.elim0) (fun i => i.elim)
   constructor
   · rintro ⟨w,omega,reads⟩
-    have same := (h.context inhabited).omega_unique ((meaning _).mp omega) D.specification
+    have same := (h.squareContext inhabited).omega_unique ((meaning _).mp omega) D.specification
     subst w
     exact arithmetic.mp reads
   · intro reads

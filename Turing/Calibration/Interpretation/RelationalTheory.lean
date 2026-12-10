@@ -1,90 +1,61 @@
 module
 public import Turing.Calibration.Interpretation.OperationGraphs
 public import Turing.Calibration.Filters.FilterTheory
+public import Turing.FirstOrder.Relationalization.Theory
 @[expose] public section
 
 namespace Turing.Calibration
 
-open Turing.Equations
-
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
+open Turing.FirstOrder
 
-
-def operationAxioms : Theory GraphLanguage :=
-  (Set.range fun f : (Σ k, FunctionSymbol k) => operationTotal f.2) ∪
-    (Set.range fun f : (Σ k, FunctionSymbol k) => operationUnique f.2)
+abbrev operationAxioms := Relationalization.operationAxioms (L := FilterLanguage)
 
 def markerExists : FFL.FirstOrder.Sentence GraphLanguage :=
   ∃¹ (⊤ : Semisentence GraphLanguage 1)
 
-def graphAxioms : Theory GraphLanguage :=
-  {p | p ∈ markerExists :: (filterSentence :: Manifest.preceding.map equationSentence).map graphFormula}
+abbrev graphAxiomsFor (config : FilterTheoryConfig) :=
+  Relationalization.graphAxioms config.axioms [markerExists]
 
-def graphTheory : Theory GraphLanguage :=
-  (𝗘𝗤 GraphLanguage ∪ operationAxioms) ∪ graphAxioms
+abbrev graphTheoryFor (config : FilterTheoryConfig) :=
+  Relationalization.graphTheory config.axioms [markerExists]
 
-instance : 𝗘𝗤 GraphLanguage ⪯ graphTheory :=
-  FFL.Entailment.WeakerThan.ofSubset fun _ mem => Or.inl (Or.inl mem)
+abbrev graphAxioms := graphAxiomsFor precedingFilterTheory
+abbrev graphTheory := graphTheoryFor precedingFilterTheory
 
-theorem graphTheory_finite : Set.Finite graphTheory := by
-  letI : Fintype (Σ k, FunctionSymbol k) := Language.Finite.func (L := FilterLanguage)
-  have finiteOps : Set.Finite operationAxioms :=
-    Set.Finite.union (Set.finite_range _) (Set.finite_range _)
-  exact (Theory.EqAxiom.finite.union finiteOps).union (List.finite_toSet _)
+instance (config : FilterTheoryConfig) : 𝗘𝗤 GraphLanguage ⪯ graphTheoryFor config :=
+  FFL.Entailment.WeakerThan.ofSubset (Relationalization.eq_subset_graphTheory config.axioms [markerExists])
 
-noncomputable instance graphTheory_delta : graphTheory.Δ₁ :=
-  Theory.Δ₁.ofFinite _ graphTheory_finite
+theorem graphTheoryFor_finite (config : FilterTheoryConfig) : Set.Finite (graphTheoryFor config) :=
+  Relationalization.graphTheory_finite config.axioms [markerExists]
 
+abbrev graphTheory_finite := graphTheoryFor_finite precedingFilterTheory
 
-theorem graphTheory_has_operations {A : Type} [Nonempty A] [Tarski.Structure GraphLanguage A]
-    [Tarski.Structure.Eq GraphLanguage A] (model : A↓[GraphLanguage] ⊧* graphTheory) :
-    HasOperationGraphs (A := A) where
-  total symbol := (operationTotal_eval symbol).mp
-    ((models_theory_iff.mp model) _ (Or.inl (Or.inr (Or.inl ⟨⟨_,symbol⟩,rfl⟩))))
-  unique symbol args a b first second := (operationUnique_eval symbol).mp
-    ((models_theory_iff.mp model) _ (Or.inl (Or.inr (Or.inr ⟨⟨_,symbol⟩,rfl⟩))))
-      a b args first second
+noncomputable instance graphTheoryFor_delta (config : FilterTheoryConfig) : (graphTheoryFor config).Δ₁ :=
+  Theory.Δ₁.ofFinite _ (graphTheoryFor_finite config)
+
+abbrev graphTheory_has_operations :=
+  @Relationalization.graphTheory_has_operations FilterLanguage (inferInstance : FilterLanguage.Eq) precedingFilterTheory.axioms [markerExists]
+
+theorem graphTheoryFor_of_filter {A : Type} [Nonempty A] [Tarski.Structure FilterLanguage A]
+    [Tarski.Structure.Eq FilterLanguage A] (config : FilterTheoryConfig)
+    (model : A↓[FilterLanguage] ⊧* config.theory) :
+    letI := graphStructure (A := A)
+    A↓[GraphLanguage] ⊧* graphTheoryFor config := by
+  apply Relationalization.graphTheory_of_source (L := FilterLanguage) model
+  intro p mem
+  have eq : p = markerExists := List.mem_singleton.mp mem
+  subst p
+  simp [markerExists,models_iff]
 
 theorem graphTheory_of_filter {A : Type} [Nonempty A] [Tarski.Structure FilterLanguage A]
     [Tarski.Structure.Eq FilterLanguage A] (model : A↓[FilterLanguage] ⊧* filterTheory) :
     letI := graphStructure (A := A)
-    A↓[GraphLanguage] ⊧* graphTheory := by
-  letI := graphStructure (A := A)
-  letI : Tarski.Structure.Eq GraphLanguage A := graphStructure_eq
-  apply models_theory_iff.mpr
-  rintro p ((equality | (⟨⟨k,symbol⟩,rfl⟩ | ⟨⟨k,symbol⟩,rfl⟩)) | transported)
-  · exact models_theory_iff.mp (inferInstance : A↓[GraphLanguage] ⊧* 𝗘𝗤 GraphLanguage) p equality
-  · apply (operationTotal_eval symbol).mpr
-    intro args
-    refine ⟨Tarski.Structure.func (L := FilterLanguage) symbol args,?_⟩
-    rfl
-  · apply (operationUnique_eval symbol).mpr
-    intro a b args ha hb
-    exact ha.trans hb.symm
-  · rcases List.mem_cons.mp transported with rfl | originalMember
-    · simp [markerExists,models_iff]
-    · obtain ⟨original,mem,rfl⟩ := List.mem_map.mp originalMember
-      have h : original.Evalb (![] : Fin 0 → A) := (models_theory_iff.mp model) _ (Or.inr mem)
-      exact (graphFormula_eval original _).mpr h
+    A↓[GraphLanguage] ⊧* graphTheory :=
+  graphTheoryFor_of_filter precedingFilterTheory model
 
-theorem filterTheory_of_graph {A : Type} [Nonempty A] [structure' : Tarski.Structure GraphLanguage A]
-    [Tarski.Structure.Eq GraphLanguage A] (model : A↓[GraphLanguage] ⊧* graphTheory) :
-    letI := restoreStructure (graphTheory_has_operations model)
-    A↓[FilterLanguage] ⊧* filterTheory := by
-  let graphs := graphTheory_has_operations model
-  letI := restoreStructure graphs
-  letI : Tarski.Structure.Eq FilterLanguage A := restoreStructure_eq graphs
-  have restored : @graphStructure A (restoreStructure graphs) = structure' :=
-    restoreStructure_relational graphs
-  apply models_theory_iff.mpr
-  rintro p (equality | member)
-  · exact models_theory_iff.mp (inferInstance : A↓[FilterLanguage] ⊧* 𝗘𝗤 FilterLanguage) p equality
-  · let φ := graphFormula p
-    have member' : φ ∈ graphTheory := Or.inr (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨p,member,rfl⟩))
-    have truth : @Semiformula.Evalb GraphLanguage A 0 structure' (![] : Fin 0 → A) φ :=
-      (models_theory_iff.mp model) _ member'
-    rw [← restored] at truth
-    exact (graphFormula_eval p (![] : Fin 0 → A)).mp truth
+abbrev filterTheory_of_graph :=
+  @Relationalization.source_of_graphTheory FilterLanguage (inferInstance : FilterLanguage.Eq) precedingFilterTheory.axioms [markerExists]
 
 end Turing.Calibration

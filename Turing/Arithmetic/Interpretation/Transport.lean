@@ -1,5 +1,6 @@
 module
 public import Turing.Arithmetic.Interpretation.SubstVar
+public import Turing.Logic.ProofTransfer.SequentMap
 public import Turing.FirstOrder.RelationalTerms
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 @[expose] public section
@@ -214,62 +215,7 @@ lemma jset_defined : 𝚺ᴬ₁-Function₂ (jset ι : V → V → V) := by
 instance jset_definable (Γ m) : Γᴬ_[m + 1]-Function₂ (jset ι : V → V → V) :=
   .of_sigmaOne (jset_defined ι)
 
-/-! ## Induction on derivations in models of PA -/
-
-section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
-
-/-- `Derivation.induction1` for Π2 predicates. -/
-theorem derivation_induction (P : V → Prop) (hP : 𝚷ᴬ_[1 + 1]-Predicate P)
-    {d} (hd : Derivation T d)
-    (hAxL : ∀ s, IsFormulaSet L s → ∀ p ∈ s, neg L p ∈ s → P (axL s p))
-    (hVerumIntro : ∀ s, IsFormulaSet L s → ^⊤ ∈ s → P (verumIntro s))
-    (hAnd : ∀ s, IsFormulaSet L s → ∀ p q dp dq, p ^⋏ q ∈ s →
-      DerivationOf T dp (insert p s) → DerivationOf T dq (insert q s) →
-      P dp → P dq → P (andIntro s p q dp dq))
-    (hOr : ∀ s, IsFormulaSet L s → ∀ p q d, p ^⋎ q ∈ s → DerivationOf T d (insert p (insert q s)) →
-      P d → P (orIntro s p q d))
-    (hAll : ∀ s, IsFormulaSet L s → ∀ p d, ^∀ p ∈ s →
-      DerivationOf T d (insert (free L p) (setShift L s)) →
-      P d → P (allIntro s p d))
-    (hExs : ∀ s, IsFormulaSet L s → ∀ p t d, ^∃ p ∈ s → IsTerm L t →
-      DerivationOf T d (insert (substs1 L t p) s) →
-      P d → P (exsIntro s p t d))
-    (hWk : ∀ s, IsFormulaSet L s → ∀ d, fstIdx d ⊆ s → Derivation T d →
-      P d → P (wkRule s d))
-    (hShift : ∀ s, IsFormulaSet L s → ∀ d, s = setShift L (fstIdx d) → Derivation T d →
-      P d → P (shiftRule s d))
-    (hCut : ∀ s, IsFormulaSet L s → ∀ p d₁ d₂, DerivationOf T d₁ (insert p s) →
-      DerivationOf T d₂ (insert (neg L p) s) →
-      P d₁ → P d₂ → P (cutRule s p d₁ d₂))
-    (hRoot : ∀ s, IsFormulaSet L s → ∀ p, p ∈ s → p ∈ T.Δ₁Class → P (axm s p)) : P d := by
-  have key : ∀ d : V, Derivation T d → P d := by
-    refine InductionOnHierarchy.order_induction_sigma 𝚷 (1 + 1)
-      (P := fun d => Derivation T d → P d)
-      (.imp (Derivation.definable' (T := T) (Γ := 𝚺) (m := 1)) hP) ?_
-    intro d ih hd
-    rcases hd.case with ⟨hds,
-      (⟨s, p, rfl, hps, hnps⟩ | ⟨s, rfl, hs⟩ |
-        ⟨s, p, q, dp, dq, rfl, hpq, h₁, h₂⟩ | ⟨s, p, q, d, rfl, hpq, h⟩ |
-        ⟨s, p, d, rfl, hp, h⟩ | ⟨s, p, t, d, rfl, hp, ht, h⟩ |
-        ⟨s, d, rfl, h, hC⟩ | ⟨s, d, rfl, h, hC⟩ |
-        ⟨s, p, d₁, d₂, rfl, h₁, h₂⟩ | ⟨s, p, rfl, hs, hT⟩)⟩
-    · exact hAxL s (by simpa using hds) p hps hnps
-    · exact hVerumIntro s (by simpa using hds) hs
-    · exact hAnd s (by simpa using hds) p q dp dq hpq h₁ h₂ (ih dp (by simp) h₁.2)
-        (ih dq (by simp) h₂.2)
-    · exact hOr s (by simpa using hds) p q d hpq h (ih d (by simp) h.2)
-    · exact hAll s (by simpa using hds) p d hp h (ih d (by simp) h.2)
-    · exact hExs s (by simpa using hds) p t d hp ht h (ih d (by simp) h.2)
-    · exact hWk s (by simpa using hds) d h hC (ih d (by simp) hC)
-    · exact hShift s (by simpa using hds) d h hC (ih d (by simp) hC)
-    · exact hCut s (by simpa using hds) p d₁ d₂ h₁ h₂ (ih d₁ (by simp) h₁.2)
-        (ih d₂ (by simp) h₂.2)
-    · exact hRoot s (by simpa using hds) p hs hT
-  exact key d hd
-
-end
+export Turing.Logic.ProofTransfer (derivation_induction)
 
 /-! ## The transport -/
 
@@ -299,66 +245,53 @@ lemma fv_closed (x : V) : IsSemiterm Target 0 (^&x : V) := by simp
 
 variable [RelationalLanguage Target V]
 
+/-- The marker-guarded arithmetic translation instantiates the generic sequent map. -/
+noncomputable def sequentMap : Turing.Logic.ProofTransfer.SequentMap ℒₒᵣ Target V where
+  formula x p := J ι (^&x) 0 p
+  image x s := jset ι (^&x) s
+  definedImage := by definability
+  formulaSet x := jset_formulaSet ι (fv_closed x)
+  member x := J_mem_jset ι
+  insert_iff _ _ _ := jset_insert ι
+  mono _ := jset_mono ι
+  shift_iff x _ h := by simpa using jset_setShift ι (fv_closed x) h
+  truth x := J_verum (^&x) 0
+  negation x _ h := J_neg ι 0 _ h _ (fv_closed x)
+  conjunction _ _ _ hp hq := J_and hp.isUFormula hq.isUFormula
+  disjunction _ _ _ hp hq := J_or hp.isUFormula hq.isUFormula
+
 /-- Translated derivations. The marker is a free variable `&x` with `x` at least the
 derivation code: the `∀`-rule moves it to `&(x+1)`, the shift rule to `&(x-1)`. -/
 theorem derivation_jset (T : ArithmeticTheory) [T.Δ₁] (U : Theory Target) [U.Δ₁]
     (hT : AxStep ι T U V) (hex : ExStep ι U V) {d : V} (hd : Derivation T d) :
     ∀ x, d ≤ x → Derivable U (jset ι (^&x) (fstIdx d)) := by
-  have hD : 𝚷ᴬ_[1 + 1]-Predicate (fun d : V => ∀ x, d ≤ x → Derivable U (jset ι (^&x) (fstIdx d))) := by
-    have : 𝚷ᴬ_[1 + 1]-Predicate (Derivable (V := V) U) := .of_lt Derivable.definable (by simp)
-    have : 𝚷ᴬ_[1 + 1]-Function₂ (jset ι : V → V → V) := inferInstance
-    definability
-  refine derivation_induction (T := T)
-    (fun d => ∀ x, d ≤ x → Derivable U (jset ι (^&x) (fstIdx d))) hD hd
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · intro s hs p hp hn x _
-    simp only [fstIdx_axL]
-    refine Derivable.em (jset_formulaSet ι (fv_closed x) hs) (J ι (^&x) 0 p) (J_mem_jset ι hp) ?_
-    rw [← J_neg ι 0 p (hs p hp) _ (fv_closed x)]; exact J_mem_jset ι hn
-  · intro s hs h x _
-    simp only [fstIdx_verumIntro]
-    exact Derivable.verum (jset_formulaSet ι (fv_closed x) hs)
-      (by simpa using J_mem_jset ι (ε := ^&x) h)
-  · intro s hs p q dp dq hpq hdp hdq ihp ihq x hx
-    have hpq' := IsSemiformula.and.mp (hs _ hpq)
-    simp only [fstIdx_andIntro]
-    refine Derivable.and_m (p := J ι (^&x) 0 p) (q := J ι (^&x) 0 q) ?_ ?_ ?_
-    · simpa [J_and hpq'.1.isUFormula hpq'.2.isUFormula] using J_mem_jset ι (ε := ^&x) hpq
-    · exact Derivable.ofSetEq (jset_insert ι)
-        (by simpa [hdp.1] using ihp x (le_trans (le_of_lt (by simp)) hx))
-    · exact Derivable.ofSetEq (jset_insert ι)
-        (by simpa [hdq.1] using ihq x (le_trans (le_of_lt (by simp)) hx))
-  · intro s hs p q d₀ hpq hd₀ ih x hx
-    have hpq' := IsSemiformula.or.mp (hs _ hpq)
-    simp only [fstIdx_orIntro]
-    refine Derivable.or_m (p := J ι (^&x) 0 p) (q := J ι (^&x) 0 q) ?_ ?_
-    · simpa [J_or hpq'.1.isUFormula hpq'.2.isUFormula] using J_mem_jset ι (ε := ^&x) hpq
-    · refine Derivable.ofSetEq (fun y => ?_)
-        (by simpa [hd₀.1] using ih x (le_trans (le_of_lt (by simp)) hx))
-      rw [jset_insert ι, mem_bitInsert_iff, mem_bitInsert_iff, mem_bitInsert_iff, jset_insert ι,
-        mem_bitInsert_iff]
-  · intro s hs p d₀ hp hd₀ ih x hx
+  apply (sequentMap (V := V) ι).derivation (T := T) (U := U) _ hd
+  constructor
+  · intro x s p hs hp hpT
+    exact Derivable.wk (jset_formulaSet ι (fv_closed x) hs)
+      (insert_sub (mark_mem_jset ι _ s) (J_mem_jset ι hp)) (hT p hpT _ (fv_closed x))
+  · intro x s p hs hp hih
+    change Derivable U (jset ι (^&(x+1)) _) at hih
+    change Derivable U (jset ι (^&x) s)
     have he := fv_closed (Target := Target) (V := V) x
     have hp1 : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
-    simp only [fstIdx_allIntro]
     have he1 := closed_semiterm he 1
     have hd : IsSemiformula Target 1 (un (Target := Target) (tq ι.dom) (^&x) ^#0) :=
       un_semiformula ι.dom he1 (by simp)
     have hj : IsSemiformula Target 1 (J ι (^&x) 1 p) := J_semiformula ι 1 p hp1 _ he1
     refine Derivable.all_m (p := neg Target (un (Target := Target) (tq ι.dom) (^&x) ^#0) ^⋎ J ι (^&x) 1 p) ?_ ?_
     · simpa [J_all hp1.isUFormula, bs_closed he] using J_mem_jset ι (ε := ^&x) hp
-    · have hih := ih (x + 1) (le_trans (le_of_lt (by simp)) (le_trans hx (by simp)))
-      have hss : ∀ y, y ∈ jset ι (^&(x + 1)) (setShift ℒₒᵣ s) ↔
+    · have hss : ∀ y, y ∈ jset ι (^&(x + 1)) (setShift ℒₒᵣ s) ↔
           y ∈ setShift Target (jset ι (^&x) s) := by simpa using jset_setShift ι he hs
       have hjf : J ι (^&(x + 1)) 0 (free ℒₒᵣ p) = free Target (J ι (^&x) 1 p) := by
         simpa using J_free ι he hp1
       have h₀ : Derivable U (insert (free Target (J ι (^&x) 1 p))
           (setShift Target (jset ι (^&x) s))) := by
-        refine Derivable.ofSetEq (fun y => ?_) (by simpa [hd₀.1] using hih)
+        refine Derivable.ofSetEq (fun y => ?_) hih
         rw [jset_insert ι, mem_bitInsert_iff, mem_bitInsert_iff, hss, hjf]
       have hfo : free Target (neg Target (un (Target := Target) (tq ι.dom) (^&x) ^#0) ^⋎ J ι (^&x) 1 p) =
           free Target (neg Target (un (Target := Target) (tq ι.dom) (^&x) ^#0)) ^⋎ free Target (J ι (^&x) 1 p) := by
-        simp [free, substs1, hd.isUFormula, hj.isUFormula, hd.shift.isUFormula,
+        simp [free, substs1, hd.isUFormula, hj.isUFormula,
           hj.shift.isUFormula]
       rw [hfo]
       have hF : IsFormulaSet Target (insert (free Target (neg Target (un (Target := Target) (tq ι.dom) (^&x) ^#0)))
@@ -374,15 +307,16 @@ theorem derivation_jset (T : ArithmeticTheory) [T.Δ₁] (U : Theory Target) [U.
       rcases mem_bitInsert_iff.mp hy with rfl | hy
       · exact mem_bitInsert_iff.mpr (Or.inr (mem_bitInsert_iff.mpr (Or.inl rfl)))
       · exact mem_bitInsert_iff.mpr (Or.inr (mem_bitInsert_iff.mpr (Or.inr hy)))
-  · intro s hs p t d₀ hp ht hd₀ ih x hx
+  · intro x s p t hs hp ht hih
+    change Derivable U (jset ι (^&x) _) at hih
+    change Derivable U (jset ι (^&x) s)
     have he := fv_closed (Target := Target) (V := V) x
     have hp1 : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
-    simp only [fstIdx_exsIntro]
     have hX : IsFormula Target (J ι (^&x) 0 (substs1 ℒₒᵣ t p)) :=
       J_semiformula ι 0 _ (IsSemiformula.substs1 ht hp1) _ he
     have h₁ : Derivable U (insert (J ι (^&x) 0 (substs1 ℒₒᵣ t p)) (jset ι (^&x) s)) :=
       Derivable.ofSetEq (jset_insert ι)
-        (by simpa [hd₀.1] using ih x (le_trans (le_of_lt (by simp)) hx))
+        hih
     have hF : IsFormulaSet Target
         (insert (neg Target (J ι (^&x) 0 (substs1 ℒₒᵣ t p))) (jset ι (^&x) s)) := by
       intro y hy
@@ -397,35 +331,6 @@ theorem derivation_jset (T : ArithmeticTheory) [T.Δ₁] (U : Theory Target) [U.
     rcases mem_bitInsert_iff.mp hy with rfl | hy
     · exact mem_bitInsert_iff.mpr (Or.inr (J_mem_jset ι hp))
     · simp at hy
-  · intro s hs d₀ hsub hd₀ ih x hx
-    simp only [fstIdx_wkRule]
-    exact Derivable.wk (jset_formulaSet ι (fv_closed x) hs) (jset_mono ι hsub)
-      (ih x (le_trans (le_of_lt (by simp)) hx))
-  · intro s hs d₀ hsh hd₀ ih x hx
-    simp only [fstIdx_shiftRule]
-    rw [hsh]
-    have hpos : d₀ < x := lt_of_lt_of_le (by simp) hx
-    rcases zero_or_succ x with rfl | ⟨x', rfl⟩
-    · simp at hpos
-    have hx' : d₀ ≤ x' := le_iff_lt_succ.mpr hpos
-    have := Derivable.shift (ih x' hx')
-    have hss : ∀ y, y ∈ jset ι (^&(x' + 1)) (setShift ℒₒᵣ (fstIdx d₀)) ↔
-        y ∈ setShift Target (jset ι (^&x') (fstIdx d₀)) := by
-      simpa using jset_setShift ι (fv_closed x') hd₀.isFormulaSet
-    exact Derivable.ofSetEq (fun y => (hss y).symm) this
-  · intro s hs p d₁ d₂ hd₁ hd₂ ih₁ ih₂ x hx
-    have he := fv_closed (Target := Target) (V := V) x
-    simp only [fstIdx_cutRule]
-    have hp : IsFormula ℒₒᵣ p := hd₁.isFormulaSet p (mem_bitInsert_iff.mpr (Or.inl rfl))
-    refine Derivable.cut (J ι (^&x) 0 p) (Derivable.ofSetEq (jset_insert ι)
-      (by simpa [hd₁.1] using ih₁ x (le_trans (le_of_lt (by simp)) hx))) ?_
-    rw [← J_neg ι 0 p hp _ he]
-    exact Derivable.ofSetEq (jset_insert ι)
-      (by simpa [hd₂.1] using ih₂ x (le_trans (le_of_lt (by simp)) hx))
-  · intro s hs p hp hpT x _
-    simp only [fstIdx_axm]
-    exact Derivable.wk (jset_formulaSet ι (fv_closed x) hs)
-      (insert_sub (mark_mem_jset ι _ s) (J_mem_jset ι hp)) (hT p hpT _ (fv_closed x))
 
 /-- An internal refutation of `T` gives a `U`-derivation of `¬ Mark &x` for some `x`. -/
 theorem refutation_jset (T : ArithmeticTheory) [T.Δ₁] (U : Theory Target) [U.Δ₁]

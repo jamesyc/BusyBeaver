@@ -8,7 +8,7 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V} (R : SetRecursion N)
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 theorem at_domain {f a x y : V} (hf : Internal.FunctionOn N.mem f a)
     (h : Internal.At N.mem f x y) : N.mem x a := by

@@ -1,6 +1,8 @@
 module
 public import Turing.Equations.Guarded.Signature
 public import Turing.Search.Compiler.Source
+public import Turing.Search.Compiler.SelectorPolicy
+public import Turing.Calculus.GuardedEquations.Search.RegisterLayout
 @[expose] public section
 
 open Turing.Encoding.Words
@@ -11,18 +13,6 @@ open Turing.Compiler
 open Turing.Compiler.Source (inc dec break_ continue_ halt block ifPositive ifZero
   whilePositive clear move unpair)
 open Turing.Equations.Guarded.Templates (Instruction equations equationInstructions)
-
-abbrev np : Register := 0
-abbrev pl : Register := 1
-abbrev goal : Register := 2
-abbrev fr : Register := 3
-abbrev gues : Register := 4
-abbrev lv : Register := 5
-abbrev dc : Register := 6
-abbrev u : Register := 7
-abbrev tmp : Register := 8
-abbrev tok : Register := 9
-abbrev expected : Register := 10
 
 /-- Copy through the only auxiliary register. The copy finishes with
 that register cleared, ready for the next unpair or exchange. -/
@@ -82,10 +72,21 @@ def branchKeys (rows : List (List Instruction)) : List (Option Instruction) :=
 def branchRows (key : Option Instruction) (rows : List (List Instruction)) : List (List Instruction) :=
   (rows.filter fun row => row.head? == key).map List.tail
 
-/-- The right-identity and associativity split is the only branch that
-uses slot a's unused dictionary suffix as its selector. -/
+/-- The right-identity and associativity split uses slot a's dictionary suffix. -/
+def selectorPolicy : Turing.Compiler.Source.SelectorPolicy (Option Instruction) :=
+  Turing.Compiler.Source.SelectorPolicy.forPair (some (.literal ⟨0, 5⟩)) (some (.literal ⟨2, 4⟩))
+
 def suffixFork (keys : List (Option Instruction)) : Bool :=
-  keys == [some (.literal ⟨0, 5⟩), some (.literal ⟨2, 4⟩)]
+  match selectorPolicy.source keys with
+  | .stream => false
+  | .dictionarySuffix => true
+
+theorem suffixFork_length (keys : List (Option Instruction)) (uses : suffixFork keys = true) :
+    keys.length = 2 := by
+  apply selectorPolicy.suffix_binary
+  cases h : selectorPolicy.source keys
+  · simp [suffixFork, h] at uses
+  · rfl
 
 def choose (keys : List (Option Instruction)) (branches : Option Instruction → List Program) :
     List Program :=

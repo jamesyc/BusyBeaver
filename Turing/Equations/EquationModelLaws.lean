@@ -54,7 +54,7 @@ private theorem domain_law {stage j : V} (mapping : Internal.FunctionInto E j st
     obtain ⟨z,edge,_⟩ := mapping.1.1 x inside
     exact ⟨same,z,edge,trivial⟩
   · rintro ⟨same,z,edge,_⟩
-    exact ⟨same,SetRecursion.at_domain (N := (K)) mapping.1 edge⟩
+    exact ⟨same,SetRecursion.at_domain (N := (K).toSquareContext) mapping.1 edge⟩
 
 private theorem closed_law {height stage : V} (rank : (K).Rank height stage)
     (limit : Internal.Inductive E height) :

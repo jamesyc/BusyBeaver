@@ -46,7 +46,7 @@ theorem satisfiesAt_rule (N : NamedModel M V) {w a c r stage j env t x y : V}
     Internal.SatisfiesAt N.mem a c r stage j env ↔
       Internal.RowTruth N.mem (Internal.SatisfiesAt N.mem a c r stage) a stage env t x y := by
   obtain ⟨_, sat, _, _, table⟩ := N.truthSet_exists omega code stage
-  have cOrd := (N.omega_ordinal omega).of_mem N.toSetContext code.2.1
+  have cOrd := (N.omega_ordinal omega).of_mem N.toSquareContext code.2.1
   exact (N.satisfiesAt_iff_table omega code table index typed).trans
     ((N.truthSet_rule code table index typed entry).trans
       (N.rowTruth_congr valid typed fun i below values ok =>
@@ -63,10 +63,10 @@ theorem CriticalRun.elementary_limit {w heights stages limit : V}
   intro n s onStage
   refine ⟨sub onStage, fun a c rows code => ?_⟩
   let T (u i env : V) := Internal.SatisfiesAt N.mem a c rows u i env
-  have rowOrd := (N.omega_ordinal omega).of_mem N.toSetContext code.2.1
-  have graph := Definable.graphValue (N := N.toSetContext) (n := 10) (i := 8) (j := 2) (k := 1)
+  have rowOrd := (N.omega_ordinal omega).of_mem N.toSquareContext code.2.1
+  have graph := Definable.graphValue (N := N.toSquareContext) (n := 10) (i := 8) (j := 2) (k := 1)
     (by decide) (by decide) (by decide)
-  have typed := Definable.functionInto (N := N.toSetContext) (n := 10) (i := 0) (j := 5) (k := 1)
+  have typed := Definable.functionInto (N := N.toSquareContext) (n := 10) (i := 0) (j := 5) (k := 1)
     (by decide) (by decide) (by decide)
   have holds := Definable.satisfiesAt (N := N) (n := 10) (a := 5) (c := 6) (r := 7) (s := 1) (i := 3) (e := 0)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)

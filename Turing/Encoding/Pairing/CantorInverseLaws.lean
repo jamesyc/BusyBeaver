@@ -4,7 +4,8 @@ public import Mathlib.Tactic.Ring
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Pairing
+open Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 instance modelCantor_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelCantor (M := M)) exactCantorGraph := .mk (by
@@ -77,4 +78,11 @@ lemma modelCantor_injective {a b c d : M} (h : modelCantor a b=modelCantor c d) 
  subst d
  exact ⟨add_right_cancel hs,rfl⟩
 
+end Turing.Encoding.Pairing
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Pairing
+  (modelCantor_defined modelCantor_definable modelCantor_zero modelCantor_next_diagonal
+   modelCantor_next_axis modelCantor_surjective triangular_next modelCantor_sum_lt
+   modelCantor_injective)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

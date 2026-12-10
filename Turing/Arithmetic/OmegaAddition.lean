@@ -10,7 +10,8 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
 local notation "W" => D.Points
 
@@ -64,7 +65,7 @@ theorem difference (a b : W) (h : a < b) : ∃ c : W, (c < b ∨ c = b) ∧ a+c=
     refine D.induction_via (P := fun i => a < i → ∃ c : W, (c < i ∨ c = i) ∧ a+c=i) (“i. &(0 : Fin 1) < i → ∃ c, (c < i ∨ c = i) ∧ &(0 : Fin 1) + c = i” :
       ArithmeticSemiformula (Fin 1) 1) ![a] (fun i => by simp)
       (fun no => ?_) (fun i ih bound => ?_)
-    · exact (((L.context inhabited).empty_mem _ no)).elim
+    · exact (((L.squareContext inhabited).empty_mem _ no)).elim
     · rcases (D.lt_successor a i).mp bound with below | rfl
       · obtain ⟨c,size,eq⟩ := ih below
         use D.successor c

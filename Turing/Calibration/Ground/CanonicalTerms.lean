@@ -74,7 +74,8 @@ theorem canonicalClass_surjective [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
   exact ⟨⟨code,least⟩,(Quotient.sound related.2.2).trans (groundClass_representative term)⟩
 
 theorem canonical_domain {V : Type} {E G : V → V → Prop}
-    {laws : Turing.Logic.FirstOrder.Expanded.ClassAxioms E G} {inhabited : Nonempty V}
+    {base : Prop} [Turing.Logic.FirstOrder.Expanded.GuardedArithmeticBase E base]
+    {laws : Turing.Logic.FirstOrder.Expanded.GuardedArithmeticModel E G base} {inhabited : Nonempty V}
     (D : Turing.Logic.FirstOrder.Expanded.OmegaDomain laws inhabited) :
     letI : D.Points↓[ℒₒᵣ] ⊧* 𝗣𝗔 := D.models_peano
     ∃ domain : V, ∀ x, E x domain ↔ ∃ code : D.Points, code.val = x ∧ Canonical code := by

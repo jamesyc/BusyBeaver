@@ -11,7 +11,8 @@ open Turing.Logic.FirstOrder.Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic
 
-variable {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain L inhabited) {P : Presentation D} (T : TruthTable D P)
 
 noncomputable def boundVector {n : Nat} (assign : Fin n → P.Carrier D) : D.Points :=

@@ -6,7 +6,7 @@ public import Turing.Theory.ZF.Foundation.Models.ProofEquivalence
 namespace Turing.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 /-- The copied source axioms also suffice for every actual Foundation ZF axiom. -/
-theorem challenge_model_to_foundation {V:Type} [SetStructure V] [Nonempty V]
+theorem models_foundationZF_of_satisfiesZF {V:Type} [SetStructure V] [Nonempty V]
  (h:Model (fun x y:V=>x∈y)) : V↓[Language.set] ⊧* 𝗭𝗙 := by
  classical
  apply models_theory_iff.mpr
@@ -18,6 +18,8 @@ theorem challenge_model_to_foundation {V:Type} [SetStructure V] [Nonempty V]
  have hf:=(Turing.SetTheory.Representation.FoundationBridge.toSource_eval (φ:Proposition Language.set) s).mpr he
  have hs:(fun i:Fin 0=>s i.val)=(![]:Fin 0→V):=Subsingleton.elim _ _
  simpa only [Semiformula.eval_emb,hs,models_iff,Semiformula.Realize,Semiformula.Evalb] using hf
+
+alias challenge_model_to_foundation := models_foundationZF_of_satisfiesZF
 
 theorem consistent_iff_foundation :
  Consistent ↔ FFL.Entailment.Consistent (𝗭𝗙:SetTheory) := by

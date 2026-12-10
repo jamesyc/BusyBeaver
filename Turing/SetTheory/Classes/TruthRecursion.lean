@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Classes.DefinableTruth
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SquareContext
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 structure TruthInput (V : Type) where
   space : V
@@ -143,4 +143,4 @@ theorem familyTruth_restrict {f i past a x : V} (h : N.Restricts f i past) (ha :
   intro value
   exact and_congr ((N.restricts_value h).trans ⟨And.right, fun hv => ⟨ha,hv⟩⟩) Iff.rfl
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

@@ -1,4 +1,5 @@
 module
+public import Turing.Theory.ZF.Compatibility
 public import Turing.Theory.ZF.SchemaSemantics
 public import Turing.SetTheory.Square.SquareChoice
 public import Turing.Logic.SetSemantics

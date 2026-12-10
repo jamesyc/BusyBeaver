@@ -30,12 +30,12 @@ def Term.variables {V : Type} : Term V → List V
   | .node x y z => x.variables ++ y.variables ++ z.variables
 
 /-- Only dictionary coordinates used by the equation have to parse.
-An unused entry has no effect on the instantiated sides. -/
+A used entry may contain a suffix after its first term. An unused entry has no effect. -/
 def dictionaryTerm (dictionary : Fin 3 → Nat) (i : Fin 3) : RawTerm :=
-  ((readTree (dictionary i)).map Prod.fst).getD (singleConstant .U)
+  ((readTreePrefix (dictionary i)).map Prod.fst).getD (singleConstant .U)
 
 def dictionaryValid (e : Equation) (dictionary : Fin 3 → Nat) : Bool :=
-  (e.1.variables ++ e.2.variables).all fun i => (readTree (dictionary i)).isSome
+  (e.1.variables ++ e.2.variables).all fun i => (readTreePrefix (dictionary i)).isSome
 
 def oriented (reverse : Bool) (e : Equation) : Equation :=
   if reverse then (e.2, e.1) else e
@@ -71,7 +71,7 @@ theorem verifyCandidate_complete (e : Equation) (reverse : Bool) (ctx : RawConte
     let selected := oriented reverse e
     verifyCandidate e reverse ctx.parts.1.length (fun i => (σ i).encode)
       (ctx.fill (selected.1.toRaw σ)).encode (ctx.fill (selected.2.toRaw σ)).encode = true := by
-  have hRead (i : Fin 3) : readTree (σ i).encode = some (σ i, 0) :=
+  have hRead (i : Fin 3) : readTreePrefix (σ i).encode = some (σ i, 0) :=
     readTree_complete (σ i) 0
   have valid : dictionaryValid e (fun i => (σ i).encode) = true := by
     unfold dictionaryValid

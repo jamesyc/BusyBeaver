@@ -3,12 +3,12 @@ public import Turing.SetTheory.Graphs.BinaryGraphs
 public import Turing.SetTheory.Rank.RankCollection
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def Triple (x y z code : V) : Prop :=
   ∃ yz, Internal.OrderedPair N.mem y z yz ∧ Internal.OrderedPair N.mem x yz code
@@ -86,4 +86,4 @@ theorem relationBetween_bound {f a b : V} (h : N.RelationBetween f a b) :
   obtain ⟨x,y,hx,hy,code⟩ := h p hp
   exact ((N.orderedPair_iff x y p).mp code).symm ▸ N.in_pairBound hx hy
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

@@ -13,14 +13,15 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 
 set_option maxHeartbeats 150000 in
-theorem formulaLayer_formula (laws : ClassAxioms E G) (inhabited : Nonempty V) {n w d t u i f e : Nat}
+theorem formulaLayer_formula (laws : GuardedArithmeticModel E G base) (inhabited : Nonempty V) {n w d t u i f e : Nat}
     (hw : w<n) (hd : d<n) (ht : t<n) (hu : u<n) (hi : i<n) (hf : f<n) (he : e<n) :
-    (laws.context inhabited).square.Definable n
-      (fun v => FormulaLayer (laws.context inhabited) ⟨v w,v d,v t,v u⟩ (v i) (v f) (v e)) := by
-  let N := laws.context inhabited
+    (laws.squareContext inhabited).square.Definable n
+      (fun v => FormulaLayer (laws.squareContext inhabited) ⟨v w,v d,v t,v u⟩ (v i) (v f) (v e)) := by
+  let N := (laws.squareContext inhabited)
   have truth := arithmeticOn_definable (E := E) (G := G) truthInputDef.val hw
     (arg := ![i]) (by intro j; fin_cases j; exact hi)
 

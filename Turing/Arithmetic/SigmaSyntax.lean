@@ -1,6 +1,6 @@
 module
 public import Turing.Logic.History
-public import Turing.Logic.Syntax
+public import Turing.Logic.Membership.FirstOrder
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder
@@ -16,6 +16,47 @@ inductive SigmaFormula where
  | disj (left right:SigmaFormula)
  | exists_ (body:SigmaFormula)
  | forallLt (bound:ArithTerm) (body:SigmaFormula)
+
+/-- The two relation symbols in the restricted arithmetic syntax. -/
+inductive AtomRelation | equal | lessThan
+
+inductive Polarity | positive | negative
+
+/-- Named constructor for the historical two-bit representation. -/
+def SigmaFormula.literal (relation : AtomRelation) (polarity : Polarity)
+    (left right : ArithTerm) : SigmaFormula :=
+  .atom left right (match relation with | .equal => true | .lessThan => false)
+    (match polarity with | .positive => true | .negative => false)
+
+/-- Constructors for translating arithmetic syntax into another representation. -/
+structure ArithTerm.Constructors (α : Type u) where
+  zero : α
+  one : α
+  var : Nat → α
+  add : α → α → α
+  mul : α → α → α
+
+def ArithTerm.fold (c : ArithTerm.Constructors α) : ArithTerm → α
+  | .zero => c.zero
+  | .one => c.one
+  | .var i => c.var i
+  | .add a b => c.add (a.fold c) (b.fold c)
+  | .mul a b => c.mul (a.fold c) (b.fold c)
+
+structure SigmaFormula.Constructors (α : Type u) (β : Type v) where
+  atom : α → α → Bool → Bool → β
+  conj : β → β → β
+  disj : β → β → β
+  exists_ : β → β
+  forallLt : α → β → β
+
+def SigmaFormula.fold (term : ArithTerm → α) (c : SigmaFormula.Constructors α β) : SigmaFormula → β
+  | .atom a b eq pos => c.atom (term a) (term b) eq pos
+  | .conj p q => c.conj (p.fold term c) (q.fold term c)
+  | .disj p q => c.disj (p.fold term c) (q.fold term c)
+  | .exists_ p => c.exists_ (p.fold term c)
+  | .forallLt t p => c.forallLt (term t) (p.fold term c)
+
 def ArithTerm.bound : ArithTerm→Nat→Prop
  | .zero,_ | .one,_=>True
  | .var i,n=>i<n
@@ -25,13 +66,13 @@ def SigmaFormula.bound : SigmaFormula→Nat→Prop
  | .conj p q,n | .disj p q,n=>p.bound n ∧ q.bound n
  | .exists_ p,n=>p.bound (n+1)
  | .forallLt t p,n=>t.bound n ∧ p.bound (n+1)
-def ArithTerm.value {V : Type} [Zero V] [One V] [Add V] [Mul V] :
+def ArithTerm.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] :
     ArithTerm → (Nat → V) → V
  | .zero,_=>0 | .one,_=>1 | .var i,s=>s i
  | .add p q,s=>p.value s+q.value s
  | .mul p q,s=>p.value s*q.value s
 
-def SigmaFormula.value {V : Type} [Zero V] [One V] [Add V] [Mul V] [LT V] :
+def SigmaFormula.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] [LT V] :
     SigmaFormula → (Nat → V) → Prop
  | .atom p q eq pos,s=>
    let P:=if eq then p.value s=q.value s else p.value s<q.value s
@@ -46,13 +87,13 @@ abbrev SigmaFormula.natEval (φ : SigmaFormula) (s : Nat → Nat) : Prop := φ.v
 
 open Internal
 /-- Fully relational evaluation, including arithmetic internal to a set model. -/
-def ArithTerm.graph {V:Type} (E:V→V→Prop):ArithTerm→(Nat→V)→V→Prop
+def ArithTerm.graph {V:Type u} (E:V→V→Prop):ArithTerm→(Nat→V)→V→Prop
  | .zero,_,z=>Numeral E 0 z
  | .one,_,z=>Numeral E 1 z
  | .var i,s,z=>NatObject E z ∧ z=s i
  | .add p q,s,z=>∃a b,p.graph E s a ∧ q.graph E s b ∧ Add E a b z
  | .mul p q,s,z=>∃a b,p.graph E s a ∧ q.graph E s b ∧ Mul E a b z
-def SigmaFormula.internalEval {V:Type} (E:V→V→Prop):SigmaFormula→(Nat→V)→Prop
+def SigmaFormula.internalEval {V:Type u} (E:V→V→Prop):SigmaFormula→(Nat→V)→Prop
  | .atom p q eq pos,s=>∃a b,p.graph E s a ∧ q.graph E s b ∧
    (if pos then (if eq then a=b else E a b) else ¬(if eq then a=b else E a b))
  | .conj p q,s=>p.internalEval E s ∧ q.internalEval E s

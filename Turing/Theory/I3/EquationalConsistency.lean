@@ -2,6 +2,7 @@ module
 public import Turing.Equations.EquationModelLaws
 public import Turing.Theory.I3.RecoveredModel
 public import Turing.Theory.I3.Completeness
+public import Turing.Theory.I3.ChoiceSetup
 @[expose] public section
 
 open Turing
@@ -15,17 +16,9 @@ native equations hold and the domain differs from the embedding. -/
 theorem underivability_of_countable_zfci3_model {V : Type} {E : V → V → Prop}
     (enumerated : Listing V) (model : ZFCI3Model E) :
     ¬Derives Manifest.final (.const .D) (.const .J) := by
-  let v := enumerated.get 0
-  have nonempty : Nonempty V := ⟨v⟩
-  have ordinary : ZFCModel E := fun p hp => model p
-    (hp.elim Or.inl (fun h => Or.inr (Or.inl h)))
-  have large : Internal.HasI3 E :=
-    (SetFormula.holds_i3 (E := E) (env := fun _ => v)).mp (model _ (Or.inr (Or.inr rfl)) _)
-  obtain ⟨G,axioms,minimum⟩ := OrdinaryContext.amenable_global_order ordinary nonempty enumerated
-  obtain ⟨w,height,stage,j,omega,rank,limit,mapping,⟨x,y,_,_,edge,different⟩,elementary⟩ := large
-  let ctx := axioms.context nonempty
-  have realRank := ctx.rank_from_internal (axioms.ordinary.foundation (fun _ => ctx.empty)) rank
-  exact EquationModel.underivability axioms nonempty omega realRank limit mapping elementary minimum edge different
+  obtain ⟨_, ⟨setup⟩⟩ := Turing.Theory.I3.choiceSetup_of_countable_model enumerated model
+  exact EquationModel.underivability setup.axioms setup.nonempty setup.omega setup.rank setup.limit
+    setup.mapping setup.elementary setup.minimum setup.edge setup.different
 
 theorem equational_underivability_of_consistency (h : ZFCI3Consistent) :
     ¬Derives Manifest.final (.const .D) (.const .J) := by

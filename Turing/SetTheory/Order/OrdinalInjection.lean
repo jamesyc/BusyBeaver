@@ -1,22 +1,21 @@
 module
 public import Turing.SetTheory.Order.DefinableOrderType
+public import Turing.SetTheory.Membership.Cardinal
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
-structure Injection (source target graph : V) : Prop where
-  functionOn : Internal.FunctionOn N.mem graph source
-  into : ∀ x y, Internal.At N.mem graph x y → N.mem y target
-  unique : ∀ x y z, Internal.At N.mem graph x z → Internal.At N.mem graph y z → x = y
+abbrev Injection (source target graph : V) :=
+  Turing.SetTheory.Membership.Injection N.mem source target graph
 
-def Injects (source target : V) : Prop :=
-  ∃ f, N.Injection source target f
+abbrev Injects (source target : V) :=
+  Turing.SetTheory.Membership.Injects N.mem source target
 
 theorem injection_restrict {source target graph a b : V} (f : N.Injection source target graph)
     (sub : N.Subset a source) (sub' : ∀ x y, N.mem x a → Internal.At N.mem graph x y → N.mem y b) :
@@ -128,4 +127,4 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
   exact ⟨r, fun p hp => ((meaning p).mp hp).1, ordered, g, ha, gOn, gOnto,
     fun x y l u => relEquiv l u x y⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

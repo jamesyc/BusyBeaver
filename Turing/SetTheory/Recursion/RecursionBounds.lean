@@ -2,17 +2,17 @@ module
 public import Turing.SetTheory.Classes.ModelTuples
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
 
 /-- A set-length recursion whose update relation is total but need not
 select a unique output. Its class of possible outputs has a fixed
 first-order definition. -/
-structure ClassUpdate (N : SetContext M V) where
+structure ClassUpdate (N : SquareContext M V) where
   domain : V
   ordered : N.Ordinal domain
   key : V
@@ -159,4 +159,4 @@ noncomputable def boundsRecursor {w : V} (omega : Internal.Omega N.mem w) (regul
     U.ordered.ordered,U.BoundStep,U.boundStep_def,U.boundStep_exists omega regular,U.boundStep_unique _⟩
 
 end ClassUpdate
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

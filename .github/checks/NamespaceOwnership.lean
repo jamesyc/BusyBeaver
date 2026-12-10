@@ -2,13 +2,15 @@ import Lean
 
 open Lean
 
+elab "ownershipSourceFile" : term => return mkStrLit (← getFileName)
+
 private def libraryModules : IO (Array Name) := do
   let mut modules := #[]
   for path in ← System.FilePath.walkDir "Turing" do
     if path.extension == some "lean" then
       modules := modules.push (← moduleNameOfFileName path none)
   if modules.isEmpty then throw <| IO.userError "No Turing modules found"
-  return modules.qsort Name.quickLt
+  return modules.qsort (fun a b => a.toString < b.toString)
 
 private def foundationParent? (env : Environment) (name : Name) : Option Name := do
   let idx ← env.getModuleIdxFor? name.getPrefix
@@ -26,11 +28,8 @@ private def isDependencyHelper (decl : ConstantInfo) : CoreM Bool := do
   let some original := (← getEnv).find? name | return false
   return original.levelParams == decl.levelParams && original.type == decl.type
 
-/-- Audit only the public olean of each selected module, including its export aliases.
-With no arguments, discover every module in the root Turing library. -/
-unsafe def main (args : List String) : IO UInt32 := do
-  initSearchPath (← findSysroot)
-  let modules ← if args.isEmpty then libraryModules else pure (args.toArray.map String.toName)
+/-- Audit only the public olean of each selected module, including its export aliases. -/
+private unsafe def auditBatch (modules : Array Name) : IO UInt32 := do
   let env ← importModules (modules.map ({ module := · })) {} (level := .exported)
   let mut errors := #[]
   let mut candidates := #[]
@@ -59,5 +58,28 @@ unsafe def main (args : List String) : IO UInt32 := do
     errors := errors ++ (← check.toIO' { fileName := "<ownership>", fileMap := default } { env := reference })
   for msg in errors.qsort (· < ·) do IO.eprintln msg
   if !errors.isEmpty then return 1
+  IO.println s!"Checked public declarations and export aliases of {modules.size} modules."
+  return 0
+
+/-- With no arguments, audit every Turing module. Each child process releases its
+imported environment before the next batch begins. -/
+unsafe def main (args : List String) : IO UInt32 := do
+  initSearchPath (← findSysroot)
+  let modules ← if args.isEmpty then libraryModules else pure (args.toArray.map String.toName)
+  let batchSize := 48
+  if modules.size ≤ batchSize then return ← auditBatch modules
+  let lean ← IO.appPath
+  let mut failed := false
+  for i in [:((modules.size + batchSize - 1) / batchSize)] do
+    let batch := modules.extract (i * batchSize) ((i + 1) * batchSize)
+    let result ← IO.Process.output {
+      cmd := lean.toString
+      args := #["-j1", "--run", ownershipSourceFile] ++ batch.map Name.toString
+    }
+    if result.exitCode != 0 then
+      IO.eprint result.stderr
+      IO.eprintln s!"Namespace ownership batch beginning with {batch[0]!} exited with code {result.exitCode}."
+      failed := true
+  if failed then return 1
   IO.println s!"Checked public declarations and export aliases of {modules.size} modules."
   return 0

@@ -16,15 +16,15 @@ theorem ordinal_in_rank {a stage b : V} (rank : N.Rank a stage) (ord : N.Ordinal
   refine ⟨?_, N.rank_contains_ordinal rank b⟩
   let top := N.succ a
   have ordTop := N.ordinal_succ rank.1
-  have defn := Definable.all ((Definable.rank (N := N.toSetContext) (n := 3) (i := 1) (j := 0)
+  have defn := Definable.all ((Definable.rank (N := N.toSquareContext) (n := 3) (i := 1) (j := 0)
     (by decide) (by decide)).implies (Definable.boundedAll (i := 0) (by decide) _
-      ((Definable.ordinal (N := N.toSetContext) (n := 4) (i := 0) (by decide)).implies
-        (Definable.mem (N := N.toSetContext) (n := 4) (i := 0) (j := 2) (by decide) (by decide)))))
+      ((Definable.ordinal (N := N.toSquareContext) (n := 4) (i := 0) (by decide)).implies
+        (Definable.mem (N := N.toSquareContext) (n := 4) (i := 0) (j := 2) (by decide) (by decide)))))
   have induction_ := N.order_induction (a := top) ordTop.ordered [] defn
     (fun h ht ih v hv x hx xOrd => by
       obtain ⟨below, early, bh, eb, sub⟩ := (N.mem_rank_iff hv x).mp hx
       have xSubset : N.Subset x below := fun z hz =>
-        ih below (ordTop.transitive h ht below bh) bh early eb z (sub z hz) (xOrd.of_mem N.toSetContext hz)
+        ih below (ordTop.transitive h ht below bh) bh early eb z (sub z hz) (xOrd.of_mem N.toSquareContext hz)
       rcases (N.ordinal_subset_iff xOrd eb.1).mp xSubset with xb | eq
       · exact hv.1.transitive below bh x xb
       · exact eq.symm ▸ bh)
@@ -50,7 +50,7 @@ theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
     have contents : N.mem v (N.succ stage) := by
       apply (N.mem_succ _ _).mpr
       rcases (N.mem_succ _ _).mp hk with earlier | same
-      · have rk := N.hierarchy_value_rank (h.1.of_mem N.toSetContext earlier) h.1
+      · have rk := N.hierarchy_value_rank (h.1.of_mem N.toSquareContext earlier) h.1
           (h.1.transitive k earlier) graph atV
         exact Or.inl (N.rank_member rk h earlier)
       · subst k

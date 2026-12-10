@@ -10,9 +10,10 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.SquareRepresentation
 
 variable {V ξ : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.squareContext inhabited)
 
 /-- Every arithmetic formula, with parameters interpreted in the actual
 omega of the set model, supports induction by Separation. -/
@@ -35,7 +36,7 @@ theorem induction (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ 1) (params : ξ �
   have meaning (x : D.Points) :
       P x.val ↔ p.Eval (fun _ => x) params :=
     translateFormula_eval D p (.named D.omega) _ _ _ _ params rfl (fun _ => rfl) (fun _ => rfl)
-  obtain ⟨cut,spec⟩ := L.separation R describes D.omega (K).empty
+  obtain ⟨cut,spec⟩ := L.schemas.separation R describes D.omega (K).empty
   have inductiveCut : Internal.Inductive E cut := by
     have zeroIn : E (0 : D.Points).val cut := (spec _).mpr
       ⟨(0 : D.Points).property,(meaning 0).mpr zero⟩

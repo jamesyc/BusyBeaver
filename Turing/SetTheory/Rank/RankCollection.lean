@@ -2,12 +2,12 @@ module
 public import Turing.SetTheory.Rank.RegularRanks
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem least_definable_ordinal (params : List V) (anchor : V) {P : (Nat → V) → Prop}
     (defn : N.square.Definable (params.length + 2) P)
@@ -89,4 +89,4 @@ theorem collect_in_rank {w : V} (omega : Internal.Omega N.mem w) (foundation : N
   have subset : N.Subset a height := fun i hi => (N.mem_union _ _).mpr ⟨a,aHit,hi⟩
   exact ⟨y,N.rank_subset ranked rank subset y belongs,hy⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

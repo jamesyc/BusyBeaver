@@ -3,7 +3,7 @@ import Turing.SetTheory.BinaryObservation
 set_option warningAsError true in
 assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.Axiom
 
-open Turing.SetTheory.Arithmetic Turing.Machine.Binary Turing.Theory.ZF.Standard
+open Turing.SetTheory.Arithmetic Turing.Machine.Binary Turing.SetTheory.Standard
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
 
 namespace ObservationCheck

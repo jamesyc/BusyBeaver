@@ -9,19 +9,20 @@ namespace Turing.Logic.FirstOrder.Expanded
 
 open Turing.SquareRepresentation
 
-variable {V : Type} {E G : V → V → Prop} {laws : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {laws : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain laws inhabited)
 
 /-- Induction on the model's natural numbers for a set formula whose
 parameters can include the truth table or other objects outside omega. -/
 theorem OmegaDomain.setOrderInduction (params : List V) (anchor : V)
     (P : D.Points → Prop) {pred : (Nat → V) → Prop}
-    (described : (laws.context inhabited).square.Definable (params.length+2) pred)
+    (described : (laws.squareContext inhabited).square.Definable (params.length+2) pred)
     (meaning : ∀ a : D.Points, pred (parameterEnv params a.val anchor) ↔ P a)
     (step : ∀ a, (∀ b, E b.val a.val → P b) → P a) :
     ∀ a, P a := by
   classical
-  let N := laws.context inhabited
+  let N := laws.squareContext inhabited
   have ordinal := N.omega_ordinal D.specification
   obtain ⟨bad,membership⟩ := N.separate params described.not D.omega anchor
   have badSpec (a : D.Points) : N.mem a.val bad ↔ ¬P a := by
@@ -42,6 +43,6 @@ theorem OmegaDomain.setOrderInduction (params : List V) (anchor : V)
   rcases minimal b.val bBad with eq | after
   · subst least
     exact ordinal.ordered.irrefl b.val b.property before
-  · exact ordinal.ordered.asymm N point.property b.property after before
+  · exact Turing.SquareRepresentation.SquareContext.WellOrderOn.asymm N ordinal.ordered point.property b.property after before
 
 end Turing.Logic.FirstOrder.Expanded

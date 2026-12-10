@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conditional ZFC + I₀ independence for a 387-state Turing machine"
+  description: >-
+    For the literal 387-state binary Turing machine, consistency of the
+    specified first-order presentation of ZFC + I₀ implies that the machine
+    runs forever on the blank tape and that the theory cannot prove its
+    nonhalting. Arithmetic Σ₁-soundness of the theory implies that it proves
+    neither halting nor nonhalting. The direct port represents
+    blank-tape halting in each model’s own arithmetic and calibrates it
+    against the refutation predicate of the emitted calculus.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03D10", "03F30", "03E55"]
+
+sources:
+  - title: "Conditional ZFC + I₀ independence for a 387-state Turing machine"
+    type: original-proof
+    authors: ["James Chang"]
+    location: "I0-387/paper/i0-387.pdf"
+    relationship: other
+    note: "Describes the literal machine, the revised calculus, the PA calibration, and the independence transfer."
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/c21d16f31f0846eff977cdcff9fb95833a796275/I0-469"
+    relationship: builds-on
+    note: "Source for the proper-ultrapower presentation and its set-theoretic model constructions."
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/c21d16f31f0846eff977cdcff9fb95833a796275/I0-451"
+    relationship: builds-on
+    note: "Source for the tape conventions, arithmetization, and membership-model presentation."
+
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: "Assisted with proof development, standalone statement alignment, and verification."
+
+status:
+  scope: >-
+    The conclusions concern the exact transition table and the pinned
+    proper-ultrapower presentation of ZFC + I₀. Consistency is a hypothesis
+    for actual nonhalting and unprovability of nonhalting. Arithmetic
+    Σ₁-soundness is the hypothesis for both unprovability directions.
+  axioms: [propext, Classical.choice, Quot.sound]
+
+review:
+  status: agent-reviewed
+  notes: >-
+    The standalone Linux build and axiom audit passed. Comparator accepted
+    the Linux-built Challenge and Solution exports with both stock Nanoda
+    and the default Lean kernel under a 4 GiB limit with swap disabled.
+    See ../docs/reproduction.md for the verification record.
+
+alignment:
+  namespace: I0_387.Standalone
+  statements:
+    - source: >-
+        Consistency of ZFC + I₀ gives actual blank-tape nonhalting and
+        unprovability of nonhalting. Arithmetic Σ₁-soundness gives
+        unprovability of both halting and nonhalting.
+      lean: I0_387.Standalone.exactClaim
+      module: Solution
+      status: proved
+    - source: "Actual blank-tape nonhalting from consistency of the published ZFC + I₀ theory."
+      lean: I0_387.Standalone.nonhalting_of_consistency
+      module: I0_387.Independence
+      status: proved
+    - source: "Unprovability of nonhalting in the rank-embedding theory under its consistency assumption."
+      lean: I0_387.Standalone.unprovable_of_rank_consistency
+      module: I0_387.Independence
+      status: proved

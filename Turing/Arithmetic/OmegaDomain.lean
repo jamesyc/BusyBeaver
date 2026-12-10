@@ -1,6 +1,6 @@
 module
 public import Turing.Arithmetic.OmegaOperations
-public import Turing.SetTheory.ClassModel
+public import Turing.Arithmetic.OmegaContext
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 @[expose] public section
 
@@ -11,18 +11,24 @@ namespace Turing.Logic.FirstOrder.Expanded
 open Turing.SquareRepresentation
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 
 /-- The natural numbers of an ordinary or expanded membership model. -/
-structure OmegaDomain (L : ClassAxioms E G) (inhabited : Nonempty V) where
+structure OmegaDomain (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) where
   omega : V
   specification : Internal.Omega E omega
 
 namespace OmegaDomain
 
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+/-- Construct the natural-number domain using the model's ZF infinity axiom. -/
+noncomputable def ofModel (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
+    OmegaDomain L inhabited :=
+  let omega := L.zf.omega (fun _ => Classical.choice inhabited)
+  ⟨Classical.choose omega, Classical.choose_spec omega⟩
 
-local notation "K" => (L.context inhabited)
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+
+local notation "K" => (L.squareContext inhabited)
 
 def Points := {x : V // E x D.omega}
 

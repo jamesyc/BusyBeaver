@@ -9,7 +9,7 @@ finite recursions. -/
 
 @[expose] public section
 
-namespace Turing.Theory.ZF.Standard
+namespace Turing.SetTheory.Standard
 open Turing.SetTheory.Arithmetic
 
 abbrev memSet (x y : ZFSet.{0}) : Prop := x ∈ y
@@ -241,4 +241,12 @@ theorem bits_natSet (bit : Bool) (n : Nat) :
   cases bit <;> exact ⟨_, _, _, numeral_natSet _, numeral_natSet 2,
     mul_natSet 2 n, add_natSet _ _⟩
 
+end Turing.SetTheory.Standard
+
+namespace Turing.Theory.ZF.Standard
+export Turing.SetTheory.Standard (
+  memSet empty_eq succ_eq numeral_eq mem_of_lt natSet_injective natObject_value at_unique
+  add_value mul_value bits_value empty_natSet succ_natSet numeral_natSet mem_natSet_iff
+  natObject_natSet finiteGraph at_finiteGraph_iff functionOn_finiteGraph at_finiteGraph
+  add_natSet mul_natSet bits_natSet)
 end Turing.Theory.ZF.Standard

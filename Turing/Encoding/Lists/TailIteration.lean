@@ -3,7 +3,8 @@ public import Turing.Encoding.Lists.DecoderGraphs
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 lemma ruleTail_defined : 𝚺ᴬ₁.DefinedFunction₁ (modelListTail (M:=M)) listTailGraph := .mk (by
  intro v
@@ -25,4 +26,10 @@ lemma tailIterationGraph_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelTailIter 
 lemma modelTailIter_zero (n : M) : modelTailIter 0 n=n := tailIterationConstruction.result_zero ![n]
 lemma modelTailIter_succ (k n : M) : modelTailIter (k+1) n=modelListTail (modelTailIter k n) :=
  tailIterationConstruction.result_succ ![n] k
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (ruleTail_defined tailIterationBlueprint tailIterationConstruction modelTailIter
+   tailIterationGraph tailIterationGraph_defined modelTailIter_zero modelTailIter_succ)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -55,7 +55,7 @@ theorem join_relation (closed : ∀ x y, E x y → D y → D x) (x y : Sum (In D
 
 theorem preserves (closed : ∀ x y, E x y → D y → D x)
     (j : In D → In D) (inside : In D) (outside : Out D)
-    (elem : ∀ p env, LocalFormula.eval (fun x y : In D => E x.val y.val) (fun _ => True) p env ↔
+    (elem : ∀ (p : LocalFormula 3) (env : Fin 3 → In D), LocalFormula.eval (fun x y : In D => E x.val y.val) (fun _ => True) p env ↔
       LocalFormula.eval (fun x y : In D => E x.val y.val) (fun _ => True) p (j ∘ env))
     (t : SafeTerm) (x y : In D) :
     t.rel (fun a b => E a b ∧ D b) x.val y.val ↔

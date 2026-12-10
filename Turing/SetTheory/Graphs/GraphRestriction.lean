@@ -10,9 +10,9 @@ open Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 def Restricts (original domain result : V) : Prop :=
   ∀ p, N.mem p result ↔ N.mem p original ∧
@@ -75,11 +75,11 @@ theorem restricts_identical {f g dom : V} (hf : Internal.FunctionOn N.mem f dom)
   obtain ⟨x, y, hx, pair⟩ := hf.2 p h
   exact ⟨h, x, hx, y, pair⟩
 
-end SetContext
+end SquareContext
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j k : Nat}
+variable {N : SquareContext M V} {n i j k : Nat}
 
 theorem restricts (hi : i < n) (hj : j < n) (hk : k < n) :
     N.square.Definable n (fun s => N.Restricts (s i) (s j) (s k)) :=

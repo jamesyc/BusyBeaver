@@ -8,7 +8,7 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
 
 theorem orderType {R : V → V → V → Prop} (definition : Relation3 N R)
     {n i j k : Nat} (hi : i < n) (hj : j < n) (hk : k < n) :

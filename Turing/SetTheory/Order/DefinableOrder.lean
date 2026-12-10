@@ -8,13 +8,13 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
 
 namespace Definable
 
 /-- A ternary relation available with any index assignment. In an order
 formula the first argument carries the parameter defining the relation. -/
-def Relation3 (N : SetContext M V) (R : V → V → V → Prop) : Prop :=
+def Relation3 (N : SquareContext M V) (R : V → V → V → Prop) : Prop :=
   ∀ {n i j k : Nat}, i < n → j < n → k < n →
     N.square.Definable n (fun env => R (env i) (env j) (env k))
 

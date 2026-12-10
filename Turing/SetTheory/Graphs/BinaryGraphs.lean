@@ -3,12 +3,12 @@ public import Turing.SetTheory.Classes.ModelSyntax
 public import Turing.SetTheory.Rank.RegularRanks
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 private def pairSlots : Nat → Nat
   | 0 => 1
@@ -87,4 +87,4 @@ theorem binary_graph (params : List V) {R : (Nat → V) → Prop}
     exact ⟨hu,hv,edges⟩
   · exact fun ⟨hx,hy,edge⟩ => ⟨x,y,hx,hy,edge,N.orderedPair_intro x y⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

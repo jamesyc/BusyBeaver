@@ -1,0 +1,71 @@
+module
+public import Turing.SetTheory.Classes.Coded.HullAbsoluteness
+public import Turing.Theory.I0.Iteration.Hulls.FixedOrdinalSupports
+public import Turing.Theory.I0.Iteration.Hulls.FixedReflectingStages
+
+public section
+namespace Turing.Theory.I0.Iteration
+
+open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
+open Turing.SetTheory.Coding.AssignmentCode (Domain)
+open Turing.FirstOrder.MembershipFragment (Formula)
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage RelativeConstructible)
+open RelativeHierarchy
+
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+local notation "E" => (fun (a b : V) => a ∈ b)
+
+/-- A unique first-order definition over the constructible class is
+read correctly in a hull at a common fixed reflecting stage. -/
+theorem Witness.fixed_stage_hull_of_formula {height κ W X U graph history square : V}
+    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
+    (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
+    (φ : Formula (k + 1)) (p x : ConstructiblePoint X) :
+    letI := class_zf X
+    let C := carrierPoint X
+    let D := insert p (insert C C)
+    ∀ params : Fin k → Domain E D.val,
+      (∀ y : ConstructiblePoint X, φ.eval (domainMemClass X) (Fin.cases y
+        (fun i => ⟨(params i).val, class_mem D.property (params i).property⟩)) ↔ y = x) →
+      ∃ δ : Ordinal V, CommonFixedOrdinal X history δ.val ∧
+        x ∈ definableHull D (relativeConstructibleStage C (⟨δ,class_ordinal X δ⟩ : ConstructiblePoint X)) := by
+  letI := class_zf X
+  let Point := ConstructiblePoint X
+  let C := carrierPoint X
+  let D := insert p (insert C C)
+  dsimp only
+  intro params unique
+  let A := insert x.val D.val
+  have present (a : V) (ha : a ∈ A) : RelativeConstructible X a := by
+    rcases mem_insert.mp ha with same | inside
+    · exact same.symm ▸ x.property
+    · exact class_mem D.property inside
+  obtain ⟨α, bounds⟩ := members_in_stage present
+  obtain ⟨δ, beyond, fixed, reflects⟩ := w.reflecting_common_fixed_stage closed clock pairs onto states α φ
+  let stage := relativeConstructibleStage X δ.val
+  have within : A ⊆ stage := subset_trans bounds (stages_subset X (le_of_lt beyond))
+  have parameters : D.val ⊆ stage := fun z hz => within z (mem_insert.mpr (.inr hz))
+  have inside : x.val ∈ stage := within x.val (mem_insert.mpr (.inl rfl))
+  have selected : x.val ∈ definableHull D.val stage := by
+    apply mem_definableHull_of_formula parameters inside φ params
+    intro y hy
+    let env : Fin (k + 1) → Stage X δ := Fin.cases ⟨y,hy⟩ (fun i => ⟨(params i).val, parameters _ (params i).property⟩)
+    have assignments : includeStage X δ ∘ env = Fin.cases (⟨y,class_mem (stage_in_class X δ) hy⟩ : Point)
+        (fun i => ⟨(params i).val, class_mem D.property (params i).property⟩) := by
+      funext i
+      cases i using Fin.cases <;> rfl
+    have truth := stage_eval_iff X δ φ reflects env
+    rw [assignments] at truth
+    exact truth.trans ((unique _).trans Subtype.ext_iff)
+  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  let index : Point := ⟨δ,class_ordinal X δ⟩
+  let inner := relativeConstructibleStage C index
+  have computes : inner.val = stage := TransitiveClass.stage_val C carrierTransitive (class_ordinal X)
+    (definableSubsets_val (P := RelativeConstructible X)) δ
+  have membership : x.val ∈ (definableHull D inner).val := by
+    rw [definableHull_val, computes]
+    exact selected
+  exact ⟨δ, ⟨δ.ordinal, fixed⟩, membership⟩
+
+end Turing.Theory.I0.Iteration

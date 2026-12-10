@@ -15,11 +15,11 @@ theorem CriticalRun.pairwise {w heights stages : V} (run : N.CriticalRun w heigh
     ∀ n, N.mem n w → ∀ m u v,
       (N.mem m n ∨ m = n) → Internal.At N.mem stages m u → Internal.At N.mem stages n v →
       Internal.ElementaryIncluded N.mem w u v := by
-  have before := (Definable.mem (N := N.toSetContext) (n := 7) (i := 2) (j := 3) (by decide) (by decide)).or
+  have before := (Definable.mem (N := N.toSquareContext) (n := 7) (i := 2) (j := 3) (by decide) (by decide)).or
     (Definable.eq (S := N.square) (n := 7) (i := 2) (j := 3) (by decide) (by decide))
-  have earlier := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 5) (j := 2) (k := 1)
+  have earlier := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 5) (j := 2) (k := 1)
     (by decide) (by decide) (by decide)
-  have later := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 5) (j := 3) (k := 0)
+  have later := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 5) (j := 3) (k := 0)
     (by decide) (by decide) (by decide)
   have included := Definable.elementaryIncluded (N := N) (n := 7) (w := 6) (a := 1) (b := 0)
     (by decide) (by decide) (by decide)
@@ -94,8 +94,8 @@ theorem CriticalRun.limit_inductive {w heights stages limit : V} (run : N.Critic
   obtain ⟨a, level, member⟩ := (N.mem_union _ _).mp hx
   obtain ⟨i, value⟩ := (N.mem_range _ _).mp level
   have aIn := below i a value
-  have aOrd := ord.of_mem N.toSetContext aIn
-  have xOrd := aOrd.of_mem N.toSetContext member
+  have aOrd := ord.of_mem N.toSquareContext aIn
+  have xOrd := aOrd.of_mem N.toSquareContext member
   have sub : N.Subset (N.succ x) a := fun y hy =>
     ((N.mem_succ x y).mp hy).elim (aOrd.transitive x member y) (fun h => h.symm ▸ member)
   have successorIncluded : N.mem (N.succ x) sup :=

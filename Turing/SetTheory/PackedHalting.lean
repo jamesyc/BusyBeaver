@@ -8,7 +8,7 @@ public import Turing.SetTheory.BinaryHalting
 
 @[expose] public section
 
-namespace Turing.Theory.ZF.Standard
+namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder
 open Turing.Logic.FirstOrder.SetFormula
@@ -39,4 +39,10 @@ theorem eval_packedBlankHalting_iff_run (m : Machine format) (valuation : Nat �
     eval memSet (packedBlankHalting m) valuation ↔ ∃ n, run m n blank = none :=
   eval_packedHalting_iff_run_none m 0 valuation
 
+end Turing.SetTheory.Standard
+
+namespace Turing.Theory.ZF.Standard
+export Turing.SetTheory.Standard (
+  eval_packedHalting_iff_run_none eval_packedHalting_iff_halts
+  eval_packedBlankHalting_iff_run)
 end Turing.Theory.ZF.Standard

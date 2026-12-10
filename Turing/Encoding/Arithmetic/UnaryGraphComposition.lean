@@ -3,7 +3,7 @@ public import Turing.Encoding.Arithmetic.UniformGraphSyntax
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M]
 lemma unaryCompositionGraph_eval (φ ψ : 𝚺ᴬ₁.Semisentence 2) (y x : M) :
  (compositionGraph φ (fun _ : Fin 1 => ψ)).val.Evalb ![y,x] ↔
@@ -16,4 +16,9 @@ lemma unaryCompositionGraph_eval (φ ψ : 𝚺ᴬ₁.Semisentence 2) (y x : M) :
  · rintro ⟨z,hy,hz⟩
    refine ⟨![z],hy,?_⟩
    intro i; have hi : i=0 := Subsingleton.elim _ _; subst i; exact hz
+end Turing.Arithmetic.Definability
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Arithmetic.Definability
+  (unaryCompositionGraph_eval)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

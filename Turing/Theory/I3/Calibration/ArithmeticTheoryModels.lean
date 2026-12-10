@@ -79,7 +79,7 @@ theorem arithmeticTheory_consistent (source : Turing.Logic.FirstOrder.ZFCI3Consi
     have truth := (translatedSentence_reads C D original rep).mp (Theory.Proof.sound derived typedModel)
     have padding : ∀ k, (Turing.Arithmetic.Craig.verums k).Evalb (![] : Fin 0 → D.Points) := by
       intro k
-      induction k <;> simp [Turing.Arithmetic.Craig.verums, *]
+      induction k <;> simp [Turing.Arithmetic.Craig.verums, Turing.Arithmetic.Craig.Language.verums, *]
     exact ⟨truth,padding certificate⟩
   exact FFL.FirstOrder.consistent_of_model arithmeticTheory D.Points
 

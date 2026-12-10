@@ -1,5 +1,6 @@
 module
 public import Turing.Search.Compiler.Paths
+public import Turing.Machine.Reach
 public import Turing.Machine.Packed.Simulation
 @[expose] public section
 
@@ -7,32 +8,18 @@ namespace Turing.Compiler
 
 open Turing.Machine.Packed
 
-open Turing.Engine (incrementReversed stripThrough)
+open Turing.Compiler.ControlWords (stripThrough)
 
-inductive Moves (root : Program) : PathState → PathState → Prop where
-  | refl : Moves root s s
-  | edge : step root s = some t → Moves root t u → Moves root s u
+abbrev Moves (root : Program) := Turing.PartialRun.Moves (step root)
+abbrev Positive (root : Program) := Turing.PartialRun.Positive (step root)
 
-def Positive (root : Program) (s t : PathState) : Prop :=
-  ∃ u, step root s = some u ∧ Moves root u t
-
-theorem Moves.trans {root : Program} {s t u : PathState} (h : Moves root s t) (rest : Moves root t u) :
-    Moves root s u := by
-  induction h with
-  | refl => exact rest
-  | edge edge _ ih => exact .edge edge (ih rest)
+namespace Moves
+export Turing.PartialRun.Moves (refl edge trans prepend_halt)
+end Moves
 
 theorem Positive.trans {root : Program} {s t u : PathState} (h : Positive root s t)
-    (rest : Positive root t u) : Positive root s u := by
-  obtain ⟨v, edge, mv⟩ := h
-  obtain ⟨z, edge', mv'⟩ := rest
-  exact ⟨v, edge, mv.trans (.edge edge' mv')⟩
-
-theorem Moves.prepend_halt {root : Program} {s t : PathState} (h : Moves root s t)
-    (halt : Terminates (step root) t) : Terminates (step root) s := by
-  induction h with
-  | refl => exact halt
-  | edge edge _ ih => exact .advance edge (ih halt)
+    (rest : Positive root t u) : Positive root s u :=
+  Turing.PartialRun.Positive.trans h rest
 
 private theorem normal_ne_halt : Flow.normal ≠ .halt := by decide
 private theorem escape_ne_halt (n : Nat) : Flow.escape n ≠ .halt := by intro h; cases h

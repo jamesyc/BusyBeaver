@@ -10,9 +10,10 @@ namespace Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open Turing.SquareRepresentation
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.squareContext inhabited)
 
 theorem term_graph (t : Turing.Logic.FirstOrder.ArithTerm) (env : Nat → D.Points) (out : V) :
     t.graph E (fun i => (env i).val) out ↔ out = (t.value env).val := by

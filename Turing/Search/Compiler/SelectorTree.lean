@@ -15,6 +15,12 @@ inductive SelectorTree (Label : Type u) where
   | arms (usesSuffix : Bool) (options : List (SelectorTree Label))
   deriving Inhabited
 
+inductive SelectorSource | stream | dictionarySuffix
+
+/-- Stream selection consumes an input. Dictionary selection reads the residual dictionary. -/
+def SelectorTree.branch (source : SelectorSource) (options : List (SelectorTree Label)) : SelectorTree Label :=
+  .arms (match source with | .stream => false | .dictionarySuffix => true) options
+
 /-- Traverse a labelled selector tree with finite fuel. Only a
 stream fork uses `read`. A dictionary fork forces the residual value and
 keeps the same stream. -/
@@ -32,6 +38,41 @@ def SelectorTree.valid {Label : Type u} : Nat → SelectorTree Label → Bool
   | _ + 1, .fail => false
   | _ + 1, .leaf _ => true
   | fuel + 1, .arms _ options => !options.isEmpty && options.all (valid fuel)
+
+inductive SelectorError where
+  | fuelExhausted
+  | rejected
+  | emptyArms
+  deriving DecidableEq, Repr
+
+/-- Report why no label was selected, using the same traversal as `run`. -/
+def SelectorTree.runDiagnostic {Label : Type u} {W : Type v} (read : W → W × W)
+    (atIndex : W → Nat → Bool) (afterA : Unit → W) :
+    Nat → SelectorTree Label → W → Except SelectorError (Label × W)
+  | 0, _, _ => .error .fuelExhausted
+  | _ + 1, .fail, _ => .error .rejected
+  | _ + 1, .leaf choice, word => .ok (choice, word)
+  | fuel + 1, .arms usesSuffix options, word =>
+    let (index, rest) := if usesSuffix then (afterA (), word) else read word
+    match selectArm (atIndex index) 0 options with
+    | none => .error .emptyArms
+    | some child => runDiagnostic read atIndex afterA fuel child rest
+
+theorem SelectorTree.runDiagnostic_forget {Label : Type u} {W : Type v} (read : W → W × W)
+    (atIndex : W → Nat → Bool) (afterA : Unit → W) (fuel : Nat) (tree : SelectorTree Label) (word : W) :
+    (tree.runDiagnostic read atIndex afterA fuel word).toOption = tree.run read atIndex afterA fuel word := by
+  induction fuel generalizing tree word with
+  | zero => rfl
+  | succ fuel ih =>
+    cases tree with
+    | fail | leaf => rfl
+    | arms usesSuffix options =>
+      simp only [runDiagnostic, run]
+      cases (if usesSuffix then (afterA (), word) else read word) with
+      | mk index rest =>
+        cases selectArm (atIndex index) 0 options with
+        | none => rfl
+        | some child => exact ih child rest
 
 theorem SelectorTree.run_isSome {Label : Type u} {W : Type v} (read : W → W × W) (atIndex : W → Nat → Bool)
     (afterA : Unit → W) {fuel : Nat} {tree : SelectorTree Label} {word : W}

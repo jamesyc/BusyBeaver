@@ -2,13 +2,14 @@ module
 public import Turing.Theory.I3.Axiom
 public import Turing.Logic.ModelOperations
 public import Turing.Logic.Soundness
+public import Turing.Logic.Membership.TheorySemantics
 
-/-! Set-model semantics and consistency for the ZFC + I3 axioms. -/
+/-! Semantics of the I₃ sentence over a chosen base theory. -/
 
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Internal
-variable {V : Type} (E : V → V → Prop)
+variable {V : Type u} (E : V → V → Prop)
 
 def HasI3 : Prop :=
   ∃ w height stage embedding, Omega E w ∧ RankLike E height stage ∧ Inductive E height ∧
@@ -19,7 +20,7 @@ def HasI3 : Prop :=
 end Turing.Logic.FirstOrder.Internal
 
 namespace Turing.Logic.FirstOrder.SetFormula
-variable {V : Type} {E : V → V → Prop} {env : Nat → V}
+variable {V : Type u} {E : V → V → Prop} {env : Nat → V}
 
 set_option maxHeartbeats 1500000 in
 theorem holds_i3 :
@@ -42,7 +43,27 @@ theorem holds_i3 :
 end Turing.Logic.FirstOrder.SetFormula
 
 namespace Turing.Logic.FirstOrder
-variable {V : Type} {E : V → V → Prop}
+variable {V : Type u} {E : V → V → Prop}
+
+/-- The semantic contribution of I₃ is independent of the chosen base theory. -/
+theorem models_withI3_iff (base : Turing.Logic.Membership.Theory) (inh : Nonempty V) :
+    Turing.Logic.Membership.Theory.Models (withI3 base) E ↔
+      base.Models E ∧ Internal.HasI3 E := by
+  constructor
+  · intro model
+    obtain ⟨v⟩ := inh
+    exact ⟨fun p hp => model p (.inl hp),
+      SetFormula.holds_i3.mp (model _ (.inr rfl) (fun _ => v))⟩
+  · rintro ⟨model, embedding⟩ p (hp | rfl) s
+    · exact model p hp s
+    · exact SetFormula.holds_i3.mpr embedding
+
+theorem ZFI3Model.iff_zf_hasI3 (inh : Nonempty V) :
+    ZFI3Model E ↔ ZFModel E ∧ Internal.HasI3 E :=
+  models_withI3_iff Axiom inh
+
+theorem ZFCI3Model.toZFI3 (h : ZFCI3Model E) : ZFI3Model E :=
+  fun p hp => h p (hp.elim Or.inl (fun e => .inr (.inr e)))
 
 theorem ZFCI3Model.zfc (h : ZFCI3Model E) : ZFCModel E :=
   fun p hp env => h p (hp.elim Or.inl (fun e => Or.inr (Or.inl e))) env
@@ -56,11 +77,12 @@ namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder
 
-theorem consistency_of_model {V : Type} (E : V → V → Prop) (inhabited : Nonempty V)
-    (model : ZFCI3Model E) : ZFCI3Consistent := by
-  intro refutation
-  obtain ⟨context, axioms, proof⟩ := refutation
-  obtain ⟨point⟩ := inhabited
-  exact (NDSemantics.sound E proof) (fun _ => point) (fun p hp => model p (axioms p hp) _)
+theorem zfI3_consistency_of_model {V : Type u} (E : V → V → Prop) (inhabited : Nonempty V)
+    (model : ZFI3Model E) : ZFI3Consistent :=
+  Turing.Logic.Membership.Theory.consistent_of_model E ZFI3Axiom inhabited model
+
+theorem consistency_of_model {V : Type u} (E : V → V → Prop) (inhabited : Nonempty V)
+    (model : ZFCI3Model E) : ZFCI3Consistent :=
+  Turing.Logic.Membership.Theory.consistent_of_model E ZFCI3Axiom inhabited model
 
 end Turing.Theory.I3

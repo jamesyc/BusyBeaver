@@ -179,16 +179,8 @@ theorem axStep : AxStep ι (theoryT ι) theoryU V := by
 /-- With the axiom `∃e Mark e` derivable, `¬Mark &x` refutes `U`. -/
 theorem refute_of_mark' {x : V} (hex : Derivable U (insert (^∃ (markAt ι (^#0 : V))) (0 : V)))
     (h : Derivable U (insert (neg ℒₛₑₜ (markAt ι (^&x))) (0 : V))) :
-    Bootstrapping.Provable U (^⊥ : V) := by
-  have h₀ := mark_descend ι x h
-  have hm1 : IsSemiformula ℒₛₑₜ 1 (markAt ι (^#0 : V)) := markAt_semiformula ι (by simp)
-  have hall : Derivable U (insert (^∀ (neg ℒₛₑₜ (markAt ι (^#0 : V)))) (0 : V)) :=
-    Derivable.all (IsSemiformula.neg_iff.mpr hm1) (by simpa [markAt_free, setShift_zero] using h₀)
-  have h₂ : Derivable U (0 : V) :=
-    Derivable.cut (^∀ (neg ℒₛₑₜ (markAt ι (^#0 : V)))) (by simpa using hall)
-      (by simpa [hm1.isUFormula] using hex)
-  refine (internal_provable_iff_internal_derivable).mpr
-    (Derivable.wk (singleton_formulaSet (by simp)) (fun y hy => by simp at hy) h₂)
+    Bootstrapping.Provable U (^⊥ : V) :=
+  refute_of_marker_proof ι hex h
 
 end
 

@@ -41,8 +41,9 @@ theorem ReadsOnOmega.sigma_representation :
   obtain ⟨p, scope, rep⟩ := sigma_representable φ sigma
   refine ⟨p, scope, ⟨reading.closed, ?_⟩, ?_⟩
   · intro V E inhabited model s env nat
-    obtain ⟨w, omega⟩ := model.zfc.omega s
-    let L := ClassAxioms.from_ordinary model.zfc
+    have zfc := ZFCI3Model.zfc model
+    obtain ⟨w, omega⟩ := zfc.omega s
+    let L := ClassAxioms.from_ordinary zfc
     let D : OmegaDomain L inhabited := ⟨w, omega⟩
     let family : Nat → D.Points := fun i =>
       ⟨env i, ((L.context inhabited).natObject_iff omega _).mp (nat i)⟩

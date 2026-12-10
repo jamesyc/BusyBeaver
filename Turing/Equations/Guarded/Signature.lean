@@ -1,5 +1,5 @@
 module
-public import Turing.Rewriting.Encoded.TermWords
+public import Turing.Rewriting.Encoded.GuardedPattern
 @[expose] public section
 
 open Turing.Rewriting
@@ -8,47 +8,41 @@ open Turing.Encoding.Words
 namespace Turing.Equations.Guarded.Templates
 
 
-/-- Static axiom templates. A capture can instantiate a raw term of
-any arity; the compiler's literal symbols have at most two arguments. -/
-inductive Pattern where
-  | capture (slot : Fin 4)
-  | constant (tag : Nat)
-  | unary (tag : Nat) (arg : Pattern)
-  | binary (tag : Nat) (left right : Pattern)
+/-- The equation table uses exactly four capture slots. -/
+abbrev Pattern := GuardedPattern (Fin 4)
 
-inductive Instruction where
-  | literal (token : Token)
-  | capture (slot : Fin 4)
-  | reverse
-  deriving DecidableEq, BEq, ReflBEq, LawfulBEq, Repr
+abbrev Instruction := PatternInstruction (Fin 4)
 
-def Pattern.instructions : Pattern → List Instruction
-  | .capture slot => [.capture slot]
-  | .constant tag => [.literal ⟨0, tag⟩]
-  | .unary tag arg => .literal ⟨1, tag⟩ :: arg.instructions
-  | .binary tag left right => .literal ⟨2, tag⟩ :: (left.instructions ++ right.instructions)
+abbrev Pattern.capture := @GuardedPattern.capture (Fin 4)
+abbrev Pattern.constant := @GuardedPattern.constant (Fin 4)
+abbrev Pattern.unary := @GuardedPattern.unary (Fin 4)
+abbrev Pattern.binary := @GuardedPattern.binary (Fin 4)
 
-def Pattern.instantiate (values : Fin 4 → RawTerm) : Pattern → RawTerm
-  | .capture slot => values slot
-  | .constant tag => .app tag []
-  | .unary tag arg => .app tag [arg.instantiate values]
-  | .binary tag left right => .app tag [left.instantiate values, right.instantiate values]
+abbrev Instruction.literal := @PatternInstruction.literal (Fin 4)
+abbrev Instruction.capture := @PatternInstruction.capture (Fin 4)
+abbrev Instruction.reverse := @PatternInstruction.reverse (Fin 4)
+
+abbrev Pattern.instructions (p : Pattern) : List Instruction :=
+  GuardedPattern.instructions p
+
+abbrev Pattern.instantiate (values : Fin 4 → RawTerm) (p : Pattern) : RawTerm :=
+  GuardedPattern.instantiate values p
 
 /-- Slot d ranges over closed terms whose tags are all at least three,
 including uninterpreted symbols. -/
 def Guarded (t : RawTerm) : Prop := ∀ token ∈ t.tokens, 3 ≤ token.tag
 
-def substituteInstruction (values : Fin 4 → RawTerm) : Instruction → List Token
-  | .literal token => [token]
-  | .capture slot => (values slot).tokens
-  | .reverse => []
+/-- The other three capture slots are unrestricted. -/
+def admissible (values : Fin 4 → RawTerm) : Prop := Guarded (values 3)
+
+abbrev substituteInstruction := @PatternInstruction.substitute (Fin 4)
 
 theorem Pattern.instantiate_instructions (values : Fin 4 → RawTerm) (pattern : Pattern) :
     (pattern.instantiate values).tokens =
-      pattern.instructions.flatMap (substituteInstruction values) := by
-  induction pattern <;> simp_all [Pattern.instantiate, Pattern.instructions, substituteInstruction]
+      pattern.instructions.flatMap (substituteInstruction values) :=
+  GuardedPattern.instantiate_instructions values pattern
 
-abbrev Equation := Pattern × Pattern
+abbrev Equation := GuardedPattern.Equation (Fin 4)
 
 def a : Pattern := .capture 0
 def b : Pattern := .capture 1

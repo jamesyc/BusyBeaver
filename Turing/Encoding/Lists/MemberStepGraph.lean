@@ -4,7 +4,8 @@ public import Turing.Encoding.Arithmetic.CourseOfValuesSentences
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability Turing.Encoding.Pairing
 
 def memberStepGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
  “z h n x. (n=0 ∧ z=0) ∨ (n≠0 ∧ ∃ a, ∃ b, ∃ u,
@@ -22,7 +23,7 @@ lemma memberStepGraph_eval (z h n x : M) : memberStepGraph.val.Evalb ![z,h,n,x] 
  simp only [Matrix.constant_eq_singleton]
  simp [listHeadGraph_eval,listTailGraph_eval]
 
-lemma memberStepGraph_total : GraphTotalIn (M := M) memberStepGraph := by
+lemma memberStepGraph_total : DefinesTotalFunctionIn (M := M) memberStepGraph := by
  classical
  intro v
  rw [Matrix.fun_eq_vec_three v]
@@ -65,4 +66,10 @@ lemma modelMember_cons (x a b : M) : modelMember x (modelListCons a b) ↔ a=x �
  · simp [hz,hp]
  · simp [hz,hp.1,hp.2]
 
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (memberStepGraph memberStepGraph_eval memberStepGraph_total memberHistory modelMemberCode
+   modelMember modelMember_step modelMember_lookup modelMemberCode_zero modelMember_cons)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

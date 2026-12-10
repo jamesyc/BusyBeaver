@@ -10,7 +10,7 @@ record exactly the successful transitions of the executable binary machine. -/
 
 @[expose] public section
 
-namespace Turing.Theory.ZF.Standard
+namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary Turing.Machine.Binary.TapeEncoding
@@ -213,4 +213,10 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
       have eq : config n = z := Option.some.inj ((runAt n (Nat.le_refl n)).symm.trans run)
       exact ⟨_, _, _, finish.1, finish.2.1, finish.2.2, by simpa only [encoded, eq] using halted⟩
 
+end Turing.SetTheory.Standard
+
+namespace Turing.Theory.ZF.Standard
+export Turing.SetTheory.Standard (
+  encodeConfiguration encodeZipper bitCons_packHalf_iff binaryStep_iff_step
+  binaryStep_iff_zipper_step haltingHistory_iff_run)
 end Turing.Theory.ZF.Standard

@@ -4,9 +4,12 @@ public import Turing.Logic.Membership.FirstOrder
 
 namespace Turing.Logic.FirstOrder
 
-/-- Build de Bruijn formulas using levels that are fixed at their binders.
-The builder's argument is the number of binders currently in scope. -/
-abbrev SetFormula := Nat → Formula
+/-- Unchecked builder for compatibility. Its callers prove that every level is below the
+current depth. For construction-time scope guarantees, use `Membership.ScopedFormula`. -/
+abbrev UncheckedSetFormula := Nat → Formula
+
+/-- Historical spelling of the unchecked builder. -/
+abbrev SetFormula := UncheckedSetFormula
 
 namespace SetFormula
 
@@ -93,6 +96,12 @@ def rank (height stage : Nat) : SetFormula :=
       allOf [successor height domain, hierarchy graph domain, graphValue graph height stage])
 
 end SetFormula
+
+namespace UncheckedSetFormula
+export SetFormula (falsity eq mem both either implies neg iff every someSet eachIn someIn
+  allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn
+  functionInto inductiveSet omegaSet transitive ordinal hierarchy rank)
+end UncheckedSetFormula
 
 open SetFormula in
 /-- Every set of nonempty sets has a choice function. -/

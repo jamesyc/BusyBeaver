@@ -67,3 +67,9 @@ theorem tokenize_ne_nil {recognize : DAGTree R → Option Token}
     parsed
 
 end Turing.RegisterMachine.DAGTree
+
+namespace Turing.RegisterMachine.ProgramTree
+
+export Turing.RegisterMachine.DAGTree (tokenize tokenize_induction tokenize_ne_nil)
+
+end Turing.RegisterMachine.ProgramTree

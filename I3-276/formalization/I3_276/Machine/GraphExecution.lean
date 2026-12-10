@@ -69,21 +69,11 @@ private theorem first_bit (pc : String) (rs : Registers) :
 
 theorem positive_edge {pc rs dst} (h : FirstTrace (frame pc 64 rs) dst)
     (v : Nat → Nat) : PositiveReach (decode (frame pc 64 rs) v) (decode dst v) := by
-  let c := frame pc 64 rs
   obtain ⟨b,xs,hfront⟩ := first_bit pc rs
-  have valid : c.q < machine.workingStates := by change 78 < 276; decide
-  let t := moveBit c.q c.right c.rear b xs
-  have first : symStep c = some t := by
-    change c.front = .bit b :: xs at hfront
-    simp [symStep, Turing.Machine.Tape.symStep, hfront, valid, t]
-  have physical : step machine (decode c v) = some (decode t v) := by
-    simpa only [Turing.Machine.Tape.WordConfig.decode, show c.front = .bit b :: xs from hfront, pack] using
-      moveBit_sound valid c.right c.rear b xs v
-  obtain ⟨u,stepTo,path⟩ := h
-  have same : t = u := Option.some.inj (first.symm.trans stepTo)
-  subst u
-  obtain ⟨n,hn⟩ := Trace.realizes path v
-  exact ⟨n+1,Nat.zero_lt_succ _,by rw [run,physical]; exact hn⟩
+  have positive : 0 < symStepCost v (frame pc 64 rs) := by
+    simp [symStepCost, Turing.Machine.Tape.symStepCost, hfront]
+  obtain ⟨n, progress, path⟩ := Turing.Machine.Tape.FirstTrace.costed_positive h positive
+  exact ⟨n, progress, path.realizes (fun stepEq => symStep_run_cost stepEq v)⟩
 
 private theorem inc_target (s : CounterState) (r : Nat) (hr : r < 11)
     (dst : String) (len : dst.length ≤ 64) :

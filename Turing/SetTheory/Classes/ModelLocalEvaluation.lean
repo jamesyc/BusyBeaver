@@ -1,21 +1,24 @@
 module
 public import Turing.SetTheory.Classes.ModelLocalCode
+public import Turing.SetTheory.Embeddings.SetGraph
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {arity : Nat}
+
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 private theorem eval_row {w rows stage sat env : V} {full before tail : List LocalFormula.Row} {r : LocalFormula.Row}
     (encoded : rows = N.syntaxGraph full) (shape : full = before ++ r :: tail)
-    (code : Internal.SyntaxCode N.mem w (N.numeral 3) (N.numeral full.length) rows)
-    (table : Internal.TruthSet N.mem (N.numeral 3) (N.numeral full.length) rows stage sat)
-    (typed : Internal.FunctionInto N.mem env (N.numeral 3) stage) :
+    (code : Internal.SyntaxCode N.mem w (N.numeral arity) (N.numeral full.length) rows)
+    (table : Internal.TruthSet N.mem (N.numeral arity) (N.numeral full.length) rows stage sat)
+    (typed : Internal.FunctionInto N.mem env (N.numeral arity) stage) :
     Internal.At N.mem sat (N.numeral before.length) env ↔
-      Internal.RowTruth N.mem (Internal.At N.mem sat) (N.numeral 3) stage env
+      Internal.RowTruth N.mem (Internal.At N.mem sat) (N.numeral arity) stage env
         (N.numeral r.tag) (N.numeral r.first) (N.numeral r.second) := by
   subst rows
   have inside : before.length < full.length := by rw [shape]; simp
@@ -28,15 +31,15 @@ private theorem eval_row {w rows stage sat env : V} {full before tail : List Loc
   exact N.truthSet_rule code table ((N.mem_numeral _ _).mpr ⟨before.length,inside,rfl⟩) typed got
 
 set_option maxHeartbeats 3500000 in
-/-- The set-coded Tarski recursion agrees with ordinary three-variable
+/-- The set-coded Tarski recursion agrees with ordinary finite-variable
 evaluation on each compiled finite formula. The proof works for any
 truth graph satisfying the model's clauses. -/
 theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
-    (code : Internal.SyntaxCode N.mem w (N.numeral 3) (N.numeral full.length) (N.syntaxGraph full))
-    (table : Internal.TruthSet N.mem (N.numeral 3) (N.numeral full.length) (N.syntaxGraph full) stage sat)
-    (formula : LocalFormula) (base tail : List LocalFormula.Row) (shape : full = formula.emit base ++ tail)
-    {env : V} (typed : Internal.FunctionInto N.mem env (N.numeral 3) stage)
-    {values : Fin 3 → V} (reads : N.ReadsAssignment env values) :
+    (code : Internal.SyntaxCode N.mem w (N.numeral arity) (N.numeral full.length) (N.syntaxGraph full))
+    (table : Internal.TruthSet N.mem (N.numeral arity) (N.numeral full.length) (N.syntaxGraph full) stage sat)
+    (formula : LocalFormula arity) (base tail : List LocalFormula.Row) (shape : full = formula.emit base ++ tail)
+    {env : V} (typed : Internal.FunctionInto N.mem env (N.numeral arity) stage)
+    {values : Fin arity → V} (reads : N.ReadsAssignment env values) :
     Internal.At N.mem sat (N.numeral ((formula.emit base).length - 1)) env ↔
       LocalFormula.eval N.mem (fun x => N.mem x stage) formula values := by
   have tags (a b : Nat) : N.numeral a = N.numeral b ↔ a = b :=
@@ -109,7 +112,7 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
       exact ⟨newValues i,bounded i,update ▸ check⟩
     · rintro ⟨x,inRank,truth⟩
       let amended := LocalFormula.bindValue values i x
-      have region (j : Fin 3) : N.mem (amended j) stage := by
+      have region (j : Fin arity) : N.mem (amended j) stage := by
         by_cases same : j = i
         · simpa [amended,LocalFormula.bindValue,same] using inRank
         · have known := typed.2 _ ((N.mem_numeral _ _).mpr ⟨j.val,j.isLt,rfl⟩) _ (reads j)
@@ -119,40 +122,50 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
         (fun j h => by simp [amended,LocalFormula.bindValue,h])
       exact ⟨changed,valid,agrees,(ih base (line :: tail) h valid seen).mpr truth⟩
 
-/-- A set-elementary embedding preserves each finite three-variable
+/-- A set-elementary embedding preserves each finite-variable
 definition. The proof builds its internal syntax and assignments
 explicitly. -/
-theorem embedding_preserves_local {w stage j : V} (omega : Internal.Omega N.mem w)
-    (mapping : Internal.FunctionInto N.mem j stage stage)
-    (elementary : Internal.ElementaryOnRank N.mem w stage j)
-    (p : LocalFormula) (value mapped : Fin 3 → V)
-    (inStage : ∀ i, N.mem (value i) stage)
+theorem embedding_preserves_local_between {w domain codomain j : V} (omega : Internal.Omega N.mem w)
+    (embedding : Turing.SetTheory.Embeddings.SetGraphEmbedding N.mem w domain codomain j)
+    (p : LocalFormula arity) (value mapped : Fin arity → V)
+    (inStage : ∀ i, N.mem (value i) domain)
     (agrees : ∀ i, Internal.At N.mem j (value i) (mapped i)) :
-    LocalFormula.eval N.mem (fun x => N.mem x stage) p value ↔
-      LocalFormula.eval N.mem (fun x => N.mem x stage) p mapped := by
+    LocalFormula.eval N.mem (fun x => N.mem x domain) p value ↔
+      LocalFormula.eval N.mem (fun x => N.mem x codomain) p mapped := by
   let rows := p.emit []
   have progress : 0 < rows.length := LocalFormula.emit_grows p []
   have valid := LocalFormula.emit_wellFormed p (base := []) (by intro i h; contradiction)
   have code := N.syntaxGraph_code omega rows progress valid
-  obtain ⟨sat,table,preservation⟩ := elementary _ _ _ code
-  have mappedIn (i : Fin 3) : N.mem (mapped i) stage := mapping.2 _ (inStage i) _ (agrees i)
+  obtain ⟨_, _, sourceTable, targetTable, preservation⟩ := embedding.elementary _ _ _ code
+  have mappedIn (i : Fin arity) : N.mem (mapped i) codomain := embedding.image_mem (inStage i) (agrees i)
   obtain ⟨source,good,reads⟩ := N.assignment_realize value inStage
   obtain ⟨target,good',reads'⟩ := N.assignment_realize mapped mappedIn
-  have hMap : Internal.MappedAssignment N.mem (N.numeral 3) j source target := by
+  have hMap : Internal.MappedAssignment N.mem (N.numeral arity) j source target := by
     intro i hi a b atSource atImage
     obtain ⟨k,hk,same⟩ := (N.mem_numeral _ _).mp hi
     subst i
-    let index : Fin 3 := ⟨k,hk⟩
+    let index : Fin arity := ⟨k,hk⟩
     have eq := (N.assignment_at_iff good reads index _).mp atSource
     subst a
-    obtain ⟨_,_,one⟩ := mapping.1.1 (value index) (inStage index)
+    obtain ⟨_,_,one⟩ := embedding.mapping.1.1 (value index) (inStage index)
     have mate := (one b atImage).trans (one (mapped index) (agrees index)).symm
     exact (N.assignment_at_iff good' reads' index b).mpr mate
   have index : N.mem (N.numeral (rows.length - 1)) (N.numeral rows.length) :=
     (N.mem_numeral _ _).mpr ⟨rows.length - 1,by omega,rfl⟩
   have shape : rows = p.emit [] ++ [] := by simp [rows]
-  have left := N.eval_emitted code table p [] [] shape good reads
-  have right := N.eval_emitted code table p [] [] shape good' reads'
+  have left := N.eval_emitted code sourceTable p [] [] shape good reads
+  have right := N.eval_emitted code targetTable p [] [] shape good' reads'
   exact left.symm.trans ((preservation _ index source target good good' hMap).trans right)
 
-end Turing.SquareRepresentation.SetContext
+theorem embedding_preserves_local {w stage j : V} (omega : Internal.Omega N.mem w)
+    (mapping : Internal.FunctionInto N.mem j stage stage)
+    (elementary : Internal.ElementaryOnRank N.mem w stage j)
+    (p : LocalFormula arity) (value mapped : Fin arity → V)
+    (inStage : ∀ i, N.mem (value i) stage)
+    (agrees : ∀ i, Internal.At N.mem j (value i) (mapped i)) :
+    LocalFormula.eval N.mem (fun x => N.mem x stage) p value ↔
+      LocalFormula.eval N.mem (fun x => N.mem x stage) p mapped :=
+  N.embedding_preserves_local_between omega
+    (Turing.SetTheory.Embeddings.SetGraphEmbedding.of_self mapping elementary) p value mapped inStage agrees
+
+end Turing.SquareRepresentation.SquareContext

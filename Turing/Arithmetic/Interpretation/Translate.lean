@@ -34,7 +34,7 @@ instance G_defined : 𝚺ᴬ₁-Function₃ (fun ε n t : V => G ι ε n t) via 
     funext i; match i with | 0 => rfl | 1 => rfl
   simp only [GDef, Bounding.HierarchySymbol.Semiformula.val_rew, Semiformula.eval_rew,
     Function.comp_def]
-  simpa [G, e, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using h
+  simpa [G, CodedRelational.termGraph, e, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using h
 
 instance G_definable : 𝚺ᴬ₁-Function₃ (G ι : V → V → V → V) := (G_defined ι).to_definable
 instance G_definable' (Γ m) : Γᴬ_[m + 1]-Function₃ (G ι : V → V → V → V) :=
@@ -67,54 +67,19 @@ end
 
 namespace JRec
 
-noncomputable def blueprint (ι : Interp Target) : UformulaRec1.Blueprint where
-  rel := .mkSigma “y q k R v. ∃ n, !pi₁Def n q ∧ ∃ e, !pi₂Def e q ∧
+noncomputable def atomDef (ι : Interp Target) : 𝚺ᴬ₁.Semisentence 5 :=
+  .mkSigma “y q k R v. ∃ n, !pi₁Def n q ∧ ∃ e, !pi₂Def e q ∧
     ∃ t₀, !nthDef t₀ v 0 ∧ ∃ t₁, !nthDef t₁ v 1 ∧ !(atomJDef ι) y e n R t₀ t₁”
-  nrel := .mkSigma “y q k R v. ∃ n, !pi₁Def n q ∧ ∃ e, !pi₂Def e q ∧
-    ∃ t₀, !nthDef t₀ v 0 ∧ ∃ t₁, !nthDef t₁ v 1 ∧
-    ∃ a, !(atomJDef ι) a e n R t₀ t₁ ∧ !(negGraph Target) y a”
-  verum := .mkSigma “y q. !qqVerumDef y”
-  falsum := .mkSigma “y q. !qqFalsumDef y”
-  and := .mkSigma “y q p₁ p₂ y₁ y₂. !qqAndDef y y₁ y₂”
-  or := .mkSigma “y q p₁ p₂ y₁ y₂. !qqOrDef y y₁ y₂”
-  all := .mkSigma “y q p₁ ys. ∃ r, !nthDef r ys 0 ∧ ∃ e, !pi₂Def e q ∧ ∃ e₁, !(bsDef (Target := Target)) e₁ e ∧
-    ∃ b₀, !qqBvarDef b₀ 0 ∧ ∃ dm, !(unDef (Target := Target) (tq ι.dom)) dm e₁ b₀ ∧ ∃ d, !(negGraph Target) d dm ∧
-    ∃ c, !qqOrDef c d r ∧ !qqAllDef y c”
-  exs := .mkSigma “y q p₁ ys. ∃ r, !nthDef r ys 0 ∧ ∃ e, !pi₂Def e q ∧ ∃ e₁, !(bsDef (Target := Target)) e₁ e ∧
-    ∃ b₀, !qqBvarDef b₀ 0 ∧ ∃ dm, !(unDef (Target := Target) (tq ι.dom)) dm e₁ b₀ ∧ ∃ c, !qqAndDef c dm r ∧
-    !qqExsDef y c”
-  allChanges := .mkSigma “q' q i. ∃ n, !pi₁Def n q ∧ ∃ e, !pi₂Def e q ∧ ∃ e₁, !(bsDef (Target := Target)) e₁ e ∧
-    !pairDef q' (n + 1) e₁”
-  exsChanges := .mkSigma “q' q i. ∃ n, !pi₁Def n q ∧ ∃ e, !pi₂Def e q ∧ ∃ e₁, !(bsDef (Target := Target)) e₁ e ∧
-    !pairDef q' (n + 1) e₁”
+
+noncomputable def blueprint (ι : Interp Target) : UformulaRec1.Blueprint :=
+  CodedRelational.formulaBlueprint ι.toRelationalTemplates.domain (atomDef ι)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι : Interp Target)
 
-noncomputable def construction : UformulaRec1.Construction V (blueprint ι) where
-  rel q _ R v := atomJ ι (π₂ q) (π₁ q) R v.[0] v.[1]
-  nrel q _ R v := neg Target (atomJ ι (π₂ q) (π₁ q) R v.[0] v.[1])
-  verum _ := ^⊤
-  falsum _ := ^⊥
-  and _ _ _ y₁ y₂ := y₁ ^⋏ y₂
-  or _ _ _ y₁ y₂ := y₁ ^⋎ y₂
-  all q _ ys := ^∀ (neg Target (un (Target := Target) (tq ι.dom) (bs (Target := Target) (π₂ q)) ^#0) ^⋎ ys.[0])
-  exs q _ ys := ^∃ (un (Target := Target) (tq ι.dom) (bs (Target := Target) (π₂ q)) ^#0 ^⋏ ys.[0])
-  allChanges q _ := ⟪π₁ q + 1, bs (Target := Target) (π₂ q)⟫
-  exsChanges q _ := ⟪π₁ q + 1, bs (Target := Target) (π₂ q)⟫
-  rel_defined := .mk fun v => by simp [blueprint, (atomJ_defined (V := V) ι).iff]
-  nrel_defined := .mk fun v => by
-    simp [blueprint, (atomJ_defined (V := V) ι).iff, neg.defined.iff]
-  verum_defined := .mk fun v => by simp [blueprint]
-  falsum_defined := .mk fun v => by simp [blueprint]
-  and_defined := .mk fun v => by simp [blueprint]
-  or_defined := .mk fun v => by simp [blueprint]
-  all_defined := .mk fun v => by
-    simp [blueprint, neg.defined.iff, (un_defined (Target := Target) (V := V) _).iff, bs_defined.iff,
-      numeral_eq_natCast]
-  exs_defined := .mk fun v => by
-    simp [blueprint, (un_defined (Target := Target) (V := V) _).iff, bs_defined.iff, numeral_eq_natCast]
-  allChanges_defined := .mk fun v => by simp [blueprint, bs_defined.iff]
-  exChanges_defined := .mk fun v => by simp [blueprint, bs_defined.iff]
+noncomputable def construction : UformulaRec1.Construction V (blueprint ι) :=
+  CodedRelational.formulaConstruction ι.toRelationalTemplates.domain
+    (fun q _ R v => atomJ ι (π₂ q) (π₁ q) R v.[0] v.[1]) (atomDef ι)
+    (.mk fun v => by simp [atomDef, (atomJ_defined (V := V) ι).iff])
 
 end JRec
 
@@ -122,13 +87,13 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι : Interp Target)
 
 /-- The translation of a formula with `n` bound variables in scope, at marker `ε`. -/
-noncomputable def J (ε n p : V) : V := (JRec.construction ι).result ℒₒᵣ ⟪n, ε⟫ p
+noncomputable def J (ε n p : V) : V := CodedRelational.translate ℒₒᵣ (JRec.construction ι) ε n p
 
 noncomputable def JDef (ι : Interp Target) : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y e n p. ∃ q, !pairDef q n e ∧ !((JRec.blueprint ι).result ℒₒᵣ) y q p”
 
 instance J_defined : 𝚺ᴬ₁-Function₃ (J ι : V → V → V → V) via JDef ι := .mk fun v => by
-  simp [JDef, J, (JRec.construction ι).result_defined (L := ℒₒᵣ) |>.iff]
+  simp [JDef, J, CodedRelational.translate, (JRec.construction ι).result_defined (L := ℒₒᵣ) |>.iff]
 
 instance J_definable : 𝚺ᴬ₁-Function₃ (J ι : V → V → V → V) := (J_defined ι).to_definable
 
@@ -139,28 +104,40 @@ variable {ι}
 
 @[simp] lemma J_rel {ε n k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     J ι ε n (^rel k R v) = atomJ ι ε n R v.[0] v.[1] := by
-  simp [J, hR, hv, JRec.construction]
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_rel (L := ℒₒᵣ) hR hv]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
 
 @[simp] lemma J_nrel {ε n k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     J ι ε n (^nrel k R v) = neg Target (atomJ ι ε n R v.[0] v.[1]) := by
-  simp [J, hR, hv, JRec.construction]
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_nrel (L := ℒₒᵣ) hR hv]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
 
-@[simp] lemma J_verum (ε n : V) : J ι ε n ^⊤ = ^⊤ := by simp [J, JRec.construction]
-@[simp] lemma J_falsum (ε n : V) : J ι ε n ^⊥ = ^⊥ := by simp [J, JRec.construction]
+@[simp] lemma J_verum (ε n : V) : J ι ε n ^⊤ = ^⊤ := by
+  simp only [J, CodedRelational.translate, UformulaRec1.Construction.result_verum]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
+@[simp] lemma J_falsum (ε n : V) : J ι ε n ^⊥ = ^⊥ := by
+  simp only [J, CodedRelational.translate, UformulaRec1.Construction.result_falsum]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
 
 @[simp] lemma J_and {ε n p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
-    J ι ε n (p ^⋏ q) = J ι ε n p ^⋏ J ι ε n q := by simp [J, hp, hq, JRec.construction]
+    J ι ε n (p ^⋏ q) = J ι ε n p ^⋏ J ι ε n q := by
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_and (L := ℒₒᵣ) hp hq]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
 
 @[simp] lemma J_or {ε n p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
-    J ι ε n (p ^⋎ q) = J ι ε n p ^⋎ J ι ε n q := by simp [J, hp, hq, JRec.construction]
+    J ι ε n (p ^⋎ q) = J ι ε n p ^⋎ J ι ε n q := by
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_or (L := ℒₒᵣ) hp hq]
+  simp [JRec.construction, CodedRelational.formulaConstruction]
 
 @[simp] lemma J_all {ε n p : V} (hp : IsUFormula ℒₒᵣ p) :
     J ι ε n (^∀ p) = ^∀ (neg Target (un (Target := Target) (tq ι.dom) (bs (Target := Target) ε) ^#0) ^⋎ J ι (bs (Target := Target) ε) (n + 1) p) := by
-  simp [J, hp, JRec.construction]
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_all (L := ℒₒᵣ) hp rfl]
+  simp [JRec.construction, CodedRelational.formulaConstruction, Interp.toRelationalTemplates]
 
 @[simp] lemma J_exs {ε n p : V} (hp : IsUFormula ℒₒᵣ p) :
     J ι ε n (^∃ p) = ^∃ (un (Target := Target) (tq ι.dom) (bs (Target := Target) ε) ^#0 ^⋏ J ι (bs (Target := Target) ε) (n + 1) p) := by
-  simp [J, hp, JRec.construction]
+  simp only [J, CodedRelational.translate, (JRec.construction ι).result_exs (L := ℒₒᵣ) hp rfl]
+  simp [JRec.construction, CodedRelational.formulaConstruction, Interp.toRelationalTemplates]
 
 end
 

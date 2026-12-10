@@ -8,6 +8,8 @@ namespace Turing.ArithmeticMachine
 
 open Turing.Machine.Packed
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -43,13 +45,13 @@ private theorem ofNat_nat (n : Nat) [n.AtLeastTwo] :
     @OfNat.ofNat Nat n (@instOfNatAtLeastTwo Nat n (Arithmetic.natCast Nat) _) = n :=
   Arithmetic.natCast_nat n
 
-theorem digit_nat (table : Table .standard) (q r : Nat) :
+theorem digit_nat (table : Table format) (q r : Nat) :
     digit table q r = table.lookup (2 * q + r % 2) := by
   simp only [Table.lookup,digit,divIn_nat,remIn_nat,Arithmetic.natCast_nat,ofNat_nat,
     Arithmetic.exp_nat_eq_two_pow,Nat.shiftRight_eq_div_pow]
   rfl
 
-theorem digit_nat_as_row (m : StandardMachine) (q r : Nat) :
+theorem digit_nat_as_row (m : Machine format) (q r : Nat) :
     digit m.table q r = m.table.lookup (2 * q + r % 2) := by
   rw [digit_nat]
 
@@ -68,7 +70,7 @@ theorem binary_value_cast (φ : 𝚺ᴬ₁.Semisentence 3) (natural : Nat → Na
   rw [coords] at cast
   exact ((value _ _ _).mp cast).symm
 
-theorem digit_cast (table : Table .standard) (q r : Nat) :
+theorem digit_cast (table : Table format) (q r : Nat) :
     digit (M := M) table (q : M) (r : M) = ((digit (M := Nat) table q r : Nat) : M) :=
   binary_value_cast (rowDef table) (digit table) (digit table)
     (fun a b => (rowDef_eval _ _ _ _).mpr rfl) (rowDef_eval table) q r
@@ -87,7 +89,7 @@ theorem remIn_cast (a b : Nat) :
     exact rem_defined.iff.mpr (remIn_nat x y).symm
   · exact fun z x y => rem_defined.iff
 
-theorem digit_at_row (m : StandardMachine) (q : Nat) (tape : M) :
+theorem digit_at_row (m : Machine format) (q : Nat) (tape : M) :
     digit (M := M) m.table (q : M) tape =
       (m.table.lookup (2 * q + (if remIn tape 2 = 1 then 1 else 0)) : M) := by
   classical

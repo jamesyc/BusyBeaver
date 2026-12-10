@@ -11,9 +11,10 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.squareContext inhabited)
 local notation "W" => D.Points
 local instance : (W)↓[ℒₒᵣ] ⊧* 𝗣𝗔 := D.models_peano
 

@@ -85,7 +85,8 @@ noncomputable def gr {n : ℕ} (e : Bootstrapping.Term V Target) (t : Bootstrapp
 /-- The translation of a typed formula at a closed marker. -/
 noncomputable def jt {n : ℕ} (e : Bootstrapping.Term V Target)
     (p : Bootstrapping.Semiformula V ℒₒᵣ n) : Bootstrapping.Semiformula V Target n :=
-  ⟨J ι e.val (n : V) p.val, J_semiformula ι _ _ p.isSemiformula _ (closed_semiterm e.isSemiterm_zero _)⟩
+  CodedRelational.translateTyped ℒₒᵣ (JRec.construction ι)
+    (fun marker formula => J_semiformula ι _ _ formula.isSemiformula _ marker.isSemiterm) (cl e) p
 
 @[simp] lemma gr_val {n : ℕ} (e : Bootstrapping.Term V Target) (t : Bootstrapping.Semiterm V ℒₒᵣ n) :
     (gr ι e t).val = G ι e.val (n : V) t.val := rfl

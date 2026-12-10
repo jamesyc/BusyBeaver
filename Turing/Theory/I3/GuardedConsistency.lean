@@ -12,17 +12,9 @@ open Turing.SquareRepresentation.SetContext
 theorem guarded_underivability_of_consistency (h : ZFCI3Consistent) :
     ¬ Derives (.app 1 []) (.app 0 []) := by
   obtain ⟨V,E,⟨enumerated⟩,model⟩ := Turing.Theory.I3.countable_zfci3_model_of_consistency h
-  let v := enumerated.get 0
-  have nonempty : Nonempty V := ⟨v⟩
-  have ordinary : ZFCModel E := fun p hp => model p
-    (hp.elim Or.inl (fun h => Or.inr (Or.inl h)))
-  have large : Internal.HasI3 E :=
-    (SetFormula.holds_i3 (E := E) (env := fun _ => v)).mp (model _ (Or.inr (Or.inr rfl)) _)
-  obtain ⟨G,axioms,minimum⟩ := OrdinaryContext.amenable_global_order ordinary nonempty enumerated
-  obtain ⟨w,height,stage,j,omega,rank,limit,mapping,⟨x,y,_,_,edge,different⟩,elementary⟩ := large
-  let ctx := axioms.context nonempty
-  have realRank := ctx.rank_from_internal (axioms.ordinary.foundation (fun _ => ctx.empty)) rank
-  exact ForwardModel.underivability axioms nonempty omega realRank limit mapping elementary minimum edge different
+  obtain ⟨_, ⟨setup⟩⟩ := Turing.Theory.I3.choiceSetup_of_countable_model enumerated model
+  exact ForwardModel.underivability setup.axioms setup.nonempty setup.omega setup.rank setup.limit
+    setup.mapping setup.elementary setup.minimum setup.edge setup.different
 
 theorem consistency_of_guarded_underivability (h : ¬ Derives (.app 1 []) (.app 0 [])) :
     Turing.Logic.FirstOrder.ZFCI3Consistent := by

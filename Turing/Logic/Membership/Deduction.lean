@@ -63,20 +63,24 @@ theorem discharge (h : (T.add p).Derives q) : T.Derives (.imp p q) := by
   · exact List.mem_cons.mpr (Or.inl eq)
   · exact List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨ha,decide_eq_true base⟩)
 
-theorem consistent_add_iff (_h : T.Consistent) : (T.add p).Consistent ↔ ¬T.Derives (Neg p) := by
+theorem consistent_add_iff_not_derives_neg : (T.add p).Consistent ↔ ¬T.Derives (Neg p) := by
   constructor
   · intro extended denied
     exact extended ((denied.mono (fun _ => Or.inr)).app (.of_axiom (Or.inl rfl)))
   · intro notDenied refutes
     exact notDenied (discharge refutes)
 
+/-- Compatibility form for callers passing an ambient consistency proof. -/
+theorem consistent_add_iff (_h : T.Consistent) : (T.add p).Consistent ↔ ¬T.Derives (Neg p) :=
+  consistent_add_iff_not_derives_neg
+
 theorem either_extension (h : T.Consistent) (p : Formula) :
     (T.add p).Consistent ∨ (T.add (Neg p)).Consistent := by
   classical
   by_cases first : (T.add p).Consistent
   · exact Or.inl first
-  · refine Or.inr ((consistent_add_iff h).mpr fun notNot => ?_)
-    have denied := Classical.byContradiction (fun notDenied => first ((consistent_add_iff h).mpr notDenied))
+  · refine Or.inr (consistent_add_iff_not_derives_neg.mpr fun notNot => ?_)
+    have denied := Classical.byContradiction (fun notDenied => first (consistent_add_iff_not_derives_neg.mpr notDenied))
     exact h (denied.app notNot.neg_elim)
 
 theorem add_bounded {a : Formula} {n : Nat} (h : ∀ p, T p → Bound p n) (ha : Bound a n) :

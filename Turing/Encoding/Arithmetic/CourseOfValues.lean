@@ -4,7 +4,7 @@ public import Turing.Encoding.Arithmetic.GraphPrimitiveRecursion
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open FFL.FirstOrder.Bounding.HierarchySymbol
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Arithmetic.Definability
 
 def historyBlueprint {k} (step : 𝚺ᴬ₁.Semisentence (k+3)) : PR.Blueprint k where
  zero := .mkSigma “#0 = 0”
@@ -13,7 +13,7 @@ def historyBlueprint {k} (step : 𝚺ᴬ₁.Semisentence (k+3)) : PR.Blueprint k
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 noncomputable def historyConstruction {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) : PR.Construction M (historyBlueprint step) where
+ (hs : DefinesTotalFunctionIn (M := M) step) : PR.Construction M (historyBlueprint step) where
  zero := fun _ => 0
  succ := fun v i h => h ⁀' graphValue step hs (h :> i :> v)
  zero_defined := .mk (by intro v; simp [historyBlueprint])
@@ -26,7 +26,7 @@ noncomputable def historyConstruction {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
    simp)
 
 lemma history_result_definable {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) (v : Fin k → M) :
+ (hs : DefinesTotalFunctionIn (M := M) step) (v : Fin k → M) :
  𝚺ᴬ₁.DefinableFunction₁ ((historyConstruction step hs).result v) := by
  let c := historyConstruction step hs
  have h := c.result_definable.substitution (f := fun i (w : Fin 1 → M) => (w 0 :> v) i) (by
@@ -37,7 +37,7 @@ lemma history_result_definable {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
  simpa using h
 
 lemma history_seq_length {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) (v : Fin k → M) (u : M) :
+ (hs : DefinesTotalFunctionIn (M := M) step) (v : Fin k → M) (u : M) :
  Seq ((historyConstruction step hs).result v u) ∧ lh ((historyConstruction step hs).result v u)=u := by
  let c := historyConstruction step hs
  induction u using ISigma1.sigma1_succ_induction
@@ -56,7 +56,7 @@ lemma history_seq_length {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
    exact ⟨ih.1.seqCons _,by rw [ih.1.lh_seqCons,ih.2]⟩
 
 lemma history_last {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) (v : Fin k → M) (u : M) :
+ (hs : DefinesTotalFunctionIn (M := M) step) (v : Fin k → M) (u : M) :
  znth ((historyConstruction step hs).result v (u+1)) u =
  graphValue step hs ((historyConstruction step hs).result v u :> u :> v) := by
  let c := historyConstruction step hs
@@ -68,7 +68,7 @@ lemma history_last {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
  simpa only [hlen] using lh_mem_seqCons (c.result v u) _
 
 lemma history_old {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) (v : Fin k → M) (u i : M) (hi : i<u) :
+ (hs : DefinesTotalFunctionIn (M := M) step) (v : Fin k → M) (u i : M) (hi : i<u) :
  znth ((historyConstruction step hs).result v (u+1)) i =
  znth ((historyConstruction step hs).result v u) i := by
  let c := historyConstruction step hs
@@ -80,4 +80,10 @@ lemma history_old {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
  apply (ih.1.seqCons _).znth_eq_of_mem
  exact Seq.subset_seqCons _ _ hm
 
+end Turing.Arithmetic.Definability
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Arithmetic.Definability
+  (historyBlueprint historyConstruction history_result_definable history_seq_length history_last
+   history_old)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -2,12 +2,12 @@ module
 public import Turing.SetTheory.Recursion.RecursionUnion
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def succDomain (a i : V) : V := N.union₂ a (N.singleton i)
 
@@ -52,4 +52,4 @@ theorem function_adjoinValue {f a i v : V} (function : Internal.FunctionOn N.mem
     · have same := (N.mem_singleton ..).mp added
       exact ⟨i,v,(N.mem_succDomain ..).mpr (Or.inr rfl),same.symm ▸ N.orderedPair_intro i v⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

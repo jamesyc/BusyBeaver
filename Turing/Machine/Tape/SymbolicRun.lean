@@ -6,28 +6,47 @@ namespace Turing.Machine.Tape
 
 open Turing.Machine.Packed
 
+/-- The native cost of a successful symbolic operation under a register valuation. -/
+def symStepCost (straightRows : List (Nat × Bool)) (carryStates : List Nat)
+    (carryTicks v : Nat → Nat) (c : WordConfig) : Nat :=
+  match c.front with
+  | [] => 0
+  | .bit _ :: _ => 1
+  | .rep i :: _ =>
+    if (c.q, c.right) ∈ straightRows then v i
+    else if c.q ∈ carryStates ∧ c.right = false then v i * carryTicks c.q else 1
+
+theorem symStep_run_cost {format : RowFormat} {machine : Machine format}
+    {straightRows : List (Nat × Bool)} {carryStates : List Nat} {carryTicks : Nat → Nat}
+    (straight : ∀ {q dir}, (q, dir) ∈ straightRows → Slides machine q dir id 1)
+    (carry : ∀ {q}, q ∈ carryStates → Slides machine q false (fun rear => 2*rear) (carryTicks q))
+    {c t : WordConfig} (ok : symStep machine straightRows carryStates c = some t) (v : Nat → Nat) :
+    run machine (symStepCost straightRows carryStates carryTicks v c) (c.decode v) = some (t.decode v) := by
+  apply symStep_sound_cases (relation := fun a b =>
+    run machine (symStepCost straightRows carryStates carryTicks v a) (a.decode v) = some (b.decode v))
+    _ _ _ _ ok
+  · intro q dir rear b rest valid
+    simp only [symStepCost, run, WordConfig.decode, pack, moveBit_sound valid dir rear b rest v]
+  · intro q dir rear rest i listed
+    simpa [symStepCost, listed, WordConfig.decode, pack] using
+      slide_many (straight listed) (v i) (pack v rear) (pack v rest)
+  · intro q rear rest i notStraight listed
+    simpa [symStepCost, notStraight, listed, WordConfig.decode, pack] using
+      slide_many (carry listed) (v i) (pack v rear) (pack v rest)
+  · intro q dir rear i rest tail notStraight notCarry valid pulled
+    have move := moveBit_sound valid dir rear true (.rep i :: tail) v
+    have frontEq : pack v (.rep i :: rest) = 2 * pack v (.rep i :: tail) + 1 := by
+      simp only [pack, takeOne_sound pulled v, ones_push]
+    simp only [symStepCost, if_neg notStraight, if_neg notCarry, WordConfig.decode, frontEq, run]
+    simp only [Bool.toNat_true] at move
+    rw [move]
+    rfl
+
 theorem symStep_sound {format : RowFormat} {machine : Machine format}
     {straightRows : List (Nat × Bool)} {carryStates : List Nat} {carryTicks : Nat → Nat}
     (straight : ∀ {q dir}, (q, dir) ∈ straightRows → Slides machine q dir id 1)
     (carry : ∀ {q}, q ∈ carryStates → Slides machine q false (fun rear => 2*rear) (carryTicks q))
     {c t : WordConfig} (ok : symStep machine straightRows carryStates c = some t) :
-    Realizes machine c t := by
-  apply symStep_sound_of (relation := Realizes machine) _ _ _ _ ok
-  · intro q dir rear b rest valid v
-    refine ⟨1, ?_⟩
-    simp only [run, WordConfig.decode, pack, moveBit_sound valid dir rear b rest v]
-  · intro q dir rear rest i listed v
-    exact ⟨v i * 1, slide_many (straight listed) (v i) (pack v rear) (pack v rest)⟩
-  · intro q rear rest i listed v
-    exact ⟨v i * carryTicks q, slide_many (carry listed) (v i) (pack v rear) (pack v rest)⟩
-  · intro q dir rear i rest tail valid pulled v
-    have move := moveBit_sound valid dir rear true (.rep i :: tail) v
-    have frontEq : pack v (.rep i :: rest) = 2 * pack v (.rep i :: tail) + 1 := by
-      simp only [pack, takeOne_sound pulled v, ones_push]
-    refine ⟨1, ?_⟩
-    simp only [WordConfig.decode, frontEq, run]
-    simp only [Bool.toNat_true] at move
-    rw [move]
-    rfl
+    Realizes machine c t := fun v => ⟨_, symStep_run_cost straight carry ok v⟩
 
 end Turing.Machine.Tape

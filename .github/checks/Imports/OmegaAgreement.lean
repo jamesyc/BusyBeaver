@@ -1,0 +1,10 @@
+import Turing.SetTheory.Arithmetic.OmegaAgreement
+
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Logic.FirstOrder Turing.OmegaInterpretation
+
+example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+    {G : V → V → Prop} {laws : Expanded.ClassAxioms (fun x y : V => x ∈ y) G}
+    {inh : Nonempty V} (D : Expanded.OmegaDomain laws inh) (p : SigmaFormula)
+    (env : Nat → arithmeticTranslation.Model V) :
+    p.value env ↔ p.value (guardedPointsEquiv D ∘ env) :=
+  guarded_sigma_equiv D p env

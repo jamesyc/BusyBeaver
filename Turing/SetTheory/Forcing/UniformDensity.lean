@@ -46,19 +46,19 @@ theorem close_log {base domain cut graph prior : V}
 
 variable {R : V → V → V → Prop}
 
-private theorem goodIndex_def (definition : Definable.Relation3 N R)
+private theorem goodIndex_def (definition : Definable.Relation3 N.toSquareContext R)
     {n i g e b k : Nat} (hi : i < n) (hg : g < n) (he : e < n) (hb : b < n) (hk : k < n) :
     N.square.Definable n (fun env => ∀ q, Internal.At N.mem (env g) (env i) q →
       N.Refines q (env b) ∧
       (∃ x, Internal.At N.mem (env e) (env i) x ∧ R (env k) x q) ∧
       ∀ j, N.mem j (env i) → ∀ p, Internal.At N.mem (env g) j p → N.Refines q p) := by
-  have out := Definable.graphValue (N := N) (n := n+1) (i := g+1) (j := i+1) (k := 0)
+  have out := Definable.graphValue (N := N.toSquareContext) (n := n+1) (i := g+1) (j := i+1) (k := 0)
     (by omega) (by omega) (by omega)
   have earlier := N.refines_def (n := n+1) (p := 0) (q := b+1) (by omega) (by omega)
-  have value := Definable.graphValue (N := N) (n := n+2) (i := e+2) (j := i+2) (k := 0)
+  have value := Definable.graphValue (N := N.toSquareContext) (n := n+2) (i := e+2) (j := i+2) (k := 0)
     (by omega) (by omega) (by omega)
   have expected := definition (n := n+2) (i := k+2) (j := 0) (k := 1) (by omega) (by omega) (by omega)
-  have old := Definable.graphValue (N := N) (n := n+3) (i := g+3) (j := 1) (k := 0)
+  have old := Definable.graphValue (N := N.toSquareContext) (n := n+3) (i := g+3) (j := 1) (k := 0)
     (by omega) (by omega) (by omega)
   have stronger := N.refines_def (n := n+3) (p := 2) (q := 0) (by omega) (by omega)
   have history := Definable.boundedAll (i := i+1) (by omega) _ (Definable.all (old.implies stronger))
@@ -68,12 +68,12 @@ set_option maxHeartbeats 1700000 in
 /-- A set-indexed family of monotone dense requirements is dense
 simultaneously. The recursion is set-coded in the membership model. -/
 theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (regular : N.Regular)
-    (definition : Definable.Relation3 N R) (baseValid : N.OrderCondition base)
+    (definition : Definable.Relation3 N.toSquareContext R) (baseValid : N.OrderCondition base)
     (dense : ∀ x, N.mem x source → ∀ p, N.OrderCondition p → ∃ q, N.Refines q p ∧ R key x q)
     (monotone : ∀ x p q, N.Refines q p → R key x p → R key x q) :
     ∃ q, N.Refines q base ∧ ∀ x, N.mem x source → R key x q := by
   obtain ⟨domain,enumeration,domainOrd,enumOn,onto⟩ := N.ordinal_enumeration source
-  let action : ClassUpdate N := {
+  let action : SquareContext.ClassUpdate N.toSquareContext := {
     domain := domain
     ordered := domainOrd
     key := N.triple key base enumeration
@@ -81,7 +81,7 @@ theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (re
     definable := N.meetStep_def definition
     total := fun i _ prior => N.meetStep_total (R := R) key base enumeration i prior
   }
-  obtain ⟨graph,function,step⟩ := action.class_recursion_exists omega regular
+  obtain ⟨graph,function,step⟩ := action.class_recursion_exists N.choiceSet omega regular
   have defn := N.goodIndex_def definition (n := 6) (i := 0) (g := 2) (e := 3) (b := 4) (k := 5)
     (by decide) (by decide) (by decide) (by decide) (by decide)
   have known : ∀ i, N.mem i domain → ∀ p, Internal.At N.mem graph i p →
@@ -95,7 +95,7 @@ theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (re
     have same := (one value atValue).trans (one p hp).symm
     subst value
     have subset : N.Subset i domain := domainOrd.transitive i inside
-    obtain ⟨bounded,extendsBase,extendsPrior⟩ := N.close_log baseValid (domainOrd.of_mem N inside)
+    obtain ⟨bounded,extendsBase,extendsPrior⟩ := N.close_log baseValid (domainOrd.of_mem N.toSquareContext inside)
       subset function restriction (fun j hj q hq =>
         let previous := ih j (subset j hj) hj q hq; ⟨previous.1,previous.2.2⟩)
     obtain ⟨x, sourceX, _⟩ := enumOn.1 i inside

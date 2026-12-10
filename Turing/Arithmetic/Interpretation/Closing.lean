@@ -112,29 +112,36 @@ lemma mark_descend : ∀ x : V, Derivable U (insert (neg Target (markAt ι (^&x)
     by simp)]
   simpa using h
 
-/-- With the axiom `∃e Mark e`, `¬Mark &x` refutes `U`. -/
-theorem refute_of_mark {x : V} (hM : ^∃ (markAt ι (^#0 : V)) ∈ U.Δ₁Class)
+/-- With a derivation of `∃e Mark e`, `¬Mark &x` refutes `U`. -/
+theorem refute_of_marker_proof {x : V} (hex : Derivable U (insert (^∃ (markAt ι (^#0 : V))) (0 : V)))
     (h : Derivable U (insert (neg Target (markAt ι (^&x))) (0 : V))) :
     Bootstrapping.Provable U (^⊥ : V) := by
   have h₀ := mark_descend ι x h
   have hm1 : IsSemiformula Target 1 (markAt ι (^#0 : V)) := markAt_semiformula ι (by simp)
   have hall : Derivable U (insert (^∀ (neg Target (markAt ι (^#0 : V)))) (0 : V)) :=
     Derivable.all (IsSemiformula.neg_iff.mpr hm1) (by simpa [markAt_free, setShift_zero] using h₀)
-  have hex : Derivable U (insert (^∃ (markAt ι (^#0 : V))) (0 : V)) :=
-    Derivable.by_axm (singleton_formulaSet (by simpa using hm1)) _ (by simp) hM
   have h₂ : Derivable U (0 : V) :=
     Derivable.cut (^∀ (neg Target (markAt ι (^#0 : V)))) (by simpa using hall)
       (by simpa [hm1.isUFormula] using hex)
   refine (internal_provable_iff_internal_derivable).mpr
     (Derivable.wk (singleton_formulaSet (by simp)) (fun y hy => by simp at hy) h₂)
 
-/-- Stage one, closed: an internal refutation of `T` gives an internal refutation of `U`. -/
-theorem stage_one_bot {U : Theory Target} [U.Δ₁] (T : ArithmeticTheory) [T.Δ₁]
+/-- With the axiom `∃e Mark e`, `¬Mark &x` refutes `U`. -/
+theorem refute_of_mark {x : V} (hM : ^∃ (markAt ι (^#0 : V)) ∈ U.Δ₁Class)
+    (h : Derivable U (insert (neg Target (markAt ι (^&x))) (0 : V))) :
+    Bootstrapping.Provable U (^⊥ : V) := by
+  apply refute_of_marker_proof ι _ h
+  exact Derivable.by_axm (singleton_formulaSet (by simpa using markAt_semiformula ι (by simp))) _ (by simp) hM
+
+/-- An internal refutation of `T` gives an internal refutation of `U`. -/
+theorem refutation_of_interpretation {U : Theory Target} [U.Δ₁] (T : ArithmeticTheory) [T.Δ₁]
     (hF : InterpFacts ι U) (hT : AxStep ι T U V)
     (hM : ^∃ (markAt ι (^#0 : V)) ∈ U.Δ₁Class) (h : Bootstrapping.Provable T (^⊥ : V)) :
     Bootstrapping.Provable U (^⊥ : V) := by
   obtain ⟨x, hx⟩ := stage_one T hF hT h
   exact refute_of_mark ι hM hx
+
+alias stage_one_bot := refutation_of_interpretation
 
 end
 

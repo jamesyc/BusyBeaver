@@ -1,0 +1,37 @@
+import Turing.SetTheory.Membership.ZFRank
+
+set_option warningAsError true in
+assert_not_imported Turing.SetTheory.Square.SquareAxioms Turing.SetTheory.ClassModel
+  Turing.Equations.ClassAlgebra Turing.RelationAlgebra.Representation
+  Turing.Theory.I3.Axiom Turing.Theory.I0 Turing.Logic.ModelOperations Turing.Logic.SatisfactionSemantics
+
+open Turing.Logic.FirstOrder Turing.SetTheory.Membership
+
+example {V : Type} {E : V → V → Prop} (model : ZFModel E)
+    (env : Nat → V) (graph : V) : ∃ stage, AllPowers E graph stage :=
+  allPowers_exists (model.operations env) model.pureSchemas.replacement graph
+
+example {V : Type} {E : V → V → Prop} (model : ZFModel E)
+    (env : Nat → V) (a b : V) : ∃ p, Internal.Pair E a b p :=
+  let ops := model.operations env
+  ⟨ops.pair a b, ops.mem_pair a b⟩
+
+example {V : Type} {E : V → V → Prop} (model : ZFModel E)
+    (env : Nat → V) (a : V) : ∃ p, ∀ x, E x p ↔ ∃ y, E y a ∧ E x y :=
+  let ops := model.operations env
+  ⟨ops.union a, ops.mem_union a⟩
+
+example {V : Type} {E : V → V → Prop} (model : ZFModel E) (source parameter : V) :
+    ∃ output, ∀ x, E x output ↔ E x source ∧ x = parameter := by
+  have described : PureBinary E (fun x _ => x = parameter) := by
+    have bound : Bound (.eq 0 2) 3 := by simp [Bound]
+    refine ⟨[parameter], .eq 0 2, bound, ?_⟩
+    intro s names
+    have slot : s 2 = parameter := names 0 (by simp)
+    change (s 0 = s 2) ↔ (s 0 = parameter)
+    rw [slot]
+  exact model.pureSchemas.separation _ described source source
+
+example {V : Type} {E : V → V → Prop} (model : ZFModel E) {height a b : V}
+    (left : Internal.RankLike E height a) (right : Internal.RankLike E height b) : a = b :=
+  model.rank_unique left right

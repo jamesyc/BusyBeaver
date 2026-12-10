@@ -43,7 +43,8 @@ theorem containsCode_eval (p s : M) : containsCode.Evalb ![p,s] ↔ p∈s := by
 
 end Arithmetic
 
-variable {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain L inhabited) {P : Presentation D} (T : TruthTable D P)
 
 def AssignmentIn (f : D.Points) : Prop := ∀ i < len f, E (f.[i]).val P.domain

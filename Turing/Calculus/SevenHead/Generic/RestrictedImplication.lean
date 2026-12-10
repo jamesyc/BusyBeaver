@@ -16,6 +16,18 @@ structure Rules {A : Type u} (imp : A → A → A) (le : A → A → Prop)
   boundLeft {u a : A} (b : A) : le u a → le u (imp a b)
   boundRight {u b : A} (a : A) : le u b → le u (imp a b)
 
+/-- Interpret the restriction as trivial when the single implicational axiom
+can be instantiated with any four formulas. -/
+def ofSingle {A : Type u} {P : A → Prop} (imp : A → A → A)
+    (detach : ∀ {a b}, P a → P (imp a b) → P b)
+    (single : ∀ a b c d, P (imp (imp (imp a b) c) (imp (imp c a) (imp d a)))) :
+    Rules imp (fun _ _ => True) (fun a => PLift (P a)) where
+  mp conditional premise := ⟨detach premise.down conditional.down⟩
+  row a b c x _ := ⟨single c x a b⟩
+  refl _ := trivial
+  boundLeft _ _ := trivial
+  boundRight _ _ := trivial
+
 variable {A : Type u} {imp : A → A → A} {le : A → A → Prop} {Proof : A → Type v}
 variable (rules : Rules imp le Proof)
 local infixr:60 " ⟹ " => imp

@@ -3,12 +3,12 @@ public import Turing.SetTheory.Graphs.GraphUpdates
 public import Turing.SetTheory.Classes.ModelSyntax
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem natObject_iff {w : V} (omega : Internal.Omega N.mem w) (a : V) :
     Internal.NatObject N.mem a ↔ N.mem a w :=
@@ -135,4 +135,4 @@ theorem naturalHistory_agree {w a start f g n m : V} (omega : Internal.Omega N.m
     exact (N.at_unique history.function endF atV).trans
       ((unique _ _ _ _ uv st).trans (N.at_unique other.function atT endG))
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

@@ -12,14 +12,15 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 
 set_option maxHeartbeats 65000 in
-theorem binderLayer_formula (laws : ClassAxioms E G) (inhabited : Nonempty V) {n w d i f e : Nat}
+theorem binderLayer_formula (laws : GuardedArithmeticModel E G base) (inhabited : Nonempty V) {n w d i f e : Nat}
     (hw : w<n) (hd : d<n) (hi : i<n) (hf : f<n) (he : e<n)
     (universal : Bool) :
-    (laws.context inhabited).square.Definable n (fun v => BinderLayer universal (laws.context inhabited) ⟨v w,v d,v w,v w⟩ (v i) (v f) (v e)) := by
-  let N := laws.context inhabited
+    (laws.squareContext inhabited).square.Definable n (fun v => BinderLayer universal (laws.squareContext inhabited) ⟨v w,v d,v w,v w⟩ (v i) (v f) (v e)) := by
+  let N := (laws.squareContext inhabited)
   have decode := arithmeticOn_definable (E := E) (G := G) (unaryInputDef (if universal then 6 else 7)).val
     (scope := n+1) (omega := w+1) (arg := ![i+1,0]) (by omega)
     (by intro j; fin_cases j <;> simp <;> omega)

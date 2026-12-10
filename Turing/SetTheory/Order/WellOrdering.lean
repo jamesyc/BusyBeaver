@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Order.Hartogs
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def Unused (a graph remaining : V) : Prop :=
   ∀ x, N.mem x remaining ↔ N.mem x a ∧ ¬∃ i, Internal.At N.mem graph i x
@@ -43,7 +43,7 @@ private theorem selection_definable : Definable.Relation4 N (N.SelectStep) := by
     (Definable.empty (N := N) (n := n + 3) (i := l + 3) (by omega))
   exact Definable.ex (Definable.ex (Definable.ex (hPair.and (hRemaining.and (hPick.or hExhausted)))))
 
-private theorem chooser_exists (X : V) :
+private theorem chooser_exists (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) :
     ∃ chooser, ∀ a, N.Subset a X → N.NonemptySet a →
       ∃ y, Internal.At N.mem chooser a y ∧ N.mem y a ∧
         ∀ z, Internal.At N.mem chooser a z → z = y := by
@@ -54,7 +54,7 @@ private theorem chooser_exists (X : V) :
     have empty : Internal.Empty N.mem a := fun x hx => no ⟨x, hx⟩
     exact ((N.mem_difference _ _ _).mp h).2
       ((N.mem_singleton _ _).mpr ((N.empty_unique a).mp empty))
-  obtain ⟨f, hf, picks⟩ := N.choiceSet family inhabited
+  obtain ⟨f, hf, picks⟩ := choice family inhabited
   refine ⟨f, fun a sub ⟨x, hx⟩ => ?_⟩
   have inFamily : N.mem a family := (N.mem_difference _ _ _).mpr
     ⟨(N.mem_power _ _).mpr sub, fun h => N.empty_mem x (((N.mem_singleton _ _).mp h) ▸ hx)⟩
@@ -71,10 +71,10 @@ private theorem saturation_definable {n i j k : Nat} (hi : i < n) (hj : j < n) (
 
 /-- Internal Choice wellorders any set. Hartogs bounds the length of the
 recursion that repeatedly takes a selected unused element. -/
-theorem wellOrdering (X : V) : ∃ r, N.WellOrderOn (Internal.At N.mem r) X := by
+theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) : ∃ r, N.WellOrderOn (Internal.At N.mem r) X := by
   classical
   obtain ⟨height, ordinal, noInjection⟩ := N.hartogs X
-  obtain ⟨chooser, select⟩ := N.chooser_exists X
+  obtain ⟨chooser, select⟩ := N.chooser_exists choice X
   let key := N.orderedPair X chooser
   have unpack {x f : V} (h : Internal.OrderedPair N.mem x f key) : x = X ∧ f = chooser :=
     Internal.orderedPair_injective h (N.orderedPair_intro X chooser)
@@ -179,5 +179,15 @@ theorem wellOrdering (X : V) : ∃ r, N.WellOrderOn (Internal.At N.mem r) X := b
   · have prior (x : V) (hx : N.mem x height) : ¬N.Saturated X graph x :=
       fun h => someDone ⟨x, (desc x).mpr ⟨hx, h⟩⟩
     exact (noInjection ⟨_, injBefore height (N.subset_refl _) prior⟩).elim
+
+end Turing.SquareRepresentation.SquareContext
+
+namespace Turing.SquareRepresentation.SetContext
+
+open Turing.Equations Turing.Logic.FirstOrder
+
+theorem wellOrdering {A V : Type} {M : Algebra A} (N : SetContext M V) (X : V) :
+    ∃ r, N.WellOrderOn (Internal.At N.mem r) X :=
+  N.toSquareContext.wellOrdering N.choiceSet X
 
 end Turing.SquareRepresentation.SetContext

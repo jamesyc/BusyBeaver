@@ -7,7 +7,7 @@ cumulative set hierarchy. -/
 
 @[expose] public section
 
-namespace Turing.Theory.ZF.Standard
+namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder
 open Turing.Logic.FirstOrder.SetFormula
@@ -73,4 +73,11 @@ theorem eval_finBinaryHalting_iff_execute {n : Nat} (table : Transition (Fin n))
       ∃ k, execute table (Zipper.blank start).project k = none :=
   eval_binaryHalting_iff_execute (.fin n) table start valuation
 
+end Turing.SetTheory.Standard
+
+namespace Turing.Theory.ZF.Standard
+export Turing.SetTheory.Standard (
+  blankHaltingHistory_iff_run eval_binaryHalting_iff_run eval_binaryHalting_iff_halts
+  eval_finBinaryHalting_iff_halts eval_binaryHalting_iff_execute
+  eval_finBinaryHalting_iff_execute)
 end Turing.Theory.ZF.Standard

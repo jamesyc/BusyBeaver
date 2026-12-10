@@ -8,13 +8,13 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V} (R : SetRecursion N)
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 private theorem restriction_stable {f cut g x value : V} (hn : ¬ N.mem x cut)
     (h : N.Restricts f cut g) :
     N.Restricts (N.adjoinValue f x value) cut g := by
   intro p
-  rw [h p, SetContext.adjoinValue, N.mem_union₂, N.mem_singleton]
+  rw [h p, SquareContext.adjoinValue, N.mem_union₂, N.mem_singleton]
   constructor
   · exact fun ⟨hf, coordinates⟩ => ⟨Or.inl hf, coordinates⟩
   · rintro ⟨hf | absolute, a, ha, b, pair⟩
@@ -51,7 +51,7 @@ theorem extend_solution {x cut f : V} (hx : N.mem x R.domain) (hc : R.IsCut x cu
       obtain ⟨zDomain, order⟩ := (hc z).mp earlier
       have notPrior : ¬N.mem x d := by
         intro h
-        exact SetContext.WellOrderOn.asymm N R.wellOrder zDomain hx order ((dCut x).mp h).2
+        exact SquareContext.WellOrderOn.asymm N R.wellOrder zDomain hx order ((dCut x).mp h).2
       exact ⟨d, g, b, dCut, restriction_stable (N := N) notPrior prior,
         (values z b).mpr (Or.inl old), rule⟩
     · subst z
@@ -97,7 +97,7 @@ theorem full_solution_exists {x : V} (hx : N.mem x R.domain) : ∃ f, R.FullSolu
     have badZ := (spec z).mpr ⟨hz, h⟩
     rcases minimum z badZ with same | yz
     · exact R.wellOrder.irrefl y (inside y hy) (same.symm ▸ zy)
-    · exact SetContext.WellOrderOn.asymm N R.wellOrder hz (inside y hy) zy yz
+    · exact SquareContext.WellOrderOn.asymm N R.wellOrder hz (inside y hy) zy yz
   obtain ⟨a, cut⟩ := R.cut_exists y
   obtain ⟨f, sol⟩ := R.gather_solutions a (R.cut_initial (inside y hy) cut) fun z hz =>
     let where_ := (cut z).mp hz; earlier z where_.1 where_.2

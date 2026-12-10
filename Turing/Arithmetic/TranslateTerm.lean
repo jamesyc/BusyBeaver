@@ -63,7 +63,8 @@ theorem translateTerm_scope (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
       | case add => exact additionAt_scope left right out
       | case mul => exact multiplicationAt_scope left right out
 
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
 theorem translateTerm_eval (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
     (bound : Fin n → Argument V) (free : ξ → Argument V) (out : Argument V) (env : Nat → V)
@@ -81,9 +82,9 @@ theorem translateTerm_eval (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
   | func op operands ih =>
     cases op with
     | zero =>
-      exact (numeralAt_eval _ _ _).trans ((L.context inhabited).numeral_def 0 _)
+      exact (numeralAt_eval _ _ _).trans ((L.squareContext inhabited).numeral_def 0 _)
     | one =>
-      exact (numeralAt_eval _ _ _).trans ((L.context inhabited).numeral_def 1 _)
+      exact (numeralAt_eval _ _ _).trans ((L.squareContext inhabited).numeral_def 1 _)
     | add | mul =>
       let left := (operands 0).val values params
       let right := (operands 1).val values params

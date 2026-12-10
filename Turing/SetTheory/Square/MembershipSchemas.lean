@@ -1,0 +1,19 @@
+module
+public import Turing.SetTheory.Definable
+public import Turing.SetTheory.Membership.Formulas
+@[expose] public section
+
+namespace Turing.SquareRepresentation.SquareContext
+
+open Turing.Equations Turing.SetTheory.Membership
+
+theorem pureSchemas {A V : Type} {M : Algebra A} (N : SquareContext M V) :
+    Schemas N.mem (PureBinary N.mem) := by
+  apply N.schemas.restrict
+  rintro r ⟨params, p, bound, meaning⟩
+  exact ⟨params, RelationFormula.liftMembership (M.constant .E) p,
+    (RelationFormula.liftMembership_bound _ _ _).mpr bound,
+    fun x y => (RelationFormula.liftMembership_eval _ _ _).trans
+      (meaning _ (parameterEnv_agrees params x y))⟩
+
+end Turing.SquareRepresentation.SquareContext

@@ -92,7 +92,8 @@ theorem taggedTests_at (seed : CanonicalTerm M) {arity : Nat} (symbol : GraphSym
   · exact fun h => ⟨⟨arity,symbol⟩,listedGraphSymbols_complete _,args,rfl,h⟩
 
 variable {V : Type} {E G : V → V → Prop}
-    {laws : Turing.Logic.FirstOrder.Expanded.ClassAxioms E G} {inhabited : Nonempty V}
+    {base : Prop} [Turing.Logic.FirstOrder.Expanded.GuardedArithmeticBase E base]
+    {laws : Turing.Logic.FirstOrder.Expanded.GuardedArithmeticModel E G base} {inhabited : Nonempty V}
     (D : Turing.Logic.FirstOrder.Expanded.OmegaDomain laws inhabited)
 
 theorem atoms_set :

@@ -3,7 +3,8 @@ public import Turing.Encoding.Lists.MemberPredicate
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 lemma memberCodeGraph_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelMemberCode (M := M)) memberCodeGraph := .mk (by
@@ -19,4 +20,9 @@ lemma memberFormula_defined : 𝚺ᴬ₁.DefinedRel (modelMember (M := M)) membe
 instance modelMember_definable : 𝚺ᴬ₁-Relation (modelMember (M := M)) :=
  memberFormula_defined.to_definable
 
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (memberCodeGraph_defined memberFormula_defined modelMember_definable)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

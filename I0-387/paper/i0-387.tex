@@ -1,0 +1,962 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Nonhalting and ZFC + I0 independence for a 387-state Turing machine},
+  pdfauthor={James Chang}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\Ione}{\mathsf{I}\Sigma_1}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Refutable}{\operatorname{Ref}}
+\newcommand{\Prv}{\operatorname{Prv}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\AX}{\mathsf{AX}}
+\newcommand{\MP}{\mathsf{MP}}
+\newcommand{\Drop}{\mathsf{DROP}}
+\newcommand{\Nip}{\mathsf{NIP}}
+\newcommand{\Extra}{\mathsf{EXTRA}}
+\setlength{\emergencystretch}{2em}
+
+\title{Nonhalting and \texorpdfstring{\(\ZFC+I_0\)}{ZFC + I0} independence\\
+for a 387-state Turing machine}
+\author{James Chang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a binary Turing machine with 387 working states. If the specified
+first-order theory \(\ZFC+I_0\) is consistent, the machine runs forever from
+the blank tape and the theory does not prove its nonhalting. Arithmetic
+\(\Sigma_1\)-soundness also excludes a proof of halting. The machine
+enumerates refutations in a calculus with revised choice and rank
+sentences. We prove that the revisions preserve the internally coded
+refutability predicate in every model of Peano arithmetic. Together with
+a simulation of the literal transition table, this yields a
+\(\PA\)-provable equivalence with the halting sentence for a 469-state
+predecessor. The theorem for the literal table is formalized in Lean~4.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+03D10, 03F30, 03E55.
+
+\section{Introduction}
+
+Yedidia and Aaronson~\cite{yedidia} gave an explicit machine whose
+blank-tape behavior is independent of ZFC under a soundness hypothesis.
+We study a machine for a stronger theory. Its proof search uses a
+revision of the calculus in the 469-state construction~\cite{i0469}.
+The change affects two of the search's distinguished axioms and one
+command that puts other axioms on the stack. The main task is to prove
+that these changes preserve the arithmetic assertion that a
+refutation exists.
+
+Let \(T\) be \(\ZFC\) with the proper-ultrapower sentence for \(I_0\)
+used in~\cite{i0469}. In the usual notation, \(I_0\) concerns an
+elementary embedding of \(L(V_{\lambda+1})\) into itself with critical
+point below \(\lambda\)~\cite{schlutzenberg}. The fixed sentence used
+here takes \(X=V_{\lambda+1}\), uses an ultrapower by an ultrafilter
+on the constructible subsets of \(X\), and asserts the existence of
+its values and the elementarity of its restrictions on relative
+constructible stages. It requires that the induced map fix \(\lambda\)
+and move an ordinal below it, and that its restriction to \(V_\lambda\)
+belong to \(L(X)\). All references to provability in \(T\) use this
+particular sentence.
+
+For a closed arithmetic sentence \(\varphi\), write
+\(\varphi^\omega\) for its interpretation in the natural numbers of a
+model of ZF. We say \(T\) is arithmetically \(\Sigma_1\)-sound if
+\[
+  T\vdash\varphi^\omega\quad\Longrightarrow\quad
+  \Nat\models\varphi
+\]
+for every closed arithmetic \(\Sigma_1\) sentence \(\varphi\).
+
+\begin{theorem}\label{thm:main}
+Let \(M\) be the machine in Appendix~\ref{app:table}. There is a closed
+arithmetic \(\Sigma_1\) sentence \(h\) such that
+\(\Nat\models h\) exactly when \(M\) halts on the blank tape. In every
+model of \(\ZF\), \(H=h^\omega\) asserts the existence of a halting
+history in that model's natural numbers.
+\begin{enumerate}
+\item If \(T\) is consistent, \(M\) runs forever on the blank tape and
+      \(T\nvdash\neg H\).
+\item If \(T\) is arithmetically \(\Sigma_1\)-sound, then
+      \(T\nvdash H\) and \(T\nvdash\neg H\).
+\end{enumerate}
+\end{theorem}
+
+The proof has two parts. The first compares the actual machine with
+an arithmetized refutation search. The second gives a translation
+between proofs in the two calculi. This translation must work for a
+book whose length is an integer of an arbitrary model of \(\PA\).
+Agreement about finite proofs in \(\Nat\) would suffice to compare
+actual computations. To transfer unprovability, we use the stronger
+conclusion
+\[
+  \PA\vdash h\leftrightarrow h_{469},
+  \tag{1}\label{eq:introcal}
+\]
+where \(h_{469}\) is the arithmetic halting sentence of~\cite{i0469}.
+
+\section{The tape and the register program}\label{sec:machine}
+
+Cells are indexed by \(\mathbb Z\), and both the alphabet and the
+initial tape are binary. The initial state and head position are
+zero. At state \(q\), reading \(b\), a row \((q,b,w,D,t)\) writes \(w\),
+moves a cell in direction \(D\), and enters \(t\).
+The working states are \(0,\ldots,386\). There are two rows per
+working state. The only transition into the terminal state is
+\((123,0,0,\mathsf R,387)\).
+
+We represent the tape by two stacks, one beginning immediately left of
+the head and the other beginning at the head. Each stack is read away
+from the head and represented by the natural number whose binary
+digits are its bits in that order. For a bit \(b\), write
+\(b::x=b+2x\), and let \(\operatorname{tail}(x)=\lfloor x/2\rfloor\).
+If the stacks are \((L,R)\), the updates for a write of \(w\) are
+\[
+  (w::L,\operatorname{tail}(R))
+  \quad\text{and}\quad
+  (\operatorname{tail}(L),(L\bmod 2)::(w::\operatorname{tail}(R)))
+\]
+for a right and a left move, respectively. Bits outside the
+represented part of a stack are zero. The same equations define
+updates on pairs of integers in a model of arithmetic.
+
+\subsection{Instruction boundaries}
+
+At a decoder boundary in state \(202\), the fixed window consists of
+75 cells with offsets \(-14,\ldots,60\). The fourteen cells to the
+left of the head form a fixed guard. The right part contains the
+complement of a 61-bit, zero-extended instruction address, with the
+least significant bit at the head. A decoder walk can return to
+another address without acting on a register, identify an increment
+or a conditional decrement, or enter the terminal state.
+
+The decoder scans the known prefix up to the register gate. In
+particular, zeros in the address field have already been consumed
+when the register selector begins. At the gate, the slots from left
+to right encode logical registers in the order
+\[
+  4,\ 1,\ 2,\ 3,\ 5,\ 7,\ 0,\ 6,\ 8.
+\]
+This order matters for the increment entry and for both returns of a
+decrement. A positive decrement consumes a register unit and takes its
+positive continuation. A zero decrement leaves the register at zero
+and takes its other continuation.
+
+\begin{lemma}\label{lem:window}
+Suppose a window computation follows the rows of \(M\), staying
+inside the known cells at every read. Padding the window on both sides
+with arbitrary tape stacks gives a literal computation with the same
+sequence of states and writes up to the indicated boundary.
+\end{lemma}
+
+\begin{proof}
+At each step the read bit is fixed by the window. The tape equations
+above agree with the window update and leave all untouched exterior
+bits in their original relative order. Induction on the number of
+steps gives the result. The register operations that cross the edge
+of the window have their own unary scan proofs.
+\end{proof}
+
+After \(15{,}152\) steps from the blank tape, the machine reaches state
+\(202\) with its head at cell 10. The decoded boundary has address 44.
+The finite startup and the subsequent register prefix lead to the
+first search boundary. At that boundary the candidate is 7, the
+pending queue is empty, the revised rank sentence is on top of the
+formula store, and the choice sentence is on its stack.
+
+\subsection{Comparison of the controllers}
+
+Remove silent jumps in the physical decoder and in the source
+register program. The remaining instructions have three forms
+\[
+  \operatorname{inc}(i,a),\qquad
+  \operatorname{dec}(i,a_+,a_0),\qquad
+  \operatorname{halt}.
+\]
+A relation between source and physical addresses is closed if each
+related pair has one of these forms on both sides, with the same
+register index when applicable, and its corresponding successors are
+again related. For a decrement this condition is imposed on both
+successors. Undefined instructions do not count as halts.
+
+\begin{lemma}\label{lem:control}
+Starting at related addresses with equal register values, the two
+register controllers have the same halting behavior. The I0-387
+comparison contains the initial pair and checks both successors of
+each reachable decrement.
+\end{lemma}
+
+\begin{proof}
+An increment updates the two stores in the same way. A decrement
+chooses its branch by the common value of the indicated register.
+The successor clause gives a related pair after the update. A terminal
+instruction is paired only with a terminal instruction. Induction
+on a halting execution gives one implication, and exchange of the
+controllers gives the other. For I0-387 the finite candidate relation
+and its closure are verified against the literal window decoder and
+the source instructions.
+\end{proof}
+
+\subsection{Arithmetic interpretation of the register operations}
+
+The tape holds each register as a unary block. A represented scan
+increments or consumes a block by repeated application of one tape
+transition pattern. The loop invariant specifies the as yet unscanned
+portion and the register values already updated. Induction on the
+debited register establishes transfer and duplication. For instance,
+a loop that consumes \(a\) and increments both \(b\) and \(c\) on each
+iteration takes
+\((a,b,c)\) to \((0,b+a,c+a)\).
+
+Put \(\triangle(n)=n(n+1)/2\) and use the pairing
+\[
+  \pair ab=\triangle(a+b)+b.
+\]
+Its inverse uses the unique diagonal \(s\) with
+\(\triangle(s)\le z<\triangle(s+1)\). Then
+\(b=z-\triangle(s)\) and \(a=s-b\).
+The register pairing loop follows the same diagonal count. It
+accounts for the identity
+\(\triangle(s+1)-\triangle(s)=s+1\). The inverse loop recovers the
+diagonal and its offset, including the pair \((0,0)\) for code zero.
+This gives push and pop on a stack coded by iteration of the pair
+operation. Register comparisons, clearing loops, and the constructor
+operations for formulas use these same arithmetic identities.
+
+The finite decoder calculation concerns control addresses. The
+register calculation concerns the data at those addresses. The
+latter is proved by internal induction with parameters in the current
+model. It gives a single proof for any register length that the model
+regards as finite. The command boundary reached by a tape history
+is therefore a definable relation of the candidate, the queue and the
+store, including at nonstandard values of those parameters.
+
+\section{The calculus searched by the machine}\label{sec:calculus}
+
+Let \(C_0\) be the calculus used by I0-469 and \(C_1\) the revised
+calculus. Both use formulas in the language of membership and equality,
+with implication and universal quantification as constructors.
+The code of truth is \(0\). The formula \(x_0\in x_0\) has code \(1\)
+and is the refutation target. It is false in a structure with
+irreflexive membership. The numerical constructor for a binary
+operation has the form \(4\pair ba+t\) for arguments \(a,b\) and tag
+\(t\), with tag zero used for implication.
+
+Each calculus has two distinguished closed axioms, a choice sentence
+and a rank sentence. The remaining axiom lines come from the common
+heads or a guarded conjunction of formulas. Here a head is one of
+the eight formulas put on the stack by the axiom command at given
+parameters. Proof lines can also be obtained by modus ponens or
+generalization, referring only to earlier lines. The machine represents
+a conjunction by its implicational formula with the common falsity
+parameter \(x_0\in x_0\).
+
+The two head lists differ by the permutation whose order, measured in
+zero-based positions in the old list, is
+\[
+  (0,1,4,5,2,6,3,7).
+\]
+Membership in the list of available heads is preserved. Writing
+\(A,B,C,D,E\) for the five factors of the guarded conjunction, the
+old and revised formulas are
+\[
+  A\land\bigl(B\land((C\land D)\land E)\bigr)
+  \quad\text{and}\quad
+  \bigl(A\land(B\land D)\bigr)\land(E\land C).
+\]
+The factors are the container, extensionality, membership vacuity,
+equality vacuity, and collection formulas, in that order. For each
+guarded instance, the implicational versions of the displayed
+formulas imply one another. The derivations apply the first conjunction
+to continuations that select its factors and pass the factors to the
+constructors of the second. Abstracting the bound variables in those
+continuations gives proofs using \(K\), \(S\), and modus ponens.
+
+\subsection{The formula store}
+
+The store has four fields \((t,s,a,k)\), where \(t\) is the top formula,
+\(s\) a paired stack, \(a\) an operand, and \(k\) a cached formula.
+For either calculus, the five commands have the following effects.
+Here \(s=\pair uv\) means that the stack has decoded head \(u\) and
+tail \(v\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\toprule
+Command & Effect on the formula store \\
+\midrule
+\(\MP(p)\) & Put \(b=a+p\). If \(k\) is the code of \(t\to b\), the new
+store is \((b,\pair0s,b,0)\). Otherwise it is \((0,s,b,0)\).\\
+\(\Drop(p)\) & Copy the cached formula to the top and save the old top
+on the stack, giving \((k,\pair ts,a+p,k)\).\\
+\(\Nip(p)\) & Halt when \(k=1\). Otherwise unpair the stack and give
+\((t,v,a+p,u)\).\\
+\(\Extra\) & Put the rank sentence on top and push the choice sentence
+and the old top onto the old stack. Clear the operand and cache.\\
+\(\AX\) & Read the arguments from the operand, cache and packet.
+Push the eight heads, a generalization of the cached formula, and the
+old top. Put the guarded conjunction or truth on top and clear the
+operand and cache.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the axiom command, the guarded conjunction is used only when
+its mode differs from both input labels that control the guard.
+The two branches of that test are part of the command proof.
+The extra command builds its fixed pair of formulas as expression
+trees. The proof checks each constructor operation and the exact
+stack order, keeping the values of the resulting formula codes
+symbolic.
+
+\subsection{Carried proofs and compilation}
+
+Call a store \emph{valid} if its top, cache and every formula
+on its internally coded stack have proofs in the chosen calculus.
+This is a \(\Sigma_1\) property of the store code. For the initial
+store the necessary proofs consist of axiom lines and truth.
+A successful modus ponens combines the two carried derivations.
+A failed test replaces the top by truth. The stack commands
+redistribute the same proofs, and the two axiom commands supply
+proofs of the entries they create.
+
+Conversely, an internally coded derivation can be compiled into a
+word of commands that puts its last formula on a working stack.
+For an axiom line, issue its axiom command and select the desired
+head by popping the finite list of entries. For a generalization,
+use the generalization entry of the axiom command on the compiled
+premise. For modus ponens, retain the two compiled premises and
+arrange the top and cache in the order of the implication test.
+The compiler restores the previous stack tail and clears temporary
+formula fields at each inductive step. These are stack identities
+over the pairing operation, so the construction also works for
+books coded in a nonstandard arithmetic model.
+
+For a refutation, the compiler includes an initial command that
+normalizes the incoming store and a final test for formula \(1\).
+Thus the resulting word halts from any incoming store. Its first
+packet uses the \(\Extra\) tag with operand \(1\). If \(u\) is the
+encoded continuation, the candidate begins with code
+\(\pair 3{\pair 1u}\), which exceeds \(\pair30=6\).
+This accounts for the search beginning at 7.
+
+\section{The two distinguished axioms}\label{sec:replacement}
+
+We work in the native membership structures used to interpret the
+common part of the calculus. Their base supplies irreflexivity and
+extensionality, a container axiom, and definable collection. The
+container clause puts any given set in a larger set closed under taking
+elements, with a container for all subsets of each of its elements.
+Collection yields definable separation by collecting the outputs
+of the partial relation \(x\mapsto x\) restricted to the formula
+being separated. These operations and extensionality give the finite
+sets, products and power sets used below. The hereditary well-founded
+part of a base model is a model of \(\ZF\) in the interpretation
+of~\cite{i0469}.
+
+\subsection{Choice from directed systems}
+
+Write \(x\subseteq_E y\) for
+\(\forall z\,(zEx\Rightarrow zEy)\) in a structure with membership \(E\).
+The revised choice sentence says that if \(A\) is progressive in the
+sense that
+\[
+ \forall x\in A\ \exists y\in A\ (x\in y\ \land\ x\subseteq_E y),
+\]
+then each \(a\in A\) lies in a directed subfamily \(B\subseteq_E A\).
+Here directed means that for every \(x,y\in B\) there is \(z\in B\)
+with \(x,y\in z\).
+
+In the predecessor's closed-choice axiom, the input is a represented
+relation \(R\) and a point \(a\). The axiom supplies a subrelation
+\(G\subseteq R\) and a domain \(D\) containing \(a\). At every
+\(x\in D\) with an outgoing \(R\)-edge, \(G\) has a unique outgoing
+edge and its endpoint belongs to \(D\). The pair used in the literal
+relation formula is determined by
+\[
+ s\in p\quad\Longleftrightarrow\quad
+ x\in s\ \land\ \forall z\in s\,(z=x\ \lor\ z=y).
+\]
+With finite pairing and extensionality this is the ordered pair
+\(\{\{x\},\{x,y\}\}\).
+
+\begin{proposition}\label{prop:choice}
+The old and revised choice sentences are equivalent in the native
+base models.
+\end{proposition}
+
+\begin{proof}
+For the forward direction, use separation on a power set to form the
+relation \(R\) of pairs \((x,y)\) in \(A\) satisfying
+\(x\in y\) and \(x\subseteq_E y\). Apply closed choice to \(R\) at \(a\).
+The successor relation \(G\) is total and functional on \(A\cap D\).
+In this intersection take the intersection of all \(G\)-closed
+subsets containing \(a\), expressed by separation. This gives an
+internally defined reachability set. Closure induction gives a common
+reachable successor of any two points in this set. To verify the
+inductive step, suppose \(x\) has successor \(x'\) and \(z\) is
+reachable from both \(x\) and \(y\). Functionality implies that
+either \(z=x\) or \(z\) is already reachable from \(x'\). In the
+first case \(x'\) serves as the new common successor. In the second,
+keep \(z\). Every \(G\)-edge satisfies membership and inclusion.
+Propagating these two facts along the closed set shows that any
+successor of the common point contains both original points. The reachability set is
+therefore the required directed subfamily.
+
+For the reverse direction, code internally finite paths in a serial
+relation starting at \(a\). The path codes are chosen so that extension
+is reflected by inclusion and one-step extension gives membership.
+The revised axiom gives a directed family of paths through the
+one-point path. In this coding, membership of one path code in
+another implies strict extension of the domain, as well as
+agreement on the shorter domain. Thus a common upper path
+extends both of the given paths, and directedness applied to a
+path twice yields a strictly longer path in the family. Internal
+induction on \(n\in\omega\) shows that some path in the family
+contains \(n\) in its domain. The union of the compatible paths
+is therefore a pointed sequence on the model's \(\omega\).
+
+To apply this to an arbitrary \(R\), take a set containing \(a\)
+and all endpoints of \(R\), and add self-edges at points without an
+outgoing edge. The pointed sequence now exists for the total
+relation. Use the first visit to \(x\) to select the edge to the
+next term whenever \(x\) has an outgoing \(R\)-edge. The set of
+times at which \(x\) is visited is a separated subset of internal
+\(\omega\). Its least member is obtained in the hereditary
+well-founded part, where Foundation applies. Least visits give
+uniqueness, and the next term remains in the range of the sequence.
+Discarding the added self-edges yields \(G\) and taking the range
+gives \(D\).
+\end{proof}
+
+\subsection{Rank stages and directed partial maps}
+
+The rank clause describes a transitive stage \(d\) and a family of
+tokens for partial pairs on \(d\). A pair from \(x\) to \(y\) in a
+family \(g\) is read by the formula
+\[
+ \operatorname{edge}_d(g,x,y)
+ \quad\Longleftrightarrow\quad
+ \exists t\in g\,\bigl(x\in t\ \land\
+       \exists u\in t\,(y\in u\ \land\ u\notin d)\bigr).
+ \tag{2}\label{eq:edge}
+\]
+All variables here range over the membership structure. For example,
+the stage condition is the existence of \(L\) with \(d\in L\)
+such that for each \(a\in L\) and \(x\in a\), there is \(b\in L\)
+satisfying \(x\subseteq b\) and
+\(\forall y\,(y\subseteq b\Rightarrow y\in a)\).
+The hereditary argument interprets this description by internally
+defined cumulative stages.
+
+There is an atomic layer and a predecessor condition for layers.
+At the atomic layer, two pairs in a common token agree on membership
+between their coordinates. The predecessor condition allows a token
+at a higher layer to be extended to a token one step lower which
+answers a specified point on either side. Answers and pairs remain
+in \(d\). The original rank sentence requires a seed family contained
+in the terminal family and an extension condition connecting them.
+The revision identifies the seed and terminal families and imposes
+internal directedness on the latter. In either sentence the terminal
+relation is total on \(d\) and moves a point \(x\in d\) satisfying
+\[
+  \forall a\in d\ \forall b\in a\ (b\subseteq x).
+\]
+
+\begin{proposition}\label{prop:rank}
+In the native base models the revised rank sentence is equivalent
+to the rank sentence used by I0-469.
+\end{proposition}
+
+\begin{proof}
+Start with the revised clauses. Work with the hereditary stage
+obtained from the stage condition. Directedness places pairs from
+any two terminal tokens in a common extension. The atomic and
+predecessor conditions give membership agreement for their
+coordinates. Totality supplies at least one image for each input.
+For uniqueness, place two alleged images in a common token and use
+the back conditions to test membership against every point of
+\(d\). Extensionality identifies the images. The same argument
+with the directions exchanged proves injectivity. Separation on a
+product gives the graph as an object of the hereditary model.
+
+For preservation of internally coded formulas, construct the
+layers by recursion on the model's natural numbers. At rank zero
+the token test checks atomic formulas. At a successor layer it
+checks atomic agreement and gives extension in both directions
+for one more quantified variable. A structural induction on the
+coded formula proves preservation at the layer covering its
+subformula indices. In the existential step, choose a witness
+on one side and use a predecessor extension to find its mate.
+Apply the induction hypothesis to the remaining formula. The
+other direction uses the predecessor extension with the sides
+exchanged. This supplies the layer argument for unary formulas.
+The stage has a represented pairing operation. Using its ordinal
+and finite stages, one first obtains preservation of the pairing
+and then packages two coordinates into one. Internal induction on
+arity yields preservation for every internally finite tuple.
+The set-coded graph is consequently elementary in the sense of
+the original rank witness. By~\eqref{eq:edge} it retains the
+specified moving point.
+
+In the other direction, start with the original elementary graph.
+Inside the hereditary model form finite type bases. At rank zero,
+the basis tests equality and membership among coordinates. For the
+successor basis, use the preceding basis in one more variable and
+record which Boolean signatures have a witness in that variable.
+Taking power sets gives the sets of signatures and separation
+gives the sets of tuples belonging to each signature. This
+recursion is internal, both in formula depth and in the number of
+variables. Elementarity implies that a tuple and its pointwise
+image agree on every resulting test. The finite partial graphs
+and the type-matching pairs give the atomic and predecessor
+families. Their terminal family admits common extensions by
+putting the finite pieces together. Its union reads the original
+graph, so the terminal family is total and moves the required
+point. The resulting witnesses lie in the hereditary part.
+The revised clauses transfer to the ambient structure.
+Membership tests on the witnesses are bounded by hereditary
+parameters, and subsets of those parameters are hereditary.
+\end{proof}
+
+\subsection{Replacement in arithmetic proof books}
+
+Propositions~\ref{prop:choice} and~\ref{prop:rank} give four fixed
+derivations. Each calculus derives the choice and rank sentences
+of the other. To obtain the derivations, interpret the actual
+closed, named formulas in the base models. Apply first-order
+completeness to the corresponding consequences and translate the
+proofs into the numerical calculus. The literal formula codes are
+fixed by the word semantics of the extra command.
+
+For \(C=C_0,C_1\), let \(\Prv_C(f)\) be the represented predicate
+that some coded proof book has last formula \(f\).
+The book is a coded sequence with certificates for its earlier-line
+references. An axiom line includes its parameters and the identity
+of the axiom used. A generalization has one earlier-line reference
+and modus ponens has two. The graph of the closed formula codes is
+represented by their expression trees, so the proof-book predicate
+has a \(\Sigma_1\) definition with one free variable \(f\).
+
+\begin{lemma}\label{lem:replacement}
+In every model \(A\models\PA\), for every \(f\in A\),
+\[
+  A\models \Prv_{C_0}(f)\leftrightarrow\Prv_{C_1}(f).
+\]
+In particular, writing \(\Refutable_i=\Prv_{C_i}(1)\), one has
+\(\PA\vdash\Refutable_0\leftrightarrow\Refutable_1\).
+\end{lemma}
+
+\begin{proof}
+A fixed standard proof of a distinguished axiom yields a true
+closed \(\Sigma_1\) assertion about its numerical proof code.
+The \(\Sigma_1\)-completeness of arithmetic interprets this
+assertion in each PA model. Thus the four fixed derivations are
+available when reasoning about proofs with internal indices.
+
+Fix an internal book of \(C_0\). For each prefix of the book,
+assert that its earlier conclusions have proof witnesses in \(C_1\).
+The assertion is represented by a bounded family of witnesses and
+can be used in internal induction. At a common head, use the
+permutation of the head list. At a guarded conjunction, compose
+the proof for the revised conjunction with the fixed implicational
+derivation from Section~\ref{sec:calculus}. At either distinguished
+axiom, use its lifted proof. Modus ponens combines the two
+previously obtained witnesses, and generalization appends the
+generalization line to its witness. The induction covers the
+model's whole book, and gives a \(C_1\) witness for \(f\).
+The same argument in the other direction exchanges the four
+fixed derivations and reverses the head permutation and the
+implication between conjunctions. Apply first-order completeness
+for arithmetic to the resulting equivalence at \(f=1\).
+\end{proof}
+
+\section{Calibration in Peano arithmetic}\label{sec:calibration}
+
+\subsection{Coded histories}
+
+A history has an internal length \(n+1\) and consists of codes for
+the state and two binary stacks at times \(0,\ldots,n\). Its
+validity says that the first entry is the blank configuration,
+every adjacent pair satisfies the transition relation, and the
+last entry has no outgoing row. The row relation uses the finite
+table in Appendix~\ref{app:table} together with the stack updates
+of Section~\ref{sec:machine}. Coded histories give a closed
+\(\Sigma_1\) sentence \(h\) for the existence of such a run.
+Over \(\Nat\) this is exactly actual blank-tape halting.
+Interpretation of addition, multiplication and finite sequence
+coding in the internal natural numbers of any ZF model gives
+the claimed semantics of \(h^\omega\).
+
+In an arithmetic model let
+\(\mathcal A(n,q,s)\) mean that the literal computation reaches a
+command boundary with next candidate \(n\), pending queue \(q\),
+and store \(s\). The relation is \(\Sigma_1\) on numerical codes.
+The first boundary is \(\mathcal A(7,0,s_0)\), with the initial
+store described above. At a boundary the next packet to decode and
+the next value of the candidate counter are respectively
+\[
+ P(n,q)=
+ \begin{cases}
+ n,&q=0,\\
+ q-1,&q>0,
+ \end{cases}
+ \qquad
+ N(n,q)=
+ \begin{cases}
+ n+1,&q=0,\\
+ n,&q>0.
+ \end{cases}
+\]
+Decoding \(P(n,q)\) yields a command and a tail \(r\) with
+\(r\le P(n,q)\). The tape simulation of the command either reaches
+the terminal state when its store effect is a halt, or reaches
+\(\mathcal A(N(n,q),r,s')\) with the calculated new store \(s'\).
+The formula is the same for internally finite register lengths
+because the simulation lemmas concern arbitrary elements of
+the arithmetic model.
+
+\subsection{The candidate induction}
+
+Let \(I(s)\) be a \(\Sigma_1\) predicate that the command transition
+preserves, whenever it is defined. For a bound \(b\) put
+\[
+ B_I(n,b)\ \Longleftrightarrow\
+ \exists q,s\,(q\le b\ \land\ \mathcal A(n,q,s)\ \land\ I(s)).
+\]
+Suppose that every boundary with \(I(s)\) has a nonhalting
+transition to a boundary with \(I(s')\). If \(q>0\), the next queue
+is at most \(q-1\), and the candidate index stays fixed.
+If \(q=0\), the queue is already empty. Induction on
+\(j\le b\) yields \(B_I(n,b-j)\) from \(B_I(n,b)\), so in particular
+\(B_I(n,0)\). From an empty queue, one step starts the next
+candidate and produces some new queue bound. Apply the draining
+argument to obtain \(B_I(n+1,0)\). A second induction now gives
+\(B_I(n,0)\) for every \(n\ge7\) from the initial boundary.
+The existential assertions used in both inductions are
+\(\Sigma_1\), and the argument works with internal \(b\), \(j\)
+and \(n\).
+
+\begin{proposition}\label{prop:calibration}
+For the literal 387-state machine,
+\[
+  \PA\vdash h\leftrightarrow\Refutable_1.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a model of \(\PA\). Suppose first there is no internal
+\(C_1\)-refutation. The validity predicate of the formula store is
+preserved by all the commands, and the test for \(1\) cannot
+succeed. Thus the candidate induction applies with store
+validity. A halting history would bound the candidate counter at
+all reachable boundaries. Indeed a deterministic history must
+agree with the halting one on its common prefix, and a boundary
+cannot occur past its terminal configuration. The arithmetic
+register bound along that history bounds the counter. Since the
+induction reaches a fresh candidate beyond any such bound, no
+halting history exists.
+
+Now suppose there is a \(C_1\)-refutation and assume there is no halting history. The command simulation then
+always gives a next boundary. Apply the candidate induction with
+\(I(s)\) the always true predicate. The compiler for the
+refutation supplies a candidate at least \(7\). Visit that
+candidate with an empty queue. As its encoded word is decoded,
+induct on the internal position in the word. At each position the
+decoded tail is the queue for the next command, and the tape
+store agrees with the compiled execution at that position.
+When the compiler performs the final refutation test, the
+simulation gives a halting history. This contradicts the
+assumption. Both implications hold in every PA model, so
+first-order completeness yields the displayed derivation.
+\end{proof}
+
+\section{Proof of independence}\label{sec:independence}
+
+The 469-state calibration~\cite{i0469} gives
+\(\PA\vdash h_{469}\leftrightarrow\Refutable_0\).
+Compose this with Lemma~\ref{lem:replacement} and
+Proposition~\ref{prop:calibration} to obtain~\eqref{eq:introcal}.
+In particular the two machines halt under the same condition in
+\(\Nat\). The equivalence also translates to every model of
+\(\ZF\), since its arithmetic interprets \(\PA\).
+
+For clarity, the predecessor argument uses an auxiliary rank and
+choice theory \(S\). Under \(\Con(T)\), the predecessor
+establishes \(\Con(S)\) and actual nonhalting of its machine.
+The preservation construction sends a countable model of \(S\)
+satisfying \(h_{469}^{\omega}\) to a model of \(T\) satisfying
+the same sentence, using a set-forcing interpretation. By
+countable completeness, a proof of
+\(\neg h_{469}^{\omega}\) in \(T\) would give one in \(S\).
+The arithmetized proof search for \(S\) then yields a proof of
+the consistency sentence of its own effective arithmetic
+companion in that companion. Consistency of \(S\) supplies
+consistency of the companion, and G\"odel's second
+incompleteness theorem excludes the proof~\cite{goedel,i0469}.
+We use the predecessor's preservation and incompleteness
+theorems for its exact halting sentence.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The representation of \(h\) and \(H\) follows from the history
+construction. If \(T\) is consistent, the 469-state machine does
+not halt. By soundness of \(\PA\) in the standard natural numbers
+and~\eqref{eq:introcal}, \(M\) does not halt either. If \(T\)
+proved \(\neg H\), the translation of~\eqref{eq:introcal}
+would give a \(T\)-proof of \(\neg h_{469}^{\omega}\).
+The predecessor's argument just recalled rules out that proof.
+
+If \(T\) is arithmetically \(\Sigma_1\)-sound, it is consistent,
+since inconsistency would give it a proof of the interpretation
+of \(0=1\). If \(T\vdash H\), then
+\(\Nat\models h\) by arithmetic \(\Sigma_1\)-soundness. This
+would be a finite blank-tape halting history, contrary to the
+nonhalting result. The consistency case also gives
+\(T\nvdash\neg H\).
+\end{proof}
+
+\section{Formal verification}
+
+The Lean development presents the theorem for the table in
+Appendix~\ref{app:table}. Its standalone statement includes the
+interpretation of the halting sentence and both conditional
+conclusions. The proof checks the literal decoder and startup,
+the simulation of the store commands, the equivalence of the
+choice and rank sentences, and the internal proof replacement and
+candidate induction. The compared theorem is
+\code{I0_387.Standalone.exactClaim}, and the intermediate
+arithmetic biconditional is
+\code{I0_387Native.pa_halting_equivalence}. The axiom audit permits
+propositional extensionality, classical choice, and quotient
+soundness in Lean's metatheory. The consistency and soundness of
+\(T\) occur as hypotheses of the theorem.
+
+\paragraph{Acknowledgments.}
+The formalization builds on the I0-469 and I0-451 developments in
+the BusyBeaver repository. ChatGPT assisted with the Lean
+formalization, verification, and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{i0469}
+James Chang.
+\emph{Direct ZFC+\(I_0\): 469 physical states}.
+Proof notes and Lean formalization, BusyBeaver repository.
+\url{https://github.com/jamesyc/BusyBeaver/tree/main/I0-469}.
+
+\bibitem{goedel}
+Kurt G\"odel.
+\"Uber formal unentscheidbare S\"atze der \emph{Principia Mathematica}
+und verwandter Systeme I.
+\emph{Monatshefte f\"ur Mathematik und Physik} 38 (1931), 173--198.
+
+\bibitem{schlutzenberg}
+Farmer Schlutzenberg.
+On the consistency of ZF with an elementary embedding from
+\(V_{\lambda+2}\) into \(V_{\lambda+2}\).
+\url{https://arxiv.org/abs/2006.01077}.
+
+\bibitem{yedidia}
+Adam Yedidia and Scott Aaronson.
+A relatively small Turing machine whose behavior is independent of
+set theory.
+\url{https://arxiv.org/abs/1605.04343}.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The transition table}\label{app:table}
+
+The two triples in each group give \(\delta(q,0)\) and \(\delta(q,1)\).
+Each triple has the form \((w,D,t)\), for the written bit, the move
+direction, and the target state. The machine starts in state \(0\)
+and has no rows at state \(387\).
+
+\newcommand{\MachineState}[7]{#1 & \((#2,\mathsf{#3},#4)\) & \((#5,\mathsf{#6},#7)\)}
+\newcommand{\MachineBlock}[2]{%
+  \subsection*{States #1}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}rcc@{\qquad}rcc@{\qquad}rcc@{}}
+  \toprule
+  \(q\) & \(\delta(q,0)\) & \(\delta(q,1)\) &
+  \(q\) & \(\delta(q,0)\) & \(\delta(q,1)\) &
+  \(q\) & \(\delta(q,0)\) & \(\delta(q,1)\) \\
+  \midrule
+  #2
+  \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+% BEGIN TRANSITION TABLE
+\MachineBlock{0--98}{
+  \MachineState{0}{1}{L}{62}{0}{R}{49} & \MachineState{33}{0}{R}{53}{0}{R}{54} & \MachineState{66}{0}{R}{88}{1}{R}{11} \\
+  \MachineState{1}{0}{L}{2}{1}{L}{69} & \MachineState{34}{0}{R}{55}{0}{R}{56} & \MachineState{67}{0}{R}{48}{1}{R}{67} \\
+  \MachineState{2}{0}{R}{3}{1}{L}{69} & \MachineState{35}{0}{R}{57}{1}{R}{58} & \MachineState{68}{0}{R}{89}{1}{R}{90} \\
+  \MachineState{3}{0}{R}{3}{1}{R}{182} & \MachineState{36}{1}{R}{39}{1}{L}{59} & \MachineState{69}{0}{L}{91}{1}{L}{69} \\
+  \MachineState{4}{0}{R}{5}{1}{R}{6} & \MachineState{37}{0}{R}{60}{0}{R}{49} & \MachineState{70}{1}{L}{27}{1}{R}{92} \\
+  \MachineState{5}{0}{R}{7}{1}{R}{8} & \MachineState{38}{0}{R}{61}{0}{R}{62} & \MachineState{71}{0}{R}{93}{1}{R}{71} \\
+  \MachineState{6}{0}{R}{9}{1}{R}{10} & \MachineState{39}{0}{R}{63}{1}{R}{39} & \MachineState{72}{0}{R}{52}{1}{R}{72} \\
+  \MachineState{7}{0}{R}{11}{1}{R}{12} & \MachineState{40}{0}{R}{56}{1}{R}{40} & \MachineState{73}{0}{R}{78}{1}{R}{73} \\
+  \MachineState{8}{0}{L}{13}{1}{L}{14} & \MachineState{41}{0}{R}{64}{1}{R}{59} & \MachineState{74}{1}{L}{69}{1}{R}{94} \\
+  \MachineState{9}{0}{R}{15}{0}{R}{16} & \MachineState{42}{0}{L}{65}{1}{L}{66} & \MachineState{75}{0}{R}{36}{1}{R}{95} \\
+  \MachineState{10}{0}{R}{17}{1}{R}{18} & \MachineState{43}{1}{L}{43}{0}{R}{67} & \MachineState{76}{1}{R}{67}{0}{R}{49} \\
+  \MachineState{11}{0}{R}{19}{1}{R}{20} & \MachineState{44}{0}{R}{43}{1}{R}{41} & \MachineState{77}{0}{R}{96}{1}{R}{77} \\
+  \MachineState{12}{0}{R}{21}{1}{R}{22} & \MachineState{45}{0}{R}{68}{1}{R}{20} & \MachineState{78}{0}{R}{67}{1}{R}{78} \\
+  \MachineState{13}{0}{R}{23}{1}{R}{24} & \MachineState{46}{1}{L}{46}{0}{L}{69} & \MachineState{79}{0}{R}{97}{0}{R}{40} \\
+  \MachineState{14}{0}{R}{25}{1}{R}{26} & \MachineState{47}{0}{R}{70}{0}{R}{16} & \MachineState{80}{0}{R}{98}{0}{R}{49} \\
+  \MachineState{15}{1}{L}{27}{1}{R}{28} & \MachineState{48}{0}{R}{71}{1}{R}{48} & \MachineState{81}{0}{R}{53}{0}{R}{29} \\
+  \MachineState{16}{0}{R}{29}{1}{R}{16} & \MachineState{49}{0}{R}{72}{1}{R}{49} & \MachineState{82}{1}{L}{60}{0}{R}{49} \\
+  \MachineState{17}{0}{R}{30}{1}{R}{31} & \MachineState{50}{1}{R}{73}{0}{R}{49} & \MachineState{83}{0}{R}{62}{0}{R}{39} \\
+  \MachineState{18}{0}{R}{32}{1}{R}{33} & \MachineState{51}{0}{R}{39}{1}{R}{51} & \MachineState{84}{0}{R}{99}{1}{R}{84} \\
+  \MachineState{19}{0}{R}{30}{1}{R}{34} & \MachineState{52}{0}{R}{62}{1}{R}{52} & \MachineState{85}{0}{R}{100}{0}{R}{52} \\
+  \MachineState{20}{0}{R}{35}{1}{R}{36} & \MachineState{53}{1}{L}{74}{1}{R}{75} & \MachineState{86}{0}{L}{101}{1}{L}{102} \\
+  \MachineState{21}{0}{R}{37}{1}{R}{38} & \MachineState{54}{0}{R}{49}{1}{R}{54} & \MachineState{87}{1}{L}{43}{1}{R}{103} \\
+  \MachineState{22}{1}{R}{39}{0}{R}{40} & \MachineState{55}{1}{L}{76}{0}{R}{39} & \MachineState{88}{0}{R}{104}{1}{R}{45} \\
+  \MachineState{23}{0}{R}{24}{1}{R}{41} & \MachineState{56}{0}{R}{77}{1}{R}{56} & \MachineState{89}{1}{R}{99}{1}{L}{19} \\
+  \MachineState{24}{0}{R}{41}{1}{R}{42} & \MachineState{57}{1}{R}{78}{0}{R}{52} & \MachineState{90}{0}{R}{55}{0}{L}{52} \\
+  \MachineState{25}{1}{L}{43}{1}{R}{44} & \MachineState{58}{0}{R}{79}{1}{R}{80} & \MachineState{91}{0}{L}{105}{1}{L}{69} \\
+  \MachineState{26}{0}{R}{45}{1}{R}{11} & \MachineState{59}{0}{R}{57}{1}{R}{81} & \MachineState{92}{0}{R}{106}{1}{R}{107} \\
+  \MachineState{27}{1}{L}{27}{1}{L}{46} & \MachineState{60}{1}{L}{27}{1}{R}{82} & \MachineState{93}{1}{R}{108}{1}{R}{93} \\
+  \MachineState{28}{0}{R}{45}{1}{R}{47} & \MachineState{61}{0}{R}{83}{1}{R}{0} & \MachineState{94}{1}{L}{32}{0}{R}{63} \\
+  \MachineState{29}{0}{R}{40}{1}{R}{29} & \MachineState{62}{0}{R}{16}{1}{R}{62} & \MachineState{95}{0}{R}{82}{0}{R}{84} \\
+  \MachineState{30}{1}{R}{48}{0}{R}{49} & \MachineState{63}{0}{R}{84}{1}{R}{63} & \MachineState{96}{0}{L}{109}{1}{R}{110} \\
+  \MachineState{31}{0}{R}{18}{1}{R}{50} & \MachineState{64}{0}{R}{85}{1}{R}{58} & \MachineState{97}{1}{L}{53}{1}{R}{111} \\
+  \MachineState{32}{1}{R}{51}{0}{R}{52} & \MachineState{65}{0}{R}{86}{1}{R}{87} & \MachineState{98}{1}{L}{112}{0}{R}{67} \\
+}
+
+\clearpage
+
+\MachineBlock{99--197}{
+  \MachineState{99}{0}{R}{73}{1}{R}{99} & \MachineState{132}{0}{R}{104}{1}{R}{11} & \MachineState{165}{0}{R}{172}{1}{R}{173} \\
+  \MachineState{100}{0}{L}{81}{1}{R}{113} & \MachineState{133}{0}{L}{142}{1}{L}{69} & \MachineState{166}{0}{R}{174}{1}{R}{175} \\
+  \MachineState{101}{0}{R}{114}{1}{R}{115} & \MachineState{134}{0}{R}{143}{1}{R}{144} & \MachineState{167}{0}{R}{176}{1}{R}{177} \\
+  \MachineState{102}{0}{R}{116}{1}{R}{117} & \MachineState{135}{0}{R}{41}{1}{R}{23} & \MachineState{168}{0}{R}{178}{1}{R}{76} \\
+  \MachineState{103}{0}{L}{118}{1}{L}{119} & \MachineState{136}{0}{R}{21}{0}{R}{39} & \MachineState{169}{0}{R}{179}{1}{R}{134} \\
+  \MachineState{104}{0}{R}{50}{1}{R}{120} & \MachineState{137}{0}{R}{145}{1}{R}{146} & \MachineState{170}{0}{L}{180}{1}{L}{181} \\
+  \MachineState{105}{0}{L}{121}{1}{L}{69} & \MachineState{138}{1}{L}{147}{1}{R}{108} & \MachineState{171}{0}{L}{1}{1}{L}{69} \\
+  \MachineState{106}{0}{R}{122}{1}{R}{123} & \MachineState{139}{0}{R}{129}{1}{R}{148} & \MachineState{172}{0}{R}{184}{1}{R}{185} \\
+  \MachineState{107}{0}{R}{124}{0}{R}{16} & \MachineState{140}{0}{R}{149}{1}{R}{122} & \MachineState{173}{0}{R}{186}{1}{R}{187} \\
+  \MachineState{108}{1}{L}{110}{0}{R}{93} & \MachineState{141}{0}{R}{150}{1}{R}{151} & \MachineState{174}{0}{R}{188}{1}{R}{189} \\
+  \MachineState{109}{1}{L}{46}{1}{L}{109} & \MachineState{142}{0}{L}{152}{1}{L}{69} & \MachineState{175}{0}{R}{190}{1}{R}{191} \\
+  \MachineState{110}{0}{L}{125}{0}{L}{126} & \MachineState{143}{0}{R}{89}{1}{R}{18} & \MachineState{176}{0}{R}{192}{1}{R}{193} \\
+  \MachineState{111}{1}{L}{95}{1}{R}{22} & \MachineState{144}{0}{R}{44}{1}{R}{26} & \MachineState{177}{0}{R}{194}{1}{R}{195} \\
+  \MachineState{112}{1}{R}{84}{0}{R}{203} & \MachineState{145}{0}{R}{386}{1}{R}{153} & \MachineState{178}{0}{R}{196}{1}{R}{197} \\
+  \MachineState{113}{0}{R}{43}{1}{R}{43} & \MachineState{146}{0}{R}{154}{0}{R}{16} & \MachineState{179}{0}{R}{18}{1}{R}{198} \\
+  \MachineState{114}{0}{R}{127}{1}{R}{104} & \MachineState{147}{0}{L}{69}{1}{L}{147} & \MachineState{180}{0}{R}{199}{1}{R}{183} \\
+  \MachineState{115}{0}{L}{128}{1}{R}{129} & \MachineState{148}{0}{L}{155}{1}{L}{156} & \MachineState{181}{0}{R}{200}{1}{R}{201} \\
+  \MachineState{116}{0}{R}{130}{1}{R}{130} & \MachineState{149}{0}{R}{42}{1}{R}{104} & \MachineState{182}{0}{R}{202}{0}{L}{112} \\
+  \MachineState{117}{0}{R}{24}{1}{R}{131} & \MachineState{150}{0}{R}{11}{1}{R}{11} & \MachineState{183}{0}{R}{45}{1}{R}{204} \\
+  \MachineState{118}{0}{R}{42}{1}{R}{129} & \MachineState{151}{0}{R}{41}{1}{R}{41} & \MachineState{184}{0}{R}{206}{1}{R}{207} \\
+  \MachineState{119}{0}{R}{132}{1}{R}{45} & \MachineState{152}{0}{L}{157}{1}{L}{69} & \MachineState{185}{0}{R}{208}{1}{R}{209} \\
+  \MachineState{120}{0}{R}{90}{1}{R}{20} & \MachineState{153}{0}{L}{52}{1}{R}{159} & \MachineState{186}{0}{R}{210}{1}{R}{211} \\
+  \MachineState{121}{0}{L}{133}{1}{L}{69} & \MachineState{154}{1}{L}{27}{1}{R}{160} & \MachineState{187}{0}{R}{115}{1}{R}{212} \\
+  \MachineState{122}{0}{L}{134}{1}{L}{135} & \MachineState{155}{0}{R}{161}{1}{R}{162} & \MachineState{188}{0}{R}{189}{1}{R}{122} \\
+  \MachineState{123}{0}{R}{387}{1}{R}{136} & \MachineState{156}{0}{R}{163}{1}{R}{161} & \MachineState{189}{0}{L}{213}{1}{L}{214} \\
+  \MachineState{124}{1}{L}{27}{1}{R}{137} & \MachineState{157}{0}{L}{164}{1}{L}{69} & \MachineState{190}{0}{R}{206}{1}{R}{215} \\
+  \MachineState{125}{0}{L}{96}{1}{L}{125} & \MachineState{158}{0}{R}{166}{1}{R}{167} & \MachineState{191}{0}{R}{170}{1}{R}{216} \\
+  \MachineState{126}{0}{L}{138}{1}{R}{126} & \MachineState{159}{1}{L}{69}{0}{R}{56} & \MachineState{192}{0}{R}{217}{1}{R}{218} \\
+  \MachineState{127}{1}{L}{43}{1}{R}{41} & \MachineState{160}{0}{R}{168}{1}{R}{169} & \MachineState{193}{0}{R}{219}{1}{R}{220} \\
+  \MachineState{128}{0}{R}{42}{1}{R}{139} & \MachineState{161}{0}{R}{114}{1}{R}{170} & \MachineState{194}{0}{R}{221}{1}{R}{222} \\
+  \MachineState{129}{0}{R}{43}{1}{R}{103} & \MachineState{162}{0}{R}{103}{1}{R}{104} & \MachineState{195}{0}{R}{223}{0}{R}{48} \\
+  \MachineState{130}{0}{R}{43}{1}{R}{129} & \MachineState{163}{0}{R}{148}{1}{R}{87} & \MachineState{196}{0}{R}{224}{1}{R}{225} \\
+  \MachineState{131}{0}{L}{140}{1}{L}{141} & \MachineState{164}{0}{L}{171}{1}{L}{69} & \MachineState{197}{0}{R}{226}{1}{R}{227} \\
+}
+
+\clearpage
+
+\MachineBlock{198--296}{
+  \MachineState{198}{0}{R}{20}{1}{R}{104} & \MachineState{231}{0}{R}{201}{1}{R}{235} & \MachineState{264}{0}{L}{295}{1}{R}{104} \\
+  \MachineState{199}{0}{R}{117}{1}{R}{213} & \MachineState{232}{0}{R}{170}{1}{R}{238} & \MachineState{265}{0}{R}{214}{1}{R}{117} \\
+  \MachineState{200}{0}{R}{201}{1}{R}{41} & \MachineState{233}{0}{R}{238}{1}{L}{212} & \MachineState{266}{0}{R}{103}{1}{R}{296} \\
+  \MachineState{201}{0}{R}{115}{1}{R}{45} & \MachineState{234}{0}{R}{103}{1}{R}{45} & \MachineState{267}{0}{R}{114}{1}{R}{116} \\
+  \MachineState{202}{1}{L}{69}{1}{R}{228} & \MachineState{235}{0}{R}{103}{1}{R}{115} & \MachineState{268}{0}{R}{117}{1}{R}{42} \\
+  \MachineState{203}{0}{R}{229}{1}{R}{184} & \MachineState{236}{0}{R}{180}{1}{R}{262} & \MachineState{269}{0}{R}{234}{1}{R}{208} \\
+  \MachineState{204}{0}{R}{230}{1}{R}{231} & \MachineState{237}{0}{R}{263}{1}{R}{264} & \MachineState{270}{0}{R}{42}{1}{R}{150} \\
+  \MachineState{205}{0}{R}{232}{1}{R}{233} & \MachineState{238}{0}{R}{117}{1}{L}{265} & \MachineState{271}{0}{R}{101}{1}{R}{264} \\
+  \MachineState{206}{0}{R}{213}{1}{R}{11} & \MachineState{239}{0}{R}{266}{1}{R}{65} & \MachineState{272}{0}{R}{149}{1}{R}{297} \\
+  \MachineState{207}{0}{R}{234}{1}{R}{211} & \MachineState{240}{0}{R}{181}{1}{R}{65} & \MachineState{273}{0}{R}{268}{1}{R}{298} \\
+  \MachineState{208}{0}{R}{115}{1}{L}{156} & \MachineState{241}{0}{R}{183}{1}{R}{267} & \MachineState{274}{0}{R}{299}{1}{R}{214} \\
+  \MachineState{209}{0}{R}{235}{1}{R}{161} & \MachineState{242}{0}{R}{101}{1}{R}{156} & \MachineState{275}{0}{R}{300}{1}{R}{301} \\
+  \MachineState{210}{0}{R}{236}{1}{R}{237} & \MachineState{243}{0}{R}{86}{1}{R}{150} & \MachineState{276}{0}{R}{302}{1}{R}{89} \\
+  \MachineState{211}{0}{R}{115}{1}{R}{150} & \MachineState{244}{0}{L}{180}{1}{R}{268} & \MachineState{277}{0}{R}{36}{1}{R}{302} \\
+  \MachineState{212}{0}{R}{102}{1}{R}{238} & \MachineState{245}{0}{L}{242}{1}{L}{128} & \MachineState{278}{1}{L}{112}{0}{R}{39} \\
+  \MachineState{213}{0}{R}{214}{1}{R}{216} & \MachineState{246}{0}{R}{269}{1}{R}{270} & \MachineState{279}{0}{R}{13}{1}{R}{303} \\
+  \MachineState{214}{0}{R}{44}{1}{R}{151} & \MachineState{247}{0}{R}{271}{1}{R}{272} & \MachineState{280}{0}{R}{304}{1}{R}{305} \\
+  \MachineState{215}{0}{R}{239}{1}{R}{240} & \MachineState{248}{0}{L}{273}{1}{R}{274} & \MachineState{281}{0}{R}{279}{1}{R}{306} \\
+  \MachineState{216}{0}{R}{214}{1}{R}{114} & \MachineState{249}{0}{R}{275}{0}{R}{73} & \MachineState{282}{0}{R}{307}{1}{R}{308} \\
+  \MachineState{217}{0}{R}{241}{1}{R}{242} & \MachineState{250}{0}{R}{276}{1}{R}{277} & \MachineState{283}{0}{R}{309}{1}{R}{310} \\
+  \MachineState{218}{0}{R}{243}{1}{R}{187} & \MachineState{251}{0}{R}{278}{0}{R}{16} & \MachineState{284}{0}{R}{311}{1}{R}{312} \\
+  \MachineState{219}{0}{R}{244}{1}{R}{135} & \MachineState{252}{0}{R}{279}{1}{R}{280} & \MachineState{285}{0}{R}{313}{1}{R}{88} \\
+  \MachineState{220}{0}{R}{245}{1}{R}{237} & \MachineState{253}{0}{R}{281}{1}{R}{282} & \MachineState{286}{0}{L}{117}{1}{R}{132} \\
+  \MachineState{221}{0}{R}{41}{1}{R}{246} & \MachineState{254}{0}{R}{283}{1}{R}{220} & \MachineState{287}{0}{R}{74}{1}{R}{314} \\
+  \MachineState{222}{0}{R}{247}{1}{R}{248} & \MachineState{255}{0}{R}{284}{1}{R}{285} & \MachineState{288}{1}{L}{27}{0}{R}{54} \\
+  \MachineState{223}{0}{R}{249}{0}{R}{48} & \MachineState{256}{0}{R}{286}{1}{R}{8} & \MachineState{289}{0}{R}{315}{1}{R}{151} \\
+  \MachineState{224}{0}{R}{250}{1}{R}{251} & \MachineState{257}{0}{R}{287}{1}{R}{288} & \MachineState{290}{0}{R}{316}{1}{R}{101} \\
+  \MachineState{225}{0}{R}{252}{1}{R}{253} & \MachineState{258}{0}{R}{153}{1}{R}{289} & \MachineState{291}{0}{R}{231}{1}{R}{317} \\
+  \MachineState{226}{0}{R}{254}{1}{R}{255} & \MachineState{259}{0}{R}{151}{1}{R}{290} & \MachineState{292}{0}{R}{299}{1}{R}{122} \\
+  \MachineState{227}{0}{R}{256}{1}{R}{41} & \MachineState{260}{0}{R}{291}{1}{R}{274} & \MachineState{293}{0}{R}{318}{1}{R}{243} \\
+  \MachineState{228}{0}{R}{4}{1}{R}{257} & \MachineState{261}{0}{R}{87}{1}{R}{208} & \MachineState{294}{0}{L}{214}{1}{R}{151} \\
+  \MachineState{229}{0}{R}{258}{1}{R}{259} & \MachineState{262}{0}{R}{293}{1}{R}{245} & \MachineState{295}{0}{R}{319}{1}{R}{320} \\
+  \MachineState{230}{0}{R}{42}{1}{R}{261} & \MachineState{263}{0}{R}{294}{1}{R}{162} & \MachineState{296}{0}{R}{321}{1}{R}{322} \\
+}
+
+\clearpage
+
+\MachineBlock{297--386}{
+  \MachineState{297}{0}{R}{26}{1}{R}{323} & \MachineState{327}{0}{R}{344}{1}{R}{340} & \MachineState{357}{0}{R}{264}{1}{L}{364} \\
+  \MachineState{298}{0}{R}{324}{1}{R}{268} & \MachineState{328}{0}{R}{332}{1}{R}{88} & \MachineState{358}{0}{R}{131}{1}{R}{149} \\
+  \MachineState{299}{0}{R}{24}{1}{R}{162} & \MachineState{329}{0}{L}{140}{1}{R}{345} & \MachineState{359}{0}{R}{365}{1}{R}{244} \\
+  \MachineState{300}{0}{R}{325}{1}{R}{326} & \MachineState{330}{0}{R}{346}{1}{R}{347} & \MachineState{360}{0}{R}{366}{1}{R}{367} \\
+  \MachineState{301}{0}{R}{327}{1}{R}{328} & \MachineState{331}{0}{R}{114}{1}{R}{348} & \MachineState{361}{0}{R}{151}{1}{R}{368} \\
+  \MachineState{302}{0}{R}{40}{1}{R}{21} & \MachineState{332}{0}{R}{270}{1}{R}{104} & \MachineState{362}{0}{R}{264}{1}{R}{369} \\
+  \MachineState{303}{0}{R}{322}{1}{R}{44} & \MachineState{333}{0}{R}{349}{1}{L}{350} & \MachineState{363}{0}{R}{132}{1}{R}{317} \\
+  \MachineState{304}{0}{R}{329}{1}{R}{330} & \MachineState{334}{0}{R}{351}{1}{R}{347} & \MachineState{364}{0}{R}{312}{1}{R}{119} \\
+  \MachineState{305}{0}{R}{331}{1}{R}{332} & \MachineState{335}{0}{R}{352}{1}{L}{248} & \MachineState{365}{0}{R}{370}{1}{R}{41} \\
+  \MachineState{306}{0}{R}{14}{1}{L}{216} & \MachineState{336}{0}{R}{66}{1}{R}{353} & \MachineState{366}{0}{R}{264}{1}{R}{371} \\
+  \MachineState{307}{0}{R}{306}{1}{R}{14} & \MachineState{337}{1}{L}{112}{0}{R}{51} & \MachineState{367}{0}{R}{25}{1}{R}{372} \\
+  \MachineState{308}{0}{R}{237}{1}{L}{333} & \MachineState{338}{0}{R}{8}{1}{R}{312} & \MachineState{368}{0}{R}{373}{1}{R}{25} \\
+  \MachineState{309}{0}{R}{334}{1}{R}{140} & \MachineState{339}{0}{R}{317}{1}{R}{326} & \MachineState{369}{0}{R}{365}{1}{R}{364} \\
+  \MachineState{310}{0}{R}{324}{1}{R}{309} & \MachineState{340}{0}{R}{354}{1}{R}{155} & \MachineState{370}{1}{L}{43}{1}{R}{329} \\
+  \MachineState{311}{0}{R}{335}{1}{R}{336} & \MachineState{341}{0}{R}{129}{1}{R}{350} & \MachineState{371}{0}{R}{270}{1}{R}{244} \\
+  \MachineState{312}{0}{R}{44}{1}{R}{44} & \MachineState{342}{0}{R}{24}{1}{R}{149} & \MachineState{372}{0}{R}{319}{1}{R}{286} \\
+  \MachineState{313}{0}{R}{66}{1}{R}{294} & \MachineState{343}{0}{R}{128}{1}{R}{104} & \MachineState{373}{0}{R}{374}{1}{R}{307} \\
+  \MachineState{314}{0}{R}{337}{0}{R}{72} & \MachineState{344}{0}{R}{355}{1}{R}{342} & \MachineState{374}{0}{R}{333}{1}{R}{295} \\
+  \MachineState{315}{0}{R}{338}{1}{R}{214} & \MachineState{345}{0}{R}{11}{1}{L}{325} & \MachineState{375}{0}{R}{14}{1}{R}{122} \\
+  \MachineState{316}{0}{R}{339}{1}{R}{211} & \MachineState{346}{0}{R}{131}{1}{R}{356} & \MachineState{376}{0}{R}{375}{1}{R}{205} \\
+  \MachineState{317}{0}{L}{340}{1}{R}{188} & \MachineState{347}{0}{R}{268}{1}{R}{13} & \MachineState{377}{0}{R}{156}{1}{R}{376} \\
+  \MachineState{318}{0}{R}{161}{1}{R}{237} & \MachineState{348}{0}{R}{264}{1}{R}{357} & \MachineState{378}{0}{R}{325}{1}{R}{235} \\
+  \MachineState{319}{0}{R}{45}{1}{R}{141} & \MachineState{349}{0}{R}{358}{1}{R}{359} & \MachineState{379}{0}{R}{378}{1}{R}{122} \\
+  \MachineState{320}{0}{R}{149}{1}{R}{162} & \MachineState{350}{0}{R}{357}{1}{R}{265} & \MachineState{380}{0}{R}{260}{1}{R}{379} \\
+  \MachineState{321}{0}{R}{130}{1}{R}{270} & \MachineState{351}{0}{R}{320}{1}{R}{104} & \MachineState{381}{0}{R}{380}{1}{R}{199} \\
+  \MachineState{322}{0}{L}{325}{1}{R}{135} & \MachineState{352}{0}{R}{360}{1}{R}{144} & \MachineState{382}{0}{R}{203}{1}{R}{381} \\
+  \MachineState{323}{0}{R}{341}{1}{R}{292} & \MachineState{353}{0}{R}{361}{1}{R}{362} & \MachineState{383}{0}{R}{382}{1}{R}{183} \\
+  \MachineState{324}{0}{R}{13}{1}{R}{122} & \MachineState{354}{0}{R}{265}{1}{R}{234} & \MachineState{384}{0}{R}{383}{1}{R}{377} \\
+  \MachineState{325}{0}{R}{342}{1}{R}{343} & \MachineState{355}{0}{R}{345}{1}{L}{248} & \MachineState{385}{0}{R}{384}{1}{R}{165} \\
+  \MachineState{326}{0}{R}{118}{1}{R}{235} & \MachineState{356}{0}{R}{273}{1}{R}{363} & \MachineState{386}{0}{R}{385}{1}{R}{158} \\
+}
+
+% END TRANSITION TABLE
+
+\end{document}

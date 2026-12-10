@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Forcing.AmenableOrder
+public import Turing.SetTheory.Classes.DefinableMinima
 public import Turing.Equations.LocalRelationAlgebra
 public import Turing.SetTheory.Rank.StageSelector
 public import Turing.Equations.Ground
@@ -40,10 +40,10 @@ noncomputable def stageSelector : R :=
 noncomputable def stages : R :=
   ClassRelation.ofParameters [] (K).empty
     ((Definable.eq (S := (ClassRelation.square E G)) (n := 2) (i := 0) (j := 1) (by decide) (by decide)).and
-      (Definable.ex (Definable.rank (N := (K)) (n := 3) (i := 0) (j := 1) (by decide) (by decide))))
+      (Definable.ex (Definable.rank (N := (K).toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide))))
 
 noncomputable def embedding (j : V) : R :=
-  ClassRelation.ofParameters [j] (K).empty (Definable.graphValue (N := (K))
+  ClassRelation.ofParameters [j] (K).empty (Definable.graphValue (N := (K).toSquareContext)
     (n := 3) (i := 2) (j := 0) (k := 1) (by decide) (by decide) (by decide))
 
 noncomputable def select (r : R) : R := by

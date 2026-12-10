@@ -18,12 +18,12 @@ theorem successor_predecessor_unique {a b successor : V} (o : N.Ordinal successo
   rcases o.ordered.compare a b aIn bIn with less | eq | greater
   · have atSucc := (right b).mpr (Or.inr rfl)
     rcases (left b).mp atSucc with bad | eq
-    · exact (WellOrderOn.asymm N.toSetContext o.ordered aIn bIn less bad).elim
+    · exact (SquareContext.WellOrderOn.asymm N.toSquareContext o.ordered aIn bIn less bad).elim
     · exact eq.symm
   · exact eq
   · have atSucc := (left a).mpr (Or.inr rfl)
     rcases (right a).mp atSucc with bad | eq
-    · exact (WellOrderOn.asymm N.toSetContext o.ordered bIn aIn greater bad).elim
+    · exact (SquareContext.WellOrderOn.asymm N.toSquareContext o.ordered bIn aIn greater bad).elim
     · exact eq
 
 def PriorImage (i prior x : V) : Prop :=
@@ -38,8 +38,8 @@ def IterateStep (start i prior next : V) : Prop :=
 
 theorem priorImage_def {n i f x : Nat} (hi : i < n) (hf : f < n) (hx : x < n) :
     N.square.Definable n (fun env => N.PriorImage (env i) (env f) (env x)) := by
-  have ord := Definable.successor (N := N.toSetContext) (n := n + 1) (i := 0) (j := i + 1) (by omega) (by omega)
-  have lookup := Definable.graphValue (N := N.toSetContext) (n := n + 1) (i := f + 1) (j := 0) (k := x + 1)
+  have ord := Definable.successor (N := N.toSquareContext) (n := n + 1) (i := 0) (j := i + 1) (by omega) (by omega)
+  have lookup := Definable.graphValue (N := N.toSquareContext) (n := n + 1) (i := f + 1) (j := 0) (k := x + 1)
     (by omega) (by omega) (by omega)
   have active := Definable.active (N := N) (n := n + 1) (i := x + 1) (by omega)
   exact Definable.ex (ord.and (lookup.and active))
@@ -50,7 +50,7 @@ theorem onlyPriorImage_def {n i f x : Nat} (hi : i < n) (hf : f < n) (hx : x < n
   have same := Definable.eq (S := N.square) (n := n + 1) (i := 0) (j := x + 1) (by omega) (by omega)
   exact (N.priorImage_def hi hf hx).and (Definable.all (prior.implies same))
 
-theorem iterateStep_def : Definable.Relation4 N.toSetContext (N.IterateStep) := by
+theorem iterateStep_def : Definable.Relation4 N.toSquareContext (N.IterateStep) := by
   intro n s i f t hs hi hf ht
   have prior := N.onlyPriorImage_def (n := n + 1) (i := i + 1) (f := f + 1) (x := 0)
     (by omega) (by omega) (by omega)
@@ -79,7 +79,7 @@ theorem iterateStep_unique (start i prior u v : V)
   · exact (no₁ ⟨y,hy⟩).elim
   · exact eq₁.trans eq₂.symm
 
-noncomputable def iterateRecursor (w start : V) (omega : Internal.Omega N.mem w) : SetRecursion N.toSetContext :=
+noncomputable def iterateRecursor (w start : V) (omega : Internal.Omega N.mem w) : SetRecursion N.toSquareContext :=
   ⟨w, w, start, fun _ => N.mem, Definable.membership_relation, (N.omega_ordinal omega).ordered,
     N.IterateStep, N.iterateStep_def, N.iterateStep_exists start, N.iterateStep_unique start⟩
 
@@ -99,7 +99,7 @@ theorem iterate_successor {w start graph n a b : V} {omega : Internal.Omega N.me
     (active : N.square.activePoint a) :
     N.square.rel (M.constant .J) a b := by
   have nextIn := N.omega_succ omega nIn
-  have ord := (N.omega_ordinal omega).of_mem N.toSetContext nextIn
+  have ord := (N.omega_ordinal omega).of_mem N.toSquareContext nextIn
   obtain ⟨cut, prior, value, desc, previous, v, rule⟩ := sol.agrees (N.succ n) nextIn
   obtain ⟨_, _, one⟩ := sol.functionOn.1 (N.succ n) nextIn
   have valueEq := (one value v).trans (one b target).symm
@@ -129,10 +129,10 @@ theorem ordinal_iterates {w : V} (omega : Internal.Omega N.mem w) (start : N.Act
         N.square.rel (M.constant .J) a b := by
   obtain ⟨graph, solution⟩ := (N.iterateRecursor w start.val omega).solution_exists
   have atZero := N.iterate_zero solution
-  have desc := Definable.all ((Definable.graphValue (N := N.toSetContext) (n := 4) (i := 3) (j := 1) (k := 0)
+  have desc := Definable.all ((Definable.graphValue (N := N.toSquareContext) (n := 4) (i := 3) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)).implies
       ((Definable.active (N := N) (n := 4) (i := 0) (by decide)).and
-        (Definable.ordinal (N := N.toSetContext) (n := 4) (i := 0) (by decide))))
+        (Definable.ordinal (N := N.toSquareContext) (n := 4) (i := 0) (by decide))))
   have typed : ∀ n, N.mem n w → ∀ a, Internal.At N.mem graph n a → N.square.activePoint a ∧ N.Ordinal a := by
     apply N.omega_induction omega [graph] desc w
     · intro a atA

@@ -1,6 +1,7 @@
 module
 
-public import Turing.Arithmetic.Interpretation.StandardSyntax
+public import Turing.Arithmetic.Interpretation.OrdinarySyntax
+public import Foundation.FirstOrder.Arithmetic.Basic.Model
 
 /-! Evaluation of the marker translation on a definable subdomain. -/
 
@@ -49,6 +50,60 @@ omit [ORingStructure A] in
     rintro ⟨y, eq, hy⟩
     exact (Subtype.ext eq : y = x) ▸ hy,
     fun h => ⟨x, rfl, h⟩⟩
+
+namespace DomainReads
+
+/-- A faithful reading identifies the interpreted domain with the arithmetic carrier. -/
+noncomputable def faithfulEquiv (h : DomainReads ι e pr) (injective : Function.Injective pr) :
+    DomainAt ι e ≃ A :=
+  Equiv.ofBijective pr ⟨injective, h.surj⟩
+
+@[simp] theorem faithfulEquiv_apply (h : DomainReads ι e pr)
+    (injective : Function.Injective pr) (x : DomainAt ι e) :
+    h.faithfulEquiv injective x = pr x := rfl
+
+/-- In the faithful case equality of represented values is equality in the subtype. -/
+theorem faithful_represents (injective : Function.Injective pr) (out : W) (x : DomainAt ι e) :
+    Represents pr out (pr x) ↔ out = x.val := by
+  constructor
+  · rintro ⟨w, rfl, h⟩
+    rw [injective h]
+  · rintro rfl
+    exact ⟨x, rfl, rfl⟩
+
+/-- Restrict a faithful graph to the subtype to recover the unique-output condition
+used by direct interpretations. The ambient graph equivalence retains the output guard. -/
+theorem faithful_existsUnique (h : DomainReads ι e pr) (injective : Function.Injective pr)
+    (value : A) (graph : W → Prop) (exactGraph : ∀ out, graph out ↔ Represents pr out value) :
+    ∃! x : DomainAt ι e, graph x.val := by
+  obtain ⟨x, hx⟩ := h.surj value
+  refine ⟨x, (exactGraph _).mpr ((represents_val _ _).mpr hx), ?_⟩
+  intro y hy
+  exact injective (((represents_val _ _).mp ((exactGraph _).mp hy)).trans hx.symm)
+
+/-- A supplied setoid gives the quotient reading when it agrees exactly with the projection's kernel. -/
+noncomputable def quotientEquiv (h : DomainReads ι e pr) (s : Setoid (DomainAt ι e))
+    (kernel : ∀ x y, s.r x y ↔ pr x = pr y) : Quotient s ≃ A :=
+  Equiv.ofBijective (Quotient.lift pr (fun x y hxy => (kernel x y).mp hxy)) ⟨by
+    intro x y
+    induction x using Quotient.inductionOn
+    induction y using Quotient.inductionOn
+    exact fun e => Quotient.sound ((kernel _ _).mpr e)
+  , fun a => by
+    obtain ⟨x, rfl⟩ := h.surj a
+    exact ⟨Quotient.mk s x, rfl⟩⟩
+
+@[simp] theorem quotientEquiv_mk (h : DomainReads ι e pr) (s : Setoid (DomainAt ι e))
+    (kernel : ∀ x y, s.r x y ↔ pr x = pr y) (x : DomainAt ι e) :
+    h.quotientEquiv s kernel (Quotient.mk s x) = pr x := rfl
+
+/-- Quotient equality of a candidate and a representative retains the ambient domain requirement. -/
+theorem quotient_represents (s : Setoid (DomainAt ι e))
+    (kernel : ∀ x y, s.r x y ↔ pr x = pr y) (out : W) (x : DomainAt ι e) :
+    Represents pr out (pr x) ↔ ∃ w : DomainAt ι e, w.val = out ∧ s.r w x := by
+  simp only [kernel, Represents]
+
+end DomainReads
 
 lemma eval_tpl {k n : ℕ} (φ : Semisentence Target k) (w : Fin k → Semiterm Target ℕ n)
     (b : Fin n → W) (f : ℕ → W) :

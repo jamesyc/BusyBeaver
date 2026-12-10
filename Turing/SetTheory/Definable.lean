@@ -138,28 +138,23 @@ theorem of_levels {body : SetFormula} (scope : SetFormula.Scoped n body)
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
-
-abbrev mem (x set : V) : Prop := N.square.rel (M.constant .E) x set
+variable (N : SquareContext M V)
 
 theorem image (params : List V) {R : (Nat → V) → Prop}
     (described : N.square.Definable (params.length + 2) R)
     (functional : ∀ x y z, R (parameterEnv params x y) → R (parameterEnv params x z) → y = z)
     (source : V) :
     ∃ target, ∀ y, N.mem y target ↔ ∃ x, N.mem x source ∧ R (parameterEnv params x y) := by
-  obtain ⟨f, bound, h⟩ := described
-  obtain ⟨target, spec⟩ := N.replaces params f bound
-    (fun x y z hy hz => functional x y z ((h _).mp hy) ((h _).mp hz)) source
-  exact ⟨target, fun y => (spec y).trans (exists_congr fun x => and_congr_right fun _ => h _)⟩
+  obtain ⟨f, scope, meaning⟩ := described
+  exact N.schemas.replacement _ ⟨params, f, scope, fun x y => meaning (parameterEnv params x y)⟩ functional source
 
 theorem separate (params : List V) {P : (Nat → V) → Prop}
     (described : N.square.Definable (params.length + 2) P) (source anchor : V) :
     ∃ target, ∀ x, N.mem x target ↔ N.mem x source ∧ P (parameterEnv params x anchor) := by
-  obtain ⟨f, bound, h⟩ := described
-  obtain ⟨target, spec⟩ := N.separates params f bound source anchor
-  exact ⟨target, fun x => (spec x).trans (and_congr_right fun _ => h _)⟩
+  obtain ⟨f, scope, meaning⟩ := described
+  exact N.schemas.separation _ ⟨params, f, scope, fun x y => meaning (parameterEnv params x y)⟩ source anchor
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

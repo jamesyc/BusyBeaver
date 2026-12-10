@@ -2,12 +2,12 @@ module
 public import Turing.SetTheory.Classes.ModelSyntax
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem mem_numeral (n : Nat) (x : V) :
     N.mem x (N.numeral n) ↔ ∃ i, i < n ∧ x = N.numeral i := by
@@ -90,4 +90,4 @@ theorem listGraph_into (values : List V) (stage : V) (inside : ∀ y ∈ values,
   obtain ⟨j,_,same⟩ := (N.listGraph_value _ _ _).mp value
   exact same.symm ▸ inside _ (List.getElem_mem _)
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

@@ -5,7 +5,7 @@ public import Turing.Logic.RankSemantics
 
 namespace Turing.Logic.FirstOrder.Internal
 
-variable {V : Type} (E : V → V → Prop)
+variable {V : Type u} (E : V → V → Prop)
 
 def FunctionInto (graph domain range : V) : Prop :=
   FunctionOn E graph domain ∧ ∀ x, E x domain → ∀ y, At E graph x y → E y range
@@ -59,7 +59,7 @@ end Turing.Logic.FirstOrder.Internal
 
 namespace Turing.Logic.FirstOrder.SetFormula
 
-variable {V : Type} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
+variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_functionInto {f a b : Nat} (hf : f < d) (ha : a < d) (hb : b < d) :
     holds E (functionInto f a b) d env default ↔ Internal.FunctionInto E (env f) (env a) (env b) := by

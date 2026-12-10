@@ -98,7 +98,7 @@ lemma G_func2 {ε n s t : V} (g : V) (hg : (ℒₒᵣ).IsFunc 2 g) (hs : IsUTerm
     G ι ε n (^func 2 g (s ∷ t ∷ (0 : V))) =
       funcG ι ε n 2 g (G ι ε n s ∷ G ι ε n t ∷ (0 : V)) := by
   have hv : IsUTermVec ℒₒᵣ 2 (s ∷ t ∷ (0 : V)) := by simp [hs, ht]
-  rw [G, (Graph.construction ι).result_func' hg hv]
+  rw [G, CodedRelational.termGraph, (Graph.construction ι).result_func' hg hv]
   have h2 : (2 : V) = 1 + 1 := one_add_one_eq_two.symm
   have hv1 : IsUTermVec ℒₒᵣ 1 (t ∷ (0 : V)) := by
     simpa using (show IsUTermVec ℒₒᵣ (0 + 1) (t ∷ (0 : V)) from
@@ -109,7 +109,7 @@ lemma G_func2 {ε n s t : V} (g : V) (hg : (ℒₒᵣ).IsFunc 2 g) (hs : IsUTerm
     have e1 := (Graph.construction ι).resultVec_cons ℒₒᵣ ![n, ε]
       (show IsUTermVec ℒₒᵣ 0 (0 : V) by simp) ht
     simp only [zero_add] at e1
-    rw [e1]; simp [G]
+    rw [e1]; simp [G, CodedRelational.termGraph]
   rw [e]; rfl
 
 lemma G_add {ε n s t : V} (hs : IsUTerm ℒₒᵣ s) (ht : IsUTerm ℒₒᵣ t) :
@@ -125,12 +125,12 @@ lemma G_mul {ε n s t : V} (hs : IsUTerm ℒₒᵣ s) (ht : IsUTerm ℒₒᵣ t)
   simp [funcG, addIndex_ne_mulIndex.symm]
 
 lemma G_zero (ε n : V) : G ι ε n (𝟎 : V) = un (Target := Target) (tq ι.zero) (bs (Target := Target) ε) ^#0 := by
-  rw [qqZero_eq_qqFunc, G, (Graph.construction ι).result_func' (by simp) (by simp)]
+  rw [qqZero_eq_qqFunc, G, CodedRelational.termGraph, (Graph.construction ι).result_func' (by simp) (by simp)]
   show funcG ι ε n 0 _ _ = _
   simp [funcG]
 
 lemma G_one (ε n : V) : G ι ε n (𝟏 : V) = un (Target := Target) (tq ι.one) (bs (Target := Target) ε) ^#0 := by
-  rw [qqOne_eq_qqFunc, G, (Graph.construction ι).result_func' (by simp) (by simp)]
+  rw [qqOne_eq_qqFunc, G, CodedRelational.termGraph, (Graph.construction ι).result_func' (by simp) (by simp)]
   show funcG ι ε n 0 _ _ = _
   simp [funcG, zeroIndex_ne_oneIndex.symm]
 

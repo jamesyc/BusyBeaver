@@ -95,6 +95,66 @@ theorem decode_lookup_packRows (f : RowFormat) (rows : List Row) {table : Table 
     rw [lookup_pack, List.getElem_pmap, decode_encode]
     simpa only [List.length_pmap] using hi
 
+/-- A row count determines the high bits that must be zero. -/
+def _root_.Turing.Machine.Packed.Table.Canonical {f : RowFormat} (table : Table f) (rowCount : Nat) : Prop :=
+  table.bits < f.radix ^ rowCount
+
+instance {f : RowFormat} (table : Table f) (n : Nat) : Decidable (table.Canonical n) :=
+  inferInstanceAs (Decidable (_ < _))
+
+theorem pack_canonical (f : RowFormat) (digits : List (Fin f.radix)) :
+    (f.pack digits).Canonical digits.length := by
+  induction digits with
+  | nil => simp [Table.Canonical, pack]
+  | cons d ds ih =>
+    change d.val + f.radix * (f.pack ds).bits < f.radix ^ (ds.length + 1)
+    rw [Nat.pow_succ, Nat.mul_comm (f.radix ^ ds.length)]
+    calc
+      _ < f.radix + f.radix * (f.pack ds).bits := Nat.add_lt_add_right d.isLt _
+      _ = f.radix * ((f.pack ds).bits + 1) := by rw [Nat.mul_succ, Nat.add_comm]
+      _ ≤ _ := Nat.mul_le_mul_left _ (Nat.succ_le_of_lt ih)
+
+theorem packRows_canonical (f : RowFormat) (rows : List Row) {table : Table f}
+    (ok : f.packRows rows = .ok table) : table.Canonical rows.length := by
+  unfold packRows at ok
+  split at ok
+  · contradiction
+  · rename_i checked
+    cases ok
+    have fits (r : Row) (hr : r ∈ rows) : r.next < f.capacity := by
+      simpa using List.find?_eq_none.mp checked r hr
+    simpa only [List.length_pmap] using
+      f.pack_canonical (rows.pmap (fun r hr => ⟨encode r, f.encode_lt r hr⟩) fits)
+
+/-- The imported source supplies an explicit row count and ordered row values. -/
+structure _root_.Turing.Machine.Packed.Table.SourceIdentity {f : RowFormat}
+    (table : Table f) (rowCount : Nat) (rows : List Row) : Prop where
+  canonical : table.Canonical rowCount
+  row_count : rows.length = rowCount
+  agrees : ∀ (i : Nat) (h : i < rows.length), decode (table.lookup i) = rows[i]
+
+theorem packRows_sourceIdentity (f : RowFormat) (rows : List Row) {table : Table f}
+    (ok : f.packRows rows = .ok table) : table.SourceIdentity rows.length rows :=
+  ⟨f.packRows_canonical rows ok, rfl, f.decode_lookup_packRows rows ok⟩
+
+structure PackRowsError where
+  rowIndex : Nat
+  target : Nat
+  capacity : Nat
+  deriving DecidableEq, Repr
+
+/-- Add the failing row index and capacity to the compact packing error. -/
+def packRowsDiagnostic (f : RowFormat) (rows : List Row) : Except PackRowsError (Table f) :=
+  match f.packRows rows with
+  | .ok table => .ok table
+  | .error target => .error ⟨rows.findIdx (fun row => decide (f.capacity ≤ row.next)), target, f.capacity⟩
+
+theorem packRowsDiagnostic_forget (f : RowFormat) (rows : List Row) :
+    (match f.packRowsDiagnostic rows with
+      | .ok table => .ok table
+      | .error error => .error error.target) = f.packRows rows := by
+  cases h : f.packRows rows <;> simp [packRowsDiagnostic, h]
+
 end RowFormat
 
 end Turing.Machine.Packed

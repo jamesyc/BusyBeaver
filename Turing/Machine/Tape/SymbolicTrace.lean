@@ -1,5 +1,6 @@
 module
 public import Turing.Machine.Tape.Symbolic
+public import Turing.Machine.Fuel
 @[expose] public section
 
 namespace Turing.Machine.Tape
@@ -11,14 +12,17 @@ def insertOne : List Atom → List Atom
   | .rep i :: xs => .rep i :: insertOne xs
   | xs => .bit true :: xs
 
-theorem insertOne_pack (v) (xs : List Atom) :
-    pack v (insertOne xs) = 2 * pack v xs + 1 := by
+theorem WordReading.insertOne_sound {A : Type u} (W : WordReading A) (xs : List Atom) :
+    W.eval (insertOne xs) = W.push true (W.eval xs) := by
   induction xs with
-  | nil => rfl
+  | nil => exact W.eval_bit _ _
   | cons x xs ih =>
     cases x with
-    | bit b => rfl
-    | rep i => simp only [insertOne, pack, ih, ones_push]
+    | bit b => exact W.eval_bit _ _
+    | rep i => simp only [insertOne, W.eval_block, ih, W.block_push]
+
+theorem insertOne_pack (v) (xs : List Atom) :
+    pack v (insertOne xs) = 2 * pack v xs + 1 := (packReading v).insertOne_sound xs
 
 def normalizeSide : List Atom → List Atom
   | [] => []
@@ -29,19 +33,24 @@ def normalizeSide : List Atom → List Atom
     | a :: as => .bit false :: a :: as
   | .rep i :: xs => .rep i :: normalizeSide xs
 
-theorem normalizeSide_pack (v) (xs : List Atom) : pack v (normalizeSide xs) = pack v xs := by
+theorem WordReading.normalizeSide_sound {A : Type u} (W : WordReading A) (xs : List Atom) :
+    W.eval (normalizeSide xs) = W.eval xs := by
   induction xs with
   | nil => rfl
   | cons a xs ih =>
     cases a with
-    | rep i => simp [normalizeSide, pack, ih]
+    | rep i => simp only [normalizeSide, W.eval_block, ih]
     | bit b =>
       cases b with
-      | true => simp [normalizeSide, pack, insertOne_pack, ih]
+      | true => simp only [normalizeSide, W.insertOne_sound, W.eval_bit, ih]
       | false =>
+        rw [W.eval_bit, ← ih]
         cases he : normalizeSide xs with
-        | nil => simp [normalizeSide, he, ← ih, pack]
-        | cons a rest => simp [normalizeSide, he, ← ih, pack]
+        | nil => simpa only [normalizeSide, he] using W.blank_zero.symm
+        | cons a rest => simp only [normalizeSide, he, W.eval_bit]
+
+theorem normalizeSide_pack (v) (xs : List Atom) : pack v (normalizeSide xs) = pack v xs :=
+  (packReading v).normalizeSide_sound xs
 
 def samePose (x y : WordConfig) : Bool :=
   x.q == y.q && x.right == y.right &&
@@ -93,6 +102,42 @@ theorem Trace.realizes {format : RowFormat} {machine : Machine format}
   h.interpret Realizes.refl sound
     (fun eq v => ⟨0, by rw [samePose_decode eq v]; rfl⟩) Realizes.trans
 
+/-- Symbolic trace cost adds native step counts. Pose changes have zero cost. -/
+inductive TraceCost (stepConfig : WordConfig → Option WordConfig) (cost : WordConfig → Nat) :
+    WordConfig → WordConfig → Nat → Prop
+  | refl (a) : TraceCost stepConfig cost a a 0
+  | step : stepConfig a = some b → TraceCost stepConfig cost a b (cost a)
+  | same : samePose a b = true → TraceCost stepConfig cost a b 0
+  | trans : TraceCost stepConfig cost a b m → TraceCost stepConfig cost b c n →
+      TraceCost stepConfig cost a c (m + n)
+
+theorem Trace.costed (cost : WordConfig → Nat) {a b} (path : Trace stepConfig a b) :
+    ∃ n, TraceCost stepConfig cost a b n :=
+  path.interpret (relation := fun x y => ∃ n, TraceCost stepConfig cost x y n)
+    (fun a => ⟨0, .refl a⟩) (fun h => ⟨_, .step h⟩)
+    (fun h => ⟨0, .same h⟩) (fun ⟨m, x⟩ ⟨n, y⟩ => ⟨m + n, x.trans y⟩)
+
+theorem TraceCost.realizes {format : RowFormat} {machine : Machine format} {v : Nat → Nat}
+    {stepCost : WordConfig → Nat}
+    (sound : ∀ {a b}, stepConfig a = some b →
+      run machine (stepCost a) (a.decode v) = some (b.decode v))
+    {a b n} (path : TraceCost stepConfig stepCost a b n) :
+    run machine n (a.decode v) = some (b.decode v) := by
+  induction path with
+  | refl => rfl
+  | step h => exact sound h
+  | same h => rw [samePose_decode h v]; rfl
+  | trans _ _ hx hy => exact join_run hx hy
+
+/-- A first symbolic operation gives native progress if its native cost is positive. -/
+theorem FirstTrace.costed_positive {cost : WordConfig → Nat} {a b}
+    (path : FirstTrace stepConfig a b) (positive : 0 < cost a) :
+    ∃ n, 0 < n ∧ TraceCost stepConfig cost a b n := by
+  obtain ⟨middle, first, rest⟩ := path
+  obtain ⟨n, trace⟩ := rest.costed cost
+  exact ⟨cost a + n, Nat.lt_of_lt_of_le positive (Nat.le_add_right ..),
+    (TraceCost.step (cost := cost) first).trans trace⟩
+
 /-- Take at least one step and stop at the first selected configuration. -/
 def replay (stepConfig : WordConfig → Option WordConfig) (stop : WordConfig → Bool) :
     Nat → WordConfig → Option WordConfig
@@ -119,6 +164,32 @@ theorem replay_trace {stop n c t} (h : replay stepConfig stop n c = some t) :
 def runLocal (stepConfig : WordConfig → Option WordConfig) (stop : WordConfig → Bool) : Nat → WordConfig → Option WordConfig
   | 0, _ => none
   | n+1, c => if stop c then some c else (stepConfig c).bind (runLocal stepConfig stop n)
+
+/-- The local verifier uses a stop-test budget, so `fuel + 1` tests permit `fuel` moves. -/
+theorem runLocal_eq_searchWithin (stepConfig : WordConfig → Option WordConfig)
+    (stop : WordConfig → Bool) (fuel : Nat) (c : WordConfig) :
+    runLocal stepConfig stop (fuel + 1) c = PartialRun.searchWithin stepConfig stop fuel c := by
+  induction fuel generalizing c with
+  | zero => cases hs : stop c <;> cases ht : stepConfig c <;>
+      simp [runLocal, PartialRun.searchWithin, hs, ht]
+  | succ fuel ih =>
+    change (if stop c then some c else (stepConfig c).bind (runLocal stepConfig stop (fuel + 1))) =
+      (if stop c then some c else (stepConfig c).bind (PartialRun.searchWithin stepConfig stop fuel))
+    rw [funext ih]
+
+/-- Replay's budget counts symbolic transitions and ignores the initial stop test. -/
+theorem replay_eq_searchAfterFirst (stepConfig : WordConfig → Option WordConfig)
+    (stop : WordConfig → Bool) (fuel : Nat) (c : WordConfig) :
+    replay stepConfig stop fuel c = PartialRun.searchAfterFirst stepConfig stop fuel c := by
+  have shifted (n : Nat) (start : WordConfig) :
+      (if stop start then some start else replay stepConfig stop n start) =
+        PartialRun.searchWithin stepConfig stop n start := by
+    induction n generalizing start with
+    | zero => rfl
+    | succ n ih => simp [replay, PartialRun.searchWithin, ih]
+  cases fuel with
+  | zero => rfl
+  | succ fuel => simp [replay, PartialRun.searchAfterFirst, shifted]
 
 theorem runLocal_trace
     (frameStep : ∀ {a b}, stepConfig a = some b → ∀ l r, stepConfig (extend a l r) = some (extend b l r))

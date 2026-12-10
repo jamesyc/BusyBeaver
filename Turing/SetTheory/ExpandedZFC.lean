@@ -91,7 +91,7 @@ theorem answered_set (L : (K).OrderForcingLanguage) (G : GenericOrder K)
     {p : Fragment V} (scope : p.bound 2) (source : V) :
     ∃ q, G.filter q ∧ ∀ x, E x source → Answered h inh p x q := by
   let R : V → V → V → Prop := fun _ x q => Answered h inh p x q
-  have definable : Definable.Relation3 K R := fun _ hx hq => answered_def h inh L scope hq hx
+  have definable : Definable.Relation3 (K).toSquareContext R := fun _ hx hq => answered_def h inh L scope hq hx
   have desc := Definable.boundedAll (S := (K).square) (n := 2) (i := 1) (by decide) _
     (answered_def h inh L scope (n := 3) (c := 1) (x := 0) (by decide) (by decide))
   have predicate := unary_parameter h inh desc source
@@ -149,7 +149,7 @@ theorem generic_replacement (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   have interpret (x y : V) : p.eval E G.order (arguments x y) ↔ R x y :=
     (Expanded.fragment_eval _ _ _ _).trans (meaning _)
   obtain ⟨q,qIn,decision⟩ := answered_set h inh L G omega regular scope source
-  have relation : Definable.Relation3 K (fun condition x y => (K).Forces p condition (arguments x y)) :=
+  have relation : Definable.Relation3 (K).toSquareContext (fun condition x y => (K).Forces p condition (arguments x y)) :=
     fun hc hx hy => forced_binary_def h inh L scope hc hx hy
   obtain ⟨_,cover,_,boundWitness⟩ := (K).collect_in_rank omega regular (R := fun condition x y => (K).Forces p condition (arguments x y)) relation q source
   have contains (x y : V) (hx : E x source) (holds : R x y) : E y cover := by

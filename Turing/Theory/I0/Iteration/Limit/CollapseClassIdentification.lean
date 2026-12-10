@@ -1,0 +1,104 @@
+module
+public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
+public import Turing.SetTheory.Classes.Coded.Stages
+public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
+public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.SetTheory.Coding.Relativize
+public import Turing.SetTheory.Classes.Coded.Basic
+public import Turing.SetTheory.Classes.Coded.Ordinals
+public import Turing.SetTheory.Classes.Coded.Satisfaction
+public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
+public import Turing.Theory.I0.Iteration.Witness
+public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerCollapse
+public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLos
+public import Mathlib.Logic.Equiv.Defs
+
+public section
+namespace Turing.Theory.I0.Iteration
+
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleDef relativeConstructible_defines)
+open Turing.FirstOrder.MembershipFragment (Elementary Formula)
+open RelativeHierarchy
+open MembershipFormula (lower lower_eval)
+
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
+
+def internallyConstructible : SetTheorySemisentence 1 :=
+  “base. ∀ x, !relativeConstructibleDef base x”
+
+theorem internallyConstructible_eval {M : Type} [SetStructure M] [Nonempty M]
+    [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (base : M) :
+    (lower internallyConstructible id Empty.elim).eval (· ∈ ·) ![base] ↔ ∀ x, RelativeConstructible base x := by
+  have read := lower_eval (V := M) internallyConstructible id Empty.elim ![base]
+  have h : internallyConstructible.Evalb ![base] ↔ ∀ x, RelativeConstructible base x := by
+    simp [internallyConstructible, relativeConstructible_defines.iff, Matrix.vec_single_eq_const]
+  exact (by simpa only [Semiformula.Evalb.eq_1, Function.comp_id, Empty.eq_elim] using read :
+    _ ↔ internallyConstructible.Evalb ![base]).trans h
+
+/-- A transitive ZF class containing all ordinals and satisfying
+relative constructibility is the ambient relative constructible class. -/
+theorem identify_internally_constructible {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)]
+    [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (base : Subtype P) (transitive : IsTransitive base.val)
+    (ordinals : ∀ a : Ordinal V, P a.val)
+    (internal : (lower internallyConstructible id Empty.elim).eval (· ∈ ·) ![base]) (x : V) :
+    P x ↔ RelativeConstructible base.val x := by
+  letI : TransitiveClass.ContainsOmega P := ⟨ordinals (Ordinal.ω (V := V))⟩
+  have sets := definableSubsets_val (P := P)
+  exact ⟨fun h => (TransitiveClass.constructible_iff base transitive ordinals sets ⟨x, h⟩).mp
+      ((internallyConstructible_eval base).mp internal ⟨x, h⟩),
+    TransitiveClass.class_contains_constructible base transitive ordinals sets⟩
+
+variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+
+attribute [local irreducible] Admissible ValueAt MapAt
+
+set_option maxHeartbeats 800000 in
+/-- The collapse fixing the rank carrier is the original constructible
+class. Both classes compute definable subsets from the same formula codes. -/
+theorem identify_collapse_class (transitive : IsTransitive X)
+    (filter : UltrafilterOn X U) (witnesses : ExistentialWitnesses (X := X) U)
+    (hasValue : ∀ a, Admissible X a → ∃ y, ValueAt X U a y)
+    (fixed : MapAt X U X X)
+    (x : V) :
+    (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ RelativeConstructible X x := by
+  obtain ⟨j, graph, elementary⟩ := transitive_elementary filter witnesses hasValue
+  have identifies : X = (j (carrierPoint X)).val := (graph (carrierPoint X) X).mp fixed
+  have present : ∃ a, Admissible X a ∧ ValueAt X U a X := by
+    exact (congrArg (fun t : V => ∃ a, Admissible X a ∧ ValueAt X U a t) identifies).symm ▸
+      (j (carrierPoint X)).property
+  let carrier : CollapsePoint X U := ⟨X, present⟩
+  letI : Nonempty (CollapsePoint X U) :=
+    ⟨⟨((⊥ : Ordinal V) : V), collapse_contains_ordinals filter witnesses hasValue ⊥⟩⟩
+  letI := collapse_models_zf filter witnesses hasValue
+  have fixedPoint : j (carrierPoint X) = carrier := Subtype.ext identifies.symm
+  have sourceOrd := class_ordinal X
+  have targetOrd := collapse_contains_ordinals filter witnesses hasValue
+  have sourceDef := definableSubsets_val (P := RelativeConstructible X)
+  have allSource : ∀ y : ConstructiblePoint X, RelativeConstructible (carrierPoint X) y := fun y =>
+    (TransitiveClass.constructible_iff (carrierPoint X) transitive sourceOrd sourceDef y).mpr y.property
+  have allTarget := (elementary (lower internallyConstructible id Empty.elim) ![carrierPoint X]).mp
+    ((internallyConstructible_eval (carrierPoint X)).mpr allSource)
+  have sourceArgs : j ∘ (![carrierPoint X] : Fin 1 → ConstructiblePoint X) = ![carrier] := by
+    funext i
+    have key : i = 0 := Subsingleton.elim _ _
+    subst i
+    exact fixedPoint
+  rw [sourceArgs] at allTarget
+  exact identify_internally_constructible carrier transitive targetOrd allTarget x
+
+theorem collapse_elementary_self (filter : UltrafilterOn X U) (witnesses : ExistentialWitnesses (X := X) U)
+    (hasValue : ∀ a, Admissible X a → ∃ y, ValueAt X U a y)
+    (identifies : ∀ x : V, (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ RelativeConstructible X x) :
+    ∃ j : ConstructiblePoint X → ConstructiblePoint X,
+      (∀ x y, MapAt X U x.val y ↔ y = (j x).val) ∧ Elementary (· ∈ ·) j := by
+  obtain ⟨j, graph, elementary⟩ := transitive_elementary filter witnesses hasValue
+  let e : CollapsePoint X U ≃ ConstructiblePoint X :=
+    { toFun := fun x => ⟨x.val, (identifies x.val).mp x.property⟩
+      invFun := fun x => ⟨x.val, (identifies x.val).mpr x.property⟩
+      left_inv := fun _ => Subtype.ext rfl
+      right_inv := fun _ => Subtype.ext rfl }
+  refine ⟨e ∘ j, graph, fun φ vals => ?_⟩
+  exact (elementary φ vals).trans (Formula.eval_equiv e (· ∈ ·) (· ∈ ·) (fun _ _ => Iff.rfl) φ (j ∘ vals))
+
+end Turing.Theory.I0.Iteration

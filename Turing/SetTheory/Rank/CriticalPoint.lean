@@ -43,7 +43,7 @@ theorem critical_exists : ∃ point stage : N.Active, N.Critical point stage := 
   obtain ⟨a, v, ranked, activeV, contains⟩ := N.active_rank active
   let bound := N.succ a
   have boundOrd := N.ordinal_succ ranked.1
-  have defi := Definable.ex ((Definable.rank (N := N.toSetContext) (n := 3) (i := 1) (j := 0)
+  have defi := Definable.ex ((Definable.rank (N := N.toSquareContext) (n := 3) (i := 1) (j := 0)
     (by decide) (by decide)).and
       (Definable.boundedEx (S := N.square) (n := 3) (i := 0) (by decide) _
         (N.moved_def (n := 4) (i := 0) (by decide))))
@@ -60,7 +60,7 @@ theorem critical_exists : ∃ point stage : N.Active, N.Critical point stage := 
     have bad := (spec b).mpr ⟨beforeBound, before, beforeRank, w, hw, changes⟩
     rcases minimal b bad with same | after
     · exact boundOrd.ordered.irrefl least boundHit (same.symm ▸ previous)
-    · exact WellOrderOn.asymm N.toSetContext boundOrd.ordered beforeBound boundHit previous after
+    · exact SquareContext.WellOrderOn.asymm N.toSquareContext boundOrd.ordered beforeBound boundHit previous after
   have activeA := active_subset N.laws activeV (N.rank_contains_ordinal ranked)
   have activeB : N.square.activePoint b := by
     rcases (N.mem_succ a b).mp beforeBound with pre | same

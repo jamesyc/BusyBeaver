@@ -9,14 +9,14 @@ open Turing.Machine.Packed Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {format : RowFormat} {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 noncomputable def pose (q : Nat) (d : Bool) (rear front : M) : M :=
   if d then encode (q : M) rear front else fromLeft q front rear
 
 noncomputable def code (c : WordConfig) (v : Nat → M) : M :=
   pose c.q c.right (word v c.rear) (word v c.front)
 
-theorem straight {machine : StandardMachine} {q : Nat} {dir : Bool}
+theorem straight {machine : Machine format} {q : Nat} {dir : Bool}
     (active : q < machine.workingStates)
     (row : machine.table.lookup (2 * q + 1) = 4*q+2+dir.toNat)
     (n rear front : M) :
@@ -29,7 +29,7 @@ theorem straight {machine : StandardMachine} {q : Nat} {dir : Bool}
     exact ⟨n, scan_right (read := true) (write := true) active (by simpa using row) n rear front⟩
 
 /-- Model induction lifts the leftward carry across a possibly nonstandard block. -/
-theorem carry {machine : StandardMachine} {q : Nat}
+theorem carry {machine : Machine format} {q : Nat}
     (carryOne : ∀ x y : M, Reaches machine (fromLeft q (pushBit true y) (pushBit false x))
       (fromLeft q y (pushBit false (pushBit true x))))
     (n x y : M) :
@@ -57,7 +57,7 @@ theorem carry {machine : StandardMachine} {q : Nat}
 
 /-- The existing finite symbolic verifier, interpreted on a model's own
 natural numbers. Lengths and running times can be nonstandard. -/
-def RealizesIn (machine : StandardMachine) (a b : WordConfig) : Prop :=
+def RealizesIn (machine : Machine format) (a b : WordConfig) : Prop :=
   ∀ v : Nat → M, Reaches machine (code a v) (code b v)
 
 private theorem row_parts (n : Nat) :
@@ -66,7 +66,7 @@ private theorem row_parts (n : Nat) :
     rcases Nat.mod_two_eq_zero_or_one (n/2) with g|g <;>
     simp [h,g] <;> omega
 
-private theorem single_bit {machine : StandardMachine} {q} (valid : q < machine.workingStates)
+private theorem single_bit {machine : Machine format} {q} (valid : q < machine.workingStates)
     (dir : Bool) (rear : List Atom) (b : Bool) (rest : List Atom) (v : Nat → M) :
     Reaches machine (pose q dir (word v rear) (pushBit b (word v rest)))
       (code (moveBit machine q dir rear b rest) v) := by
@@ -93,25 +93,19 @@ private theorem single_bit {machine : StandardMachine} {q} (valid : q < machine.
     simpa only [pose, code, word, ↓reduceIte, Bool.false_eq_true, beq_self_eq_true] using
       Reaches.tick_of_row (dir := true) valid row (word v rear) (word v rest)
 
-private theorem take_one {xs ys} (h : takeOne xs = some ys) (v : Nat → M) :
-    word v xs = pushBit true (word v ys) := by
-  induction xs generalizing ys with
-  | nil => simp [takeOne] at h
-  | cons a xs ih =>
-    cases a with
-    | bit b =>
-      cases b <;> simp [takeOne] at h
-      subst ys
-      rfl
-    | rep i =>
-      cases e : takeOne xs with
-      | none => simp [takeOne,e] at h
-      | some t =>
-        simp [takeOne,e] at h
-        subst ys
-        simp only [word, ih e, repeatBit_push]
+private noncomputable def wordReading (v : Nat → M) : WordReading M where
+  eval := word v
+  push := pushBit
+  block i := repeatBit true (v i)
+  eval_bit _ _ := rfl
+  eval_block _ _ := rfl
+  block_push i tail := repeatBit_push true (v i) tail
+  blank_zero := pushBit_false_zero
 
-theorem symbolic_step {machine : StandardMachine} {straightRows : List (Nat × Bool)} {carryStates : List Nat}
+private theorem take_one {xs ys} (h : takeOne xs = some ys) (v : Nat → M) :
+    word v xs = pushBit true (word v ys) := (wordReading v).takeOne_sound h
+
+theorem symbolic_step {machine : Machine format} {straightRows : List (Nat × Bool)} {carryStates : List Nat}
     (straightStep : ∀ {q dir}, (q, dir) ∈ straightRows → ∀ n rear front : M,
       Reaches machine (pose q dir rear (repeatBit true n front))
         (pose q dir (repeatBit true n rear) front))
@@ -132,28 +126,8 @@ theorem symbolic_step {machine : StandardMachine} {straightRows : List (Nat × B
     rw [take_one pulled, repeatBit_push]
     exact single_bit valid dir rear true (.rep i :: tail) v
 
-private theorem insert_word (v : Nat → M) (xs) :
-    word v (insertOne xs) = pushBit true (word v xs) := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    cases a with
-    | bit b => rfl
-    | rep i => simp only [insertOne, word, ih, repeatBit_push]
-
-private theorem norm_word (v : Nat → M) (xs) : word v (normalizeSide xs) = word v xs := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    cases a with
-    | rep i => simp [normalizeSide,word,ih]
-    | bit b =>
-      cases b with
-      | true => simp [normalizeSide,word,insert_word,ih]
-      | false =>
-        cases he : normalizeSide xs with
-        | nil => simp [normalizeSide,he,← ih,word]
-        | cons a rest => simp [normalizeSide,he,← ih,word]
+private theorem norm_word (v : Nat → M) (xs) : word v (normalizeSide xs) = word v xs :=
+  (wordReading v).normalizeSide_sound xs
 
 private theorem pose_eq {x y} (ok : samePose x y = true) (v : Nat → M) : code x v = code y v := by
   simp only [samePose, Bool.and_eq_true, beq_iff_eq] at ok
@@ -162,7 +136,7 @@ private theorem pose_eq {x y} (ok : samePose x y = true) (v : Nat → M) : code 
 
 
 /-- Interpret a finite symbolic trace over the model's natural numbers. -/
-theorem trace_model {machine : StandardMachine} {stepConfig : WordConfig → Option WordConfig}
+theorem trace_model {machine : Machine format} {stepConfig : WordConfig → Option WordConfig}
     (sound : ∀ {a b}, stepConfig a = some b → RealizesIn (M := M) machine a b)
     {a b} (path : Trace stepConfig a b) : RealizesIn (M := M) machine a b :=
   path.interpret (fun _ _ => Reaches.refl _ _) sound

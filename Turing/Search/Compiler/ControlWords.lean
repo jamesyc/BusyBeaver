@@ -2,7 +2,9 @@ module
 public import Turing.Machine.Tape.Encoding
 @[expose] public section
 
-namespace Turing.Engine
+namespace Turing.Compiler.ControlWords
+
+open Turing.Engine
 
 open Turing.Machine.Packed
 
@@ -93,4 +95,10 @@ def registerValue {V : Type} [OfNat V 0] [OfNat V 1] [Sub V] [Add V] [DecidableE
 def zeroDecrement {V : Type} [OfNat V 0] [DecidableEq V] (dec : Bool) (value : V) : Bool :=
   dec && decide (value = 0)
 
+end Turing.Compiler.ControlWords
+
+namespace Turing.Engine
+export Turing.Compiler.ControlWords
+  (leadingZeros incrementReversed incrementReversed_length stripThrough stripThrough_length breakPath
+   breakPadding break_length increment_after_marks strip_after_marks break_padding_after_marks registerValue zeroDecrement)
 end Turing.Engine

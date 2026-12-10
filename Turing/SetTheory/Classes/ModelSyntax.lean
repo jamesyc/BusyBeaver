@@ -3,12 +3,12 @@ public import Turing.Logic.SatisfactionSemantics
 public import Turing.SetTheory.Recursion.OmegaSets
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def numeral : Nat → V
   | 0 => N.empty
@@ -99,4 +99,4 @@ theorem assignment_space (arity stage : V) :
   refine ⟨space, fun env => (spec env).trans ?_⟩
   exact ⟨And.right, fun h => ⟨(N.mem_power _ _).mpr (N.assignment_bound h), h⟩⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

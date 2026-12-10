@@ -9,9 +9,9 @@ open Turing.Equations
 open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 def RelationOn (graph domain : V) : Prop :=
   ∀ p, N.mem p graph → ∃ x y, N.mem x domain ∧ N.mem y domain ∧ Internal.OrderedPair N.mem x y p
@@ -104,5 +104,5 @@ theorem refines_weak {p q : V} (h : N.Refines p q) : N.OrderCondition q := by
   exact ⟨a,s,r,weak⟩
 
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

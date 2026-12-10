@@ -17,14 +17,20 @@ inductive PrefixTree (Key : Type u) (Label : Type v) where
 
 namespace PrefixTree
 
-/-- Group nonempty words by the first occurrence of each head. Keep the
-input order of the labelled tails within each group. -/
+/-- Heads in their first occurrence order. -/
+def headKeys {Key : Type u} {Label : Type v} [BEq Key]
+    (words : List (List Key × Label)) : List Key :=
+  (words.filterMap fun word => word.1.head?).eraseDups
+
+/-- All tails for a head, in the input order. -/
+def tails {Key : Type u} {Label : Type v} [BEq Key]
+    (key : Key) (words : List (List Key × Label)) : List (List Key × Label) :=
+  (words.filter fun word => word.1.head? == some key).map fun (tokens, label) => (tokens.tail, label)
+
+/-- Group nonempty words by the first occurrence of each head. -/
 def groups {Key : Type u} {Label : Type v} [BEq Key]
     (words : List (List Key × Label)) : List (Key × List (List Key × Label)) :=
-  let keys := (words.filterMap fun word => word.1.head?).eraseDups
-  keys.map fun key =>
-    (key, (words.filter fun word => word.1.head? == some key).map
-      fun (tokens, label) => (tokens.tail, label))
+  (headKeys words).map fun key => (key, tails key words)
 
 /-- Reading a node consumes one unit of fuel, even when its words have
 all ended. -/

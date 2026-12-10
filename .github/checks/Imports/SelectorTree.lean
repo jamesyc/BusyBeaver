@@ -14,7 +14,7 @@ private def matchesIndex (value : List Nat) (index : Nat) : Bool :=
   decide (value.headD 0 = index)
 
 private def branching {Label : Type} (first second last : Label) : SelectorTree Label :=
-  .arms false [.leaf first, .arms true [.leaf second, .leaf last]]
+  .branch .stream [.leaf first, .branch .dictionarySuffix [.leaf second, .leaf last]]
 
 -- The dictionary fork inspects its own value and preserves the stream.
 example {Label : Type} (a b c : Label) :
@@ -34,5 +34,12 @@ example : (SelectorTree.arms false [] : SelectorTree Unit).run readDigit matches
 
 example : (SelectorTree.fail : SelectorTree Unit).run readDigit matchesIndex
     (fun () => []) 3 [] = none := rfl
+
+example : (SelectorTree.fail : SelectorTree Unit).runDiagnostic readDigit matchesIndex
+    (fun () => []) 0 [] = .error .fuelExhausted := rfl
+example : (SelectorTree.fail : SelectorTree Unit).runDiagnostic readDigit matchesIndex
+    (fun () => []) 3 [] = .error .rejected := rfl
+example : (SelectorTree.arms false [] : SelectorTree Unit).runDiagnostic readDigit matchesIndex
+    (fun () => []) 3 [] = .error .emptyArms := rfl
 
 end SelectorTreeConsumer

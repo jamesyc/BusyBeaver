@@ -103,7 +103,8 @@ theorem arithmeticAt_scope {n scope ω : Nat} {arg : Fin n → Nat}
     Bound (arithmeticAt predicate ω arg) scope :=
   ⟨argumentsIn_scope ω n arg ho ha,translateFormula_scope predicate ho ha (fun i => i.elim)⟩
 
-theorem arithmeticAt_eval {L : ClassAxioms E G} {inh : Nonempty V} (D : OmegaDomain L inh)
+theorem arithmeticAt_eval {base : Prop} [GuardedArithmeticBase E base]
+    {L : GuardedArithmeticModel E G base} {inh : Nonempty V} (D : OmegaDomain L inh)
     {n ω : Nat} (predicate : Semiformula ℒₒᵣ Empty n) {arg : Fin n → Nat}
     {env : Nat → V} (omega : env ω = D.omega) :
     eval E G ((arithmeticAt predicate ω arg).mapNames Empty.elim) env ↔
@@ -135,7 +136,8 @@ def arithmeticOn {n : Nat} (predicate : Semiformula ℒₒᵣ Empty n)
     (omega : V) (args : Fin n → V) : Prop :=
   eval E G ((arithmeticAt predicate 0 (fun i => i.val+1)).mapNames Empty.elim) (arithmeticEnv omega args)
 
-theorem arithmeticOn_eval {L : ClassAxioms E G} {inh : Nonempty V} (D : OmegaDomain L inh)
+theorem arithmeticOn_eval {base : Prop} [GuardedArithmeticBase E base]
+    {L : GuardedArithmeticModel E G base} {inh : Nonempty V} (D : OmegaDomain L inh)
     {n : Nat} (predicate : Semiformula ℒₒᵣ Empty n) (args : Fin n → V) :
     arithmeticOn (E := E) (G := G) predicate D.omega args ↔
       ∃ points : Fin n → D.Points, (∀ i, (points i).val = args i) ∧ predicate.Evalb points := by

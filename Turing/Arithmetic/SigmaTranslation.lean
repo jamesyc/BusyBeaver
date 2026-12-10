@@ -8,13 +8,40 @@ namespace Turing.Logic.FirstOrder
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-def ofFoundationTerm {n : Nat} : ArithmeticSemiterm Empty n → ArithTerm
-  | .bvar i => .var i.val
+/-- Translate a term after removing the first `k` binder positions. -/
+def shiftedTerm {n : Nat} (k : Nat) : ArithmeticSemiterm Empty n → ArithTerm
+  | .bvar i => .var (i.val-k)
   | .fvar i => i.elim
   | .func .zero _ => .zero
   | .func .one _ => .one
-  | .func .add v => .add (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1))
-  | .func .mul v => .mul (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1))
+  | .func .add v => .add (shiftedTerm k (v 0)) (shiftedTerm k (v 1))
+  | .func .mul v => .mul (shiftedTerm k (v 0)) (shiftedTerm k (v 1))
+
+def ofFoundationTerm {n : Nat} (t : ArithmeticSemiterm Empty n) : ArithTerm :=
+  shiftedTerm 0 t
+
+private theorem shiftedTerm_bShift {n : Nat} (k : Nat) (t : ArithmeticSemiterm Empty n) :
+    shiftedTerm (k+1) (Rew.bShift t) = shiftedTerm k t := by
+  induction t with
+  | bvar i => simp [shiftedTerm]
+  | fvar i => exact i.elim
+  | func op v ih =>
+    cases op <;> simp [Rew.func,shiftedTerm,ih]
+
+/-- Translate a Foundation arithmetic formula to the computable Σ₁ syntax.
+The semantic theorem applies to formulas in Foundation's Σ₁ hierarchy. -/
+def compileSigma : {n : Nat} → ArithmeticSemisentence n → SigmaFormula
+  | _, .verum => .atom .zero .zero true true
+  | _, .falsum => .atom .zero .zero true false
+  | _, .rel .eq v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) true true
+  | _, .rel .lt v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) false true
+  | _, .nrel .eq v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) true false
+  | _, .nrel .lt v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) false false
+  | _, .and p q => .conj (compileSigma p) (compileSigma q)
+  | _, .or p q => .disj (compileSigma p) (compileSigma q)
+  | _, .exs p => .exists_ (compileSigma p)
+  | _, .all (.or (.nrel .lt v) p) => .forallLt (shiftedTerm 1 (v 1)) (compileSigma p)
+  | _, .all _ => .atom .zero .zero true false
 
 theorem ofFoundationTerm_bound {n : Nat} (t : ArithmeticSemiterm Empty n) :
     (ofFoundationTerm t).bound n := by
@@ -42,44 +69,41 @@ theorem ofFoundationTerm_eval {n : Nat} (t : ArithmeticSemiterm Empty n)
     · exact congrArg₂ (· * ·) (ih 0) (ih 1)
 
 private def SigmaRepresentation (n : Nat) (φ : ArithmeticSemisentence n) : Prop :=
-  ∃ p : SigmaFormula, p.bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
-    φ.Evalb (fun i => env i.val) ↔ p.value env
+  (compileSigma φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+    φ.Evalb (fun i => env i.val) ↔ (compileSigma φ).value env
 
 private theorem representsAtomic {n : Nat} (a b : ArithmeticSemiterm Empty n) (eq pos : Bool) :
     SigmaRepresentation n
       (if eq then if pos then .rel Language.ORing.Rel.eq ![a,b] else .nrel Language.ORing.Rel.eq ![a,b]
        else if pos then .rel Language.ORing.Rel.lt ![a,b] else .nrel Language.ORing.Rel.lt ![a,b]) := by
-  refine ⟨.atom (ofFoundationTerm a) (ofFoundationTerm b) eq pos,
-    ⟨ofFoundationTerm_bound a,ofFoundationTerm_bound b⟩,fun M _ env => ?_⟩
-  have ha := ofFoundationTerm_eval a env
-  have hb := ofFoundationTerm_eval b env
-  cases eq <;> cases pos
+  cases eq <;> cases pos <;> refine ⟨⟨ofFoundationTerm_bound a,ofFoundationTerm_bound b⟩,?_⟩ <;>
+    intro M _ env
   · change (¬Semiterm.valb (fun i => env i.val) a < Semiterm.valb (fun i => env i.val) b) ↔ _
-    rw [ha,hb]
-    exact Iff.rfl
+    rw [ofFoundationTerm_eval,ofFoundationTerm_eval]
+    rfl
   · change (Semiterm.valb (fun i => env i.val) a < Semiterm.valb (fun i => env i.val) b) ↔ _
-    rw [ha,hb]
-    exact Iff.rfl
+    rw [ofFoundationTerm_eval,ofFoundationTerm_eval]
+    rfl
   · change (Semiterm.valb (fun i => env i.val) a ≠ Semiterm.valb (fun i => env i.val) b) ↔ _
-    rw [ha,hb]
-    exact Iff.rfl
+    rw [ofFoundationTerm_eval,ofFoundationTerm_eval]
+    rfl
   · change (Semiterm.valb (fun i => env i.val) a = Semiterm.valb (fun i => env i.val) b) ↔ _
-    rw [ha,hb]
-    exact Iff.rfl
+    rw [ofFoundationTerm_eval,ofFoundationTerm_eval]
+    rfl
 
-theorem sigma_representable {n : Nat} (φ : ArithmeticSemisentence n)
+theorem compileSigma_correct {n : Nat} (φ : ArithmeticSemisentence n)
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
-    ∃ p : SigmaFormula, p.bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
-      φ.Evalb (fun i => env i.val) ↔ p.value env := by
+    (compileSigma φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+      φ.Evalb (fun i => env i.val) ↔ (compileSigma φ).value env := by
   change SigmaRepresentation n φ
   apply Bounding.Hierarchy.arithmetic_sigma₁_induction' h (P := SigmaRepresentation)
   case hVerum =>
     intro m
-    exact ⟨.atom .zero .zero true true,⟨trivial,trivial⟩,fun _ _ _ =>
+    exact ⟨⟨trivial,trivial⟩,fun _ _ _ =>
       ⟨fun _ => rfl,fun _ => trivial⟩⟩
   case hFalsum =>
     intro m
-    exact ⟨.atom .zero .zero true false,⟨trivial,trivial⟩,fun _ _ _ =>
+    exact ⟨⟨trivial,trivial⟩,fun _ _ _ =>
       ⟨False.elim,fun h => h rfl⟩⟩
   case hEQ =>
     intro n a b
@@ -96,20 +120,30 @@ theorem sigma_representable {n : Nat} (φ : ArithmeticSemisentence n)
   case hAnd =>
     intro n p q _ _ ip iq
 
-    obtain ⟨a,ha,ea⟩ := ip
-    obtain ⟨b,hb,eb⟩ := iq
-    exact ⟨.conj a b,⟨ha,hb⟩,fun M _ env => and_congr (ea M env) (eb M env)⟩
+    obtain ⟨ha,ea⟩ := ip
+    obtain ⟨hb,eb⟩ := iq
+    exact ⟨⟨ha,hb⟩,fun M _ env => and_congr (ea M env) (eb M env)⟩
   case hOr =>
     intro n p q _ _ ip iq
 
-    obtain ⟨a,ha,ea⟩ := ip
-    obtain ⟨b,hb,eb⟩ := iq
-    exact ⟨.disj a b,⟨ha,hb⟩,fun M _ env => or_congr (ea M env) (eb M env)⟩
+    obtain ⟨ha,ea⟩ := ip
+    obtain ⟨hb,eb⟩ := iq
+    exact ⟨⟨ha,hb⟩,fun M _ env => or_congr (ea M env) (eb M env)⟩
   case hBall =>
     intro n t p _ ih
 
-    obtain ⟨a,ha,meaning⟩ := ih
-    refine ⟨.forallLt (ofFoundationTerm t) a,⟨ofFoundationTerm_bound t,ha⟩,fun M _ env => ?_⟩
+    obtain ⟨ha,meaning⟩ := ih
+    have compiles : compileSigma (Semiformula.ballLT t p) =
+        .forallLt (ofFoundationTerm t) (compileSigma p) := by
+      change SigmaFormula.forallLt (shiftedTerm 1 (Rew.bShift t)) (compileSigma p) = _
+      rw [shiftedTerm_bShift]
+      rfl
+    change (compileSigma (Semiformula.ballLT t p)).bound n ∧
+      ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+        (Semiformula.ballLT t p).Evalb (fun i => env i.val) ↔
+          (compileSigma (Semiformula.ballLT t p)).value env
+    rw [compiles]
+    refine ⟨⟨ofFoundationTerm_bound t,ha⟩,fun M _ env => ?_⟩
     have extend (x : M) :
         (fun i : Fin (n+1) => pushValue env x i.val) = x :> (fun i : Fin n => env i.val) :=
       funext fun i => Fin.cases rfl (fun _ => rfl) i
@@ -122,12 +156,18 @@ theorem sigma_representable {n : Nat} (φ : ArithmeticSemisentence n)
   case hExs =>
     intro n p _ ih
 
-    obtain ⟨a,ha,meaning⟩ := ih
-    refine ⟨.exists_ a,ha,fun M _ env => ?_⟩
+    obtain ⟨ha,meaning⟩ := ih
+    refine ⟨ha,fun M _ env => ?_⟩
     have extend (x : M) :
         (fun i : Fin (n+1) => pushValue env x i.val) = x :> (fun i : Fin n => env i.val) :=
       funext fun i => Fin.cases rfl (fun _ => rfl) i
     rw [Semiformula.eval_ex]
     exact exists_congr fun x => by rw [← extend]; exact meaning M _
+
+theorem sigma_representable {n : Nat} (φ : ArithmeticSemisentence n)
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
+    ∃ p : SigmaFormula, p.bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+      φ.Evalb (fun i => env i.val) ↔ p.value env :=
+  ⟨compileSigma φ,compileSigma_correct φ h⟩
 
 end Turing.Logic.FirstOrder

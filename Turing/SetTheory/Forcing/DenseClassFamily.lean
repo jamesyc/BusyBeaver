@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Recursion.DependentClassRecursion
+public import Turing.SetTheory.Choice.ClassRecursion
 public import Turing.SetTheory.Forcing.OrderForcingFormulas
 @[expose] public section
 
@@ -13,15 +13,15 @@ variable {A V : Type} {M : Algebra A} (N : SetContext M V)
 theorem ordinal_enumeration (set : V) :
     ∃ domain graph, N.Ordinal domain ∧ Internal.FunctionOn N.mem graph domain ∧ N.IsRange graph set := by
   obtain ⟨r,order⟩ := N.wellOrdering set
-  obtain ⟨domain, f, code⟩ := N.orderType_exists set r (Definable.graph_relation (N := N)) order
+  obtain ⟨domain, f, code⟩ := N.orderType_exists set r (Definable.graph_relation (N := N.toSquareContext)) order
   have injective (x y z : V) (left : Internal.At N.mem f x z) (right : Internal.At N.mem f y z) : x = y := by
-    have hi := (code.ordinal.of_mem N ((code.onto z).mpr ⟨x,left⟩)).not_mem_self N
+    have hi := (code.ordinal.of_mem N.toSquareContext ((code.onto z).mpr ⟨x,left⟩)).not_mem_self N.toSquareContext
     rcases order.compare x y (SetRecursion.at_domain code.functionOn left)
       (SetRecursion.at_domain code.functionOn right) with lt | eq | gt
     · exact (hi ((code.order x y z z left right).mp lt)).elim
     · exact eq
     · exact (hi ((code.order y x z z right left).mp gt)).elim
-  have defn := Definable.graphValue (N := N) (n := 3) (i := 2) (j := 1) (k := 0)
+  have defn := Definable.graphValue (N := N.toSquareContext) (n := 3) (i := 2) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
   obtain ⟨g,gOn,gSpec⟩ := N.functionOf [f] defn (fun x y z => injective y z x) domain
     (fun v hv => (code.onto v).mp hv)
@@ -39,16 +39,16 @@ def Request (R : V → V → V → Prop) (key base enumeration index previous ne
   N.Refines next base ∧ (∃ x, Internal.At N.mem enumeration index x ∧ R key x next) ∧
     ∀ j q, Internal.At N.mem previous j q → N.Refines next q
 
-theorem request_def (defn : Definable.Relation3 N R)
+theorem request_def (defn : Definable.Relation3 N.toSquareContext R)
     {n key base enum i p q : Nat} (hk : key < n) (hb : base < n) (he : enum < n)
     (hi : i < n) (hp : p < n) (hq : q < n) :
     N.square.Definable n (fun env => N.Request R (env key) (env base) (env enum) (env i) (env p) (env q)) := by
   have fromBase := N.refines_def hq hb
-  have lookup := Definable.graphValue (N := N) (n := n+1) (i := enum+1) (j := i+1) (k := 0)
+  have lookup := Definable.graphValue (N := N.toSquareContext) (n := n+1) (i := enum+1) (j := i+1) (k := 0)
     (by omega) (by omega) (by omega)
   have decision := defn (n := n+1) (i := key+1) (j := 0) (k := q+1)
     (by omega) (by omega) (by omega)
-  have seen := Definable.graphValue (N := N) (n := n+2) (i := p+2) (j := 1) (k := 0)
+  have seen := Definable.graphValue (N := N.toSquareContext) (n := n+2) (i := p+2) (j := 1) (k := 0)
     (by omega) (by omega) (by omega)
   have keeps := N.refines_def (n := n+2) (p := q+2) (q := 0) (by omega) (by omega)
   exact fromBase.and ((Definable.ex (lookup.and decision)).and (Definable.all (Definable.all (seen.implies keeps))))
@@ -58,8 +58,8 @@ def MeetStep (R : V → V → V → Prop) (params i former later : V) : Prop :=
     (N.Request R key base enumeration i former later ∨
       (¬∃ q, N.Request R key base enumeration i former q) ∧ later = base)
 
-theorem meetStep_def (defn : Definable.Relation3 N R) :
-    Definable.Relation4 N (N.MeetStep R) := by
+theorem meetStep_def (defn : Definable.Relation3 N.toSquareContext R) :
+    Definable.Relation4 N.toSquareContext (N.MeetStep R) := by
   intro n p i f l hp hi hf hl
   have name := N.triple_def (n := n+3) (a := 2) (b := 1) (c := 0) (p := p+3)
     (by omega) (by omega) (by omega) (by omega)

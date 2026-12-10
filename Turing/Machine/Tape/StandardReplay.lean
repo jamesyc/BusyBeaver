@@ -11,7 +11,7 @@ open Turing.Machine.Packed
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {format : RowFormat} {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 theorem encode_cast (q l r : Nat) :
     encode (q : M) (l : M) (r : M) = ((encode (M := Nat) q l r : Nat) : M) := by
@@ -52,7 +52,7 @@ private theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
   subst q' l' r'
   rfl
 
-private theorem literalRun_of_totalRun (m : StandardMachine) (n : Nat) (start stop : Configuration)
+private theorem literalRun_of_totalRun (m : Machine format) (n : Nat) (start stop : Configuration)
     (running : stop.state < m.workingStates) (eq : totalRun m n start = stop) :
     run m n start = some stop := by
   induction n generalizing start with
@@ -74,13 +74,13 @@ private theorem literalRun_of_totalRun (m : StandardMachine) (n : Nat) (start st
 
 /-- A positive arithmetic clock trace keeps its original time when the
 final literal state is active. -/
-theorem run_of_clock_eq {m : StandardMachine} {start stop : Configuration} {n : Nat}
+theorem run_of_clock_eq {m : Machine format} {start stop : Configuration} {n : Nat}
     (same : clock m n (encodeLiteral start) = encodeLiteral stop)
     (active : stop.state < m.workingStates) : run m n start = some stop := by
   rw [clock_nat] at same
   exact literalRun_of_totalRun m n start stop active (encodeLiteral_injective same)
 
-theorem reach_of_arithmetic {m : StandardMachine} {start stop : Configuration}
+theorem reach_of_arithmetic {m : Machine format} {start stop : Configuration}
     (reach : Reaches m (encodeLiteral start) (encodeLiteral stop))
     (active : stop.state < m.workingStates) :
     ∃ n, run m n start = some stop := by

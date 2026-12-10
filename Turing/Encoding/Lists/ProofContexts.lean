@@ -1,7 +1,8 @@
 module
 public import Turing.Encoding.Lists.MemberStepGraph
 @[expose] public section
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 /-- Course-of-values append on internal Cantor-list codes, not host lists. -/
@@ -15,7 +16,7 @@ lemma appendStepGraph_eval (z h n b : M) : appendStepGraph.val.Evalb ![z,h,n,b] 
   Matrix.comp_vecCons',Matrix.empty_eq,znth_defined.iff,listConsGraph_eval]
  simp only [Matrix.constant_eq_singleton]
  simp [listHeadGraph_eval,listTailGraph_eval,listConsGraph_eval]
-lemma appendStepGraph_total : GraphTotalIn (M := M) appendStepGraph := by
+lemma appendStepGraph_total : DefinesTotalFunctionIn (M := M) appendStepGraph := by
  intro v
  rw [Matrix.fun_eq_vec_three v]
  simp only [appendStepGraph_eval]
@@ -56,4 +57,11 @@ lemma appendGraph_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelListAppend (M :=
  intro v
  rw [Matrix.fun_eq_vec_three v]
  exact appendGraph_eval _ _ _
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (appendStepGraph appendStepGraph_eval appendStepGraph_total appendHistory modelListAppend
+   modelListAppend_step modelListAppend_lookup modelListAppend_zero modelListAppend_cons
+   appendGraph appendGraph_eval appendGraph_defined)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

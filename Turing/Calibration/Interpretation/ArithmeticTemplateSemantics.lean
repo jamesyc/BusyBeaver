@@ -8,11 +8,12 @@ open Turing.Equations
 
 open FFL FFL.FirstOrder
 open Turing.Logic.FirstOrder (SetFormula)
-open Turing.Logic.FirstOrder.Expanded (ClassAxioms OmegaDomain)
+open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
 variable (C : FilterModel A)
-variable {laws : ClassAxioms C.mem (fun _ _ => False)} {inhabited : Nonempty C.Domain}
+variable {base : Prop} [GuardedArithmeticBase C.mem base]
+variable {laws : GuardedArithmeticModel C.mem (fun _ _ => False) base} {inhabited : Nonempty C.Domain}
 variable (D : OmegaDomain laws inhabited)
 
 noncomputable def naturalLevels {n : Nat} (env : Fin n → A) (default : C.Representative) : Nat → C.Domain :=

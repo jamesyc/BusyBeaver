@@ -1,5 +1,5 @@
 module
-public import Turing.Logic.Refutation
+public import Turing.Logic.ArithmeticCalibration
 public import Turing.SetTheory.Omega.Translation
 @[expose] public section
 /-! # Second incompleteness for ZF through a calibrated arithmetic theory
@@ -21,19 +21,12 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.E
 open Turing.OmegaInterpretation
 
 /-- The calibration premises for an arithmetic theory `T` and a sentence `φ`. -/
-structure Calibration (T : ArithmeticTheory) [T.Δ₁] (φ : SetTheorySentence) : Prop where
-  base : 𝗜𝚺₁ ⪯ T
-  consistent : Consistent (𝗭𝗙 : SetTheory) → Consistent T
-  internal : (𝗭𝗙 : SetTheory) ⊢ ∼φ 🡒 arithmeticTranslation.translate T.standardProvability.con
-  absorb : ∀ ψ : ArithmeticSentence,
-    (𝗭𝗙 : SetTheory) ⊢ arithmeticTranslation.translate ψ → T ⊢ ψ
+abbrev Calibration (T : ArithmeticTheory) [T.Δ₁] (φ : SetTheorySentence) :=
+  Turing.Logic.ArithmeticCalibration (𝗭𝗙 : SetTheory) arithmeticTranslation.translate T φ
 
 /-- A consistent ZF does not refute a calibrated sentence. -/
 theorem neg_unprovable_of_calibration {T : ArithmeticTheory} [T.Δ₁] {φ : SetTheorySentence}
     (hT : Calibration T φ) [hZF : Consistent (𝗭𝗙 : SetTheory)] :
-    ¬ (𝗭𝗙 : SetTheory) ⊢ ∼φ := by
-  have : 𝗜𝚺₁ ⪯ T := hT.base
-  have : Consistent T := hT.consistent hZF
-  exact Turing.Logic.unprovable_of_consistency_transfer T (fun h => hT.absorb _ (hT.internal ⨀ h))
+    ¬ (𝗭𝗙 : SetTheory) ⊢ ∼φ := hT.neg_unprovable hZF
 
 end Turing.Independence

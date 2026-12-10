@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Order.OrdinalOrder
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem at_pair (f x y : V) :
     Internal.At N.mem f x y ↔ N.mem (N.orderedPair x y) f := by
@@ -113,4 +113,4 @@ theorem function_ext {f g domain : V}
     subst p
     exact (N.at_pair _ _ _).mp ((same x y hx).mpr ⟨_, hp, code⟩)
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

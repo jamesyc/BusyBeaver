@@ -1,6 +1,6 @@
 module
 public import I3_276.Calculus.Relabel
-public import Turing.Search.Compiler.PrefixTree
+public import Turing.Search.Compiler.SelectorPolicy
 @[expose] public section
 
 namespace I3_276.Search
@@ -72,11 +72,18 @@ def emit : Instruction → Stmt
   | .literal t => seq (List.replicate (t.arity + 1) (inc expct) ++ [eat] ++
       List.replicate t.tag (inc expct) ++ [eat])
 
-open Turing.Compiler.Source (PrefixTree)
+open Turing.Compiler.Source (PrefixTree SelectorPolicy SelectorSource)
 
 /-- This dictionary fork uses the saved suffix instead of reading a selector. -/
 def usesSuffix (keys : List Instruction) : Bool :=
   keys == [.literal ⟨0,4⟩, .literal ⟨2,4⟩]
+
+/-- The saved suffix distinguishes right identity and associativity. -/
+def selectorPolicy : SelectorPolicy Instruction :=
+  SelectorPolicy.forPair (.literal ⟨0,4⟩) (.literal ⟨2,4⟩)
+
+theorem selectorPolicy_source (keys : List Instruction) :
+    selectorPolicy.source keys = if usesSuffix keys then .dictionarySuffix else .stream := rfl
 
 namespace RowPaths
 
@@ -96,17 +103,15 @@ def dispatch (suffix : Bool) : List Tree → Tree
   | [one] => one
   | one :: two :: rest => .test suffix (dispatch suffix (two :: rest)) one
 
+def dispatchSource (source : SelectorSource) (arms : List Tree) : Tree :=
+  match source with
+  | .stream => .read (dispatch false arms)
+  | .dictionarySuffix => dispatch true arms
+
 /-- Exhaustion and terminals both emit nothing. A single arm needs no test. -/
 def rowTree (fuel : Nat) (words : List (List Instruction)) : Tree :=
-  let tree := PrefixTree.build fuel (words.map fun word => (word, ()))
-  tree.fold .done (fun _ => .done) fun _ arms =>
-    match arms with
-    | [] => .done
-    | [(key, child)] => .token key child
-    | _ =>
-      let suffix := usesSuffix (arms.map Prod.fst)
-      let wired := dispatch suffix (arms.map fun (key, child) => .token key child)
-      if suffix then wired else .read wired
+  selectorPolicy.compile .done (fun _ => .done) .token dispatchSource
+    (PrefixTree.build fuel (words.map fun word => (word, ())))
 
 end RowPaths
 

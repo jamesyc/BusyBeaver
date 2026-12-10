@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Square.SquareProjections
-public import Turing.Logic.Syntax
+public import Turing.Logic.Membership.FirstOrder
 @[expose] public section
 
 namespace Turing.SquareRepresentation.QuasiProjections

@@ -219,8 +219,8 @@ private theorem valid_history_label {n : W} {f first : V}
     (blank : ConfigurationCode E ⟨(0 : W).val,(0 : W).val,(0 : W).val⟩ first)
     (steps : HistorySteps (E := E) f n.val) :
     ∀ i, E i D.omega → E i ((K).succ n.val) → ∀ z, At E f i z → (clockGraph D).holds i z := by
-  have allowed := Definable.mem (N := (K)) (n := 3) (i := 0) (j := 1) (by decide) (by decide)
-  have value := Definable.graphValue (N := (K)) (n := 4) (i := 3) (j := 1) (k := 0)
+  have allowed := Definable.mem (N := (K).toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)
+  have value := Definable.graphValue (N := (K).toSquareContext) (n := 4) (i := 3) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
   have clock := Definable.atom (S := (K).square) (n := 4) (clockGraph D) (i := 1) (j := 0)
     (by decide) (by decide)

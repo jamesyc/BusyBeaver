@@ -8,7 +8,7 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V} (R : SetRecursion N)
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 theorem solution_definable {n d o u s f : Nat}
     (hd : d < n) (ho : o < n) (hu : u < n) (hs : s < n) (hf : f < n) :
@@ -75,7 +75,7 @@ theorem solution_unique {a f g : V} (init : R.Initial a) (hf : R.Solution a f) (
         obtain ⟨dom, pred⟩ := (hCut z).mp hz
         rcases least z hzDiff with eq | after
         · exact R.wellOrder.irrefl x (sub x hx) (eq ▸ pred)
-        · exact SetContext.WellOrderOn.asymm N R.wellOrder dom (sub x hx) pred after
+        · exact SquareContext.WellOrderOn.asymm N R.wellOrder dom (sub x hx) pred after
       have transferred (v : V) (h : Internal.At N.mem f z v) : Internal.At N.mem g z v :=
         Classical.byContradiction fun missing => notDiff ((split z).mpr ⟨cutIn z hz, v, h, missing⟩)
       refine and_congr_right fun hz => ⟨transferred value, fun gv => ?_⟩

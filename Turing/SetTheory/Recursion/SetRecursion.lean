@@ -8,11 +8,11 @@ open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
 
 namespace Definable
 
-def Relation4 (N : SetContext M V) (R : V → V → V → V → Prop) : Prop :=
+def Relation4 (N : SquareContext M V) (R : V → V → V → V → Prop) : Prop :=
   ∀ {n i j k l : Nat}, i < n → j < n → k < n → l < n →
     N.square.Definable n (fun env => R (env i) (env j) (env k) (env l))
 
@@ -20,7 +20,7 @@ end Definable
 
 /-- Set-length recursion uses a relation whose order and update rules
 are fixed formulas in the expanded set model. -/
-structure SetRecursion (N : SetContext M V) where
+structure SetRecursion (N : SquareContext M V) where
   domain : V
   orderKey : V
   updateKey : V

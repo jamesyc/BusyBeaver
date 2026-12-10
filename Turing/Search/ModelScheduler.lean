@@ -1,6 +1,7 @@
 module
 
 public import Turing.Arithmetic.SchedulerMeasure
+public import Turing.Search.PendingInput
 
 /-! Fair search over internally finite trial chains in a model of PA. -/
 
@@ -15,11 +16,6 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-
-/-- Restart at the next index if the pending stream is empty. -/
-noncomputable def nextIndex (index pending : M) : M := if pending = 0 then index + 1 else index
-
-noncomputable def pendingInput (index pending : M) : M := if pending = 0 then index else pending - 1
 
 noncomputable def trialIncumbent (seed pending incumbent : M) : M := if pending = 0 then seed else incumbent
 

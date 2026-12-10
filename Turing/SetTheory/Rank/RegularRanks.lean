@@ -10,9 +10,9 @@ open Turing.Equations
 open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 def Regular : Prop :=
   ∀ a, N.NonemptySet a → ∃ x, N.mem x a ∧ ∀ y, N.mem y x → ¬N.mem y a
@@ -195,5 +195,5 @@ theorem rank_cover {w : V} (omega : Internal.Omega N.mem w) (foundation : N.Regu
   exact unranked ⟨N.succ supremum, next, ranked,
     (N.mem_rank_iff ranked z).mpr ⟨supremum,rankAtSup,(N.mem_succ _ _).mpr (Or.inr rfl),hs,contained⟩⟩
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

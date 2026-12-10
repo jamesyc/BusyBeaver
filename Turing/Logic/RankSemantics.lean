@@ -4,7 +4,7 @@ public import Turing.Logic.SetScope
 
 namespace Turing.Logic.FirstOrder.Internal
 
-variable {V : Type} (E : V → V → Prop)
+variable {V : Type u} (E : V → V → Prop)
 
 def Transitive (a : V) : Prop := ∀ x, E x a → ∀ y, E y x → E y a
 def OrdinalLike (a : V) : Prop := Transitive E a ∧ ∀ x, E x a → Transitive E x
@@ -21,7 +21,7 @@ end Turing.Logic.FirstOrder.Internal
 
 namespace Turing.Logic.FirstOrder.SetFormula
 
-variable {V : Type} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
+variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_transitive {a : Nat} (bound : a < d) :
     holds E (transitive a) d env default ↔ Internal.Transitive E (env a) := by

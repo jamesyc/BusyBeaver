@@ -11,7 +11,8 @@ open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded Turing.SquareRepre
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 variable (D : OmegaDomain L inhabited)
 
 scoped instance modelPeano (D : OmegaDomain L inhabited) : D.Points↓[ℒₒᵣ] ⊧* 𝗣𝗔 := D.models_peano

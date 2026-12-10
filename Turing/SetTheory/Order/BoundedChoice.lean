@@ -2,12 +2,12 @@ module
 public import Turing.SetTheory.Recursion.RecursionBounds
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext.ClassUpdate
+namespace Turing.SquareRepresentation.SquareContext.ClassUpdate
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} {N : SetContext M V} (U : ClassUpdate N)
+variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
 
 def Candidate (key bounds i previous value : V) : Prop :=
   ∃ height stage, Internal.At N.mem bounds i height ∧ N.Rank height stage ∧
@@ -47,7 +47,7 @@ theorem chooseStep_def : Definable.Relation4 N U.ChooseStep := by
   exact Definable.ex (Definable.ex (Definable.ex (settings.and (selection.or fallback))))
 
 /-- A set of bounds permits one wellorder to select all recursion
-outputs, using only the membership model's actual Choice axiom. -/
+outputs. The caller supplies that local well-order. -/
 structure Selector where
   bounds : V
   order : V
@@ -116,4 +116,4 @@ noncomputable def choosingRecursor (S : Selector (N := N)) : SetRecursion N :=
   ⟨U.domain,U.domain,N.triple U.key S.bounds S.order,fun _ => N.mem,Definable.membership_relation,
     U.ordered.ordered,U.ChooseStep,U.chooseStep_def,chooseStep_exists (U := U) S,chooseStep_unique (U := U) S⟩
 
-end Turing.SquareRepresentation.SetContext.ClassUpdate
+end Turing.SquareRepresentation.SquareContext.ClassUpdate

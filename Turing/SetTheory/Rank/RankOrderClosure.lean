@@ -13,9 +13,9 @@ private theorem order_parts (source : V) :
     ∃ heights graphs,
       (∀ a, N.mem a heights ↔ ∃ code, N.mem code source ∧ ∃ r, Internal.OrderedPair N.mem a r code) ∧
       (∀ r, N.mem r graphs ↔ ∃ code, N.mem code source ∧ ∃ a, Internal.OrderedPair N.mem a r code) := by
-  have first := Definable.ex (Definable.orderedPair (N := N) (n := 3) (i := 2) (j := 0) (k := 1)
+  have first := Definable.ex (Definable.orderedPair (N := N.toSquareContext) (n := 3) (i := 2) (j := 0) (k := 1)
     (by decide) (by decide) (by decide))
-  have second := Definable.ex (Definable.orderedPair (N := N) (n := 3) (i := 0) (j := 2) (k := 1)
+  have second := Definable.ex (Definable.orderedPair (N := N.toSquareContext) (n := 3) (i := 0) (j := 2) (k := 1)
     (by decide) (by decide) (by decide))
   obtain ⟨heights, stored⟩ := N.image [] first (fun _ _ _ ⟨_,a⟩ ⟨_,b⟩ => (Internal.orderedPair_injective a b).1) source
   obtain ⟨graphs, found⟩ := N.image [] second (fun _ _ _ ⟨_,a⟩ ⟨_,b⟩ => (Internal.orderedPair_injective a b).2) source

@@ -12,7 +12,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 def pushBitDef (b : Bool) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “out tail. out = 2*tail+↑b.toNat”
 
-variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {format : RowFormat} {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 theorem pushBitDef_eval (b : Bool) (y x : M) : (pushBitDef b).val.Evalb ![y,x] ↔ y = pushBit b x := by
   simp [pushBitDef,pushBit,numeral_eq_natCast]
@@ -56,7 +56,7 @@ noncomputable def repeatBit (b : Bool) (n tail : M) : M :=
 
 /-- Arithmetic induction checks an entire path whose coordinates are
 definable in the model. In particular its length can be nonstandard. -/
-theorem clock_follows (m : StandardMachine) (length : M) (path : M → M)
+theorem clock_follows (m : Machine format) (length : M) (path : M → M)
     (definition : 𝚺ᴬ₁-Function₁ path)
     (transition : ∀ i < length, tick m (path i) = path (i+1)) :
     ∀ i ≤ length, clock m i (path 0) = path i := by
@@ -73,7 +73,7 @@ private theorem remaining_step {i n : M} (before : i < n) :
     n-i = (n-(i+1))+1 := by
   simpa only [zero_add,add_zero] using (sub_succ_add_succ before (0 : M)).symm
 
-theorem scan_right {m : StandardMachine} {q : Nat} {read write : Bool}
+theorem scan_right {m : Machine format} {q : Nat} {read write : Bool}
     (active : q < m.workingStates) (row : m.table.lookup (2 * q + read.toNat) = 4*q+2*write.toNat+1)
     (n l r : M) :
     clock m n (encode (q : M) l (repeatBit read n r)) =
@@ -90,7 +90,7 @@ theorem scan_right {m : StandardMachine} {q : Nat} {read write : Bool}
   simpa only [path,repeatBit_zero,Arithmetic.sub_zero,Arithmetic.sub_self] using
     clock_follows m n path described advance n (le_refl n)
 
-theorem scan_left {m : StandardMachine} {q : Nat} {read write : Bool}
+theorem scan_left {m : Machine format} {q : Nat} {read write : Bool}
     (active : q < m.workingStates) (row : m.table.lookup (2 * q + read.toNat) = 4*q+2*write.toNat)
     (n l r : M) :
     clock m n (fromLeft q (repeatBit read n l) r) =

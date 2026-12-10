@@ -3,7 +3,7 @@ public import Turing.Encoding.Arithmetic.GraphPrimitiveRecursion
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Arithmetic.Definability
 
 /-- Move a graph's bound arguments to free variables to assemble composition. -/
 def freeGraph {n} (φ : 𝚺ᴬ₁.Semisentence (n+1)) : ArithmeticFormula (Fin (n+1)) :=
@@ -38,8 +38,8 @@ variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 theorem compositionGraph_total {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
  (ψ : Fin n → 𝚺ᴬ₁.Semisentence (m+1))
- (hφ : GraphTotalIn (M := M) φ) (hψ : ∀ i, GraphTotalIn (M := M) (ψ i)) :
- GraphTotalIn (M := M) (compositionGraph φ ψ) := by
+ (hφ : DefinesTotalFunctionIn (M := M) φ) (hψ : ∀ i, DefinesTotalFunctionIn (M := M) (ψ i)) :
+ DefinesTotalFunctionIn (M := M) (compositionGraph φ ψ) := by
  intro v
  choose w hw hwu using fun i => hψ i v
  obtain ⟨y,hy,hyu⟩ := hφ w
@@ -49,4 +49,10 @@ theorem compositionGraph_total {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
  have he : w'=w := funext (fun i => hwu i (w' i) (hw' i))
  subst w'
  exact hyu z hz
+end Turing.Arithmetic.Definability
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Arithmetic.Definability
+  (freeGraph freeGraph_sigma compositionFree compositionGraph compositionGraph_eval
+   compositionGraph_total)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

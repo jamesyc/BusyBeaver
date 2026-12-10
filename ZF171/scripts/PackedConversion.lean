@@ -1,3 +1,5 @@
+module
+
 import Turing.Machine.Packed.BinaryTable
 import ZF171.Machine
 

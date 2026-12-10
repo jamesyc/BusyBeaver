@@ -473,3 +473,9 @@ theorem program_decCont1_of_leaf (leaf : root.subtree pref = some (.leaf (.decCo
 end ResolvedLeaf
 
 end Turing.RegisterMachine.DAGTree
+
+namespace Turing.RegisterMachine.ProgramTree
+
+export Turing.RegisterMachine.DAGTree (Exit subtree exitTarget requiredDepths)
+
+end Turing.RegisterMachine.ProgramTree

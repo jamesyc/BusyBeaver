@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.LK.Completeness.CounterModel
 public import Foundation.Vorspiel.ExistsUnique
+public import Turing.FirstOrder.DirectTranslation.Templates
 @[expose] public section
 set_option autoImplicit true
 /-!
@@ -25,65 +26,86 @@ structure DirectTranslation {L₁ : Language} [L₁.Eq] (T : Theory L₁) [𝗘�
   preserve_eq :
     T ⊢ “∀ x y, %domain x → %domain y → (%(rel Language.Eq.eq) x y ↔ x = y)”
 
+namespace DirectTemplates
+
+variable {Host Guest : Language} [Host.Eq] [Guest.Eq]
+
+/-- The host theory proves that the guest-to-host templates define a subtype interpretation. -/
+structure WellDefinedIn (π : DirectTemplates Host Guest) (HostTheory : Theory Host) : Prop where
+  domain_nonempty : HostTheory ⊢ “∃ x, %π.domain x”
+  func_defined {k} (f : Guest.Func k) :
+    HostTheory ⊢ ∀¹* “(⋀ i, %π.domain #(i : Fin k)) → ∃! y, %π.domain y ∧ %(π.func f) y ⋯”
+  preserve_eq :
+    HostTheory ⊢ “∀ x y, %π.domain x → %π.domain y → (%(π.rel Language.Eq.eq) x y ↔ x = y)”
+
+theorem WellDefinedIn.mono {π : DirectTemplates Host Guest} {T U : Theory Host}
+    (h : π.WellDefinedIn T) (weaker : T ⪯ U) : π.WellDefinedIn U :=
+  ⟨weaker.wk h.domain_nonempty, fun f => weaker.wk (h.func_defined f),
+    weaker.wk h.preserve_eq⟩
+
+theorem identity_wellDefined (L : Language.{u}) [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] :
+    (DirectTemplates.identity L).WellDefinedIn T := by
+  constructor
+  · apply Theory.Proof.complete_on_eq_models.{u, 0}
+    intro M _ _ _ _
+    simp [models_iff, DirectTemplates.identity, Semiformula.Operator.operator]
+  · intro k f
+    apply Theory.Proof.complete_on_eq_models.{u, 0}
+    intro M _ _ _ _
+    simp [models_iff, DirectTemplates.identity, Semiformula.Operator.operator, Function.comp_def]
+  · apply Theory.Proof.complete_on_eq_models.{u, 0}
+    intro M _ _ _ _
+    simp [models_iff, DirectTemplates.identity, Semiformula.Operator.operator,
+      Semiformula.Operator.Eq.sentence_eq]
+
+end DirectTemplates
+
 namespace DirectTranslation
 
 variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
 
 variable (π : DirectTranslation T L₂)
 
-def fal (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := ∀¹[π.domain.operator ![#0]] φ
+/-- Forget the host-theory proofs and keep the reusable guest-to-host templates. -/
+def toTemplates : DirectTemplates L₁ L₂ := ⟨π.domain, π.rel, π.func⟩
 
-def exs (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := ∃¹[π.domain.operator ![#0]] φ
+theorem wellDefinedIn : π.toTemplates.WellDefinedIn T :=
+  ⟨π.domain_nonempty, π.func_defined, π.preserve_eq⟩
 
-scoped notation:64 "∀_[" π "] " ψ => fal π ψ
-scoped notation:64 "∃_[" π "] " ψ => exs π ψ
+/-- Use a theory's proofs to turn reusable templates into a direct interpretation. -/
+def ofWellDefined (templates : DirectTemplates L₁ L₂) (h : templates.WellDefinedIn T) :
+    DirectTranslation T L₂ :=
+  ⟨templates.domain, templates.rel, templates.func, h.domain_nonempty, h.func_defined, h.preserve_eq⟩
 
-@[simp] lemma neg_fal (φ : Semiformula L₁ ξ (n + 1)) : ∼(∀_[π] φ) = ∃_[π] ∼φ := by simp [fal, exs]
+/-- The canonical full-domain interpretation of a theory in itself. -/
+def identity (L : Language) [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] : DirectTranslation T L :=
+  ofWellDefined (DirectTemplates.identity L) (DirectTemplates.identity_wellDefined L T)
 
-@[simp] lemma neg_exs (φ : Semiformula L₁ ξ (n + 1)) : ∼(∃_[π] φ) = ∀_[π] ∼φ := by simp [fal, exs]
+abbrev fal (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := π.toTemplates.fal φ
 
-def varEqual : Semiterm L₂ ξ n → Semiformula L₁ ξ (n + 1)
-  |                     #x => “z. z = #x.succ”
-  |                     &x => “z. z = &x”
-  | .func (arity := k) f v =>
-    ∀¹^[k] (
-      (Matrix.conj fun i ↦
-        π.domain.operator ![#(i.addCast (n + 1))] ⋏
-        Rew.subst (#(i.addCast (n + 1)) :> fun j ↦ #((j.addNat 1).addNat k)) ▹ varEqual (v i))
-      🡒 (π.func f).operator
-        (#((0 : Fin (n + 1)).addNat k) :> fun i ↦ #(i.addCast (n + 1)))
-    )
+abbrev exs (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := π.toTemplates.exs φ
 
-def translateRel {k} (r : L₂.Rel k) (v : Fin k → Semiterm L₂ ξ n) : Semiformula L₁ ξ n :=
-  ∀¹^[k] (
-    (Matrix.conj fun i ↦
-      π.domain.operator ![#(i.addCast n)] ⋏
-      Rew.subst (#(i.addCast n) :> fun j ↦ #(j.addNat k)) ▹ π.varEqual (v i))
-    🡒 (π.rel r).operator (fun i ↦ #(i.addCast n))
-  )
+scoped notation:64 "∀_[" π "]" ψ => fal π ψ
+scoped notation:64 "∃_[" π "]" ψ => exs π ψ
 
-def translateAux {n} : Semiformula L₂ ξ n → Semiformula L₁ ξ n
-  | .rel r v  => π.translateRel r v
-  | .nrel r v => ∼π.translateRel r v
-  |         ⊤ => ⊤
-  |         ⊥ => ⊥
-  |     φ ⋏ ψ => translateAux φ ⋏ translateAux ψ
-  |     φ ⋎ ψ => translateAux φ ⋎ translateAux ψ
-  |      ∀¹ φ => ∀_[π] translateAux φ
-  |      ∃¹ φ => ∃_[π] translateAux φ
+@[simp] lemma neg_fal (φ : Semiformula L₁ ξ (n + 1)) : ∼(∀_[π] φ) = ∃_[π] ∼φ :=
+  π.toTemplates.neg_fal φ
+
+@[simp] lemma neg_exs (φ : Semiformula L₁ ξ (n + 1)) : ∼(∃_[π] φ) = ∀_[π] ∼φ :=
+  π.toTemplates.neg_exs φ
+
+abbrev varEqual : Semiterm L₂ ξ n → Semiformula L₁ ξ (n + 1) := π.toTemplates.varEqual
+
+abbrev translateRel {k} (r : L₂.Rel k) (v : Fin k → Semiterm L₂ ξ n) : Semiformula L₁ ξ n :=
+  π.toTemplates.translateRel r v
+
+abbrev translateAux {n} : Semiformula L₂ ξ n → Semiformula L₁ ξ n := π.toTemplates.translateAux
 
 lemma translateAux_neg {n : ℕ} (φ : Semiformula L₂ ξ n) :
-    π.translateAux (∼φ) = ∼π.translateAux φ := by
-  induction φ using Semiformula.rec' <;> simp [translateAux, *]
+    π.translateAux (∼φ) = ∼π.translateAux φ :=
+  π.toTemplates.translateAux_neg φ
 
-def translate : Semiformula L₂ ξ n →ˡᶜ Semiformula L₁ ξ n where
-  toTr := π.translateAux
-  map_top' := rfl
-  map_bot' := rfl
-  map_and' := fun _ _ ↦ rfl
-  map_or' := fun _ _ ↦ rfl
-  map_neg' := by simp [translateAux_neg]
-  map_imply' := by simp [Semiformula.imp_eq, translateAux, translateAux_neg, ←Semiformula.neg_eq]
+abbrev translate : Semiformula L₂ ξ n →ˡᶜ Semiformula L₁ ξ n := π.toTemplates.translate
 
 variable {π}
 
@@ -159,12 +181,12 @@ lemma exists_iff {P : π.Model M → Prop} :
 @[simp] lemma eval_fal {φ : Semiformula L₁ ξ (n + 1)} :
     Semiformula.Eval (M := M) e ε (∀_[π] φ) ↔
       ∀ x : π.Model M, Semiformula.Eval (M := M) (x :> e) ε φ := by
-  simp [fal, forall_iff, Dom]
+  simp [DirectTemplates.fal, toTemplates, forall_iff, Dom]
 
 @[simp] lemma eval_exs {φ : Semiformula L₁ ξ (n + 1)} :
     Semiformula.Eval (M := M) e ε (∃_[π] φ) ↔
       ∃ x : π.Model M, Semiformula.Eval (M := M) (x :> e) ε φ := by
-  simp [exs, exists_iff, Dom]
+  simp [DirectTemplates.exs, toTemplates, exists_iff, Dom]
 
 variable [Nonempty M] [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M]
 
@@ -229,8 +251,8 @@ lemma eval_varEqual_iff {t : Semiterm L₂ ξ n} {ε : ξ → π.Model M} {y : �
     Semiformula.Eval (M := M) (y :> fun i ↦ x i) (fun x ↦ ε x) (π.varEqual t) ↔
       y = t.val (M := π.Model M) x ε := by
   match t with
-  |                     #_ => simp [varEqual]
-  |                     &_ => simp [varEqual]
+  |                     #_ => simp [DirectTemplates.varEqual]
+  |                     &_ => simp [DirectTemplates.varEqual]
   | .func (arity := k) f v =>
     suffices
         (∀ w : Fin k → M,
@@ -238,7 +260,7 @@ lemma eval_varEqual_iff {t : Semiterm L₂ ξ n} {ε : ξ → π.Model M} {y : �
             Semiformula.Eval (M := M) (w i :> fun i ↦ x i) (fun x ↦ ε x) (π.varEqual (v i))) →
             (π.func f).val ((y : M) :> w)) ↔
       (π.func f).val ((y : M) :> fun i ↦ ((v i).val (M := π.Model M) x ε : M)) by
-        simpa [varEqual, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
+        simpa [DirectTemplates.varEqual, toTemplates, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
           Semiterm.val_func, Semiterm.val_rew, func_iff, ←dom_iff, Function.comp_def]
     constructor
     · intro h; apply h
@@ -261,7 +283,7 @@ lemma eval_translateRel_iff {n k} {ε : ξ → π.Model M} (e : Fin n → π.Mod
         Semiformula.Eval (M := M) (w i :> fun i ↦ ↑(e i)) (fun i ↦ ↑(ε i)) (π.varEqual (v i))) →
       (π.rel R).val w) ↔
     (π.rel R).val (fun i ↦ ((v i).val (M := π.Model M) e ε : M)) by
-      simpa [translateRel, Matrix.comp_vecCons', rel_iff,
+      simpa [DirectTemplates.translateRel, toTemplates, Matrix.comp_vecCons', rel_iff,
         Matrix.constant_eq_singleton, Semiterm.val_rew, ←dom_iff, Function.comp_def]
   constructor
   · intro h
@@ -315,6 +337,36 @@ lemma translate_iff {σ : Sentence L₂} :
 end Model
 
 end semantics
+
+section Composition
+
+variable {L₃ : Language} [L₃.Eq] {U : Theory L₂} [𝗘𝗤 _ ⪯ U]
+variable (outer : DirectTranslation T L₂) (inner : DirectTranslation U L₃)
+
+/-- The ordinary sentence translation through two interpretations. The inner translation runs
+first, taking a guest sentence to the intermediate language. -/
+def composeSentence (φ : Sentence L₃) : Sentence L₁ := outer.translate (inner.translate φ)
+
+/-- Discharge the intermediate model theory using provability of its translated axioms. -/
+theorem models_intermediate {M : Type*} [Nonempty M] [Tarski.Structure L₁ M]
+    [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M]
+    (axioms : ∀ φ ∈ U, T ⊢ outer.translate φ) : (outer.Model M)↓[L₂] ⊧* U :=
+  ⟨fun φ hφ => Model.translate_iff.mp (models_of_provable inferInstance (axioms φ hφ))⟩
+
+/-- Semantic coherence of translation through the two induced subtype models. -/
+theorem models_composeSentence {M : Type*} [Nonempty M] [Tarski.Structure L₁ M]
+    [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M] [(outer.Model M)↓[L₂] ⊧* U]
+    (φ : Sentence L₃) :
+    M↓[L₁] ⊧ composeSentence outer inner φ ↔ (inner.Model (outer.Model M))↓[L₃] ⊧ φ :=
+  (Model.translate_iff (π := outer)).trans (Model.translate_iff (π := inner))
+
+/-- Identity and associativity for the ordinary sentence maps hold before choosing a coding. -/
+theorem composeSentence_coherence {L₄ : Language} [L₄.Eq] {V : Theory L₃} [𝗘𝗤 _ ⪯ V]
+    (third : DirectTranslation V L₄) :
+    id ∘ (composeSentence outer inner ∘ fun φ => third.translate φ) =
+      (fun φ => outer.translate φ) ∘ ((composeSentence inner third) ∘ id) := rfl
+
+end Composition
 
 end DirectTranslation
 end Turing.FirstOrder

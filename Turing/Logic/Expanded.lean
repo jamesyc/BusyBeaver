@@ -1,5 +1,5 @@
 module
-public import Turing.Logic.Syntax
+public import Turing.Logic.Membership.FirstOrder
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded

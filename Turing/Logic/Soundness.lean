@@ -1,5 +1,5 @@
 module
-public import Turing.Logic.Syntax
+public import Turing.Logic.Membership.FirstOrder
 public import Turing.Logic.Membership.Soundness
 
 namespace Turing.Logic.FirstOrder.NDSemantics

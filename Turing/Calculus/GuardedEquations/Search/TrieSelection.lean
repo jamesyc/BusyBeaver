@@ -132,7 +132,10 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
     | nil => exact ⟨⟨first,s,List.mem_cons_self,ready,FrontBounds.refl s,Nat.le_refl _,fun run => run⟩⟩
     | cons second rest =>
       by_cases suffix : suffixFork (first::second::rest) = true
-      · obtain ⟨key,value,found⟩ := selectBranch_exists [first,second] (s tmp) (by simp)
+      · have restEmpty : rest = [] :=
+          List.length_eq_zero_iff.mp (by simpa using suffixFork_length _ suffix)
+        subst rest
+        obtain ⟨key,value,found⟩ := selectBranch_exists [first,second] (s tmp) (by simp)
         let start := s.set tmp value
         have good : Scratch start := ⟨
           by simpa [start,Store.set,tmp,expected] using ready.expectedEmpty,
@@ -141,9 +144,7 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
         have fields : FrontBounds s start := by
           constructor <;> simp [start,Store.set,tmp,fr,lv,dc,gues,np]
         have number : start pl ≤ s pl := by simp [start,Store.set,tmp,pl]
-        have member : key ∈ (first::second::rest) := by
-          have h := selectBranch_mem found
-          simpa using List.mem_append_left rest h
+        have member : key ∈ [first, second] := selectBranch_mem found
         refine ⟨⟨key,start,member,good,fields,number,?_⟩⟩
         intro t run
         have branchEq := congrArg (Option.map fun (k,v) => (block (branches k),v)) found

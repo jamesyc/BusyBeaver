@@ -10,11 +10,11 @@ open Turing.Logic.FirstOrder Manifest
 
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
-def Subset (a b : V) : Prop := ∀ x, N.mem x a → N.mem x b
+def Subset (a b : V) : Prop := Turing.SetTheory.Membership.Subset N.mem a b
 
 def NonemptySet (a : V) : Prop := ∃ x, N.mem x a
 
@@ -47,10 +47,10 @@ theorem empty_unique (a : V) : Internal.Empty N.mem a ↔ a = N.empty := by
 
 theorem exists_pair (a b : V) : ∃ p, Internal.Pair N.mem a b p := N.pairs a b
 
-noncomputable def pair (a b : V) : V := Classical.choose (N.exists_pair a b)
+noncomputable def pair (a b : V) : V := N.operations.pair a b
 
 theorem mem_pair (a b x : V) : N.mem x (N.pair a b) ↔ x = a ∨ x = b :=
-  Classical.choose_spec (N.exists_pair a b) x
+  N.operations.mem_pair a b x
 
 noncomputable def singleton (a : V) : V := N.pair a a
 
@@ -68,10 +68,10 @@ theorem mem_power (a x : V) : N.mem x (N.power a) ↔ N.Subset x a :=
 theorem exists_union (a : V) : ∃ u, ∀ x, N.mem x u ↔ ∃ y, N.mem y a ∧ N.mem x y :=
   N.unionSet a
 
-noncomputable def union (a : V) : V := Classical.choose (N.exists_union a)
+noncomputable def union (a : V) : V := N.operations.union a
 
 theorem mem_union (a x : V) : N.mem x (N.union a) ↔ ∃ y, N.mem y a ∧ N.mem x y :=
-  Classical.choose_spec (N.exists_union a) x
+  N.operations.mem_union a x
 
 noncomputable def union₂ (a b : V) : V := N.union (N.pair a b)
 
@@ -139,11 +139,11 @@ theorem trans_union {sets : V} (trans : ∀ a, N.mem a sets → N.Transitive a) 
   obtain ⟨a, ha, incl⟩ := (N.mem_union _ _).mp hx
   exact (N.mem_union _ _).mpr ⟨a, ha, trans a ha x incl y hy⟩
 
-end SetContext
+end SquareContext
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j k : Nat}
+variable {N : SquareContext M V} {n i j k : Nat}
 
 theorem mem (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.mem (s i) (s j)) := atom (M.constant .E) hi hj

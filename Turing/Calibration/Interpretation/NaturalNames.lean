@@ -9,11 +9,12 @@ open Turing.Equations
 
 open FFL FFL.FirstOrder
 open Turing.Logic.FirstOrder (SetFormula)
-open Turing.Logic.FirstOrder.Expanded (ClassAxioms OmegaDomain)
+open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
 variable (C : FilterModel A)
-variable {laws : ClassAxioms C.mem (fun _ _ => False)} {inhabited : Nonempty C.Domain}
+variable {base : Prop} [GuardedArithmeticBase C.mem base]
+variable {laws : GuardedArithmeticModel C.mem (fun _ _ => False) base} {inhabited : Nonempty C.Domain}
 variable (D : OmegaDomain laws inhabited)
 
 theorem representative_injective : Function.Injective (fun r : C.Representative => r.val.val) :=
@@ -67,7 +68,7 @@ theorem naturalName_eval (x : A) (default : C.Representative) :
   constructor
   · rintro ⟨v,same,truth⟩
     have natural := (SetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mp truth
-    have inside := ((laws.context inhabited).natObject_iff D.specification _).mp natural
+    have inside := ((laws.squareContext inhabited).natObject_iff D.specification _).mp natural
     change C.mem (pointLevels C v default 0) D.omega at inside
     exact ⟨v 0,same 0,by simpa [pointLevels] using inside⟩
   · rintro ⟨r,same,natural⟩
@@ -75,7 +76,7 @@ theorem naturalName_eval (x : A) (default : C.Representative) :
     · have equal : i = 0 := Subsingleton.elim _ _
       simpa [equal] using same
     · apply (SetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mpr
-      apply ((laws.context inhabited).natObject_iff D.specification _).mpr
+      apply ((laws.squareContext inhabited).natObject_iff D.specification _).mpr
       change C.mem (pointLevels C ![r] default 0) D.omega
       simpa [pointLevels] using natural
 
@@ -87,14 +88,14 @@ theorem numeralName_eval (n : Nat) (x : A) (default : C.Representative) :
   constructor
   · rintro ⟨v,same,truth⟩
     have hasValue := (SetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mp truth
-    have equal := ((laws.context inhabited).numeral_def n _).mp hasValue
+    have equal := ((laws.squareContext inhabited).numeral_def n _).mp hasValue
     exact ⟨v 0,same 0,by simpa [pointLevels,OmegaDomain.numeral] using equal⟩
   · rintro ⟨r,same,hasValue⟩
     refine ⟨![r],fun i => ?_,?_⟩
     · have equal : i = 0 := Subsingleton.elim _ _
       simpa [equal] using same
     · apply (SetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mpr
-      apply ((laws.context inhabited).numeral_def n _).mpr
+      apply ((laws.squareContext inhabited).numeral_def n _).mpr
       simpa [pointLevels,OmegaDomain.numeral] using hasValue
 
 theorem sameName_eval (x y : A) (default : C.Representative) :

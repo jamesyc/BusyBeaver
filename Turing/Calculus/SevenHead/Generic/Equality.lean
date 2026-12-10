@@ -190,26 +190,34 @@ theorem backOut (a b w β : X) (hab : a ≠ b) (haw : a ≠ w) :
 
 /-! ## The defined equality -/
 
-/-- Primitive equality implies the defined one, given backward transport. -/
-theorem eq_ceq {z a b : X} (hza : z ≠ a) (hzb : z ≠ b)
-    (hin : S.Prov (S.imp (S.eq a b) (S.imp (S.mem z b) (S.mem z a))))
-    (hout : S.Prov (S.imp (S.eq a b) (S.imp (S.mem b z) (S.mem a z)))) :
-    S.Prov (S.imp (S.eq a b) (S.ceq z a b)) := by
-  have v : ∀ h, h ∈ [S.eq a b] → S.Prov (S.imp h (S.all z h)) := fun h hh => by
-    rw [List.mem_singleton.mp hh]; exact S.eqVacuity a b z hza hzb
-  have i1 : S.toLogic.Ctx [S.eq a b] (S.iff (S.mem z a) (S.mem z b)) :=
-    Ctx.iffIntro (.mp Ctx.head (.mp (Ctx.head.up _) (.thm (S.h4 a b z))))
-      (.mp Ctx.head (.mp (Ctx.head.up _) (.thm hin)))
-  have i2 : S.toLogic.Ctx [S.eq a b] (S.iff (S.mem a z) (S.mem b z)) :=
-    Ctx.iffIntro (.mp (Ctx.head.up _) (.mp Ctx.head (.thm (S.h3 a z b))))
-      (.mp Ctx.head (.mp (Ctx.head.up _) (.thm hout)))
-  exact (Ctx.andIntro (i1.generalize z v) (i2.generalize z v)).deduction.empty
+end Sys
+
+namespace Logic
+variable {X : Type u} (S : Logic X)
+
+/-- Membership transport in both positions turns a primitive equality proof
+into extensional equality. The binder must be vacuous in the premise. -/
+theorem ceq_of_membership {z a b hypothesis : X}
+    (fresh : S.Prov (S.imp hypothesis (S.all z hypothesis)))
+    (inForward : S.Prov (S.imp hypothesis (S.imp (S.mem z a) (S.mem z b))))
+    (inBack : S.Prov (S.imp hypothesis (S.imp (S.mem z b) (S.mem z a))))
+    (outForward : S.Prov (S.imp hypothesis (S.imp (S.mem a z) (S.mem b z))))
+    (outBack : S.Prov (S.imp hypothesis (S.imp (S.mem b z) (S.mem a z)))) :
+    S.Prov (S.imp hypothesis (S.ceq z a b)) := by
+  have vac h (hh : h ∈ [hypothesis]) : S.Prov (S.imp h (S.all z h)) :=
+    List.mem_singleton.mp hh ▸ fresh
+  have equiv {p q} (f : S.Prov (S.imp hypothesis (S.imp p q)))
+      (r : S.Prov (S.imp hypothesis (S.imp q p))) : S.Ctx [hypothesis] (S.iff p q) :=
+    Ctx.iffIntro (.mp Ctx.head (.mp (Ctx.head.up _) (.thm f)))
+      (.mp Ctx.head (.mp (Ctx.head.up _) (.thm r)))
+  exact (Ctx.andIntro ((equiv inForward inBack).generalize z vac)
+    ((equiv outForward outBack).generalize z vac)).deduction.empty
 
 /-- The defined equality is symmetric. -/
 theorem ceq_symm (z a b : X) : S.Prov (S.imp (S.ceq z a b) (S.ceq z b a)) := by
   have sw : ∀ p q : X, S.Prov (S.imp (S.all z (S.iff p q)) (S.all z (S.iff q p))) := fun p q =>
-    S.toLogic.liftImp z (Ctx.iffSymm (S := S.toLogic) (Γ := [S.iff p q]) Ctx.head).deduction.empty
-  have c : S.toLogic.Ctx [S.ceq z a b] (S.ceq z b a) :=
+    S.liftImp z (Ctx.iffSymm (S := S) (Γ := [S.iff p q]) Ctx.head).deduction.empty
+  have c : S.Ctx [S.ceq z a b] (S.ceq z b a) :=
     Ctx.andIntro (.mp Ctx.head.andLeft (.thm (sw _ _))) (.mp Ctx.head.andRight (.thm (sw _ _)))
   exact c.deduction.empty
 
@@ -219,24 +227,59 @@ theorem ceq_trans (z a b d : X) :
   have tr : ∀ p q r : X, S.Prov (S.imp (S.all z (S.iff p q))
       (S.imp (S.all z (S.iff q r)) (S.all z (S.iff p r)))) := fun p q r => by
     have t : S.Prov (S.imp (S.iff p q) (S.imp (S.iff q r) (S.iff p r))) :=
-      (Ctx.iffTrans (S := S.toLogic) (Γ := [S.iff q r, S.iff p q]) (Ctx.head.up _) Ctx.head
+      (Ctx.iffTrans (S := S) (Γ := [S.iff q r, S.iff p q]) (Ctx.head.up _) Ctx.head
         |>.deduction.deduction.empty)
-    have c : S.toLogic.Ctx [S.all z (S.iff q r), S.all z (S.iff p q)] (S.all z (S.iff p r)) :=
+    have c : S.Ctx [S.all z (S.iff q r), S.all z (S.iff p q)] (S.all z (S.iff p r)) :=
       Ctx.forallMp z Ctx.head (Ctx.forallMp z (Ctx.head.up _) (.thm (S.gen z t)))
     exact c.deduction.deduction.empty
-  have c : S.toLogic.Ctx [S.ceq z b d, S.ceq z a b] (S.ceq z a d) :=
+  have c : S.Ctx [S.ceq z b d, S.ceq z a b] (S.ceq z a d) :=
     Ctx.andIntro (.mp (Ctx.head.andLeft) (.mp (Ctx.head.up _).andLeft (.thm (tr _ _ _))))
       (.mp (Ctx.head.andRight) (.mp (Ctx.head.up _).andRight (.thm (tr _ _ _))))
   exact c.deduction.deduction.empty
 
 /-- The defined equality is vacuous in labels other than its arguments and `z`. -/
+theorem ceq_vac (memVac : ∀ a b c : X, c ≠ a → c ≠ b → S.Prov (S.imp (S.mem a b) (S.all c (S.mem a b))))
+    {z a b c : X} (hz : c ≠ z) (ha : c ≠ a) (hb : c ≠ b) :
+    S.Prov (S.imp (S.ceq z a b) (S.all c (S.ceq z a b))) :=
+  S.andVacuity c _ _
+    (S.universalVacuity c z _ (S.iffVacuity c _ _
+      (memVac z a c hz ha) (memVac z b c hz hb)))
+    (S.universalVacuity c z _ (S.iffVacuity c _ _
+      (memVac a z c ha hz) (memVac b z c hb hz)))
+
+/-- Interpret equality by agreement on membership in both argument positions. -/
+def withExtensionalEquality (z : X)
+    (witness : ∀ x y : X, x ≠ y → x ≠ z → y ≠ z → S.Prov (S.ex x (S.ceq z y x)))
+    (memVac : ∀ a b c : X, c ≠ a → c ≠ b → S.Prov (S.imp (S.mem a b) (S.all c (S.mem a b)))) :
+    EqLogic X where
+  toLogic := S
+  E := S.ceq z
+  ok x := x ≠ z
+  witness := witness
+  eVac _ _ _ ca cb _ _ cz := S.ceq_vac memVac cz ca cb
+  memVac := memVac
+  eSymm a b _ _ := S.ceq_symm z a b
+  eTrans a b d _ _ _ := S.ceq_trans z a b d
+
+end Logic
+
+namespace Sys
+variable {X : Type u} (S : Sys X)
+
+/-- Primitive equality implies the defined one, given backward transport. -/
+theorem eq_ceq {z a b : X} (hza : z ≠ a) (hzb : z ≠ b)
+    (hin : S.Prov (S.imp (S.eq a b) (S.imp (S.mem z b) (S.mem z a))))
+    (hout : S.Prov (S.imp (S.eq a b) (S.imp (S.mem b z) (S.mem a z)))) :
+    S.Prov (S.imp (S.eq a b) (S.ceq z a b)) :=
+  S.toLogic.ceq_of_membership (S.eqVacuity a b z hza hzb) (S.h4 a b z) hin
+    (S.mp (S.h3 a z b) (S.exchange _ _ _)) hout
+
+theorem ceq_symm (z a b : X) : S.Prov (S.imp (S.ceq z a b) (S.ceq z b a)) := S.toLogic.ceq_symm z a b
+theorem ceq_trans (z a b d : X) : S.Prov (S.imp (S.ceq z a b) (S.imp (S.ceq z b d) (S.ceq z a d))) :=
+  S.toLogic.ceq_trans z a b d
 theorem ceq_vac {z a b c : X} (hz : c ≠ z) (ha : c ≠ a) (hb : c ≠ b) :
     S.Prov (S.imp (S.ceq z a b) (S.all c (S.ceq z a b))) :=
-  S.toLogic.andVacuity c _ _
-    (S.toLogic.universalVacuity c z _ (S.toLogic.iffVacuity c _ _
-      (S.memVacuity z a c hz ha) (S.memVacuity z b c hz hb)))
-    (S.toLogic.universalVacuity c z _ (S.toLogic.iffVacuity c _ _
-      (S.memVacuity a z c ha hz) (S.memVacuity b z c hb hz)))
+  S.toLogic.ceq_vac S.memVacuity hz ha hb
 
 /-- The calculus with the defined equality, given backward transport for
 distinct labels. -/
@@ -244,18 +287,10 @@ def toEqLogic (z : X)
     (hin : ∀ a b w, a ≠ b → a ≠ w → b ≠ w →
       S.Prov (S.imp (S.eq a b) (S.imp (S.mem w b) (S.mem w a))))
     (hout : ∀ a b w, a ≠ b → a ≠ w → b ≠ w →
-      S.Prov (S.imp (S.eq a b) (S.imp (S.mem b w) (S.mem a w)))) : EqLogic X where
-  toLogic := S.toLogic
-  E := S.ceq z
-  ok x := x ≠ z
-  witness x y hxy hx hy := by
-    have h : S.Prov (S.imp (S.eq y x) (S.ceq z y x)) :=
-      S.eq_ceq (Ne.symm hy) (Ne.symm hx) (hin y x z hxy.symm hy hx) (hout y x z hxy.symm hy hx)
-    exact S.mp (S.h5 x y) (S.toLogic.existsMono x h)
-  eVac a b c hca hcb _ _ hc := S.ceq_vac hc hca hcb
-  memVac := S.memVacuity
-  eSymm a b _ _ := S.ceq_symm z a b
-  eTrans a b d _ _ _ := S.ceq_trans z a b d
+      S.Prov (S.imp (S.eq a b) (S.imp (S.mem b w) (S.mem a w)))) : EqLogic X :=
+  S.toLogic.withExtensionalEquality z (fun x y hxy hx hy => by
+    have h := S.eq_ceq (Ne.symm hy) (Ne.symm hx) (hin y x z hxy.symm hy hx) (hout y x z hxy.symm hy hx)
+    exact S.mp (S.h5 x y) (S.toLogic.existsMono x h)) S.memVacuity
 
 end Sys
 

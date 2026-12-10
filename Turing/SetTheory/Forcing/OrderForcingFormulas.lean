@@ -13,12 +13,12 @@ variable {A V : Type} {M : Algebra A} (N : SetContext M V)
 theorem endExtends_def {n a s r b t f : Nat}
     (ha : a < n) (hs : s < n) (hr : r < n) (hb : b < n) (ht : t < n) (hf : f < n) :
     N.square.Definable n (fun v => N.EndExtends (v a) (v s) (v r) (v b) (v t) (v f)) := by
-  have left := Definable.graphValue (N := N) (n := n + 2) (i := r + 2) (j := 1) (k := 0)
+  have left := Definable.graphValue (N := N.toSquareContext) (n := n + 2) (i := r + 2) (j := 1) (k := 0)
     (by omega) (by omega) (by omega)
-  have right := Definable.graphValue (N := N) (n := n + 2) (i := f + 2) (j := 1) (k := 0)
+  have right := Definable.graphValue (N := N.toSquareContext) (n := n + 2) (i := f + 2) (j := 1) (k := 0)
     (by omega) (by omega) (by omega)
   have borrowed := Definable.boundedAll hs _ (Definable.boundedAll (i := s + 1) (by omega) _ (left.iff right))
-  have fresh := (Definable.mem (N := N) (n := n + 2) (i := 0) (j := s + 2) (by omega) (by omega)).not
+  have fresh := (Definable.mem (N := N.toSquareContext) (n := n + 2) (i := 0) (j := s + 2) (by omega) (by omega)).not
   have initial := Definable.boundedAll hs _ (Definable.boundedAll (i := t + 1) (by omega) _ (fresh.implies right))
   exact ((Definable.subset ha hb).and (borrowed.and initial)).congr fun _ =>
     ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩, fun h => ⟨h.height,h.agrees,h.initial⟩⟩
@@ -45,9 +45,9 @@ theorem orderEdge_def {n p x y : Nat} (hp : p < n) (hx : x < n) (hy : y < n) :
     N.square.Definable n (fun v => N.OrderEdge (v p) (v x) (v y)) := by
   have condition := N.rankOrder_def (n := n + 3) (p := p + 3) (a := 2) (s := 1) (r := 0)
     (by omega) (by omega) (by omega) (by omega)
-  have left := Definable.mem (N := N) (n := n + 3) (i := x + 3) (j := 1) (by omega) (by omega)
-  have right := Definable.mem (N := N) (n := n + 3) (i := y + 3) (j := 1) (by omega) (by omega)
-  have graph := Definable.graphValue (N := N) (n := n + 3) (i := 0) (j := x + 3) (k := y + 3)
+  have left := Definable.mem (N := N.toSquareContext) (n := n + 3) (i := x + 3) (j := 1) (by omega) (by omega)
+  have right := Definable.mem (N := N.toSquareContext) (n := n + 3) (i := y + 3) (j := 1) (by omega) (by omega)
+  have graph := Definable.graphValue (N := N.toSquareContext) (n := n + 3) (i := 0) (j := x + 3) (k := y + 3)
     (by omega) (by omega) (by omega)
   exact Definable.ex (Definable.ex (Definable.ex (condition.and (left.and (right.and graph)))))
 
@@ -56,7 +56,7 @@ theorem covers_def {n p x : Nat} (hp : p < n) (hx : x < n) :
   Definable.ex (Definable.ex (Definable.ex
     ((N.rankOrder_def (n := n + 3) (p := p + 3) (a := 2) (s := 1) (r := 0)
       (by omega) (by omega) (by omega) (by omega)).and
-      (Definable.mem (N := N) (n := n + 3) (i := x + 3) (j := 1) (by omega) (by omega)))))
+      (Definable.mem (N := N.toSquareContext) (n := n + 3) (i := x + 3) (j := 1) (by omega) (by omega)))))
 
 theorem covers_larger {p q x : V} (h : N.Refines q p) (member : N.Covers p x) : N.Covers q x := by
   obtain ⟨a,s,r,cond,inside⟩ := member

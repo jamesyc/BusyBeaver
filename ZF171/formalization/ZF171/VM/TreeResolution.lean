@@ -2,6 +2,7 @@ module
 
 public import ZF171.VM.TreeData
 public import Turing.RegisterMachine.Tree.Navigation
+public import Turing.RegisterMachine.Tree.Checked
 import Turing.Verification.VerifyInterval
 
 /-! Kernel-checked navigation and instruction resolution of the concrete register tree. -/
@@ -23,7 +24,7 @@ theorem registerDAG_checked : registerDAG.resolutionError? = none :=
 theorem registerDAG_instruction (mapReg : Fin registerCount → Fin registerCount)
     (pc : Fin registerDAG.size) :
     registerDAG.instruction? mapReg pc.val = some (registerDAG.program mapReg pc) :=
-  Turing.RegisterMachine.DAGTree.instruction?_of_checked registerDAG_checked mapReg pc rfl
+  (show registerDAG.Checked from ⟨registerDAG_checked⟩).instruction_resolves mapReg ⟨pc, rfl⟩
 
 end
 

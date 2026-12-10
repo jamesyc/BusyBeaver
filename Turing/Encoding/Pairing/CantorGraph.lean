@@ -4,14 +4,14 @@ public import Turing.Encoding.Pairing.Model
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-open Turing.Encoding.Pairing
+namespace Turing.Encoding.Pairing
+open Turing.Arithmetic.Definability
 
 def exactCantorGraph : 𝚺ᴬ₁.Semisentence 3 := Turing.Internal.cantorDef.ofZero _
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-lemma exactCantorGraph_total : GraphTotalIn (M := M) exactCantorGraph := by
+lemma exactCantorGraph_total : DefinesTotalFunctionIn (M := M) exactCantorGraph := by
  intro v
  simp [exactCantorGraph, existsUnique_eq]
 
@@ -51,4 +51,11 @@ lemma modelCantor_left_le (a b : M) : a≤modelCantor a b :=
 lemma modelCantor_right_le (a b : M) : b≤modelCantor a b :=
  le_trans (by simp : b≤a+b) (modelCantor_sum_le a b)
 
+end Turing.Encoding.Pairing
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Pairing
+  (exactCantorGraph exactCantorGraph_total modelCantor modelCantor_equation modelCantor_unique
+   exactCantorGraph_nat modelCantor_sum_le_double modelCantor_sum_le modelCantor_left_le
+   modelCantor_right_le)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

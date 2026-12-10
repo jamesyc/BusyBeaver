@@ -28,6 +28,7 @@ Turing machines. Each links to its transition table and theorem statement.
 | [I3-276](I3-276/README.md) | 276 | ZFC + I₃ |
 | [I3-334](I3-334/README.md) | 334 | ZFC + I₃ |
 | [I3-380](I3-380/README.md) | 380 | ZFC + I₃ |
+| [I0-387](I0-387/README.md) | 387 | ZFC + I₀ |
 | [I0-451](I0-451/README.md) | 451 | ZFC + I₀, with additional assumptions involving a Berkeley cardinal |
 | [I0-469](I0-469/README.md) | 469 | ZFC + I₀ |
 

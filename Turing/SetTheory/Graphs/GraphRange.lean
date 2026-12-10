@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Graphs.GraphRestriction
+public import Turing.SetTheory.Square.RankStep
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -10,9 +11,9 @@ open Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 /-- Two powersets of a common cover bound all pair codes with both
 coordinates in the cover. -/
@@ -32,21 +33,8 @@ theorem orderedPair_bound {a b cover : V} (ha : N.mem a cover) (hb : N.mem b cov
 def IsRange (graph set : V) : Prop :=
   ∀ y, N.mem y set ↔ ∃ x, Internal.At N.mem graph x y
 
-theorem range_exists (graph : V) : ∃ set, N.IsRange graph set := by
-  let pred := fun s : Nat → V => ∃ x, Internal.OrderedPair N.mem x (s 1) (s 0)
-  have describable : N.square.Definable 2 pred :=
-    Definable.ex (Definable.orderedPair (N := N) (n := 3) (i := 0) (j := 2) (k := 1)
-      (by decide) (by decide) (by decide))
-  have functional (p x y : V) : pred (parameterEnv [] p x) → pred (parameterEnv [] p y) → x = y := by
-    rintro ⟨a, ha⟩ ⟨b, hb⟩
-    exact (Internal.orderedPair_injective ha hb).2
-  obtain ⟨set, meaning⟩ := N.image [] describable functional graph
-  refine ⟨set, fun y => (meaning y).trans ?_⟩
-  constructor
-  · rintro ⟨p, hp, x, pair⟩
-    exact ⟨x, p, hp, pair⟩
-  · rintro ⟨x, p, hp, pair⟩
-    exact ⟨p, hp, x, pair⟩
+theorem range_exists (graph : V) : ∃ set, N.IsRange graph set :=
+  Turing.SetTheory.Membership.range_exists N.pureSchemas.replacement graph
 
 noncomputable def range (graph : V) : V := Classical.choose (N.range_exists graph)
 
@@ -56,11 +44,11 @@ theorem mem_range (graph y : V) : N.mem y (N.range graph) ↔ ∃ x, Internal.At
 theorem range_unique {graph a b : V} (ha : N.IsRange graph a) (hb : N.IsRange graph b) : a = b :=
   N.ext a b fun y => (ha y).trans (hb y).symm
 
-end SetContext
+end SquareContext
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j : Nat}
+variable {N : SquareContext M V} {n i j : Nat}
 
 theorem range (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun env => N.IsRange (env i) (env j)) :=

@@ -1,5 +1,6 @@
 module
-public import Turing.SetTheory.Order.Cardinal
+public import Turing.SetTheory.Recursion.RecursionExistence
+public import Turing.SetTheory.Membership.Hierarchy
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -10,36 +11,24 @@ open Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A}
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 def AllPowers (graph stage : V) : Prop :=
-  ∀ x, N.mem x stage ↔ ∃ i previous, Internal.At N.mem graph i previous ∧ N.Subset x previous
+  Turing.SetTheory.Membership.AllPowers N.mem graph stage
 
-theorem allPowers_exists (graph : V) : ∃ stage, N.AllPowers graph stage := by
-  have pred := Definable.powerset (N := N) (n := 2) (i := 0) (j := 1) (by decide) (by decide)
-  obtain ⟨allPowers, specifies⟩ := N.image [] pred (fun x y z first next =>
-      N.ext y z fun v => (first v).trans (next v).symm) (N.range graph)
-  refine ⟨N.union allPowers, fun x => ?_⟩
-  rw [N.mem_union]
-  constructor
-  · rintro ⟨p, hp, hx⟩
-    obtain ⟨previous, pri, sets⟩ := (specifies p).mp hp
-    obtain ⟨i, atI⟩ := (N.mem_range _ _).mp pri
-    exact ⟨i, previous, atI, (sets x).mp hx⟩
-  · rintro ⟨i, previous, atI, sub⟩
-    exact ⟨N.power previous, (specifies _).mpr ⟨previous, (N.mem_range _ _).mpr ⟨i, atI⟩,
-      N.mem_power previous⟩, (N.mem_power _ _).mpr sub⟩
+theorem allPowers_exists (graph : V) : ∃ stage, N.AllPowers graph stage :=
+  Turing.SetTheory.Membership.allPowers_exists N.operations N.pureSchemas.replacement graph
 
 theorem allPowers_unique {graph a b : V} (ha : N.AllPowers graph a) (hb : N.AllPowers graph b) :
-    a = b := N.ext a b fun x => (ha x).trans (hb x).symm
+    a = b := Turing.SetTheory.Membership.allPowers_unique N.extensional ha hb
 
-end SetContext
+end SquareContext
 
 namespace Definable
 
-variable {N : SetContext M V} {n i j : Nat}
+variable {N : SquareContext M V} {n i j : Nat}
 
 theorem allPowers (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.AllPowers (s i) (s j)) := by
@@ -56,9 +45,9 @@ theorem successor (hi : i < n) (hj : j < n) :
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 theorem internal_succ (a b : V) : Internal.Succ N.mem a b ↔ b = N.succ a :=
   ⟨fun h => N.ext b (N.succ a) fun x => (h x).trans (N.mem_succ a x).symm,
@@ -134,12 +123,22 @@ theorem hierarchy_unique {height f g : V} (ho : N.Ordinal height)
   recursion.solution_unique recursion.initial_domain ((N.solution_iff_hierarchy ho).mpr hf)
     ((N.solution_iff_hierarchy ho).mpr hg)
 
-theorem rank_unique {height a b : V} (ha : N.Rank height a) (hb : N.Rank height b) : a = b := by
-  obtain ⟨ho, f, hf, result⟩ := ha
-  obtain ⟨_, g, hg, result'⟩ := hb
-  cases N.hierarchy_unique ho hf hg
-  obtain ⟨_, _, single⟩ := hf.functionOn.1 height ((N.mem_succ _ _).mpr (Or.inr rfl))
-  exact (single a result).trans (single b result').symm
+theorem Hierarchy.internal {height graph : V} (h : N.Hierarchy height graph) :
+    Internal.Hierarchy N.mem graph (N.succ height) :=
+  ⟨h.functionOn, fun b _ s entry => h.members b s entry⟩
 
-end SetContext
+theorem rank_unique {height a b : V} (ha : N.Rank height a) (hb : N.Rank height b) : a = b := by
+  obtain ⟨ordinal, f, hf, atF⟩ := ha
+  obtain ⟨_, g, hg, atG⟩ := hb
+  have ho := N.ordinal_succ ordinal
+  apply Turing.SetTheory.Membership.hierarchy_agreement N.extensional N.pureSchemas.separation
+    ho.transitive _ (hf.internal N) (hg.internal N) ((N.mem_succ _ _).mpr (.inr rfl)) atF atG
+  intro bad sub nonempty
+  obtain ⟨i, hi, least⟩ := ho.ordered.least bad sub nonempty
+  refine ⟨i, hi, fun j hji hj => ?_⟩
+  rcases least j hj with rfl | hij
+  · exact ho.ordered.irrefl i (sub i hi) hji
+  · exact WellOrderOn.asymm N ho.ordered (sub i hi) (sub j hj) hij hji
+
+end SquareContext
 end Turing.SquareRepresentation

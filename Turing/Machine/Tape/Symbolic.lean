@@ -47,8 +47,18 @@ def takeOne : List Atom → Option (List Atom)
   | .rep i :: xs => (takeOne xs).map (.rep i :: ·)
   | _ => none
 
-theorem takeOne_sound {xs ys} (h : takeOne xs = some ys) (v : Nat → Nat) :
-    pack v xs = 2*pack v ys + 1 := by
+/-- The word operations needed to move a fixed mark across symbolic blocks. -/
+structure WordReading (A : Type u) where
+  eval : List Atom → A
+  push : Bool → A → A
+  block : Nat → A → A
+  eval_bit : ∀ b xs, eval (.bit b :: xs) = push b (eval xs)
+  eval_block : ∀ i xs, eval (.rep i :: xs) = block i (eval xs)
+  block_push : ∀ i tail, block i (push true tail) = push true (block i tail)
+  blank_zero : push false (eval []) = eval []
+
+theorem WordReading.takeOne_sound {A : Type u} (W : WordReading A) {xs ys}
+    (h : takeOne xs = some ys) : W.eval xs = W.push true (W.eval ys) := by
   induction xs generalizing ys with
   | nil => simp [takeOne] at h
   | cons a xs ih =>
@@ -56,14 +66,26 @@ theorem takeOne_sound {xs ys} (h : takeOne xs = some ys) (v : Nat → Nat) :
     | bit b =>
       cases b <;> simp [takeOne] at h
       subst ys
-      rfl
+      exact W.eval_bit _ _
     | rep i =>
       cases e : takeOne xs with
       | none => simp [takeOne, e] at h
       | some t =>
         simp [takeOne, e] at h
         subst ys
-        simp only [pack, ih e, ones_push]
+        simp only [W.eval_block, ih e, W.block_push]
+
+def packReading (v : Nat → Nat) : WordReading Nat where
+  eval := pack v
+  push b tail := 2 * tail + b.toNat
+  block i := ones (v i)
+  eval_bit _ _ := rfl
+  eval_block _ _ := rfl
+  block_push i tail := ones_push (v i) tail
+  blank_zero := rfl
+
+theorem takeOne_sound {xs ys} (h : takeOne xs = some ys) (v : Nat → Nat) :
+    pack v xs = 2*pack v ys + 1 := (packReading v).takeOne_sound h
 
 def moveBit (machine : Machine format) (q : Nat) (right : Bool) (rear : List Atom) (b : Bool)
     (rest : List Atom) : WordConfig :=
@@ -108,7 +130,7 @@ def symStep (machine : Machine format) (straightRows : List (Nat × Bool))
 
 
 /-- Interpret a successful symbolic step from the four ways it can advance. -/
-theorem symStep_sound_of {machine : Machine format} {straightRows : List (Nat × Bool)}
+theorem symStep_sound_cases {machine : Machine format} {straightRows : List (Nat × Bool)}
     {carryStates : List Nat} {relation : WordConfig → WordConfig → Prop}
     (single : ∀ {q} (dir : Bool) (rear : List Atom) (b : Bool) (rest : List Atom),
       q < machine.workingStates →
@@ -117,10 +139,11 @@ theorem symStep_sound_of {machine : Machine format} {straightRows : List (Nat ×
       (q, dir) ∈ straightRows →
       relation ⟨q, dir, rear, .rep i :: rest⟩ ⟨q, dir, .rep i :: rear, rest⟩)
     (carry : ∀ {q} (rear rest : List Atom) (i : Nat),
-      q ∈ carryStates →
+      (q, false) ∉ straightRows → q ∈ carryStates →
       relation ⟨q, false, .bit false :: rear, .rep i :: rest⟩
         ⟨q, false, .bit false :: .rep i :: rear, rest⟩)
     (pull : ∀ {q} (dir : Bool) (rear : List Atom) (i : Nat) {rest tail : List Atom},
+      (q, dir) ∉ straightRows → ¬(q ∈ carryStates ∧ dir = false) →
       q < machine.workingStates → takeOne rest = some tail →
       relation ⟨q, dir, rear, .rep i :: rest⟩ (moveBit machine q dir rear true (.rep i :: tail)))
     {c t} (ok : symStep machine straightRows carryStates c = some t) : relation c t := by
@@ -153,15 +176,33 @@ theorem symStep_sound_of {machine : Machine format} {straightRows : List (Nat ×
             | false =>
               simp [symStep, listed, inCarry] at ok
               subst t
-              exact carry rear rest i inCarry
+              exact carry rear rest i listed inCarry
       by_cases valid : q < machine.workingStates
       · cases pulled : takeOne rest with
         | none => simp [symStep, listed, carries, valid, pulled] at ok
         | some tail =>
           simp [symStep, listed, carries, valid, pulled] at ok
           subst t
-          exact pull dir rear i valid pulled
+          exact pull dir rear i listed carries valid pulled
       · simp [symStep, listed, carries, valid] at ok
+
+theorem symStep_sound_of {machine : Machine format} {straightRows : List (Nat × Bool)}
+    {carryStates : List Nat} {relation : WordConfig → WordConfig → Prop}
+    (single : ∀ {q} (dir : Bool) (rear : List Atom) (b : Bool) (rest : List Atom),
+      q < machine.workingStates →
+      relation ⟨q, dir, rear, .bit b :: rest⟩ (moveBit machine q dir rear b rest))
+    (straight : ∀ {q dir} (rear rest : List Atom) (i : Nat),
+      (q, dir) ∈ straightRows →
+      relation ⟨q, dir, rear, .rep i :: rest⟩ ⟨q, dir, .rep i :: rear, rest⟩)
+    (carry : ∀ {q} (rear rest : List Atom) (i : Nat),
+      q ∈ carryStates → relation ⟨q, false, .bit false :: rear, .rep i :: rest⟩
+        ⟨q, false, .bit false :: .rep i :: rear, rest⟩)
+    (pull : ∀ {q} (dir : Bool) (rear : List Atom) (i : Nat) {rest tail : List Atom},
+      q < machine.workingStates → takeOne rest = some tail →
+      relation ⟨q, dir, rear, .rep i :: rest⟩ (moveBit machine q dir rear true (.rep i :: tail)))
+    {c t} (ok : symStep machine straightRows carryStates c = some t) : relation c t :=
+  symStep_sound_cases single straight (fun rear rest i _ => carry rear rest i)
+    (fun {q} dir rear i {rest tail} _ _ => pull (q := q) dir rear i (rest := rest) (tail := tail)) ok
 
 /-- Add arbitrary unread tape on both sides of a bounded symbolic window. -/
 def extend (c : WordConfig) (l r : List Atom) : WordConfig :=

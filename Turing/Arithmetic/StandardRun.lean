@@ -1,22 +1,28 @@
 module
 public import Turing.Arithmetic.Numerals
 public import Turing.Machine.Step
+
+/-! Relate the packed machine's native runs to its arithmetic clock over `Nat`.
+The corresponding clock inside a model is defined in `Turing.Arithmetic.Clock`. -/
+
 @[expose] public section
 
 namespace Turing.ArithmeticMachine
 
 open Turing.Machine.Packed
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
-def totalStep (m : StandardMachine) (c : Configuration) : Configuration := (Turing.Machine.Packed.step m c).getD c
+def totalStep (m : Machine format) (c : Configuration) : Configuration := (Turing.Machine.Packed.step m c).getD c
 
-def totalRun (m : StandardMachine) : Nat → Configuration → Configuration
+def totalRun (m : Machine format) : Nat → Configuration → Configuration
   | 0, c => c
   | n+1, c => totalRun m n (totalStep m c)
 
-theorem totalRun_last (m : StandardMachine) (n : Nat) (c : Configuration) :
+theorem totalRun_last (m : Machine format) (n : Nat) (c : Configuration) :
     totalRun m (n+1) c = totalStep m (totalRun m n c) := by
   induction n generalizing c with
   | zero => rfl
@@ -31,7 +37,7 @@ theorem ofNat_nat (n : Nat) [n.AtLeastTwo] :
     @OfNat.ofNat Nat n (@instOfNatAtLeastTwo Nat n (Arithmetic.natCast Nat) _) = n :=
   Arithmetic.natCast_nat n
 
-theorem tick_nat (m : StandardMachine) (c : Configuration) :
+theorem tick_nat (m : Machine format) (c : Configuration) :
     tick m (encodeLiteral c) = encodeLiteral (totalStep m c) := by
   obtain ⟨q,l,r⟩ := c
   have row : digit m.table q r = m.table.lookup (2 * q + r % 2) := digit_nat_as_row m q r
@@ -52,13 +58,34 @@ theorem tick_nat (m : StandardMachine) (c : Configuration) :
     rw [decoded,ite_eq_right work,totalStep,stop,Option.getD_none]
     rfl
 
-theorem clock_nat (m : StandardMachine) (n : Nat) (c : Configuration) :
-    clock m n (encodeLiteral c) = encodeLiteral (totalRun m n c) := by
-  induction n with
-  | zero => exact clock_zero _ _
-  | succ n ih => rw [clock_succ,ih,tick_nat,totalRun_last]
+private theorem iterate_totalStep (m : Machine format) (n : Nat) (c : Configuration) :
+    ((totalStep m)^[n]) c = totalRun m n c := by
+  induction n generalizing c with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply, totalRun, ih]
 
-theorem totalRun_of_run (m : StandardMachine) {n : Nat} {start stop : Configuration}
+private noncomputable def nativeCoding (m : Machine format) (start : Configuration) :
+    Turing.Arithmetic.CodedTransition.NativeCoding
+      (haltingReading (M := Nat) m (encodeLiteral start)) Configuration where
+  encode := encodeLiteral
+  next := totalStep m
+  initial := (· = start)
+  observe := fun c => Turing.Machine.Packed.step m c = none
+  starts_iff code := by
+    simp [haltingReading, Arithmetic.natCast_nat, eq_comm]
+  step_eq := tick_nat m
+  observe_iff c := by
+    simp [haltingReading, encodeLiteral, encode, Arithmetic.natCast_nat, step_none_iff]
+
+theorem clock_nat (m : Machine format) (n : Nat) (c : Configuration) :
+    clock m n (encodeLiteral c) = encodeLiteral (totalRun m n c) := by
+  have runEq := (nativeCoding m c).atTime_eq c n
+  change (haltingReading (M := Nat) m (encodeLiteral c)).atTime n (encodeLiteral c) =
+    encodeLiteral (((totalStep m)^[n]) c) at runEq
+  rw [iterate_totalStep] at runEq
+  exact runEq
+
+theorem totalRun_of_run (m : Machine format) {n : Nat} {start stop : Configuration}
     (runTo : run m n start = some stop) : totalRun m n start = stop := by
   induction n generalizing start with
   | zero => exact Option.some.inj runTo
@@ -69,7 +96,7 @@ theorem totalRun_of_run (m : StandardMachine) {n : Nat} {start stop : Configurat
       simpa only [totalRun,totalStep,first,Option.getD_some] using
         ih (by simpa only [run,first] using runTo)
 
-theorem halts_iff_totalRun (m : StandardMachine) (start : Configuration) :
+theorem halts_iff_totalRun (m : Machine format) (start : Configuration) :
     HaltsFrom m start ↔ ∃ n, Turing.Machine.Packed.step m (totalRun m n start) = none := by
   constructor
   · rintro ⟨n,finish,h,stop⟩
@@ -84,10 +111,16 @@ theorem halts_iff_totalRun (m : StandardMachine) (start : Configuration) :
         obtain ⟨m,finish,running,stop⟩ := ih next (by simpa [totalRun,totalStep,first] using h)
         exact ⟨m+1,finish,by simpa only [run,first] using running,stop⟩
 
-theorem haltsDef_nat_for (m : StandardMachine) :
+theorem haltsFromDef_nat (m : Machine format) (start : Configuration) :
+    (haltsFromDef m (encodeLiteral start)).val.Evalb (![] : Fin 0 → Nat) ↔ HaltsFrom m start := by
+  rw [haltsFromDef, (nativeCoding m start).reaches_iff, halts_iff_totalRun]
+  change (∃ c n, c = start ∧ Turing.Machine.Packed.step m ((totalStep m)^[n] c) = none) ↔ _
+  simp [iterate_totalStep]
+
+theorem eval_blankHalting_iff_halts (m : Machine format) :
     (haltsDef m).val.Evalb (![] : Fin 0 → Nat) ↔ HaltsFrom m blank := by
-  rw [haltsDef_eval,halts_iff_totalRun,← encodeLiteral_blank]
-  simp only [clock_nat]
-  simp [encodeLiteral,encode,Arithmetic.pi₁_pair,Arithmetic.natCast_nat,step_none_iff,Nat.not_lt]
+  simpa [haltsDef] using haltsFromDef_nat m blank
+
+alias haltsDef_nat_for := eval_blankHalting_iff_halts
 
 end Turing.ArithmeticMachine

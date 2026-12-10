@@ -17,7 +17,7 @@ theorem complete (T : Theory) (closedAxioms : ∀ q, T q → Closed q)
     intro missing
     let extension := Theory.add T (Neg p)
     have consistentExt : extension.Consistent :=
-      (Theory.consistent_add_iff consistent).mpr (fun hn => missing hn.neg_elim)
+      Theory.consistent_add_iff_not_derives_neg.mpr (fun hn => missing hn.neg_elim)
     have closedExt : ∀ p, extension p → Closed p := fun q h =>
       h.elim (fun eq => eq.symm ▸ And.intro closed trivial) (closedAxioms q)
     have eqExt : Theory.EqualityAxioms extension :=

@@ -1,0 +1,64 @@
+# Machine execution contracts
+
+| Use | Contract |
+| --- | --- |
+| `PartialRun.runExact next start n` | Execute exactly `n` successful transitions. At zero the result is the starting state. An undefined transition returns `none`. |
+| `PartialRun.searchWithin next stop n start` | Test the starting state and every successful successor through step `n`. A match at step zero is allowed. |
+| `PartialRun.searchAfterFirst next stop n start` | Search the same transition budget starting at step one. A zero budget always returns `none`. |
+
+`searchWithin_sound` returns an exact run of length at most the budget.
+`searchAfterFirst_sound` also proves that the length is positive.
+`Machine.Correspondence` relates the packed and binary transition counts.
+For an unbounded relation, `PartialRun.Moves` and `PartialRun.Positive`
+correspond to exact runs by their `iff_advance` theorems. The symbolic tape’s
+`replay` uses the after-first contract. Its legacy
+`runLocal` counts stop tests, so `n + 1` tests permit `n` transitions.
+
+## Checked programs and source tables
+
+`ProgramTree.check` returns a `Checked` certificate for all or selected sites.
+`Checked.instruction_resolves` certifies a selected site under any physical
+register map. `CheckedFrom` also records membership of the initial site and
+closure under execution for its register map. `CheckedFrom.run_resolves`
+carries resolution evidence to each reached site. The raw `ProgramTree.program`
+uses halt for a missing or unresolved site.
+
+`ProgramTree.branch` computes the cached leaf count from its children.
+An `IndexedDAG` stores each shared node once and enforces acyclicity through
+backward references. `lookup_eq_unfoldTree` identifies indexed lookup with
+the same path and instruction in the unfolded tree. `CheckedCounts` accepts
+a table of cached leaf counts after a local equality proof at each node.
+
+`compressJumps` inlines finite jump chains within a budget. Its positive
+segment simulation proves halting equivalence. A closed jump-only region
+keeps its original instructions and cannot halt. `Program.compact` restricts
+a register program to a closed retained set and renumbers it through a
+bijection, preserving exact runs under the change of labels.
+
+`Machine.ofLiteral` accepts a raw packed numeral. `Table.Canonical` tests
+whether unused high bits are zero for a specified row count. `Table.SourceIdentity`
+also requires the imported row count and agreement at every ordered row.
+For paired rows, `Machine.ofTransitions_sourceIdentity` gives that evidence
+on success. If the input comes from a file, verify its bytes independently and
+retain the relationship between those bytes and the ordered row list.
+
+## Diagnostic and symbolic execution
+
+`RowFormat.packRowsDiagnostic` identifies the first overflowing row by index,
+target, and capacity. `Window.runUntilDiagnostic` distinguishes a stop match,
+right edge, missing left cell, exhausted fuel, and a halt. A right-edge result
+forgets to the boundary window because the compact walk accepts that boundary.
+`SelectorTree.runDiagnostic` distinguishes fuel exhaustion, an explicit rejection,
+and empty dispatch. Each diagnostic has an equality that recovers the compact result.
+
+`Tape.symStepCost` reads the native transition count using the register valuation.
+A bit step costs one. A block scan costs the block length times the cost per mark,
+including zero for an empty block. `TraceCost` adds these counts and gives pose
+changes zero cost. Use `TraceCost.realizes` for the exact native execution and
+`FirstTrace.costed_positive` when the first operation has positive native cost.
+
+`WordReading` shares the normalization and fixed-mark extraction laws
+between natural and model tape interpretations. The arithmetic tape
+backend accepts any packed row format. `Tape.Model.trace_model`
+interprets a symbolic trace over an arithmetic model, and `replay_of_run` transfers an
+exact native run to the arithmetic clock at its standard step count.

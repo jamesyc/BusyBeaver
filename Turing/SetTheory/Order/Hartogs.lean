@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Order.OrdinalInjection
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 /-- The internal Hartogs argument uses the set of relation codes
 bounded by powersets. It needs neither Infinity nor Foundation. -/
@@ -52,4 +52,4 @@ theorem hartogs (X : V) : ∃ ordinal, N.Ordinal ordinal ∧ ¬N.Injects ordinal
       N.range f, r, N.orderedPair_intro _ _, ordered, typ⟩
   exact supOrd.not_mem_self N ((N.mem_union _ _).mpr ⟨N.succ sup, above, (N.mem_succ _ _).mpr (Or.inr rfl)⟩)
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

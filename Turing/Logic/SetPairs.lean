@@ -4,7 +4,7 @@ public import Turing.Logic.History
 
 namespace Turing.Logic.FirstOrder.Internal
 
-variable {V : Type} {E : V → V → Prop}
+variable {V : Type u} {E : V → V → Prop}
 
 def Extensional (E : V → V → Prop) : Prop :=
   ∀ a b, (∀ x, E x a ↔ E x b) → a = b

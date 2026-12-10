@@ -13,7 +13,8 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V}
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V}
 
 structure TruthData (V : Type) where
   omega : V
@@ -29,20 +30,20 @@ def AtomLayer (negative : Bool) (d : TruthData V) (p env : V) : Prop :=
       ![atom,p,env,d.fallback] ∧
     (if negative then ¬E atom d.atoms else E atom d.atoms)
 
-def BinaryLayer (conjunctive : Bool) (N : SetContext (ClassRelation.algebra E G) V)
+def BinaryLayer (conjunctive : Bool) (N : SquareContext (ClassRelation.algebra E G) V)
     (d : TruthData V) (p prior env : V) : Prop :=
   ∃ a b, arith (E := E) (G := G) (binaryInputDef (if conjunctive then 4 else 5)).val d.omega ![p,a,b] ∧
     if conjunctive then N.FamilyTruth prior a env ∧ N.FamilyTruth prior b env
     else N.FamilyTruth prior a env ∨ N.FamilyTruth prior b env
 
-def BinderLayer (universal : Bool) (N : SetContext (ClassRelation.algebra E G) V)
+def BinderLayer (universal : Bool) (N : SquareContext (ClassRelation.algebra E G) V)
     (d : TruthData V) (p prior env : V) : Prop :=
   ∃ a, arith (E := E) (G := G) (unaryInputDef (if universal then 6 else 7)).val d.omega ![p,a] ∧
     let body := fun x => ∃ updated, arith (E := E) (G := G) pushInputDef.val d.omega ![updated,x,env] ∧
       N.FamilyTruth prior a updated
     if universal then ∀ x, E x d.domain → body x else ∃ x, E x d.domain ∧ body x
 
-def FormulaLayer (N : SetContext (ClassRelation.algebra E G) V)
+def FormulaLayer (N : SquareContext (ClassRelation.algebra E G) V)
     (d : TruthData V) (p prior env : V) : Prop :=
   arith (E := E) (G := G) truthInputDef.val d.omega ![p] ∨
     AtomLayer (E := E) (G := G) false d p env ∨ AtomLayer (E := E) (G := G) true d p env ∨
@@ -50,11 +51,11 @@ def FormulaLayer (N : SetContext (ClassRelation.algebra E G) V)
     BinderLayer true N d p prior env ∨ BinderLayer false N d p prior env
 
 set_option maxHeartbeats 65000 in
-theorem atomLayer_formula (laws : ClassAxioms E G) (inhabited : Nonempty V) {n w t u i e : Nat}
+theorem atomLayer_formula (laws : GuardedArithmeticModel E G base) (inhabited : Nonempty V) {n w t u i e : Nat}
     (hw : w<n) (ht : t<n) (hu : u<n) (hi : i<n) (he : e<n)
     (negative : Bool) :
-    (laws.context inhabited).square.Definable n (fun v => AtomLayer (E := E) (G := G) negative ⟨v w,v w,v t,v u⟩ (v i) (v e)) := by
-  let N := laws.context inhabited
+    (laws.squareContext inhabited).square.Definable n (fun v => AtomLayer (E := E) (G := G) negative ⟨v w,v w,v t,v u⟩ (v i) (v e)) := by
+  let N := (laws.squareContext inhabited)
   have decode := arithmeticOn_definable (E := E) (G := G) (atomInputDef (if negative then 1 else 0)).val
     (scope := n+1) (omega := w+1) (arg := ![0,i+1,e+1,u+1]) (by omega)
     (by intro j; fin_cases j <;> simp <;> omega)

@@ -104,8 +104,8 @@ theorem guarded_preserved {w height stage j : V} (omega : Internal.Omega E w)
     (edge : ((algebra L inhabited stage j).evalRaw t).holds x y) :
     ((algebra L inhabited stage j).evalRaw t).holds u v := by
   let D := fun z => E z stage
-  have hx : D x := SetRecursion.at_domain (N := Ctx) mapping.1 left
-  have hy : D y := SetRecursion.at_domain (N := Ctx) mapping.1 right
+  have hx : D x := SetRecursion.at_domain (N := (Ctx).toSquareContext) mapping.1 left
+  have hy : D y := SetRecursion.at_domain (N := (Ctx).toSquareContext) mapping.1 right
   let ix : RankPreservation.In D := ⟨x,hx⟩
   let iy : RankPreservation.In D := ⟨y,hy⟩
   let outside : RankPreservation.Out D := ⟨stage,(Ctx).rank_no_self rank⟩

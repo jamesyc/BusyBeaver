@@ -1,25 +1,23 @@
 module
-public import Turing.Logic.Syntax
-public import Turing.SetTheory.Classes.CodedSatisfaction
+public import Turing.Theory.I3.Sentence
+public import Turing.Logic.Membership.Extensions
+public import Turing.Theory.ZF.Compatibility
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder
 
-open SetFormula
+/-- Extend any axiom predicate in the membership language by the I₃ sentence. -/
+def withI3 (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
+  base.extend (· = i3Axiom)
 
-/-- There is a nonidentity elementary self-embedding at a nonzero
-limit rank. Elementarity uses one uniform truth-set formula, including all internally
-coded formulas in models with nonstandard natural numbers. -/
-def i3Axiom : Formula :=
-  (someSet fun w => someSet fun height => someSet fun stage => someSet fun embedding =>
-    allOf [
-      omegaSet w,
-      rank height stage,
-      inductiveSet height,
-      functionInto embedding stage stage,
-      someIn stage fun x => someIn stage fun y => both (graphValue embedding x y) (neg (eq x y)),
-      elementaryOnRank w stage embedding
-    ]) 0
+abbrev ZFI3Axiom := withI3 Axiom
+
+abbrev ZFI3Provable := Turing.Logic.Membership.Theory.Derives ZFI3Axiom
+
+abbrev ZFI3Consistent := Turing.Logic.Membership.Theory.Consistent ZFI3Axiom
+
+def ZFI3Model {V : Type u} (E : V → V → Prop) : Prop :=
+  ZFI3Axiom.SatisfiesTheory E
 
 def ZFCI3Axiom (p : Formula) : Prop := Axiom p ∨ p = choiceAxiom ∨ p = i3Axiom
 
@@ -28,10 +26,7 @@ def ZFCI3Provable (p : Formula) : Prop :=
 
 def ZFCI3Consistent : Prop := ¬ ZFCI3Provable .bot
 
-def ZFCI3Model {V : Type} (E : V → V → Prop) : Prop :=
-  ∀ p, ZFCI3Axiom p → ∀ s : Nat → V, eval E p s
-
-theorem i3_closed : Closed i3Axiom :=
-  (checkBound_sound _ _).mp (by decide +kernel)
+def ZFCI3Model {V : Type u} (E : V → V → Prop) : Prop :=
+  Turing.Logic.Membership.Theory.SatisfiesTheory ZFCI3Axiom E
 
 end Turing.Logic.FirstOrder

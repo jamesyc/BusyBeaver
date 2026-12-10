@@ -8,7 +8,7 @@ export Turing.Logic.Membership (Theory)
 
 namespace Theory
 export Turing.Logic.Membership.Theory
-  (Derives Consistent add discharge consistent_add_iff either_extension add_bounded fresh_to_head
+  (Derives Consistent add discharge consistent_add_iff_not_derives_neg consistent_add_iff either_extension add_bounded fresh_to_head
    witness_consistent)
 
 namespace Derives

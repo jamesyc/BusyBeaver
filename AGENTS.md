@@ -1,10 +1,23 @@
 # Maintaining the proof packages
 
 Start with the machine’s README, paper, theorem statements, and reproduction instructions.
-For PA196, read the [paper](PA196/paper/pa196.tex), [statements](PA196/docs/result.md), and
-[reproduction instructions](PA196/docs/reproduction.md).
 
-## Package layout
+## Optimization targets
+- Code size. Do not give me 1 million lines of Lean code of certificates. 
+  - Optimize for smaller code, think abstractly instead of concrete certificate runs, etc
+- Code quality. Use good software engineering principles, DRY, etc
+  - Usually this priority aligns with the "smaller code size" priority but not always
+  - This takes priority if adding modularity adds a few lines, etc.
+- Compile time/CPU use
+  - Smarter/faster algos are better
+- RAM use. Keep under 1.5GB ideally, under 4GB mandatory
+  - Do not reduce parallelization to stay below 1.5GB, only do "free" RAM optimizations for 1.5GGB
+  - Compile time priority needs to be balanced with RAM priority
+    - That means 1% slower compiles to take RAM from 3GB to 1.5GB is fine
+    - Reducing parallelism to go from 3GB to 1.5GB of RAM with double the compile time is not fine
+    - Be smart about what type of optimizations to do. Prefer real optimizations over fake ones that double compile time.
+
+## Package layout for new machines
 
 - Keep one top-level folder per machine. The root README indexes the machines and links to reproduction
   instructions. Keep the repository license, ignore rules, and check dispatcher at the root.
@@ -29,6 +42,9 @@ For PA196, read the [paper](PA196/paper/pa196.tex), [statements](PA196/docs/resu
 - Keep machine and Palomar names out of the library, including imports and comments. Machines own their
   literal inputs, decoder certificates and leaf bounds, startup replays, compatibility with historical
   statements, and final theorem assembly.
+- For set-model proofs, state the membership operations, admitted schema language, and choice principle
+  the proof uses. Keep pure schemas available when a model carries an order or embedding. Update the
+  [object-theory and Lean axiom reports](Turing/Assumptions.md) and their audit when assumptions change.
 - Import Foundation under its own name and publish local declarations under Turing. Check public
   declarations and aliases with `lake env lean --run .github/checks/NamespaceOwnership.lean`. Compile
   public consumer examples with their actual imports. Test distinct import boundaries in separate Lean
@@ -67,6 +83,9 @@ For PA196, read the [paper](PA196/paper/pa196.tex), [statements](PA196/docs/resu
 
 ## Existing machine contracts
 
+- **I0-387.** Compare and audit `I0_387.Standalone.exactClaim`, `i0Axiom`, and `haltingArithmetic`
+  in that namespace. Replay the 15,152-step startup and both branches of each decrement in the
+  compact source-to-physical map. Check changes to the decoder under the 4 GiB submission limit.
 - **I3-276.** Build Challenge, Solution, and HaltGate. Keep `I3_276.exactClaim` and
   `I3_276.nonhalting_iff_consistency` in Comparator and the axiom audit. Check the literal table,
   106,890-step startup, and reference decoder graph.

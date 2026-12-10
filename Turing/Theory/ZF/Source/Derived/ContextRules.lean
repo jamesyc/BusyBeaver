@@ -3,7 +3,7 @@ public import Turing.Theory.ZF.Source.Derived.EqualityInstances
 @[expose] public section
 namespace Turing.SetTheory.Representation
 
-def zfrSym : Formula := .all (.all (.imp (.eq 1 0) (.eq 0 1)))
+abbrev zfrSym := Turing.Logic.Membership.fixedSym
 @[simp] theorem shift_zfrRefl : shift zfrRefl = zfrRefl := rfl
 @[simp] theorem shift_zfrEqElem : shift zfrEqElem = zfrEqElem := rfl
 @[simp] theorem shift_zfrSym : shift zfrSym = zfrSym := rfl

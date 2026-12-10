@@ -1,3 +1,4 @@
+module
 import Turing.Machine.Packed.Table
 import Turing.SetTheory.PackedHalting
 import Turing.Arithmetic.StandardRun
@@ -46,15 +47,12 @@ example : standard.row? 0 false = some ⟨0, false, false⟩ := rfl
 example : run wider 1 blank = some ⟨512, 0, 0⟩ := rfl
 example : run wider 2 blank = none := rfl
 
-example : True := by
-  fail_if_success have _ := rowDef wider.table
-  fail_if_success have _ := tickDef wider
-  fail_if_success have _ := clockBlueprint wider
-  fail_if_success have _ := haltsDef wider
-  trivial
+-- At this width the very same literal enters terminal state 512.
+example : (haltsDef wider).val.Evalb (![] : Fin 0 → Nat) :=
+  (eval_blankHalting_iff_halts wider).mpr ⟨1, ⟨512, 0, 0⟩, rfl, rfl⟩
 
 -- Two distinct terminal numerals survive in the symbolic encoding.
-open Turing.Theory.ZF.Standard
+open Turing.SetTheory.Standard
 
 def wideMachine : Machine ⟨21⟩ :=
   Machine.ofLiteral ⟨21⟩ 1 ((4 * 1048576 + 1) + 2^23 * (4 * 1234567 + 3))

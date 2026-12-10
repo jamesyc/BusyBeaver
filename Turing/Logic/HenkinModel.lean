@@ -1,8 +1,10 @@
 module
+public import Turing.Logic.Membership.Equality
 public import Turing.Logic.HenkinExtensions
 @[expose] public section
 
 open Turing
+open Turing.Logic.Membership (fixedRefl fixedSym fixedTrans fixedEqElem)
 
 namespace Turing.Logic.FirstOrder
 

@@ -68,7 +68,8 @@ theorem canonicalOperation_eval {k : Nat} (symbol : FunctionSymbol k) (chosen : 
   rw [operationGraphDef,canonicalTermValue_eval,operationTerm_eval _ chosen]
 
 theorem operationGraph_set {V : Type} {E G : V → V → Prop}
-    {laws : Turing.Logic.FirstOrder.Expanded.ClassAxioms E G} {inhabited : Nonempty V}
+    {base : Prop} [Turing.Logic.FirstOrder.Expanded.GuardedArithmeticBase E base]
+    {laws : Turing.Logic.FirstOrder.Expanded.GuardedArithmeticModel E G base} {inhabited : Nonempty V}
     (D : Turing.Logic.FirstOrder.Expanded.OmegaDomain laws inhabited) {k : Nat} (symbol : FunctionSymbol k) :
     ∃ table : V, ∀ entry : D.Points, E entry.val table ↔
       (operationGraphDef symbol).val.Evalb ![entry] := by

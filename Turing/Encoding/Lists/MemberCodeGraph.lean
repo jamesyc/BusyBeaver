@@ -3,7 +3,8 @@ public import Turing.Encoding.Lists.MemberStepGraph
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 lemma modelMemberCode_boolean (x n : M) : modelMemberCode x n=0 ∨ modelMemberCode x n=1 := by
@@ -24,4 +25,9 @@ lemma memberCodeGraph_eval (z x n : M) : memberCodeGraph.val.Evalb ![z,x,n] ↔ 
  change z=znth (c.result ![x] (n+1)) n ↔ z=modelMemberCode x n
  rfl
 
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (modelMemberCode_boolean memberCodeGraph memberCodeGraph_eval)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -19,8 +19,8 @@ theorem foundation (a : V) (ha : N.NonemptySet a) :
   obtain ⟨height, stage, ranked, belongs⟩ := N.every_set_in_rank z
   let bound := N.succ height
   have hOrd := N.ordinal_succ ranked.1
-  have hRank := Definable.rank (N := N.toSetContext) (n := 4) (i := 2) (j := 0) (by decide) (by decide)
-  have inStage := Definable.mem (N := N.toSetContext) (n := 4) (i := 1) (j := 0) (by decide) (by decide)
+  have hRank := Definable.rank (N := N.toSquareContext) (n := 4) (i := 2) (j := 0) (by decide) (by decide)
+  have inStage := Definable.mem (N := N.toSquareContext) (n := 4) (i := 1) (j := 0) (by decide) (by decide)
   have defn := Definable.boundedEx (S := N.square) (n := 2) (i := 1) (by decide) _
     (Definable.ex (hRank.and inStage))
   obtain ⟨candidates, spec⟩ := N.separate [] defn bound a
@@ -35,7 +35,7 @@ theorem foundation (a : V) (ha : N.NonemptySet a) :
   have yes := (spec k).mpr ⟨less, y, alsoA, earlier, rank, subX y yIn⟩
   rcases minimal k yes with eq | wrong
   · exact hOrd.ordered.irrefl l inBound (eq.symm ▸ kl)
-  · exact WellOrderOn.asymm N.toSetContext hOrd.ordered less inBound kl wrong
+  · exact SquareContext.WellOrderOn.asymm N.toSquareContext hOrd.ordered less inBound kl wrong
 
 theorem fixed_foundation (env : Nat → V) : eval N.mem fixedFoundation env := by
   intro a hasElem
@@ -44,18 +44,18 @@ theorem fixed_foundation (env : Nat → V) : eval N.mem fixedFoundation env := b
 
 theorem ordinal_of_transitives {a : V} (trans : N.Transitive a)
     (members : ∀ x, N.mem x a → N.Transitive x) : N.Ordinal a :=
-  N.toSetContext.ordinal_of_transitives N.foundation trans members
+  N.toSquareContext.ordinal_of_transitives N.foundation trans members
 
 /-- Each rank contains the corresponding initial segment of ordinals. -/
 theorem rank_contains_ordinal {a stage : V} (h : N.Rank a stage) : N.Subset a stage := by
   let bound := N.succ a
   have ord := N.ordinal_succ h.1
-  have desc := Definable.all ((Definable.rank (N := N.toSetContext) (n := 3) (i := 1) (j := 0)
+  have desc := Definable.all ((Definable.rank (N := N.toSquareContext) (n := 3) (i := 1) (j := 0)
     (by decide) (by decide)).implies
-    (Definable.subset (N := N.toSetContext) (n := 3) (i := 1) (j := 0) (by decide) (by decide)))
+    (Definable.subset (N := N.toSquareContext) (n := 3) (i := 1) (j := 0) (by decide) (by decide)))
   have induction_ := N.order_induction (a := bound) ord.ordered [] desc fun b hb ih u hu => by
     intro c hc
-    obtain ⟨v, hv⟩ := N.rank_exists (hu.1.of_mem N.toSetContext hc)
+    obtain ⟨v, hv⟩ := N.rank_exists (hu.1.of_mem N.toSquareContext hc)
     exact (N.mem_rank_iff hu c).mpr ⟨c, v, hc, hv, ih c (ord.transitive b hb c hc) hc v hv⟩
   exact induction_ a ((N.mem_succ _ _).mpr (Or.inr rfl)) stage h
 

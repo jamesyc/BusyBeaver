@@ -1,9 +1,9 @@
 module
 public import Turing.Machine.Packed
-public import Turing.Arithmetic.Iteration
+public import Turing.Arithmetic.CodedTransition
 public import Foundation.FirstOrder.Arithmetic.Exponential.Exp
 
-/-! The arithmetic clock for standard nine-target-bit packed tables. -/
+/-! The arithmetic clock for fixed-width packed tables. -/
 
 @[expose] public section
 
@@ -11,21 +11,23 @@ namespace Turing.ArithmeticMachine
 
 open Turing.Machine.Packed
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- Packed row lookup uses the same bit order and stride as the literal
 table. The arithmetic uses division by a power of two for the shift. -/
-def rowDef (table : Table .standard) : 𝚺ᴬ₁.Semisentence 3 :=
+def rowDef (table : Table format) : 𝚺ᴬ₁.Semisentence 3 :=
   let bits := table.bits
-  let width := RowFormat.standard.width
-  let radix := RowFormat.standard.radix
+  let width := format.width
+  let radix := format.radix
   .mkSigma “d q r. ∃ bit, !remDef bit r 2 ∧ ∃ p,
     !expDef p (↑width * (2 * q + bit)) ∧ ∃ a, !divDef a ↑bits p ∧ !remDef d a ↑radix”
 
 /-- Freeze a configuration once its state is outside the working states,
 so arithmetic iteration is total. -/
-def tickDef (machine : StandardMachine) : 𝚺ᴬ₁.Semisentence 2 :=
+def tickDef (machine : Machine format) : 𝚺ᴬ₁.Semisentence 2 :=
   let limit := machine.workingStates
   .mkSigma “after before. ∃ q l r, !pair₃Def before q l r ∧
     ((¬q < ↑limit ∧ after = before) ∨
@@ -36,13 +38,18 @@ def tickDef (machine : StandardMachine) : 𝚺ᴬ₁.Semisentence 2 :=
            (dir = 0 ∧ ∃ lt v, !divDef lt l 2 ∧ !remDef v l 2 ∧
              !pair₃Def after n lt (4 * rt + 2 * w + v)))))”
 
-def clockBlueprint (machine : StandardMachine) : PR.Blueprint 1 :=
+def clockBlueprint (machine : Machine format) : PR.Blueprint 1 :=
   iterationBlueprint (tickDef machine)
 
-def haltsDef (machine : StandardMachine) : 𝚺ᴬ₁.Semisentence 0 :=
-  let limit := machine.workingStates
-  .mkSigma “∃ time q l r out, !((clockBlueprint machine).resultDef) out time 0 ∧
-    !pair₃Def out q l r ∧ ¬q < ↑limit”
+def haltingSystem (machine : Machine format) (start : Nat) : Turing.Arithmetic.CodedTransition where
+  step := tickDef machine
+  initial := .mkSigma “code. code = ↑start”
+  observe := .mkSigma “out. ∃ q l r, !pair₃Def out q l r ∧ ¬q < ↑(machine.workingStates)”
+
+def haltsFromDef (machine : Machine format) (start : Nat) : 𝚺ᴬ₁.Semisentence 0 :=
+  (haltingSystem machine start).reaches
+
+def haltsDef (machine : Machine format) := haltsFromDef machine 0
 
 section Semantics
 
@@ -56,15 +63,15 @@ theorem encode_projections (code : M) : encode (π₁ code) (π₁ (π₂ code))
 noncomputable def divIn (a b : M) : M := a / b
 noncomputable def remIn (a b : M) : M := a % b
 
-noncomputable def digit (table : Table .standard) (state right : M) : M :=
-  remIn (divIn (table.bits : M) (Exp.exp ((RowFormat.standard.width : M) * (2 * state + remIn right 2))))
-    (RowFormat.standard.radix : M)
+noncomputable def digit (table : Table format) (state right : M) : M :=
+  remIn (divIn (table.bits : M) (Exp.exp ((format.width : M) * (2 * state + remIn right 2))))
+    (format.radix : M)
 
-theorem rowDef_eval (table : Table .standard) (d q r : M) :
+theorem rowDef_eval (table : Table format) (d q r : M) :
     (rowDef table).val.Evalb ![d,q,r] ↔ d = digit table q r := by
   simp [rowDef,digit,divIn,remIn,rem_defined.iff,exp_defined_deltaZero.iff,div_defined.iff,numeral_eq_natCast]
 
-noncomputable def tick (machine : StandardMachine) (code : M) : M := by
+noncomputable def tick (machine : Machine format) (code : M) : M := by
   classical
   let q := π₁ code
   let l := π₁ (π₂ code)
@@ -78,7 +85,7 @@ noncomputable def tick (machine : StandardMachine) (code : M) : M := by
     else encode n (divIn l 2) (4*rt+2*w+remIn l 2)
   else code
 
-theorem tickDef_eval (machine : StandardMachine) (after before : M) :
+theorem tickDef_eval (machine : Machine format) (after before : M) :
     (tickDef machine).val.Evalb ![after,before] ↔ after = tick machine before := by
   classical
   have unpacked : (tickDef machine).val.Evalb ![after,before] ↔
@@ -108,74 +115,80 @@ theorem tickDef_eval (machine : StandardMachine) (after before : M) :
       · exact Or.inl ⟨high,by simp [tick,divIn,remIn,q,l,r,working,high]⟩
     · exact Or.inl ⟨working,by simp [tick,divIn,remIn,q,working]⟩
 
-noncomputable def clockConstruction (machine : StandardMachine) :
+noncomputable def clockConstruction (machine : Machine format) :
     PR.Construction M (clockBlueprint machine) :=
   iterationConstruction (tickDef machine) (tick machine) (tickDef_eval machine)
 
-noncomputable def clock (machine : StandardMachine) (n start : M) : M :=
+noncomputable def clock (machine : Machine format) (n start : M) : M :=
   (clockConstruction machine).result ![start] n
 
-theorem clock_eval (machine : StandardMachine) (out time start : M) :
+theorem clock_eval (machine : Machine format) (out time start : M) :
     (clockBlueprint machine).resultDef.val.Evalb ![out,time,start] ↔
       out = clock machine time start := by
   simp only [(clockConstruction machine).result_defined_iff,Matrix.cons_val_zero,
     Matrix.cons_val_succ,clock]
   rfl
 
-theorem clock_eval_vector (machine : StandardMachine) (args : Fin 3 → M) :
+theorem clock_eval_vector (machine : Machine format) (args : Fin 3 → M) :
     (clockBlueprint machine).resultDef.val.Evalb args ↔
       args 0 = clock machine (args 1) (args 2) := by
   simpa only [← Matrix.fun_eq_vec_three args] using
     clock_eval machine (args 0) (args 1) (args 2)
 
-@[simp] theorem clock_zero (machine : StandardMachine) (start : M) : clock machine 0 start = start := by
+@[simp] theorem clock_zero (machine : Machine format) (start : M) : clock machine 0 start = start := by
   unfold clock
   rw [PR.Construction.result_zero]
   rfl
 
-@[simp] theorem clock_succ (machine : StandardMachine) (n start : M) :
+@[simp] theorem clock_succ (machine : Machine format) (n start : M) :
     clock machine (n+1) start = tick machine (clock machine n start) := by
   unfold clock
   rw [PR.Construction.result_succ]
   rfl
 
-theorem clock_one (machine : StandardMachine) (start : M) :
+theorem clock_one (machine : Machine format) (start : M) :
     clock machine 1 start = tick machine start := by
   simpa only [zero_add,clock_zero] using clock_succ machine (0 : M) start
 
-@[definability] instance clock_definable (machine : StandardMachine) : 𝚺ᴬ₁-Function₂ (clock (M := M) machine) := by
+@[definability] instance clock_definable (machine : Machine format) : 𝚺ᴬ₁-Function₂ (clock (M := M) machine) := by
   have defined : 𝚺ᴬ₁-Function₂ (clock (M := M) machine) via (clockBlueprint machine).resultDef := by
     refine .mk fun v => ?_
     rw [Matrix.fun_eq_vec_three v]
     exact clock_eval machine _ _ _
   exact defined.to_definable
 
-theorem clock_add (machine : StandardMachine) (m n start : M) :
+theorem clock_add (machine : Machine format) (m n start : M) :
     clock machine (m+n) start = clock machine n (clock machine m start) := by
   induction n using ISigma1.sigma1_succ_induction with
   | zero => simp
   | succ n ih => rw [← add_assoc,clock_succ,clock_succ,ih]
   | hP => definability
 
-theorem haltsDef_eval (machine : StandardMachine) :
+noncomputable def haltingReading (machine : Machine format) (start : Nat) :
+    (haltingSystem machine start).Reading M where
+  tick := tick machine
+  starts := fun c => c = (start : M)
+  observed := fun out => ¬π₁ out < (machine.workingStates : M)
+  step_iff := tickDef_eval machine
+  initial_iff _ := by simp [haltingSystem, numeral_eq_natCast]
+  observe_iff out := by
+    have decode : (∃ q l r : M, out = encode q l r ∧ ¬q < (machine.workingStates : M)) ↔
+        ¬π₁ out < (machine.workingStates : M) :=
+      ⟨fun ⟨_, _, _, eq, h⟩ => by simpa [eq, encode] using h,
+        fun h => ⟨_, _, _, (encode_projections _).symm, h⟩⟩
+    simpa [haltingSystem, encode, pair₃_defined.iff, numeral_eq_natCast, -not_lt] using decode
+
+theorem haltsFromDef_eval (machine : Machine format) (start : Nat) :
+    (haltsFromDef machine start).val.Evalb (![] : Fin 0 → M) ↔
+      ∃ time : M, ¬π₁ (clock machine time (start : M)) < (machine.workingStates : M) := by
+  rw [haltsFromDef, Turing.Arithmetic.CodedTransition.reaches_iff (haltingReading machine start)]
+  change (∃ c t : M, c = (start : M) ∧ ¬π₁ (clock machine t c) < _) ↔ _
+  simp
+
+theorem haltsDef_eval (machine : Machine format) :
     (haltsDef machine).val.Evalb (![] : Fin 0 → M) ↔
       ∃ time : M, ¬π₁ (clock machine time 0) < (machine.workingStates : M) := by
-  have semantics : (haltsDef machine).val.Evalb (![] : Fin 0 → M) ↔
-      ∃ time q l r : M, clock machine time 0 = encode q l r ∧ ¬q < (machine.workingStates : M) := by
-    simp only [haltsDef,Bounding.HierarchySymbol.Semiformula.val_mkSigma,Semiformula.eval_ex,
-      LogicalConnective.HomClass.map_and,LogicalConnective.Prop.and_eq,Semiformula.eval_rew,
-      Function.comp_def,Matrix.comp_vecCons',Empty.eq_elim,Matrix.empty_eq,Matrix.constant_eq_singleton,
-      numeral_eq_natCast,clock_eval,pair₃_defined.iff]
-    simp only [clock_eval_vector,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_succ,
-      Semiterm.val_bvar,numeral_eq_natCast]
-    simp [encode,Semiformula.Operator.val,Semiformula.Operator.lt_def,numeral_eq_natCast,
-      -not_lt,-exists_and_left,-exists_and_right]
-  rw [semantics]
-  constructor
-  · rintro ⟨time,q,l,r,e,h⟩
-    exact ⟨time,by simpa [e,encode] using h⟩
-  · rintro ⟨time,h⟩
-    exact ⟨time,_,_,_,(encode_projections _).symm,h⟩
+  simpa [haltsDef] using haltsFromDef_eval (M := M) machine 0
 
 end Semantics
 end Turing.ArithmeticMachine

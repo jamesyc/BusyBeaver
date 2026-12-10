@@ -1,4 +1,4 @@
-import Turing.Search.Compiler.PrefixTree
+import Turing.Search.Compiler.PrefixTree.Properties
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Search.Compiler.SelectorTree
@@ -22,3 +22,11 @@ example : PrefixTree.build 3 words = .fork [13]
 
 example : (PrefixTree.build (Key := Nat) 1 [([], 13), ([2], 14)]).fold
     [100] id (fun labels arms => labels ++ arms.flatMap Prod.snd) = [13, 100] := rfl
+
+example (word : List Nat) :
+    (PrefixTree.build (PrefixTree.sufficientFuel words) words).lookup word =
+      PrefixTree.labelsAt words word :=
+  PrefixTree.lookup_build_sufficient words word
+
+example : (PrefixTree.build (PrefixTree.sufficientFuel words) words).lookup [1] = [11, 15] := rfl
+example : (PrefixTree.build (PrefixTree.sufficientFuel words) words).lookup [2] = [12] := rfl

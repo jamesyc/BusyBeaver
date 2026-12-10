@@ -33,3 +33,10 @@ example : run replayMachine 2 checkpoint = some checkpoint := by
 #guard_msgs in
 example : run replayMachine 3 checkpoint = some terminal := by
   replay_segment 1
+
+-- An uneven final segment must use the same checked endpoints and step count.
+example : run (Machine.ofLiteral ⟨2⟩ 1 0) 13 blank = some blank := by
+  replay_segment 3 balanced
+
+example : run replayMachine 0 checkpoint = some checkpoint := by
+  replay_segment 1 balanced

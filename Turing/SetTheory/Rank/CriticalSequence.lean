@@ -24,14 +24,14 @@ theorem JSequence.image {N : NamedModel M V} {w f n : V} (seq : N.JSequence w f)
 
 theorem JSequence.adjacent {N : NamedModel M V} {w f : V} (seq : N.JSequence w f)
     (omega : Internal.Omega N.mem w) (key : V) {R : V → V → V → Prop}
-    (defn : Definable.Relation3 N.toSetContext R)
+    (defn : Definable.Relation3 N.toSquareContext R)
     (stable : ∀ x y : N.Active, R key x.val y.val → R key (N.embedding x).val (N.embedding y).val)
     (base : ∀ x y, Internal.At N.mem f N.empty x → Internal.At N.mem f (N.succ N.empty) y → R key x y) :
     ∀ n, N.mem n w → ∀ x y, Internal.At N.mem f n x → Internal.At N.mem f (N.succ n) y → R key x y := by
-  have successor := Definable.successor (N := N.toSetContext) (n := 5) (i := 1) (j := 0) (by decide) (by decide)
-  have first := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 5) (j := 3) (k := 1)
+  have successor := Definable.successor (N := N.toSquareContext) (n := 5) (i := 1) (j := 0) (by decide) (by decide)
+  have first := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 5) (j := 3) (k := 1)
     (by decide) (by decide) (by decide)
-  have second := Definable.graphValue (N := N.toSetContext) (n := 7) (i := 5) (j := 2) (k := 0)
+  have second := Definable.graphValue (N := N.toSquareContext) (n := 7) (i := 5) (j := 2) (k := 0)
     (by decide) (by decide) (by decide)
   have desc := Definable.ex (successor.and (Definable.all (Definable.all
     (first.implies (second.implies (defn (n := 7) (i := 6) (j := 1) (k := 0)
@@ -90,9 +90,9 @@ theorem critical_run {w : V} (omega : Internal.Omega N.mem w) (wActive : N.squar
       Internal.At N.mem heights N.empty point.val ∧ Internal.At N.mem stages N.empty stage.val := by
   obtain ⟨heights, hH, firstHeight, typed, follows⟩ := N.ordinal_iterates omega point crit.rank.1
   have hSeq : N.JSequence w heights := ⟨hH, fun n a h => (typed n a h).1, follows⟩
-  have has := Definable.graphValue (N := N.toSetContext) (n := 4) (i := 3) (j := 1) (k := 0)
+  have has := Definable.graphValue (N := N.toSquareContext) (n := 4) (i := 3) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
-  have rank := Definable.rank (N := N.toSetContext) (n := 4) (i := 0) (j := 2) (by decide) (by decide)
+  have rank := Definable.rank (N := N.toSquareContext) (n := 4) (i := 0) (j := 2) (by decide) (by decide)
   have predicate := Definable.ex (has.and rank)
   have unique (n x y : V)
       (hx : ∃ a, Internal.At N.mem heights n a ∧ N.Rank a x)

@@ -5,7 +5,7 @@ set_option warningAsError true in
 assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.Axiom
 
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
-open Turing.Theory.ZF.Standard
+open Turing.SetTheory.Standard
 open Turing.Machine.Binary
 
 -- Start at state 1, write a mark, move right, and return to read that mark.

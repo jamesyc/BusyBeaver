@@ -22,7 +22,7 @@ theorem file_storeOf {V : Type} [OfNat V 0] (file : List V) (length : 12 ≤ fil
     have small : i < 12 := by simpa only [Store.length_file] using h₁
     unfold Store.file at h₁ ⊢
     rw [List.getElem_reverse,List.getElem_ofFn,List.getElem_drop]
-    simp only [storeOf,List.length_ofFn,Fin.val_mk]
+    simp only [storeOf_of_length _ length,List.length_ofFn]
     have index : file.length-(12-1-i+1) = file.length-12+i := by omega
     rw [index,List.getElem?_eq_getElem (by rw [List.length_drop] at h₂; omega),Option.getD_some]
 
@@ -33,7 +33,7 @@ theorem storeOf_file {V : Type} [OfNat V 0] (stem : List V) (s : Store V) :
     simp only [List.length_append,Store.length_file]
     have small := r.isLt
     omega
-  rw [storeOf,index,List.getElem?_append_right (by omega),Nat.add_sub_cancel_left]
+  rw [storeOf_of_length _ (by simp [Store.length_file]) r,index,List.getElem?_append_right (by omega),Nat.add_sub_cancel_left]
   rw [List.getElem?_eq_getElem (by rw [Store.length_file]; have small := r.isLt; omega)]
   simp only [Option.getD_some,Store.file,List.getElem_reverse,List.getElem_ofFn,List.length_ofFn]
   congr 1

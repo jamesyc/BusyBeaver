@@ -4,11 +4,11 @@ public import Turing.Encoding.Arithmetic.CourseOfValues
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open FFL.FirstOrder.Bounding.HierarchySymbol
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Arithmetic.Definability
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 lemma history_stable {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
- (hs : GraphTotalIn (M := M) step) (v : Fin k → M) (i u w : M)
+ (hs : DefinesTotalFunctionIn (M := M) step) (v : Fin k → M) (i u w : M)
  (hi : i<u) (hu : u≤w) :
  znth ((historyConstruction step hs).result v w) i =
  znth ((historyConstruction step hs).result v u) i := by
@@ -30,4 +30,9 @@ lemma history_stable {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
        rw [he]
  exact h w hu
 
+end Turing.Arithmetic.Definability
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Arithmetic.Definability
+  (history_stable)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

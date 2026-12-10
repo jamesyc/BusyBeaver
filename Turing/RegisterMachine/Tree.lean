@@ -22,7 +22,7 @@ public import Turing.RegisterMachine.Bypass
 
 namespace Turing.RegisterMachine
 
-/-- Primitive leaf instruction in a structured Binary-Tree DAG program
+/-- Primitive leaf instruction in a structured binary-tree program
 with fused increment and clear forms. -/
 inductive DAGPrim (R : Nat) : Type where
   | inc (reg : Fin R)
@@ -39,13 +39,18 @@ inductive DAGPrim (R : Nat) : Type where
   | halt
   deriving DecidableEq, Repr
 
-/-- Binary-Tree DAG program with cached leaf counts (checked by `wellFormed`). -/
-inductive DAGTree (R : Nat) : Type where
+/-- A logical binary program tree with cached leaf counts. -/
+inductive ProgramTree (R : Nat) : Type where
   | leaf (op : DAGPrim R)
-  | node (leafCount : Nat) (left right : DAGTree R)
+  | node (leafCount : Nat) (left right : ProgramTree R)
   deriving DecidableEq, Repr
 
+/-- Compatibility name for the logical tree accepted by the resolver. -/
+abbrev DAGTree := ProgramTree
+
 namespace DAGTree
+
+export ProgramTree (leaf node)
 
 def size {R : Nat} : DAGTree R → Nat
   | .leaf _ => 1
@@ -57,15 +62,15 @@ def primValid {R : Nat} : DAGPrim R → Bool
 
 def wellFormed {R : Nat} : DAGTree R → Bool
   | .leaf op => primValid op
-  | .node n l r => (n == l.size + r.size) && l.wellFormed && r.wellFormed
+  | .node n l r => (n == size l + size r) && wellFormed l && wellFormed r
 
 def nthSiteAux {R : Nat} (t : DAGTree R) (i : Nat) (revPre : List Bool) :
     Option (List Bool × DAGPrim R) :=
   match t with
   | .leaf op => if i = 0 then some (revPre.reverse, op) else none
   | .node _ l r =>
-    if i < l.size then l.nthSiteAux i (false :: revPre)
-    else r.nthSiteAux (i - l.size) (true :: revPre)
+    if i < size l then nthSiteAux l i (false :: revPre)
+    else nthSiteAux r (i - size l) (true :: revPre)
 
 def nthSite {R : Nat} (t : DAGTree R) (i : Nat) : Option (List Bool × DAGPrim R) :=
   t.nthSiteAux i []
@@ -74,8 +79,8 @@ def locate {R : Nat} (t : DAGTree R) (path : List Bool) (base : Nat := 0) : Opti
   match path, t with
   | [], _ => some base
   | _, .leaf _ => if path.all (!·) then some base else none
-  | false :: p, .node _ l _ => l.locate p base
-  | true :: p, .node _ l r => r.locate p (base + l.size)
+  | false :: p, .node _ l _ => locate l p base
+  | true :: p, .node _ l r => locate r p (base + size l)
 
 def succPathRev : List Bool → Option (List Bool)
   | [] => none
@@ -161,7 +166,8 @@ def instruction? {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) (pc : Nat
     Option (Instruction (Fin R) (Fin t.size)) :=
   (t.nthSite pc).bind (t.resolveSite physReg)
 
-/-- Total program with halt as the fallback for a missing or unresolved site. -/
+/-- Raw total semantics. A missing or unresolved site defaults to halt.
+Use the checked compilation API for evidence that a site resolves. -/
 def program {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) : Program (Fin R) (Fin t.size) :=
   fun pc => (t.instruction? physReg pc.val).getD .halt
 
@@ -286,4 +292,23 @@ theorem inline_bypasses {R : Nat} (t : DAGTree R) (p : Fin R → Fin R) :
   next => exact Or.inl rfl
 
 end DAGTree
+
+namespace ProgramTree
+
+export DAGTree (size wellFormed nthSiteAux nthSite sitePath? sitePath locate resolveSite afterPath
+  instruction? program ResolutionError resolutionError? resolutionError?_eq_none_iff instruction?_of_checked
+  resolveSite_map program_map inlineProgram inline_bypasses)
+
+/-- Construct an internal node with the correct cached leaf count. -/
+def branch {R : Nat} (left right : ProgramTree R) : ProgramTree R :=
+  .node (left.size + right.size) left right
+
+@[simp] theorem branch_size {R : Nat} (left right : ProgramTree R) :
+    (branch left right).size = left.size + right.size := rfl
+
+@[simp] theorem branch_wellFormed {R : Nat} (left right : ProgramTree R) :
+    (branch left right).wellFormed = (left.wellFormed && right.wellFormed) := by
+  simp [branch, DAGTree.wellFormed]
+
+end ProgramTree
 end Turing.RegisterMachine

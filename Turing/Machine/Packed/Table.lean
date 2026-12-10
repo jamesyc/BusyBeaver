@@ -42,4 +42,27 @@ theorem Machine.ofTransitions_correct {format : RowFormat} {states : List (Row �
     have row := (format.decode_lookup_packRows _ packed _ bound).trans val
     simpa [Machine.row?, h, Machine.rowCode] using congrArg some row
 
+theorem transitionRows_length (states : List (Row × Row)) :
+    (transitionRows states).length = 2 * states.length := by
+  induction states with
+  | nil => rfl
+  | cons head tail ih => simp [transitionRows, Nat.mul_succ, ← ih, Nat.add_comm, ← Nat.add_assoc]
+
+/-- The source identity records the working boundary together with every ordered row. -/
+def Machine.SourceIdentity {format : RowFormat} (m : Machine format)
+    (states : List (Row × Row)) : Prop :=
+  m.table.SourceIdentity (2 * m.workingStates) (transitionRows states)
+
+theorem Machine.ofTransitions_sourceIdentity {format : RowFormat} {states : List (Row × Row)}
+    {m : Machine format} (ok : Machine.ofTransitions format states = .ok m) :
+    m.SourceIdentity states := by
+  unfold Machine.ofTransitions at ok
+  cases packed : format.packRows (transitionRows states) with
+  | error e => simp [packed, Except.map] at ok
+  | ok table =>
+    simp [packed, Except.map] at ok
+    subst m
+    simpa [Machine.SourceIdentity, ← transitionRows_length states] using
+      format.packRows_sourceIdentity (transitionRows states) packed
+
 end Turing.Machine.Packed

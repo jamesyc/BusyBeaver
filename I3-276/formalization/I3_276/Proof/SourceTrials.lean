@@ -58,17 +58,21 @@ theorem source_side_tokens (c : Choice) (w : Nat) :
 the identity of the emitted word. Single-key nodes consume no selector. -/
 abbrev Line := List Instruction × Choice
 
-def labelTrie (fuel : Nat) (entries : List Line) : SelectorTree :=
-  (Turing.Compiler.Source.PrefixTree.build fuel entries).fold .fail
-    (fun labels => match labels with | [label] => .leaf label | _ => .fail)
-    (fun _ arms => match arms with
-      | [] => .fail
-      | [(_, one)] => one
-      | _ => .arms (Search.usesSuffix (arms.map Prod.fst)) (arms.map Prod.snd))
+open Turing.Compiler.Source (PrefixTree)
 
-def selectorTree : SelectorTree := labelTrie
-  (Search.words.foldl (fun n w => max n w.length) 0 + 1)
-  (Search.words.zip order)
+def labelTrie (fuel : Nat) (entries : List Line) : SelectorTree :=
+  Search.selectorPolicy.project (PrefixTree.build fuel entries)
+
+def selectorTree : SelectorTree :=
+  let entries := Search.words.zip order
+  labelTrie (PrefixTree.sufficientFuel entries) entries
+
+/-- The source words and their row labels are retained at the exact terminal paths. -/
+theorem selectorWords_lookup (word : List Instruction) :
+    let entries := Search.words.zip order
+    (PrefixTree.build (PrefixTree.sufficientFuel entries) entries).lookup word =
+      PrefixTree.labelsAt entries word :=
+  PrefixTree.lookup_build_sufficient _ word
 
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 8000000 in

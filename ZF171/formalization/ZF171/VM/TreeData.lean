@@ -215,7 +215,7 @@ def registerNode_175 : DAGTree registerCount := .node 2604 registerNode_49 regis
 def registerNode_176 : DAGTree registerCount := .node 2605 registerNode_175 registerNode_21
 def registerNode_177 : DAGTree registerCount := .node 2626 registerNode_30 registerNode_176
 
-def registerDAG : DAGTree registerCount := registerNode_177
+def registerDAG : ProgramTree registerCount := registerNode_177
 
 abbrev registerProgramSize : ℕ := 2626
 

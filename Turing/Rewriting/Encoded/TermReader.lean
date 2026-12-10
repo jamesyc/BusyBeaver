@@ -95,10 +95,14 @@ theorem parseForest_complete (fuel : Nat) (ts : List RawTerm) (tail : Nat)
               some (⟨children.length, tag⟩, body) from read]
         simp [body, rest, hChildren, hSiblings]
 
-def readTree (code : Nat) : Option (RawTerm × Nat) :=
+/-- Read one tree and return its unused suffix. -/
+def readTreePrefix (code : Nat) : Option (RawTerm × Nat) :=
   match parseForest code 1 code with
   | some ([t], rest) => some (t, rest)
   | _ => none
+
+/-- Historical name for the prefix reader. -/
+abbrev readTree := readTreePrefix
 
 theorem readTree_complete (t : RawTerm) (remaining : Nat) :
     readTree (encodeTokens t.tokens remaining) = some (t, remaining) := by
@@ -107,12 +111,12 @@ theorem readTree_complete (t : RawTerm) (remaining : Nat) :
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
     omega)
   simp only [List.length_cons, List.length_nil, List.flatMap_cons, List.flatMap_nil, List.append_nil] at h
-  simp only [readTree, h]
+  simp only [readTree, readTreePrefix, h]
 
 theorem readTree_sound {code remaining : Nat} {t : RawTerm}
     (h : readTree code = some (t, remaining)) :
     encodeTokens t.tokens remaining = code := by
-  unfold readTree at h
+  unfold readTree readTreePrefix at h
   cases hp : parseForest code 1 code with
   | none => simp [hp] at h
   | some parsed =>
@@ -126,6 +130,27 @@ theorem readTree_sound {code remaining : Nat} {t : RawTerm}
         simp [hp] at h
         obtain ⟨rfl, rfl⟩ := h
         simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using (parseForest_sound hp).2
+
+/-- Decode exactly one tree, consuming the entire word. -/
+def decodeTree (code : Nat) : Option RawTerm :=
+  match readTreePrefix code with
+  | some (t, 0) => some t
+  | _ => none
+
+theorem decodeTree_eq_some_iff {code : Nat} {t : RawTerm} :
+    decodeTree code = some t ↔ t.encode = code := by
+  constructor
+  · intro success
+    unfold decodeTree at success
+    split at success
+    · rename_i tree parsed
+      cases success
+      exact readTree_sound parsed
+    · contradiction
+  · rintro rfl
+    unfold decodeTree
+    rw [show readTreePrefix t.encode = some (t, 0) from readTree_complete t 0]
+    rfl
 
 theorem RawTerm.prefix_unique {x y : RawTerm} {xs ys : List Token}
     (eq : x.tokens ++ xs = y.tokens ++ ys) : x = y ∧ xs = ys := by

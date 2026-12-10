@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Classes.TruthRecursion
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SquareContext
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem first_before {a i t x y : V} (valid : Internal.ValidRow N.mem a i t x y)
     (recursive : Internal.Numeral N.mem 2 t ∨ Internal.Numeral N.mem 3 t) : N.mem x i := by
@@ -111,4 +111,4 @@ theorem truthSet_exists {w arity count rows : V} (hw : Internal.Omega N.mem w)
     (N.familyTruth_restrict restrict before).trans (meanings row e).symm))
 
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

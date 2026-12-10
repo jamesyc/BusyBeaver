@@ -161,7 +161,7 @@ theorem eval_split (p : LocalFormula) (s : Fin 3 → Bool) (l : Fin 3 → V) (r 
 /-- An elementary self-map on one component extends by the identity on
 the other component to an elementary self-map of the full disjoint sum. -/
 theorem elementary (j : V → V) (defaultLeft : V) (defaultRight : W)
-    (elem : ∀ p env, LocalFormula.eval R (fun _ => True) p env ↔ LocalFormula.eval R (fun _ => True) p (j ∘ env))
+    (elem : ∀ (p : LocalFormula 3) (env : Fin 3 → V), LocalFormula.eval R (fun _ => True) p env ↔ LocalFormula.eval R (fun _ => True) p (j ∘ env))
     (p : LocalFormula) (env : Fin 3 → Sum V W) :
     LocalFormula.eval (relation R S) (fun _ => True) p env ↔ LocalFormula.eval (relation R S) (fun _ => True) p (Sum.map j id ∘ env) := by
   let l : Fin 3 → V := fun i => (env i).elim id (fun _ => defaultLeft)

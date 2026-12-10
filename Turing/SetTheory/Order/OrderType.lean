@@ -2,13 +2,13 @@ module
 public import Turing.SetTheory.Recursion.RecursionExistence
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem order_induction {r : V → V → Prop} {a : V} (ordered : N.WellOrderOn r a)
     (params : List V) {P : (Nat → V) → Prop}
@@ -155,4 +155,4 @@ theorem orderType_unique (domain key : V) (definition : Definable.Relation3 N R)
   subst g
   exact N.range_unique hf.onto hg.onto
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SquareContext

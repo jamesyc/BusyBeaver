@@ -4,8 +4,8 @@ public import Turing.Encoding.Pairing.Cantor
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-open Turing.Encoding.Pairing
+namespace Turing.Encoding.Pairing
+open Turing.Arithmetic.Definability
 
 def unpairLeftGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “a n. ∃ b, !exactCantorGraph n a b”
 def unpairRightGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “b n. ∃ a, !exactCantorGraph n a b”
@@ -17,7 +17,7 @@ lemma unpairLeftGraph_eval (a n : M) : unpairLeftGraph.val.Evalb ![a,n] ↔ ∃ 
 lemma unpairRightGraph_eval (b n : M) : unpairRightGraph.val.Evalb ![b,n] ↔ ∃ a,n=modelCantor a b := by
  simp [unpairRightGraph,modelCantor_defined.iff]
 
-lemma unpairLeftGraph_total : GraphTotalIn (M := M) unpairLeftGraph := by
+lemma unpairLeftGraph_total : DefinesTotalFunctionIn (M := M) unpairLeftGraph := by
  intro v
  rw [Matrix.fun_eq_vec_one v]
  obtain ⟨a,b,h⟩ := modelCantor_surjective (v 0)
@@ -26,7 +26,7 @@ lemma unpairLeftGraph_total : GraphTotalIn (M := M) unpairLeftGraph := by
  obtain ⟨b',hb⟩ := (unpairLeftGraph_eval z _).mp hz
  exact (modelCantor_injective (hb.symm.trans h.symm)).1
 
-lemma unpairRightGraph_total : GraphTotalIn (M := M) unpairRightGraph := by
+lemma unpairRightGraph_total : DefinesTotalFunctionIn (M := M) unpairRightGraph := by
  intro v
  rw [Matrix.fun_eq_vec_one v]
  obtain ⟨a,b,h⟩ := modelCantor_surjective (v 0)
@@ -79,4 +79,12 @@ lemma unpairRightGraph_nat (b n : Nat) : unpairRightGraph.val.Evalb ![b,n] ↔ b
  change unpairRightGraph.val.Evalb ![b,n] ↔ b=modelUnpairRight n at h
  simpa only [modelUnpairRight_nat] using h
 
+end Turing.Encoding.Pairing
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Pairing
+  (unpairLeftGraph unpairRightGraph unpairLeftGraph_eval unpairRightGraph_eval
+   unpairLeftGraph_total unpairRightGraph_total modelUnpairLeft modelUnpairRight
+   modelUnpairLeft_pair modelUnpairRight_pair modelUnpair_reconstruct modelCantor_nat
+   modelUnpairLeft_nat modelUnpairRight_nat unpairLeftGraph_nat unpairRightGraph_nat)
 end Turing.SetTheory.Representation.ArithmeticRepresentation

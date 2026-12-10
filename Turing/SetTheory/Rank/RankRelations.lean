@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Rank.RankHierarchy
+public import Turing.SetTheory.Order.OrderType
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -12,7 +13,7 @@ variable {A V : Type} {M : Algebra A}
 
 namespace Definable
 
-variable {N : SetContext M V}
+variable {N : SquareContext M V}
 
 theorem rank {n i j : Nat} (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.Rank (s i) (s j)) := by
@@ -40,9 +41,9 @@ theorem rank {n i j : Nat} (hi : i < n) (hj : j < n) :
 
 end Definable
 
-namespace SetContext
+namespace SquareContext
 
-variable (N : SetContext M V)
+variable (N : SquareContext M V)
 
 theorem hierarchy_restrict {a b f : V} (ha : N.Ordinal a) (hb : N.Ordinal b)
     (sub : N.Subset a b) (h : N.Hierarchy b f) :
@@ -120,5 +121,5 @@ theorem rank_height_unique {a b stage : V} (ha : N.Rank a stage) (hb : N.Rank b 
   · exact eq
   · exact (N.rank_no_self ha (N.rank_member hb ha greater)).elim
 
-end SetContext
+end SquareContext
 end Turing.SquareRepresentation

@@ -4,7 +4,8 @@ public import Turing.Encoding.Arithmetic.UnaryGraphComposition
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+namespace Turing.Encoding.Lists
+open Turing.Arithmetic.Definability Turing.Encoding.Pairing
 
 def predecessorGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
  “p n. (n=0 ∧ p=0) ∨ (n≠0 ∧ p+1=n)”
@@ -17,7 +18,7 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 lemma predecessorGraph_eval (p n : M) : predecessorGraph.val.Evalb ![p,n] ↔
  (n=0 ∧ p=0) ∨ (n≠0 ∧ p+1=n) := by simp [predecessorGraph]
 
-lemma predecessorGraph_total : GraphTotalIn (M := M) predecessorGraph := by
+lemma predecessorGraph_total : DefinesTotalFunctionIn (M := M) predecessorGraph := by
  intro v
  rw [Matrix.fun_eq_vec_one v]
  by_cases hn : v 0=0
@@ -99,4 +100,14 @@ lemma modelListTail_nat (n : Nat) : modelListTail n=(Turing.Encoding.Pairing.Can
 lemma ruleCons_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelListCons (M:=M)) listConsGraph := .mk (by
  intro v; simp [listConsGraph,modelCantor_defined.iff,modelListCons])
 
+end Turing.Encoding.Lists
+
+namespace Turing.SetTheory.Representation.ArithmeticRepresentation
+export Turing.Encoding.Lists
+  (predecessorGraph listHeadGraph listTailGraph listConsGraph predecessorGraph_eval
+   predecessorGraph_total modelListCons modelPredecessor modelListHead modelListTail
+   predecessorGraph_value modelPredecessor_succ modelPredecessor_of_pos listConsGraph_eval
+   modelListHead_cons modelListTail_cons modelList_reconstruct modelListHead_lt modelListTail_lt
+   predecessorGraph_nat listHeadGraph_eval listTailGraph_eval modelPredecessor_nat
+   modelListHead_nat modelListTail_nat ruleCons_defined)
 end Turing.SetTheory.Representation.ArithmeticRepresentation
