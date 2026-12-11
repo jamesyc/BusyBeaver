@@ -4,18 +4,59 @@
 import argparse
 import hashlib
 import importlib.util
-import json
 from pathlib import Path
 import re
 
 MACHINE = Path(__file__).resolve().parents[1]
 ROOT = MACHINE.parent
 PROJECT = MACHINE / "formalization"
-SNAPSHOT = MACHINE / "data" / "published-statement.json"
 GENERATED = PROJECT / "Berkeley_279" / "PublishedStatement.lean"
 BASELINE_COMMIT = "c82b9c4b5168ec994175ca488db01ffc7e011950"
 BASELINE_SHA256 = "c52f8ad341304c6c19b952f0c7d098f2f6a48edb6f88919cb8327dc196c7a946"
-SNAPSHOT_SHA256 = "5e5b9377e4d5fe0a9f8f68d1c86a76d721cad99259a04cfed99db6b058b98342"
+
+HISTORICAL = {
+    "Turing/Logic/Membership": "Theory Derives Consistent",
+    "Turing/Logic/Membership/TheorySemantics": "Theory.Models",
+    "Turing/Logic/Membership/Extensions": "extend",
+    "Turing/Theory/ZF/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema FixedAxiom Axiom",
+    "Turing/Logic/Membership/ArithmeticSoundness": "ArithmeticReading Represents Sound",
+    "Turing/Logic/Membership/SigmaReading": "sigmaReading",
+    "Turing/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
+    "Turing/Theory/Berkeley/Extension": "withBerkeley",
+    "Turing/Theory/Berkeley/ZF": "zfBerkeley",
+    "Berkeley_279/Machine/Literal": "machine",
+    "Berkeley_279/Theory/Axiom": "Axiom Provable Consistent Model",
+    "Berkeley_279/Theory/Soundness": "RepresentsArithmetic ArithmeticSigma1Sound",
+    "Berkeley_279/Statement": "haltingSentence MachineConsistencyGoal IndependenceChallenge",
+}
+
+SHARED = {
+    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg",
+    "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
+    "Turing/Logic/Membership/UncheckedSetFormula": "UncheckedSetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
+    "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment internallyElementaryOn",
+    "Turing/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
+    "Turing/Logic/History": "Configuration",
+    "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval",
+    "Turing/SetTheory/Arithmetic/SigmaEvaluation": "ArithTerm.graph SigmaFormula.internalEval",
+    "Turing/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
+    "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step run",
+    "Turing/Machine/Packed/Simulation": "HaltsFrom",
+    "Turing/Machine/Binary": "Action Transition",
+    "Turing/Machine/Binary/StateEncoding": "StateEncoding",
+    "Turing/Machine/Packed/SymbolicTable": "rowTargetCodes stateCodes StateLabel start_mem_stateCodes row_target_mem_stateCodes stateEncoding startLabel symbolicTable",
+    "Turing/Logic/SetGraphs": "natObject",
+    "Turing/Logic/Arithmetic": "addition multiplication bitCons",
+    "Turing/Logic/TapeFormulas": "Levels someConfig leftMove move",
+    "Turing/Logic/BinaryHistoryFormula": "successfulRow binaryStep atConfiguration binaryHistory",
+    "Turing/Logic/BinaryHaltingFormula": "blankStart missingRows missingRow missingRowFormula binaryHalting",
+    "Turing/Logic/PackedHaltingFormula": "packedHalting packedBlankHalting",
+    "Berkeley_279/Machine/Literal": "packedLiteral",
+}
+
+# Fingerprints of the localized statement and the ordered, unmodified shared excerpts.
+PUBLISHED_SHA256 = "1244088620daf6f814aa0d43e63dbe10a3d79674aa5148d379d698dcd8cb9ec0"
+SHARED_SHA256 = "4094f076de18810c30a28c1d1b4b7b17aca5c3df291069d915165228b5493152"
 
 spec = importlib.util.spec_from_file_location(
     "b279_current_projection", MACHINE / "scripts" / "generate_challenge.py"
@@ -29,8 +70,8 @@ public import Berkeley_279.Statement
 /-!
 # Original published B279 statement definitions
 
-Generated from the pinned excerpts in `data/published-statement.json` by
-`scripts/check_published_statement.py --write`. These machine-local definitions
+Generated from the original published Challenge by
+`scripts/check_published_statement.py --write --baseline PATH`. These definitions
 retain the original hypothesis predicates. Shared syntax and the literal table
 are checked against the original source projection by the same script.
 The corresponding equality and transport proofs are in
@@ -124,44 +165,38 @@ def normalize_shared(module: str, text: str) -> str:
     return text
 
 
-def check_baseline(snapshot: dict, original: str) -> None:
-    assert sha256(original) == BASELINE_SHA256, "Not the pinned original Challenge"
-    originals = sections(original)
-    for entry in snapshot["historical"]:
-        assert select(originals[entry["module"]], entry["module"], entry["names"]) == entry["source"]
-    for entry in snapshot["shared"]:
-        assert sha256(select(originals[entry["module"]], entry["module"], entry["names"])) == entry["sha256"]
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
-    parser.add_argument("--baseline", type=Path, help="Also verify excerpts against these exact original Challenge bytes")
+    parser.add_argument("--baseline", type=Path,
+                        help=f"Original B279 Challenge.lean from commit {BASELINE_COMMIT}")
     args = parser.parse_args()
+    if args.write and not args.baseline:
+        parser.error("--write requires --baseline")
 
-    raw = SNAPSHOT.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == SNAPSHOT_SHA256, "Historical statement snapshot changed"
-    snapshot = json.loads(raw)
-    assert snapshot["commit"] == BASELINE_COMMIT and snapshot["challenge_sha256"] == BASELINE_SHA256
-    if args.baseline:
-        check_baseline(snapshot, args.baseline.read_text())
-    for entry in snapshot["historical"]:
-        assert sha256(entry["source"]) == entry["sha256"]
-    for entry in snapshot["shared"]:
-        module = entry["module"]
+    hashes = []
+    for module, names in SHARED.items():
         source = ROOT if module.startswith("Turing/") else PROJECT
-        current = projection.project_section(source, module, entry["names"])
-        assert sha256(normalize_shared(module, current)) == entry["sha256"], f"Shared historical statement declarations changed: {module}"
+        current = projection.project_section(source, module, names)
+        hashes.append(sha256(normalize_shared(module, current)))
+    assert sha256("".join(hashes)) == SHARED_SHA256, "Shared historical declarations changed"
 
-    expected = HEADER + "\n".join(localize(entry["module"], entry["source"])
-                                   for entry in snapshot["historical"]) + FOOTER
-    if args.write:
-        GENERATED.write_text(expected)
-    else:
-        assert GENERATED.read_text() == expected, "PublishedStatement.lean differs from the pinned historical projection"
-    print(f"Historical statement: {len(snapshot['historical'])} excerpt groups and {len(snapshot['shared'])} shared declaration groups checked.")
+    if args.baseline:
+        original = args.baseline.read_text()
+        assert sha256(original) == BASELINE_SHA256, "Not the pinned original Challenge"
+        originals = sections(original)
+        for (module, names), digest in zip(SHARED.items(), hashes, strict=True):
+            assert sha256(select(originals[module], module, names)) == digest, module
+        historical = [localize(module, select(originals[module], module, names))
+                      for module, names in HISTORICAL.items()]
+        expected = HEADER + "\n".join(historical) + FOOTER
+        assert sha256(expected) == PUBLISHED_SHA256, "Historical projection has changed"
+        if args.write:
+            GENERATED.write_text(expected)
+    assert sha256(GENERATED.read_text()) == PUBLISHED_SHA256, "PublishedStatement.lean has changed"
+    print(f"Historical statement and {len(SHARED)} shared declaration groups checked.")
 
 
 if __name__ == "__main__":

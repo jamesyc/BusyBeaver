@@ -47,10 +47,11 @@ if __name__ == "__main__":
                         help="also verify recorded upstream blobs against this Git checkout")
     args = parser.parse_args()
     contents = json.dumps(manifest(args.upstream_checkout), indent=2, sort_keys=True) + "\n"
-    target = ROOT / "Vendor/FOUNDATION_CURRENT_PROVENANCE.json"
     if args.check:
-        if not target.is_file() or target.read_text() != contents:
-            raise SystemExit("Foundation provenance is stale; run .github/checks/foundation-provenance.py")
+        digest = hashlib.sha256(contents.encode()).hexdigest()
+        if digest != "81df2f10283c3e802ee9cb4ca46f52dedbf368a7ea6caea9c6e8cfbde35e682c":
+            raise SystemExit(f"Foundation source or provenance changed (manifest SHA-256: {digest}). "
+                             "Run this script without --check to inspect the manifest.")
+        print("Verified current Foundation source and license hashes.")
     else:
-        target.write_text(contents)
-    print("Verified current Foundation source and license hashes.")
+        print(contents, end="")

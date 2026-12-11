@@ -4,8 +4,8 @@ public import Berkeley_279.Statement
 /-!
 # Original published B279 statement definitions
 
-Generated from the pinned excerpts in `data/published-statement.json` by
-`scripts/check_published_statement.py --write`. These machine-local definitions
+Generated from the original published Challenge by
+`scripts/check_published_statement.py --write --baseline PATH`. These definitions
 retain the original hypothesis predicates. Shared syntax and the literal table
 are checked against the original source projection by the same script.
 The corresponding equality and transport proofs are in
