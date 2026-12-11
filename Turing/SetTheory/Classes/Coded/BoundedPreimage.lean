@@ -2,12 +2,15 @@ module
 public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
-namespace Turing.Theory.I0.Iteration
+
+open Turing.SetTheory
+namespace Turing.SetTheory
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -51,4 +54,4 @@ theorem class_preimage_val {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧*
       ⟨inW, out, inA, (class_at_iff g p out).mpr edge⟩
     exact found
 
-end Turing.Theory.I0.Iteration
+end Turing.SetTheory

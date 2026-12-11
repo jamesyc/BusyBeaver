@@ -4,6 +4,8 @@ public import ZF171.Interpretation.ORearPart
 public import ZF171.Interpretation.CGB2Syntax
 public import ZF171.Interpretation.FoundationGate
 
+open Turing.Logic.Membership
+
 /-!
 # The ordinary ZF model obtained from any O'Rear model
 
@@ -47,16 +49,16 @@ theorem marked_model [Nonempty V] :
 /-- Every ordinary ZF proof is valid on the particular definably
 interpreted carrier in each nonempty O'Rear structure. -/
 theorem provable_on_marked_model {U : Type} (membership : U → U → Prop) [Nonempty U]
-    (mod : Model membership) {p : Turing.Theory.ZF.Formula} (proof : Turing.Theory.ZF.Provable p) :
+    (mod : Model membership) {p : Turing.Logic.Membership.Formula} (proof : Turing.Theory.ZF.Provable p) :
     letI := part_nonempty membership mod
     letI := part_gate membership mod
     ∀ e : Part membership, ∀ he : SetTheory.IsEmpty e, ∀ s : Nat → WFPart (Q he),
-      Turing.Theory.ZF.eval (fun x y : WFPart (Q he) => x ∈ y) p s := by
+      Turing.Logic.Membership.eval (fun x y : WFPart (Q he) => x ∈ y) p s := by
   let _ := part_nonempty membership mod
   let _ := part_gate membership mod
   intro e he s
   let _ : (WFPart (Q he))↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := marked_model membership mod e he
-  exact Turing.Theory.ZF.Deduction.provable_valid _ (Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid _) proof s
+  exact Turing.Logic.Membership.Theory.provable_valid _ (Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid _) proof s
 
 /-- From any nonempty structure satisfying O'Rear's five structured axioms
 one obtains a model of the ordinary ZF specified by the challenge. -/

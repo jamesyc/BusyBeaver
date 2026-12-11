@@ -1,14 +1,20 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines domainMem cumulativeLevel)
-open Turing.SetTheory.Forcing MembershipFormula RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -72,7 +78,7 @@ theorem true_in_mapped_set {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒₛ
   let e := Equiv.ofBijective f ⟨fun x y eq => Subtype.ext (j.toEmbedding.injective (congrArg Subtype.val eq)),onto⟩
   have law := Formula.eval_equiv e (domainMem S) (domainMem (j.toEmbedding S)) (fun x y => (j.mem_iff _ _).symm) φ ![c,a]
   unfold StageTest
-  rw [← Turing.Theory.I0.Iteration.RelativeHierarchy.map_codedStage j C tr α]
+  rw [← Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr α]
   exact ⟨e c,e a,congrArg j.toEmbedding hc,congrArg j.toEmbedding ha,by
     simpa only [Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const] using law.mp truth⟩
 
@@ -91,7 +97,7 @@ theorem true_at_later_level {X : V} (tr : IsTransitive X) [(ConstructiblePoint X
   let β := ((class_ordinal_iff d).mpr δ.ordinal).toOrdinal
   let S := relativeConstructibleStage C d
   have actual : S.val = relativeConstructibleStage X δ.val :=
-    TransitiveClass.stage_val C tr (class_ordinal X) (definableSubsets_val (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible X)) δ
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) δ
   have growth := stages_subset X (le_trans (le_max_left b α) (le_of_lt high))
   have base : X ∈ relativeConstructibleStage X δ.val := growth X (params 0)
   have named : A.val ∈ relativeConstructibleStage X δ.val := growth A.val (params 1)
@@ -115,7 +121,7 @@ attribute [local instance] stageSetStructure
 /-- Any fixed theory witnessed at a relative constructible stage with
 the named carrier and a subset of it has a witness stage below Θ.
 This applies to a finite conjunction of closure and chart conditions. -/
-theorem reserve_stage_below_theta {X : V} (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem reserve_stage_below_theta {X : V} (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X

@@ -2,7 +2,10 @@ module
 public import Turing.SetTheory.Classes.Coded.DefinableHull
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
@@ -43,9 +46,9 @@ theorem definableHull_val (D S : Point) : (definableHull D S).val = definableHul
   · intro hit
     obtain ⟨inside, word, formed, i, hi, args, params, arity, reads⟩ := mem_definableHull.mp hit
     let height := Ordinal.ω (V := V)
-    have closed : RankStatement.SuccClosed height := fun _ smaller => ω_succ_closed smaller
+    have closed : Turing.SetTheory.Rank.SuccClosed height := fun _ smaller => ω_succ_closed smaller
     obtain ⟨w, _, wf, length, arities, numeric, truth⟩ :=
-      formula_word_in_carrier height closed (RankStage.ordinal_subset_level height) formed
+      formula_word_in_carrier height closed (Turing.SetTheory.Rank.ordinal_subset_level height) formed
     let u : Point := ⟨w, numeric_word_in_class wf numeric⟩
     have insideWord : i ∈ (lh u).val := (class_lh_val u).symm ▸ length.symm ▸ hi
     let index : Point := ⟨i, class_mem (lh u).property insideWord⟩
@@ -59,4 +62,4 @@ theorem definableHull_val (D S : Point) : (definableHull D S).val = definableHul
         (class_hull_arity u index labels).mpr ((arities i hi).trans arity), (class_hull_query inner).mpr query⟩
     exact proof
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

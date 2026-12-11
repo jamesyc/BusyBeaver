@@ -1,15 +1,16 @@
 module
 public import Turing.Search.Arithmetic.WordEmission
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_cons appendVector_length appendVector_nil)
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.ArithmeticMachine.SourceWords
 
-open Turing.Equations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Equations.Arithmetic (Chain)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 

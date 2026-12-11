@@ -1,6 +1,7 @@
 module
 public import Turing.Calculus.SevenHead.Internal.Quote
 public import Turing.Theory.ZF.Independence.Theory.Closure
+
 @[expose] public section
 /-! # C proves the translations of the equality axioms
 

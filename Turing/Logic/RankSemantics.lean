@@ -1,8 +1,12 @@
 module
 public import Turing.Logic.SetScope
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Internal
+
+open Turing.SetTheory.Arithmetic
 
 variable {V : Type u} (E : V → V → Prop)
 
@@ -19,31 +23,31 @@ def RankLike (height stage : V) : Prop :=
 
 end Turing.Logic.FirstOrder.Internal
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_transitive {a : Nat} (bound : a < d) :
-    holds E (transitive a) d env default ↔ Internal.Transitive E (env a) := by
+    holds E (transitive a) d env default ↔ Turing.Logic.FirstOrder.Internal.Transitive E (env a) := by
   simp (disch := omega) only [transitive, holds_eachIn, holds_subset, assign_here, assign_earlier,
-    Internal.Transitive]
+    Turing.Logic.FirstOrder.Internal.Transitive]
 
 theorem holds_ordinal {a : Nat} (bound : a < d) :
-    holds E (ordinal a) d env default ↔ Internal.OrdinalLike E (env a) := by
+    holds E (ordinal a) d env default ↔ Turing.Logic.FirstOrder.Internal.OrdinalLike E (env a) := by
   simp (disch := omega) only [ordinal, holds_both, holds_transitive, holds_eachIn, assign_here,
-    Internal.OrdinalLike]
+    Turing.Logic.FirstOrder.Internal.OrdinalLike]
 
 theorem holds_hierarchy {g a : Nat} (hg : g < d) (ha : a < d) :
-    holds E (hierarchy g a) d env default ↔ Internal.Hierarchy E (env g) (env a) := by
+    holds E (hierarchy g a) d env default ↔ Turing.Logic.FirstOrder.Internal.Hierarchy E (env g) (env a) := by
   simp (disch := omega) only [hierarchy, holds_both, holds_functionOn, holds_eachIn, holds_every,
     holds_implies, holds_graphValue, holds_iff, holds_mem, holds_someIn, holds_someSet, holds_subset,
-    assign_earlier, assign_here, Internal.Hierarchy]
+    assign_earlier, assign_here, Turing.Logic.FirstOrder.Internal.Hierarchy]
 
 theorem holds_rank {a b : Nat} (ha : a < d) (hb : b < d) :
-    holds E (rank a b) d env default ↔ Internal.RankLike E (env a) (env b) := by
+    holds E (rank a b) d env default ↔ Turing.Logic.FirstOrder.Internal.RankLike E (env a) (env b) := by
   simp (disch := omega) only [rank, holds_both, holds_ordinal, holds_someSet, allOf, holds_successor,
     holds_hierarchy, holds_graphValue, assign_earlier, assign_here, holds_neg, holds_falsity,
-    not_false_eq_true, and_true, Internal.RankLike]
+    not_false_eq_true, and_true, Turing.Logic.FirstOrder.Internal.RankLike]
 
 theorem scope_transitive {d a : Nat} (h : a < d) : Scoped d (transitive a) := by
   simp (disch := omega) only [transitive, scope_eachIn, scope_subset]
@@ -59,4 +63,4 @@ theorem scope_rank {d a b : Nat} (ha : a < d) (hb : b < d) : Scoped d (rank a b)
   simp (disch := omega) only [rank, scope_both, scope_ordinal, scope_someSet, allOf, scope_successor,
     scope_hierarchy, scope_graphValue, scope_neg, scope_falsity, and_self]
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

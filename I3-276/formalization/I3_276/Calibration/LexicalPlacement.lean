@@ -12,7 +12,7 @@ open Search (Code Layout labelPC program)
 open Lowers (placementRules)
 
 /-- A list of closed fragments with matching endpoints. The empty list emits no code. -/
-inductive Blocks (c : Code) : List Program → Nat → Nat → Prop
+inductive Blocks (c : Code) : List (Program (Fin 12)) → Nat → Nat → Prop
   | nil (i) : Blocks c [] i i
   | cons : Block c p i j → Blocks c ps j t → Blocks c (p::ps) i t
 
@@ -67,8 +67,8 @@ theorem accept_block {c i j} (h : Layout c Search.gateFragment i j) :
   obtain ⟨start,move,back⟩ := splitCons rest
   obtain rfl := go_eq (single_eq back)
   have stopRow : c.row e = some .halt := by cases stop; assumption
-  have test : Block c (Source.ifZero SearchProgram.gues Source.halt) a m :=
-    Lowers.ifZero (fun h _ _ => by cases h; apply Placed.halt; assumption)
+  have test : Block c (Source.ifZeroElseDecrement SearchProgram.gues Source.halt) a m :=
+    Lowers.ifZeroElseDecrement (fun h _ _ => by cases h; apply Placed.halt; assumption)
       (r := Search.guess) (.branch (by decide) row₂ .nil (.halt stopRow))
   intro k hk
   apply Placed.seq (j := a) (Placed.dec ?_) ((test.seq ((Lowers.inc _ h₁).seq
@@ -92,7 +92,7 @@ theorem program_placed {c} (placed : ∀ l, Layout c (program l) (labelPC l) c.s
   have tail := (blocks_of_layout placementRules.output_list output).append
     (.cons (accept_block (single_eq last)) (.nil _))
   have all : Blocks c _ (labelPC .entry) (labelPC .entry) :=
-    .cons (Lowers.ifZero placementRules.restart restart) (.cons (placementRules.produce produce)
+    .cons (Lowers.ifZeroElseDecrement placementRules.restart restart) (.cons (placementRules.produce produce)
       (.cons (placementRules.read _ goal) (.cons (context_block (placed .context))
       (.cons (placementRules.read _ dc) (.cons (Lowers.tree _ rows) tail)))))
   exact all.block _ rfl

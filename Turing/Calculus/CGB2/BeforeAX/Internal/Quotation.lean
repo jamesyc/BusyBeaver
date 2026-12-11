@@ -5,7 +5,7 @@ public import Turing.Calculus.CGB2.BeforeAX.Core
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Proof
 open Turing.Calculus.CGB2
 open Turing.Encoding.Pairing.Cantor

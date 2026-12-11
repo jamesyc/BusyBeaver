@@ -5,6 +5,8 @@ public import Turing.Theory.I0.StageRestriction
 /-! The restriction to the class powerset of the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -40,7 +42,7 @@ theorem Witness.restricts_class_power {height κ lower X U graph : V} (w : Witne
   let := class_zf X
   let C : ConstructiblePoint X := ⟨X, base_in_class X⟩
   let P := ℘ C
-  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ level_transitive w.heightOrdinal.toOrdinal.succ
+  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   obtain ⟨g, restricts, preserves⟩ :=
     w.restricts_fixed_transitive P.property (class_power_transitive C carrierTransitive) w.fixes_class_power
   have inX : κ ∈ X := w.carrier.symm ▸

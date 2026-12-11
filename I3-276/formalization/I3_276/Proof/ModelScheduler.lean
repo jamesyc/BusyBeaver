@@ -1,9 +1,13 @@
 module
 public import I3_276.Proof.ModelTrialInput
+public import I3_276.Search.Registers
 public import Turing.Calculus.GuardedEquations.Search.Model.SchedulerCode
 public import Turing.Calculus.GuardedEquations.Search.TrialOutput
 public import Turing.Search.ModelScheduler
 public import Turing.Calibration.Ground.GroundNames
+
+open Turing.Arithmetic.InternalTrace (Chain)
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Turing
@@ -12,7 +16,6 @@ namespace I3_276.ModelScheduler
 
 open Turing.Equations Turing.Machine.Packed Turing.Equational Turing.Compiler
 open Turing.Equational.SearchProgram (Scheduler schedulerCode schedulerCode_definable trialFlow selectorConst)
-open Turing.Equations.Arithmetic (Chain)
 open Turing.Search.ModelScheduler (nextIndex pendingInput trialIncumbent)
 open Turing.Calibration.TermWords
 open Turing.ArithmeticMachine.SourceWords
@@ -22,29 +25,29 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 /-- A program can always halt or finish with a bounded pending word. -/
-def Total (program : Program) : Prop :=
+def Total (program : (Program (Fin 12))) : Prop :=
   ∀ s : Scheduler M, (∃ e : M, program.Runs .halt s.store.code e) ∨
     ∃ p ≤ s.begin.pending, ∃ mark scratchWord : M,
       program.Runs .normal s.store.code (Scheduler.mk s.begin.index p mark scratchWord).store.code
 
 /-- One accurately encoded trial consumes its residual and accepts its proposal. -/
-def Exact (program : Program) : Prop :=
+def Exact (program : (Program (Fin 12))) : Prop :=
   ∀ (s : Scheduler M) {input old proposal residual : M},
     Physical.InputMatches input old proposal residual → s.begin.pending = input →
     s.begin.incumbent = old → ∃ scratchWord : M, program.Runs (trialFlow proposal)
       s.store.code (s.finish residual proposal scratchWord).store.code
 
-abbrev Terminates (program : Program) (s : M) : Prop :=
+abbrev Terminates (program : (Program (Fin 12))) (s : M) : Prop :=
   Turing.Search.ModelScheduler.Terminates (program.Runs .normal) (program.Runs .halt) s
 
-private theorem total_rounds {program : Program} (total : Total (M := M) program) :
+private theorem total_rounds {program : (Program (Fin 12))} (total : Total (M := M) program) :
     Turing.Search.ModelScheduler.Total (schedulerCode (M := M)) (program.Runs .normal) (program.Runs .halt) := by
   intro n p g t
   let s : Scheduler M := ⟨n,p,g,t⟩
   by_cases empty : p = 0 <;>
     simpa [s,Scheduler.begin,schedulerCode,nextIndex,pendingInput,empty] using total s
 
-private theorem exact_rounds {program : Program} (exactTrial : Exact (M := M) program) :
+private theorem exact_rounds {program : (Program (Fin 12))} (exactTrial : Exact (M := M) program) :
     Turing.Search.ModelScheduler.Exact schedulerCode (program.Runs .normal) (program.Runs .halt)
       (4 : M) 1 Physical.InputMatches := by
   intro n p g t input old proposal residual matched ready incumbent
@@ -68,7 +71,7 @@ private theorem exact_rounds {program : Program} (exactTrial : Exact (M := M) pr
     rw [← index]
     simpa only [Scheduler.finish,trialFlow,final,ite_false] using run
 
-theorem terminates_of_trial_chain {program : Program} (total : Total (M := M) program)
+theorem terminates_of_trial_chain {program : (Program (Fin 12))} (total : Total (M := M) program)
     (exactTrial : Exact (M := M) program) {a b n : M}
     (start : emitVector a 0 = 4) (last : emitVector b 0 = 1) (chain : Chain Physical.Trial n a b) :
     Terminates program (schedulerCode (0 : M) 0 0 0) := by
@@ -90,7 +93,7 @@ private theorem constant_tokens (c : Constant) (tag : Nat)
 
 /-- A collapse of the original staged algebra forces termination of any
 scheduler program satisfying the two concrete trial execution contracts. -/
-theorem terminates_of_selectorCollapse {program : Program} (total : Total (M := M) program)
+theorem terminates_of_selectorCollapse {program : (Program (Fin 12))} (total : Total (M := M) program)
     (exactTrial : Exact (M := M) program)
     (collapsed : (stagedAlgebra (M := M)).constant .D = stagedAlgebra.constant .J) :
     Terminates program (schedulerCode (0 : M) 0 0 0) := by

@@ -3,6 +3,10 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankCertificates
 public import Turing.SetTheory.Forcing.Rank.ValueMapsGeneric
 
 @[expose] public section
+
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -28,7 +32,7 @@ theorem value_rank (F : V) (α : Ordinal V) (x : V) (hx : x ∈ cumulativeLevel 
     apply (mem_cumulativeLevel i).mpr
     refine ⟨b,hb,fun u hu => ?_⟩
     obtain ⟨y,⟨p,_,edge⟩,rfl⟩ := (mem_nameValue F a u).mp hu
-    exact before β hb y (pair_components_in (RankStage.level_transitive β) (sub _ edge)).1
+    exact before β hb y (pair_components_in (Turing.SetTheory.Rank.level_transitive β) (sub _ edge)).1
   exact all α x hx
 
 /-- Old members of a cumulative level remain in the corresponding

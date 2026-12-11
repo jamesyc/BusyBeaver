@@ -5,32 +5,23 @@ public import Turing.Search.Arithmetic.CantorPrograms
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (ifZero ifPositive whilePositive clear move inc
-  coded_copy_with coded_unpair coded_move coded_clear coded_while coded_ifZero_positive
-  coded_ifZero_zero coded_decrement_zero coded_decrement_positive)
+open Turing.Compiler.Source (ifZeroElseDecrement decrementIfPositive whileDecrementing clear move inc coded_copy_with coded_unpair coded_move coded_clear coded_while coded_ifZeroElseDecrement_positive coded_ifZeroElseDecrement_zero coded_decrement_zero coded_decrement_positive coded_decrementIfPositive_zero coded_decrementIfPositive_pos_normal)
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem coded_ifPositive_zero {r : Register} {body : Program} {s : Store M} (zero : s r = 0) :
-    (ifPositive r body).Runs .normal s.code s.code :=
-  Program.Runs.leftExit (coded_decrement_zero zero) rfl
-
-theorem coded_ifPositive_pos_normal {r : Register} {body : Program} {s : Store M} {t : M}
-    (positive : s r ≠ 0) (run : body.Runs .normal (s.set r (s r-1)).code t) :
-    (ifPositive r body).Runs .normal s.code t :=
-  Program.Runs.rightExit (coded_decrement_positive positive) run rfl
-
-theorem coded_copy {a b : Register} (different : a ≠ b) (source : a ≠ u) (target : b ≠ u)
-    (s : Store M) (free : s u = 0) :
+theorem coded_copy {a b : (Fin count)} (different : a ≠ b) (source : a ≠ u) (target : b ≠ u)
+    (s : (Store M (Fin count))) (free : s u = 0) :
     (copy a b).Runs .normal s.code (s.set b (s b+s a)).code :=
   coded_copy_with different source target s free
 
-theorem coded_pop {src dst : Register} (different : dst ≠ src) (notSrc : u ≠ src) (notDst : dst ≠ u)
-    (s : Store M) (destinationZero : s dst = 0) (scratchZero : s u = 0) :
+theorem coded_pop {src dst : (Fin count)} (different : dst ≠ src) (notSrc : u ≠ src) (notDst : dst ≠ u)
+    (s : (Store M (Fin count))) (destinationZero : s dst = 0) (scratchZero : s u = 0) :
     (pop src dst).Runs .normal s.code
       ((s.set src (decodeRight (s src))).set dst (decodeLeft (s src))).code := by
   let a := decodeLeft (s src)
@@ -51,14 +42,14 @@ theorem coded_pop {src dst : Register} (different : dst ≠ src) (notSrc : u ≠
   rw [result] at transfer
   exact Program.Runs.rightExit split transfer rfl
 
-theorem coded_read {dst : Register} (notPending : dst ≠ pl) (notToken : dst ≠ tok)
-    (s : Store M) (tokenZero : s tok = 0) (scratchZero : s u = 0) :
+theorem coded_read {dst : (Fin count)} (notPending : dst ≠ pl) (notToken : dst ≠ tok)
+    (s : (Store M (Fin count))) (tokenZero : s tok = 0) (scratchZero : s u = 0) :
     (read dst).Runs .normal s.code
       ((s.set pl (decodeRight (s pl))).set dst (s dst+decodeLeft (s pl))).code := by
   let a := decodeLeft (s pl)
   let b := decodeRight (s pl)
   let middle := (s.set pl b).set tok a
-  have first := coded_pop (src := pl) (dst := tok) (by decide) (by decide) (by decide)
+  have first := coded_pop (src := pl) (dst := tok) (by simp) (by simp) (by simp)
     s tokenZero scratchZero
   have last := coded_move (Ne.symm notToken) middle
   have preserved : middle dst = s dst := by simp [middle,Store.set,notPending,notToken]
@@ -66,15 +57,15 @@ theorem coded_read {dst : Register} (notPending : dst ≠ pl) (notToken : dst �
   have restored : (middle.set tok 0).set dst (middle dst+middle tok) = (s.set pl b).set dst (s dst+a) := by
     rw [preserved,token]
     have clean : (s.set pl b).set tok 0 = s.set pl b := by
-      rw [Store.set_comm _ (by decide : pl ≠ tok),← tokenZero,Store.set_same]
+      rw [Store.set_comm _ (by simp : pl ≠ tok),← tokenZero,Store.set_same]
     simp only [middle,Store.set_set,clean]
   rw [restored] at last
   exact Program.Runs.rightExit first last rfl
 
 /-- A model-finite unary comparison. The marker is cleared as soon as
 the token counter crosses the available expected field. -/
-theorem coded_compare_prefix (s : Store M) :
-    (whilePositive tok (ifZero expected (clear gues))).Runs .normal s.code
+theorem coded_compare_prefix (s : (Store M (Fin count))) :
+    (whileDecrementing tok (ifZeroElseDecrement expected (clear gues))).Runs .normal s.code
       (((s.set tok 0).set expected (s expected-s tok)).set gues
         (if s expected<s tok then 0 else s gues)).code := by
   let states := fun i : M =>
@@ -102,7 +93,7 @@ theorem coded_compare_prefix (s : Store M) :
   have base : states 0 = s := by simp [states,Store.set_same]
   have done : states (s tok) tok = 0 := by rw [tokAt,Arithmetic.sub_self]
   have advances (i : M) (earlier : i < s tok) :
-      states i tok ≠ 0 ∧ (ifZero expected (clear gues)).Runs .normal
+      states i tok ≠ 0 ∧ (ifZeroElseDecrement expected (clear gues)).Runs .normal
         ((states i).set tok (states i tok-1)).code (states (i+1)).code := by
     let middle := (states i).set tok (states i tok-1)
     have token : states i tok ≠ 0 := by
@@ -111,12 +102,12 @@ theorem coded_compare_prefix (s : Store M) :
     refine ⟨token,?_⟩
     have needed : middle expected = s expected-i := by
       unfold middle
-      rw [Store.get_set_other _ _ _ _ (by decide : expected ≠ tok),expAt]
+      rw [Store.get_set_other _ _ _ _ (by simp : expected ≠ tok),expAt]
     by_cases enough : i < s expected
     · have positive : middle expected ≠ 0 := by
         rw [needed]
         exact (Arithmetic.pos_sub_iff_lt.mpr enough).ne'
-      have first := coded_ifZero_positive (body := clear gues) (s := middle) (r := expected) positive
+      have first := coded_ifZeroElseDecrement_positive (body := clear gues) (s := middle) (r := expected) positive
       have before : ¬ s expected<i := not_lt_of_ge (le_of_lt enough)
       have fits : i+1 ≤ s expected := (lt_iff_succ_le.mp enough)
       have next : middle.set expected (middle expected-1) = states (i+1) := by
@@ -131,7 +122,7 @@ theorem coded_compare_prefix (s : Store M) :
     · have short : s expected ≤ i := le_of_not_gt enough
       have empty : middle expected = 0 := by rw [needed,Arithmetic.sub_spec_of_le short]
       have clear := coded_clear gues middle
-      have run := coded_ifZero_zero empty clear (out := .normal) rfl
+      have run := coded_ifZeroElseDecrement_zero empty clear (out := .normal) rfl
       have missing : s expected < i+1 := lt_of_le_of_lt short (lt_add_one i)
       have noExpected : s expected-(i+1) = 0 := Arithmetic.sub_spec_of_lt missing
       have next : middle.set gues 0 = states (i+1) := by
@@ -143,10 +134,10 @@ theorem coded_compare_prefix (s : Store M) :
             Arithmetic.sub_spec_of_le short,Arithmetic.sub_sub]
       rw [next] at run
       exact run
-  have proof := coded_while tok (ifZero expected (clear gues)) states (s tok) graph done advances
+  have proof := coded_while tok (ifZeroElseDecrement expected (clear gues)) states (s tok) graph done advances
   simpa only [base,states,Arithmetic.sub_self] using proof
 
-theorem coded_compare (s : Store M) :
+theorem coded_compare (s : (Store M (Fin count))) :
     compare.Runs .normal s.code
       (((s.set tok 0).set expected 0).set gues (if s expected=s tok then s gues else 0)).code := by
   let mid := (((s.set tok 0).set expected (s expected-s tok)).set gues
@@ -155,7 +146,7 @@ theorem coded_compare (s : Store M) :
   have quantity : mid expected = s expected-s tok := by simp [mid,Store.set,expected,gues]
   by_cases fits : s expected ≤ s tok
   · have zero : mid expected = 0 := by rw [quantity,Arithmetic.sub_spec_of_le fits]
-    have stop := coded_ifPositive_zero (body := .seq (clear expected) (clear gues)) zero
+    have stop := coded_decrementIfPositive_zero (body := .seq (clear expected) (clear gues)) zero
     have last : mid = (((s.set tok 0).set expected 0).set gues
         (if s expected=s tok then s gues else 0)) := by
       unfold mid
@@ -168,10 +159,10 @@ theorem coded_compare (s : Store M) :
   · have greater : s tok<s expected := lt_of_not_ge fits
     have positive : mid expected ≠ 0 := by rw [quantity]; exact (Arithmetic.pos_sub_iff_lt.mpr greater).ne'
     let shifted := mid.set expected (mid expected - 1)
-    have clear : (.seq (clear expected) (clear gues) : Program).Runs .normal shifted.code
+    have clear : (.seq (clear expected) (clear gues) : (Program (Fin count))).Runs .normal shifted.code
         ((shifted.set expected 0).set gues 0).code :=
       Program.Runs.rightExit (coded_clear expected shifted) (coded_clear gues (shifted.set expected 0)) rfl
-    have last := coded_ifPositive_pos_normal positive clear
+    have last := coded_decrementIfPositive_pos_normal positive clear
     have result : ((shifted.set expected 0).set gues 0) =
         (((s.set tok 0).set expected 0).set gues (if s expected=s tok then s gues else 0)) := by
       simp only [shifted,mid,Store.set_set,greater.ne',↓reduceIte]
@@ -181,14 +172,14 @@ theorem coded_compare (s : Store M) :
     rw [result] at last
     exact Program.Runs.rightExit first last rfl
 
-theorem coded_eat (s : Store M) (freeTok : s tok = 0) (freeAux : s u = 0) :
+theorem coded_eat (s : (Store M (Fin count))) (freeTok : s tok = 0) (freeAux : s u = 0) :
     eat.Runs .normal s.code
       (((s.set fr (decodeRight (s fr))).set expected 0).set gues
         (if s expected = decodeLeft (s fr) then s gues else 0)).code := by
   let a := decodeLeft (s fr)
   let b := decodeRight (s fr)
   let middle := (s.set fr b).set tok a
-  have first := coded_pop (src := fr) (dst := tok) (by decide) (by decide) (by decide)
+  have first := coded_pop (src := fr) (dst := tok) (by simp) (by simp) (by simp)
     s freeTok freeAux
   have last := coded_compare middle
   have result : (((middle.set tok 0).set expected 0).set gues (if middle expected=middle tok then middle gues else 0)) =

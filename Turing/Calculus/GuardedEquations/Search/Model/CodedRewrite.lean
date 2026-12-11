@@ -1,13 +1,14 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
 public import Turing.Equations.Guarded.Signature
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
 open Turing.Equations
-open Turing.Equations.Arithmetic (Chain)
-open Turing.ArithmeticMachine.SourceWords (appendVector appendVector_assoc)
 open Turing.Equations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -30,10 +31,10 @@ theorem modelTemplate_definable (p : Pattern) : 𝚺ᴬ₁-Function₁ (fun v : 
     simp only [modelTemplate]
     definability
   | unary tag p ih =>
-    simp only [modelTemplate,modelApplication,joinVectors,ArithmeticMachine.SourceWords.appendVector_empty_suffix]
+    simp only [modelTemplate,modelApplication,joinVectors,Arithmetic.CodedVector.appendVector_empty_suffix]
     definability
   | binary tag p q ip iq =>
-    simp only [modelTemplate,modelApplication,joinVectors,ArithmeticMachine.SourceWords.appendVector_empty_suffix]
+    simp only [modelTemplate,modelApplication,joinVectors,Arithmetic.CodedVector.appendVector_empty_suffix]
     definability
 
 def ModelSubstitution (v : M) : Prop :=

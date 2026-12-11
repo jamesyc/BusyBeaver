@@ -1,6 +1,8 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
 public import Turing.Equations.Guarded.ModelEquations
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc appendVector_cons appendVector_empty_suffix appendVector_nil)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram

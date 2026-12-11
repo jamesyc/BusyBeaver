@@ -5,13 +5,18 @@ import all Turing.Theory.I0.Iteration.InverseReflection.Reserve
 import all Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
-open MembershipFormula Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy CollapseRecursion
+open Turing.SetTheory.MembershipFormula Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 attribute [local instance] stageSetStructure
@@ -184,7 +189,7 @@ theorem mapped_stage_test_iff {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒ
     (j : MembershipEndEmbedding V M) (φ : Formula 2) {C A : V} (tr : IsTransitive C) (α : Ordinal V) :
     StageTest φ (j.toEmbedding C) (j.toEmbedding A) (j.toEmbedding α.val) ↔ StageTest φ C A α.val := by
   refine ⟨?_,true_in_mapped_set j φ tr α⟩
-  rw [StageTest,← Turing.Theory.I0.Iteration.RelativeHierarchy.map_codedStage j C tr α]
+  rw [StageTest,← Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr α]
   let S := relativeConstructibleStage C α.val
   let e := checkSetEquiv j S
   rintro ⟨x,y,hx,hy,expr⟩

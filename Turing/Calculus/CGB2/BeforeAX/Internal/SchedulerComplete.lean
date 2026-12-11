@@ -3,7 +3,7 @@ public import Turing.Calculus.CGB2.BeforeAX.Internal.Scheduler
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {E : ExtraAxioms A}
 include hPA
 

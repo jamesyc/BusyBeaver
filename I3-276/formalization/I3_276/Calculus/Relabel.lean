@@ -3,6 +3,8 @@ public import Turing.Equations.Guarded.Relabel
 public import Turing.Theory.I3.GuardedConsistency
 @[expose] public section
 
+open Turing.Theory.I3
+
 open Turing
 
 open Turing.Rewriting
@@ -56,7 +58,7 @@ theorem relabeled_derivation_iff (s t : RawTerm) :
 are independently instantiable. -/
 theorem relabeled_underivability_iff_consistency :
     (¬ Turing.Equational.DerivesFrom relabeledEquations (.app 1 []) (.app 0 [])) ↔
-      Turing.Logic.FirstOrder.ZFCI3Consistent := by
+      Turing.Theory.I3.ZFCI3Consistent := by
   simpa [tag] using (not_congr (relabeled_derivation_iff (.app 1 []) (.app 0 []))).trans
     Turing.Equational.guarded_underivability_iff_consistency
 

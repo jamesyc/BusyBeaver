@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Truth.TruthClauses
 import Mathlib.Tactic.FinCases
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

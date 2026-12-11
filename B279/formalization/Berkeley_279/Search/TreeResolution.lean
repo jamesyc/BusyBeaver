@@ -24,12 +24,12 @@ theorem normalized_sites_resolve : Turing.Verification.Interval siteResolves 0 7
   change (Native.Decoder.normalizedGraph.instruction? id i).isSome = true
   rw [Native.Decoder.normalized_instruction_eq]
   change (Native.Decoder.graph.instruction? id i).isSome = true
-  unfold DAGTree.instruction? at checked ⊢
+  unfold ProgramTree.instruction? at checked ⊢
   cases h : Native.Decoder.graph.nthSite i with
   | none => simp [h] at checked
   | some site =>
     simp only [h, Option.bind_some] at checked ⊢
-    rw [DAGTree.resolveSite_map] at checked
+    rw [ProgramTree.resolveSite_map] at checked
     simpa only [Option.isSome_map] using checked
 
 theorem registerDAG_checked : registerDAG.resolutionError? (fun _ => true) = none := by
@@ -39,7 +39,7 @@ theorem registerDAG_checked : registerDAG.resolutionError? (fun _ => true) = non
 
 theorem registerDAG_instruction (mapReg : Fin registerCount → Fin registerCount)
     (pc : Fin registerDAG.size) :
-    registerDAG.instruction? mapReg pc.val = some (registerDAG.program mapReg pc) :=
-  DAGTree.instruction?_of_checked registerDAG_checked mapReg pc rfl
+    registerDAG.instruction? mapReg pc.val = some (registerDAG.programWithFallback mapReg (fun _ => .halt) pc) :=
+  ProgramTree.instruction?_of_checked registerDAG_checked mapReg pc rfl (fun _ => .halt)
 
 end Berkeley_279.Search.TreeData

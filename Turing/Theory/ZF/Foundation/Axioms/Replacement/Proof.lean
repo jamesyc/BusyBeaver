@@ -1,20 +1,25 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Replacement.Functionality
 public import Turing.Theory.ZF.Foundation.Axioms.Replacement.Normalization
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 /-- The actual Foundation schema follows from one concrete closed Turing.SetTheory.Representation
 Replacement instance and the fixed equality axioms. -/
 theorem source_repOpen (p : SetTheorySemiproposition 2) :
- SourceTheorem (toSource (repOpen p)) := by
+ Turing.Theory.ZF.Provable (toSource (repOpen p)) := by
  let phi := toSource p
  let n := parameterBound phi
  have hb : Bound phi (n+2) := (parameterBound_valid phi).mono (by omega)
  let S := replacementSchema n phi
  let Γ := S :: equalitySourceContext
- have hs : SourceAxiom S := replacementSchema_in_zfr n phi hb
+ have hs : Turing.Theory.ZF.Axiom S := replacementSchema_in_zfr n phi hb
  refine ⟨Γ,?_,?_⟩
  · intro a ha
    rcases List.mem_cons.mp ha with h | h
@@ -28,7 +33,7 @@ theorem source_repOpen (p : SetTheorySemiproposition 2) :
    exact ND.ie (nd_replacement_declose n phi hb (by simp [Γ,S])) hf
 
 theorem source_replacement_axiom (p : SetTheorySemiproposition 2) :
- SourceTheorem (axiomSource (Axiom.replacementSchema p)) :=
+ Turing.Theory.ZF.Provable (axiomSource (Axiom.replacementSchema p)) :=
  foundation_source_univCl (repOpen p) (source_repOpen p)
 
 end Turing.SetTheory.Representation.FoundationBridge

@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Order.CodedOrdinalOrder
 
 public section
-namespace Turing.Theory.I0.Iteration.CollapseRecursion
+
+open Turing.SetTheory
+namespace Turing.SetTheory.CollapseRecursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure (seq_function_into historySpace mem_historySpace)
@@ -219,4 +221,4 @@ theorem finiteSequenceListing_spec (α : Ordinal V) :
       · exact .inr (.inr (.inr ⟨length.symm, length ▸ after⟩))
     · exact .inr (.inr (.inl larger))
 
-end Turing.Theory.I0.Iteration.CollapseRecursion
+end Turing.SetTheory.CollapseRecursion

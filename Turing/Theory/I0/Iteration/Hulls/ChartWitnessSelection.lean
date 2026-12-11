@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.CanonicalStageInputs
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open MembershipFormula (toFormula toFormula_eval)
-open RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (toFormula toFormula_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)
@@ -71,7 +73,7 @@ theorem leastChartWitness_eval {k : Nat} (φ : Formula (k + 1)) (C c y : V) (par
 /-- When a formula has a witness, some carrier parameter yields a
 unique witness through its least ordinal address. -/
 theorem Witness.least_chart_witness_exists {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     {k : Nat} (φ : Formula (k + 1)) (params : Fin k → ConstructiblePoint X)
     (available : ∃ y : ConstructiblePoint X, φ.eval (domainMemClass X) (Fin.cases y params)) :
     letI := class_zf X

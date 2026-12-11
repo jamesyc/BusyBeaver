@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Classes.FoundationSatisfaction
 public import Turing.SetTheory.Coding.NaturalBounds
 public import Foundation.FirstOrder.SetTheory.ZF.Basic
 
@@ -8,6 +9,8 @@ references to earlier nodes. The binder appends its variable to the
 parameter tuple. Bounded existential quantification is a primitive
 abbreviation with its bound in a parameter slot. -/
 @[expose] public section
+
+open Turing.SetTheory.Classes (finiteOrdinalDef arityDef kindDef firstDef secondDef formulaNodeDef formulaWordDef tupleDef tupleUniverseDef)
 namespace Turing.SetTheory.Coding.SetFormulaPrograms
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -74,10 +77,6 @@ theorem Tuple.append {d args arity value : V} (tuple : Tuple d args arity) (hasV
   · exact hasValue
   · exact bounds _ (mem_range_iff.mpr ⟨i,earlier⟩)
 
-def finiteOrdinalDef : Nat → SetTheorySemisentence 1
-  | 0 => isEmpty
-  | n + 1 => “x. ∃ p, !(finiteOrdinalDef n) p ∧ !succ.dfn x p”
-
 theorem finiteOrdinal_defined (n : Nat) :
     Defined (fun v : Fin 1 → V => v 0 = (n : V)) (finiteOrdinalDef n) := by
   induction n with
@@ -88,18 +87,6 @@ theorem finiteOrdinal_defined (n : Nat) :
   | succ n ih =>
     refine .mk fun v => ?_
     simp [finiteOrdinalDef, ih.iff, succ.defined.iff, num_succ_def, Matrix.comp_vecCons', Function.comp_def]
-
-def arityDef : SetTheorySemisentence 3 :=
-  f“result word index. result = !kpair.π₁.dfn (!znth.dfn word index)”
-
-def kindDef : SetTheorySemisentence 3 :=
-  f“result word index. result = !kpair.π₁.dfn (!kpair.π₂.dfn (!znth.dfn word index))”
-
-def firstDef : SetTheorySemisentence 3 :=
-  f“result word index. result = !kpair.π₁.dfn (!kpair.π₂.dfn (!kpair.π₂.dfn (!znth.dfn word index)))”
-
-def secondDef : SetTheorySemisentence 3 :=
-  f“result word index. result = !kpair.π₂.dfn (!kpair.π₂.dfn (!kpair.π₂.dfn (!znth.dfn word index)))”
 
 theorem arity_defines : DefinedFunction (fun v : Fin 2 → V => nodeArity (v 0) (v 1)) arityDef :=
   .mk fun v => by simp [arityDef, nodeArity, znth.defined.iff, kpair.π₁.defined.iff]
@@ -113,24 +100,10 @@ theorem first_defines : DefinedFunction (fun v : Fin 2 → V => firstOperand (v 
 theorem second_defines : DefinedFunction (fun v : Fin 2 → V => secondOperand (v 0) (v 1)) secondDef :=
   .mk fun v => by simp [secondDef, secondOperand, znth.defined.iff, kpair.π₂.defined.iff]
 
-def formulaNodeDef : SetTheorySemisentence 2 :=
-  “word index. ∃ n kind x y w,
-     !arityDef n word index ∧ !kindDef kind word index ∧ !firstDef x word index ∧ !secondDef y word index ∧
-     !isω w ∧ n ∈ w ∧
-     ((!(finiteOrdinalDef 0) kind ∧ x ∈ n ∧ y ∈ n) ∨
-      (!(finiteOrdinalDef 1) kind ∧ x ∈ n ∧ y ∈ n) ∨
-      !(finiteOrdinalDef 2) kind ∨
-      (!(finiteOrdinalDef 3) kind ∧ x ∈ index ∧ y ∈ index ∧ !arityDef n word x ∧ !arityDef n word y) ∨
-      (!(finiteOrdinalDef 4) kind ∧ x ∈ index ∧ (∃ a, !succ.dfn a n ∧ !arityDef a word x)) ∨
-      (!(finiteOrdinalDef 5) kind ∧ x ∈ index ∧ y ∈ n ∧ ∃ a, !succ.dfn a n ∧ !arityDef a word x))”
-
 theorem formulaNode_defines : Defined (fun v : Fin 2 → V => IsFormulaNode (v 0) (v 1)) formulaNodeDef :=
   .mk fun v => by
     simp [formulaNodeDef, IsFormulaNode, arity_defines.iff, kind_defines.iff, first_defines.iff,
       second_defines.iff, (finiteOrdinal_defined (V := V) _).iff, succ.defined.iff, eq_comm]
-
-def formulaWordDef : SetTheorySemisentence 1 :=
-  “word. !seq.dfn word ∧ ∃ n w, !lh.dfn n word ∧ !isω w ∧ n ∈ w ∧ ∀ i ∈ n, !formulaNodeDef word i”
 
 theorem formulaWord_defines : Defined (fun v : Fin 1 → V => IsFormulaWord (v 0)) formulaWordDef :=
   .mk fun v => by
@@ -148,14 +121,8 @@ theorem firstOperand_defined : ℒₛₑₜ-function₂[V] (firstOperand : V →
 theorem secondOperand_defined : ℒₛₑₜ-function₂[V] (secondOperand : V → V → V) :=
   second_defines.to_definable
 
-def tupleDef : SetTheorySemisentence 3 :=
-  f“d args arity. !seq.dfn args ∧ !lh.dfn arity args ∧ !range.dfn args ⊆ d”
-
 theorem tuple_defines : Defined (fun v : Fin 3 → V => Tuple (v 0) (v 1) (v 2)) tupleDef :=
   .mk fun v => by simp [tupleDef, Tuple, seq.defined.iff, lh.defined.iff, range.defined.iff, eq_comm]
-
-def tupleUniverseDef : SetTheorySemisentence 2 :=
-  “d args. ∃ n w, !isω w ∧ n ∈ w ∧ !tupleDef d args n”
 
 theorem tupleUniverse_defines : Defined (fun v : Fin 2 → V => v 1 ∈ tupleUniverse (v 0)) tupleUniverseDef :=
   .mk fun v => by simp [tupleUniverseDef, tuple_defines.iff, Tuple, mem_tupleUniverse, and_comm, and_assoc]

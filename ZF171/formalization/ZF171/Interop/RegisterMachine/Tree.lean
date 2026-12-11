@@ -10,10 +10,10 @@ and machine interpretation libraries. -/
 
 namespace ZF171.Interop.RegisterMachine
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZfcIndependentTm.VMCorrectness
 
-def treeProgram {R : Nat} (root : DAGTree R) : RMProg R root.size :=
-  TuringCryptids.RegisterMachine.encodeProgram (root.program id)
+def treeProgram {R : Nat} (root : ProgramTree R) : RMProg R root.size :=
+  TuringCryptids.RegisterMachine.encodeProgram (root.programWithFallback id (fun _ => .halt))
 
 end ZF171.Interop.RegisterMachine

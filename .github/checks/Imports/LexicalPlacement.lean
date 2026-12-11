@@ -6,7 +6,7 @@ assert_not_imported Foundation.FirstOrder.Arithmetic.Basic I3_276.Search.Compile
 
 open Turing.Compiler Turing.Compiler.Lexical
 
-private def rows : Rows
+private def rows : Rows Nat
   | 0 => some (.decNZ 2 3 1)
   | 1 => some .halt
   | _ => none
@@ -16,6 +16,6 @@ private def exits : Cont
   | .escape _ => 3
   | _ => 0
 
-example : Placed rows (.op (.decNZ 2)) 0 exits := .dec rfl
+example : Placed (id : Nat → Nat) rows (.op (.decNZ 2)) 0 exits := .dec rfl
 
-example : Placed rows (.op .halt) 1 exits := .halt rfl
+example : Placed (id : Nat → Nat) rows (.op .halt) 1 exits := .halt rfl

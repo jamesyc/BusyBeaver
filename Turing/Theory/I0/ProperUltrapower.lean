@@ -10,8 +10,6 @@ namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Classes
 
-abbrev properUltrapowerSentence : SetTheorySentence := i0SetAxiom
-
 variable (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 def HasProperUltrapower : Prop := ∃ height κ lower X U graph : V, Witness height κ lower X U graph

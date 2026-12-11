@@ -1,5 +1,6 @@
 module
 public import I3_276.Search.Round
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Turing

@@ -3,11 +3,14 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.FirstLimitModel
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.OmegaInterpretation (add add_succ succ_add zero_add add_mem_omega)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -30,7 +33,7 @@ theorem time_le_add (i n : V) (hi : i ∈ (ω : V)) (hn : n ∈ (ω : V)) : i �
     exact mem_succ_iff.mpr (.inr (ih z hz))
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each

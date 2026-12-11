@@ -4,9 +4,13 @@ public import Turing.SetTheory.Classes.Coded.Extension
 public import Turing.SetTheory.Graphs.DefinableGraphs
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -88,7 +92,7 @@ theorem extension_models_relative_rank {Y k : V} (γ : Ordinal V)
   letI := class_zf (extensionBase Y k)
   let a : ConstructiblePoint Y := ⟨γ.succ,class_ordinal Y γ.succ⟩
   have trans : IsTransitive Y := rank ▸ (TransitiveClass.transitive_iff (cumulativeLevel a)).mp
-    (RankStage.level_transitive ((class_ordinal_iff a).mpr γ.succ.ordinal).toOrdinal)
+    (Turing.SetTheory.Rank.level_transitive ((class_ordinal_iff a).mpr γ.succ.ordinal).toOrdinal)
   have agree (x : V) (sub : x ⊆ Y) := Iff.intro (extension_contains_class trans k) (noNew x sub)
   let C : ExtendedPoint Y k := ⟨Y,extension_has_base Y k⟩
   let index : ExtendedPoint Y k := ⟨γ,class_ordinal (extensionBase Y k) γ⟩
@@ -104,8 +108,8 @@ theorem extension_models_relative_rank {Y k : V} (γ : Ordinal V)
   obtain ⟨x,hx,neq⟩ := moves
   let pt : ExtendedPoint Y k := ⟨x,class_mem C.property hx⟩
   refine RankStatement.models_iff_embedding.mpr ⟨δ,graph,?_⟩
-  rw [RankStage.level_succ δ.succ,level]
+  rw [Turing.SetTheory.Rank.level_succ δ.succ,level]
   exact ⟨inner,pt,mem_power_iff.mpr (((TransitiveClass.transitive_iff C).mpr trans).transitive pt hx),
     fun h => neq ((class_at_iff graph pt pt).mp h)⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

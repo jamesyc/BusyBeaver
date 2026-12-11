@@ -1,9 +1,7 @@
 module
-public import Turing.FirstOrder.MembershipFragment
+public import Turing.FirstOrder.MembershipEquivalence
 public import Init.Data.Fin.Lemmas
 public import Init.Data.Function
-public import Turing.SetTheory.Rank.FoundationSemantics
-public import Turing.SetTheory.Coding.MembershipAssignments
 public import Init.Data.Fin.Basic
 public import Init.Ext
 
@@ -76,29 +74,5 @@ theorem Formula.eval_restrictTo (E : D → D → Prop) (bound : D) {n : Nat} (f 
       rw [values x member]
       exact (ih _).mpr evalBody
 
-theorem Formula.eval_equiv {D' : Type} (q : D ≃ D') (E : D → D → Prop) (E' : D' → D' → Prop)
-    (membership : ∀ a b, E a b ↔ E' (q a) (q b)) {n : Nat} (formula : Formula n) (v : Fin n → D) :
-    formula.eval E v ↔ formula.eval E' (q ∘ v) := by
-  induction formula with
-  | mem i j => exact membership _ _
-  | eq i j => exact q.injective.eq_iff.symm
-  | bot => rfl
-  | imp p r hp hr => simp only [eval, hp v, hr v]
-  | ex body induction =>
-    simp only [eval]
-    have assignments (x : D) : q ∘ Fin.cases x v = Fin.cases (q x) (q ∘ v) := by
-      funext k
-      cases k using Fin.cases <;> rfl
-    constructor
-    · rintro ⟨x, witnesses⟩
-      refine ⟨q x, ?_⟩
-      rw [← assignments x]
-      exact (induction _).mp witnesses
-    · rintro ⟨w, witnesses⟩
-      let x := q.symm w
-      have exactX : q x = w := q.apply_symm_apply w
-      refine ⟨x, (induction _).mpr ?_⟩
-      rw [assignments x, exactX]
-      exact witnesses
 
 end Turing.FirstOrder.MembershipFragment

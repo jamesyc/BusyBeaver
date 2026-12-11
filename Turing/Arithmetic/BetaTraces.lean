@@ -7,7 +7,7 @@ public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 @[expose] public section
 
 namespace Turing.Arithmetic.BetaTraces
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 variable {A : Type} [L_arith.Structure A]
 
 /-- A bounded arithmetic trace for any relation on coded states. -/

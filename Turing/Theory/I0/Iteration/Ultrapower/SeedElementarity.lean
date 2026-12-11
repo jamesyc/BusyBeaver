@@ -3,14 +3,17 @@ public import Turing.Theory.I0.Iteration.Ultrapower.NormalizedMeasure
 public import Mathlib.Tactic.FinCases
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines)
-open MembershipFormula (toFormula toFormula_eval)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (at_defines)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.MembershipFormula (toFormula toFormula_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

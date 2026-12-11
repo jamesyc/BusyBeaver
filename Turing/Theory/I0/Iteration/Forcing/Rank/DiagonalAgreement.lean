@@ -1,13 +1,17 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Rank.RankForcingGround
 public import Turing.Theory.I0.Iteration.Forcing.Rank.GenericSubsetAgreement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 section Subclass
 
@@ -49,8 +53,7 @@ theorem DiagonalGround.internal_subsets :
   let C : ExtendedPoint Y k := ⟨Y,extension_has_base Y k⟩
   dsimp only
   intro a sub
-  exact (TransitiveClass.constructible_iff C d.transitive (class_ordinal (extensionBase Y k))
-    (definableSubsets_val (P := RelativeConstructible (extensionBase Y k))) a).mpr
+  exact (TransitiveClass.coded_constructible_iff C d.transitive (class_ordinal (extensionBase Y k)) a).mpr
     (d.subsets a.val ((class_subset_iff a C).mp sub) a.property)
 
 end Turing.SetTheory.Forcing

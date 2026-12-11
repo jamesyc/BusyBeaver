@@ -5,6 +5,7 @@ public import I3_276.Machine.Decoder
 public import I3_276.Machine.Startup
 public import Turing.RegisterMachine.Decoder.Soundness
 
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open I3_276.Shared

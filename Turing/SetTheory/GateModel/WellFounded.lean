@@ -25,13 +25,6 @@ class ZFWithoutFoundationWithTransitiveSupersets (M : Type*) [SetStructure M] : 
     ∀ x ∈ I, ∃ s ∈ I, ∀ z, z ∈ s ↔ z = x ∨ z ∈ x
   trans : ∀ x : M, ∃ T : M, x ∈ T ∧ ∀ y ∈ T, ∀ z ∈ y, z ∈ T
 
-/-- Compatibility spelling for the axiom bundle. -/
-abbrev ZFMinus := ZFWithoutFoundationWithTransitiveSupersets
-
-namespace ZFMinus
-export ZFWithoutFoundationWithTransitiveSupersets (mk ext empty pair union power sep repl infinity trans)
-end ZFMinus
-
 variable {M : Type*} [SetStructure M]
 
 /-- `T` is transitive. -/
@@ -40,9 +33,6 @@ def IsTransSet (T : M) : Prop := ∀ y ∈ T, ∀ z ∈ y, z ∈ T
 /-- Every inhabited subset object of `T` in the model has a membership-minimal element. -/
 def InternallyWellFoundedSet (T : M) : Prop :=
   ∀ S : M, (∀ z ∈ S, z ∈ T) → (∃ z, z ∈ S) → ∃ m ∈ S, ∀ z ∈ S, z ∉ m
-
-/-- Compatibility spelling for internal well-foundedness. -/
-abbrev IsWFdSet := InternallyWellFoundedSet (M := M)
 
 /-- `x` lies in an internally well-founded transitive set. -/
 def IsWF (x : M) : Prop := ∃ T : M, x ∈ T ∧ IsTransSet T ∧ InternallyWellFoundedSet T

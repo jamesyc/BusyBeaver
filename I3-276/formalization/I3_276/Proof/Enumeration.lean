@@ -4,7 +4,11 @@ public import I3_276.Proof.TokenTrial
 public import Turing.Calculus.GuardedEquations.Search.TrialInput
 public import Turing.Search.Scheduler
 public import Turing.Machine.Packed.Simulation
+
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
+
+open Turing.Theory.I3
 
 open Turing
 
@@ -123,7 +127,6 @@ theorem encode_trial {old proposal : Nat} (step : NumericStep old proposal) (tai
     show h.proposal = proposal from rfl, match_, ↓reduceIte]
 
 
-open Turing.Machine.Packed (Terminates)
 open Relation (ReflTransGen)
 
 /-- Blank-initialized search halts precisely on a finite chain of compressed
@@ -135,7 +138,7 @@ theorem terminates_iff : Terminates next ⟨0,0,0⟩ ↔ ReflTransGen NumericSte
     TokenTrial.no_step_zero encode_trial
 
 theorem nontermination_iff_consistency :
-    (¬ Terminates next ⟨0,0,0⟩) ↔ Turing.Logic.FirstOrder.ZFCI3Consistent :=
+    (¬ Terminates next ⟨0,0,0⟩) ↔ Turing.Theory.I3.ZFCI3Consistent :=
   (not_congr terminates_iff).trans TokenTrial.no_acceptance_iff_consistency
 
 end I3_276.Enumeration

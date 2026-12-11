@@ -64,6 +64,44 @@ theorem CheckedCounts.eq_leafCount (cache : graph.CheckedCounts) (i : Fin count)
 termination_by i.val
 decreasing_by all_goals first | exact left.isLt | exact right.isLt
 
+/-- Every node of a valid DAG expands to at least one instruction. -/
+theorem CheckedCounts.positive (cache : graph.CheckedCounts) (index : Fin count) :
+    0 < cache.atNode index := by
+  have valid := cache.valid index
+  cases node : graph.node index with
+  | leaf =>
+    simp only [node] at valid
+    rw [valid]
+    exact Nat.zero_lt_one
+  | branch left right =>
+    have positive := CheckedCounts.positive cache (earlier index left)
+    simp only [node] at valid
+    rw [valid]
+    exact Nat.lt_of_lt_of_le positive (Nat.le_add_right _ _)
+termination_by index.val
+decreasing_by exact left.isLt
+
+/-- Build shared-node counts in index order. Every child index refers to an
+already computed entry, so this construction does not unfold shared subgraphs. -/
+def countArray : Array Nat :=
+  (List.finRange count).foldl (fun counts index =>
+    counts.push (match graph.node index with
+      | .leaf _ => 1
+      | .branch left right => counts[left.val]! + counts[right.val]!)) #[]
+
+/-- Verify local cache equations and retain their proof with the computed data. -/
+def checkCounts (counts : Array Nat) : Except String graph.CheckedCounts :=
+  if counts.size ≠ count then .error "count cache has the wrong length" else
+    let atNode := fun index : Fin count => counts[index.val]!
+    if valid : ∀ i, atNode i = match graph.node i with
+      | .leaf _ => 1
+      | .branch left right => atNode (earlier i left) + atNode (earlier i right) then
+      .ok ⟨atNode, valid⟩
+    else .error "count cache violates a node equation"
+
+/-- Compute and validate a reusable cache once, before resolving leaves or paths. -/
+def prepare : Except String graph.CheckedCounts := graph.checkCounts graph.countArray
+
 def lookupAux (countAt : Fin count → Nat) (index : Fin count) (pc : Nat)
     (prefixRev : List Bool) : Option (List Bool × DAGPrim R) :=
   match graph.node index with
@@ -76,11 +114,11 @@ termination_by index.val
 decreasing_by all_goals first | exact left.isLt | exact right.isLt
 
 /-- Resolve a leaf by index without constructing the unfolded tree. -/
-def lookup (index : Fin count) (pc : Nat) : Option (List Bool × DAGPrim R) :=
+def lookupUncached (index : Fin count) (pc : Nat) : Option (List Bool × DAGPrim R) :=
   graph.lookupAux graph.leafCount index pc []
 
 /-- Use checked counts to resolve a leaf without recounting child subgraphs. -/
-def lookupCached (cache : graph.CheckedCounts) (index : Fin count)
+def lookup (cache : graph.CheckedCounts) (index : Fin count)
     (pc : Nat) : Option (List Bool × DAGPrim R) :=
   graph.lookupAux cache.atNode index pc []
 
@@ -91,26 +129,120 @@ private theorem lookupAux_eq_unfoldTree (index : Fin count) (pc : Nat) (prefixRe
   cases graph.node index with
   | leaf => rfl
   | branch left right =>
-    simp only [ProgramTree.branch, DAGTree.nthSiteAux, unfold_size]
+    simp only [ProgramTree.branch, ProgramTree.nthSiteAux, unfold_size]
     split
     · exact lookupAux_eq_unfoldTree (earlier index left) _ _
     · exact lookupAux_eq_unfoldTree (earlier index right) _ _
 termination_by index.val
 decreasing_by all_goals first | exact left.isLt | exact right.isLt
 
-theorem lookup_eq_unfoldTree (index : Fin count) (pc : Nat) :
-    graph.lookup index pc = (graph.unfoldTree index).nthSite pc := lookupAux_eq_unfoldTree graph index pc []
+theorem lookupUncached_eq_unfoldTree (index : Fin count) (pc : Nat) :
+    graph.lookupUncached index pc = (graph.unfoldTree index).nthSite pc := lookupAux_eq_unfoldTree graph index pc []
 
-theorem lookupCached_eq_unfoldTree (cache : graph.CheckedCounts) (index : Fin count) (pc : Nat) :
-    graph.lookupCached cache index pc = (graph.unfoldTree index).nthSite pc := by
+theorem lookup_eq_unfoldTree (cache : graph.CheckedCounts) (index : Fin count) (pc : Nat) :
+    graph.lookup cache index pc = (graph.unfoldTree index).nthSite pc := by
   have same : cache.atNode = graph.leafCount := funext (CheckedCounts.eq_leafCount graph cache)
-  rw [lookupCached, same]
-  exact graph.lookup_eq_unfoldTree index pc
+  rw [lookup, same]
+  exact graph.lookupUncached_eq_unfoldTree index pc
+
+/-- Locate a path directly in the indexed graph using cached subtree sizes. -/
+def locate (cache : graph.CheckedCounts) (index : Fin count) (path : List Bool)
+    (base : Nat := 0) : Option Nat :=
+  match graph.node index with
+  | .leaf _ => if path.all (!·) then some base else none
+  | .branch left right => match path with
+    | [] => some base
+    | false :: rest => locate cache (earlier index left) rest base
+    | true :: rest => locate cache (earlier index right) rest (base + cache.atNode (earlier index left))
+termination_by index.val
+decreasing_by all_goals first | exact left.isLt | exact right.isLt
+
+theorem locate_eq_unfoldTree (cache : graph.CheckedCounts) (index : Fin count)
+    (path : List Bool) (base : Nat) :
+    graph.locate cache index path base = (graph.unfoldTree index).locate path base := by
+  rw [locate, unfoldTree]
+  cases graph.node index with
+  | leaf => cases path <;> rfl
+  | branch left right =>
+    cases path with
+    | nil => rfl
+    | cons edge rest =>
+      cases edge with
+      | false => exact locate_eq_unfoldTree cache (earlier index left) rest base
+      | true =>
+        simpa only [ProgramTree.branch, ProgramTree.locate, unfold_size, CheckedCounts.eq_leafCount]
+          using locate_eq_unfoldTree cache (earlier index right) rest
+            (base + cache.atNode (earlier index left))
+termination_by index.val
+decreasing_by all_goals first | exact left.isLt | exact right.isLt
+
+/-- Resolve control targets directly against the DAG. The target label domain
+uses the stored root count; no expanded tree is built during decoding. -/
+def resolveSite {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+    (allocate : Fin R → Reg) (site : List Bool × DAGPrim R) :
+    Option (Instruction Reg (Fin (cache.atNode index))) :=
+  ProgramTree.resolveWith (cache.atNode index) (fun path => graph.locate cache index path) allocate site
+
+def instruction? {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+    (allocate : Fin R → Reg) (pc : Nat) : Option (Instruction Reg (Fin (cache.atNode index))) :=
+  (graph.lookup cache index pc).bind (graph.resolveSite cache index allocate)
+
+/-- Evidence that every program counter resolves directly in this indexed graph.
+The allocation may use any caller-selected register domain. -/
+structure CheckedProgram {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+    (allocate : Fin R → Reg) : Type where
+  resolves : ∀ pc : Fin (cache.atNode index),
+    (graph.instruction? cache index allocate pc.val).isSome = true
+
+/-- Validate all PCs without constructing the unfolded tree. Failure lists the
+unresolved program counters in ascending order. The checked value can be reused
+for any number of instruction reads. -/
+def checkProgram {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+    (allocate : Fin R → Reg) : Except (List Nat) (graph.CheckedProgram cache index allocate) :=
+  if resolves : ∀ pc : Fin (cache.atNode index),
+      (graph.instruction? cache index allocate pc.val).isSome = true then
+    .ok ⟨resolves⟩
+  else .error ((List.finRange (cache.atNode index)).filterMap fun pc =>
+    if (graph.instruction? cache index allocate pc.val).isSome then none else some pc.val)
+
+variable {graph}
+
+/-- A total indexed program backed by checked direct resolution; no failure policy
+or expanded tree is used to obtain its instructions. -/
+def CheckedProgram.program {Reg : Type} {cache : graph.CheckedCounts} {index : Fin count}
+    {allocate : Fin R → Reg} (checked : graph.CheckedProgram cache index allocate) :
+    Program Reg (Fin (cache.atNode index)) :=
+  fun pc => (graph.instruction? cache index allocate pc.val).get (checked.resolves pc)
+
+theorem CheckedProgram.program_resolves {Reg : Type} {cache : graph.CheckedCounts} {index : Fin count}
+    {allocate : Fin R → Reg} (checked : graph.CheckedProgram cache index allocate)
+    (pc : Fin (cache.atNode index)) :
+    graph.instruction? cache index allocate pc.val = some (checked.program pc) :=
+  (Option.some_get (checked.resolves pc)).symm
+
+variable (graph)
+
+private theorem resolveBind_size {Reg : Type} {R : Nat} (left right : Nat) (same : left = right)
+    (sites : Option (List Bool × DAGPrim R)) (locate : List Bool → Option Nat) (allocate : Fin R → Reg) :
+    HEq (sites.bind fun site => ProgramTree.resolveWith left locate allocate site)
+      (sites.bind fun site => ProgramTree.resolveWith right locate allocate site) := by
+  cases same
+  rfl
+
+theorem instruction?_eq_unfoldTree {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+    (allocate : Fin R → Reg) (pc : Nat) :
+    HEq (graph.instruction? cache index allocate pc) ((graph.unfoldTree index).instruction? allocate pc) := by
+  unfold instruction? ProgramTree.instruction? resolveSite ProgramTree.resolveSite
+  rw [lookup_eq_unfoldTree]
+  have sizes : cache.atNode index = (graph.unfoldTree index).size :=
+    (cache.eq_leafCount graph index).trans (graph.unfold_size index).symm
+  simp only [locate_eq_unfoldTree]
+  exact resolveBind_size _ _ sizes _ _ _
 
 /-- Branches always have the right cached counts. Leaf primitive validity
 suffices to validate the entire unfolding. -/
 theorem unfold_wellFormed
-    (valid : ∀ index op, graph.node index = .leaf op → DAGTree.primValid op = true)
+    (valid : ∀ index op, graph.node index = .leaf op → ProgramTree.primValid op = true)
     (index : Fin count) : (graph.unfoldTree index).wellFormed = true := by
   rw [unfoldTree]
   cases h : graph.node index with

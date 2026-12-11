@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.SetArithmetic
 public import Turing.SetTheory.Recursion.OmegaSets
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

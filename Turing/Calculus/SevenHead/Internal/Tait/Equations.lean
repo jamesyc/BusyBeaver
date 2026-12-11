@@ -105,7 +105,7 @@ lemma vlab_termBShift {t : V} (ht : IsUTerm ℒₛₑₜ t) (x e m : V) :
     vlab (x ∷ e) m (termBShift ℒₛₑₜ t) = vlab e m t := by
   rcases set_uterm_cases ht with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> simp
 
-lemma rel_two {k R : V} (hR : (ℒₛₑₜ).IsRel k R) : k = 2 := ((set_isRel k R).mp hR).1
+lemma rel_two {k R : V} (hR : (ℒₛₑₜ).IsRel k R) : k = 2 := ((Turing.FirstOrder.MembershipLanguage.set_isRel k R).mp hR).1
 
 /-! ## Shift -/
 
@@ -161,7 +161,7 @@ theorem tr_subst {n p : V} (hp : IsSemiformula ℒₛₑₜ n p) : ∀ a w e e' 
     have hk := rel_two hr; subst hk
     have key : ∀ i < (2 : V), vlab e m (termSubst ℒₛₑₜ w v.[i]) = vlab e' m v.[i] := by
       intro i hi
-      rcases set_term_cases.mp (hv.nth hi) with ⟨j, hj, h⟩ | ⟨j, h⟩
+      rcases Turing.FirstOrder.MembershipLanguage.set_term_cases.mp (hv.nth hi) with ⟨j, hj, h⟩ | ⟨j, h⟩
       · rw [h, termSubst_bvar, vlab_bvar, he j hj]
       · rw [h]; simp
     rw [substs_rel hr hv.isUTerm, tr_rel hr (hw.termSubstVec hv).isUTerm, tr_rel hr hv.isUTerm]
@@ -171,7 +171,7 @@ theorem tr_subst {n p : V} (hp : IsSemiformula ℒₛₑₜ n p) : ∀ a w e e' 
     have hk := rel_two hr; subst hk
     have key : ∀ i < (2 : V), vlab e m (termSubst ℒₛₑₜ w v.[i]) = vlab e' m v.[i] := by
       intro i hi
-      rcases set_term_cases.mp (hv.nth hi) with ⟨j, hj, h⟩ | ⟨j, h⟩
+      rcases Turing.FirstOrder.MembershipLanguage.set_term_cases.mp (hv.nth hi) with ⟨j, hj, h⟩ | ⟨j, h⟩
       · rw [h, termSubst_bvar, vlab_bvar, he j hj]
       · rw [h]; simp
     rw [substs_nrel hr hv.isUTerm, tr_nrel hr (hw.termSubstVec hv).isUTerm, tr_nrel hr hv.isUTerm]

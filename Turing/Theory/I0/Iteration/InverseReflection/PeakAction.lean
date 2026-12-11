@@ -4,10 +4,14 @@ import all Turing.Theory.I0.Iteration.InverseReflection.Policy
 public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines)
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -16,7 +20,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 critical point, rank action, and full internal orbit of the class map. -/
 theorem peak_action_from_orbit {S C W H κ orbit g : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (data : ClassOrbit H κ orbit j)
-    (closed : RankStatement.SuccClosed data.heightOrdinal.toOrdinal)
+    (closed : Turing.SetTheory.Rank.SuccClosed data.heightOrdinal.toOrdinal)
     (seq : Seq orbit) (len : lh orbit = (ω : V))
     (rank : W = cumulativeLevel H) (power : C = ℘ W)
     (tr : IsTransitive S) (cS : C ∈ S)
@@ -25,12 +29,12 @@ theorem peak_action_from_orbit {S C W H κ orbit g : V} {j : V → V}
     CriticalFactor S κ g ∧ FactorAction (value g) W C H orbit ∅ κ := by
   let height := data.heightOrdinal.toOrdinal
   let crit := data.criticalOrdinal.toOrdinal
-  have trW : IsTransitive W := rank.symm ▸ RankStage.level_transitive height
+  have trW : IsTransitive W := rank.symm ▸ Turing.SetTheory.Rank.level_transitive height
   have inC (x : V) (hx : x ∈ W) : x ∈ C := power.symm ▸ mem_power_iff.mpr (trW.transitive x hx)
   have intoS (x : V) (hx : x ∈ W) : x ∈ S := tr.transitive C cS x (inC x hx)
-  have lowS (x : V) (hx : x ∈ H) : x ∈ S := intoS x (rank.symm ▸ RankStage.ordinal_subset_level height x hx)
+  have lowS (x : V) (hx : x ∈ H) : x ∈ S := intoS x (rank.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level height x hx)
   have wS : W ∈ S := tr.transitive C cS W (power.symm ▸ self_mem_power W)
-  have hS : H ∈ S := tr.transitive C cS H (power.symm ▸ mem_power_iff.mpr (rank.symm ▸ RankStage.ordinal_subset_level height))
+  have hS : H ∈ S := tr.transitive C cS H (power.symm ▸ mem_power_iff.mpr (rank.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level height))
   have kS := lowS κ data.below
   have rankAction (x : V) : j (cumulativeLevel x) = cumulativeLevel (j x) :=
     SetTheoryMap.preservesFunction elem cumulativeLevel_defines ![x]
@@ -58,7 +62,7 @@ theorem peak_action_from_orbit {S C W H κ orbit g : V} {j : V → V}
     have xW : x ∈ W := rank.symm ▸ cumulativeLevel_mono (show crit ≤ height from le_of_lt data.below) x hx
     exact (reads x (intoS x xW)).trans (data.fixed x hx)
   have critical : CriticalFactor S κ g := by
-    refine ⟨data.criticalOrdinal,fn,coded,?_,fun u hu => lowerFix u (RankStage.ordinal_subset_level crit u hu),lowerFix⟩
+    refine ⟨data.criticalOrdinal,fn,coded,?_,fun u hu => lowerFix u (Turing.SetTheory.Rank.ordinal_subset_level crit u hu),lowerFix⟩
     rw [reads _ kS]
     intro eq
     have rises := data.rises
@@ -77,7 +81,7 @@ theorem peak_action_from_orbit {S C W H κ orbit g : V} {j : V → V}
     have yW : y ∈ W := rank.symm ▸ (mem_cumulativeLevel height).mpr ⟨_,vH,subset_refl _⟩
     have xy : x ∈ y := by
       change x ∈ cumulativeLevel d.succ.val
-      rw [RankStage.level_succ d]
+      rw [Turing.SetTheory.Rank.level_succ d]
       exact mem_power_iff.mpr xu
     have grow : d.succ ≤ (ord _ vH).toOrdinal := extent _ vH
     refine ⟨y,yW,?_⟩

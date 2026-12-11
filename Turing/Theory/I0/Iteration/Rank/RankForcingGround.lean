@@ -7,14 +7,20 @@ public import Turing.SetTheory.Omega.Constructible
 public import Turing.Theory.I0.Iteration.Forcing.Rank.CarrierClock
 
 public section
+
+open Turing.SetTheory.Choice (OrdinalCover)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevel_mono)
-open RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -24,10 +30,10 @@ constructible class on which the diagonal is elementary. -/
 structure DiagonalGround (Y k : V) : Prop where
   transitive : IsTransitive Y
   subsets : ∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a
-  model : (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory
+  model : (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory
   graph : letI := class_zf Y; k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val
   presentation : letI := class_zf Y; CarrierPresentation (carrierPoint Y)
-  choice : letI := class_zf Y; InternalChoice.PointedDC (ConstructiblePoint Y)
+  choice : letI := class_zf Y; Turing.SetTheory.Choice.PointedDC (ConstructiblePoint Y)
   embedding : letI := class_zf Y
     ∃ j : ConstructiblePoint Y → ConstructiblePoint Y, Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) j ∧
       (∀ x ∈ ℘ (carrierPoint Y), At (fun a b : V => a ∈ b) k x.val (j x).val) ∧
@@ -37,12 +43,12 @@ structure DiagonalGround (Y k : V) : Prop where
 covers and ordinary dependent choice. Adjoining its first-limit
 diagonal gives a rank embedding without adding subsets of its carrier. -/
 theorem normalize_in_generated_ground {height κ W X U graph C : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (criticalOrbit : letI := class_zf X
       ∃ v : ConstructiblePoint X, Seq v ∧ ClassOrbit
         (⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩ : ConstructiblePoint X)
         (⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩ : ConstructiblePoint X) v w.classMap)
-    (dc : InternalChoice.PointedDC V) (pop : IsNonempty C)
+    (dc : Turing.SetTheory.Choice.PointedDC V) (pop : IsNonempty C)
     (covers : ∀ A : V, IsNonempty A → OrdinalCover C A) :
     ∃ Y k : V, DiagonalGround Y k := by
   letI := class_zf X
@@ -82,15 +88,15 @@ theorem normalize_in_generated_ground {height κ W X U graph C : V}
 ordinal-covered constructible class containing its given graph, then
 normalize the proper witness there. Both class inclusions preserve
 the source model's arithmetic, including its nonstandard integers. -/
-theorem normalized_source (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory) :
+theorem normalized_source (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory) :
     ∃ B : V, letI := class_zf B
       ∃ Y k : ConstructiblePoint B, DiagonalGround Y k ∧
         ∀ σ : ArithmeticSentence, letI := class_zf (extensionBase Y k)
           V↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate σ ↔
           (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate σ := by
-  have rank := model.models_set (show RankStatement.rankEmbeddingSentence ∈ RankChoiceTheory.theory from .inr (.inr rfl))
-  have dc := InternalChoice.models_iff_pointed.mp (model.models_set
-    (show InternalChoice.pointedSentence ∈ RankChoiceTheory.theory from .inr (.inl rfl)))
+  have rank := model.models_set (show RankStatement.rankEmbeddingSentence ∈ Turing.SetTheory.Rank.rankChoiceTheory from .inr (.inr rfl))
+  have dc := Turing.SetTheory.Choice.models_iff_pointed.mp (model.models_set
+    (show Turing.SetTheory.Choice.pointedSentence ∈ Turing.SetTheory.Rank.rankChoiceTheory from .inr (.inl rfl)))
   obtain ⟨γ,code,coded,moved⟩ := RankStatement.models_iff_embedding.mp rank
   obtain ⟨δ,limit,naturals,_,inner⟩ := containing_rank_embedding γ coded moved
   let B := cumulativeLevel δ.succ.val

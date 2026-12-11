@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.FiniteGraphs
 public import Turing.SetTheory.Classes.TruthSets
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

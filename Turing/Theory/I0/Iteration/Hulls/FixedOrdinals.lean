@@ -1,24 +1,27 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
-public import Turing.SetTheory.Choice.CodedChoiceFromAC
+public import Turing.SetTheory.Choice.OrdinalEnumeration
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (boundedRelationGraph boundedRelationGraph_reads relation_graph_exists compose_onto value_of_entry definable_ordinal_selector functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Graphs.DefinableClosure (boundedRelationGraph boundedRelationGraph_reads relation_graph_exists value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Choice (compose_onto definable_ordinal_selector)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- In the ambient model with Choice, the first ordinal beyond the
 carrier's surjective reach bounds every range indexed by that carrier. -/
 theorem carrierTheta_bounds_carrier_ranges {X θ square f : V} (least : CarrierTheta X θ)
-    (closed : RankStatement.SuccClosed least.1.toOrdinal) (choice : V↓[ℒₛₑₜ] ⊧ Axiom.choice)
+    (closed : Turing.SetTheory.Rank.SuccClosed least.1.toOrdinal) (choice : V↓[ℒₛₑₜ] ⊧ Axiom.choice)
     (pairs : square ∈ (X ×ˢ X) ^ X) (ontoPairs : range square = X ×ˢ X) (function : f ∈ θ ^ X) :
     ∃ a ∈ θ, range f ⊆ a := by
   letI := IsFunction.of_mem function
@@ -39,7 +42,7 @@ theorem carrierTheta_bounds_carrier_ranges {X θ square f : V} (least : CarrierT
         obtain ⟨t, ht, a, ha, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function gFn p entry)
         exact mem_prod_iff.mpr ⟨t, ht, a, least.1.toIsTransitive.transitive _ (succSmall x hx) _ ha, rfl⟩
       exact mem_domain_of_kpair_mem ((options x g).mpr ⟨hx, inPool, gFn, gOnto⟩)
-  obtain ⟨chosen, selected, unique⟩ := InternalChoice.choose_from_fibers choice candidates
+  obtain ⟨chosen, selected, unique⟩ := Turing.SetTheory.Choice.choose_from_fibers choice candidates
   let Reads (p y : V) := ∃ g, (⟨kpair.π₁ p, g⟩ₖ : V) ∈ chosen ∧ (⟨kpair.π₂ p, y⟩ₖ : V) ∈ g
   have readsDef : ℒₛₑₜ-relation[V] Reads := by unfold Reads; definability
   have chart {x g : V} (hit : (⟨x, g⟩ₖ : V) ∈ chosen) : Charts x g :=
@@ -138,7 +141,7 @@ local notation "Point" => ConstructiblePoint X
 /-- If every carrier-sized range below a closed ordinal is bounded
 there, then the proper ultrapower fixes the ordinal itself. -/
 theorem Witness.fixes_ordinal_of_bounded_ranges (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (δ : Point)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (δ : Point)
     (ordinal : IsOrdinal δ) (closedUnderMap : ∀ a ∈ δ, w.classMap a ∈ δ)
     (bounded : ∀ f : Representative X, ∃ a ∈ δ, range f.graph ∩ δ ⊆ a) : w.classMap δ = δ := by
   let j := w.classMap

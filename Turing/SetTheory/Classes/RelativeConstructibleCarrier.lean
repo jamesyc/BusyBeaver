@@ -7,6 +7,9 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 relative constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Recursion (functionFromRelation)
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -55,7 +58,7 @@ theorem class_carrier_square (C : P) (γ : Ordinal V) (closed : ∀ β < γ, β.
       (carrier ▸ (show a.val ∈ C.val from ha)) (carrier ▸ (show b.val ∈ C.val from hb))
   have zIn : z ∈ C := by
     change z.val ∈ C.val
-    rw [zVal,carrier,level_succ,mem_power_iff]
+    rw [zVal,carrier,Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact empty_subset _
   let decode (p y : P) := ∃ a ∈ C, ∃ b ∈ C, p = code a b ∧ y = (⟨a,b⟩ₖ : P)
   let select (p y : P) := decode p y ∨ ((¬∃ v, decode p v) ∧ y = (⟨z,z⟩ₖ : P))

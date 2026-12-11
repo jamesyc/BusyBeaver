@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Interpretation.NaturalNames
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration
@@ -7,7 +9,7 @@ namespace Turing.Calibration
 open Turing.Equations
 
 open FFL FFL.FirstOrder
-open Turing.Logic.FirstOrder (SetFormula)
+open Turing.Logic.Membership (UncheckedSetFormula)
 open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
@@ -19,9 +21,9 @@ variable (D : OmegaDomain laws inhabited)
 noncomputable def naturalLevels {n : Nat} (env : Fin n → A) (default : C.Representative) : Nat → C.Domain :=
   fun i => if inside : i < n then (readValue C D (env ⟨n-(i+1),by omega⟩)).val else C.asPoint default
 
-theorem arithmeticTemplate_eval {n : Nat} (p : SetFormula) (bound : Turing.Logic.FirstOrder.Bound (p n) n)
+theorem arithmeticTemplate_eval {n : Nat} (p : UncheckedSetFormula) (bound : Turing.Logic.Membership.Bound (p n) n)
     (env : Fin n → A) (default : C.Representative) :
-    (arithmeticTemplate n p).Evalb env ↔ SetFormula.holds C.mem p n
+    (arithmeticTemplate n p).Evalb env ↔ UncheckedSetFormula.holds C.mem p n
       (naturalLevels C D env default) (C.asPoint default) := by
   simp only [arithmeticTemplate,Semiformula.eval_exsItr,LogicalConnective.HomClass.map_and,eval_vector_conj,
     Semiformula.eval_substs,Semiterm.val,Function.comp_def,Matrix.comp_vecCons',
@@ -54,10 +56,10 @@ theorem arithmeticTemplate_eval {n : Nat} (p : SetFormula) (bound : Turing.Logic
     refine ⟨v,fun i => (readsName_eval C D (env i) (v i) default).mpr ⟨q i,rfl,names i⟩,?_⟩
     exact (namedSetFormula_eval C p bound v default).mpr ⟨q,fun _ => rfl,levels.symm ▸ truth⟩
 
-theorem markedTemplate_eval {n : Nat} (p : SetFormula) (bound : Turing.Logic.FirstOrder.Bound (p n) n)
+theorem markedTemplate_eval {n : Nat} (p : UncheckedSetFormula) (bound : Turing.Logic.Membership.Bound (p n) n)
     (env : Fin n → A) (marker : A) (default : C.Representative) :
     letI := graphStructure (A := A)
-    (markedTemplate n p).Evalb (marker :> env) ↔ SetFormula.holds C.mem p n
+    (markedTemplate n p).Evalb (marker :> env) ↔ UncheckedSetFormula.holds C.mem p n
       (naturalLevels C D env default) (C.asPoint default) := by
   letI := graphStructure (A := A)
   rw [markedTemplate,graphFormula_eval,Semiformula.eval_bShift]

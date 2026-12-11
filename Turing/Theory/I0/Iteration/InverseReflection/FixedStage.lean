@@ -3,10 +3,14 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Stages
 public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines cumulativeLevel_mono)
-open Turing.Theory.I0.Iteration RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def BadIndex (C γ α : V) : Prop :=
@@ -48,7 +52,7 @@ private theorem exists_firstBad {C γ θ : V} {α : Ordinal V} (below : α.val �
 only parameters in its definition are the fixed carrier and the length
 below the critical point; the particular bad table can move. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.least_bad_stage_fixed {height κ W X U seed : V}
-    (w : Witness height κ W X U seed) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U seed) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let C := carrierPoint X
@@ -60,7 +64,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.least_bad_stage_fixed {height 
   dsimp only
   intro γ θ r below least bad
   let δ := w.heightOrdinal.toOrdinal
-  have trX : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive δ.succ
+  have trX : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive δ.succ
   have cIn : κ ∈ X := by
     rw [w.carrier]
     exact cumulativeLevel_mono (le_of_lt δ.lt_succ) κ (w.lowerLevel ▸ w.moves_lower.1)

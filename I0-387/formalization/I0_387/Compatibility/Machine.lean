@@ -49,12 +49,12 @@ namespace I0_387
 
 def blank : I0451.Config := I0451.blank 0
 
-def blankHalts : Prop := I0451.Halts machine blank
+def blankHalts : Prop := I0451.Halts machine.bits blank
 
 private def toOffset (c : I0451.Config) : Turing.Machine.Offset.Config := ⟨c.state, c.left, c.right⟩
 
 private theorem step_toOffset (m : Nat) (c : I0451.Config) :
-    (I0451.step m c).map toOffset = Turing.Machine.Offset.step m (toOffset c) := by
+    (I0451.step m c).map toOffset = Turing.Machine.Offset.step ⟨m⟩ (toOffset c) := by
   unfold I0451.step Turing.Machine.Offset.step
   change _ = match I0451.row m c.state (I0451.bit c.right) with
     | 0 => none
@@ -70,7 +70,7 @@ private theorem step_toOffset (m : Nat) (c : I0451.Config) :
         h, toOffset, I0451.push, Turing.Machine.Offset.push]
 
 private theorem run_toOffset (m n : Nat) (c : I0451.Config) :
-    (I0451.run m n c).map toOffset = Turing.Machine.Offset.run m n (toOffset c) := by
+    (I0451.run m n c).map toOffset = Turing.Machine.Offset.run ⟨m⟩ n (toOffset c) := by
   induction n generalizing c with
   | zero => rfl
   | succ n ih =>
@@ -82,16 +82,16 @@ private theorem run_toOffset (m n : Nat) (c : I0451.Config) :
 theorem blankHalts_iff_offset : blankHalts ↔ offsetBlankHalts := by
   constructor
   · rintro ⟨n, c, ran, halted⟩
-    exact ⟨n, toOffset c, (run_toOffset machine n blank).symm.trans (by simp [ran]),
-      (step_toOffset machine c).symm.trans (by simp [halted])⟩
+    exact ⟨n, toOffset c, (run_toOffset machine.bits n blank).symm.trans (by simp [ran]),
+      (step_toOffset machine.bits c).symm.trans (by simp [halted])⟩
   · rintro ⟨n, c, ran, halted⟩
     rw [← show toOffset blank = offsetBlank from rfl, ← run_toOffset] at ran
-    cases h : I0451.run machine n blank with
+    cases h : I0451.run machine.bits n blank with
     | none => simp [h] at ran
     | some d =>
       have eq : toOffset d = c := by simpa [h] using ran
       refine ⟨n, d, h, ?_⟩
-      have stop := (step_toOffset machine d).trans (eq ▸ halted)
-      cases hstep : I0451.step machine d <;> simp_all
+      have stop := (step_toOffset machine.bits d).trans (eq ▸ halted)
+      cases hstep : I0451.step machine.bits d <;> simp_all
 
 end I0_387

@@ -4,12 +4,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.PrefixChoice
 public import Turing.Theory.I0.Iteration.Forcing.Rank.TailRankAgreement
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankStage RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -23,7 +25,7 @@ theorem DiagonalGround.full_power_agreement :
     letI := class_zf (extensionBase Y k)
     let e := d.inclusion
     let f := e.toEmbedding
-    ∀ (h : Ordinal A), RankStatement.SuccClosed h → Ordinal.ω < h → carrierPoint Y = cumulativeLevel h.succ.val →
+    ∀ (h : Ordinal A), Turing.SetTheory.Rank.SuccClosed h → Ordinal.ω < h → carrierPoint Y = cumulativeLevel h.succ.val →
       ∀ {P o one T : A}, P ⊆ carrierPoint Y → T ⊆ carrierPoint Y →
       ∀ (law : Iteration.OrderLaws P o one) (H : GroundGeneric (f P) (Refines (f o))),
         let G := e.restrictGeneric H
@@ -65,16 +67,16 @@ theorem DiagonalGround.full_power_agreement :
     agree z (subset_trans sub ((checks C) ▸ L.map_subset (p.map_subset indices)))
   have power := L.subset_agreement_image fn onto covered
   have atSucc : ∀ z ⊆ L.toEmbedding (cumulativeLevel δ.succ.val), ∃ x, L.toEmbedding x = z := by
-    simpa only [level_succ δ] using power
+    simpa only [Turing.SetTheory.Rank.level_succ δ] using power
   have heightEq : L.toEmbedding δ.val = δ'.val := checks h.val
   have sEq : L.toEmbedding δ.succ.val = δ'.succ.val := (L.map_succ δ.val).trans (congrArg succ heightEq)
   have highEq : L.toEmbedding δ.succ.succ.val = δ'.succ.succ.val := (L.map_succ δ.succ.val).trans (congrArg succ sEq)
   have ranks := L.rank_eq_of_subsets δ.succ atSucc
   have low : L.toEmbedding U = U' := (ranks δ (δ.lt_succ.le.trans δ.succ.lt_succ.le)).trans (congrArg cumulativeLevel heightEq)
   have middle : L.toEmbedding (℘ U) = ℘ U' := by
-    simpa only [level_succ] using (ranks δ.succ δ.succ.lt_succ.le).trans (congrArg cumulativeLevel sEq)
+    simpa only [Turing.SetTheory.Rank.level_succ] using (ranks δ.succ δ.succ.lt_succ.le).trans (congrArg cumulativeLevel sEq)
   have last : L.toEmbedding (℘ (℘ U)) = cumulativeLevel δ'.succ.succ.val := by
-    exact (congrArg L.toEmbedding ((congrArg (fun x => ℘ x) (level_succ δ).symm).trans (level_succ δ.succ).symm)).trans
+    exact (congrArg L.toEmbedding ((congrArg (fun x => ℘ x) (Turing.SetTheory.Rank.level_succ δ).symm).trans (Turing.SetTheory.Rank.level_succ δ.succ).symm)).trans
       ((ranks δ.succ.succ le_rfl).trans (congrArg cumulativeLevel highEq))
   have topLevel : f C = cumulativeLevel h'.succ.val := by
     have cap : cumulativeLevel h.succ.val ⊆ C := fun x hx => (congrArg (fun a : A => x ∈ a) rank).mpr hx
@@ -83,8 +85,8 @@ theorem DiagonalGround.full_power_agreement :
   have cl' := map_closed q h' (map_closed e h closed)
   have natBelow : (ω : GenericExtension law.2.1 G law.1) ∈ δ.val := p.map_omega ▸ (p.mem_iff _ _).mpr high
   obtain ⟨sq,typed,surj⟩ := power_rank_square δ cl
-    (subset_trans (δ.ordinal.toIsTransitive.transitive _ natBelow) (ordinal_subset_level δ))
-  have dc := L.carrier_history_choice_of_agreement δ δ δ' δ' heightEq cl cl' (ordinal_subset_level δ)
+    (subset_trans (δ.ordinal.toIsTransitive.transitive _ natBelow) (Turing.SetTheory.Rank.ordinal_subset_level δ))
+  have dc := L.carrier_history_choice_of_agreement δ δ δ' δ' heightEq cl cl' (Turing.SetTheory.Rank.ordinal_subset_level δ)
     low middle power typed surj (long (℘ U))
   exact ⟨L,values,checks,last,d.generic_choice_of_carrier h' topLevel big H δ' dc⟩
 

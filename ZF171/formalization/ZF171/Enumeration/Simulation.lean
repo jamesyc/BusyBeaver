@@ -34,7 +34,7 @@ open ZF171.VM.TreeData
 open ConjectureMachines
 open ZfcIndependentTm
 open ZfcIndependentTm.VMCorrectness
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing
 open Turing.Calculus.CGB2
 
@@ -52,10 +52,10 @@ private theorem run_succ_left {R P : Nat} (prog : RegisterMachine.Program (Fin R
   PartialRun.advance_succ_left _ _ _
 
 private def RMReachesPos (s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ RegisterMachine.run (registerDAG.program id) k s₁ = some s₂
+  ∃ k : ℕ, 0 < k ∧ RegisterMachine.run (registerDAG.programWithFallback id (fun _ => .halt)) k s₁ = some s₂
 
 private theorem rmReachesPos_step {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
-    (h : RegisterMachine.step (registerDAG.program id) s₁ = some s₂) : RMReachesPos s₁ s₂ :=
+    (h : RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)) s₁ = some s₂) : RMReachesPos s₁ s₂ :=
   ⟨1, Nat.zero_lt_one, by rw [run_succ_left, h]; rfl⟩
 
 private theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
@@ -65,37 +65,38 @@ private theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin 
   exact ⟨k₁ + k₂, by omega, PartialRun.advance_join hr1 hr2⟩
 
 private theorem rmHalts_of_reachesPos {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
-    (h1 : RMReachesPos s₁ s₂) (h2 : RegisterMachine.Halts (registerDAG.program id) s₂) :
-    RegisterMachine.Halts (registerDAG.program id) s₁ := by
+    (h1 : RMReachesPos s₁ s₂) (h2 : RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) s₂) :
+    RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) s₁ := by
   rcases h1 with ⟨k, _, hr⟩
   obtain ⟨m, finish, ran, stop⟩ := h2
   exact ⟨k + m, finish, PartialRun.advance_join hr ran, stop⟩
 
 /-! ## 2. Constructive execution of the register tree -/
 
-private def SubExecNat (u : DAGTree registerCount) (regs₀ : Fin registerCount → ℕ)
-    (ex : DAGTree.Exit) (regs₁ : Fin registerCount → ℕ) : Prop :=
+private def SubExecNat (u : ProgramTree registerCount) (regs₀ : Fin registerCount → ℕ)
+    (ex : ProgramTree.Exit) (regs₁ : Fin registerCount → ℕ) : Prop :=
   ∀ (pref : List Bool) (k₀ : Fin registerDAG.size),
-    DAGTree.subtree registerDAG pref = some u →
+    ProgramTree.subtree registerDAG pref = some u →
     registerDAG.locate pref 0 = some k₀.val →
     match ex with
-    | .halt => RegisterMachine.Halts (registerDAG.program id) ⟨k₀, regs₀⟩
+    | .halt => RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨k₀, regs₀⟩
     | _ => ∀ tgt : Fin registerDAG.size,
-        DAGTree.exitTarget registerDAG pref ex = some tgt →
+        ProgramTree.exitTarget registerDAG pref ex = some tgt →
         RMReachesPos ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
 
 private theorem subExecNat_inc (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
     SubExecNat (.leaf (.inc r)) regs .norm (RegisterMachine.write regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
-  have hprog : registerDAG.program id k₀ = .inc r tgt :=
-    DAGTree.program_inc_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
+    ProgramTree.program_inc_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, hprog])
 
 private theorem subExecNat_decZero (r : Fin registerCount) {regs : Fin registerCount → ℕ}
     (hz : regs r = 0) : SubExecNat (.leaf (.dec r)) regs (.brk 1) regs := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_dec_of_leaf (mapReg := id) registerDAG_wellFormed hloc registerDAG_depths hsub
+    ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fun _ => .halt)
+      registerDAG_wellFormed hloc registerDAG_depths hsub
   have destination := Option.some.inj (atZero.symm.trans htgt)
   subst tgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hz])
@@ -104,7 +105,8 @@ private theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerC
     (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (RegisterMachine.write regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_dec_of_leaf (mapReg := id) registerDAG_wellFormed hloc registerDAG_depths hsub
+    ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fun _ => .halt)
+      registerDAG_wellFormed hloc registerDAG_depths hsub
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hsucc])
@@ -112,8 +114,8 @@ private theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerC
 private theorem subExecNat_clrDec (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
     SubExecNat (.leaf (.clrDec r)) regs .norm (RegisterMachine.write regs r 0) := by
   intro pref k₀ hsub hloc tgt htgt
-  have hprog : registerDAG.program id k₀ = .decNZ r tgt k₀ :=
-    DAGTree.program_clrDec_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .decNZ r tgt k₀ :=
+    ProgramTree.program_clrDec_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   have hloop : ∀ v : ℕ, ∀ rs : Fin registerCount → ℕ, rs r = v →
       RMReachesPos ⟨k₀, rs⟩ ⟨tgt, RegisterMachine.write rs r 0⟩ := by
     intro v
@@ -140,30 +142,30 @@ private theorem subExecNat_clrDec (r : Fin registerCount) (regs : Fin registerCo
 private theorem subExecNat_breakTo (d : ℕ) (regs : Fin registerCount → ℕ) :
     SubExecNat (.leaf (.breakTo d)) regs (.brk d) regs := by
   intro pref k₀ hsub hloc tgt htgt
-  have hprog : registerDAG.program id k₀ = .jmp tgt :=
-    DAGTree.program_breakTo_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .jmp tgt :=
+    ProgramTree.program_breakTo_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, hprog])
 
 private theorem subExecNat_continueTo (d : ℕ) (regs : Fin registerCount → ℕ) :
     SubExecNat (.leaf (.continueTo d)) regs (.cont d) regs := by
   intro pref k₀ hsub hloc tgt htgt
-  have hprog : registerDAG.program id k₀ = .jmp tgt :=
-    DAGTree.program_continueTo_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .jmp tgt :=
+    ProgramTree.program_continueTo_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, hprog])
 
 private theorem subExecNat_incContinue (r : Fin registerCount) (d : ℕ) (regs : Fin registerCount →
     ℕ) :
     SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (RegisterMachine.write regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
-  have hprog : registerDAG.program id k₀ = .inc r tgt :=
-    DAGTree.program_incContinue_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
+    ProgramTree.program_incContinue_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, hprog])
 
 private theorem subExecNat_halt (regs : Fin registerCount → ℕ) :
     SubExecNat (.leaf .halt) regs .halt regs := by
   intro pref k₀ hsub hloc
-  have hprog : registerDAG.program id k₀ = .halt :=
-    DAGTree.program_halt_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub
+  have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .halt :=
+    ProgramTree.program_halt_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub
   exact ⟨0, _, rfl, by simp [RegisterMachine.step, hprog]⟩
 
 private theorem subExecNat_inc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
@@ -193,68 +195,68 @@ private abbrev natSubtreeReach (a : Fin registerDAG.size) (x : Fin registerCount
   RMReachesPos ⟨a, x⟩ ⟨b, y⟩
 
 private abbrev natSubtreeHalt (pc : Fin registerDAG.size) (regs : Fin registerCount → Nat) : Prop :=
-  RegisterMachine.Halts (registerDAG.program id) ⟨pc, regs⟩
+  RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨pc, regs⟩
 
-private theorem subExecNat_nodeLeftHalt {n : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeLeftHalt {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hl : SubExecNat l regs₀ .halt regs₁) :
     SubExecNat (.node n l r) regs₀ .halt regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftHalt (root := registerDAG) (regs₁ := regs₁)
+  ProgramTree.SubtreeExecution.nodeLeftHalt (root := registerDAG) (regs₁ := regs₁)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     hl
 
-private theorem subExecNat_nodeLeftBrk1 {n : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeLeftBrk1 {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hl : SubExecNat l regs₀ (.brk 1) regs₁) :
     SubExecNat (.node n l r) regs₀ .norm regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftBrk1 (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeLeftBrk1 (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     hl
 
-private theorem subExecNat_nodeLeftCont {n d : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeLeftCont {n d : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hd : 0 < d)
     (hl : SubExecNat l regs₀ (.cont d) regs₁) :
     SubExecNat (.node n l r) regs₀ (.cont d) regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftCont (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeLeftCont (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     hd hl
 
-private theorem subExecNat_nodeSeqHalt {n : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqHalt {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ .halt regs₂) :
     SubExecNat (.node n l r) regs₀ .halt regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqHalt (root := registerDAG) (regs₂ := regs₂)
+  ProgramTree.SubtreeExecution.nodeSeqHalt (root := registerDAG) (regs₂ := regs₂)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmHalts_of_reachesPos h1 h2) hl hr
 
-private theorem subExecNat_nodeSeqNorm {n : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqNorm {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ .norm regs₂) :
     SubExecNat (.node n l r) regs₀ .norm regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqNorm (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqNorm (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) hl hr
 
-private theorem subExecNat_nodeSeqBrk {n d : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqBrk {n d : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ} (hd : 0 < d)
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ (.brk d) regs₂) :
     SubExecNat (.node n l r) regs₀ (.brk d) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqBrk (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqBrk (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) hd hl hr
 
-private theorem subExecNat_nodeSeqContEsc {n d : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqContEsc {n d : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ (.cont (d + 2)) regs₂) :
     SubExecNat (.node n l r) regs₀ (.cont (d + 1)) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContEsc (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqContEsc (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) hl hr
 
-private theorem subExecNat_nodeSeqContLoop {n : ℕ} {l r : DAGTree registerCount}
-    {regs₀ regs₁ regs₂ regs₃ : Fin registerCount → ℕ} {ex : DAGTree.Exit}
+private theorem subExecNat_nodeSeqContLoop {n : ℕ} {l r : ProgramTree registerCount}
+    {regs₀ regs₁ regs₂ regs₃ : Fin registerCount → ℕ} {ex : ProgramTree.Exit}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ (.cont 1) regs₂)
     (ih : SubExecNat (.node n l r) regs₂ ex regs₃) :
     SubExecNat (.node n l r) regs₀ ex regs₃ :=
-  DAGTree.SubtreeExecution.nodeSeqContLoop (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqContLoop (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) (fun h1 h2 => rmHalts_of_reachesPos h1 h2) hl hr ih
 
@@ -263,7 +265,7 @@ private theorem subExecNat_decCont1_zero (r : Fin registerCount) {regs : Fin reg
     (hz : regs r = 0) : SubExecNat (.leaf (.decCont1 r)) regs (.contBrk 2) regs := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
+    ProgramTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
   have destination := Option.some.inj (atZero.symm.trans htgt)
   subst tgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hz])
@@ -274,7 +276,7 @@ private theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin reg
       SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (RegisterMachine.write regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
+    ProgramTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hsucc])
@@ -285,19 +287,19 @@ private theorem subExecNat_decCont1_succ_eq {r : Fin registerCount}
     SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) regs₁ :=
   hupd ▸ subExecNat_decCont1_succ hsucc
 
-private theorem subExecNat_nodeSeqContBrk1 {n : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqContBrk1 {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ (.contBrk 1) regs₂) :
     SubExecNat (.node n l r) regs₀ .norm regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContBrk1 (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqContBrk1 (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) hl hr
 
-private theorem subExecNat_nodeSeqContBrkEsc {n d : ℕ} {l r : DAGTree registerCount}
+private theorem subExecNat_nodeSeqContBrkEsc {n d : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ regs₂ : Fin registerCount → ℕ}
     (hl : SubExecNat l regs₀ .norm regs₁) (hr : SubExecNat r regs₁ (.contBrk (d + 2)) regs₂) :
     SubExecNat (.node n l r) regs₀ (.contBrk (d + 1)) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContBrkEsc (root := registerDAG)
+  ProgramTree.SubtreeExecution.nodeSeqContBrkEsc (root := registerDAG)
     (reaches := natSubtreeReach) (halts := natSubtreeHalt)
     registerDAG_wellFormed (fun h1 h2 => rmReachesPos_trans h1 h2) hl hr
 
@@ -1273,8 +1275,8 @@ private theorem axSymStepNormNat_runs (a : AxAtom) (s s' : AxSymNat)
       rw [ite_eq_right hss] at h'; cases h'
   · cases h
 
-private theorem parseAxAtoms_soundNat (t : DAGTree registerCount) :
-    ∀ (xs : List AxAtom) (s s' : AxSymNat) (ex : DAGTree.Exit),
+private theorem parseAxAtoms_soundNat (t : ProgramTree registerCount) :
+    ∀ (xs : List AxAtom) (s s' : AxSymNat) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs → axSymExecNat xs s = some (ex, s') →
       SubExecNat t (AxSymNat.toRegs s) ex (AxSymNat.toRegs s') := by
   intro xs s s' ex parsed ran
@@ -1349,7 +1351,7 @@ private theorem registerNode_173_runs (np t w d h pl : ℕ) :
   rw [Nat.zero_add] at h53 h69
   exact subExecNat_nodeSeqNorm h53 h69
 
-/-! ## 5. Single-Step Simulation (`cEnumStep` ↔ `registerDAG.program id`) & Main Theorem -/
+/-! ## 5. Single-Step Simulation (`cEnumStep` ↔ `registerDAG.programWithFallback id (fun _ => .halt)`) & Main Theorem -/
 
 def storeToRegs (st : CStore) : Fin registerCount → ℕ :=
   mkRegsNat st.np st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 st.pl
@@ -1423,29 +1425,29 @@ private theorem cStepCmd_mp_eq (x : ℕ) (m dflt : CMem) :
 
 private theorem cEnumStep_sim_recordProgNat (st : CStore) :
     match cEnumStep st with
-    | none => RegisterMachine.Halts (registerDAG.program id) ⟨⟨21, by decide⟩, storeToRegs st⟩
+    | none => RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨⟨21, by decide⟩, storeToRegs st⟩
     | some st' =>
       RMReachesPos ⟨⟨21, by decide⟩, storeToRegs st⟩ ⟨⟨21, by decide⟩, storeToRegs st'⟩ := by
-  have hsub_31 : DAGTree.subtree registerDAG [false] = some registerNode_30 := rfl
+  have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
   have hloc_31 : registerDAG.locate [false] 0 = some 0 := rfl
-  have htgt_31 : DAGTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_50 : DAGTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
+  have htgt_31 : ProgramTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
+  have hsub_50 : ProgramTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
   have hloc_50 : registerDAG.locate [true, false, false] 0 = some 21 := rfl
-  have htgt_50 : DAGTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
+  have htgt_50 : ProgramTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
     decide +kernel
-  have hsub_181 : DAGTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
+  have hsub_181 : ProgramTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
   have hloc_181 : registerDAG.locate [true, false, true, false] 0 = some 38 := rfl
-  have htgt_181_norm : DAGTree.exitTarget registerDAG [true, false, true, false] .norm =
+  have htgt_181_norm : ProgramTree.exitTarget registerDAG [true, false, true, false] .norm =
       some ⟨2618, by decide⟩ := by decide +kernel
-  have htgt_181_cont : DAGTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
+  have htgt_181_cont : ProgramTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
       some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_182 : DAGTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
+  have hsub_182 : ProgramTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
   have hloc_182 : registerDAG.locate [true, false, true, true] 0 = some 2618 := rfl
-  have htgt_182_norm : DAGTree.exitTarget registerDAG [true, false, true, true] .norm =
+  have htgt_182_norm : ProgramTree.exitTarget registerDAG [true, false, true, true] .norm =
       some ⟨2625, by decide⟩ := by decide +kernel
-  have hsub_36 : DAGTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
+  have hsub_36 : ProgramTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
   have hloc_36 : registerDAG.locate [true, true] 0 = some 2625 := rfl
-  have htgt_36_cont : DAGTree.exitTarget registerDAG [true, true] (.cont 2) =
+  have htgt_36_cont : ProgramTree.exitTarget registerDAG [true, true] (.cont 2) =
       some ⟨0, by decide⟩ := by decide +kernel
   set code := if st.pl = 0 then cPair 0 st.np else st.pl - 1
   set np' := if st.pl = 0 then st.np + 1 else st.np
@@ -1531,7 +1533,7 @@ private theorem cEnumStep_sim_recordProgNat (st : CStore) :
             (mkRegsNat np' (if a = st.mem.h + cFst (cSnd code) then 0
               else cAxG a (st.mem.d + cFst (cSnd (cSnd code))) (st.mem.h + cFst (cSnd code)))
               mem_ax.w 0 0 0 0 0 rest) := by
-          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (DAGTree.Exit.norm : DAGTree.Exit)
+          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .norm := ite_eq_left had
           rw [← hex]; exact h174
         have h165 : SubExecNat registerNode_165
@@ -1573,7 +1575,7 @@ private theorem cEnumStep_sim_recordProgNat (st : CStore) :
         have h174' : SubExecNat registerNode_164
             (mkRegsNat np' st.mem.t st.mem.w a st.mem.d st.mem.h 0 0 (cSnd code)) (.brk 1)
             (mkRegsNat np' mem_ax.t mem_ax.w 0 mem_ax.d mem_ax.h 0 0 rest) := by
-          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (DAGTree.Exit.norm : DAGTree.Exit)
+          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .brk 1 := ite_eq_right had
           rw [← ht_eq, hmd, hmh, ← hex]; exact h174
         have h179 : SubExecNat registerNode_169
@@ -1608,7 +1610,7 @@ private def enumeratorFrame (st : CStore) : RegisterMachine.State (Fin registerC
   ⟨⟨21, by decide⟩, storeToRegs st⟩
 
 private theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
-    cEnumStep (RegisterMachine.step (registerDAG.program id)) (fun st s => s = enumeratorFrame st) where
+    cEnumStep (RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) (fun st s => s = enumeratorFrame st) where
   halt := by
     rintro st _ rfl stopped
     simpa only [stopped, enumeratorFrame] using cEnumStep_sim_recordProgNat st
@@ -1620,7 +1622,7 @@ private theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulati
     exact ⟨k, enumeratorFrame st', positive, run, rfl⟩
 
 theorem rmHalts_tree_iff_terminates (st : CStore) :
-    RegisterMachine.Halts (registerDAG.program id) ⟨⟨21, by decide⟩, storeToRegs st⟩ ↔
+    RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨⟨21, by decide⟩, storeToRegs st⟩ ↔
       ZfcIndependentTm.TM.Terminates cEnumStep st :=
   (enumeratorSimulation.halts_iff (s := st) rfl).trans terminates_iff_cryptids
 

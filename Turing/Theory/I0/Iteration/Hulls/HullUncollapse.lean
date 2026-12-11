@@ -2,18 +2,20 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.HullCoreIdentification
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 section Hull
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
 

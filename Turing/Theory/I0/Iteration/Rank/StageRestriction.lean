@@ -5,11 +5,15 @@ public import Turing.Theory.I0.Iteration.Witness
 public import Turing.SetTheory.Classes.Coded.Hierarchy
 
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.SetFormulaPrograms Turing.SetTheory.Coding.ZFModel
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -38,7 +42,7 @@ private theorem common_restriction {D T M g h : V} (preserves : PreservesSatisfa
 attribute [local irreducible] MapAt
 
 private theorem carrier_transitive {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
-    IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+    IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
 
 /-- Restrict the ultrapower map to any transitive set in the class
 that the map fixes. The resulting graph preserves internally coded truth. -/

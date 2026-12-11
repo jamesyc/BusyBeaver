@@ -1,9 +1,11 @@
 module
 
 public import ZF171.Logic.ORearCalibration
-public import Turing.Theory.ZF.Consistency
+public import Turing.Logic.Membership.SigmaReading
 public import ZF171.Logic.CheckerComparison
 public import Turing.Theory.ZF.Independence.CraigRefutation
+
+open Turing.Logic.Membership
 
 /-! ZF180's concrete Craig-padded arithmetic theory applied directly to the
 membership-language sentence H171. The interface compares the two checkers on
@@ -16,6 +18,7 @@ namespace ZF171.Logic.CraigCalibration
 open Turing.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.Entailment
 open Turing.Halting Turing.OmegaInterpretation
+open Turing.Logic.FirstOrder (sigmaReading)
 
 /-- The machine-specific comparison, evaluated on models of ZF's
 own arithmetic. D is the checker predicate with the old falsity code 1. -/
@@ -26,7 +29,7 @@ def OldRefutationHalts : Prop :=
 
 /-- Specialize the checker implication to the literal machine’s halting sentence. -/
 theorem negative_of_old_refutation (compile : OldRefutationHalts) (hc : Turing.Theory.ZF.Consistent) :
-    ¬ Turing.Theory.ZF.Provable (Turing.Theory.ZF.Neg H171) :=
+    ¬ Turing.Theory.ZF.Provable (Turing.Logic.Membership.Neg H171) :=
   unprovable_neg_of_checker_implication (H := H171)
     (fun V _ _ _ s h => (haltFormula_eval _ s).mpr (compile V h)) hc
 
@@ -34,7 +37,7 @@ theorem negative_of_old_refutation (compile : OldRefutationHalts) (hc : Turing.T
 direction follows from the ordinary standard-set semantics of the literal run. -/
 theorem independence_of_old_refutation (compile : OldRefutationHalts) : IndependenceGoal :=
   ⟨negative_of_old_refutation compile,
-    fun hs => ⟨positive_unprovable, negative_of_old_refutation compile (consistent_of_arithmetic_soundness hs)⟩⟩
+    fun hs => ⟨positive_unprovable, negative_of_old_refutation compile (sigmaReading.consistent_of_soundness _ hs)⟩⟩
 
 /-- Object-language PA comparison of the two explicit verifier predicates suffices
 for two-way independence of the literal machine in the source proof system. -/

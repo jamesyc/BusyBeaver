@@ -1,8 +1,10 @@
 module
 import Turing.Logic.Membership.ArithmeticSoundness
 
+open Turing.Logic.Membership
+
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Basic Turing.Theory.I3.Axiom
+assert_not_imported Turing.Theory.ZF.Basic Turing.Theory.I3.NamedModels
 
 open Turing.Logic.Membership
 

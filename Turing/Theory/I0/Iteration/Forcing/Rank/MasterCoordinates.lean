@@ -2,11 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.BoundedSupports
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure RankStage
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel pair_components_in)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def emptyTail (p b κ : V) : Prop := ∀ i ∈ κ, i ∉ b → value p i = ∅
@@ -23,14 +28,14 @@ private theorem domain_in_level {X : V} (κ : Ordinal V) (hX : X ∈ cumulativeL
   obtain ⟨a,ha,bound⟩ := (mem_cumulativeLevel κ).mp hX
   refine (mem_cumulativeLevel κ).mpr ⟨a,ha,fun y hy => ?_⟩
   obtain ⟨x,hx⟩ := mem_domain_iff.mp hy
-  exact (pair_components_in (level_transitive (κ.ordinal.of_mem ha).toOrdinal) (bound _ hx)).1
+  exact (pair_components_in (Turing.SetTheory.Rank.level_transitive (κ.ordinal.of_mem ha).toOrdinal) (bound _ hx)).1
 
 private theorem image_prefix_value {j : V → V} (elem : Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) j)
     {steps cuts p b t : V} (κ : Ordinal V) (hp : p ∈ limitPoset steps cuts κ.val)
     (hb : b ∈ κ.val) (bt : t ∈ j b) :
     value (j p) t = value (j (p ↾ b)) t := by
   have fn := (mem_limit.mp hp).function
-  have mapped := (SetTheoryMap.relation elem I0Theory.functionGraph_defines ![p,namePool steps κ.val,κ.val]).mp fn
+  have mapped := (SetTheoryMap.relation elem Turing.SetTheory.Graphs.functionGraph_defines ![p,namePool steps κ.val,κ.val]).mp fn
   have big : IsOrdinal (j κ.val) := (SetTheoryMap.relation elem IsOrdinal.defined ![κ.val]).mp κ.ordinal
   have sub := big.toIsTransitive.transitive (j b) ((elem.mem_iff _ _).mp hb)
   have keep : j (p ↾ b) = ((j p) ↾ (j b)) := SetTheoryMap.preservesFunction elem restrict.defined ![p,b]
@@ -85,7 +90,7 @@ theorem direct_image_coordinate_graph {j : V → V} (elem : Turing.FirstOrder.Me
     refine .inr ⟨b,hb,A,hA,chart,fn,fun p hp => ?_⟩
     obtain ⟨prefixIn,same⟩ := reads p hp
     have rank : p ↾ b ∈ cumulativeLevel height.val := cumulativeLevel_mono below _
-      ((level_transitive κ).transitive _ hA _ prefixIn)
+      ((Turing.SetTheory.Rank.level_transitive κ).transitive _ hA _ prefixIn)
     have eq : out (p ↾ b) = value (j p) t := (congrArg (fun x : V => value x t) (code _ rank)).trans same.symm
     exact eq ▸ edge _ prefixIn
 
@@ -121,7 +126,7 @@ theorem direct_images_bounded_support {j : V → V} (elem : Turing.FirstOrder.Me
     let x := p ↾ b
     have xA : x ∈ A := mem_domain_of_kpair_mem ((mem_limit.mp hp).legal b hb)
     have xRank : x ∈ cumulativeLevel height.val := cumulativeLevel_mono low _
-      ((level_transitive κ).transitive _ little _ xA)
+      ((Turing.SetTheory.Rank.level_transitive κ).transitive _ little _ xA)
     have agrees (u : V) (hu : u ∈ c.val) : value (j p) u = value (value g x) u :=
       (image_prefix_value elem κ hp hb (bc u hu)).trans (congrArg (fun y : V => value y u) (code _ xRank).symm)
     obtain ⟨bound,ok,quiet⟩ := (mem_limit.mp (moves p hp)).support c.val targetDirect c.ordinal fits
@@ -134,7 +139,7 @@ theorem direct_images_bounded_support {j : V → V} (elem : Turing.FirstOrder.Me
   · let image (x : V) := value g x
     have defined : ℒₛₑₜ-function₁[V] image := by unfold image; definability
     have reads (x : V) (hx : x ∈ κ.val) : image x = j x :=
-      code x (cumulativeLevel_mono low x (ordinal_subset_level κ x hx))
+      code x (cumulativeLevel_mono low x (Turing.SetTheory.Rank.ordinal_subset_level κ x hx))
     have below (x : V) (hx : x ∈ κ.val) : image x ∈ c.val := by
       have ord : IsOrdinal (j x) := (SetTheoryMap.relation elem IsOrdinal.defined ![x]).mp (κ.ordinal.of_mem hx)
       have less : ord.toOrdinal < c := lt_of_not_ge fun alt => covered ⟨x,hx,alt⟩

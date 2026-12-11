@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Compose
 public import I0_387.Arithmetic.Bounds
 
+open Turing.RegisterMachine (write)
+
 /-! Pure source returns may give different addresses for the same next
 observable command. Matching observations leaves the finite arithmetic
 invariant unchanged and preserves the exact register targets. -/
@@ -13,7 +15,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-def Seen (p : Program Nat) (nodes : List (Nat × Nat)) (start : V) (a : Nat) (s : Store V) : Prop :=
+def Seen (p : Program Nat Nat) (nodes : List (Nat × Nat)) (start : V) (a : Nat) (s : Store V) : Prop :=
   ∃ b, p b = p a ∧ At nodes start b s
 
 theorem At.seen {p nodes start a s} (here : At nodes start a (s : Store V)) : Seen p nodes start a s :=
@@ -24,7 +26,7 @@ theorem Seen.congr {p nodes start a b s} (same : p a = p b)
   obtain ⟨c,eq,run⟩ := here
   exact ⟨c,eq.trans same,run⟩
 
-private def aliases (p : Program Nat) (nodes : List (Nat × Nat)) (a : Nat) :=
+private def aliases (p : Program Nat Nat) (nodes : List (Nat × Nat)) (a : Nat) :=
   (nodes.filter fun n => p n.1 == p a).map fun n => (0,n.2)
 
 private theorem seen_iff {p nodes start a s} :
@@ -38,7 +40,7 @@ private theorem seen_iff {p nodes start a s} :
     subst c
     exact ⟨b,eq,d,inside,run⟩
 
-theorem seen_defined (p : Program Nat) (nodes : List (Nat × Nat)) (start : V) (a : Nat)
+theorem seen_defined (p : Program Nat Nat) (nodes : List (Nat × Nat)) (start : V) (a : Nat)
     (regs : V → Store V) (graphs : ∀ i, 𝚺ᴬ₁-Function₁[V] (fun n => regs n i)) :
     𝚺ᴬ₁-Predicate[V] (fun n => Seen p nodes start a (regs n)) :=
   (at_defined (aliases p nodes a) start 0 regs graphs).of_iff (fun _ => seen_iff)
@@ -62,14 +64,14 @@ theorem Seen.increment {p nodes start a b i s}
 theorem Seen.decrement_zero {p nodes start a b c i s}
     (here : Seen p nodes start a (s : Store V))
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
-    (row : p a = some (.dec i b c)) (zero : s i = 0) : Seen p nodes start c s := by
+    (row : p a = some (.dec i c b)) (zero : s i = 0) : Seen p nodes start c s := by
   obtain ⟨d,eq,run⟩ := here
   exact (run.decrement_zero closed (eq.trans row) zero).seen
 
 theorem Seen.decrement_positive {p nodes start a b c i s} {value : V}
     (here : Seen p nodes start a s)
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
-    (row : p a = some (.dec i b c)) (positive : s i = value+1) :
+    (row : p a = some (.dec i c b)) (positive : s i = value+1) :
     Seen p nodes start b (write s i value) := by
   obtain ⟨d,eq,run⟩ := here
   exact (run.decrement_positive closed (eq.trans row) positive).seen
@@ -87,7 +89,7 @@ theorem Seen.register_bound {p nodes a s bound} (here : Seen p nodes (0 : V) a s
   exact run.register_bound bounded active
 
 /-- Compose two finite relations while allowing equal source observations. -/
-def through (q : Program Nat) (left right : List (Nat × Nat)) : List (Nat × Nat) :=
+def through (q : Program Nat Nat) (left right : List (Nat × Nat)) : List (Nat × Nat) :=
   left.flatMap fun x => (right.filter fun y => q x.2 == q y.1).map fun y => (x.1,y.2)
 
 theorem mem_through {q left right a c} :
@@ -101,7 +103,7 @@ theorem mem_through {q left right a c} :
   · rintro ⟨b,d,hl,hr,eq⟩
     exact ⟨(a,b),hl,(d,c),⟨hr,eq⟩,rfl⟩
 
-theorem through_closed {p q r : Program Nat} {left right : List (Nat × Nat)}
+theorem through_closed {p q r : Program Nat Nat} {left right : List (Nat × Nat)}
     (first : StepClosed p q (fun n => n ∈ left))
     (last : StepClosed q r (fun n => n ∈ right)) :
     StepClosed p r (fun n => n ∈ through q left right) := by

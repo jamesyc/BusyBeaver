@@ -7,6 +7,7 @@ found in the LICENSE file at the root of this repository.
 SPDX-License-Identifier: MIT
 -/
 module
+public import Foundation.FirstOrder.SetTheory.ZF.ZF
 public import Turing.SetTheory.Choice.FoundationPrefixCodes
 
 /-! Finite pointed paths through a serial relation in a Foundation model. -/

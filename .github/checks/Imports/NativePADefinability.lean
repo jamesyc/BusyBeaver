@@ -7,7 +7,7 @@ assert_not_imported Turing.ClassicalProof.Arithmetic.CertificateVerification
 
 open Turing.Arithmetic.NativePA
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ModelMachine.Sigma1
+open Turing.ClassicalProof.Arithmetic Turing.Arithmetic.Model
 
 example {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     ℒₒᵣ-predicate (fun _ : V => True) := by

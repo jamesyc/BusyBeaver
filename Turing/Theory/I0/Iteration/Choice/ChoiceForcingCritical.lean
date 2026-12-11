@@ -6,21 +6,23 @@ public import Turing.Theory.I0.Iteration.Rank.RankCriticalHeight
 public import Turing.Theory.I0.Iteration.Rank.RankToI0
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open RankStage RelativeHierarchy InternalChoice
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 
 /-- At the least embedding height the very same proper I₀ witness
 extends the critical orbit cofinal in that height. -/
-theorem minimal_rank_iteration (γ κ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem minimal_rank_iteration (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {code : V} (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     (least : ∀ α : Ordinal V, α < γ → ∀ k : V, CodedElementary (cumulativeLevel (α.succ.succ : V)) k →
@@ -42,13 +44,13 @@ theorem minimal_rank_iteration (γ κ : Ordinal V) (closed : RankStatement.SuccC
   have agrees (x : ConstructiblePoint X) (hx : x.val ∈ X) (y : V) :
       At E code x.val y ↔ y = (w.classMap x).val := (graph x.val hx y).symm.trans
     ⟨fun hit => (w.classMap_value x y hit).symm,fun eq => eq.symm ▸ w.classMap_at x⟩
-  have naturals : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (ordinal_subset_level γ)
+  have naturals : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   have larger : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   have wide : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have fixed (i : ConstructiblePoint X) (hi : i ∈ (ω : ConstructiblePoint X)) : w.classMap i = i := by
     have n : i.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show i.val ∈ (ω : ConstructiblePoint X).val from hi)
     have here := larger _ (naturals i.val n)
-    exact Subtype.ext ((agrees i here i.val).mp (fixes_natural_ordinals (level_transitive γ.succ.succ) coded _ n (wide _ here))).symm
+    exact Subtype.ext ((agrees i here i.val).mp (fixes_natural_ordinals (Turing.SetTheory.Rank.level_transitive γ.succ.succ) coded _ n (wide _ here))).symm
   obtain ⟨s,inside,orbit,supremum⟩ := least_rank_orbit γ κ closed naturals coded least below moves before rfl w.classMap_elementary fixed agrees
   exact ⟨s,inside,orbit,supremum,w,agrees⟩
 

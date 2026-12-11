@@ -4,7 +4,9 @@ public import Turing.SetTheory.Coding.MembershipFormula
 public import Turing.SetTheory.Graphs.DefinableClosure
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
@@ -128,4 +130,4 @@ every model of ZF. -/
 theorem class_zf (X : V) : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=
   Turing.SetTheory.Graphs.DefinableClosure.models_zf (class_basic X) separates_definable replaces_definable
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

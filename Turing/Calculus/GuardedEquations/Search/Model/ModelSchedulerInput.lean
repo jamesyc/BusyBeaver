@@ -6,9 +6,10 @@ public import Turing.Calculus.GuardedEquations.Search.TrialInput
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (CodedLines inc clear ifZero coded_clear coded_increment
-  coded_ifZero_positive coded_ifZero_zero coded_transfer increase)
+open Turing.Compiler.Source (coded_increments CodedLines inc clear ifZeroElseDecrement coded_clear coded_increment coded_ifZeroElseDecrement_positive coded_ifZeroElseDecrement_zero coded_transfer increase)
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
@@ -24,7 +25,7 @@ theorem coded_restart (s : Scheduler M) (empty : s.pending = 0) :
   let bumped := copied.set np (copied np + 1)
   let cleared := bumped.set fr 0
   have first : (copy np pl).Runs .normal s.store.code copied.code :=
-    coded_copy (by decide) (by decide) (by decide) s.store (modelScratch s).auxiliaryEmpty
+    coded_copy (by simp) (by simp) (by simp) s.store (modelScratch s).auxiliaryEmpty
   have sequence : CodedLines [copy np pl,inc np,clear fr] s.store.code cleared.code :=
     .cons first (.cons (coded_increment np copied) (.cons (coded_clear fr bumped) (.nil _)))
   have raised := coded_increments fr 4 cleared
@@ -38,12 +39,12 @@ theorem coded_restart (s : Scheduler M) (empty : s.pending = 0) :
   exact (sequence.append raised).block
 
 theorem coded_begin (s : Scheduler M) :
-    (ifZero pl restart).Runs .normal s.store.code s.begin.store.code := by
+    (ifZeroElseDecrement pl restart).Runs .normal s.store.code s.begin.store.code := by
   have queue : s.store pl = s.pending := by simp [Scheduler.store,Store.set,pl,tmp,fr,np]
   by_cases empty : s.pending = 0
   · simpa only [Scheduler.begin,empty,↓reduceIte] using
-      coded_ifZero_zero (queue.trans empty) (coded_restart s empty) (out := .normal) rfl
-  · have run := coded_ifZero_positive (s := s.store) (r := pl) (body := restart) (by rwa [queue])
+      coded_ifZeroElseDecrement_zero (queue.trans empty) (coded_restart s empty) (out := .normal) rfl
+  · have run := coded_ifZeroElseDecrement_positive (s := s.store) (r := pl) (body := restart) (by rwa [queue])
     have out : s.store.set pl (s.store pl-1) = s.begin.store := by
       funext r
       by_cases a : r = np <;> by_cases b : r = pl <;> by_cases c : r = fr <;>
@@ -51,17 +52,17 @@ theorem coded_begin (s : Scheduler M) :
           a,b,c,d,np,pl,fr,tmp,queue]
     rwa [out] at run
 
-noncomputable def modelProduce (s : Store M) : Store M :=
+noncomputable def modelProduce (s : (Store M (Fin count))) : (Store M (Fin count)) :=
   ((s.set pl (decodeRight (s pl))).set gues (decodeLeft (s pl))).set lv (decodeLeft (s pl))
 
-theorem coded_produce (s : Store M) (ready : Scratch s) (zeroGuess : s gues = 0) (zeroBack : s lv = 0) :
+theorem coded_produce (s : (Store M (Fin count))) (ready : Scratch s) (zeroGuess : s gues = 0) (zeroBack : s lv = 0) :
     produce.Runs .normal s.code (modelProduce s).code := by
   let a := decodeLeft (s pl)
   let b := decodeRight (s pl)
   let mid := (s.set pl b).set tok a
-  have split := coded_pop (src := pl) (dst := tok) (by decide) (by decide) (by decide) s
+  have split := coded_pop (src := pl) (dst := tok) (by simp) (by simp) (by simp) s
     ready.tokenEmpty ready.auxiliaryEmpty
-  have move := coded_transfer tok [gues,lv] (by decide) (by decide) mid
+  have move := coded_transfer tok [gues,lv] (by simp) (by simp) mid
   have selected : (increase [gues,lv] mid (mid tok)).set tok 0 = modelProduce s := by
     funext r
     by_cases p : r = pl <;> by_cases f : r = gues <;> by_cases h : r = lv <;>
@@ -71,14 +72,16 @@ theorem coded_produce (s : Store M) (ready : Scratch s) (zeroGuess : s gues = 0)
   rw [selected] at move
   exact Program.Runs.rightExit split move rfl
 
-theorem model_context_front (s : Store M) (a b g : M) (ready : Scratch s) :
+theorem model_context_front (s : (Store M (Fin count))) (a b g : M) (ready : Scratch s) :
     CodedFront s (contextState s 0 a b g) := by
   refine ⟨?_,?_,?_,?_⟩ <;>
     simp [contextState,replaceFronts,Scratch.iff_fields,Store.set,goal,fr,lv,gues,np,pl,expected,tok,u,
       ready.expectedEmpty,ready.tokenEmpty,ready.auxiliaryEmpty]
+  intro r outside
+  simp [outside]
 
 theorem coded_trialInput_total (s : Scheduler M) :
-    ∃ t, CodedLines [ifZero pl restart,produce,read goal,contextScan,read dc] s.store.code t.code ∧
+    ∃ t, CodedLines [ifZeroElseDecrement pl restart,produce,read goal,contextScan,read dc] s.store.code t.code ∧
       CodedFront s.begin.store t := by
   let staged := s.begin.store
   let proposal := modelProduce staged
@@ -90,13 +93,13 @@ theorem coded_trialInput_total (s : Scheduler M) :
   have ready₁ : Scratch proposal := by
     refine ⟨?_,?_,?_⟩ <;>
       simp [proposal,modelProduce,staged,Scheduler.store,Store.set,np,pl,fr,tmp,gues,lv,expected,tok,u]
-  have readGoal := coded_read (dst := goal) (by decide) (by decide) proposal ready₁.tokenEmpty ready₁.auxiliaryEmpty
+  have readGoal := coded_read (dst := goal) (by simp) (by simp) proposal ready₁.tokenEmpty ready₁.auxiliaryEmpty
   have ready₂ : Scratch loaded := by
     simpa [Scratch.iff_fields,loaded,Store.set,pl,goal,expected,tok,u] using Scratch.iff_fields.mp ready₁
   obtain ⟨a,b,g,context⟩ := coded_context_total loaded ready₂
   let compared := contextState loaded 0 a b g
   have ready₃ := (model_context_front loaded a b g ready₂).scratch
-  have readDict := coded_read (dst := dc) (by decide) (by decide) compared ready₃.tokenEmpty ready₃.auxiliaryEmpty
+  have readDict := coded_read (dst := dc) (by simp) (by simp) compared ready₃.tokenEmpty ready₃.auxiliaryEmpty
   let final := (compared.set pl (decodeRight (compared pl))).set dc
     (compared dc + decodeLeft (compared pl))
   have ready : Scratch final := by
@@ -110,11 +113,12 @@ theorem coded_trialInput_total (s : Scheduler M) :
   have index : final np = staged np := by
     simp [final,compared,contextState,replaceFronts,loaded,proposal,modelProduce,
       Store.set,np,pl,dc,goal,fr,lv,gues]
-  have unused : final 11 = staged 11 := by
+  have frame : ∀ r, Unassigned r → final r = staged r := by
+    intro r outside
     simp [final,compared,contextState,replaceFronts,loaded,proposal,modelProduce,
-      Store.set,np,pl,dc,goal,fr,lv,gues]
+      Store.set,np,pl,dc,goal,fr,lv,gues,outside]
   exact ⟨final,.cons (coded_begin s) (.cons produce (.cons readGoal (.cons context (.cons readDict (.nil _))))),
     ready,index,pending₃.trans ((model_context_front loaded a b g ready₂).pending.trans
-      (pending₂.trans pending₁)),unused⟩
+      (pending₂.trans pending₁)),frame⟩
 
 end Turing.Equational.SearchProgram

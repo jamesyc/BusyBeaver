@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Square.SquareProjections
-public import Turing.Logic.Membership.FirstOrder
+public import Turing.Logic.Membership
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.QuasiProjections
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder (pushValue)
+open Turing.Logic.Membership (pushValue)
 
 variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
 variable (P : QuasiProjections S)

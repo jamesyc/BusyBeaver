@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Graphs.GoodImages
 public import Foundation.FirstOrder.SetTheory.TransitiveClosure
 
+open Turing.Graph (TotalStrongMultimap)
+
 /-! Self-coded graph movement is equivalent to movement by set-coded strong
 multimaps. The construction retains all good images using Separation. -/
 

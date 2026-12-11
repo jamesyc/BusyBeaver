@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.SatisfactionSemantics
 public import Turing.SetTheory.Recursion.OmegaSets
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -15,11 +17,11 @@ noncomputable def numeral : Nat → V
   | n + 1 => N.succ (numeral n)
 
 theorem numeral_def (n : Nat) (x : V) :
-    Internal.Numeral N.mem n x ↔ x = N.numeral n := by
+    Turing.SetTheory.Arithmetic.Numeral N.mem n x ↔ x = N.numeral n := by
   induction n generalizing x with
   | zero => exact N.empty_unique x
   | succ n ih =>
-    change (∃ y, Internal.Numeral N.mem n y ∧ Internal.Succ N.mem y x) ↔ x = N.succ (N.numeral n)
+    change (∃ y, Turing.SetTheory.Arithmetic.Numeral N.mem n y ∧ Turing.SetTheory.Arithmetic.Succ N.mem y x) ↔ x = N.succ (N.numeral n)
     constructor
     · rintro ⟨y, hy, next⟩
       have same := (ih y).mp hy
@@ -28,7 +30,7 @@ theorem numeral_def (n : Nat) (x : V) :
     · rintro rfl
       exact ⟨N.numeral n, (ih _).mpr rfl, N.mem_succ _⟩
 
-theorem numeral_in_omega {w : V} (hw : Internal.Omega N.mem w) (n : Nat) : N.mem (N.numeral n) w := by
+theorem numeral_in_omega {w : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w) (n : Nat) : N.mem (N.numeral n) w := by
   induction n with
   | zero =>
     obtain ⟨z, hz, has⟩ := hw.1.1
@@ -59,11 +61,11 @@ theorem numeral_injective : Function.Injective N.numeral := by
   · exact ((ordinal a).not_mem_self N (eq.symm ▸ order b a after)).elim
 
 theorem numeral_not_clash {a b : Nat} {x : V}
-    (h₁ : Internal.Numeral N.mem a x) (h₂ : Internal.Numeral N.mem b x) : a = b :=
+    (h₁ : Turing.SetTheory.Arithmetic.Numeral N.mem a x) (h₂ : Turing.SetTheory.Arithmetic.Numeral N.mem b x) : a = b :=
   N.numeral_injective (((N.numeral_def _ _).mp h₁).symm.trans ((N.numeral_def _ _).mp h₂))
 
 theorem row_unique {rows count i t a b t' a' b' : V}
-    (hf : Internal.FunctionOn N.mem rows count) (hi : N.mem i count)
+    (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem rows count) (hi : N.mem i count)
     (h : Internal.RowAt N.mem rows i t a b) (h' : Internal.RowAt N.mem rows i t' a' b') :
     t = t' ∧ a = a' ∧ b = b' := by
   obtain ⟨p, r, fp, hp, params⟩ := h

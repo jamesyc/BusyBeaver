@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Membership.Formulas
 public import Turing.Logic.RankSemantics
 
+open Turing.Logic.Membership
+
 /-! Agreement of two cumulative hierarchies on an internal ordinal.
 Only the definable set of disagreement indices needs a minimal element. -/
 @[expose] public section
@@ -13,22 +15,22 @@ open Turing.Logic.FirstOrder
 variable {V : Type u} {E : V → V → Prop}
 
 private def Disagree (E : V → V → Prop) (f g i : V) : Prop :=
-  ∃ a b, Internal.At E f i a ∧ Internal.At E g i b ∧ a ≠ b
+  ∃ a b, Turing.SetTheory.Arithmetic.At E f i a ∧ Turing.SetTheory.Arithmetic.At E g i b ∧ a ≠ b
 
 private theorem disagree_pure (f g : V) : PureBinary E (fun i _ => Disagree E f g i) := by
-  let body := SetFormula.someSet fun a => SetFormula.someSet fun b =>
-    SetFormula.both (SetFormula.graphValue 1 3 a)
-      (SetFormula.both (SetFormula.graphValue 0 3 b) (SetFormula.neg (SetFormula.eq a b)))
-  have scope : SetFormula.Scoped 4 body := by
-    simp (disch := decide) only [body, SetFormula.scope_someSet, SetFormula.scope_both,
-      SetFormula.scope_graphValue, SetFormula.scope_neg, SetFormula.scope_eq, and_self]
-  refine ⟨[f, g], body 4, scope, fun s params => (SetFormula.eval_levels (default := s 0) body scope).trans ?_⟩
+  let body := UncheckedSetFormula.someSet fun a => UncheckedSetFormula.someSet fun b =>
+    UncheckedSetFormula.both (UncheckedSetFormula.graphValue 1 3 a)
+      (UncheckedSetFormula.both (UncheckedSetFormula.graphValue 0 3 b) (UncheckedSetFormula.neg (UncheckedSetFormula.eq a b)))
+  have scope : UncheckedSetFormula.Scoped 4 body := by
+    simp (disch := decide) only [body, UncheckedSetFormula.scope_someSet, UncheckedSetFormula.scope_both,
+      UncheckedSetFormula.scope_graphValue, UncheckedSetFormula.scope_neg, UncheckedSetFormula.scope_eq, and_self]
+  refine ⟨[f, g], body 4, scope, fun s params => (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_⟩
   have hf : s 2 = f := params 0 (by simp)
   have hg : s 3 = g := params 1 (by simp)
-  simp (disch := decide) only [body, SetFormula.holds_someSet, SetFormula.holds_both,
-    SetFormula.holds_graphValue, SetFormula.holds_neg, SetFormula.holds_eq,
-    SetFormula.assign_here, SetFormula.assign_earlier]
-  change (∃ a b, Internal.At E (s 2) (s 0) a ∧ Internal.At E (s 3) (s 0) b ∧ a ≠ b) ↔ _
+  simp (disch := decide) only [body, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
+    UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_eq,
+    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+  change (∃ a b, Turing.SetTheory.Arithmetic.At E (s 2) (s 0) a ∧ Turing.SetTheory.Arithmetic.At E (s 3) (s 0) b ∧ a ≠ b) ↔ _
   rw [hf, hg]
   rfl
 
@@ -41,10 +43,10 @@ def HasMinima (E : V → V → Prop) (domain : V) : Prop :=
 /-- A stage is supplied by a hierarchy on some transitive domain containing the index. -/
 def StageAt (E : V → V → Prop) (i value : V) : Prop :=
   ∃ domain graph, Internal.Transitive E domain ∧ Internal.Hierarchy E graph domain ∧
-    E i domain ∧ Internal.At E graph i value
+    E i domain ∧ Turing.SetTheory.Arithmetic.At E graph i value
 
-private theorem graph_index_mem {domain graph i value : V} (hf : Internal.FunctionOn E graph domain)
-    (stage : Internal.At E graph i value) : E i domain := by
+private theorem graph_index_mem {domain graph i value : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn E graph domain)
+    (stage : Turing.SetTheory.Arithmetic.At E graph i value) : E i domain := by
   obtain ⟨pair, inGraph, code⟩ := stage
   obtain ⟨j, other, member, code'⟩ := hf.2 pair inGraph
   exact (Internal.orderedPair_injective code' code).1 ▸ member
@@ -56,7 +58,7 @@ theorem hierarchy_agreement_in (ext : Internal.Extensional E) (sep : Separation 
     (least : HasMinima E ambient) (leftTrans : Internal.Transitive E left)
     (rightTrans : Internal.Transitive E right)
     (hf : Internal.Hierarchy E f left) (hg : Internal.Hierarchy E g right)
-    {i a b : V} (hi : E i ambient) (ha : Internal.At E f i a) (hb : Internal.At E g i b) : a = b := by
+    {i a b : V} (hi : E i ambient) (ha : Turing.SetTheory.Arithmetic.At E f i a) (hb : Turing.SetTheory.Arithmetic.At E g i b) : a = b := by
   classical
   apply Classical.byContradiction
   intro ne
@@ -66,7 +68,7 @@ theorem hierarchy_agreement_in (ext : Internal.Extensional E) (sep : Separation 
   obtain ⟨hk, c, d, hc, hd, different⟩ := (bad_iff k).mp member
   have hl := graph_index_mem hf.1 hc
   have hr := graph_index_mem hg.1 hd
-  have agree {j v w : V} (hj : E j k) (hv : Internal.At E f j v) (hw : Internal.At E g j w) : v = w :=
+  have agree {j v w : V} (hj : E j k) (hv : Turing.SetTheory.Arithmetic.At E f j v) (hw : Turing.SetTheory.Arithmetic.At E g j w) : v = w :=
     Classical.byContradiction fun unequal => minimal j hj ((bad_iff j).mpr ⟨trans k hk j hj, v, w, hv, hw, unequal⟩)
   apply different (ext c d fun x => (hf.2 k hl c hc x).trans (Iff.trans ?_ (hg.2 k hr d hd x).symm))
   constructor
@@ -80,7 +82,7 @@ theorem hierarchy_agreement_in (ext : Internal.Extensional E) (sep : Separation 
 theorem hierarchy_agreement (ext : Internal.Extensional E) (sep : Separation E (PureBinary E))
     {domain f g : V} (trans : Internal.Transitive E domain) (least : HasMinima E domain)
     (hf : Internal.Hierarchy E f domain) (hg : Internal.Hierarchy E g domain)
-    {i a b : V} (hi : E i domain) (ha : Internal.At E f i a) (hb : Internal.At E g i b) : a = b :=
+    {i a b : V} (hi : E i domain) (ha : Turing.SetTheory.Arithmetic.At E f i a) (hb : Turing.SetTheory.Arithmetic.At E g i b) : a = b :=
   hierarchy_agreement_in ext sep trans least trans trans hf hg hi ha hb
 
 theorem stageAt_unique (ext : Internal.Extensional E) (sep : Separation E (PureBinary E))

@@ -11,7 +11,7 @@
     "Berkeley_279.MachineConsistencyGoal",
     "Berkeley_279.IndependenceChallenge",
     "Turing.Theory.Berkeley.berkeleyAxiom",
-    "Turing.Theory.Berkeley.ArithmeticSigma1Sound"
+    "Berkeley_279.Theory.ArithmeticSigma1Sound"
   ],
   "permitted_axioms": [
     "propext",

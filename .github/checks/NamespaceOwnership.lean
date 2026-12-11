@@ -13,10 +13,10 @@ private def libraryModules : IO (Array Name) := do
   if modules.isEmpty then throw <| IO.userError "No Turing modules found"
   return modules.qsort (fun a b => a.toString < b.toString)
 
-private def foundationParent? (env : Environment) (name : Name) : Option Name := do
+private def dependencyParent? (env : Environment) (name : Name) : Option Name := do
   let idx ← env.getModuleIdxFor? name.getPrefix
   let owner := env.header.moduleNames[idx.toNat]!
-  guard ((`Foundation).isPrefixOf owner)
+  guard (!(`Turing).isPrefixOf owner)
   return owner
 
 /-- Check the signature against a helper Lean can produce from the dependency alone.
@@ -38,11 +38,12 @@ private unsafe def auditBatch (modules : Array Name) : IO UInt32 := do
   for mod in modules do
     let some idx := env.getModuleIdx? mod | throw <| IO.userError s!"Missing module {mod}"
     for (alias, target) in aliasExtension.getModuleEntries env idx do
-      if (`FFL).isPrefixOf alias then
+      if !(`Turing).isPrefixOf alias then
         errors := errors.push s!"{mod} exports {alias} as an alias of {target}"
     for decl in env.header.moduleData[idx.toNat]!.constants do
-      if (`FFL).isPrefixOf decl.name then
-        if let some owner := foundationParent? env decl.name then
+      let ownPrivate := decl.name.toString.startsWith s!"_private.{mod}."
+      if !(`Turing).isPrefixOf decl.name && !ownPrivate then
+        if let some owner := dependencyParent? env decl.name then
           if !owners.contains owner then owners := owners.push owner
           candidates := candidates.push (mod, decl)
         else

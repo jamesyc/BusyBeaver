@@ -1,6 +1,7 @@
 module
 public import Turing.Theory.ZF.Independence.Gate.Alpha
 public import Turing.Theory.ZF.Independence.Gate.CodeTranslation
+
 @[expose] public section
 /-! # Gate-shaped formulas as set-theory formulas
 

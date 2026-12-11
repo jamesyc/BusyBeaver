@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.Choice.CoveredSuccessors
-public import Turing.SetTheory.Choice.FoundationDependent
+public import Turing.SetTheory.Choice.Pointed
+public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
 public import Turing.SetTheory.Classes.FiniteHistories
 
 /-! Dependent choice on the finite parameter tuples of a covering carrier gives full dependent choice. -/

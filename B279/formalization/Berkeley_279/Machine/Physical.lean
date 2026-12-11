@@ -1,6 +1,7 @@
 module
 public import Berkeley_279.Machine.GraphHalting
 public import Berkeley_279.Machine.DecoderCertified
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 namespace Berkeley_279.Native.Decoder

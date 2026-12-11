@@ -4,11 +4,13 @@ public import Turing.Theory.I0.WitnessAscent
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinHistory
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure RankGround Turing.Theory.I0.Iteration OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure RankGround Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -25,10 +27,10 @@ theorem zero_conditions (S cuts : V) (nonzero : (∅ : V) ∉ cuts) : limitPoset
     exact (nonzero (subset_empty_iff_eq_empty.mp small ▸ hc)).elim
 
 private def regularDef : SetTheorySemisentence 1 :=
-  “γ. ∀ a ∈ γ, ∀ f, !I0Theory.functionGraph f γ a → ∃ b ∈ γ, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
+  “γ. ∀ a ∈ γ, ∀ f, !Turing.SetTheory.Graphs.functionGraph f γ a → ∃ b ∈ γ, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
 
 private theorem regular_defines : ℒₛₑₜ-predicate[V] RegularLength via regularDef := .mk fun v => by
-  simp [regularDef,RegularLength,I0Theory.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
+  simp [regularDef,RegularLength,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 private theorem singleton_extension_iso {P o one : V} (only : P = ({one} : V)) (laws : OrderLaws P o one)
@@ -181,7 +183,7 @@ actual stage generics along with DC below the width. The induction
 passes all three verified facts at earlier stages to the next step. -/
 theorem rank_schedule_total_of_stages [Countable V] (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val) (seedRegular : RegularLength seed.val)
     (seedShort : ∀ t ∈ seed.val, HistoryChoice t) (len : Ordinal (Points height))

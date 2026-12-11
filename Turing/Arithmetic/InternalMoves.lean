@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.InternalConfiguration
 public import Turing.Arithmetic.Numerals
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -56,7 +58,7 @@ theorem move_eval (s t : Configuration D) (read write right : Bool) (next : Nat)
   constructor
   · rintro ⟨tail,edge,number,writeBack⟩
     let tail' : W := ⟨tail,(D.bitCons_natural edge).1⟩
-    have input : Internal.BitCons E read tail'.val s.right.val := edge
+    have input : Turing.SetTheory.Arithmetic.BitCons E read tail'.val s.right.val := edge
     obtain ⟨readBit,tailEq⟩ := D.bit_remainder read tail' s.right ((D.bitCons_eval _ _ _).mp input)
     have state : t.state = (next : W) :=
       Subtype.ext ((D.numeral_value (n := next)).mp number)
@@ -65,7 +67,7 @@ theorem move_eval (s t : Configuration D) (read write right : Bool) (next : Nat)
     · obtain ⟨left,head,middle,leftEdge,leftValue,writeMid,writeRight⟩ := writeBack
       let left' : W := ⟨left,(D.bitCons_natural leftEdge).1⟩
       let mid : W := ⟨middle,(D.bitCons_natural writeMid).2⟩
-      have leftSplit : Internal.BitCons E head left'.val s.left.val := leftEdge
+      have leftSplit : Turing.SetTheory.Arithmetic.BitCons E head left'.val s.left.val := leftEdge
       obtain ⟨headEq,leftEq⟩ := D.bit_remainder head left' s.left ((D.bitCons_eval _ _ _).mp leftSplit)
       have leftResult : t.left = divIn s.left 2 :=
         (Subtype.ext leftValue).trans leftEq.symm
@@ -85,9 +87,9 @@ theorem move_eval (s t : Configuration D) (read write right : Bool) (next : Nat)
       congr 1
   · rintro ⟨bit,rfl⟩
     let tail := divIn s.right 2
-    have source : Internal.BitCons E read tail.val s.right.val :=
+    have source : Turing.SetTheory.Arithmetic.BitCons E read tail.val s.right.val :=
       (D.bitCons_eval _ _ _).mpr ((D.quotient_remainder s.right).trans (by rw [bit]))
-    have state : Internal.Numeral E next ((D.moveResult s write right next).state.val) := by
+    have state : Turing.SetTheory.Arithmetic.Numeral E next ((D.moveResult s write right next).state.val) := by
       apply D.numeral_value.mpr
       cases right <;> rfl
     refine ⟨tail.val,source,state,?_⟩

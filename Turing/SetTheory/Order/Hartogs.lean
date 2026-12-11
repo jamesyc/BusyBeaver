@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Order.OrdinalInjection
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -16,14 +18,14 @@ theorem hartogs (X : V) : ∃ ordinal, N.Ordinal ordinal ∧ ¬N.Injects ordinal
   let bound := N.union₂ (N.power X) (N.power (N.power (N.power X)))
   let catalogue := N.power (N.power bound)
   let predicate := fun s : Nat → V =>
-    ∃ a r, Internal.OrderedPair N.mem a r (s 0) ∧
-      N.WellOrderOn (Internal.At N.mem r) a ∧ N.OrderType (Internal.At N.mem r) a (s 1)
+    ∃ a r, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r (s 0) ∧
+      N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) a ∧ N.OrderType (Turing.SetTheory.Arithmetic.At N.mem r) a (s 1)
   have definition : N.square.Definable 2 predicate := by
     have p := Definable.orderedPair (N := N) (n := 4) (i := 1) (j := 0) (k := 2)
       (by decide) (by decide) (by decide)
-    have w := Definable.wellOrder (N := N) (R := Internal.At N.mem) (Definable.graph_relation (N := N))
+    have w := Definable.wellOrder (N := N) (R := Turing.SetTheory.Arithmetic.At N.mem) (Definable.graph_relation (N := N))
       (n := 4) (i := 0) (j := 1) (by decide) (by decide)
-    have t := Definable.orderType (N := N) (R := Internal.At N.mem) (Definable.graph_relation (N := N))
+    have t := Definable.orderType (N := N) (R := Turing.SetTheory.Arithmetic.At N.mem) (Definable.graph_relation (N := N))
       (n := 4) (i := 0) (j := 1) (k := 3) (by decide) (by decide) (by decide)
     exact Definable.ex (Definable.ex (p.and (w.and t)))
   have one (code x y : V) : predicate (parameterEnv [] code x) → predicate (parameterEnv [] code y) → x = y := by

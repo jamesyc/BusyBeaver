@@ -1,10 +1,12 @@
 module
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Forcing.EvaluationGraph
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Graphs.DefinableClosure

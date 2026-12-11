@@ -12,7 +12,7 @@ open Search (Code Stmt Layout reg)
 
 /-- An ordinary block can be placed in any lexical context with the given
 normal return address. This is the interface needed at a loop or branch. -/
-def Block (c : Code) (p : Program) (i j : Nat) : Prop :=
+def Block (c : Code) (p : (Program (Fin 12))) (i j : Nat) : Prop :=
   ∀ k : Cont, k .normal = j → Placed c p i k
 
 theorem Block.seq {c i j t p q} (a : Block c p i j) (b : Block c q j t) :
@@ -20,7 +20,7 @@ theorem Block.seq {c i j t p q} (a : Block c p i j) (b : Block c q j t) :
   fun k e => .seq (a (left k j) rfl) (b (right k i) e)
 
 /-- The two source languages describe the same contiguous code segment. -/
-def Lowers (s : Stmt) (p : Program) : Prop :=
+def Lowers (s : Stmt) (p : (Program (Fin 12))) : Prop :=
   ∀ {c i j}, Layout c s i j → Block c p i j
 
 theorem splitCons {c a xs i j} (h : Layout c (.seq (a::xs)) i j) :
@@ -64,8 +64,8 @@ theorem cons {p ps a b} (hp : Lowers p a) (ht : Lowers (.seq ps) b) :
 theorem pair {p q a b} (hp : Lowers p a) (hq : Lowers q b) :
     Lowers (.seq [p,q]) (.seq a b) := cons hp (single hq)
 
-theorem ifZero {r p a} (hp : Lowers p a) :
-    Lowers (.branch r (.seq []) p) (Source.ifZero (reg r) a) := by
+theorem ifZeroElseDecrement {r p a} (hp : Lowers p a) :
+    Lowers (.branch r (.seq []) p) (Source.ifZeroElseDecrement (reg r) a) := by
   intro c i j h k eq
   cases h with
   | branch hr row no yes =>
@@ -75,8 +75,8 @@ theorem ifZero {r p a} (hp : Lowers p a) :
     apply Placed.dec
     simpa [left,Flow.fromLeft,reg,Nat.mod_eq_of_lt hr] using row
 
-theorem ifPositive {r p a} (hp : Lowers p a) :
-    Lowers (.branch r p (.seq [])) (Source.ifPositive (reg r) a) := by
+theorem decrementIfPositive {r p a} (hp : Lowers p a) :
+    Lowers (.branch r p (.seq [])) (Source.decrementIfPositive (reg r) a) := by
   intro c i j h k eq
   cases h with
   | branch hr row yes no =>
@@ -95,20 +95,20 @@ theorem branch {r p q a b} (hp : Lowers p a) (hq : Lowers q b) :
     · exact eq.symm
 
 theorem whileBlock {c i a j p r} (valid : r < 12) (row : c.row i = some (.decNZ r j a))
-    (body : Block c p a i) : Block c (Source.whilePositive (reg r) p) i j := by
+    (body : Block c p a i) : Block c (Source.whileDecrementing (reg r) p) i j := by
   intro k e
   apply Placed.seq _ (.seq (body _ rfl) (.repeatAt rfl))
   apply Placed.dec
   simpa [left,right,Flow.fromLeft,Flow.fromRight,reg,Nat.mod_eq_of_lt valid,e] using row
 
 theorem loop {r p a} (hp : Lowers p a) :
-    Lowers (.loop r false p) (Source.whilePositive (reg r) a) := by
+    Lowers (.loop r false p) (Source.whileDecrementing (reg r) a) := by
   intro c i j h
   cases h with
   | loop valid row body => exact whileBlock valid row (hp body)
 
 theorem post {r p a} (hp : Lowers p a) :
-    Lowers (.loop r true p) (.seq a (Source.whilePositive (reg r) a)) := by
+    Lowers (.loop r true p) (.seq a (Source.whileDecrementing (reg r) a)) := by
   intro c i j h
   cases h with
   | loop valid row body => exact (hp body).seq (whileBlock valid row (hp body))

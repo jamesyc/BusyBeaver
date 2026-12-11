@@ -6,8 +6,10 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Compiler
-open Turing.Compiler.Source (whilePositive whilePositive_zero whilePositive_pos)
+open Turing.Compiler.Source (whileDecrementing whileDecrementing_zero whileDecrementing_pos)
 open Turing.Equations.Guarded.Templates (Guarded)
 
 structure MatchScan where
@@ -64,12 +66,12 @@ theorem scanMatch_exact (tokens : List Token) (front : Nat) :
           exact field ⟨congrArg RawFields.arityField eq, congrArg RawFields.tag eq⟩
         simp [matchTokens, pop, notToken]
 
-def scanLoopEffect (slot : Fin 4) (s : Store) : Store :=
+def scanLoopEffect (slot : Fin 4) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let terms := scanRaw (bias slot) (s tmp) (s goal)
   let result := scanMatch terms.1 (s fr)
   (((s.set goal 0).set tmp terms.2).set fr result.rest).set gues (markedIf (s gues) (result.valid = true))
 
-theorem scanBody_clean (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem scanBody_clean (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     Scratch (scanBodyEffect slot s) := by
   refine ⟨?_, ?_, ?_⟩ <;>
     simp [scanBodyEffect, Store.set, expected, tok, u, goal, tmp, fr, gues,
@@ -77,8 +79,8 @@ theorem scanBody_clean (slot : Fin 4) (s : Store) (clean : Scratch s) :
 
 /-- The loop reads the entire finite prefix determined by its pending
 arity count and compares both fields of every token. -/
-theorem run_scanLoop (slot : Fin 4) (s : Store) (clean : Scratch s) :
-    Executes (whilePositive goal (scanBody slot)) s .normal (scanLoopEffect slot s) := by
+theorem run_scanLoop (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
+    Executes (whileDecrementing goal (scanBody slot)) s .normal (scanLoopEffect slot s) := by
   induction size : s goal + s tmp using Nat.strongRecOn generalizing s with
   | ind measure ih =>
     cases pending : s goal with
@@ -86,7 +88,7 @@ theorem run_scanLoop (slot : Fin 4) (s : Store) (clean : Scratch s) :
       have empty : scanRaw (bias slot) (s tmp) 0 = ([], s tmp) := by rw [scanRaw]
       simp only [scanLoopEffect, pending, empty, scanMatch, Prod.fst, Prod.snd, markedIf, ↓reduceIte]
       rw [← pending, Store.set_same, Store.set_same, Store.set_same, Store.set_same]
-      exact whilePositive_zero pending
+      exact whileDecrementing_zero pending
     | succ n =>
       let start := s.set goal n
       let next := scanBodyEffect slot start
@@ -130,6 +132,6 @@ theorem run_scanLoop (slot : Fin 4) (s : Store) (clean : Scratch s) :
       have decremented : Executes (scanBody slot) (s.set goal (s goal-1)) .normal next := by
         rw [decrement]
         exact first
-      exact whilePositive_pos (by omega) decremented tail
+      exact whileDecrementing_pos (by omega) decremented tail
 
 end Turing.Equational.SearchProgram

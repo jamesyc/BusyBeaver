@@ -3,13 +3,15 @@ public import Turing.SetTheory.Classes.Coded.HullMaps
 public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

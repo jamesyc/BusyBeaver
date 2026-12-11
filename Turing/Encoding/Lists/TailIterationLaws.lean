@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Histories.TraceFormula
+
+open Turing.Encoding.Lists (modelListTail modelListTail_lt modelPredecessor modelTailIter modelTailIter_succ modelTailIter_zero predecessorGraph_eval predecessorGraph_value ruleTail_defined tailIterationGraph_defined)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -45,9 +47,3 @@ lemma modelTailIter_stops (k n : M) (hn:n≤k) : modelTailIter k n=0 := by
      exact lt_succ_iff_le.mp (lt_of_lt_of_le hlt hn)
  exact hh k n hn
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (modelTailIter_definable modelListTail_definable modelListTail_zero modelTailIter_at_zero
-   modelTailIter_commute modelTailIter_stops)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

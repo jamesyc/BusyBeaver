@@ -4,7 +4,7 @@ public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 
 @[expose] public section
 namespace Turing.Calculus.CGB2.Emitter
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Primitive
 open Turing.Encoding.Pairing.Cantor
 open Turing.Calculus.CGB2 (cF cI cQ cM cE)

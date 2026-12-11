@@ -2,13 +2,14 @@ module
 public import I3_276.Search.Compile
 public import I3_276.Search.Semantics
 public import Turing.Machine.Packed.Simulation
+
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Turing
 
 namespace I3_276.Search
 
-open Turing.Machine.Packed (Terminates)
 open Turing.Compiler (Store)
 
 def labelPC : Label → Nat | .entry => 0 | .context => 11034 | .rows => 2
@@ -26,10 +27,10 @@ inductive Layout (c : Code) : Stmt → Nat → Nat → Prop
   | go : Layout c (.go l) (labelPC l) k
   | halt : c.row i = some .halt → Layout c .halt i k
 
-def stateOf (i : Nat) (s : Store) : State :=
+def stateOf (i : Nat) (s : (Store Nat (Fin 12))) : State :=
   ⟨i, fun r => if r < 12 then s (reg r) else 0⟩
 
-private theorem state_write (i k r v : Nat) (s : Store) (valid : r < 12) :
+private theorem state_write (i k r v : Nat) (s : (Store Nat (Fin 12))) (valid : r < 12) :
     (stateOf i s).write k r v = stateOf k (s.set (reg r) v) := by
   unfold stateOf State.write Turing.RegisterMachine.write
   congr 1
@@ -61,7 +62,7 @@ theorem Path.terminates {c s t} (a : Path c s t) (h : Terminates (sourceStep c) 
   | refl => exact h
   | cons e _ ih => exact .advance e (ih h)
 
-def Result (c : Code) (origin : State) (k : Nat) (out : Flow) (t : Store) : Prop :=
+def Result (c : Code) (origin : State) (k : Nat) (out : Flow) (t : (Store Nat (Fin 12))) : Prop :=
   match out with
   | .normal => Path c origin (stateOf k t)
   | .go l => Path c origin (stateOf (labelPC l) t)

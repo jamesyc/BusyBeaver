@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Forcing.GenericOrder
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder Expanded
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SetContextWithChoice M V}
 
 theorem GroundUnary.or {p q : V → Prop} (first : N.GroundUnary p) (second : N.GroundUnary q) :
     N.GroundUnary (fun r => p r ∨ q r) := by
@@ -25,7 +27,7 @@ theorem GroundUnary.not {p : V → Prop} (first : N.GroundUnary p) : N.GroundUna
   obtain ⟨f, hf, describes⟩ := first
   exact ⟨Expanded.neg f,⟨hf,trivial⟩,fun s => not_congr (describes s)⟩
 
-def Compatible (N : SetContext M V) (p q : V) : Prop :=
+def Compatible (N : SetContextWithChoice M V) (p q : V) : Prop :=
   ∃ r, N.Refines r p ∧ N.Refines r q
 
 namespace OrderForcingLanguage
@@ -169,4 +171,4 @@ theorem expanded_forcing_truth (p : Expanded.Formula V) {n : Nat}
     (G.forcing_truth L p.fragment (Expanded.fragment_scope p scope) env)
 
 end GenericOrder
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

@@ -3,6 +3,10 @@ public import Turing.SetTheory.Forcing.Extension
 public import Turing.SetTheory.Rank.FoundationCollection
 
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_covers cumulativeLevel_defined mem_cumulativeLevel)
+
+open Turing.SetTheory.Graphs (atDef)
 namespace Turing.SetTheory.Forcing
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
@@ -106,7 +110,7 @@ theorem ordinal_name_rank_bound [Countable V] (α : Ordinal V) {x : V} (hx : x �
     have small : item ⊆ j.toEmbedding (β : V) := by
       intro z hz
       obtain ⟨u,p,entry,_,eq⟩ := ((genericNameModel trans G refl).members z t).mp hz
-      have uIn : u ∈ cumulativeLevel (β : V) := (pair_components_in (level_transitive β) (contains _ entry)).1
+      have uIn : u ∈ cumulativeLevel (β : V) := (pair_components_in (Turing.SetTheory.Rank.level_transitive β) (contains _ entry)).1
       have bound := (dense_iff_every_generic trans refl _ _).mp (earlier β bi u uIn) G
       have interprets : IsOrdinal (val u) → val u ∈ check trans G refl one (β : V) :=
         (boundedOrdinal_eval _ _).mp bound

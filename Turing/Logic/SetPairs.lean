@@ -1,8 +1,11 @@
 module
 public import Turing.Logic.History
+
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Internal
+
+open Turing.SetTheory.Arithmetic
 
 variable {V : Type u} {E : V → V → Prop}
 

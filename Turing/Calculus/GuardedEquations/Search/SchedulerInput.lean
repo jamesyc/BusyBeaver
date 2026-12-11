@@ -4,9 +4,10 @@ public import Turing.Calculus.GuardedEquations.Search.PackedContext
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (inc move clear dec LineRuns run_clear run_inc run_increments
-  then_normal whilePositive whilePositive_zero whilePositive_pos ifZero_zero_normal ifZero_pos)
+open Turing.Compiler.Source (inc move clear dec LineRuns run_clear run_inc run_increments then_normal whileDecrementing whileDecrementing_zero whileDecrementing_pos ifZeroElseDecrement_zero_normal ifZeroElseDecrement_pos)
 
 structure Scheduler (V : Type := Nat) where
   index : V
@@ -14,8 +15,8 @@ structure Scheduler (V : Type := Nat) where
   incumbent : V
   scratchWord : V
 
-def Scheduler.store {V : Type} [OfNat V 0] (s : Scheduler V) : Store V :=
-  let initial : Store V := fun _ => 0
+def Scheduler.store {V : Type} [OfNat V 0] (s : Scheduler V) : (Store V Reg) :=
+  let initial : (Store V Reg) := fun _ => 0
   (((initial.set np s.index).set pl s.pending).set fr s.incumbent).set tmp s.scratchWord
 
 def Scheduler.initial : Scheduler := ⟨0,0,0,0⟩
@@ -37,7 +38,7 @@ theorem run_restart (s : Scheduler) (empty : s.pending = 0) :
   let advanced := copied.set np (copied np + 1)
   let cleared := advanced.set fr 0
   have first : Executes (copy np pl) s.store .normal copied :=
-    run_copy (by decide) (by decide) (by decide) s.store s.scratch.auxiliaryEmpty
+    run_copy (by simp) (by simp) (by simp) s.store s.scratch.auxiliaryEmpty
   have sequence : LineRuns [copy np pl, inc np, clear fr] s.store cleared :=
     .cons first (.cons (run_inc np copied) (.cons (run_clear fr advanced) .nil))
   have raised := run_increments fr 4 cleared
@@ -51,12 +52,12 @@ theorem run_restart (s : Scheduler) (empty : s.pending = 0) :
   exact (sequence.append raised).block
 
 theorem run_begin (s : Scheduler) :
-    Executes (Source.ifZero pl restart) s.store .normal s.begin.store := by
+    Executes (Source.ifZeroElseDecrement pl restart) s.store .normal s.begin.store := by
   have queue : s.store pl = s.pending := by simp [Scheduler.store,Store.set,pl,tmp,fr,np]
   by_cases empty : s.pending = 0
   · simpa only [Scheduler.begin,empty,↓reduceIte] using
-      ifZero_zero_normal (queue.trans empty) (run_restart s empty)
-  · have run := ifZero_pos (s := s.store) (r := pl) (body := restart) (by rwa [queue])
+      ifZeroElseDecrement_zero_normal (queue.trans empty) (run_restart s empty)
+  · have run := ifZeroElseDecrement_pos (s := s.store) (r := pl) (body := restart) (by rwa [queue])
     have out : s.store.set pl (s.store pl-1) = s.begin.store := by
       funext r
       by_cases a : r = np <;> by_cases b : r = pl <;> by_cases c : r = fr <;>
@@ -66,15 +67,15 @@ theorem run_begin (s : Scheduler) :
 
 /-- The producer clones a positive proposal into both the candidate
 marker and its actual term front, with no scratch value left over. -/
-theorem run_fill_proposal (s : Store) :
-    Executes (whilePositive tok (.seq (inc gues) (inc lv))) s .normal
+theorem run_fill_proposal (s : (Store Nat Reg)) :
+    Executes (whileDecrementing tok (.seq (inc gues) (inc lv))) s .normal
       (((s.set tok 0).set gues (s gues+s tok)).set lv (s lv+s tok)) := by
   generalize input : s tok = n
   induction n generalizing s with
   | zero =>
     simp only [Nat.add_zero]
     rw [← input,Store.set_same,Store.set_same,Store.set_same]
-    exact whilePositive_zero input
+    exact whileDecrementing_zero input
   | succ n ih =>
     let w := s.set tok n
     let after := (w.set gues (s gues+1)).set lv (s lv+1)
@@ -96,18 +97,18 @@ theorem run_fill_proposal (s : Store) :
       by_cases a : r = tok <;> by_cases b : r = lv <;> by_cases c : r = gues <;>
         simp [after,w,Store.set,a,b,c,tok,lv,gues] <;> omega
     rw [result] at rest
-    exact whilePositive_pos (by omega) first rest
+    exact whileDecrementing_pos (by omega) first rest
 
-def produceEffect (s : Store) : Store :=
+def produceEffect (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s pl)
   ((s.set pl fields.2).set gues fields.1).set lv fields.1
 
-theorem run_produce (s : Store) (clean : Scratch s) (zeroGuess : s gues = 0) (zeroBack : s lv = 0) :
+theorem run_produce (s : (Store Nat Reg)) (clean : Scratch s) (zeroGuess : s gues = 0) (zeroBack : s lv = 0) :
     Executes produce s .normal (produceEffect s) := by
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s pl)
   let middle := (s.set pl fields.2).set tok fields.1
   have read : Executes (pop pl tok) s .normal middle :=
-    run_pop (by decide) (by decide) (by decide) s clean.tokenEmpty clean.auxiliaryEmpty
+    run_pop (by simp) (by simp) (by simp) s clean.tokenEmpty clean.auxiliaryEmpty
   have rest := run_fill_proposal middle
   have same : (((middle.set tok 0).set gues (middle gues + middle tok)).set lv (middle lv+middle tok)) =
       produceEffect s := by

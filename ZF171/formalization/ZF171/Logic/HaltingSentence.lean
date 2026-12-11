@@ -4,12 +4,14 @@ public import ZF171.Logic.History
 public import ZF171.Machine
 public import Turing.Logic.BinaryHaltingFormula
 
+open Turing.Logic.Membership
+
 @[expose] public section
 
 namespace ZF171.Logic
 
 open Turing.Theory.ZF
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 
 /-- The first-order membership sentence whose ZF provability is at issue. -/

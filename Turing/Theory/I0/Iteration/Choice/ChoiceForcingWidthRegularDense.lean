@@ -5,11 +5,14 @@ public import Turing.SetTheory.Forcing.DecidedSubsets
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularHull
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono pair_components_in)
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,7 +21,7 @@ private theorem small_coordinates {γ Y q : V} (σ : Ordinal V) (zero : (0 : V) 
     q ∈ levy γ (cumulativeLevel σ.val) := by
   obtain ⟨typed,fn,_⟩ := mem_levy.mp hq
   letI := fn
-  have tr := RankStage.level_transitive σ
+  have tr := Turing.SetTheory.Rank.level_transitive σ
   have dom : domain q ⊆ γ ×ˢ cumulativeLevel σ.val := by
     intro k hk
     obtain ⟨y,edge⟩ := mem_domain_iff.mp hk
@@ -29,9 +32,9 @@ private theorem small_coordinates {γ Y q : V} (σ : Ordinal V) (zero : (0 : V) 
 /-- For each graph name, the same ordinal bounds the positive alternatives
 densely at every index below a fixed ground ordinal. -/
 theorem levy_bounded_decisions (γ δ a : Ordinal V) (low : γ < δ) (index : a < δ)
-    (nat : (ω : V) ⊆ γ.val) (lim : RankStatement.SuccClosed γ) (reg : RegularLength γ.val)
+    (nat : (ω : V) ⊆ γ.val) (lim : Turing.SetTheory.Rank.SuccClosed γ) (reg : RegularLength γ.val)
     (dc : ∀ i : Ordinal V, i < γ → HistoryChoice i.val)
-    (big : Iteration.Inaccessible δ.val) (closed : RankStatement.SuccClosed δ) (r : V) :
+    (big : Iteration.Inaccessible δ.val) (closed : Turing.SetTheory.Rank.SuccClosed δ) (r : V) :
     let Q := levy γ.val (cumulativeLevel δ.val)
     ∃ σ ∈ δ.val, ∀ i ∈ a.val, ∀ p ∈ Q, ∃ t ∈ Q, p ⊆ t ∧
       ((∃ y ∈ σ, Supports Q r (⟨i,y⟩ₖ : V) t) ∨
@@ -54,16 +57,16 @@ theorem levy_bounded_decisions (γ δ a : Ordinal V) (low : γ < δ) (index : a 
   · obtain ⟨y,hy,u,hu,superset,supports⟩ := possible
     have uRank := levy_condition_in_critical_rank γ δ low closed (inaccessible_regular δ big) hu
     have zRank := RelativeHierarchy.pair_at_limit σ σlim
-      (RankStage.ordinal_subset_level σ i (σ.ordinal.toIsTransitive.transitive _ aσ _ hi)) psRank
-    have wRank := RelativeHierarchy.pair_at_limit δ closed (RankStage.ordinal_subset_level δ y hy) uRank
+      (Turing.SetTheory.Rank.ordinal_subset_level σ i (σ.ordinal.toIsTransitive.transitive _ aσ _ hi)) psRank
+    have wRank := RelativeHierarchy.pair_at_limit δ closed (Turing.SetTheory.Rank.ordinal_subset_level δ y hy) uRank
     obtain ⟨w,hw,i',p',y',u',same,rfl,hy',hu',ext,yes⟩ := reflects _ zRank
       ⟨_,wRank,i,ps,y,u,rfl,rfl,hy,hu,superset,supports⟩
     obtain ⟨rfl,rfl⟩ := kpair_inj same
-    obtain ⟨yr,ur⟩ := pair_components_in (RankStage.level_transitive σ) hw
+    obtain ⟨yr,ur⟩ := pair_components_in (Turing.SetTheory.Rank.level_transitive σ) hw
     have hit := (levy_amalgamate reg nat dc (cumulativeLevel_mono (le_of_lt lt)) hp
       (small_coordinates σ zero hu' ur) ext).1
     refine ⟨_,hit,fun _ hz => mem_union_iff.mpr (.inl hz),.inl ⟨y',
-      (RankStage.ordinal_mem_level_iff (δ.ordinal.of_mem hy').toOrdinal σ).mp yr,?_⟩⟩
+      (Turing.SetTheory.Rank.ordinal_mem_level_iff (δ.ordinal.of_mem hy').toOrdinal σ).mp yr,?_⟩⟩
     obtain ⟨v,hv,sub,edge⟩ := yes
     exact ⟨v,hv,fun z hz => mem_union_iff.mpr (.inr (sub z hz)),edge⟩
   · exact ⟨p,hp,subset_refl _,.inr fun u hu ext y hy yes => possible ⟨y,hy,u,hu,subset_trans psSub ext,yes⟩⟩

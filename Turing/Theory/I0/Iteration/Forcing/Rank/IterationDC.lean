@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationClosure
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V}
 variable (h : History cuts widths ranks height.val) (nonzero : (∅ : V) ∉ cuts)

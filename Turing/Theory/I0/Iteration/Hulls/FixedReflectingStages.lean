@@ -2,18 +2,20 @@ module
 public import Turing.Theory.I0.Iteration.IterationFixedOrdinals
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Each fixed formula reflects at arbitrarily late stages whose
 index is fixed by every finite iterate. -/
 theorem Witness.reflecting_common_fixed_stage {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (start : Ordinal V) {k : Nat} (φ : Formula k) :

@@ -1,8 +1,12 @@
 module
 public import Turing.Theory.ZF.Foundation.Models.Fixed
 public import Foundation.FirstOrder.SetTheory.Z.Z
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.NDSemantics
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 def SourceInductive (I : V) : Prop :=
@@ -32,7 +36,7 @@ theorem fixed_omega_valid (s : Nat → V) : eval (fun x y : V => x ∈ y) fixedO
  refine ⟨ω,(source_inductive_iff _).mpr ω_isInductive,?_⟩
  intro J hJ
  exact ((source_inductive_iff J).mp hJ).ω_subset
-theorem source_fixed_valid {p : Formula} (hp : SourceFixedAxiom p)
+theorem source_fixed_valid {p : Formula} (hp : Turing.Theory.ZF.FixedAxiom p)
  (s : Nat → V) : eval (fun x y : V => x ∈ y) p s := by
  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
  · exact fixed_refl_valid _ s

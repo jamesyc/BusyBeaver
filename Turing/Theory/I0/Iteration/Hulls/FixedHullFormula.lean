@@ -1,16 +1,20 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.SetTheory.Classes.Coded.HullAbsoluteness
 public import Turing.Theory.I0.Iteration.Hulls.FixedOrdinalSupports
 public import Turing.Theory.I0.Iteration.Hulls.FixedReflectingStages
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage RelativeConstructible)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)
@@ -18,7 +22,7 @@ local notation "E" => (fun (a b : V) => a ∈ b)
 /-- A unique first-order definition over the constructible class is
 read correctly in a hull at a common fixed reflecting stage. -/
 theorem Witness.fixed_stage_hull_of_formula {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
     (φ : Formula (k + 1)) (p x : ConstructiblePoint X) :
@@ -58,11 +62,10 @@ theorem Witness.fixed_stage_hull_of_formula {height κ W X U graph history squar
     have truth := stage_eval_iff X δ φ reflects env
     rw [assignments] at truth
     exact truth.trans ((unique _).trans Subtype.ext_iff)
-  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   let index : Point := ⟨δ,class_ordinal X δ⟩
   let inner := relativeConstructibleStage C index
-  have computes : inner.val = stage := TransitiveClass.stage_val C carrierTransitive (class_ordinal X)
-    (definableSubsets_val (P := RelativeConstructible X)) δ
+  have computes : inner.val = stage := TransitiveClass.coded_stage_val_at_ambient_ordinal C carrierTransitive (class_ordinal X) δ
   have membership : x.val ∈ (definableHull D inner).val := by
     rw [definableHull_val, computes]
     exact selected

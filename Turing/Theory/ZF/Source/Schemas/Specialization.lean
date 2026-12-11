@@ -1,7 +1,11 @@
 module
 public import Turing.Theory.ZF.Source.Schemas.Definitions
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 
 /-- Instantiate the outermost parameter first, preserving all original free
 indices below n. This is an actual repeated AllE construction. -/
@@ -43,15 +47,15 @@ theorem restoreIndex_eq (n i : Nat) : restoreIndex n i = if i<n then i else i-n 
 theorem restoreParameters_rename (n : Nat) (a : Formula) :
  restoreParameters n a = rename (restoreIndex n) a := by
  induction n generalizing a with
- | zero => exact (rename_id a).symm
+ | zero => exact (rename_identity a).symm
  | succ n ih =>
    rw [restoreParameters, ih, rename_comp]
    rfl
 
 theorem restoreParameters_bound (n : Nat) (a : Formula) (h : Bound a n) :
  restoreParameters n a = a := by
- rw [restoreParameters_rename, rename_agree a n h (restoreIndex n) id]
- · exact rename_id a
+ rw [restoreParameters_rename, rename_agree a h (restoreIndex n) id]
+ · exact rename_identity a
  · intro i hi; simp [restoreIndex_eq, hi]
 
 theorem nd_restoreParameters {Γ : Context} (n : Nat) (a : Formula)

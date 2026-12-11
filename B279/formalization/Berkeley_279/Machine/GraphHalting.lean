@@ -8,6 +8,7 @@ public meta import Berkeley_279.Machine.Decoder
 public meta import Turing.Verification.PackedReplay
 public import Turing.RegisterMachine.Decoder.Soundness
 
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Berkeley_279.Machine

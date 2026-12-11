@@ -3,6 +3,8 @@ module
 public import Turing.Logic.BinaryHistoryFormula
 public import Turing.Machine.Binary.StateEncoding
 
+open Turing.Logic.Membership
+
 /-! Generate a closed membership sentence for halting from a blank tape. -/
 
 @[expose] public section
@@ -14,18 +16,18 @@ open Turing.Machine.Binary (Transition)
 
 variable {V : Type u} (E : V → V → Prop)
 
-def BlankStart (start : Nat) (zero : V) (c : Internal.Configuration V) : Prop :=
+def BlankStart (start : Nat) (zero : V) (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   (if start = 0 then c.state = zero else Numeral E start c.state) ∧
     c.left = zero ∧ c.right = zero
 
 /-- The current state and scanned bit select an undefined entry. -/
 def MissingBinaryRow {Q : Type} (code : Q ↪ Nat) (table : Transition Q)
-    (c : Internal.Configuration V) : Prop :=
+    (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   ∃ q b tail, table q b = none ∧ Numeral E (code q) c.state ∧ BitCons E b tail c.right
 
 end Turing.SetTheory.Arithmetic
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary (Transition StateEncoding)
@@ -33,7 +35,7 @@ open Turing.Machine.Binary (Transition StateEncoding)
 variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
 
 /-- The initial stacks are the time-zero object. A zero start code uses that object directly. -/
-def blankStart (start z : Nat) (c : Levels) : SetFormula :=
+def blankStart (start z : Nat) (c : Levels) : UncheckedSetFormula :=
   allOf [if start = 0 then eq c.state z else numeral start c.state,
     eq c.left z, eq c.right z]
 
@@ -46,11 +48,11 @@ private theorem mem_missingRows (covers : ∀ q, q ∈ states) (q : Q) (b : Bool
     (q, b) ∈ missingRows states table ↔ table q b = none := by
   cases b <;> simp [missingRows, covers]
 
-def missingRow (c : Levels) (arm : Q × Bool) : SetFormula :=
+def missingRow (c : Levels) (arm : Q × Bool) : UncheckedSetFormula :=
   someSet fun tail => both (numeral (code arm.1) c.state) (bitCons arm.2 tail c.right)
 
 /-- Disjoin the state and scanned-symbol tests for undefined entries. -/
-def missingRowFormula (c : Levels) : SetFormula :=
+def missingRowFormula (c : Levels) : UncheckedSetFormula :=
   anyOf ((missingRows states table).map (missingRow code c))
 
 theorem scope_blankStart (start : Nat) {d z : Nat} {c : Levels}
@@ -125,4 +127,4 @@ theorem eval_finBinaryHalting {n : Nat} (table : Transition (Fin n)) (start : Fi
         (BlankStart E start.val) (MissingBinaryRow E Fin.valEmbedding table) :=
   eval_binaryHalting (.fin n) table start E valuation
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

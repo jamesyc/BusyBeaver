@@ -1,5 +1,7 @@
 module
 public import Turing.Arithmetic.TranslateFormula
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -37,7 +39,7 @@ theorem induction (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ 1) (params : ξ �
       P x.val ↔ p.Eval (fun _ => x) params :=
     translateFormula_eval D p (.named D.omega) _ _ _ _ params rfl (fun _ => rfl) (fun _ => rfl)
   obtain ⟨cut,spec⟩ := L.schemas.separation R describes D.omega (K).empty
-  have inductiveCut : Internal.Inductive E cut := by
+  have inductiveCut : Turing.SetTheory.Arithmetic.Inductive E cut := by
     have zeroIn : E (0 : D.Points).val cut := (spec _).mpr
       ⟨(0 : D.Points).property,(meaning 0).mpr zero⟩
     refine ⟨⟨(K).empty,(K).empty_mem,zeroIn⟩,fun x hx => ?_⟩

@@ -21,7 +21,19 @@ namespace Turing.Machine.Offset
 with the least significant digit. Zero means no row. A move is a digit
 `1 + 4*q + 2*d + b`, writing bit `b` and entering state `q`.
 Direction `d = 1` moves right. -/
-abbrev Table := Nat
+structure Table where
+  bits : Nat
+  deriving DecidableEq, Repr
+
+/-- A digit in the eleven-bit offset encoding. Its type excludes carry into the next row. -/
+abbrev Row := Fin 2048
+
+/-- Decode a literal in this format. Other packed formats require their own constructor. -/
+def Table.ofBits (bits : Nat) : Table := ⟨bits⟩
+
+/-- Pack bounded rows, with row zero in the least significant position. -/
+def Table.ofRows (rows : List Row) : Table :=
+  ⟨rows.foldr (fun row rest => row.val + 2048 * rest) 0⟩
 
 structure Config where
   state : Nat
@@ -34,14 +46,14 @@ def bit (n : Nat) : Bool := n % 2 == 1
 def push (b : Bool) (tail : Nat) : Nat := b.toNat + 2 * tail
 
 def digit (table : Table) (index : Nat) : Nat :=
-  table / 2048 ^ index % 2048
+  table.bits / 2048 ^ index % 2048
 
 def row (table : Table) (q : Nat) (read : Bool) : Nat :=
   digit table (2 * q + read.toNat)
 
 /-- Shift-based lookup for finite verifiers that repeatedly read the same literal. -/
 def rowFast (table : Table) (q : Nat) (read : Bool) : Nat :=
-  (table >>> (11 * (2 * q + read.toNat))) % 2048
+  (table.bits >>> (11 * (2 * q + read.toNat))) % 2048
 
 theorem rowFast_eq (table : Table) (q : Nat) (read : Bool) :
     rowFast table q read = row table q read := by
@@ -116,13 +128,42 @@ theorem halts_iff_of_run {table : Table} {m : Nat} {c d : Config}
     exact ⟨m + k, e, by rw [run_add, prefixRun]; exact visit, stop⟩
 
 /-- Encoding of a nonterminal row in the literal table. -/
-def transition (write right : Bool) (next : Nat) : Nat :=
+def transitionCode (write right : Bool) (next : Nat) : Nat :=
   4 * next + 2 * right.toNat + write.toNat + 1
 
+/-- Construct a nonterminal digit only when all fields fit. The offset makes
+`write = right = true, next = 511` unrepresentable even though 511 fits nine bits. -/
+def transition (write right : Bool) (next : Nat) : Option Row :=
+  if bound : transitionCode write right next < 2048 then
+    some ⟨transitionCode write right next, bound⟩
+  else none
+
+theorem transition_some_iff {write right : Bool} {next : Nat} {row : Row} :
+    transition write right next = some row ↔ row.val = transitionCode write right next := by
+  unfold transition
+  split
+  · simp only [Option.some.injEq]
+    constructor
+    · intro h; exact congrArg Fin.val h.symm
+    · intro h; exact Fin.ext h.symm
+  · rename_i tooLarge
+    constructor
+    · intro impossible; cases impossible
+    · intro same; exact (tooLarge (same ▸ row.isLt)).elim
+
+theorem transition_fits {write right : Bool} {next : Nat} {row : Row}
+    (encoded : transition write right next = some row) : transitionCode write right next < 2048 := by
+  rw [← transition_some_iff.mp encoded]
+  exact row.isLt
+
+@[simp] theorem digit_ofRows_zero (first : Row) (rest : List Row) :
+    digit (Table.ofRows (first :: rest)) 0 = first.val := by
+  simp [digit, Table.ofRows, Nat.add_mod, Nat.mod_eq_of_lt first.isLt]
+
 theorem step_right {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write true t) (l r : Nat) :
+    (edge : row table q read = transitionCode write true t) (l r : Nat) :
     step table ⟨q, l, push read r⟩ = some ⟨t, push write l, r⟩ := by
-  simp only [step, bit_push, edge, transition]
+  simp only [step, bit_push, edge, transitionCode]
   have state : (4 * t + 2 * true.toNat + write.toNat) / 4 = t := by
     cases write <;> simp <;> omega
   have direction : bit ((4 * t + 2 * true.toNat + write.toNat) / 2) = true := by
@@ -132,9 +173,9 @@ theorem step_right {table : Table} {q t : Nat} {read write : Bool}
   simp only [move, direction, ite_true, cell, state, pop_push]
 
 theorem step_left {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (a : Bool) (l r : Nat) :
+    (edge : row table q read = transitionCode write false t) (a : Bool) (l r : Nat) :
     step table ⟨q, push a l, push read r⟩ = some ⟨t, l, push a (push write r)⟩ := by
-  simp only [step, bit_push, edge, transition]
+  simp only [step, bit_push, edge, transitionCode]
   have state : (4 * t + 2 * false.toNat + write.toNat) / 4 = t := by
     cases write <;> simp <;> omega
   have direction : bit ((4 * t + 2 * false.toNat + write.toNat) / 2) = false := by

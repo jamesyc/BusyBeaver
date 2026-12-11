@@ -1,7 +1,12 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Replacement.Syntax
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 theorem rep_nested (p : SetTheorySemiproposition 2) :
  Rewriting.subst (Rewriting.subst p ![(.bvar 1 : Semiterm Language.set Nat 2),.bvar 0])

@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Observed
 public import I0_387.SourceControl
 
+open Turing.RegisterMachine (write)
+
 /-! The four actual source readers use one shared split/restore/add proof. -/
 @[expose] public section
 namespace I0_387Native.Program
@@ -18,7 +20,7 @@ def restoreSite (site : Nat → Nat) : Nat → Nat
 def emitSite (site : Nat → Nat) : Nat → Nat
   | 0 => site 7 | 1 => site 8 | _ => site 9
 
-structure ReaderRows (p : Program Nat) (site : Nat → Nat) (src dst : Nat) : Prop where
+structure ReaderRows (p : Program Nat Nat) (site : Nat → Nat) (src dst : Nat) : Prop where
   split : Observes (splitCode src 6 7) p site 6
   restore : Observes (transferCode 7 src) p (restoreSite site) 3
   emit : Observes (transferCode 6 dst) p (emitSite site) 3

@@ -1,6 +1,8 @@
 module
-public import Turing.Theory.ZF.Foundation.Semantics.ToSource
+public import Turing.Logic.Membership.Foundation.Semantics.ToSource
 public import Turing.Theory.ZF.Foundation.Models.ProofEquivalence
+
+open Turing.Logic.Membership
 @[expose] public section
 /-! Checked Foundation bridge, with no added consistency or soundness assumption. -/
 namespace Turing.Theory.ZF
@@ -15,15 +17,14 @@ theorem models_foundationZF_of_satisfiesZF {V:Type} [SetStructure V] [Nonempty V
  let s:Nat→V:=fun _=>Classical.choice (inferInstance:Nonempty V)
  have he:=Turing.SetTheory.Representation.NDSemantics.source_sound (fun x y:V=>x∈y)
   h ht s
- have hf:=(Turing.SetTheory.Representation.FoundationBridge.toSource_eval (φ:Proposition Language.set) s).mpr he
+ have hf:=(Turing.Logic.Membership.Foundation.toSource_eval (φ:Proposition Language.set) s).mpr he
  have hs:(fun i:Fin 0=>s i.val)=(![]:Fin 0→V):=Subsingleton.elim _ _
  simpa only [Semiformula.eval_emb,hs,models_iff,Semiformula.Realize,Semiformula.Evalb] using hf
 
-alias challenge_model_to_foundation := models_foundationZF_of_satisfiesZF
 
 theorem consistent_iff_foundation :
  Consistent ↔ FFL.Entailment.Consistent (𝗭𝗙:SetTheory) := by
- have hb : (Turing.SetTheory.Representation.FoundationBridge.ofSource 0 (.bot : Formula)).univCl=(⊥:SetTheorySentence) := by
+ have hb : (Turing.Logic.Membership.Foundation.ofSource 0 (.bot : Formula)).univCl=(⊥:SetTheorySentence) := by
   change ((⊥:SetTheorySentence):Proposition Language.set).univCl=⊥
   exact Semiformula.univCl_coe_sentence _
  rw [Consistent,FFL.Entailment.consistent_iff_unprovable_bot]
@@ -45,7 +46,7 @@ theorem provable_of_valid_in_zf (p : Formula)
   intro V _ _ _
   rw [models_iff_proposition]
   intro s
-  apply (Turing.SetTheory.Representation.FoundationBridge.certificate_ofSource_eval p 0 ![] s).mpr
+  apply (Turing.Logic.Membership.Foundation.certificate_ofSource_eval p 0 ![] s).mpr
   exact valid V _
 
 end Turing.Theory.ZF

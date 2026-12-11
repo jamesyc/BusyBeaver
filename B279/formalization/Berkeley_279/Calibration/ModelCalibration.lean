@@ -10,7 +10,7 @@ namespace Berkeley_279.Native.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.RegisterMachine.ModelReachability
-open Turing.ModelMachine.Sigma1 Turing.ModelMachine.VMCorrectness
+open Turing.Arithmetic.Model Turing.ModelMachine.VMCorrectness
 open Turing.Arithmetic.NativePA Turing.RegisterMachine.ArithmeticBypass
 open Turing.ArithmeticMachine
 
@@ -80,7 +80,7 @@ theorem actual_halts_of_proof_search
     (haltsDef Berkeley_279.Machine.machine).val.Evalb (![] : Fin 0 → V) := by
   have run := Search.ArithmeticTree.arithRMHalts_of_halting (pam_models_PA (M := V)) halts
   have programs : Search.ArithmeticTree.arithmeticProgram = logicalProgramA := by
-    change Decoder.normalizedGraph.program id = _
+    change Decoder.normalizedGraph.programWithFallback id (fun _ => .halt) = _
     exact Decoder.normalized_program_eq
   rw [programs] at run
   have initial :

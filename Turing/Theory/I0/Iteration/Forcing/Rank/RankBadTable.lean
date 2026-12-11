@@ -4,13 +4,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.GenericSubsetAgreement
 public import Turing.Theory.I0.Iteration.Forcing.Rank.NameLedger
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel domainMem)
-open InverseReflection MembershipFormula RankGround
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
+open InverseReflection Turing.SetTheory.MembershipFormula RankGround
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -40,15 +43,15 @@ theorem bad_table_pool_truth {Q o one S : V} (laws : Iteration.OrderLaws Q o one
   exact (semantics.not.symm.trans (Formula.eval_negation _ _ _).symm).trans
     (pool_truth tr laws.2.1 G laws.1 badTableFormula v)
 
-theorem lower_rank_name_bounds {Q : V} (h : Ordinal V) (closed : RankStatement.SuccClosed h)
+theorem lower_rank_name_bounds {Q : V} (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed h)
     (supply : ∀ b ∈ h.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < h ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val) :
     ∀ β ∈ h.succ.val, rankNames Q β ⊆ cumulativeLevel h.val := by
   have strict (β : V) (hb : β ∈ h.val) : rankNames Q β ⊆ cumulativeLevel h.val := by
     obtain ⟨μ,bμ,μh,cl,reg,q⟩ := supply β hb
     let b := (h.ordinal.of_mem hb).toOrdinal
     have fit := rankNames_small μ cl reg q b bμ
-    exact subset_trans ((RankStage.level_transitive μ).transitive _ fit) (cumulativeLevel_mono μh.le)
+    exact subset_trans ((Turing.SetTheory.Rank.level_transitive μ).transitive _ fit) (cumulativeLevel_mono μh.le)
   intro β hb
   rcases mem_succ_iff.mp hb with eq | small
   · subst β
@@ -62,7 +65,7 @@ theorem lower_rank_name_bounds {Q : V} (h : Ordinal V) (closed : RankStatement.S
 lower rank and its power set in every generic extension. -/
 theorem bad_table_ledger_sound {Q o one h f S R r γ : V} (laws : Iteration.OrderLaws Q o one)
     (G : GroundGeneric Q (Refines o)) (height : Ordinal V) (name : h = height.val)
-    (closed : RankStatement.SuccClosed height) (qW : Q ⊆ cumulativeLevel height.val)
+    (closed : Turing.SetTheory.Rank.SuccClosed height) (qW : Q ⊆ cumulativeLevel height.val)
     (ledger : RankNameLedger (cumulativeLevel height.val) (℘ (cumulativeLevel height.val)) Q h height.succ.val f)
     (tr : IsTransitive S) (cert : ExactTable S Q o R) {p : V} (hp : G.holds p)
     (wn : V) (wEq : wn = value f h ×ˢ Q) (cn : V) (cEq : cn = ℘ wn ×ˢ Q)
@@ -77,7 +80,7 @@ theorem bad_table_ledger_sound {Q o one h f S R r γ : V} (laws : Iteration.Orde
   let j := check laws.2.1 G laws.1 one
   have read : value f h = rankNames Q height.val := by
     subst h
-    exact rankNameLedger_correct height rfl (RankStage.level_transitive height) qW
+    exact rankNameLedger_correct height rfl (Turing.SetTheory.Rank.level_transitive height) qW
       (fun x hx y hy => RelativeHierarchy.pair_at_limit height closed hx hy) ledger _ height.lt_succ
   have wValue : N.val wn = cumulativeLevel (j h) := by
     rw [wEq,read,name]

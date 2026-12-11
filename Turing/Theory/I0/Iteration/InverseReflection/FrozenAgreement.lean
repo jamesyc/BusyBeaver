@@ -6,9 +6,14 @@ public import Turing.Theory.I0.Iteration.InverseReflection.RootChoice
 public import Turing.Theory.I0.Iteration.InverseReflection.StageGeometry
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (pair_components_in)
@@ -61,7 +66,7 @@ theorem factor_omega_continuity {S k f h : V} (tr : IsTransitive S) (omegaS : (�
     SetTheoryMap.preservesFunction elem ω.defined (![] : Fin 0 → Subtype P)
   have initial : a ∈ b ^ (ω : Subtype P) := (class_function_iff _ _ _).mpr (omega.symm ▸ seq)
   have image : j a ∈ j b ^ (ω : Subtype P) := by
-    have moved := (SetTheoryMap.relation elem I0Theory.functionGraph_defines ![a,b,(ω : Subtype P)]).mp initial
+    have moved := (SetTheoryMap.relation elem Turing.SetTheory.Graphs.functionGraph_defines ![a,b,(ω : Subtype P)]).mp initial
     change j a ∈ j b ^ (j (ω : Subtype P)) at moved
     rwa [ωfix] at moved
   have extFn : value k f ∈ (j b).val ^ (ω : V) := by
@@ -263,7 +268,7 @@ set_option maxHeartbeats 1200000 in
 sequence. The first slot freezes every old source in the condition,
 and the second keeps the backward chart thread. -/
 theorem tower_prescription_sequence {S W old cuts p A C names stages : V}
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (sys : CarrierSystem S old) (sub : W ⊆ S) (nat : (ω : V) ⊆ W)
     (pairs : ∀ a ∈ W, ∀ b ∈ W, (⟨a,b⟩ₖ : V) ∈ W)
     (images : ∀ t ∈ (ω : V), ∀ x ∈ W, value (znth old t) x ∈ W)

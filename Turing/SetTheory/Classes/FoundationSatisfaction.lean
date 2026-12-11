@@ -1,5 +1,5 @@
 module
-public import Foundation.FirstOrder.SetTheory.Recursion
+public import Foundation.FirstOrder.SetTheory.Recursion.Seq
 public import Turing.SetTheory.Graphs.FoundationSyntax
 
 /-! First-order formulas for satisfaction of a set-coded formula word.

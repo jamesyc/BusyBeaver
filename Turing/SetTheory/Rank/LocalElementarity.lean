@@ -1,5 +1,7 @@
 module
 public import Turing.Equations.LocalAlgebra
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation

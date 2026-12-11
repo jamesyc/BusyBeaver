@@ -10,7 +10,7 @@ namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 theorem ofNat_mem_of_lt {m n : Nat} (before : m < n) : (m : V) ∈ (n : V) := by
   induction n generalizing m with

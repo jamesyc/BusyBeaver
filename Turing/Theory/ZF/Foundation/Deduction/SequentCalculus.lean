@@ -1,9 +1,13 @@
 module
 public import Turing.Theory.ZF.Foundation.Deduction.Negation
-public import Turing.Theory.ZF.Foundation.Syntax.Rewriting
+public import Turing.Logic.Membership.Foundation.Syntax.Rewriting
 public import Foundation.FirstOrder.LK.Basic
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder
 
 /-- A refutation continuation over the actual Foundation multiset sequent. -/
@@ -52,7 +56,7 @@ theorem external_derivation_refutes {Γ : LK.Sequent Language.set}
    exact ih Δ (fun q hq => hn q (Multiset.mem_add.mpr (Or.inl hq)))
  | verum =>
    intro Δ hn
-   exact ND.ie (hn .verum (by exact Multiset.mem_singleton.mpr rfl)) (nd_truth Δ)
+   exact ND.ie (hn .verum (by exact Multiset.mem_singleton.mpr rfl)) (ND.truth Δ)
  | @or Γ p q h ih =>
    intro Δ hn
    apply ih Δ

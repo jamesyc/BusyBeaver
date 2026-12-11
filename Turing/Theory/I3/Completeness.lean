@@ -1,15 +1,20 @@
 module
 public import Turing.Theory.ZF.SchemaScope
 public import Turing.Logic.Completeness
-public import Turing.Theory.I3.Model
+public import Turing.Theory.I3.NamedModels
+
+open Turing.Logic.Membership
 
 /-! Completeness and countable model existence for ZFC + I3. -/
 
 @[expose] public section
 
+open Turing.Theory.I3
+
 namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder
+open Turing.Theory.ZF (FixedAxiom fixed_closed separation_closed replacement_closed)
 
 theorem zfci3_closed {p : Formula} (h : ZFCI3Axiom p) : Closed p := by
   rcases h with (fixed | ⟨_,_,bound,rfl⟩ | ⟨_,_,bound,rfl⟩) | rfl | rfl

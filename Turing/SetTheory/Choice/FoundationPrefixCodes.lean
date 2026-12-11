@@ -18,7 +18,7 @@ namespace Turing.SetTheory.Choice
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 noncomputable def prefixTag (s : V) : V := ⟨∅, s⟩ₖ
 @[definability] theorem prefixTag_definable : ℒₛₑₜ-function₁[V] (prefixTag : V → V) := by

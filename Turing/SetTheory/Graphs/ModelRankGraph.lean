@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.ModelEnvelope
 public import Turing.SetTheory.Hulls.RankBounds
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory
@@ -38,9 +40,9 @@ variable {D w j : V} (emb : CodedSelfEmbedding w D j) (transitive : IsTransitive
 include emb transitive
 
 theorem fixes_hierarchy_level {bound i : V} (graphIn : hierarchyGraph bound ∈ D)
-    (graphFixed : Internal.At memRel j (hierarchyGraph bound) (hierarchyGraph bound))
-    (level : i ∈ bound) (fixed : Internal.At memRel j i i) :
-    Internal.At memRel j (hierarchy i) (hierarchy i) := by
+    (graphFixed : Turing.SetTheory.Arithmetic.At memRel j (hierarchyGraph bound) (hierarchyGraph bound))
+    (level : i ∈ bound) (fixed : Turing.SetTheory.Arithmetic.At memRel j i i) :
+    Turing.SetTheory.Arithmetic.At memRel j (hierarchy i) (hierarchy i) := by
   have entry := (hierarchyGraph_entry bound i _).mpr ⟨level,rfl⟩
   obtain ⟨iIn,hIn⟩ := hierarchyGraph_values_in transitive graphIn level
   let a : {x : V // x ∈ D} := ⟨i,iIn⟩
@@ -54,9 +56,9 @@ theorem fixes_hierarchy_level {bound i : V} (graphIn : hierarchyGraph bound ∈ 
 
 theorem fixes_below_hierarchy {bound : V} (ordinal : IsOrdinal bound)
     (graphIn : hierarchyGraph bound ∈ D)
-    (graphFixed : Internal.At memRel j (hierarchyGraph bound) (hierarchyGraph bound))
-    (ordinals : ∀ i ∈ bound, Internal.At memRel j i i) :
-    ∀ i ∈ bound, ∀ x ∈ hierarchy i, Internal.At memRel j x x := by
+    (graphFixed : Turing.SetTheory.Arithmetic.At memRel j (hierarchyGraph bound) (hierarchyGraph bound))
+    (ordinals : ∀ i ∈ bound, Turing.SetTheory.Arithmetic.At memRel j i i) :
+    ∀ i ∈ bound, ∀ x ∈ hierarchy i, Turing.SetTheory.Arithmetic.At memRel j x x := by
   letI := ordinal
   let P (i : V) : Prop := i ∈ bound → ∀ x ∈ hierarchy i, ⟨x,x⟩ₖ ∈ j
   have definable : ℒₛₑₜ-predicate P := by unfold P; definability

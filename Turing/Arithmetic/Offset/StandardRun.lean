@@ -54,15 +54,15 @@ private theorem modelOfNat_nat (n : Nat) [n.AtLeastTwo] :
 @[simp] theorem modelRem_nat (a b : Nat) : modelRem a b = Nat.mod a b :=
   Turing.ArithmeticMachine.remIn_nat a b
 
-theorem modelDigit_nat (table q r : Nat) :
+theorem modelDigit_nat (table : Table) (q r : Nat) :
     modelDigit table q r = Turing.Machine.Offset.row table q (Turing.Machine.Offset.bit r) := by
   simp only [modelDigit, modelDiv_nat, modelRem_nat, FFL.FirstOrder.Arithmetic.numeral_eq_natCast_app,
     FFL.FirstOrder.Arithmetic.natCast_nat, modelOfNat_nat, FFL.FirstOrder.Arithmetic.exp_nat_eq_two_pow,
     Turing.Machine.Offset.row, Turing.Machine.Offset.digit, bit_as_remainder]
   have power : Nat.pow 2 (11 * (2 * q + r.mod 2)) = Nat.pow 2048 (2 * q + r.mod 2) :=
     (pow_mul (2 : Nat) 11 (2 * q + r.mod 2))
-  change (table.div (Nat.pow 2 (11 * (2 * q + r.mod 2)))).mod 2048 =
-    (table.div (Nat.pow 2048 (2 * q + r.mod 2))).mod 2048
+  change (table.bits.div (Nat.pow 2 (11 * (2 * q + r.mod 2)))).mod 2048 =
+    (table.bits.div (Nat.pow 2048 (2 * q + r.mod 2))).mod 2048
   rw [power]
 
 theorem modelTick_nat (table : Table) (c : Config) :
@@ -89,7 +89,7 @@ theorem modelTick_nat (table : Table) (c : Config) :
       change 4 * r.div 2 + 2 * code.mod 2 + l.mod 2 = l.mod 2 + 2 * (code.mod 2 + 2 * r.div 2)
       omega
 
-theorem atTime_nat (table n : Nat) : atTime table n = encodeConfig (totalRun table n (blank 0)) := by
+theorem atTime_nat (table : Table) (n : Nat) : atTime table n = encodeConfig (totalRun table n (blank 0)) := by
   induction n with
   | zero => simp [encodeConfig, totalRun, blank, FFL.FirstOrder.Arithmetic.pair]
   | succ n ih => rw [atTime_succ, ih, modelTick_nat, totalRun_last]
@@ -127,7 +127,7 @@ theorem halts_iff_totalRun (table : Table) (start : Config) :
 
 /-- The arithmetic sentence says exactly that the supplied tape machine
 halts from the blank tape in the standard natural numbers. -/
-theorem haltsDef_nat (table : Nat) :
+theorem haltsDef_nat (table : Table) :
     (haltsDef table).val.Evalb (![] : Fin 0 → Nat) ↔ Halts table (blank 0) := by
   rw [haltsDef_eval, halts_iff_totalRun]
   simp only [atTime_nat, modelDigit_nat, encodeConfig, FFL.FirstOrder.Arithmetic.pi₁_pair, FFL.FirstOrder.Arithmetic.pi₂_pair, step_none_iff_row]

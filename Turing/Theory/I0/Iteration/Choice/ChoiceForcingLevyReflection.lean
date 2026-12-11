@@ -3,12 +3,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyRank
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrderReflection
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open InverseReflection (edgeDef pairDef edge_defines pair_defines edge_bounded pair_bounded bex_bound ball_bound imp_bound bounded_set_absolute)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel pair_components_in domainMem)
+open Turing.SetTheory.Coding.ZFModel (pair_components_in domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -49,7 +52,7 @@ private theorem condition_of_witness {p γ X D Z α f : V} (h : Witness p γ X D
     obtain ⟨j,_,a,_,eq,law⟩ := keys _ hk
     exact (kpair_inj eq).2.symm ▸ law y hy hit
 
-private theorem witnesses_in_rank (θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+private theorem witnesses_in_rank (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     {p γ X : V} (hp : p ∈ cumulativeLevel θ.val) (hg : γ ∈ cumulativeLevel θ.val)
     (h : p ∈ levy γ X) :
     ∃ D ∈ cumulativeLevel θ.val, ∃ Z ∈ cumulativeLevel θ.val, ∃ α ∈ cumulativeLevel θ.val,
@@ -57,14 +60,14 @@ private theorem witnesses_in_rank (θ : Ordinal V) (closed : RankStatement.SuccC
   obtain ⟨typed,fp,⟨α,hα,f,ff,onto⟩,legal⟩ := mem_levy.mp h
   letI := fp
   obtain ⟨b,hb,small⟩ := (mem_cumulativeLevel θ).mp hp
-  have parts {x y : V} (hit : (⟨x,y⟩ₖ : V) ∈ p) := pair_components_in (RankStage.level_transitive (θ.ordinal.of_mem hb).toOrdinal) (small _ hit)
+  have parts {x y : V} (hit : (⟨x,y⟩ₖ : V) ∈ p) := pair_components_in (Turing.SetTheory.Rank.level_transitive (θ.ordinal.of_mem hb).toOrdinal) (small _ hit)
   have dIn : domain p ∈ cumulativeLevel θ.val := (mem_cumulativeLevel θ).mpr ⟨b,hb,fun x hx => by
     obtain ⟨y,hit⟩ := mem_domain_iff.mp hx
     exact (parts hit).1⟩
   have zIn : range p ∈ cumulativeLevel θ.val := (mem_cumulativeLevel θ).mpr ⟨b,hb,fun y hy => by
     obtain ⟨x,hit⟩ := mem_range_iff.mp hy
     exact (parts hit).2⟩
-  have aIn := (RankStage.level_transitive θ).transitive γ hg α hα
+  have aIn := (Turing.SetTheory.Rank.level_transitive θ).transitive γ hg α hα
   obtain ⟨c,hc,bound⟩ := (mem_cumulativeLevel θ).mp (product_in_limit θ closed aIn dIn)
   refine ⟨_,dIn,_,zIn,α,aIn,f,(mem_cumulativeLevel θ).mpr ⟨c,hc,subset_trans (subset_prod_of_mem_function ff) bound⟩,
     IsFunction.mem_function p,hα,ff,?_,?_⟩
@@ -79,13 +82,13 @@ private theorem witnesses_in_rank (θ : Ordinal V) (closed : RankStatement.SuccC
 private def conditionExpr : SetTheorySemisentence 3 :=
   “p γ X. ∃ D Z α f, !levyWitness p γ X D Z α f”
 
-private theorem condition_in_stage (θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+private theorem condition_in_stage (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     (v : Fin 3 → Domain (fun x y : V => x ∈ y) (cumulativeLevel θ.val)) :
     conditionExpr.Evalb v ↔ (v 0).val ∈ levy (v 1).val (v 2).val := by
   let Pt := Domain (fun x y : V => x ∈ y) (cumulativeLevel θ.val)
   have raw : conditionExpr.Evalb v ↔ ∃ D Z α f : Pt, levyWitness.Evalb ![v 0,v 1,v 2,D,Z,α,f] := by
     simp [conditionExpr,Pt,Semiformula.Evalb.eq_1,Matrix.comp_vecCons',Matrix.vec_single_eq_const,Function.comp_def,-Subtype.exists]
-  have reads (D Z α f : Pt) := (bounded_set_absolute (RankStage.level_transitive θ) levyWitness_bounded ![v 0,v 1,v 2,D,Z,α,f]).trans (witness_read _)
+  have reads (D Z α f : Pt) := (bounded_set_absolute (Turing.SetTheory.Rank.level_transitive θ) levyWitness_bounded ![v 0,v 1,v 2,D,Z,α,f]).trans (witness_read _)
   rw [raw]
   constructor
   · rintro ⟨D,Z,α,f,h⟩
@@ -94,27 +97,27 @@ private theorem condition_in_stage (θ : Ordinal V) (closed : RankStatement.Succ
     obtain ⟨D,hd,Z,hz,α,ha,f,hf,ok⟩ := witnesses_in_rank θ closed (v 0).property (v 1).property hp
     exact ⟨⟨D,hd⟩,⟨Z,hz⟩,⟨α,ha⟩,⟨f,hf⟩,(reads _ _ _ _).mpr ok⟩
 
-private theorem condition_rank (θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+private theorem condition_rank (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     {p γ X : V} (hg : γ ∈ cumulativeLevel θ.val) (hx : X ∈ cumulativeLevel θ.val)
     (hp : p ∈ levy γ X) : p ∈ cumulativeLevel θ.val := by
   obtain ⟨d,hd,sub⟩ := (mem_cumulativeLevel θ).mp hx
   have unionIn : ⋃ˢ X ∈ cumulativeLevel θ.val := (mem_cumulativeLevel θ).mpr ⟨d,hd,fun y hy => by
     obtain ⟨x,hx,hy⟩ := mem_sUnion_iff.mp hy
-    exact (RankStage.level_transitive (θ.ordinal.of_mem hd).toOrdinal).transitive x (sub _ hx) y hy⟩
+    exact (Turing.SetTheory.Rank.level_transitive (θ.ordinal.of_mem hd).toOrdinal).transitive x (sub _ hx) y hy⟩
   obtain ⟨c,hc,all⟩ := (mem_cumulativeLevel θ).mp (product_in_limit θ closed (product_in_limit θ closed hg hx) unionIn)
   exact (mem_cumulativeLevel θ).mpr ⟨c,hc,subset_trans (mem_levy.mp hp).1 all⟩
 
 /-- The condition set reflected from Col(γ,<X) is precisely the Levy
 forcing on the reflected width and coordinates. All short charts fit
 inside the source and target rank segments. -/
-theorem reflected_levy_conditions (b θ : Ordinal V) (bc : RankStatement.SuccClosed b) (tc : RankStatement.SuccClosed θ)
+theorem reflected_levy_conditions (b θ : Ordinal V) (bc : Turing.SetTheory.Rank.SuccClosed b) (tc : Turing.SetTheory.Rank.SuccClosed θ)
     (j : Domain (fun x y : V => x ∈ y) (cumulativeLevel b.val) → Domain (fun x y : V => x ∈ y) (cumulativeLevel θ.val))
     (elem : ∀ {n : Nat} (φ : Turing.FirstOrder.MembershipFragment.Formula n) v,
       φ.eval (domainMem (cumulativeLevel b.val)) v ↔ φ.eval (domainMem (cumulativeLevel θ.val)) (j ∘ v))
     (P γ X : Domain (fun x y : V => x ∈ y) (cumulativeLevel b.val))
     (image : (j P).val = levy (j γ).val (j X).val) : P.val = levy γ.val X.val := by
   let φ := MembershipFormula.lower conditionExpr id Empty.elim
-  have check (η : Ordinal V) (cl : RankStatement.SuccClosed η)
+  have check (η : Ordinal V) (cl : Turing.SetTheory.Rank.SuccClosed η)
       (v : Fin 3 → Domain (fun x y : V => x ∈ y) (cumulativeLevel η.val)) :
       φ.eval (domainMem (cumulativeLevel η.val)) v ↔ (v 0).val ∈ levy (v 1).val (v 2).val := by
     have lowered := MembershipFormula.lower_eval conditionExpr id Empty.elim v
@@ -127,7 +130,7 @@ theorem reflected_levy_conditions (b θ : Ordinal V) (bc : RankStatement.SuccClo
     exact member.trans ((check θ tc (j ∘ ![p,γ,X])).symm.trans ((elem φ ![p,γ,X]).symm.trans (check b bc ![p,γ,X])))
   apply mem_ext_iff.mpr
   intro p
-  exact ⟨fun hp => (actual ⟨p,(RankStage.level_transitive b).transitive _ P.property _ hp⟩).mp hp,
+  exact ⟨fun hp => (actual ⟨p,(Turing.SetTheory.Rank.level_transitive b).transitive _ P.property _ hp⟩).mp hp,
     fun hp => (actual ⟨p,condition_rank b bc γ.property X.property hp⟩).mpr hp⟩
 
 end Turing.SetTheory.Forcing.RankForcing

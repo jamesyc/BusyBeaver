@@ -1,14 +1,19 @@
 module
-public import Turing.Theory.I0.Iteration.Theory
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
 public import Turing.SetTheory.Forcing.Rank.Below
 public import Turing.SetTheory.Forcing.Rank.Separative
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -24,7 +29,7 @@ private theorem below_defines : ℒₛₑₜ-relation₄[V] Compatible via below
       Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 private def chainGuardDef : SetTheorySemisentence 5 :=
-  “s F S o a. !I0Theory.functionGraph s S a ∧ !range.dfn F s ∧
+  “s F S o a. !Turing.SetTheory.Graphs.functionGraph s S a ∧ !range.dfn F s ∧
     ∀ p ∈ F, ∀ q ∈ F, !belowDef S o p q ∨ !belowDef S o q p”
 
 private def chainGuardExpr := MembershipFormula.lower chainGuardDef id Empty.elim
@@ -36,7 +41,7 @@ private theorem chainGuard_eval (s F S o a : V) :
     simpa only [chainGuardExpr,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
       MembershipFormula.lower_eval (V := V) chainGuardDef id Empty.elim ![s,F,S,o,a]
   apply read.trans
-  simp [chainGuardDef,I0Theory.functionGraph_defines.iff,range.defined.iff,below_defines.iff,
+  simp [chainGuardDef,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,below_defines.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable [Countable V] {P Q o oq π one : V}

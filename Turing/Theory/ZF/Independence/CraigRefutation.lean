@@ -3,6 +3,8 @@ public import Turing.Logic.Refutation
 public import Turing.Theory.ZF.FoundationModels
 public import Turing.Theory.ZF.Independence.Theory.Refutation
 public import Turing.Theory.ZF.Independence.Theory.Consistency
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.ZF
@@ -12,29 +14,28 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.Entailment
 open FFL.FirstOrder.Arithmetic.Bootstrapping FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open Turing.Halting Turing.OmegaInterpretation Turing.Arithmetic.Interpretation
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 
 /-- The calibrated arithmetic theory's internal refutations compile into proofs
 of the falsity code in the seven-head checker. -/
-theorem checker_of_internal_refutation (ι : Interp ℒₛₑₜ) (hF : InterpFacts ι theoryU) (hMk : theoryU ⊢ markAx ι)
+theorem checker_of_internal_refutation (ι : Interp ℒₛₑₜ) (hF : InterpFacts ι theoryU) (hMk : theoryU ⊢ Turing.Arithmetic.Interpretation.markerSentence ι)
     {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
     (h : Bootstrapping.Provable (theoryT ι) (^⊥ : V)) : D.val.Evalb ![(1 : V)] := by
   obtain ⟨x, hx⟩ := stage_one (theoryT ι) hF (axStep ι) h
   have hex : Derivable theoryU (insert (^∃ (markAt ι (^#0 : V))) (0 : V)) := by
     have h1 := tprovable_iff_provable.mp (internal_provable_of_outer_provable (V := V) hMk)
     have h2 := internal_provable_iff_internal_derivable.mp h1
-    simpa [markAt_bvar, markAx, Sentence.quote_def, emptyset_def, tmpl_val, tq_eq] using h2
-  have hU : Bootstrapping.Provable theoryU (^⊥ : V) := refute_of_mark' ι hex hx
+    simpa [markAt_bvar, Turing.Arithmetic.Interpretation.markerSentence, Sentence.quote_def, emptyset_def, tmpl_val, tq_eq] using h2
+  have hU : Bootstrapping.Provable theoryU (^⊥ : V) := refute_of_marker_proof ι hex hx
   exact (provRules (M := V)).refutation theoryU
-    (fun p hp m => D_craig ((mem_craig_iff ℒₛₑₜ idFn p).mp hp) m) hU
+    (fun p hp m => D_craig ((mem_craig_iff ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity p).mp hp) m) hU
 
 /-- For any source sentence H, a checker-to-H implication on the naturals of
 each ZF model transports a source proof of ¬H to a proof of Con(T) in T. -/
-theorem consistency_of_checker_implication {H : Turing.Theory.ZF.Formula}
+theorem consistency_of_checker_implication {H : Turing.Logic.Membership.Formula}
     (forces : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
       (s : Nat → V), D.val.Evalb ![(1 : arithmeticTranslation.Model V)] →
-        Turing.Theory.ZF.eval (fun x y : V => x ∈ y) H s)
-    (hn : Turing.Theory.ZF.Provable (Turing.Theory.ZF.Neg H)) :
+        Turing.Logic.Membership.eval (fun x y : V => x ∈ y) H s)
+    (hn : Turing.Theory.ZF.Provable (Turing.Logic.Membership.Neg H)) :
     theoryT tmpl ⊢ (theoryT tmpl).standardProvability.con := by
   apply absorb
   apply SetTheory.complete.{0}

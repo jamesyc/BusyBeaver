@@ -8,7 +8,7 @@ public import Foundation.FirstOrder.SetTheory.ZF.Model
 /-! # Truth of the set-language translation in ZF models -/
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Calculus.SevenHead.Codes
+open Turing.Calculus.SevenHead.Codes
 
 /-! ## Evaluating codes -/
 

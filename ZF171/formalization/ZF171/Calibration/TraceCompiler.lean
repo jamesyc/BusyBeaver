@@ -12,7 +12,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding ZF171.FFLArithmetic
 open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
 open ConjectureMachines.Semantics.PA.Zf173
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Halting
+open Turing.Halting
 open ZF171.FFLCompactCodes
 variable {A : Type} [ORingStructure A] [A↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel A := FFLArithmetic.namedModel

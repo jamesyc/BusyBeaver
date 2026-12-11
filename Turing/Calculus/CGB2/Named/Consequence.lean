@@ -1,5 +1,7 @@
 module
 public import Turing.Calculus.CGB2.Named.Completeness
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Named.Debruijn

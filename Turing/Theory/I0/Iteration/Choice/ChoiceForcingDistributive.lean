@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingSurjection
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure InternalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -86,4 +90,4 @@ theorem meet_dense_sequence (γ : Ordinal V) {P p D : V} (start : p ∈ P)
   obtain ⟨q,hq,base,above⟩ := closed γ le_rfl s fn chain
   exact ⟨q,hq,base,fun i hi => opened i hi _ (each i hi).2.1 q hq (above i hi)⟩
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Truth.TruthData
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph
@@ -18,8 +20,8 @@ noncomputable def TruthData.toKey (N : SquareContext (ClassRelation.algebra E G)
   N.orderedPair d.omega (N.orderedPair d.domain (N.orderedPair d.atoms d.fallback))
 
 def TruthData.Reads (N : SquareContext (ClassRelation.algebra E G) V) (key : V) (d : TruthData V) : Prop :=
-  ∃ rest last, Internal.OrderedPair N.mem d.omega rest key ∧
-    Internal.OrderedPair N.mem d.domain last rest ∧ Internal.OrderedPair N.mem d.atoms d.fallback last
+  ∃ rest last, Turing.SetTheory.Arithmetic.OrderedPair N.mem d.omega rest key ∧
+    Turing.SetTheory.Arithmetic.OrderedPair N.mem d.domain last rest ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem d.atoms d.fallback last
 
 theorem TruthData.reads_key (N : SquareContext (ClassRelation.algebra E G) V) (d : TruthData V) :
     d.Reads N (d.toKey N) :=

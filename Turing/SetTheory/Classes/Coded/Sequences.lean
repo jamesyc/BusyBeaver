@@ -4,12 +4,15 @@ public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Graphs.DefinableClosure
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel cumulativeLevel_mono RelativeConstructible)
-open RankStage (level_succ)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -23,22 +26,22 @@ theorem pair_at_limit (limitRank : Ordinal V) (closed : ∀ β < limitRank, β.s
   let γ := max α β
   have small : γ < limitRank := max_lt_iff.mpr ⟨lowA, lowB⟩
   have xHere : x ∈ cumulativeLevel (γ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact subset_trans subX (cumulativeLevel_mono (le_max_left α β))
   have yHere : y ∈ cumulativeLevel (γ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact subset_trans subY (cumulativeLevel_mono (le_max_right α β))
   have both : ({x, y} : V) ∈ cumulativeLevel (γ.succ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     intro z hz
     rcases mem_insert.mp hz with rfl | same
     · exact xHere
     · exact (mem_singleton_iff.mp same).symm ▸ yHere
   have one : ({x} : V) ∈ cumulativeLevel (γ.succ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact fun z hz => (mem_singleton_iff.mp hz).symm ▸ xHere
   have higher : (⟨x, y⟩ₖ : V) ∈ cumulativeLevel (γ.succ.succ.succ : V) := by
-    rw [level_succ, mem_power_iff, kpair]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff, kpair]
     intro z hz
     rcases mem_insert.mp hz with rfl | same
     · exact one
@@ -52,7 +55,7 @@ theorem bounded_history_in_class {base A Y f : V} (limitRank : Ordinal V) (close
     (indices : A ⊆ cumulativeLevel (limitRank : V)) (values : Y ⊆ cumulativeLevel (limitRank : V))
     (function : f ∈ Y ^ A) : RelativeConstructible base f := by
   apply class_mem carrier
-  rw [level_succ, mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
   intro p inside
   obtain ⟨x, hx, y, hy, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function function p inside)
   exact pair_at_limit limitRank closed (indices x hx) (values y hy)
@@ -159,4 +162,4 @@ theorem class_restrict_val {g A Y : Subtype P} (function : g ∈ Y ^ A)
 
 end Absolute
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

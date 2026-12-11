@@ -6,6 +6,8 @@ public import Turing.SetTheory.Rank.FoundationLimitClosure
 successor-closed height. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -20,7 +22,7 @@ theorem Witness.seed_mem_carrier {height κ lower X U graph : V} (w : Witness he
     graph ∈ X := by
   rw [w.carrier]
   change graph ∈ cumulativeLevel w.heightOrdinal.toOrdinal.succ.val
-  rw [level_succ]
+  rw [Turing.SetTheory.Rank.level_succ]
   apply mem_power_iff.mpr
   intro p inGraph
   obtain ⟨x,hx,y,hy,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function w.restriction.1 p inGraph)

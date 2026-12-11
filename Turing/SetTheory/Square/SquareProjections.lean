@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.Square.SquarePairs
 public import Turing.Logic.History
+
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -28,7 +29,7 @@ theorem choice_on_single_row (S : SquareRepresentation M Point) (hM : M.Models p
 them single-valued on every input, while the indicated rows already have
 exactly one possible value at every actual pair code. -/
 theorem projections_of_selection (S : SquareRepresentation M Point)
-    (pairs : ∀ a b, ∃ p, Turing.Logic.FirstOrder.Internal.Pair (S.rel (M.constant .E)) a b p)
+    (pairs : ∀ a b, ∃ p, Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) a b p)
     (select : A → A)
     (functional : ∀ r p x y, S.rel (select r) p x → S.rel (select r) p y → x = y)
     (single : ∀ r p a, (∀ x, S.rel r p x ↔ x = a) → S.rel (select r) p a) :
@@ -115,7 +116,7 @@ theorem projections_of_selection (S : SquareRepresentation M Point)
   exact ⟨code, single common code a common_row, single second code b second_row⟩
 
 theorem quasi_projections (S : SquareRepresentation M Point) (hM : M.Models preceding)
-    (pairs : ∀ a b, ∃ p, Turing.Logic.FirstOrder.Internal.Pair (S.rel (M.constant .E)) a b p) :
+    (pairs : ∀ a b, ∃ p, Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) a b p) :
     Nonempty (QuasiProjections S) :=
   S.projections_of_selection pairs M.choice (fun r _ _ _ => S.choice_functional hM r)
     (S.choice_on_single_row hM)

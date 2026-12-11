@@ -1,8 +1,11 @@
 module
+public import Turing.SetTheory.Classes.FoundationSatisfaction
 public import Turing.SetTheory.Coding.AssignmentTuples
 public import Turing.SetTheory.Coding.SetSatisfaction
 
 @[expose] public section
+
+open Turing.SetTheory.Classes (preservesSatisfactionDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -17,13 +20,6 @@ def PreservesSatisfaction (d target j : V) : Prop :=
 
 def CodedElementary (d j : V) : Prop :=
   j ∈ assignments d ∧ PreservesSatisfaction d d j
-
-def preservesSatisfactionDef : SetTheorySemisentence 3 :=
-  “D target j. ∀ word, !formulaWordDef word →
-    ∀ length, !lh.dfn length word → ∀ index ∈ length,
-      ∀ arity, !arityDef arity word index → ∀ args, !tupleDef D args arity →
-        ∀ images, !readsTupleDef j args images →
-          (!satisfiesDef D word index args ↔ !satisfiesDef target word index images)”
 
 theorem preservesSatisfaction_defines :
     Defined (fun v : Fin 3 → V => PreservesSatisfaction (v 0) (v 1) (v 2)) preservesSatisfactionDef :=

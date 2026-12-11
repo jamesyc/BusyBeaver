@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Ground.GroundTerms
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc appendVector_cons appendVector_nil)
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

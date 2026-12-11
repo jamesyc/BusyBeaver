@@ -1,6 +1,8 @@
 module
 public import Berkeley_279.Statement
 public import Turing.Theory.ZF.PackedHalting
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Berkeley_279

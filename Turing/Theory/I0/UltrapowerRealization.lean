@@ -5,6 +5,9 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! Realize the local-collapse presentation from a definable evaluation. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (boundedCollection_of_zf)
+open Turing.SetTheory.Recursion (functionFromRelation)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

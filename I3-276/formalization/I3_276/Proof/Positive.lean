@@ -1,6 +1,10 @@
 module
 public import I3_276.Proof.InternalArithmetic
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 open I3_276.Shared
 
@@ -15,7 +19,7 @@ open Turing.Equations Turing.Machine.Packed Turing.Logic.FirstOrder
 theorem halting_provable_of_halts (halted : HaltsFrom machine blank) :
     ZFCI3Provable haltingSentence :=
   haltingSentence_reads_clock.provable_of_true (ArithmeticMachine.haltsDef machine).sigma_prop
-    ((ArithmeticMachine.haltsDef_nat_for machine).mpr halted)
+    ((ArithmeticMachine.eval_blankHalting_iff_halts machine).mpr halted)
 
 /-- Arithmetic Σ₁-soundness gives both directions of the positive
   truth/provability calibration, without any comparison to another machine. -/

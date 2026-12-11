@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Classes.Coded.Hierarchy
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.ZFModel
@@ -100,4 +102,4 @@ theorem class_power {X A : V} (inClass : RelativeConstructible X A) : RelativeCo
         ⟨α, α.ordinal, x.property⟩⟩)
   exact ⟨α.succ, α.succ.ordinal, (stage_successor X α).symm ▸ definable⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

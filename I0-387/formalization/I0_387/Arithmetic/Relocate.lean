@@ -18,10 +18,10 @@ open Turing.RegisterMachine.Observable (Program Instr successors)
 open I0_387.SourceControl
 open I0_387.Source.CounterMacros (alphabet start located compiled_size)
 
-def smallTargets : Option (Instr Nat) → Bool
+def smallTargets : Option (Instr Nat Nat) → Bool
   | none | some .halt => true
   | some (.inc _ next) => next < 64
-  | some (.dec _ yes no) => yes < 64 && no < 64
+  | some (.dec _ no yes) => yes < 64 && no < 64
 
 set_option maxHeartbeats 10000000 in
 private theorem local_targets : ∀ i : Fin 23, ∀ pc : Fin 63,
@@ -62,7 +62,7 @@ private theorem relocated_row {i next c entry rows pc op}
     (cont : I0_387.SourceControl.entry (i+1) = some next) (row : I0_387.Source.CounterMacros.code c pc = some op) :
     sourceStep (located i next pc) = (match op with
       | .inc r j => some (.inc r (located i next j))
-      | .dec r a b => some (.dec r (located i next a) (located i next b))
+      | .dec r b a => some (.dec r (located i next b) (located i next a))
       | .halt => none) := by
   simp [I0_387.Source.CounterMacros.code,compiled] at row
   have size := compiled_size compiled

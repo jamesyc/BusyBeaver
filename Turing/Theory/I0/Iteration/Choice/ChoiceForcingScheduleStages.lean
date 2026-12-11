@@ -5,11 +5,13 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.FirstCutoff
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualClosure
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice RankGround Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice RankGround Turing.Theory.I0.Iteration
 
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
@@ -65,7 +67,7 @@ widths come from admissibility and small forcing. At a limit the
 earlier admissible widths give actual closed quotients. -/
 theorem rank_schedule_total (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val) (seedRegular : RegularLength seed.val)
     (seedShort : ∀ t ∈ seed.val, HistoryChoice t) (len : Ordinal (Points height)) :
@@ -89,7 +91,7 @@ theorem rank_schedule_total (height : Ordinal V) {κ s : V} {j : V → V}
     exact schedule_successor_stage seed len k sw dom rows hi h reads naturals past full G
   have positive : (⊥ : Ordinal (Points height)) < i :=
     bot_lt_iff_ne_bot.mpr (fun eq => nz (congrArg Ordinal.val eq))
-  have limit : RankStatement.SuccClosed i := by
+  have limit : Turing.SetTheory.Rank.SuccClosed i := by
     intro k hk
     have le : k.succ ≤ i := fun t ht => by
       rcases mem_succ_iff.mp ht with rfl | earlier

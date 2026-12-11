@@ -29,14 +29,14 @@ def registerEquiv : Fin 9 ≃ Fin 9 where
     change ∀ r : Fin 9, physicalRegister (logicalRegister r) = r
     decide +kernel
 
-abbrev logicalProgram := graph.program id
-abbrev physicalProgram := graph.program physicalRegister
+abbrev logicalProgram := graph.programWithFallback id (fun _ => .halt)
+abbrev physicalProgram := graph.programWithFallback physicalRegister (fun _ => .halt)
 
 theorem rename_logical_program :
     logicalProgram.rename registerEquiv (Equiv.refl (Fin graph.size)) = physicalProgram := by
   funext pc
-  change (graph.program id pc).map physicalRegister id = graph.program physicalRegister pc
-  exact (graph.program_map physicalRegister pc).symm
+  change (graph.programWithFallback id (fun _ => .halt) pc).map physicalRegister id = graph.programWithFallback physicalRegister (fun _ => .halt) pc
+  exact (graph.program_map physicalRegister (fun _ => .halt) pc).symm
 
 /-- The source can retain clear-loop jumps even where the physical decoder
 inlines a decrement. Only the marked native sites apply that bypass. -/
@@ -44,7 +44,7 @@ theorem selective_bypass : Bypasses physicalProgram finiteCommand := by
   intro pc
   unfold finiteCommand
   split
-  · exact graph.inline_bypasses physicalRegister pc
+  · exact graph.inline_bypasses physicalRegister (fun _ => .halt) (by intros pc target impossible; cases impossible) pc
   · exact Or.inl rfl
 
 open Turing.RegisterMachine.NumericEmbedding

@@ -44,9 +44,9 @@ theorem fullRow_of_normalized {x y : M} (h : CodedPacked.Rewrite x y) :
 theorem physical_full_chain_of_selectorCollapse
     (collapse : (Calibration.TermWords.stagedAlgebra (M := M)).constant .D =
       Calibration.TermWords.stagedAlgebra.constant .J) :
-    ∃ n, Arithmetic.Chain FullRow n (selectorConst (M := M) 1) (selectorConst 0) := by
+    ∃ n, Turing.Arithmetic.InternalTrace.Chain FullRow n (selectorConst (M := M) 1) (selectorConst 0) := by
   obtain ⟨n,trace⟩ := CodedPacked.derives_of_selectorCollapse collapse
-  have path := Arithmetic.Chain.map trace ModelRelabel.word ModelRelabel.word_definable
+  have path := Turing.Arithmetic.InternalTrace.Chain.map trace ModelRelabel.word ModelRelabel.word_definable
     (fun _ _ h => fullRow_of_normalized h)
   have one : ModelRelabel.word (selectorConst (M := M) 1) = selectorConst 1 := by
     simpa [selectorConst,Calculus.tag] using ModelRelabel.word_app (M := M) 1 []

@@ -1,6 +1,8 @@
 module
 public import Turing.Theory.Berkeley.Movement
 public import Turing.SetTheory.Graphs.SelfCodeSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.Berkeley
@@ -16,7 +18,7 @@ local notation "memRel" => (fun x y : V => x ∈ y)
 private theorem decoded_output {D G H j : V} (transD : IsTransitive D)
     (records : ∀ p, p ∈ H ↔ ∃ x ∈ G, ∃ y, ⟨x,y⟩ₖ ∈ j ∧ p = {x,{y,D}})
     {a b : V} (aIn : a ∈ D) (bIn : b ∈ D)
-    (decode : Decoded memRel G H a b) : Internal.At memRel j a b := by
+    (decode : Decoded memRel G H a b) : Turing.SetTheory.Arithmetic.At memRel j a b := by
   obtain ⟨p,t,hp,ha,ht,hb,outside⟩ := decode
   obtain ⟨x,xG,y,edge,rfl⟩ := (records p).mp hp
   have markerOutside : ({y,D} : V) ∉ D := by
@@ -33,7 +35,7 @@ private theorem decoded_output {D G H j : V} (transD : IsTransitive D)
 
 private theorem decoded_holds {D G H j : V} (transD : IsTransitive D) (gIn : G ∈ D)
     (records : ∀ p, p ∈ H ↔ ∃ x ∈ G, ∃ y, ⟨x,y⟩ₖ ∈ j ∧ p = {x,{y,D}})
-    {x y : V} (inG : x ∈ G) (edge : Internal.At memRel j x y) :
+    {x y : V} (inG : x ∈ G) (edge : Turing.SetTheory.Arithmetic.At memRel j x y) :
     Decoded memRel G H x y := by
   have outside : ({y,D} : V) ∉ G := by
     intro hit
@@ -43,7 +45,7 @@ private theorem decoded_holds {D G H j : V} (transD : IsTransitive D) (gIn : G �
     by simp,by simp,by simp,outside⟩
 
 private theorem preserves_decoded {w D G j : V} (emb : CodedSelfEmbedding w D j)
-    (transD : IsTransitive D) (gIn : G ∈ D) (fixed : Internal.At memRel j G G)
+    (transD : IsTransitive D) (gIn : G ∈ D) (fixed : Turing.SetTheory.Arithmetic.At memRel j G G)
     (x y : {x : V // x ∈ D}) (input : Decoded memRel G G x.val y.val) :
     Decoded memRel G G (emb.image x).val (emb.image y).val := by
   obtain ⟨p,t,pG,xp,tp,yt,tG⟩ := input
@@ -58,7 +60,7 @@ private theorem preserves_decoded {w D G j : V} (emb : CodedSelfEmbedding w D j)
     (emb.preserves_mem x a).mp xp,(emb.preserves_mem b a).mp tp,
     (emb.preserves_mem y b).mp yt,noT⟩
 
-theorem graphSentence_of_movement {w : V} (omega : Internal.Omega memRel w)
+theorem graphSentence_of_movement {w : V} (omega : Turing.SetTheory.Arithmetic.Omega memRel w)
     (movement : HasMovingSet memRel w) : GraphSentenceMeaning memRel := by
   obtain ⟨a,moves⟩ := movement
   refine ⟨a,fun G => ?_⟩

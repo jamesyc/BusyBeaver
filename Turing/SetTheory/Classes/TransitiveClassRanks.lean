@@ -6,8 +6,7 @@ public section
 namespace Turing.SetTheory.Classes.TransitiveClass
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_defined
-  mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_defined mem_cumulativeLevel cumulativeLevel_mono)
 open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

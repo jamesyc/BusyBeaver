@@ -92,8 +92,25 @@ abbrev Theory := Formula → Prop
 namespace Theory
 def Derives (T : Theory) (p : Formula) : Prop :=
   ∃ Γ : Context, (∀ q ∈ Γ, T q) ∧ ND (.seq Γ p)
+def Consistent (T : Theory) : Prop := ¬T.Derives .bot
 end Theory
 end Turing.Logic.Membership
+end
+
+-- Turing/Logic/Membership/TheorySemantics.lean
+section
+namespace Turing.Logic.Membership
+variable {V : Type u} (mem : V → V → Prop)
+def Theory.Models (T : Theory) (E : V → V → Prop) : Prop :=
+  ∀ p, T p → ∀ s : Nat → V, eval E p s
+end Turing.Logic.Membership
+end
+
+-- Turing/Logic/Membership/Extensions.lean
+section
+namespace Turing.Logic.Membership.Theory
+def extend (base extra : Theory) : Theory := fun p => base p ∨ extra p
+end Turing.Logic.Membership.Theory
 end
 
 -- Turing/Logic/Membership/Equality.lean
@@ -108,24 +125,10 @@ end
 
 -- Turing/Theory/ZF/Axioms.lean
 section
+open Turing.Logic.Membership
 universe u
 namespace Turing.Theory.ZF
-export Turing.Logic.Membership
-  (Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row
-   shiftContext ND sourceIff allPrefix Closed Neg)
-namespace Formula
-export Turing.Logic.Membership.Formula (bot mem eq and or imp all ex)
-end Formula
-namespace Row
-export Turing.Logic.Membership.Row (seq branches)
-end Row
-namespace ND
-export Turing.Logic.Membership.ND
-  (ctx pc ii ie exp ci ce1 ce2 di1 di2 branchPair de wk allI allE exI exE)
-end ND
-end Turing.Theory.ZF
-namespace Turing.Theory.ZF
-export Turing.Logic.Membership (fixedRefl fixedSym fixedTrans fixedEqElem)
+open Turing.Logic.Membership
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))
 def fixedEmpty : Formula := (.ex (.all (.imp (.mem 0 1) (.bot))))
 def fixedPair : Formula := (.all (.all (.ex (.all (.and (.imp (.mem 0 1) (.or (.eq 0 3) (.eq 0 2))) (.imp (.or (.eq 0 3) (.eq 0 2)) (.mem 0 1)))))))
@@ -155,111 +158,87 @@ def Axiom (p:Formula):Prop:= FixedAxiom p ∨
 end Turing.Theory.ZF
 end
 
--- Turing/Logic/Membership/FirstOrder.lean
+-- Turing/Logic/Membership/UncheckedSetFormula.lean
 section
-namespace Turing.Logic.FirstOrder
-export Turing.Logic.Membership
-  (Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row
-   shiftContext ND sourceIff allPrefix Closed Neg)
-namespace Formula
-export Turing.Logic.Membership.Formula (bot mem eq and or imp all ex)
-end Formula
-namespace Row
-export Turing.Logic.Membership.Row (seq branches)
-end Row
-namespace ND
-export Turing.Logic.Membership.ND
-  (ctx pc ii ie exp ci ce1 ce2 di1 di2 branchPair de wk allI allE exI exE)
-end ND
-end Turing.Logic.FirstOrder
-end
-
--- Turing/Logic/SetFormulas.lean
-section
-namespace Turing.Logic.FirstOrder
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership
 abbrev UncheckedSetFormula := Nat → Formula
-abbrev SetFormula := UncheckedSetFormula
-namespace SetFormula
-def falsity : SetFormula := fun _ => .bot
-def eq (x y : Nat) : SetFormula := fun d => .eq (d - (x + 1)) (d - (y + 1))
-def mem (x y : Nat) : SetFormula := fun d => .mem (d - (x + 1)) (d - (y + 1))
-def both (p q : SetFormula) : SetFormula := fun d => .and (p d) (q d)
-def either (p q : SetFormula) : SetFormula := fun d => .or (p d) (q d)
-def implies (p q : SetFormula) : SetFormula := fun d => .imp (p d) (q d)
-def neg (p : SetFormula) : SetFormula := implies p falsity
-def iff (p q : SetFormula) : SetFormula := both (implies p q) (implies q p)
-def every (body : Nat → SetFormula) : SetFormula := fun d => .all (body d (d + 1))
-def someSet (body : Nat → SetFormula) : SetFormula := fun d => .ex (body d (d + 1))
-def eachIn (domain : Nat) (body : Nat → SetFormula) : SetFormula :=
+namespace UncheckedSetFormula
+def falsity : UncheckedSetFormula := fun _ => .bot
+def eq (x y : Nat) : UncheckedSetFormula := fun d => .eq (d - (x + 1)) (d - (y + 1))
+def mem (x y : Nat) : UncheckedSetFormula := fun d => .mem (d - (x + 1)) (d - (y + 1))
+def both (p q : UncheckedSetFormula) : UncheckedSetFormula := fun d => .and (p d) (q d)
+def either (p q : UncheckedSetFormula) : UncheckedSetFormula := fun d => .or (p d) (q d)
+def implies (p q : UncheckedSetFormula) : UncheckedSetFormula := fun d => .imp (p d) (q d)
+def neg (p : UncheckedSetFormula) : UncheckedSetFormula := implies p falsity
+def iff (p q : UncheckedSetFormula) : UncheckedSetFormula := both (implies p q) (implies q p)
+def every (body : Nat → UncheckedSetFormula) : UncheckedSetFormula := fun d => .all (body d (d + 1))
+def someSet (body : Nat → UncheckedSetFormula) : UncheckedSetFormula := fun d => .ex (body d (d + 1))
+def eachIn (domain : Nat) (body : Nat → UncheckedSetFormula) : UncheckedSetFormula :=
   every fun x => implies (mem x domain) (body x)
-def someIn (domain : Nat) (body : Nat → SetFormula) : SetFormula :=
+def someIn (domain : Nat) (body : Nat → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun x => both (mem x domain) (body x)
-def allOf : List SetFormula → SetFormula
+def allOf : List UncheckedSetFormula → UncheckedSetFormula
   | [] => neg falsity
   | p :: ps => both p (allOf ps)
-def anyOf : List SetFormula → SetFormula
+def anyOf : List UncheckedSetFormula → UncheckedSetFormula
   | [] => falsity
   | p :: ps => either p (anyOf ps)
-def empty (a : Nat) : SetFormula :=
+def empty (a : Nat) : UncheckedSetFormula :=
   every fun x => neg (mem x a)
-def subset (a b : Nat) : SetFormula :=
+def subset (a b : Nat) : UncheckedSetFormula :=
   eachIn a fun x => mem x b
-def successor (a b : Nat) : SetFormula :=
+def successor (a b : Nat) : UncheckedSetFormula :=
   every fun x => iff (mem x b) (either (mem x a) (eq x a))
-def numeral : Nat → Nat → SetFormula
+def numeral : Nat → Nat → UncheckedSetFormula
   | 0, a => empty a
   | n + 1, a => someSet fun b => both (numeral n b) (successor b a)
-def unorderedPair (a b p : Nat) : SetFormula :=
+def unorderedPair (a b p : Nat) : UncheckedSetFormula :=
   every fun x => iff (mem x p) (either (eq x a) (eq x b))
-def orderedPair (a b p : Nat) : SetFormula :=
+def orderedPair (a b p : Nat) : UncheckedSetFormula :=
   someSet fun singleton => someSet fun double =>
     allOf [unorderedPair a a singleton, unorderedPair a b double, unorderedPair singleton double p]
-def graphValue (graph x y : Nat) : SetFormula :=
+def graphValue (graph x y : Nat) : UncheckedSetFormula :=
   someIn graph fun p => orderedPair x y p
-def functionOn (graph domain : Nat) : SetFormula :=
+def functionOn (graph domain : Nat) : UncheckedSetFormula :=
   both
     (eachIn graph fun p => someIn domain fun x => someSet fun y => orderedPair x y p)
     (eachIn domain fun x => someSet fun y =>
       both (graphValue graph x y) (every fun z => implies (graphValue graph x z) (eq z y)))
-def functionInto (graph domain codomain : Nat) : SetFormula :=
+def functionInto (graph domain codomain : Nat) : UncheckedSetFormula :=
   both (functionOn graph domain)
     (eachIn domain fun x => every fun y => implies (graphValue graph x y) (mem y codomain))
-def inductiveSet (a : Nat) : SetFormula :=
+def inductiveSet (a : Nat) : UncheckedSetFormula :=
   both (someIn a empty) (eachIn a fun x => someIn a (successor x))
-def omegaSet (w : Nat) : SetFormula :=
+def omegaSet (w : Nat) : UncheckedSetFormula :=
   both (inductiveSet w) (every fun a => implies (inductiveSet a) (subset w a))
-def transitive (a : Nat) : SetFormula :=
+def transitive (a : Nat) : UncheckedSetFormula :=
   eachIn a fun x => subset x a
-def ordinal (a : Nat) : SetFormula :=
+def ordinal (a : Nat) : UncheckedSetFormula :=
   both (transitive a) (eachIn a transitive)
-def hierarchy (graph domain : Nat) : SetFormula :=
+def hierarchy (graph domain : Nat) : UncheckedSetFormula :=
   both (functionOn graph domain)
     (eachIn domain fun b => every fun stage => implies (graphValue graph b stage)
       (every fun x => iff (mem x stage)
         (someIn b fun a => someSet fun earlier => both (graphValue graph a earlier) (subset x earlier))))
-def rank (height stage : Nat) : SetFormula :=
+def rank (height stage : Nat) : UncheckedSetFormula :=
   both (ordinal height)
     (someSet fun domain => someSet fun graph =>
       allOf [successor height domain, hierarchy graph domain, graphValue graph height stage])
-end SetFormula
-namespace UncheckedSetFormula
-export SetFormula (falsity eq mem both either implies neg iff every someSet eachIn someIn
-  allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn
-  functionInto inductiveSet omegaSet transitive ordinal hierarchy rank)
 end UncheckedSetFormula
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership
 end
 
 -- Turing/SetTheory/Classes/CodedSatisfaction.lean
 section
-namespace Turing.Logic.FirstOrder
-open SetFormula
-def syntaxRow (rows i : Nat) (body : Nat → Nat → Nat → SetFormula) : SetFormula :=
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership.UncheckedSetFormula
+def syntaxRow (rows i : Nat) (body : Nat → Nat → Nat → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun row => someSet fun tag => someSet fun operands =>
     someSet fun first => someSet fun second =>
       allOf [graphValue rows i row, orderedPair tag operands row,
         orderedPair first second operands, body tag first second]
-def validRow (arity i tag first second : Nat) : SetFormula :=
+def validRow (arity i tag first second : Nat) : UncheckedSetFormula :=
   anyOf [
     allOf [numeral 0 tag, mem first arity, mem second arity],
     allOf [numeral 1 tag, mem first arity, mem second arity],
@@ -267,17 +246,17 @@ def validRow (arity i tag first second : Nat) : SetFormula :=
     allOf [numeral 3 tag, mem first i, mem second i],
     allOf [numeral 4 tag, mem first arity, mem second i]
   ]
-def syntaxCode (w arity count rows : Nat) : SetFormula :=
+def syntaxCode (w arity count rows : Nat) : UncheckedSetFormula :=
   allOf [mem arity w, mem count w, neg (empty count), functionOn rows count,
     eachIn count fun i => syntaxRow rows i fun tag first second =>
       allOf [mem first w, mem second w, validRow arity i tag first second]]
-def agreesAway (arity old new index : Nat) : SetFormula :=
+def agreesAway (arity old new index : Nat) : UncheckedSetFormula :=
   eachIn arity fun i => implies (neg (eq i index))
     (every fun x => iff (graphValue old i x) (graphValue new i x))
-def atomicTruth (relation : Nat → Nat → SetFormula) (env first second : Nat) : SetFormula :=
+def atomicTruth (relation : Nat → Nat → UncheckedSetFormula) (env first second : Nat) : UncheckedSetFormula :=
   someSet fun x => someSet fun y =>
     allOf [graphValue env first x, graphValue env second y, relation x y]
-def rowTruth (arity stage sat env tag first second : Nat) : SetFormula :=
+def rowTruth (arity stage sat env tag first second : Nat) : UncheckedSetFormula :=
   anyOf [
     both (numeral 0 tag) (atomicTruth eq env first second),
     both (numeral 1 tag) (atomicTruth mem env first second),
@@ -288,14 +267,14 @@ def rowTruth (arity stage sat env tag first second : Nat) : SetFormula :=
         allOf [functionInto amended arity stage, agreesAway arity env amended first,
           graphValue sat second amended])
   ]
-def truthSet (arity count rows stage sat : Nat) : SetFormula :=
+def truthSet (arity count rows stage sat : Nat) : UncheckedSetFormula :=
   eachIn count fun i => every fun env => implies (functionInto env arity stage)
     (syntaxRow rows i fun tag first second =>
       iff (graphValue sat i env) (rowTruth arity stage sat env tag first second))
-def mappedAssignment (arity embedding source target : Nat) : SetFormula :=
+def mappedAssignment (arity embedding source target : Nat) : UncheckedSetFormula :=
   eachIn arity fun i => every fun x => every fun y =>
     implies (both (graphValue source i x) (graphValue embedding x y)) (graphValue target i y)
-def elementaryOnRank (w stage embedding : Nat) : SetFormula :=
+def internallyElementaryOn (w stage embedding : Nat) : UncheckedSetFormula :=
   every fun arity => every fun count => every fun rows =>
     implies (syntaxCode w arity count rows)
       (someSet fun sat =>
@@ -304,7 +283,7 @@ def elementaryOnRank (w stage embedding : Nat) : SetFormula :=
             implies (allOf [functionInto source arity stage, functionInto target arity stage,
                 mappedAssignment arity embedding source target])
               (iff (graphValue sat i source) (graphValue sat i target))))
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Turing/SetTheory/Arithmetic/Internal.lean
@@ -353,8 +332,7 @@ section
 namespace Turing.Logic.FirstOrder.Internal
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
-export Turing.SetTheory.Arithmetic
-  (Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons)
+open Turing.SetTheory.Arithmetic
 structure Configuration (V : Type u) where
   state : V
   left : V
@@ -398,11 +376,18 @@ def SigmaFormula.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] [LT V] :
    if pos then P else ¬P
  | .conj p q,s=>p.value s ∧ q.value s
  | .disj p q,s=>p.value s ∨ q.value s
- | .exists_ p,s=>∃x,p.value (pushValue s x)
- | .forallLt b p,s=>∀x,x<b.value s→p.value (pushValue s x)
+ | .exists_ p,s=>∃x,p.value (fun | 0 => x | n + 1 => s n)
+ | .forallLt b p,s=>∀x,x<b.value s→p.value (fun | 0 => x | n + 1 => s n)
 abbrev ArithTerm.natValue (t : ArithTerm) (s : Nat → Nat) : Nat := t.value s
 abbrev SigmaFormula.natEval (φ : SigmaFormula) (s : Nat → Nat) : Prop := φ.value s
-open Internal
+end Turing.Logic.FirstOrder
+end
+
+-- Turing/SetTheory/Arithmetic/SigmaEvaluation.lean
+section
+open Turing.Logic.Membership
+namespace Turing.Logic.FirstOrder
+open Turing.SetTheory.Arithmetic
 def ArithTerm.graph {V:Type u} (E:V→V→Prop):ArithTerm→(Nat→V)→V→Prop
  | .zero,_,z=>Numeral E 0 z
  | .one,_,z=>Numeral E 1 z
@@ -414,55 +399,81 @@ def SigmaFormula.internalEval {V:Type u} (E:V→V→Prop):SigmaFormula→(Nat→
    (if pos then (if eq then a=b else E a b) else ¬(if eq then a=b else E a b))
  | .conj p q,s=>p.internalEval E s ∧ q.internalEval E s
  | .disj p q,s=>p.internalEval E s ∨ q.internalEval E s
- | .exists_ p,s=>∃x:V,NatObject E x ∧ p.internalEval E (pushValue s x)
+ | .exists_ p,s=>∃x:V,NatObject E x ∧ p.internalEval E (Turing.Logic.Membership.pushValue s x)
  | .forallLt b p,s=>∃bound,b.graph E s bound ∧
-   ∀x:V,NatObject E x→E x bound→p.internalEval E (pushValue s x)
+   ∀x:V,NatObject E x→E x bound→p.internalEval E (Turing.Logic.Membership.pushValue s x)
 end Turing.Logic.FirstOrder
 end
 
--- Turing/Theory/Berkeley/Axiom.lean
+-- Turing/Logic/Membership/ArithmeticSoundness.lean
 section
+namespace Turing.Logic.Membership
+structure ArithmeticReading (S : Type) where
+  closed : S → Prop
+  standard : S → (Nat → Nat) → Prop
+  internal : S → {V : Type} → (V → V → Prop) → (Nat → V) → Prop
+namespace ArithmeticReading
+variable {S : Type} (R : ArithmeticReading S) (T : Theory)
+def Represents (φ : S) (ψ : Formula) : Prop :=
+  Closed ψ ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → T.Models E →
+    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
+      (eval E ψ s ↔ R.internal φ E env)
+def Sound : Prop := ∀ φ, R.closed φ → ∀ ψ, R.Represents T φ ψ →
+  T.Derives ψ → ∀ s, R.standard φ s
+end ArithmeticReading
+end Turing.Logic.Membership
+end
+
+-- Turing/Logic/Membership/SigmaReading.lean
+section
+open Turing.Logic.Membership
+namespace Turing.Logic.FirstOrder
+def sigmaReading : Turing.Logic.Membership.ArithmeticReading SigmaFormula where
+  closed p := p.bound 0
+  standard := SigmaFormula.natEval
+  internal := fun p => p.internalEval
+end Turing.Logic.FirstOrder
+end
+
+-- Turing/Theory/Berkeley/Sentence.lean
+section
+open Turing.Logic.Membership
 namespace Turing.Theory.Berkeley
-open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
-def bijection (graph domain range : Nat) : SetFormula :=
+open Turing.Logic.Membership.UncheckedSetFormula
+def bijection (graph domain range : Nat) : UncheckedSetFormula :=
   allOf [functionInto graph domain range,
     eachIn range fun y => someIn domain fun x => graphValue graph x y,
     eachIn domain fun x => eachIn domain fun y => every fun z =>
       implies (both (graphValue graph x z) (graphValue graph y z)) (eq x y)]
-def initialOrdinal (delta : Nat) : SetFormula :=
+def initialOrdinal (delta : Nat) : UncheckedSetFormula :=
   both (ordinal delta)
     (eachIn delta fun alpha => every fun graph => neg (bijection graph alpha delta))
-def criticalPoint (embedding kappa : Nat) : SetFormula :=
+def criticalPoint (embedding kappa : Nat) : UncheckedSetFormula :=
   both (eachIn kappa fun alpha => graphValue embedding alpha alpha)
     (someSet fun image => both (graphValue embedding kappa image) (neg (eq kappa image)))
-def berkeleyAt (omega delta : Nat) : SetFormula :=
+def berkeleyAt (omega delta : Nat) : UncheckedSetFormula :=
   allOf [omegaSet omega, initialOrdinal delta, subset omega delta,
     every fun domain => implies (both (transitive domain) (mem delta domain))
       (eachIn delta fun eta => someSet fun embedding => someIn delta fun kappa =>
         allOf [mem eta kappa, functionInto embedding domain domain,
-          elementaryOnRank omega domain embedding, criticalPoint embedding kappa])]
+          internallyElementaryOn omega domain embedding, criticalPoint embedding kappa])]
 def berkeleyAxiom : Formula := (someSet fun omega => someSet fun delta => berkeleyAt omega delta) 0
-def Axiom (p : Formula) : Prop := Turing.Theory.ZF.Axiom p ∨ p = berkeleyAxiom
-def Provable (p : Formula) : Prop := Turing.Logic.Membership.Theory.Derives Axiom p
-def Consistent : Prop := ¬Provable .bot
-def Model {V : Type} (mem : V → V → Prop) : Prop :=
-  ∀ p, Axiom p → ∀ s : Nat → V, eval mem p s
 end Turing.Theory.Berkeley
 end
 
--- Turing/Theory/Berkeley/Soundness.lean
+-- Turing/Theory/Berkeley/Extension.lean
 section
 namespace Turing.Theory.Berkeley
-open Turing.Logic.FirstOrder
-def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
-  Closed sentence ∧ ∀ (V : Type) (mem : V → V → Prop), Nonempty V → Model mem →
-    ∀ (s env : Nat → V), (∀ i, Internal.NatObject mem (env i)) →
-      (eval mem sentence s ↔ phi.internalEval mem env)
-def ArithmeticSigma1Sound : Prop :=
-  ∀ phi : SigmaFormula, phi.bound 0 → ∀ sentence : Formula,
-    RepresentsArithmetic phi sentence → Provable sentence →
-      ∀ env : Nat → Nat, phi.natEval env
+def withBerkeley (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
+  base.extend (· = berkeleyAxiom)
+end Turing.Theory.Berkeley
+end
+
+-- Turing/Theory/Berkeley/ZF.lean
+section
+open Turing.Logic.Membership
+namespace Turing.Theory.Berkeley
+def zfBerkeley : Turing.Logic.Membership.Theory := withBerkeley Turing.Theory.ZF.Axiom
 end Turing.Theory.Berkeley
 end
 
@@ -612,17 +623,19 @@ end
 
 -- Turing/Logic/SetGraphs.lean
 section
-namespace Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership.UncheckedSetFormula
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
-def natObject (a : Nat) : SetFormula :=
+def natObject (a : Nat) : UncheckedSetFormula :=
   someSet fun w => both (omegaSet w) (mem a w)
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Turing/Logic/Arithmetic.lean
 section
-namespace Turing.Logic.FirstOrder.SetFormula
-def addition (a b c : Nat) : SetFormula :=
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership.UncheckedSetFormula
+def addition (a b c : Nat) : UncheckedSetFormula :=
   allOf [natObject a, natObject b, natObject c,
     someSet fun origin => someSet fun domain => someSet fun history =>
       allOf [empty origin, successor b domain, functionOn history domain, graphValue history origin a,
@@ -630,7 +643,7 @@ def addition (a b c : Nat) : SetFormula :=
         eachIn domain fun i => every fun x => implies (graphValue history i x) (natObject x),
         eachIn b fun i => someSet fun j => someSet fun x => someSet fun y =>
           allOf [successor i j, graphValue history i x, graphValue history j y, successor x y]]]
-def multiplication (a b c : Nat) : SetFormula :=
+def multiplication (a b c : Nat) : UncheckedSetFormula :=
   allOf [natObject a, natObject b, natObject c,
     someSet fun origin => someSet fun domain => someSet fun history =>
       allOf [empty origin, successor b domain, functionOn history domain, graphValue history origin origin,
@@ -638,55 +651,57 @@ def multiplication (a b c : Nat) : SetFormula :=
         eachIn domain fun i => every fun x => implies (graphValue history i x) (natObject x),
         eachIn b fun i => someSet fun j => someSet fun x => someSet fun y =>
           allOf [successor i j, graphValue history i x, graphValue history j y, addition x a y]]]
-def bitCons (b : Bool) (x y : Nat) : SetFormula :=
+def bitCons (b : Bool) (x y : Nat) : UncheckedSetFormula :=
   someSet fun bit => someSet fun two => someSet fun twice =>
     allOf [numeral (if b then 1 else 0) bit, numeral 2 two,
       multiplication two x twice, addition bit twice y]
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Turing/Logic/TapeFormulas.lean
 section
-namespace Turing.Logic.FirstOrder
-namespace SetFormula
-abbrev Levels := Internal.Configuration Nat
-def someConfig (body : Levels → SetFormula) : SetFormula :=
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership
+namespace UncheckedSetFormula
+abbrev Levels := Turing.Logic.FirstOrder.Internal.Configuration Nat
+def someConfig (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun q => someSet fun l => someSet fun r => body ⟨q, l, r⟩
-def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : SetFormula :=
+def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : UncheckedSetFormula :=
   someSet fun left => someSet fun middle =>
     allOf [bitCons head left s.left, eq t.left left,
       bitCons write tail middle, bitCons head middle t.right]
-def move (read write right : Bool) (next : Nat) (s t : Levels) : SetFormula :=
+def move (read write right : Bool) (next : Nat) (s t : Levels) : UncheckedSetFormula :=
   someSet fun tail =>
     allOf [bitCons read tail s.right, numeral next t.state,
       if right then both (bitCons write s.left t.left) (eq t.right tail)
       else either (leftMove write false s t tail) (leftMove write true s t tail)]
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
-end SetFormula
-end Turing.Logic.FirstOrder
+end UncheckedSetFormula
+end Turing.Logic.Membership
 end
 
 -- Turing/Logic/BinaryHistoryFormula.lean
 section
-namespace Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary (Transition)
 def successfulRow (source : Nat) (read write right : Bool) (next : Nat)
-    (s t : Levels) : SetFormula :=
+    (s t : Levels) : UncheckedSetFormula :=
   both (numeral source s.state) (move read write right next s t)
 variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
-def binaryStep (s t : Levels) : SetFormula :=
+def binaryStep (s t : Levels) : UncheckedSetFormula :=
   anyOf (states.map fun q => anyOf ([false, true].map fun read =>
     match table q read with
     | none => falsity
     | some a => successfulRow (code q) read a.write
         (match a.direction with | .right => true | .left => false) (code a.next) s t))
-def atConfiguration (graphs : Levels) (time : Nat) (body : Levels → SetFormula) : SetFormula :=
+def atConfiguration (graphs : Levels) (time : Nat) (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
   someConfig fun c => allOf [graphValue graphs.state time c.state,
     graphValue graphs.left time c.left, graphValue graphs.right time c.right, body c]
-def binaryHistory (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula) :
-    SetFormula :=
+def binaryHistory (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula) :
+    UncheckedSetFormula :=
   someSet fun k => someSet fun dom => someSet fun z => someConfig fun graphs =>
     allOf [natObject k, successor k dom, empty z,
       functionOn graphs.state dom, functionOn graphs.left dom, functionOn graphs.right dom,
@@ -695,45 +710,47 @@ def binaryHistory (initial : Nat → Levels → SetFormula) (terminal : Levels �
         (atConfiguration graphs i fun s =>
           atConfiguration graphs j fun t => binaryStep states code table s t),
       atConfiguration graphs k terminal]
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Turing/Logic/BinaryHaltingFormula.lean
 section
+open Turing.Logic.Membership
 namespace Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder
 open Turing.Machine.Binary (Transition)
 variable {V : Type u} (E : V → V → Prop)
 end Turing.SetTheory.Arithmetic
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary (Transition StateEncoding)
 variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
-def blankStart (start z : Nat) (c : Levels) : SetFormula :=
+def blankStart (start z : Nat) (c : Levels) : UncheckedSetFormula :=
   allOf [if start = 0 then eq c.state z else numeral start c.state,
     eq c.left z, eq c.right z]
 def missingRows : List (Q × Bool) :=
   (states.flatMap fun q => [false, true].map fun b => (q, b)).filter fun (q, b) =>
     (table q b).isNone
-def missingRow (c : Levels) (arm : Q × Bool) : SetFormula :=
+def missingRow (c : Levels) (arm : Q × Bool) : UncheckedSetFormula :=
   someSet fun tail => both (numeral (code arm.1) c.state) (bitCons arm.2 tail c.right)
-def missingRowFormula (c : Levels) : SetFormula :=
+def missingRowFormula (c : Levels) : UncheckedSetFormula :=
   anyOf ((missingRows states table).map (missingRow code c))
 def binaryHalting (labels : StateEncoding Q) (table : Transition Q) (start : Q) : Formula :=
   binaryHistory labels.states labels.code table (blankStart (labels.code start))
     (missingRowFormula labels.states labels.code table) 0
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Turing/Logic/PackedHaltingFormula.lean
 section
-namespace Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership
+namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Packed
 variable {format : RowFormat}
 def packedHalting (m : Machine format) (start : Nat) : Formula :=
   binaryHalting (stateEncoding m start) (symbolicTable m start) (startLabel m start)
 def packedBlankHalting (m : Machine format) : Formula := packedHalting m 0
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 end
 
 -- Berkeley_279/Machine/Literal.lean
@@ -748,23 +765,31 @@ end
 -- Berkeley_279/Theory/Axiom.lean
 section
 namespace Berkeley_279.Theory
-export Turing.Theory.Berkeley (Provable Consistent)
+open Turing.Logic.Membership
+def Axiom : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.zfBerkeley
+def Provable (p : Formula) : Prop := Axiom.Derives p
+def Consistent : Prop := Axiom.Consistent
+def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.Models mem
 end Berkeley_279.Theory
 end
 
 -- Berkeley_279/Theory/Soundness.lean
 section
 namespace Berkeley_279.Theory
-export Turing.Theory.Berkeley (ArithmeticSigma1Sound)
+open Turing.Logic.Membership Turing.Logic.FirstOrder
+def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
+  sigmaReading.Represents Axiom phi sentence
+def ArithmeticSigma1Sound : Prop := sigmaReading.Sound Axiom
 end Berkeley_279.Theory
 end
 
 -- Berkeley_279/Statement.lean
 section
+open Turing.Logic.Membership
 namespace Berkeley_279
 open Turing.Logic.FirstOrder
 open Turing.Machine.Packed
-def haltingSentence : Formula := SetFormula.packedBlankHalting Machine.machine
+def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 def MachineConsistencyGoal : Prop :=
   (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent
 def IndependenceChallenge : Prop :=

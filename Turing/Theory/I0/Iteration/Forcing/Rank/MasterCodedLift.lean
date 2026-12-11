@@ -2,6 +2,10 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterLift
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -9,10 +13,10 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open FFL.FirstOrder.Language
 open Turing.FirstOrder.MembershipFragment (Elementary)
 
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary ReadsTuple at_iff_mem_kpair)
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -49,7 +53,7 @@ theorem coded_elementary_across_endEmbedding (e : MembershipEndEmbedding V W) {j
   intro word wf i hi args tuple images reads
   let om := Ordinal.ω (V := W)
   obtain ⟨u,_,formed,len,_,numeric,truth⟩ := formula_word_in_carrier om
-    (fun _ h => ω_succ_closed h) (RankStage.ordinal_subset_level om) wf
+    (fun _ h => ω_succ_closed h) (Turing.SetTheory.Rank.ordinal_subset_level om) wf
   have inRecord : u ∈ formulaRecordTuples W := by
     apply (mem_tupleUniverse _ _).mpr
     refine ⟨formed.1,formed.2.1,fun z hz => ?_⟩

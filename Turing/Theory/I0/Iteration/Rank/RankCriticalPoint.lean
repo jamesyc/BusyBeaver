@@ -11,22 +11,31 @@ public import Foundation.FirstOrder.Tarski.Definability
 public import Foundation.FirstOrder.Tarski.Operator
 public import Foundation.Logic.LogicSymbol
 public import Turing.SetTheory.Coding.MembershipAssignments
-public import Turing.SetTheory.Coding.UltrapowerSyntax
+public import Turing.SetTheory.Classes.UltrapowerSyntax
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Rank.FoundationSyntax
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.Theory.I0.Iteration.Rank.RankCarrierMap
 public import Mathlib.Order.Basic
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary At_definable)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel domainMem pair_components_in elementary_preserves_subset)
-open MembershipFormula (lower lower_eval rename rename_eval toFormula toFormula_eval)
-open RankStage RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
-open RankStatement (level_in_level)
+open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in elementary_preserves_subset)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.MembershipFormula (lower lower_eval rename rename_eval toFormula toFormula_eval)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStatement (level_in_level)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -141,7 +150,7 @@ theorem trace_correct (γ : Ordinal V) {g W : V} (trace : StageTrace g (γ : V) 
 
 /-- Rank traces fit one successor above the limit rank. A coded map on
 a transitive domain containing that rank preserves the lower levels. -/
-theorem coded_map_preserves_levels (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem coded_map_preserves_levels (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {D code : V} (coded : CodedElementary D code) (transitive : IsTransitive D)
     (contains : cumulativeLevel (γ.succ : V) ⊆ D)
     (heightIn : (γ : V) ∈ D) (heightAt : At E code (γ : V) (γ : V))
@@ -153,10 +162,10 @@ theorem coded_map_preserves_levels (γ : Ordinal V) (closed : RankStatement.Succ
   have spec (x y : V) : (⟨x, y⟩ₖ : V) ∈ g ↔ x ∈ (γ : V) ∧ y = cumulativeLevel x :=
     functionGraphOver_apply _ _ _ _ _
   have inside : g ∈ cumulativeLevel (γ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     intro p hp
     obtain ⟨k, hk, rfl⟩ := (mem_functionGraphOver _ _ _ _).mp hp
-    exact pair_at_limit γ closed (ordinal_subset_level γ _ hk) (level_in_level γ hk)
+    exact pair_at_limit γ closed (Turing.SetTheory.Rank.ordinal_subset_level γ _ hk) (level_in_level γ hk)
   have trace : StageTrace g (γ : V) W := by
     refine ⟨fun k hk => ⟨_, level_in_level γ hk, (spec _ _).mpr ⟨hk, rfl⟩⟩, fun k hk a _ pair z => ?_⟩
     have membership : z ∈ cumulativeLevel k ↔ ∃ l ∈ k, z ⊆ cumulativeLevel l :=
@@ -168,11 +177,11 @@ theorem coded_map_preserves_levels (γ : Ordinal V) (closed : RankStatement.Succ
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   let gp : Point D := ⟨g, contains _ inside⟩
   let hp : Point D := ⟨γ, heightIn⟩
-  let wp : Point D := ⟨W, contains _ ((level_succ γ).symm ▸ self_mem_power W)⟩
+  let wp : Point D := ⟨W, contains _ ((Turing.SetTheory.Rank.level_succ γ).symm ▸ self_mem_power W)⟩
   have fixedHeight : f hp = hp := Subtype.ext ((reads.at_iff hp _).mp heightAt)
   have fixedLower : f wp = wp := Subtype.ext ((reads.at_iff wp _).mp rankAt)
   have subsets (b : V) (hb : b ∈ W) (z : V) (sub : z ⊆ b) : z ∈ D :=
-    contains z ((level_succ γ).symm ▸ mem_power_iff.mpr (subset_trans sub ((level_transitive γ).transitive b hb)))
+    contains z ((Turing.SetTheory.Rank.level_succ γ).symm ▸ mem_power_iff.mpr (subset_trans sub ((Turing.SetTheory.Rank.level_transitive γ).transitive b hb)))
   let form := lower traceSentence id Empty.elim
   have after := (elementary form ![gp, hp, wp]).mp ((trace_eval transitive gp hp wp subsets).mpr trace)
   have args : f ∘ ![gp, hp, wp] = ![f gp, hp, wp] := by
@@ -195,7 +204,7 @@ theorem coded_map_preserves_levels (γ : Ordinal V) (closed : RankStatement.Succ
     (p := p) (x := pi) (y := vi) rfl, moved] at output
   exact (reads.at_iff vi _).mpr (sound j hj _ valueIn output)
 
-theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code) {i j : V}
     (hi : i ∈ (γ : V)) (hj : j ∈ (γ : V)) (edge : At E code i j) :
     At E code (cumulativeLevel i) (cumulativeLevel j) := by
@@ -204,13 +213,13 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : RankStatement.Suc
   have lowerAt : At E code (cumulativeLevel (γ : V)) (cumulativeLevel (γ : V)) :=
     (reads.at_iff (rankLower γ) _).mpr (congrArg Subtype.val (rank_anchors_fixed γ elementary).2)
   have contains := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
-  exact coded_map_preserves_levels γ closed coded (level_transitive γ.succ.succ)
+  exact coded_map_preserves_levels γ closed coded (Turing.SetTheory.Rank.level_transitive γ.succ.succ)
     contains (contains _ heightIn) heightAt lowerAt hi hj edge
 
 /-- Each lower-rank set lies in the image of a lower-rank level under
 the proper map. This is the cofinality used to recover its carrier action. -/
 theorem Witness.lower_map_cofinal {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∀ b ∈ W, ∃ a ∈ W, ∃ c, At E graph a c ∧ b ∈ c := by
   let γ := w.heightOrdinal.toOrdinal
   letI := class_zf X
@@ -218,21 +227,21 @@ theorem Witness.lower_map_cofinal {height κ W X U graph : V} (w : Witness heigh
   let D := (℘ C).val
   have carrier : X = cumulativeLevel (γ.succ : V) := w.carrier
   have rank : W = cumulativeLevel (γ : V) := w.lowerLevel
-  have cTrans : IsTransitive X := carrier.symm ▸ level_transitive γ.succ
+  have cTrans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have transitive : IsTransitive D := TransitiveClass.class_power_transitive C cTrans
   have sub : X ⊆ D := fun a ha => (TransitiveClass.mem_class_power C a).mpr
     ⟨cTrans.transitive a ha, class_mem C.property ha⟩
   have cIn : X ∈ D := (TransitiveClass.mem_class_power C X).mpr ⟨subset_refl X, C.property⟩
-  have rankIn : W ∈ X := by rw [rank, carrier, level_succ]; exact self_mem_power _
+  have rankIn : W ∈ X := by rw [rank, carrier, Turing.SetTheory.Rank.level_succ]; exact self_mem_power _
   have heightIn : height ∈ X := by
-    rw [carrier, level_succ]
-    exact mem_power_iff.mpr (ordinal_subset_level γ)
+    rw [carrier, Turing.SetTheory.Rank.level_succ]
+    exact mem_power_iff.mpr (Turing.SetTheory.Rank.ordinal_subset_level γ)
   obtain ⟨h, _, coded, entries, _⟩ := w.restricts_class_power
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   let x : Point D := ⟨X, cIn⟩
   let lower : Point D := ⟨W, sub _ rankIn⟩
   have fixed : f x = x := Subtype.ext ((reads.at_iff x X).mp ((entries X cIn X).mpr w.fixesCarrier))
-  have union : W = ⋃ˢ X := by rw [carrier, level_succ, RelativeSetOperations.union_power]; exact rank
+  have union : W = ⋃ˢ X := by rw [carrier, Turing.SetTheory.Rank.level_succ, RelativeSetOperations.union_power]; exact rank
   have rankAt : At E h W W := by
     have moved := RelativeSetOperations.preserves_union transitive elementary (out := lower) (A := x) union
     rw [fixed] at moved
@@ -244,13 +253,13 @@ theorem Witness.lower_map_cofinal {height κ W X U graph : V} (w : Witness heigh
   let α := β'.succ
   have below : α < γ := closed β' before
   have bIn : b ∈ cumulativeLevel (α : V) := (mem_cumulativeLevel α).mpr ⟨β, mem_succ_self β, bounded⟩
-  have αIn : (α : V) ∈ W := rank.symm ▸ ordinal_subset_level γ _ below
+  have αIn : (α : V) ∈ W := rank.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level γ _ below
   obtain ⟨j, jIn, entry⟩ := exists_of_mem_function w.restriction.1 α.val αIn
   have map := (w.restriction.map_iff αIn).mpr entry
   obtain ⟨j', _, jOrdinal, atJ, _, _, _⟩ := (stage_graphs X U).mp w.stages α α.ordinal
   have same : j' = j := (w.restriction.map_unique αIn).unique atJ map
   let ζ := (same ▸ jOrdinal : IsOrdinal j).toOrdinal
-  have ζBelow : ζ < γ := (ordinal_mem_level_iff ζ γ).mp (rank ▸ jIn)
+  have ζBelow : ζ < γ := (Turing.SetTheory.Rank.ordinal_mem_level_iff ζ γ).mp (rank ▸ jIn)
   have loosen : α ≤ ζ := w.ordinal_le_image α ζ map
   have lowerIncluded : W ⊆ X := by
     intro a ha
@@ -282,11 +291,11 @@ private theorem fixes_subset_of_fixed_members {D code : V} (transitive : IsTrans
 /-- A coded rank map fixing the ordinals below a bound fixes every
 element of that cumulative rank. The induction uses the graph as a set
 parameter, so it also works for externally ill-founded models. -/
-theorem rank_graph_fixes_below (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem rank_graph_fixes_below (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code) (bound : Ordinal V) (le : bound ≤ γ)
     (fixed : ∀ k ∈ (bound : V), At E code k k) : ∀ x ∈ cumulativeLevel (bound : V), At E code x x := by
   let D := cumulativeLevel (γ.succ.succ : V)
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   let P (i : V) := i ⊆ (bound : V) → ∀ x ∈ cumulativeLevel i, At E code x x
   have described : ℒₛₑₜ-predicate[V] P := by
     have levels := cumulativeLevel_defined (V := V)
@@ -308,7 +317,7 @@ theorem rank_graph_fixes_below (γ : Ordinal V) (closed : RankStatement.SuccClos
 
 /-- Fixing every ordinal below the limit would fix the entire domain.
 The induction uses the coded embedding as a parameter of the ZF model. -/
-theorem rank_graph_has_critical (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem rank_graph_has_critical (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moves : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x) :
     ∃ κ : Ordinal V, κ < γ ∧ ¬At E code (κ : V) (κ : V) ∧ ∀ b ∈ (κ : V), At E code b b := by
@@ -316,7 +325,7 @@ theorem rank_graph_has_critical (γ : Ordinal V) (closed : RankStatement.SuccClo
   let D := cumulativeLevel (γ.succ.succ : V)
   let X := cumulativeLevel (γ.succ : V)
   let W := cumulativeLevel (γ : V)
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   let carrier := rankCarrier γ
   let lower := rankLower γ
@@ -329,10 +338,10 @@ theorem rank_graph_has_critical (γ : Ordinal V) (closed : RankStatement.SuccClo
     have allW := rank_graph_fixes_below γ closed coded γ le_rfl fixedOrdinal
     have allX (z : V) (hz : z ∈ X) : At E code z z :=
       fixes_subset_of_fixed_members transitive coded lower (rankElement γ z hz)
-        ((reads.at_iff lower _).mpr (congrArg Subtype.val fixLower)) allW (mem_power_iff.mp (level_succ γ ▸ hz))
+        ((reads.at_iff lower _).mpr (congrArg Subtype.val fixLower)) allW (mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ ▸ hz))
     obtain ⟨z, hz, moved⟩ := moves
     exact moved (fixes_subset_of_fixed_members transitive coded carrier ⟨z, hz⟩
-      ((reads.at_iff carrier _).mpr (congrArg Subtype.val fixCarrier)) allX (mem_power_iff.mp (level_succ γ.succ ▸ hz)))
+      ((reads.at_iff carrier _).mpr (congrArg Subtype.val fixCarrier)) allX (mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ.succ ▸ hz)))
   let moved (a : V) := a ∈ (γ : V) ∧ ¬At E code a a
   have defined : ℒₛₑₜ-predicate[V] moved := by
     have edges := At_definable (V := V)
@@ -347,8 +356,8 @@ theorem rank_graph_has_critical (γ : Ordinal V) (closed : RankStatement.SuccClo
 
 set_option maxHeartbeats 800000 in
 /-- A successor-closed ordinal has even finite tail zero. -/
-theorem even_of_succ_closed (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) :
-    Turing.SetTheory.Coding.evenOrdinalDef.Evalb ![(γ : V)] := by
+theorem even_of_succ_closed (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) :
+    Turing.SetTheory.Rank.evenOrdinalDef.Evalb ![(γ : V)] := by
   have empty : Defined (fun x : Fin 1 → V => x 0 = ∅) isEmpty := by
     refine .mk fun x => ?_
     simpa [isEmpty, SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := x 0))
@@ -357,13 +366,13 @@ theorem even_of_succ_closed (γ : Ordinal V) (closed : RankStatement.SuccClosed 
         a.val v Empty.elim = b.val v Empty.elim := by
     rw [Semiformula.eval_operator, Matrix.fun_eq_vec_two (Semiterm.val v Empty.elim ∘ ![a, b])]
     exact Tarski.Structure.Eq.eq (L := ℒₛₑₜ) _ _
-  have reading : Turing.SetTheory.Coding.evenOrdinalDef.Evalb ![(γ : V)] ↔
+  have reading : Turing.SetTheory.Rank.evenOrdinalDef.Evalb ![(γ : V)] ↔
       IsOrdinal (γ : V) ∧ ∃ w n chain zero base : V, w = (ω : V) ∧ n ∈ w ∧ zero = ∅ ∧
         Seq chain ∧ lh chain = SetTheory.succ n ∧ base = znth chain zero ∧
         (γ : V) = znth chain n ∧ IsOrdinal base ∧ (∀ a ∈ base, ∃ b ∈ base, a ∈ b) ∧
         ∀ i ∈ n, ∃ a b : V, a = znth chain i ∧ b = znth chain (SetTheory.succ i) ∧
           b = SetTheory.succ (SetTheory.succ a) := by
-    simp [Turing.SetTheory.Coding.evenOrdinalDef, Semiformula.eval_nestFormulae, Semiformula.eval_nestFormulaeFunc, IsOrdinal.defined.iff,
+    simp [Turing.SetTheory.Rank.evenOrdinalDef, Semiformula.eval_nestFormulae, Semiformula.eval_nestFormulaeFunc, IsOrdinal.defined.iff,
       ω.defined.iff, empty.iff, seq.defined.iff, lh.defined.iff, succ.defined.iff, znth.defined.iff,
       equality, Semiformula.eval_rel, Semiterm.val_bvar,
       LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_imply,

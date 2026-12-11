@@ -6,10 +6,14 @@ import all Turing.SetTheory.Rank.CarrierPairs
 public import Turing.SetTheory.Forcing.Extension
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing Turing.Theory.I0.Iteration
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing Turing.Theory.I0.Iteration
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -20,7 +24,7 @@ carrier. This lets the pointed hull retain an arbitrary index below Θ. -/
     value p x ∈ value p y ↔ taggedPair (0 : V) 1 x y ∈ A
 
 def ordinalParameterDef : SetTheorySemisentence 3 :=
-  “C A o. !IsOrdinal.dfn o ∧ ∃ p z u, !I0Theory.functionGraph p o C ∧ !range.dfn o p ∧ !isEmpty z ∧
+  “C A o. !IsOrdinal.dfn o ∧ ∃ p z u, !Turing.SetTheory.Graphs.functionGraph p o C ∧ !range.dfn o p ∧ !isEmpty z ∧
     !succ.dfn u z ∧ ∀ x ∈ C, ∀ y ∈ C, ∃ a b t, !value.dfn a p x ∧ !value.dfn b p y ∧
       !taggedPairDef t z u x y ∧ (a ∈ b ↔ t ∈ A)”
 
@@ -28,7 +32,7 @@ theorem ordinalParameter_defines : ℒₛₑₜ-relation₃[V] OrdinalParameter 
   have empty : Defined (fun v : Fin 1 → V => v 0 = ∅) isEmpty :=
     .mk fun v => by simpa [isEmpty,SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := v 0))
   exact .mk fun v => by
-    simp [ordinalParameterDef,OrdinalParameter,IsOrdinal.defined.iff,I0Theory.functionGraph_defines.iff,range.defined.iff,
+    simp [ordinalParameterDef,OrdinalParameter,IsOrdinal.defined.iff,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,
       empty.iff,succ.defined.iff,value.defined.iff,taggedPair_defines.iff,zero_def,eq_comm,
       (show SetTheory.succ (∅ : V) = 1 from rfl),Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 

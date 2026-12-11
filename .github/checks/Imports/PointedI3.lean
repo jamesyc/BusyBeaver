@@ -1,8 +1,10 @@
 module
 import Turing.Theory.I3.Pointed
 
+open Turing.Logic.Membership
+
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Choice.CodedDependentChoice
+assert_not_imported Turing.SetTheory.Choice.DependentChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Theory.I3

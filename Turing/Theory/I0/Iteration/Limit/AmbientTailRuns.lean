@@ -3,18 +3,20 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientDirectSystem
 public import Turing.Theory.I0.Iteration.Hulls.TailRuns
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 section Tail
 
 variable {height κ W X U graph history square H maps start initial trace cut : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
 variable (run : CarrierRun H maps start initial trace) (known : RelativeConstructible X H)
@@ -57,7 +59,7 @@ end Tail
 /-- Reading the actual direct-limit class only needs the portion of a
 hull trace after its maps have become the exact iteration restrictions. -/
 theorem Witness.tail_run_represents {height κ W X U graph history square H maps start initial trace cut : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (run : CarrierRun H maps start initial trace) (time : start ∈ (ω : V)) (bound : cut ∈ (ω : V))
@@ -72,7 +74,7 @@ theorem Witness.tail_run_represents {height κ W X U graph history square H maps
 /-- The direct comparison of two limit points is read from the late
 values of traces that represent them. -/
 theorem Witness.ambient_tail_compare {height κ W X U graph history square p q f g : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (left : ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth f n⟩ₖ : V) p)

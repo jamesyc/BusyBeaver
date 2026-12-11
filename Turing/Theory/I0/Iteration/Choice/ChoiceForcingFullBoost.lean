@@ -4,11 +4,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingInternalCutoff
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLocalBranch
 
 public section
+
+open Turing.SetTheory.Rank (SuccClosed)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevel_covers)
-open RankStatement OrdinalChoice RelativeHierarchy
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_covers)
+open Turing.SetTheory.RankStatement Turing.SetTheory.OrdinalChoice Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Full γ-DC in the collapse of a rank-reflecting δ. Both the rule and
@@ -45,7 +49,7 @@ theorem levy_forces_history_choice (γ δ : Ordinal V) (below : γ < δ) (reflec
   obtain ⟨ot,th⟩ := max_lt_iff.mp upper
   have pin := cumulativeLevel_mono pt.le _ hp
   let D : Stage V := ⟨θ,hc,⟨cumulativeLevel τ.val,level_in_level θ th⟩,⟨P,cumulativeLevel_mono th.le _ pin⟩,
-    ⟨extensionOrder P,cumulativeLevel_mono ot.le _ ho⟩,RankStage.level_transitive τ,extensionOrder_trans P,G,extensionOrder_refl P⟩
+    ⟨extensionOrder P,cumulativeLevel_mono ot.le _ ho⟩,Turing.SetTheory.Rank.level_transitive τ,extensionOrder_trans P,G,extensionOrder_refl P⟩
   exact local_levy_branch D γ δ τ rfl rfl rfl (lt_trans below dt) tc th pin
     (reflects _ below _ θ.ordinal (lt_trans dt th)) closed reg naturals short top greatest
     ⟨a,cumulativeLevel_mono at₀.le _ ha⟩ ⟨r,cumulativeLevel_mono bt.le _ hb⟩ pop serial

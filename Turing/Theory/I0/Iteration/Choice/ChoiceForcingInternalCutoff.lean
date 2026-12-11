@@ -4,10 +4,12 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankQuotient
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectionInRank
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 open Turing.Theory.I0.Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V W : Type} [SetStructure V] [Nonempty V] [SetStructure W] [Nonempty W]
@@ -48,14 +50,14 @@ private theorem iso_preserves_reflection [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (E :
 
 /-- Given the outer forcing assertion, reflection holds inside the
 actual intermediate extension of the rank that computes the schedule. -/
-theorem rank_ground_generic_cutoff [Countable V] (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem rank_ground_generic_cutoff [Countable V] (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (omegaIn : Ordinal.ω (V := V) < height)
     [Nonempty (RankGround.Points height)] [(RankGround.Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {δ Q o one : RankGround.Points height} (ind : IndestructibleReflection height.val δ.val)
     (q : Q.val ∈ cumulativeLevel δ.val) (ord : o.val ∈ cumulativeLevel δ.val)
     (laws : Iteration.OrderLaws Q o one) (G : GroundGeneric Q (Refines o))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
     letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
     ReflectsAllRanks (check laws.2.1 G laws.1 one δ) := by
   let inc := MembershipEndEmbedding.rankInclusion height
@@ -71,7 +73,7 @@ theorem rank_ground_generic_cutoff [Countable V] (height : Ordinal V) (closed : 
   have actual := ind.in_generic q ord big H
   let k := E (check laws.2.1 G laws.1 one δ)
   have atK : k.val = c.toEmbedding δ.val := old δ
-  have cl : RankStatement.SuccClosed h := by
+  have cl : Turing.SetTheory.Rank.SuccClosed h := by
     intro β hb
     obtain ⟨a,ha,eq⟩ := (c.mem_image_iff β.val height.val).mp hb
     let α := (height.ordinal.of_mem ha).toOrdinal
@@ -79,7 +81,7 @@ theorem rank_ground_generic_cutoff [Countable V] (height : Ordinal V) (closed : 
     rw [eq,← c.map_succ]
     exact (c.mem_iff _ _).mpr (closed α ha)
   have hi : (ω : GenericExtension big.2.1 H big.1) ∈ cumulativeLevel h.val :=
-    RankStage.ordinal_subset_level h _ ((congrArg (fun z => z ∈ h.val) c.map_omega).mp ((c.mem_iff _ _).mpr omegaIn))
+    Turing.SetTheory.Rank.ordinal_subset_level h _ ((congrArg (fun z => z ∈ h.val) c.map_omega).mp ((c.mem_iff _ _).mpr omegaIn))
   apply (iso_preserves_reflection E member _).mpr
   intro cut low t ot kt A ha
   apply RankGround.capture_inside_rank h cl hi k _ cut t A low ot kt ha

@@ -1,17 +1,19 @@
 module
 public import Turing.Logic.BinaryHistoryFormula
 
+open Turing.Logic.Membership
+
 /-! A table lookup that emits the source numeral once per state, outside its two
 read branches. This is an alternative encoding of the same membership relation. -/
 @[expose] public section
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.Machine.Binary
 open Turing.SetTheory.Arithmetic
 variable {Q : Type}
 
 def groupedBinaryStep (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
-    (s t : Levels) : SetFormula :=
+    (s t : Levels) : UncheckedSetFormula :=
   anyOf (states.map fun q => both (numeral (code q) s.state)
     (anyOf ([false, true].map fun read =>
       match table q read with
@@ -49,4 +51,4 @@ theorem holds_groupedBinaryStep (states : List Q) (code : Q ↪ Nat) (table : Tr
     rcases a with ⟨write, direction, next⟩
     cases direction <;> simp [holds_move _ _ _ _ hs ht, levelValue]
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

@@ -2,11 +2,13 @@ module
 public import Turing.Theory.I0.Iteration.Limit.AmbientLimit
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
-open CollapseRecursion (InternallyWellFounded InternallyExtensional MostowskiCollapse mostowski_collapse)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.CollapseRecursion (InternallyWellFounded InternallyExtensional MostowskiCollapse mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -21,7 +23,7 @@ theorem ambient_membership_definable (X history : V) : ℒₛₑₜ-relation[V] 
 /-- A predecessor-closed set around any set of nodes computes a local collapse
 as soon as the full limit is known to be internally well-founded. -/
 theorem Witness.ambient_local_collapse {height κ W X U graph history square B : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (wellFounded : ∀ A : V, (∀ r ∈ A, AmbientLimitNode X history r) → InternallyWellFounded A (AmbientCompare E X history))

@@ -3,13 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterAgreement
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankLevyAgreement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure Iteration
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (height : Ordinal V) [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -94,12 +97,12 @@ theorem rank_successor_agreement {Q o one : Points height} (laws : Iteration.Ord
     (successorPoset Q o A).val = successorPoset Q.val o.val A.val ∧
       (successorOrder Q o A).val = successorOrder Q.val o.val A.val := by
   let U (z : V) := z ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := rankInclusion height
   let big := e.map_order_laws laws
-  let tr := level_transitive height
+  let tr := Turing.SetTheory.Rank.level_transitive height
   have rawEq : (⋃ˢ domain A).val = ⋃ˢ domain A.val := by
     change e.toEmbedding (⋃ˢ domain A) = _
     rw [e.map_sUnion]

@@ -3,15 +3,15 @@ module
 public import Turing.Arithmetic.SchedulerMeasure
 public import Turing.Search.PendingInput
 
+open Turing.Arithmetic.InternalTrace (Chain)
+
 /-! Fair search over internally finite trial chains in a model of PA. -/
 
 @[expose] public section
 
 namespace Turing.Search.ModelScheduler
 
-open Turing.Equations.Arithmetic (Chain)
-open Turing.Compiler.Source (schedulerBudget schedulerBudget_definable schedulerBudget_tail
-  schedulerBudget_next definableAllCons)
+open Turing.Compiler.Source (schedulerBudget schedulerBudget_definable schedulerBudget_tail schedulerBudget_next definableAllCons)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

@@ -4,6 +4,11 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLift
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankNames
 
 @[expose] public section
+
+open Turing.SetTheory.Choice (compose_onto)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -23,7 +28,7 @@ noncomputable def imageSet (D : Stage V) (g : V) : D.Extension :=
 theorem levy_small_pool_chart {γ : Ordinal V} {X : V}
     (poset : D.conditions.val = levy γ.val X)
     (order : ∀ p ∈ D.conditions.val, ∀ q ∈ D.conditions.val, Refines D.order.val p q ↔ q ⊆ p)
-    (closed : RankStatement.SuccClosed γ) (positive : (0 : V) ∈ γ.val)
+    (closed : Turing.SetTheory.Rank.SuccClosed γ) (positive : (0 : V) ∈ γ.val)
     (cardinal : ∀ a ∈ γ.val, ¬∃ h ∈ γ.val ^ a, range h = γ.val)
     (small : C.names.val ∈ X) (populated : IsNonempty C.names.val) :
     letI := generic_extension_zf D.trans D.generic D.refl topIn top

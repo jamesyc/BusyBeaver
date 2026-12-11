@@ -4,14 +4,14 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
-public import Turing.Arithmetic.MathlibCoding
+public import Turing.Arithmetic.Model.PA.Coding
 
 /-! Formula coding, proof-certificate verification, and enumeration predicates in an arbitrary
 first-order PA model. -/
 
 @[expose] public section
 
-namespace Turing.ModelMachine.Sigma1
+namespace Turing.Arithmetic.Model
 
 open FirstOrder FirstOrder.Language
 
@@ -1334,4 +1334,4 @@ end EnumStepPA
 
 end EnumeratorArith
 
-end Turing.ModelMachine.Sigma1
+end Turing.Arithmetic.Model

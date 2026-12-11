@@ -1,6 +1,7 @@
 module
 public import Turing.Theory.ZF.Independence.Gate.Membership
 public import Turing.Theory.ZF.Independence.Gate.FormulaTranslation
+
 @[expose] public section
 /-! # C proves the translated gate sentences
 

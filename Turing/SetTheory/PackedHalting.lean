@@ -4,6 +4,8 @@ public import Turing.Logic.PackedHaltingFormula
 public import Turing.Machine.Packed.Simulation
 public import Turing.SetTheory.BinaryHalting
 
+open Turing.Logic.Membership
+
 /-! Interpret the packed-machine halting sentence in the standard set hierarchy. -/
 
 @[expose] public section
@@ -11,7 +13,7 @@ public import Turing.SetTheory.BinaryHalting
 namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine
 open Turing.Machine.Packed
 
@@ -40,9 +42,3 @@ theorem eval_packedBlankHalting_iff_run (m : Machine format) (valuation : Nat â†
   eval_packedHalting_iff_run_none m 0 valuation
 
 end Turing.SetTheory.Standard
-
-namespace Turing.Theory.ZF.Standard
-export Turing.SetTheory.Standard (
-  eval_packedHalting_iff_run_none eval_packedHalting_iff_halts
-  eval_packedBlankHalting_iff_run)
-end Turing.Theory.ZF.Standard

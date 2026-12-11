@@ -4,12 +4,14 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularLimitCl
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularTail
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A closed tail transfers choice and a bound from the initial
@@ -45,7 +47,7 @@ theorem small_limit_prefix_bounds {Q order one : V} (laws : Iteration.OrderLaws 
   rcases policy with ⟨γbig,rfl⟩ | rfl
   · let g := (j.map_ordinal γ.val γ.ordinal).toOrdinal
     have γsmall : Q ∈ cumulativeLevel γ.val :=
-      Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono less.le _ small
+      Turing.SetTheory.Rank.cumulativeLevel_mono less.le _ small
     have big' := small_preserves_inaccessible laws.2.1 H laws.1 laws.2.2.1 laws.2.2.2 γ γbig γsmall
     exact inaccessible_regular g big' _ ((j.mem_iff _ _).mpr index)
   · exact small_stage_bounds laws.2.1 H laws.1 laws.2.2.1 laws.2.2.2 γ μ α less index big small supply dc

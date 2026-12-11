@@ -4,6 +4,8 @@ public import Turing.Calibration.Truth.TruthNegation
 public import Turing.Calibration.Truth.TruthSubstitution
 public import Turing.Calibration.Truth.TruthQuotes
 public import Turing.Calibration.Truth.QuotedAxioms
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

@@ -2,11 +2,14 @@ module
 public import Turing.Calculus.SevenHead.Internal.TraceRules
 public import Turing.Calculus.SevenHead.Standard.Kernel
 public import Turing.Calculus.SevenHead.Standard.HistoryRules
+
+open Turing.Encoding.Histories (modelTrace modelTrace_cons modelTrace_zero)
+open Turing.Encoding.Lists (modelListCons modelListHead modelListTail modelListTail_lt modelList_reconstruct modelMember modelMemberCode_zero modelMember_cons)
 @[expose] public section
 
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Calculus.SevenHead.Codes
+open Turing.Calculus.SevenHead.Codes
 
 lemma codes_nat_head {f : Turing.Calculus.SevenHead.Generic.Codes ℕ → ℕ} :
     f (Turing.Internal.codes : Turing.Calculus.SevenHead.Generic.Codes ℕ) = f Turing.Calculus.SevenHead.natCodes := by

@@ -13,13 +13,13 @@ public import Turing.Calculus.CGB2.AxiomProgram.Blocks
 
 namespace ZF171.Enumeration.AxiomTokens
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open Turing.Calculus.CGB2.AxiomProgram
 
 /-- The concrete subtree recognized as each axiom token. -/
-def atomTree : AxAtom → DAGTree registerCount
+def atomTree : AxAtom → ProgramTree registerCount
   | .inc1 => .leaf (.inc ⟨1, by decide⟩)
   | .p0 => registerNode_59
   | .ph => registerNode_63
@@ -31,7 +31,7 @@ def atomTree : AxAtom → DAGTree registerCount
   | .aToT => registerNode_141
   | .gate => registerNode_148
 
-def parseAxAtoms := DAGTree.tokenize (recognizeAxAtom atomTree)
+def parseAxAtoms := ProgramTree.tokenize (recognizeAxAtom atomTree)
 
 theorem parseAxAtoms_registerNode_164 : parseAxAtoms registerNode_164 = some axTokensGate := by
   decide +kernel

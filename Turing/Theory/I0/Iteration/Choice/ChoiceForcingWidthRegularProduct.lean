@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularBounds
 
 public section
+
+open Turing.SetTheory.Choice (compose_onto subset_retraction definable_ordinal_selector)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure CollapseRecursion
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem small_graph_misses {μ A graph : V} (big : Iteration.Inaccessible μ) (small : A ∈ cumulativeLevel μ)
@@ -98,7 +102,7 @@ theorem limit_square_chart (γ : Ordinal V) (pos : ⊥ < γ)
     obtain ⟨ν,iv,less,big⟩ := supply a (inG hw)
     have one : (1 : V) ∈ ν.val := ν.ordinal.toIsTransitive.transitive _ big.2.1 _ (by simp)
     have closed := RankForcing.regular_length_succ_closed ν one (inaccessible_regular ν big)
-    have small := RankStage.ordinal_subset_level ν a.succ.val (closed a iv)
+    have small := Turing.SetTheory.Rank.ordinal_subset_level ν a.succ.val (closed a iv)
     refine ⟨ν,less.le,big,_,RankForcing.product_in_limit ν closed small small,fun p hp before => ?_⟩
     obtain ⟨i,hi,j,hj,rfl⟩ := mem_prod_iff.mp hp
     have h : (γ.ordinal.of_mem (inG hp)).toOrdinal ≤ a := before.elim

@@ -11,15 +11,15 @@ open Turing.Compiler
 
 export Turing.Compiler.Lexical (Cont left right End)
 
-abbrev Placed (c : Search.Code) := Turing.Compiler.Lexical.Placed c.row
+abbrev Placed (c : Search.Code) := Turing.Compiler.Lexical.Placed (Fin.val (n := 12)) c.row
 
 namespace Placed
 
-theorem inc {c : Search.Code} {i k} {r : Register}
+theorem inc {c : Search.Code} {i k} {r : (Fin 12)}
     (row : c.row i = some (.inc r.val (k .normal))) : Placed c (.op (.inc r)) i k :=
   Turing.Compiler.Lexical.Placed.inc row
 
-theorem dec {c : Search.Code} {i k} {r : Register}
+theorem dec {c : Search.Code} {i k} {r : (Fin 12)}
     (row : c.row i = some (.decNZ r.val (k (.escape 0)) (k .normal))) :
     Placed c (.op (.decNZ r)) i k :=
   Turing.Compiler.Lexical.Placed.dec row
@@ -41,7 +41,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 abbrev CodeMachine (c : Search.Code) :=
-  Turing.Compiler.Lexical.CodeMachine (M := M) c.row
+  Turing.Compiler.Lexical.CodeMachine (M := M) (Fin.val (n := 12)) c.row
 
 theorem placed_sound {c : Search.Code} {R : Nat → M → Prop} {H : Prop}
     (vm : CodeMachine c R H) {p i k} (placed : Placed c p i k)

@@ -7,19 +7,21 @@ open Turing.Rewriting.Encoded Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Equations Turing.Compiler
 open Turing.Compiler.Source (then_normal dec_zero dec_pos dec continue_ run_continue prefixSummary)
 
-def contextFieldEffect (s : Store) : Store :=
+def contextFieldEffect (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let front := Turing.Encoding.Pairing.Cantor.unpair (s fr)
   let back := Turing.Encoding.Pairing.Cantor.unpair (s lv)
   ((s.set fr front.2).set lv back.2).set gues (markedIf (s gues) (front.1 = back.1))
 
-theorem run_contextField (s : Store) (clean : Scratch s) :
+theorem run_contextField (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes contextField s .normal (contextFieldEffect s) := by
   let back := Turing.Encoding.Pairing.Cantor.unpair (s lv)
   let middle := (s.set lv back.2).set expected back.1
-  have pop := run_pop (source := lv) (target := expected) (by decide) (by decide) (by decide) s
+  have pop := run_pop (source := lv) (target := expected) (by simp) (by simp) (by simp) s
     clean.expectedEmpty clean.auxiliaryEmpty
   have eat := run_eat middle
     (by simpa [middle,Store.set,lv,expected,tok] using clean.tokenEmpty)
@@ -34,18 +36,18 @@ theorem run_contextField (s : Store) (clean : Scratch s) :
   rw [output] at eat
   exact then_normal pop eat
 
-theorem contextField_clean (s : Store) (clean : Scratch s) : Scratch (contextFieldEffect s) := by
+theorem contextField_clean (s : (Store Nat Reg)) (clean : Scratch s) : Scratch (contextFieldEffect s) := by
   refine ⟨?_,?_,?_⟩ <;>
     simp [contextFieldEffect,Store.set,fr,lv,gues,tok,u,expected,clean.expectedEmpty,
       clean.tokenEmpty,clean.auxiliaryEmpty]
 
-def contextTokenEffect (s : Store) : Store :=
+def contextTokenEffect (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let x := rawFields (s fr)
   let y := rawFields (s lv)
   ((s.set fr x.rest).set lv y.rest).set gues
     (markedIf (s gues) (x.arityField = y.arityField ∧ x.tag = y.tag))
 
-theorem run_contextToken (s : Store) (clean : Scratch s) :
+theorem run_contextToken (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes (.seq contextField contextField) s .normal (contextTokenEffect s) := by
   have first := run_contextField s clean
   have second := run_contextField (contextFieldEffect s) (contextField_clean s clean)
@@ -57,14 +59,14 @@ theorem run_contextToken (s : Store) (clean : Scratch s) :
   rw [facts] at second
   exact then_normal first second
 
-def contextResult (n : Nat) (reverse : Bool) (s : Store) : Store :=
+def contextResult (n : Nat) (reverse : Bool) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let (ok,x,y) := prefixSummary n (s fr) (s lv)
   (((s.set goal 0).set fr (if reverse then y else x)).set lv (if reverse then x else y)).set gues
     (markedIf (s gues) (ok = true))
 
 /-- The packed selector stores twice the context length plus the side
 bit. At each pass two decrements pay for one actual token comparison. -/
-theorem run_context (n : Nat) (reverse : Bool) (s : Store) (clean : Scratch s)
+theorem run_context (n : Nat) (reverse : Bool) (s : (Store Nat Reg)) (clean : Scratch s)
     (code : s goal = 2*n + reverse.toNat) :
     Executes contextScan s .normal (contextResult n reverse s) := by
   induction n generalizing s with

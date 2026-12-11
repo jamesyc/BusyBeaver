@@ -5,7 +5,7 @@ set_option warningAsError true in
 assert_not_imported Turing.ClassicalProof.Arithmetic.CertificateVerification
   Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
 
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.RegisterMachine.ModelReachability
 
 example {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {R P : Nat}

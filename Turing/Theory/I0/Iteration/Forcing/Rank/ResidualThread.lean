@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualColumns
 public import Turing.Theory.I0.Iteration.Forcing.Rank.SupportNames
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

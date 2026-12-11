@@ -2,23 +2,27 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.UnforcedChoice
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open RankStage Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 /-- In a ground where every subset of the carrier is constructible,
 adjoin the actual restriction of the witness needed for inverse reflection.
 The smaller class is then literally the class of that witness. -/
 theorem witness_ground {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (clock : OrbitTrace height X U κ s) (all : ∀ a ⊆ X, RelativeConstructible X a) :
     letI := class_zf X
     ∃ k : V, DiagonalGround X k ∧
@@ -39,7 +43,7 @@ theorem witness_ground {height κ W X U graph s : V} (w : Witness height κ W X 
     exact ⟨_,(at_iff_mem_kpair _ _ _).mp edge,fun y pair =>
       (w.classMap_value x y ((edges a ha y).mp ((at_iff_mem_kpair _ _ _).mpr pair))).symm⟩
   have read (a : A) (ha : a ∈ D) := (edges a.val ha (w.classMap a).val).mpr (w.classMap_at a)
-  have tr : IsTransitive X := w.carrier.symm ▸ level_transitive γ.succ
+  have tr : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have agree (a : V) (sub : a ⊆ X) (_ : RelativeConstructible (extensionBase X k) a) := all a sub
   have chart := rank_carrier_presentation γ closed w.naturals_below_height w.carrier
   have choice := rank_constructible_pointed γ closed w.naturals_below_height w.carrier dc
@@ -63,12 +67,12 @@ theorem witness_ground {height κ W X U graph s : V} (w : Witness height κ W X 
 construction. Both the elementary map and inverse reflection now act on
 the same relative constructible class. Passing to the model generated
 by its restriction preserves the source arithmetic. -/
-theorem source_for_first_stage (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory) :
+theorem source_for_first_stage (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory) :
     ∃ (N : Type) (_ : Nonempty N) (structureN : SetStructure N), letI := structureN
       ∃ zf : N↓[ℒₛₑₜ] ⊧* 𝗭𝗙, letI := zf
       ∃ countable : Countable N, letI := countable
-      ∃ (height κ W X U seed s : N) (w : Witness height κ W X U seed), RankStatement.SuccClosed w.heightOrdinal.toOrdinal ∧
-        OrbitTrace height X U κ s ∧ InternalChoice.PointedDC N ∧
+      ∃ (height κ W X U seed s : N) (w : Witness height κ W X U seed), Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal ∧
+        OrbitTrace height X U κ s ∧ Turing.SetTheory.Choice.PointedDC N ∧
         ∃ k : N, DiagonalGround X k ∧
           (letI := class_zf X
            ∀ x ∈ ℘ (carrierPoint X), At (fun a b : N => a ∈ b) k x.val (w.classMap x).val) ∧
@@ -86,8 +90,8 @@ theorem source_for_first_stage (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory
   let X := cumulativeLevel γ.succ.val
   have rankC : X = C := rank
   have clock := orbit_trace_of_rank (γ := γ) (κ := κ) w inside trace sup reads
-  have dc := InternalChoice.models_iff_pointed.mp (d.model.models_set
-    (show InternalChoice.pointedSentence ∈ RankChoiceTheory.theory from .inr (.inl rfl)))
+  have dc := Turing.SetTheory.Choice.models_iff_pointed.mp (d.model.models_set
+    (show Turing.SetTheory.Choice.pointedSentence ∈ Turing.SetTheory.Rank.rankChoiceTheory from .inr (.inl rfl)))
   have all : ∀ a ⊆ X, RelativeConstructible X a := by
     rw [rankC]
     exact d.internal_subsets

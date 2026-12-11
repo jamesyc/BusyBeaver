@@ -1,18 +1,21 @@
 module
 public import Turing.Search.Arithmetic.ProgramRuns
 public import Turing.Search.Compiler.Factorization
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Compiler
 
+variable {count : Nat}
+
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.Equations.Arithmetic (Chain)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem Program.Runs.bounded {p : Program} {out : Flow} {s t : M}
+theorem Program.Runs.bounded {p : (Program (Fin count))} {out : Flow} {s t : M}
     (execution : p.Runs out s t) : out.fits p.needs := by
   induction p generalizing out s t with
   | op instruction =>
@@ -32,14 +35,14 @@ theorem Program.Runs.bounded {p : Program} {out : Flow} {s t : M}
     · exact leftFits (left done) (Flow.leftInput_exit out)
     · exact rightFits (right done) (Flow.rightInput_exit out)
 
-theorem Program.Runs.closed_flow {p : Program} {out : Flow} {s t : M}
+theorem Program.Runs.closed_flow {p : (Program (Fin count))} {out : Flow} {s t : M}
     (closed : p.closed) (execution : p.Runs out s t) : out = .normal ∨ out = .halt := by
   have fits := execution.bounded
   rw [Program.closed] at closed
   rw [closed] at fits
   cases out <;> simp [Flow.fits] at fits ⊢
 
-theorem code_closed_sequence {p q : Program} (hp : p.closed) (hq : q.closed)
+theorem code_closed_sequence {p q : (Program (Fin count))} (hp : p.closed) (hq : q.closed)
     (s : M) (out : Flow) (t : M) :
     (Program.seq p q).Runs out s t ↔
       (out = .halt ∧ p.Runs .halt s t) ∨
@@ -70,10 +73,10 @@ theorem code_closed_sequence {p q : Program} (hp : p.closed) (hq : q.closed)
       · exact Program.Runs.rightExit before after rfl
       · exact Program.Runs.rightExit before after rfl
 
-def CodeEquivalent (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p q : Program) : Prop :=
+def CodeEquivalent (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p q : (Program (Fin count))) : Prop :=
   ∀ (flow : Flow) (s t : M), p.Runs flow s t ↔ q.Runs flow s t
 
-theorem code_sequence {p p' q q' : Program}
+theorem code_sequence {p p' q q' : (Program (Fin count))}
     (left : CodeEquivalent M p p') (right : CodeEquivalent M q q') :
     CodeEquivalent M (.seq p q) (.seq p' q') := by
   intro flow s t
@@ -85,7 +88,7 @@ theorem code_sequence {p p' q q' : Program}
   unfold CodeEquivalent at left right
   simp only [Program.Runs,loop,left,right]
 
-theorem code_associate {p q r : Program} (hp : p.closed) (hq : q.closed) (hr : r.closed) :
+theorem code_associate {p q r : (Program (Fin count))} (hp : p.closed) (hq : q.closed) (hr : r.closed) :
     CodeEquivalent M (.seq (.seq p q) r) (.seq p (.seq q r)) := by
   intro out s t
   rw [code_closed_sequence (Program.closed_seq hp hq) hr, code_closed_sequence hp (Program.closed_seq hq hr)]
@@ -103,12 +106,12 @@ theorem code_associate {p q r : Program} (hp : p.closed) (hq : q.closed) (hr : r
       · exact Or.inl ⟨rfl,(code_closed_sequence hp hq ..).mpr (Or.inr ⟨next,first,second⟩)⟩
       · exact Or.inr ⟨afterBoth,(code_closed_sequence hp hq ..).mpr (Or.inr ⟨next,first,second⟩),last⟩
 
-theorem code_nop_left {p : Program} (closed : p.closed) : CodeEquivalent M (.seq nop p) p := by
+theorem code_nop_left {p : (Program (Fin count))} (closed : p.closed) : CodeEquivalent M (.seq nop p) p := by
   intro out s t
   rw [code_closed_sequence nop_closed closed]
   simp [nop,Program.Runs,Op.Runs,Op.effect]
 
-theorem code_nop_right {p : Program} (closed : p.closed) : CodeEquivalent M (.seq p nop) p := by
+theorem code_nop_right {p : (Program (Fin count))} (closed : p.closed) : CodeEquivalent M (.seq p nop) p := by
   intro out s t
   rw [code_closed_sequence closed nop_closed]
   cases out with
@@ -123,14 +126,14 @@ theorem code_nop_right {p : Program} (closed : p.closed) : CodeEquivalent M (.se
     have cases' := run.closed_flow closed
     simp at cases' 
 
-theorem code_comm_inc (a b : Register) :
+theorem code_comm_inc (a b : (Fin count)) :
     CodeEquivalent M (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a))) := by
   intro out s t
   rw [code_closed_sequence (p := .op (.inc a)) (q := .op (.inc b)) rfl rfl,
     code_closed_sequence (p := .op (.inc b)) (q := .op (.inc a)) rfl rfl]
   simp [Program.Runs,Op.Runs,Store.writeCode,increment_commute (Store.ofCode s) a b]
 
-def codedNormalizationLaws (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : NormalizationLaws where
+def codedNormalizationLaws (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : (NormalizationLaws (Fin count)) where
   equivalent := CodeEquivalent M
   reflexive _ _ _ _ := Iff.rfl
   symmetric refinement x y z := (refinement x y z).symm

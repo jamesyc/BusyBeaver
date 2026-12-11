@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingGlobalRankLift
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -16,10 +18,10 @@ rank reflection. The full class map lifts on names, so its generic
 rank restriction acts on every internally finite satisfaction word. -/
 theorem small_forcing_at_critical {height critical s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height critical s j) (seq : Seq s)
-    (ωsmall : (ω : V) ∈ critical) (cl : RankStatement.SuccClosed orbit.criticalOrdinal.toOrdinal)
+    (ωsmall : (ω : V) ∈ critical) (cl : Turing.SetTheory.Rank.SuccClosed orbit.criticalOrdinal.toOrdinal)
     (reg : RegularLength critical) {Q order one : V} (q : Q ∈ cumulativeLevel critical) (o : order ∈ cumulativeLevel critical)
     (supply : ∀ b ∈ height, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ.val ∈ height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val)
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val)
     (trans : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)
     (G : GroundGeneric Q (Refines order)) (refl : ∀ p ∈ Q, Refines order p p)
     (topIn : one ∈ Q) (top : ∀ p ∈ Q, Refines order p one) :
@@ -35,7 +37,7 @@ theorem small_forcing_at_critical {height critical s : V} {j : V → V}
   let δ := (c.map_ordinal height orbit.heightOrdinal).toOrdinal
   have fixedQ := orbit.fixed _ q
   have fixedO := orbit.fixed _ o
-  have fixP (p : V) (hp : p ∈ Q) := orbit.fixed p ((RankStage.level_transitive κ).transitive Q q p hp)
+  have fixP (p : V) (hp : p ∈ Q) := orbit.fixed p ((Turing.SetTheory.Rank.level_transitive κ).transitive Q q p hp)
   have master (p : V) (hp : G.holds p) : G.holds (j p) := (fixP p (G.condition _ hp)).symm ▸ hp
   let L := genericLift trans G refl j elem fixedQ fixedO master
   have lifted : Elementary (· ∈ ·) L := genericLift_elementary trans G refl j elem fixedQ fixedO master

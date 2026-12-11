@@ -6,7 +6,7 @@ public import Turing.RegisterMachine.ModelArithmetic
 of registers and the program that uses them. -/
 
 namespace Turing.Arithmetic.RegisterDefinability
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 
 variable {A : Type} [L_arith.Structure A]
 

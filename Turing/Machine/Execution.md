@@ -10,9 +10,17 @@
 `searchAfterFirst_sound` also proves that the length is positive.
 `Machine.Correspondence` relates the packed and binary transition counts.
 For an unbounded relation, `PartialRun.Moves` and `PartialRun.Positive`
-correspond to exact runs by their `iff_advance` theorems. The symbolic tape’s
-`replay` uses the after-first contract. Its legacy
-`runLocal` counts stop tests, so `n + 1` tests permit `n` transitions.
+correspond to exact runs by their `iff_advance` theorems. Symbolic tape execution
+uses these same executors. `searchAfterFirst_trace` constructs an unframed trace;
+`searchWithin_trace` lifts a bounded search under a caller-proved frame law.
+`Trace.of_runExact` also accepts any map preserving successful symbolic steps.
+There are no independent symbolic replay or local-run implementations.
+
+For simulations with silent source steps, [StutteringSimulation](StutteringSimulation.lean)
+allows an empty target segment only when an explicit well-founded rank decreases.
+The rank may depend on both states and may use any well-founded relation.
+`halts_iff` reflects and preserves halting by combining rank descent with the
+remaining target run length. [Example](../../.github/checks/Imports/StutteringSimulation.lean)
 
 ## Checked programs and source tables
 
@@ -20,14 +28,18 @@ correspond to exact runs by their `iff_advance` theorems. The symbolic tape’s
 `Checked.instruction_resolves` certifies a selected site under any physical
 register map. `CheckedFrom` also records membership of the initial site and
 closure under execution for its register map. `CheckedFrom.run_resolves`
-carries resolution evidence to each reached site. The raw `ProgramTree.program`
-uses halt for a missing or unresolved site.
+carries resolution evidence to each reached site. For an intentionally partial
+source, `ProgramTree.programWithFallback` requires the caller to supply the
+fallback instruction. The library does not choose a halt policy for the caller.
 
 `ProgramTree.branch` computes the cached leaf count from its children.
 An `IndexedDAG` stores each shared node once and enforces acyclicity through
 backward references. `lookup_eq_unfoldTree` identifies indexed lookup with
-the same path and instruction in the unfolded tree. `CheckedCounts` accepts
-a table of cached leaf counts after a local equality proof at each node.
+the same path and instruction in the unfolded tree. `countArray` computes the
+counts in node order; `checkCounts` validates their local equations and
+`prepare` returns the checked cache. `lookup`, `locate` and `instruction?` use
+that cache directly, and their theorems identify the result with the unfolded
+tree. `lookupUncached` remains the explicit uncached operation.
 
 `compressJumps` inlines finite jump chains within a budget. Its positive
 segment simulation proves halting equivalence. A closed jump-only region
@@ -50,6 +62,19 @@ right edge, missing left cell, exhausted fuel, and a halt. A right-edge result
 forgets to the boundary window because the compact walk accepts that boundary.
 `SelectorTree.runDiagnostic` distinguishes fuel exhaustion, an explicit rejection,
 and empty dispatch. Each diagnostic has an equality that recovers the compact result.
+
+`Worklist.inspect` distinguishes a closed exploration, rejected node and
+exhausted budget, retaining the visited set and pending queue. `resume`
+continues that state and preserves its processed-entry counter. Fuel counts
+queue removals, including duplicates and missing-row probes. Previously visited
+rows are not read again during resumption, so the decoder must agree there. `IndexedSuccessors` checks every successor
+in the returned list, without a binary-branch restriction.
+
+`PackedHeader.scanDetailed` distinguishes a matched state, an undefined next
+step and exhausted fuel. An eight-cell skip is allowed only after
+`clearPrefix` verifies all seven intermediate states against the supplied
+stop predicate. Scan fuel counts inspected scan positions, so a safe skip
+consumes one unit; it is not a native-transition count.
 
 `Tape.symStepCost` reads the native transition count using the register valuation.
 A bit step costs one. A block scan costs the block length times the cost per mark,

@@ -1,6 +1,7 @@
 module
 public import Turing.Arithmetic.SigmaSyntax
 public import Foundation.FirstOrder.Arithmetic.Basic.Hierarchy
+
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder
@@ -28,19 +29,19 @@ private theorem shiftedTerm_bShift {n : Nat} (k : Nat) (t : ArithmeticSemiterm E
   | func op v ih =>
     cases op <;> simp [Rew.func,shiftedTerm,ih]
 
-/-- Translate a Foundation arithmetic formula to the computable Σ₁ syntax.
-The semantic theorem applies to formulas in Foundation's Σ₁ hierarchy. -/
-def compileSigma : {n : Nat} → ArithmeticSemisentence n → SigmaFormula
+/-- Internal structural recursion. Unsupported input uses a sentinel.
+Use `compileSigma`, which requires the Σ₁ syntax witness. -/
+def SigmaCompiler.Internal.compileUnchecked : {n : Nat} → ArithmeticSemisentence n → SigmaFormula
   | _, .verum => .atom .zero .zero true true
   | _, .falsum => .atom .zero .zero true false
   | _, .rel .eq v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) true true
   | _, .rel .lt v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) false true
   | _, .nrel .eq v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) true false
   | _, .nrel .lt v => .atom (ofFoundationTerm (v 0)) (ofFoundationTerm (v 1)) false false
-  | _, .and p q => .conj (compileSigma p) (compileSigma q)
-  | _, .or p q => .disj (compileSigma p) (compileSigma q)
-  | _, .exs p => .exists_ (compileSigma p)
-  | _, .all (.or (.nrel .lt v) p) => .forallLt (shiftedTerm 1 (v 1)) (compileSigma p)
+  | _, .and p q => .conj (SigmaCompiler.Internal.compileUnchecked p) (SigmaCompiler.Internal.compileUnchecked q)
+  | _, .or p q => .disj (SigmaCompiler.Internal.compileUnchecked p) (SigmaCompiler.Internal.compileUnchecked q)
+  | _, .exs p => .exists_ (SigmaCompiler.Internal.compileUnchecked p)
+  | _, .all (.or (.nrel .lt v) p) => .forallLt (shiftedTerm 1 (v 1)) (SigmaCompiler.Internal.compileUnchecked p)
   | _, .all _ => .atom .zero .zero true false
 
 theorem ofFoundationTerm_bound {n : Nat} (t : ArithmeticSemiterm Empty n) :
@@ -69,8 +70,8 @@ theorem ofFoundationTerm_eval {n : Nat} (t : ArithmeticSemiterm Empty n)
     · exact congrArg₂ (· * ·) (ih 0) (ih 1)
 
 private def SigmaRepresentation (n : Nat) (φ : ArithmeticSemisentence n) : Prop :=
-  (compileSigma φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
-    φ.Evalb (fun i => env i.val) ↔ (compileSigma φ).value env
+  (SigmaCompiler.Internal.compileUnchecked φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+    φ.Evalb (fun i => env i.val) ↔ (SigmaCompiler.Internal.compileUnchecked φ).value env
 
 private theorem representsAtomic {n : Nat} (a b : ArithmeticSemiterm Empty n) (eq pos : Bool) :
     SigmaRepresentation n
@@ -91,10 +92,10 @@ private theorem representsAtomic {n : Nat} (a b : ArithmeticSemiterm Empty n) (e
     rw [ofFoundationTerm_eval,ofFoundationTerm_eval]
     rfl
 
-theorem compileSigma_correct {n : Nat} (φ : ArithmeticSemisentence n)
+private theorem SigmaCompiler.Internal.compileUnchecked_correct {n : Nat} (φ : ArithmeticSemisentence n)
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
-    (compileSigma φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
-      φ.Evalb (fun i => env i.val) ↔ (compileSigma φ).value env := by
+    (SigmaCompiler.Internal.compileUnchecked φ).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+      φ.Evalb (fun i => env i.val) ↔ (SigmaCompiler.Internal.compileUnchecked φ).value env := by
   change SigmaRepresentation n φ
   apply Bounding.Hierarchy.arithmetic_sigma₁_induction' h (P := SigmaRepresentation)
   case hVerum =>
@@ -133,41 +134,55 @@ theorem compileSigma_correct {n : Nat} (φ : ArithmeticSemisentence n)
     intro n t p _ ih
 
     obtain ⟨ha,meaning⟩ := ih
-    have compiles : compileSigma (Semiformula.ballLT t p) =
-        .forallLt (ofFoundationTerm t) (compileSigma p) := by
-      change SigmaFormula.forallLt (shiftedTerm 1 (Rew.bShift t)) (compileSigma p) = _
+    have compiles : SigmaCompiler.Internal.compileUnchecked (Semiformula.ballLT t p) =
+        .forallLt (ofFoundationTerm t) (SigmaCompiler.Internal.compileUnchecked p) := by
+      change SigmaFormula.forallLt (shiftedTerm 1 (Rew.bShift t)) (SigmaCompiler.Internal.compileUnchecked p) = _
       rw [shiftedTerm_bShift]
       rfl
-    change (compileSigma (Semiformula.ballLT t p)).bound n ∧
+    change (SigmaCompiler.Internal.compileUnchecked (Semiformula.ballLT t p)).bound n ∧
       ∀ (M : Type) [ORingStructure M] (env : Nat → M),
         (Semiformula.ballLT t p).Evalb (fun i => env i.val) ↔
-          (compileSigma (Semiformula.ballLT t p)).value env
+          (SigmaCompiler.Internal.compileUnchecked (Semiformula.ballLT t p)).value env
     rw [compiles]
     refine ⟨⟨ofFoundationTerm_bound t,ha⟩,fun M _ env => ?_⟩
     have extend (x : M) :
-        (fun i : Fin (n+1) => pushValue env x i.val) = x :> (fun i : Fin n => env i.val) :=
+        (fun i : Fin (n+1) => (fun | 0 => x | k + 1 => env k) i.val) = x :> (fun i : Fin n => env i.val) :=
       funext fun i => Fin.cases rfl (fun _ => rfl) i
     have valu := ofFoundationTerm_eval t env
     change (Semiformula.ballLT t p).Evalb (fun i => env i.val) ↔ _
     rw [Semiformula.eval_ballLT]
     change (∀ x < Semiterm.valb (fun i => env i.val) t, p.Evalb (x :> fun i => env i.val)) ↔ _
     rw [valu]
-    exact forall_congr' fun x => imp_congr_right fun _ => by rw [← extend]; exact meaning M _
+    exact forall_congr' fun x => imp_congr_right fun _ => by rw [← extend]; exact meaning M (fun | 0 => x | k + 1 => env k)
   case hExs =>
     intro n p _ ih
 
     obtain ⟨ha,meaning⟩ := ih
     refine ⟨ha,fun M _ env => ?_⟩
     have extend (x : M) :
-        (fun i : Fin (n+1) => pushValue env x i.val) = x :> (fun i : Fin n => env i.val) :=
+        (fun i : Fin (n+1) => (fun | 0 => x | k + 1 => env k) i.val) = x :> (fun i : Fin n => env i.val) :=
       funext fun i => Fin.cases rfl (fun _ => rfl) i
     rw [Semiformula.eval_ex]
-    exact exists_congr fun x => by rw [← extend]; exact meaning M _
+    exact exists_congr fun x => by rw [← extend]; exact meaning M (fun | 0 => x | k + 1 => env k)
+
+/-- Compile a Foundation formula whose Σ₁ syntax has been established.
+The witness is required at the API boundary, so unsupported universal quantifiers
+cannot be silently accepted by a client. -/
+def compileSigma {n : Nat} (φ : ArithmeticSemisentence n)
+    (_ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) : SigmaFormula :=
+  SigmaCompiler.Internal.compileUnchecked φ
+
+/-- Scope and interpretation are preserved for every accepted input. -/
+theorem compileSigma_correct {n : Nat} (φ : ArithmeticSemisentence n)
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
+    (compileSigma φ h).bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
+      φ.Evalb (fun i => env i.val) ↔ (compileSigma φ h).value env :=
+  SigmaCompiler.Internal.compileUnchecked_correct φ h
 
 theorem sigma_representable {n : Nat} (φ : ArithmeticSemisentence n)
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ p : SigmaFormula, p.bound n ∧ ∀ (M : Type) [ORingStructure M] (env : Nat → M),
       φ.Evalb (fun i => env i.val) ↔ p.value env :=
-  ⟨compileSigma φ,compileSigma_correct φ h⟩
+  ⟨compileSigma φ h,compileSigma_correct φ h⟩
 
 end Turing.Logic.FirstOrder

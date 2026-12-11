@@ -1,15 +1,21 @@
 module
-public import Turing.Theory.I0.Iteration.Theory
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Rank.SuccessorClosure
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair At_definable)
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function compose_onto value_of_entry)
+open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function value_of_entry)
+open Turing.SetTheory.Choice (compose_onto)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -108,13 +114,13 @@ for the empty ordinal. -/
   α = ∅ ∨ ∃ f ∈ α ^ X, range f = α
 
 def carrierOrdinalDef : SetTheorySemisentence 2 :=
-  “X α. !isEmpty α ∨ ∃ f, !I0Theory.functionGraph f α X ∧ !range.dfn α f”
+  “X α. !isEmpty α ∨ ∃ f, !Turing.SetTheory.Graphs.functionGraph f α X ∧ !range.dfn α f”
 
 theorem carrierOrdinal_defines :
     Defined (fun v : Fin 2 → V => CarrierOrdinal (v 0) (v 1)) carrierOrdinalDef := by
   have empty : Defined (fun v : Fin 1 → V => v 0 = ∅) isEmpty :=
     .mk fun v => by simpa [isEmpty, SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := v 0))
-  exact .mk fun v => by simp [carrierOrdinalDef, CarrierOrdinal, empty.iff, I0Theory.functionGraph_defines.iff,
+  exact .mk fun v => by simp [carrierOrdinalDef, CarrierOrdinal, empty.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff,
     range.defined.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, eq_comm]
 
 theorem carrierOrdinal_definable : ℒₛₑₜ-relation[V] (CarrierOrdinal : V → V → Prop) := by
@@ -178,7 +184,7 @@ theorem carrierTheta_bounds_surjection {X θ T f : V} (least : CarrierTheta X θ
   let bound := least.1.toOrdinal
   have before : bound ≤ α := le_of_not_gt (show ¬α < bound from outside)
   have inhabited : IsNonempty θ := ne_empty_iff_isNonempty.mp fun e => least.2.1 (.inl e)
-  obtain ⟨q, qFn, qOnto⟩ := Turing.SetTheory.Graphs.DefinableClosure.subset_retraction (subset_trans before inside) inhabited
+  obtain ⟨q, qFn, qOnto⟩ := Turing.SetTheory.Choice.subset_retraction (subset_trans before inside) inhabited
   exact least.2.1 (.inr ⟨compose f q, compose_function function qFn, compose_onto qFn onto qOnto⟩)
 
 private theorem carrierOrdinal_successor {X α f square a b : V}
@@ -229,7 +235,7 @@ enumerate ordinals at a nonzero limit. -/
 theorem carrierTheta_succClosed {X θ square a b : V} (least : CarrierTheta X θ)
     (origin : a ∈ X) (other : b ∈ X) (different : b ≠ a)
     (paired : square ∈ (X ×ˢ X) ^ X) (pairOnto : range square = X ×ˢ X) :
-    θ ≠ ∅ ∧ RankStatement.SuccClosed least.1.toOrdinal := by
+    θ ≠ ∅ ∧ Turing.SetTheory.Rank.SuccClosed least.1.toOrdinal := by
   refine ⟨fun zero => least.2.1 (.inl zero), fun β before => ?_⟩
   have next : CarrierOrdinal X (β.succ : V) := by
     rcases least.2.2 (β : V) before with zero | ⟨f, function, onto⟩

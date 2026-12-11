@@ -1,8 +1,11 @@
 module
 
-public import Turing.Theory.ZF.Soundness
+public import Turing.Logic.Membership.TheorySemantics
+public import Turing.Theory.ZF.Basic
 public import Turing.Theory.ZF.MembershipSyntax
 public import Turing.SetTheory.BinaryHistory
+
+open Turing.Logic.Membership
 
 /-! In every membership model of the specified ZF schemas, a relation defined
 by a finite formula with finitely many parameters can be collected into a
@@ -41,19 +44,19 @@ theorem image_of_definable (M : Model E) {P : V → V → Prop} (hP : Definable�
     (M _ (Or.inr (Or.inr ⟨n,p,bound,rfl⟩))) s
   have renA (x y z : V) : eval E (rename repAIndex p)
       (pushValue (pushValue (pushValue s x) y) z) ↔ P x y := by
-    rw [Deduction.eval_rename, ← meaning x y]
+    rw [Turing.Logic.Membership.eval_rename, ← meaning x y]
     apply Iff.of_eq; apply congrArg (eval E p)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   have renB (x y z : V) : eval E (rename repBIndex p)
       (pushValue (pushValue (pushValue s x) y) z) ↔ P x z := by
-    rw [Deduction.eval_rename, ← meaning x z]
+    rw [Turing.Logic.Membership.eval_rename, ← meaning x z]
     apply Iff.of_eq; apply congrArg (eval E p)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   obtain ⟨g, hg⟩ := hrep (fun x y z ha hb =>
     unique x y z ((renA x y z).mp ha) ((renB x y z).mp hb)) d
   have renC (x y : V) : eval E (rename repCIndex p)
       (pushValue (pushValue (pushValue (pushValue s d) g) y) x) ↔ P x y := by
-    rw [Deduction.eval_rename, ← meaning x y]
+    rw [Turing.Logic.Membership.eval_rename, ← meaning x y]
     apply Iff.of_eq; apply congrArg (eval E p)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   refine ⟨g, fun y => ⟨?_, ?_⟩⟩
@@ -103,14 +106,14 @@ private theorem paired_definable {P : V → V → Prop} (hP : Definable₂ E P) 
   constructor
   · rintro ⟨hr, hpair⟩
     refine ⟨(mean x y).mp ?_, ?_⟩
-    · have he := (Deduction.eval_rename E p.body pairRelIndex _).mp hr
+    · have he := (Turing.Logic.Membership.eval_rename E p.body pairRelIndex _).mp hr
       have henv : pushValue (pushValue (pushValue env t) x) y ∘ pairRelIndex =
           pushValue (pushValue env y) x := by funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
       rwa [henv] at he
     · exact (holds_ordPairF _ _ _).mp hpair
   · rintro ⟨hr, hpair⟩
     refine ⟨?_, (holds_ordPairF _ _ _).mpr hpair⟩
-    apply (Deduction.eval_rename E p.body pairRelIndex _).mpr
+    apply (Turing.Logic.Membership.eval_rename E p.body pairRelIndex _).mpr
     have henv : pushValue (pushValue (pushValue env t) x) y ∘ pairRelIndex =
         pushValue (pushValue env y) x := by funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
     rw [henv]

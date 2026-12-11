@@ -14,7 +14,7 @@ public import Mathlib.Data.List.Basic
 
 namespace Turing.Calculus.CGB2.AxiomProgram
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 
 inductive AxAtom : Type
   | inc1 | p0 | ph | pd | pa | opI | unpH | a7Head | aToT | gate
@@ -71,7 +71,7 @@ def stepNormal (s : AxState A) : AxAtom → Option (AxState A)
   | .aToT => if s.s1 = ops.zero ∧ s.s2 = ops.zero then some { s with s1 := s.a, s2 := s.a, a := ops.zero } else none
   | .gate => none
 
-def execute : List AxAtom → AxState A → Option (DAGTree.Exit × AxState A)
+def execute : List AxAtom → AxState A → Option (ProgramTree.Exit × AxState A)
   | [], s => some (.norm, s)
   | [.gate], s =>
     if s.a = ops.zero ∧ s.s1 = s.s2 then
@@ -87,7 +87,7 @@ theorem execute_cons_cons (a b : AxAtom) (xs : List AxAtom) (s : AxState A) :
   cases a <;> rfl
 
 theorem execute_append_split (xs ys : List AxAtom) (hxs : xs ≠ []) (hys : ys ≠ [])
-    (s : AxState A) (res : DAGTree.Exit × AxState A) (h : execute ops (xs ++ ys) s = some res) :
+    (s : AxState A) (res : ProgramTree.Exit × AxState A) (h : execute ops (xs ++ ys) s = some res) :
     ∃ smid, execute ops xs s = some (.norm, smid) ∧ execute ops ys smid = some res := by
   induction xs generalizing s with
   | nil => exact absurd rfl hxs
@@ -123,7 +123,7 @@ theorem execute_append (xs ys : List AxAtom) (live : xs.all (· != .gate) = true
     rw [show execute ops (xs ++ ys) = _ from funext (ih live.2)]
 
 theorem execute_exit_ne_cont_halt (xs : List AxAtom) (s : AxState A)
-    (ex : DAGTree.Exit) (s' : AxState A) (h : execute ops xs s = some (ex, s')) :
+    (ex : ProgramTree.Exit) (s' : AxState A) (h : execute ops xs s = some (ex, s')) :
     (∀ d, ex ≠ .cont d) ∧ (∀ d, ex ≠ .contBrk d) ∧ ex ≠ .halt ∧ (∀ d, ex = .brk d → d = 1) := by
   induction xs generalizing s with
   | nil =>
@@ -156,13 +156,13 @@ theorem execute_exit_ne_cont_halt (xs : List AxAtom) (s : AxState A)
       rcases Option.bind_eq_some_iff.mp h with ⟨s1, _, h1⟩
       exact ih s1 h1
 
-variable {R : Nat} (atomTree : AxAtom → DAGTree R)
+variable {R : Nat} (atomTree : AxAtom → ProgramTree R)
 
-def recognizeAxAtom (tree : DAGTree R) : Option AxAtom :=
+def recognizeAxAtom (tree : ProgramTree R) : Option AxAtom :=
   [.inc1, .p0, .ph, .pd, .pa, .opI, .unpH, .a7Head, .aToT, .gate].find?
     fun atom => decide (atomTree atom = tree)
 
-theorem recognizeAxAtom_sound {tree : DAGTree R} {atom : AxAtom}
+theorem recognizeAxAtom_sound {tree : ProgramTree R} {atom : AxAtom}
     (recognized : recognizeAxAtom atomTree tree = some atom) : atomTree atom = tree := by
   unfold recognizeAxAtom at recognized
   exact of_decide_eq_true (List.find?_some (p := fun a => decide (atomTree a = tree)) recognized)
@@ -170,7 +170,7 @@ theorem recognizeAxAtom_sound {tree : DAGTree R} {atom : AxAtom}
 /-- Interpret a successfully decoded tree in any execution relation which
 realizes each token and composes the two possible axiom-generator exits. -/
 theorem parse_sound
-    (runs : DAGTree R → AxState A → DAGTree.Exit → AxState A → Prop)
+    (runs : ProgramTree R → AxState A → ProgramTree.Exit → AxState A → Prop)
     (normal : ∀ {atom s next}, atom ≠ .gate → stepNormal ops s atom = some next →
       runs (atomTree atom) s .norm next)
     (gate : ∀ {s next ex}, execute ops [.gate] s = some (ex, next) →
@@ -181,10 +181,10 @@ theorem parse_sound
     (sequenceBreak : ∀ {n left right s mid next},
       runs left s .norm mid → runs right mid (.brk 1) next →
       runs (.node n left right) s (.brk 1) next)
-    {tree : DAGTree R} {xs : List AxAtom} {s next : AxState A} {ex : DAGTree.Exit}
-    (parsed : DAGTree.tokenize (recognizeAxAtom atomTree) tree = some xs) (ran : execute ops xs s = some (ex, next)) :
+    {tree : ProgramTree R} {xs : List AxAtom} {s next : AxState A} {ex : ProgramTree.Exit}
+    (parsed : ProgramTree.tokenize (recognizeAxAtom atomTree) tree = some xs) (ran : execute ops xs s = some (ex, next)) :
     runs tree s ex next := by
-  refine (DAGTree.tokenize_induction (recognizeAxAtom atomTree) (P := fun tree tokens =>
+  refine (ProgramTree.tokenize_induction (recognizeAxAtom atomTree) (P := fun tree tokens =>
     ∀ {s next ex}, execute ops tokens s = some (ex, next) → runs tree s ex next) ?_ ?_ parsed) ran
   · intro tree atom recognized s next ex ran
     rw [← recognizeAxAtom_sound atomTree recognized]
@@ -201,8 +201,8 @@ theorem parse_sound
       exact normal eq transition
   · intro n left right xs ys _ leftParsed rightParsed leftSound rightSound s next ex ran
     obtain ⟨mid, leftRan, rightRan⟩ :=
-      execute_append_split ops xs ys (DAGTree.tokenize_ne_nil leftParsed)
-        (DAGTree.tokenize_ne_nil rightParsed) s (ex, next) ran
+      execute_append_split ops xs ys (ProgramTree.tokenize_ne_nil leftParsed)
+        (ProgramTree.tokenize_ne_nil rightParsed) s (ex, next) ran
     have leftExec := leftSound leftRan
     have rightExec := rightSound rightRan
     obtain ⟨notCont, notContBrk, notHalt, breakOne⟩ :=

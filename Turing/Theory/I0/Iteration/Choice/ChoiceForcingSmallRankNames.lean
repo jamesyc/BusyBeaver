@@ -3,18 +3,22 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCriticalRegular
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankNameCoverage
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Below a regular limit containing the forcing, each ground name
 pool has rank below the limit. This bounds names for new elements,
 including those with no checked ground representative. -/
-theorem rankNames_small (μ : Ordinal V) (closed : RankStatement.SuccClosed μ) (regular : RegularLength μ.val)
+theorem rankNames_small (μ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed μ) (regular : RegularLength μ.val)
     {Q : V} (qIn : Q ∈ cumulativeLevel μ.val) (α : Ordinal V) (small : α < μ) :
     rankNames Q α.val ∈ cumulativeLevel μ.val := by
   let P (a : V) := a ∈ μ.val → rankNames Q a ∈ cumulativeLevel μ.val
@@ -43,7 +47,7 @@ theorem rankNames_small (μ : Ordinal V) (closed : RankStatement.SuccClosed μ) 
     refine (mem_cumulativeLevel μ).mpr ⟨β.succ.val,closed β hc,fun x hx => ?_⟩
     obtain ⟨i,hi,sub⟩ := (mem_rankNames a).mp hx
     have low := caps _ (mem_range_of_kpair_mem ((functionGraphOver_apply a.val F defF i _).mpr ⟨hi,rfl⟩))
-    rw [RankStage.level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact subset_trans sub (subset_trans (bound i hi).2 (cumulativeLevel_mono
       (show (μ.ordinal.of_mem (bound i hi).1).toOrdinal ≤ β from le_of_lt low)))
   exact all α small
@@ -54,7 +58,7 @@ theorem generic_rank_small_name {Q order one : V}
     (trans : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)
     (G : GroundGeneric Q (Refines order)) (refl : ∀ p ∈ Q, Refines order p p)
     (topIn : one ∈ Q) (top : ∀ p ∈ Q, Refines order p one)
-    (μ : Ordinal V) (closed : RankStatement.SuccClosed μ) (regular : RegularLength μ.val)
+    (μ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed μ) (regular : RegularLength μ.val)
     (qIn : Q ∈ cumulativeLevel μ.val) :
     letI := generic_extension_zf trans G refl topIn top
     ∀ x ∈ cumulativeLevel (check trans G refl one μ.val),
@@ -71,9 +75,9 @@ theorem generic_rank_small_name {Q order one : V}
     change x ∈ cumulativeLevel (j.toEmbedding (SetTheory.succ β.val))
     rw [eq]
     change x ∈ cumulativeLevel (j.map_ordinal β.val β.ordinal).toOrdinal.succ.val
-    rw [RankStage.level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact sub
   obtain ⟨a,ha,eq⟩ := (N.full_name _ x).mp ((rankNames_value trans G refl topIn top β.succ).symm ▸ found)
-  exact ⟨a,(RankStage.level_transitive μ).transitive _ (rankNames_small μ closed regular qIn β.succ (closed β hb)) _ ha,eq⟩
+  exact ⟨a,(Turing.SetTheory.Rank.level_transitive μ).transitive _ (rankNames_small μ closed regular qIn β.succ (closed β hb)) _ ha,eq⟩
 
 end Turing.SetTheory.Forcing.RankForcing

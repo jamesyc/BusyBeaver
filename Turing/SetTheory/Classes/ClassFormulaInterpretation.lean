@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Forcing.ForcingTruth
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded.ClassRelation
@@ -50,7 +52,7 @@ theorem interpret_formula (p : Formula V) {n : Nat} (scope : Bound p n) :
 
 end Turing.Logic.FirstOrder.Expanded.ClassRelation
 
-namespace Turing.SquareRepresentation.SetContext.OrdinaryContext
+namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 
 open Turing.Equations
 
@@ -62,4 +64,4 @@ theorem base_definition {n : Nat} (f : Expanded.Formula V) (scope : Expanded.Bou
       (fun s => Expanded.eval E (fun _ _ => False) f s) :=
   Expanded.ClassRelation.interpret_formula f scope
 
-end Turing.SquareRepresentation.SetContext.OrdinaryContext
+end Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext

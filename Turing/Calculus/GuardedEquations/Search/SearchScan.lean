@@ -8,16 +8,18 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Compiler
-open Turing.Compiler.Source (inc dec block whilePositive whilePositive_zero
-  whilePositive_pos run_inc run_increments LineRuns)
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-structure Scratch {V : Type} [OfNat V 0] (s : Store V) : Prop where
+open Turing.Compiler
+open Turing.Compiler.Source (inc dec block whileDecrementing whileDecrementing_zero whileDecrementing_pos run_inc run_increments LineRuns)
+
+structure Scratch {V : Type} [OfNat V 0] (s : (Store V Reg)) : Prop where
   expectedEmpty : s expected = 0
   tokenEmpty : s tok = 0
   auxiliaryEmpty : s u = 0
 
-theorem Scratch.iff_fields {V : Type} [OfNat V 0] {s : Store V} : Scratch s ↔
+omit [DecidableEq Reg] in
+theorem Scratch.iff_fields {V : Type} [OfNat V 0] {s : (Store V Reg)} : Scratch s ↔
     s expected = 0 ∧ s tok = 0 ∧ s u = 0 :=
   ⟨fun h => ⟨h.expectedEmpty,h.tokenEmpty,h.auxiliaryEmpty⟩,fun ⟨a,b,c⟩ => ⟨a,b,c⟩⟩
 
@@ -34,11 +36,11 @@ theorem markedIf_and {V : Type} [OfNat V 0] (value : V) (a b : Prop) [Decidable 
     markedIf (markedIf value a) b = markedIf value (a ∧ b) := by
   by_cases ha : a <;> by_cases hb : b <;> simp [markedIf,ha,hb]
 
-def consumeField (s : Store) : Store :=
+def consumeField (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let field := Turing.Encoding.Pairing.Cantor.unpair (s fr)
   ((s.set fr field.2).set expected 0).set gues (markedIf (s gues) (s expected = field.1))
 
-def scanBodyEffect (slot : Fin 4) (s : Store) : Store :=
+def scanBodyEffect (slot : Fin 4) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let (token, rest) := readRaw (bias slot) (s tmp)
   let actual := rawFields (s fr)
   (((s.set tmp rest).set fr actual.rest).set goal (s goal+token.arity)).set gues
@@ -46,7 +48,7 @@ def scanBodyEffect (slot : Fin 4) (s : Store) : Store :=
 
 /-- One body pass uses an unbiased dictionary arity, an offset tag in
 slot d, and the corresponding two biased fields in the actual term. -/
-theorem run_scanBody (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem run_scanBody (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes (scanBody slot) s .normal (scanBodyEffect slot s) := by
   let ar := Turing.Encoding.Pairing.Cantor.unpair (s tmp)
   let tag := Turing.Encoding.Pairing.Cantor.unpair ar.2
@@ -57,9 +59,9 @@ theorem run_scanBody (slot : Fin 4) (s : Store) (clean : Scratch s) :
   let fifth := (fourth.set tmp tag.2).set expected tag.1
   let sixth := fifth.set expected (fifth expected + bias slot)
   have r₁ : Executes (pop tmp expected) s .normal first :=
-    run_pop (by decide) (by decide) (by decide) s clean.expectedEmpty clean.auxiliaryEmpty
+    run_pop (by simp) (by simp) (by simp) s clean.expectedEmpty clean.auxiliaryEmpty
   have r₂ : Executes (copy expected goal) first .normal second :=
-    run_copy (by decide) (by decide) (by decide) first
+    run_copy (by simp) (by simp) (by simp) first
       (by simpa [first, Store.set, tmp, expected, u] using clean.auxiliaryEmpty)
   have r₃ : Executes (inc expected) second .normal third := run_inc _ _
   have r₄ : Executes eat third .normal fourth :=
@@ -69,7 +71,7 @@ theorem run_scanBody (slot : Fin 4) (s : Store) (clean : Scratch s) :
   have nextTmp : fourth tmp = ar.2 := by
     simp [fourth,consumeField,third,second,first,Store.set,tmp,expected,goal,fr,gues]
   have r₅ : Executes (pop tmp expected) fourth .normal fifth := by
-    have run := run_pop (source := tmp) (target := expected) (by decide) (by decide) (by decide) fourth
+    have run := run_pop (source := tmp) (target := expected) (by simp) (by simp) (by simp) fourth
       (by simp [fourth,consumeField,Store.set,expected,gues])
       (by simpa [fourth,consumeField,third,second,first,Store.set,goal,expected,tmp,u,fr,gues]
         using clean.auxiliaryEmpty)

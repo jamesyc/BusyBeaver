@@ -1,13 +1,16 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.ModelInstructions
 import Turing.Machine.Tape.Arithmetic
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Machine.Packed Turing.Compiler
 open Turing.Compiler.Source (dec continue_ coded_decrement_positive coded_decrement_zero coded_continue)
-open Turing.Equations.Arithmetic (Chain)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords (cons tail emitVector)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -15,30 +18,30 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable def replaceFronts (s : Store M) (a b guess : M) : Store M :=
+noncomputable def replaceFronts (s : (Store M (Fin count))) (a b guess : M) : (Store M (Fin count)) :=
   ((s.set fr a).set lv b).set gues guess
 
-noncomputable def contextState (s : Store M) (remaining a b guess : M) : Store M :=
+noncomputable def contextState (s : (Store M (Fin count))) (remaining a b guess : M) : (Store M (Fin count)) :=
   replaceFronts (s.set goal remaining) a b guess
 
-private theorem contextState_code (s : Store M) (remaining a b guess : M) :
+private theorem contextState_code (s : (Store M (Fin count))) (remaining a b guess : M) :
     (contextState s remaining a b guess).code =
       Store.writeCode gues (Store.writeCode lv (Store.writeCode fr (Store.writeCode goal s.code remaining) a) b) guess := by
   simp [contextState,replaceFronts,Store.writeCode]
 
-private theorem contextState_clean (s : Store M) (ready : Scratch s) (q a b g : M) :
+private theorem contextState_clean (s : (Store M (Fin count))) (ready : Scratch s) (q a b g : M) :
     Scratch (contextState s q a b g) := by
   simpa [Scratch.iff_fields,contextState,replaceFronts,Store.set,goal,fr,lv,gues,tok,u,expected]
     using Scratch.iff_fields.mp ready
 
-noncomputable def modelContextField (s : Store M) : Store M :=
+noncomputable def modelContextField (s : (Store M (Fin count))) : (Store M (Fin count)) :=
   replaceFronts s (decodeRight (s fr)) (decodeRight (s lv))
     (if decodeLeft (s fr) = decodeLeft (s lv) then s gues else 0)
 
-theorem coded_contextField (s : Store M) (ready : Scratch s) :
+theorem coded_contextField (s : (Store M (Fin count))) (ready : Scratch s) :
     contextField.Runs .normal s.code (modelContextField s).code := by
   let middle := (s.set lv (decodeRight (s lv))).set expected (decodeLeft (s lv))
-  have pop := coded_pop (src := lv) (dst := expected) (by decide) (by decide) (by decide) s
+  have pop := coded_pop (src := lv) (dst := expected) (by simp) (by simp) (by simp) s
     ready.expectedEmpty ready.auxiliaryEmpty
   have eat := coded_eat middle
     (by simpa [middle,Store.set,lv,expected,tok] using ready.tokenEmpty)
@@ -53,12 +56,12 @@ theorem coded_contextField (s : Store M) (ready : Scratch s) :
   rw [normal] at eat
   exact Program.Runs.rightExit pop eat rfl
 
-noncomputable def contextMarker (s : Store M) : M :=
+noncomputable def contextMarker (s : (Store M (Fin count))) : M :=
   if decodeLeft (s fr) = decodeLeft (s lv) ∧
       decodeLeft (decodeRight (s fr)) = decodeLeft (decodeRight (s lv)) then s gues else 0
 
-theorem coded_contextToken (s : Store M) (ready : Scratch s) :
-    (.seq contextField contextField : Program).Runs .normal s.code
+theorem coded_contextToken (s : (Store M (Fin count))) (ready : Scratch s) :
+    (.seq contextField contextField : (Program (Fin count))).Runs .normal s.code
       (replaceFronts s (tail (s fr)) (tail (s lv)) (contextMarker s)).code := by
   have first := coded_contextField s ready
   have clean : Scratch (modelContextField s) := by
@@ -77,19 +80,19 @@ theorem coded_contextToken (s : Store M) (ready : Scratch s) :
   rw [same] at second
   exact Program.Runs.rightExit first second rfl
 
-private abbrev contextTail : Program :=
+private abbrev contextTail : (Program (Fin count)) :=
   .seq (.seq (dec goal) (.seq (.seq contextField contextField) (continue_ 2))) exchange
 
 /-- Both decrements occur before each token. The final odd unit
 selects the side exchange, including in nonstandard arithmetic. -/
-theorem coded_context_invariant (s : Store M) (ready : Scratch s)
-    (count : M) (reverse : Bool) (encoded : s goal = 2*count+(reverse.toNat : M))
+theorem coded_context_invariant (s : (Store M (Fin count))) (ready : Scratch s)
+    (steps : M) (reverse : Bool) (encoded : s goal = 2*steps+(reverse.toNat : M))
     (P : M → M → M → M → Prop) (defined : 𝚺ᴬ₁-Relation₄ P)
     (initial : P 0 (s fr) (s lv) (s gues))
-    (advance : ∀ i < count, ∀ a b g, P i a b g →
+    (advance : ∀ i < steps, ∀ a b g, P i a b g →
       P (i+1) (tail a) (tail b)
-        (contextMarker (contextState s (2*(count-(i+1))+(reverse.toNat : M)) a b g))) :
-    ∃ a b g, P count a b g ∧
+        (contextMarker (contextState s (2*(steps-(i+1))+(reverse.toNat : M)) a b g))) :
+    ∃ a b g, P steps a b g ∧
       contextScan.Runs .normal s.code
         (contextState s 0 (if reverse then b else a) (if reverse then a else b) g).code := by
   let flag : M := reverse.toNat
@@ -100,7 +103,7 @@ theorem coded_context_invariant (s : Store M) (ready : Scratch s)
     unfold edge
     definability
   let I := fun i code : M => ∃ a b g, P i a b g ∧
-    code = (contextState s (2*(count-i)+flag) a b g).code
+    code = (contextState s (2*(steps-i)+flag) a b g).code
   have Idef : 𝚺ᴬ₁-Relation I := by
     have goalCode := Store.writeCode_definable (M := M) goal
     have frontCode := Store.writeCode_definable (M := M) fr
@@ -108,25 +111,25 @@ theorem coded_context_invariant (s : Store M) (ready : Scratch s)
     have guessCode := Store.writeCode_definable (M := M) gues
     simp only [I,contextState_code]
     definability
-  have base : contextState s (2*(count-0)+flag) (s fr) (s lv) (s gues) = s := by
+  have base : contextState s (2*(steps-0)+flag) (s fr) (s lv) (s gues) = s := by
     simp only [Arithmetic.sub_zero, flag, ← encoded, contextState, replaceFronts, Store.set_same]
   have start : I 0 s.code := ⟨_,_,_,initial,congrArg Store.code base.symm⟩
-  have next (i : M) (earlier : i < count) (code : M) (state : I i code) :
+  have next (i : M) (earlier : i < steps) (code : M) (state : I i code) :
       ∃ t, edge code t ∧ I (i+1) t := by
     obtain ⟨a,b,g,ok,rfl⟩ := state
-    let before := contextState s (2*(count-i)+flag) a b g
-    let remaining := 2*(count-(i+1))+flag
+    let before := contextState s (2*(steps-i)+flag) a b g
+    let remaining := 2*(steps-(i+1))+flag
     let mid := before.set goal (before goal-1)
     let after := contextState s remaining a b g
     have pair : before goal = remaining+2 := by
-      have active : i+1 ≤ count := lt_iff_succ_le.mp earlier
-      have debit : count-i = (count-(i+1))+1 := by
+      have active : i+1 ≤ steps := lt_iff_succ_le.mp earlier
+      have debit : steps-i = (steps-(i+1))+1 := by
         have one := tsub_add_cancel_of_le active
-        calc count-i = ((count-(i+1))+(i+1))-i := by rw [one]
-          _ = (count-(i+1))+1 := by
+        calc steps-i = ((steps-(i+1))+(i+1))-i := by rw [one]
+          _ = (steps-(i+1))+1 := by
             rw [← add_assoc, add_right_comm]
             exact Arithmetic.add_sub_self
-      simp only [before,contextState,replaceFronts,Store.set,goal,fr,lv,gues,reduceIte]
+      simp only [before,contextState,replaceFronts,Store.set,goal,fr,lv,gues,RegisterLayout.register_eq_iff,reduceIte]
       rw [debit,mul_add,mul_one]
       simp [remaining,add_assoc,add_comm,add_left_comm]
     have positive : before goal ≠ 0 := by rw [pair]; simp
@@ -155,17 +158,17 @@ theorem coded_context_invariant (s : Store M) (ready : Scratch s)
         (Program.Runs.rightExit body (coded_continue 2 out) rfl) rfl) rfl
     exact ⟨out.code,⟨mid.code,coded_decrement_positive positive,loop⟩,
       ⟨_,_,_,advance i earlier a b g ok,rfl⟩⟩
-  obtain ⟨finish,trace,⟨a,b,g,ok,rfl⟩⟩ := Chain.build edge edgeDef count s.code I Idef start next
+  obtain ⟨finish,trace,⟨a,b,g,ok,rfl⟩⟩ := Chain.build edge edgeDef steps s.code I Idef start next
   refine ⟨a,b,g,ok,?_⟩
   let final := contextState s flag a b g
-  have finalCode : (contextState s (2*(count-count)+flag) a b g).code = final.code := by
+  have finalCode : (contextState s (2*(steps-steps)+flag) a b g).code = final.code := by
     simp [final,Arithmetic.sub_self]
   rw [finalCode] at trace
-  change (.seq (dec goal) contextTail : Program).Runs .normal _ _
+  change (.seq (dec goal) contextTail : (Program (Fin count))).Runs .normal _ _
   cases reverse with
   | false =>
     have empty : final goal = 0 := by simp [final,flag,contextState,replaceFronts,Store.set,goal,fr,lv,gues]
-    exact ⟨count,final.code,trace,Or.inl (coded_decrement_zero empty)⟩
+    exact ⟨steps,final.code,trace,Or.inl (coded_decrement_zero empty)⟩
   | true =>
     have one : final goal = 1 := by simp [final,flag,contextState,replaceFronts,Store.set,goal,fr,lv,gues]
     let stopped := contextState s 0 a b g
@@ -184,12 +187,14 @@ theorem coded_context_invariant (s : Store M) (ready : Scratch s)
       by_cases x : r = fr <;> by_cases y : r = lv <;>
         simp [stopped,contextState,replaceFronts,Store.set,x,y,fr,lv,gues]
     rw [last] at swaps
-    exact ⟨count,final.code,trace,Or.inr ⟨stopped.code,first,
+    exact ⟨steps,final.code,trace,Or.inr ⟨stopped.code,first,
       Program.Runs.rightExit (Program.Runs.leftExit cancelled rfl) swaps rfl⟩⟩
 
 end Turing.Equational.SearchProgram
 
 namespace Turing.Equational.SearchProgram
+
+variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Equations Turing.Machine.Packed Turing.Compiler
 open Turing.ArithmeticMachine (pushBit_split pushBit divIn)
@@ -200,7 +205,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem coded_context_total (s : Store M) (ready : Scratch s) :
+theorem coded_context_total (s : (Store M (Fin count))) (ready : Scratch s) :
     ∃ a b g, contextScan.Runs .normal s.code (contextState s 0 a b g).code := by
   obtain ⟨reverse,packed⟩ := pushBit_split (s goal)
   let count := divIn (s goal) 2
@@ -211,7 +216,7 @@ theorem coded_context_total (s : Store M) (ready : Scratch s) :
       simp) trivial (fun _ _ _ _ _ _ => trivial)
   exact ⟨_,_,g,run⟩
 
-theorem coded_context_shared (s : Store M) (ready : Scratch s)
+theorem coded_context_shared (s : (Store M (Fin count))) (ready : Scratch s)
     (tokens front back : M) (reverse : Bool)
     (encoded : s goal = 2*len tokens+(reverse.toNat : M))
     (left : s fr = emitVector tokens front) (right : s lv = emitVector tokens back) :

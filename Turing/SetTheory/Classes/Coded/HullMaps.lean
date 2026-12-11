@@ -4,12 +4,17 @@ public import Turing.SetTheory.Classes.Coded.MapOperations
 public import Mathlib.Tactic.FinCases
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory.Classes (arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.SetAssignments (ReadsTuple at_iff_mem_kpair readsTupleDef readsTuple_defines)
+open Turing.SetTheory.Coding.SetAssignments (ReadsTuple at_iff_mem_kpair readsTuple_defines)
+open Turing.SetTheory.Classes (readsTupleDef)
 open Turing.SetTheory.Coding.SetFormulaPrograms
 open Turing.SetTheory.Graphs.DefinableClosure (boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
 
@@ -102,9 +107,9 @@ theorem hullReads_iff_map {j : V → V} (elementary : Elementary E j)
   · rintro rfl
     obtain ⟨inside, w, wf, i, hi, args, argsIn, arity, before⟩ := mem_definableHull.mp hx
     let ωRank := Ordinal.ω (V := V)
-    have closed : RankStatement.SuccClosed ωRank := fun _ smaller => ω_succ_closed smaller
+    have closed : Turing.SetTheory.Rank.SuccClosed ωRank := fun _ smaller => ω_succ_closed smaller
     obtain ⟨u, _, formed, length, arities, numeric, truth⟩ :=
-      formula_word_in_carrier ωRank closed (RankStage.ordinal_subset_level ωRank) wf
+      formula_word_in_carrier ωRank closed (Turing.SetTheory.Rank.ordinal_subset_level ωRank) wf
     have read : QueryDetermines S u i args x := fun z hz => (truth S i _).trans (before z hz)
     have index : i ∈ lh u := length.symm ▸ hi
     exact ⟨(elementary.mem_iff x S).mp inside, u, formed, numeric, i, index, args, argsIn,
@@ -163,4 +168,4 @@ theorem hullMapGraph_spec {j : V → V} (elementary : Elementary E j)
   intro x hx
   exact ⟨j x, (readsJ x hx _).mpr rfl, fun y h => (readsJ x hx y).mp h⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

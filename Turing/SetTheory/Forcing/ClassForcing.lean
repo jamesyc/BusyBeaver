@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Forcing.OrderForcingFormulas
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded
@@ -71,13 +73,13 @@ theorem fragment_eval (E G : V → V → Prop) (p : Formula V) (env : Nat → V)
 
 end Turing.Logic.FirstOrder.Expanded
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder Expanded
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 def Forces : Fragment V → V → (Nat → V) → Prop
   | .bot, _, _ => False
@@ -99,7 +101,7 @@ theorem force_refines (formula : Fragment V) {p q : V} (stronger : N.Refines q p
 
 /-- Formula codes for the forcing order in the underlying membership
 language. An expanded predicate is never evaluated in these codes. -/
-structure OrderForcingLanguage (N : SetContext M V) where
+structure OrderForcingLanguage (N : SetContextWithChoice M V) where
   refines : Expanded.Formula V
   refines_scope : Expanded.Bound refines 2
   refines_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) refines env ↔ N.Refines (env 0) (env 1)
@@ -110,4 +112,4 @@ structure OrderForcingLanguage (N : SetContext M V) where
   covers_scope : Expanded.Bound covers 2
   covers_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) covers env ↔ N.Covers (env 0) (env 1)
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

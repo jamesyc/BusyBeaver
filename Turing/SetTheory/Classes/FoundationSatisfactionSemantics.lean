@@ -1,14 +1,14 @@
 module
 public import Turing.SetTheory.Classes.FoundationFormulaArguments
 
-/-! Existence and uniqueness of a set-coded satisfaction table in a Foundation model of ZF. -/
+/-! Existence and uniqueness of a set-coded satisfaction table in a Foundation model of Zermelo set theory. -/
 @[expose] public section
 
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 def NodeSatisfies (d word index table args : V) : Prop :=
   let kind := nodeKind word index

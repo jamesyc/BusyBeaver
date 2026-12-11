@@ -1,9 +1,13 @@
 module
-public import Turing.SetTheory.Classes.Coded.RankAbsoluteness
+public import Turing.SetTheory.Classes.TransitiveClassRanks
+public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Classes.Coded.Replacement
 public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -11,7 +15,7 @@ open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible domainMem relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -121,12 +125,12 @@ theorem Witness.restricts_class_power {height κ lower X U graph : V} (w : Witne
   letI := class_zf X
   let C := carrierPoint X
   let P := ℘ C
-  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have carrierTransitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have transitive : IsTransitive P.val := TransitiveClass.class_power_transitive C carrierTransitive
   obtain ⟨h, bounds, coded, restriction⟩ := w.restricts_fixed_transitive P.property transitive w.fixes_class_power
   have xIn : κ ∈ X := by
     rw [w.carrier]
-    exact (Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ))
+    exact (Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ))
       _ (w.lowerLevel ▸ w.moves_lower.1)
   have xPower : κ ∈ P.val := (TransitiveClass.mem_class_power C κ).mpr
     ⟨carrierTransitive.transitive κ xIn, class_mem C.property xIn⟩

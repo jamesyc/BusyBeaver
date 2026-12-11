@@ -5,11 +5,11 @@ public import I3_276.Calibration.LexicalPlacement
 public import I3_276.Calibration.ModelBackend
 public import I3_276.Search.ModelExact
 public import I3_276.Proof.Standard
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace I3_276
-
-open Turing.Logic.FirstOrder (Neg)
 
 /-- In every model of PA, an internally coded collapse gives a finite
 halting history for the 276-state transition table in that same model. -/

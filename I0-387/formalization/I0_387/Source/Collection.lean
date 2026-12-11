@@ -152,7 +152,7 @@ theorem collectionModel {V : Type} [SetStructure V] (irrefl : ∀ x : V, x ∉ x
 /-- The ordinary ZF model needed by the arithmetic interpretation is the
 well-founded part of a model of the native closed axioms. -/
 theorem nativeZFMinus {V : Type} [SetStructure V] [Nonempty V] (C : I0_387Native.CalculusConfig)
-    [V↓[ℒₛₑₜ] ⊧* NativeTheory.theory C] : Turing.GateModel.ZFMinus V :=
+    [V↓[ℒₛₑₜ] ⊧* NativeTheory.theory C] : Turing.GateModel.ZFWithoutFoundationWithTransitiveSupersets V :=
   (collectionModel (NativeTheory.irrefl (C := C)) fun _ left right =>
     NativeTheory.bundle (C := C) left.symm right.symm).zfMinus
 

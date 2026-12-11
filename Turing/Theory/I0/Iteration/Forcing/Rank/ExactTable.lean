@@ -5,11 +5,14 @@ import all Turing.Theory.I0.Iteration.Forcing.Rank.RankTables
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTruth
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_covers pair_components_in)
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_covers)
 open InverseReflection (edge_defines tripleDef triple_defines ball_bound bex_bound imp_bound edge_bounded triple_bounded)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -110,7 +113,7 @@ theorem exactTable_correct {S Q o R : V} (tr : IsTransitive S) (exactR : ExactTa
     have agreeChild (a u : V) (entry : NameEntry Q x a u) (z : V) (zS : z ∈ S) (q : V) (hq : q ∈ Q) :
         PairEntry R a z q ↔ ForcesEqual Q o q a z := by
       have aS := (pair_components_in tr (tr.transitive x xS _ entry.2)).1
-      have ab := (pair_components_in (RankStage.level_transitive b) (xb _ entry.2)).1
+      have ab := (pair_components_in (Turing.SetTheory.Rank.level_transitive b) (xb _ entry.2)).1
       exact ih b hβ a ab aS z zS q hq
     rw [exactR x xS y yS p hp,force_equal_iff,and_iff_right hp]
     constructor

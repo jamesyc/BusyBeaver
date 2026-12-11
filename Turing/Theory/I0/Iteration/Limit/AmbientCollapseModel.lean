@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientCollapse
 public import Turing.SetTheory.Collapse.LocalCollapses
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
-open CollapseRecursion (MostowskiCollapse InternallyWellFounded LocalCollapseAt)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.CollapseRecursion (MostowskiCollapse InternallyWellFounded LocalCollapseAt)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,14 +23,14 @@ private theorem ambientMembership_defines : ℒₛₑₜ-relation₄[V] (Ambient
   ambientCompare_defines (.mk fun v => by simp)
 
 private def collapseGraphDef : SetTheorySemisentence 5 :=
-  “X history A values g. !IsTransitive.dfn values ∧ !I0Theory.functionGraph g values A ∧ !range.dfn values g ∧
+  “X history A values g. !IsTransitive.dfn values ∧ !Turing.SetTheory.Graphs.functionGraph g values A ∧ !range.dfn values g ∧
     ∀ a b x y, !atDef g a x → !atDef g b y →
       ((a = b ↔ x = y) ∧ (!ambientMembershipDef X history a b ↔ x ∈ y))”
 
 private theorem collapseGraph_defines :
     Defined (fun v : Fin 5 → V => MostowskiCollapse (v 2) (AmbientCompare E (v 0) (v 1)) (v 3) (v 4)) collapseGraphDef :=
   .mk fun v => by
-    simp [collapseGraphDef, IsTransitive.defined.iff, I0Theory.functionGraph_defines.iff, range.defined.iff,
+    simp [collapseGraphDef, IsTransitive.defined.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
       at_defines.iff, at_iff_mem_kpair, ambientMembership_defines.iff,
       Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
     exact ⟨fun ⟨transitive, fn, onto, reflects⟩ => ⟨transitive, fn, onto.symm, reflects⟩,
@@ -72,7 +76,7 @@ instance (X history : V) : TransitiveClass (AmbientCollapsed X history) where
 section Collapse
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
 variable (wellFounded : ∀ A : V, (∀ r ∈ A, AmbientLimitNode X history r) → InternallyWellFounded A (AmbientCompare (fun a b : V => a ∈ b) X history))

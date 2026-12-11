@@ -2,12 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WidthPolicy
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.MembershipEndEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
 local notation "J" => j.toEmbedding

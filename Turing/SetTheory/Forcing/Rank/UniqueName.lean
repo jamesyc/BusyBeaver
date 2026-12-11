@@ -1,12 +1,15 @@
 module
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Forcing.Rank.Below
 public import Turing.SetTheory.Forcing.Extension
 public import Turing.SetTheory.Graphs.DefinableClosure
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -47,7 +50,7 @@ theorem unique_name [Countable V] {n : Nat} (φ : Formula (n+1)) (v : Fin n → 
       φ.eval (· ∈ ·) (N.val s :> N.val ∘ v) := by
   let W (p a : V) := ForcesBelow Q o p φ (a :> v)
   have d : ℒₛₑₜ-relation[V] W := below_at φ Q o v
-  obtain ⟨pool,bound⟩ := Turing.SetTheory.Coding.ZFModel.boundedCollection_of_zf W d Q
+  obtain ⟨pool,bound⟩ := Turing.SetTheory.Rank.boundedCollection_of_zf W d Q
   obtain ⟨s,reads⟩ := unique_name_entries Q o pool d
   refine ⟨s,fun H => ?_⟩
   let N := genericNameModel trans H refl

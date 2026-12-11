@@ -6,6 +6,8 @@ public import Turing.Calculus.CGB2.Named.Consequence
 public import Turing.Calculus.CGB2.Certificates.Standard
 public import Turing.Calculus.CGB2.Named.Tait.Quotation
 public import Turing.Calculus.CGB2.Named.Tait.Semantics
+
+open Turing.Logic.Membership (ND)
 @[expose] public section
 
 namespace Berkeley_279.ArithmeticCalibration
@@ -37,7 +39,7 @@ ZF plus Berkeley theory, without assuming a model exists. -/
 theorem set_consequence (θ : Sentence ℒₛₑₜ)
     (valid : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
       Theory.Model (fun x y : V => x ∈ y) → V↓[ℒₛₑₜ] ⊧ θ) : U ⊢ θ :=
-  Turing.Calculus.CGB2.Certificates.Theory.proves_of_native ℒₛₑₜ premises idFn θ (native_of_valid θ valid)
+  Turing.Calculus.CGB2.Certificates.Theory.proves_of_native ℒₛₑₜ premises Turing.Arithmetic.CodeFunction.identity θ (native_of_valid θ valid)
 
 theorem liftZF {θ : Sentence ℒₛₑₜ} (proof : (𝗭𝗙 : SetTheory) ⊢ θ) : U ⊢ θ :=
   set_consequence θ (fun V _ _ _ _ => models_of_provable
@@ -48,7 +50,7 @@ by the same finite native certificate, using the total interpretation. -/
 theorem absorb : AbsorbsOmegaConsequences T := by
   intro σ valid
   apply Turing.Calculus.CGB2.Certificates.Theory.proves_of_native ℒₒᵣ premises
-    (kaxFn Turing.OmegaInterpretation.Total.interp) σ
+    (Turing.Arithmetic.Interpretation.codeFunction Turing.OmegaInterpretation.Total.interp) σ
   change CGB2Proof (premises.foldr cI (CGB2Recode.recode
     (chiS 0 (Turing.Arithmetic.Interpretation.kax Turing.OmegaInterpretation.Total.interp (⌜σ⌝ : Nat)))))
   rw [← Turing.OmegaInterpretation.Total.quote_kaxS σ]

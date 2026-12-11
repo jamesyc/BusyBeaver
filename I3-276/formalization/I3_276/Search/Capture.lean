@@ -11,14 +11,14 @@ open Turing.Equations
 open Turing.Compiler (Store)
 open Turing.Equational.SearchProgram (Scratch scanLoopEffect run_dictionaryPart run_copy)
 
-def prepared (slot : Fin 4) (s : Store) : Store :=
+def prepared (slot : Fin 4) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   if slot = 2 then s else
     (s.set (reg goal) 0).set (reg tmp) ((PackedCaptures.coordinates (s (reg dc))).coordinate slot)
 
-def postEffect (slot : Fin 4) (s : Store) : Store :=
+def postEffect (slot : Fin 4) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   scanLoopEffect slot (s.set (reg goal) (s (reg goal)+1))
 
-theorem run_capture (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem run_capture (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s) :
     Runs (capture slot) s .normal (postEffect slot (prepared slot s)) := by
   let zeroGoal := s.set (reg goal) 0
   let zeroTmp := zeroGoal.set (reg tmp) 0
@@ -54,16 +54,16 @@ open Turing.Equations.Guarded.Templates (Instruction)
 
 /-- The two extra live values needed when the source reaches slot c.
 Other slots begin by clearing their goal and restoring their dictionary. -/
-def ReadyFor (slot : Fin 4) (s : Store) : Prop :=
+def ReadyFor (slot : Fin 4) (s : (Store Nat (Fin 12))) : Prop :=
   slot = 2 → s (reg goal) = 0 ∧ s (reg tmp) = (PackedCaptures.coordinates (s (reg dc))).c
 
-def captureEffect (slot : Fin 4) (s : Store) : Store :=
+def captureEffect (slot : Fin 4) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   let d := PackedCaptures.coordinates (s (reg dc))
   let m := scanMatch (d.capture slot).tokens (s (reg fr))
   (((s.set (reg goal) 0).set (reg tmp) (scanRaw (bias slot) (d.coordinate slot) 1).2).set
     (reg fr) m.rest).set (reg guess) (markedIf (s (reg guess)) (m.valid = true))
 
-theorem capture_effect (slot : Fin 4) (s : Store) (ready : ReadyFor slot s) :
+theorem capture_effect (slot : Fin 4) (s : (Store Nat (Fin 12))) (ready : ReadyFor slot s) :
     postEffect slot (prepared slot s) = captureEffect slot s := by
   let d := PackedCaptures.coordinates (s (reg dc))
   let p := prepared slot s
@@ -99,7 +99,7 @@ theorem capture_effect (slot : Fin 4) (s : Store) (ready : ReadyFor slot s) :
     simp_all [started,p,prepared,Store.set,reg,goal,tmp,fr,guess,Turing.Equational.SearchProgram.tmp,
       Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues]
 
-theorem run_capture_fields (slot : Fin 4) (s : Store) (h : Scratch s) (r : ReadyFor slot s) :
+theorem run_capture_fields (slot : Fin 4) (s : (Store Nat (Fin 12))) (h : Scratch s) (r : ReadyFor slot s) :
     Runs (capture slot) s .normal (captureEffect slot s) :=
   (capture_effect slot s r) ▸ run_capture slot s h
 

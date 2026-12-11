@@ -4,6 +4,7 @@ public import Turing.Logic.History
 public import Turing.Machine.Binary
 public import Turing.SetTheory.Arithmetic.Internal
 
+
 /-! A binary run is recorded by three function graphs in the membership
 structure. They share the model's successor of the final time as their domain,
 so the initial square, tape stacks, and number of steps are all internal. -/

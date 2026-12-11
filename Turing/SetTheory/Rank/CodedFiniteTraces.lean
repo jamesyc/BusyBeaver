@@ -11,7 +11,9 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments
 
@@ -155,4 +157,4 @@ theorem transfer {j : V} {f : Map D} (compare : IdentityTransfer D j C) (a : Tra
 
 end Trace
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

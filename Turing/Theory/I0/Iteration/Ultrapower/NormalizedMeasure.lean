@@ -3,13 +3,18 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.SetAssignments (At_definable atDef at_defines at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible boundedCollection_of_zf)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (At_definable at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (boundedCollection_of_zf)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -49,7 +54,7 @@ local notation "Rel" => (fun (a b : Point) => a ∈ b)
 theorem image_graph_function {j : Point → Point} (elementary : Turing.FirstOrder.MembershipFragment.Elementary Rel j)
     (fixed : j C = C) (f : Representative X) :
     j f.graph ∈ j (range f.graph) ^ C := by
-  have mapped := (SetTheoryMap.relation elementary I0Theory.functionGraph_defines
+  have mapped := (SetTheoryMap.relation elementary Turing.SetTheory.Graphs.functionGraph_defines
     ![f.graph, range f.graph, C]).mp f.class_function
   change j f.graph ∈ j (range f.graph) ^ j C at mapped
   rwa [fixed] at mapped
@@ -176,7 +181,7 @@ theorem realizes_of_seed_evaluation {μ : V} (filter : UltrafilterOn X μ)
     (compare : ∀ f g, Admissible X f → Admissible X g → ∀ a b,
       RelativeConstructible X a → RelativeConstructible X b → evaluate f a → evaluate g b →
         (a = b ↔ CodeEqual μ f g) ∧ (a ∈ b ↔ CodeMember μ f g)) :
-    I0Theory.realizesUltrapowerDef.Evalb ![X, μ] ∧
+    Turing.Theory.I0.realizesUltrapowerDef.Evalb ![X, μ] ∧
     ∀ f, Admissible X f → ∀ y, ValueAt X μ f y ↔ RelativeConstructible X y ∧ evaluate f y := by
   have evaluates (f : V) (hf : Admissible X f) (y : V) :
       ValueAt X μ f y ↔ RelativeConstructible X y ∧ evaluate f y := by

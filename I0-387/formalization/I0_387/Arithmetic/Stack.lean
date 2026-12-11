@@ -3,6 +3,8 @@ public import I0_387.Arithmetic.Letters
 public import I0_387.Arithmetic.SymbolicCodes
 public import I0_387.Source.StackRun
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! Register effects of stack letters in an arbitrary arithmetic model.

@@ -2,10 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterCoordinates
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

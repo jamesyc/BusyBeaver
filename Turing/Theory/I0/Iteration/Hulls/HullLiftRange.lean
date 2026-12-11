@@ -4,14 +4,17 @@ public import Turing.Theory.I0.Iteration.Hulls.HullUncollapse
 public import Turing.Theory.I0.Iteration.Ultrapower.SeedElementarity
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines)
-open MembershipFormula (lower lower_eval)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (at_defines)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -66,7 +69,7 @@ private theorem fixes_carrier_graph {X : V} [(ConstructiblePoint X)↓[ℒₛₑ
 section Hull
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
 variable [classModel : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -91,7 +94,7 @@ private theorem Witness.hull_has_unique_description {k : Nat} (schema : SetTheor
     lower_eval (V := Point) schema id Empty.elim (y :> params)
 
 private theorem Witness.hull_unique_seed_value {crit μ seed : V} (j : Witness height crit W X μ seed)
-    (jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal) (f : Representative X)
+    (jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal) (f : Representative X)
     (graphMem : FixedHullMember X history (j.classMap f.graph).val) :
     FixedHullMember X history (f.atSeed j.classMap_elementary j.classMap_carrier ⟨seed, j.proper⟩).val := by
   let s : Point := ⟨seed, j.proper⟩
@@ -122,7 +125,7 @@ theorem Witness.hull_uncollapse_lift {n crit : V} (hn : n ∈ (ω : V))
   let C := carrierPoint X
   let s : Point := ⟨_, j.proper⟩
   let i : Point → Point := Subtype.val ∘ e
-  have jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal :=
+  have jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=
     (show w.heightOrdinal.toOrdinal = j.heightOrdinal.toOrdinal from Ordinal.ext rfl) ▸ closed
   have hs : s ∈ C := j.seed_mem_carrier jClosed
   have carrier : i C = C := w.hull_uncollapse_fixes_carrier closed clock pairs onto states eReads (mem_insert.mpr (.inl rfl))

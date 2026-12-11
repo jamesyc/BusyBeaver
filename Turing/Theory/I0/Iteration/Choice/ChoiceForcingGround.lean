@@ -1,22 +1,27 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.SetTheory.Choice.CarrierPresentation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingHistory
 public import Turing.SetTheory.Classes.Coded.Choice
 public import Turing.Theory.I0.Iteration.Rank.OrdinalClosure
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevel_mono cumulativeLevel_covers)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_covers)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open RankStage OrdinalChoice
+open Turing.SetTheory.RankStage Turing.SetTheory.OrdinalChoice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- History DC transfers to a constructible rank class at all heights
 indexable inside its lower rank. -/
-theorem rank_constructible_history (δ γ : Ordinal V) (limit : RankStatement.SuccClosed δ)
+theorem rank_constructible_history (δ γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed δ)
     (naturals : (ω : V) ⊆ cumulativeLevel (δ : V)) (indices : (γ : V) ⊆ cumulativeLevel (δ : V))
     (dc : HistoryChoice (γ : V)) :
     let B := cumulativeLevel (δ.succ : V)
@@ -31,7 +36,7 @@ theorem rank_constructible_history (δ γ : Ordinal V) (limit : RankStatement.Su
   refine history_choice_of_ordinal_covers h chart.populated (fun r populated total => ?_) chart.covers
   exact carrier_history_choice δ limit (base_in_class B) height C r γ.ordinal indices (subset_refl B) dc populated total
 
-theorem limit_above (start : Ordinal V) : ∃ δ : Ordinal V, start < δ ∧ RankStatement.SuccClosed δ := by
+theorem limit_above (start : Ordinal V) : ∃ δ : Ordinal V, start < δ ∧ Turing.SetTheory.Rank.SuccClosed δ := by
   let ωo := Ordinal.ω (V := V)
   have mono (a b : Ordinal V) (le : a ≤ b) : SetTheory.succ (a : V) ⊆ SetTheory.succ (b : V) := by
     intro x hx
@@ -49,7 +54,7 @@ embedding graph and the same moved point. This only uses ZF. -/
 theorem containing_rank_embedding (γ : Ordinal V) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (changes : ∃ z ∈ cumulativeLevel (γ.succ.succ : V), ¬At (· ∈ ·) code z z) :
-    ∃ δ : Ordinal V, RankStatement.SuccClosed δ ∧ (ω : V) ⊆ cumulativeLevel δ.val ∧
+    ∃ δ : Ordinal V, Turing.SetTheory.Rank.SuccClosed δ ∧ (ω : V) ⊆ cumulativeLevel δ.val ∧
       γ.val ⊆ cumulativeLevel δ.val ∧
       let B := cumulativeLevel δ.succ.val
       letI := class_zf B
@@ -64,7 +69,7 @@ theorem containing_rank_embedding (γ : Ordinal V) {code : V}
   have codeBelow : ν < δ := lt_of_le_of_lt (le_max_left ν γ.succ.succ) above
   have heightBelow : γ < δ := γ.lt_succ.trans (γ.succ.lt_succ.trans rankBelow)
   have indices : (γ : V) ⊆ cumulativeLevel (δ : V) :=
-    subset_trans (show γ ≤ δ from le_of_lt heightBelow) (ordinal_subset_level δ)
+    subset_trans (show γ ≤ δ from le_of_lt heightBelow) (Turing.SetTheory.Rank.ordinal_subset_level δ)
   have naturals := subset_trans (RankStatement.embedding_height_infinite γ coded changes) indices
   let B := cumulativeLevel (δ.succ : V)
   letI := class_zf B
@@ -102,12 +107,12 @@ theorem constructible_ground_of_strengthened (strong : V↓[ℒₛₑₜ] ⊧ st
   let B := cumulativeLevel (δ.succ : V)
   letI := class_zf B
   let C := carrierPoint B
-  have trans := level_transitive δ.succ
+  have trans := Turing.SetTheory.Rank.level_transitive δ.succ
   refine ⟨B,(TransitiveClass.transitive_iff C).mpr trans,fun z =>
-    (TransitiveClass.constructible_iff C trans (class_ordinal B) (definableSubsets_val (P := RelativeConstructible B)) z).mpr z.property,
+    (TransitiveClass.coded_constructible_iff C trans (class_ordinal B) z).mpr z.property,
     rank_carrier_presentation δ limit naturals rfl,models_strengthened.mpr ?_⟩
   obtain ⟨g,elementary,moved⟩ := copy
   let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
   exact ⟨((class_ordinal_iff h).mpr γ.ordinal).toOrdinal,g,rank_constructible_history δ γ limit naturals indices choice,elementary,moved⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

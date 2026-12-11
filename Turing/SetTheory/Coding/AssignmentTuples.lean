@@ -1,8 +1,13 @@
 module
+public import Turing.SetTheory.Classes.FoundationSatisfaction
 public import Turing.SetTheory.Coding.SetAssignments
-public import Turing.SetTheory.Coding.SetSequences
+public import Turing.SetTheory.Recursion.FoundationSequences
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion (sequenceFromRelation)
+
+open Turing.SetTheory.Classes (readsTupleDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -16,11 +21,6 @@ structure ReadsTuple (g labels values : V) : Prop where
   sequence : Seq values
   length : lh values = lh labels
   each : ∀ i ∈ lh labels, At E g (znth labels i) (znth values i)
-
-def readsTupleDef : SetTheorySemisentence 3 :=
-  “g labels values. !seq.dfn values ∧ ∃ n,
-    !lh.dfn n labels ∧ !lh.dfn n values ∧
-    ∀ i ∈ n, ∃ label value, !znth.dfn label labels i ∧ !znth.dfn value values i ∧ !atDef g label value”
 
 theorem readsTuple_defines :
     Defined (fun v : Fin 3 → V => ReadsTuple (v 0) (v 1) (v 2)) readsTupleDef :=

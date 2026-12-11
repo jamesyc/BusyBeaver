@@ -1,14 +1,14 @@
 module
 public import Turing.SetTheory.Classes.FoundationSatisfaction
 
-/-! Arity, subformula references, and parameter tuples in Foundation models of ZF. -/
+/-! Arity, subformula references, and parameter tuples in Foundation models of Zermelo set theory. -/
 @[expose] public section
 
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 noncomputable def nodeArity (word index : V) : V := kpair.π₁ (znth word index)
 noncomputable def nodeKind (word index : V) : V := kpair.π₁ (kpair.π₂ (znth word index))

@@ -1,5 +1,8 @@
 module
 public import Turing.Calculus.SevenHead.Internal.TraceRules
+
+open Turing.Encoding.Histories (modelTrace ruleHead_defined)
+open Turing.Encoding.Lists (listHeadGraph listTailGraph memberCodeGraph memberCodeGraph_defined modelListCons modelListHead modelListHead_lt modelListTail modelListTail_lt modelList_reconstruct modelMember modelMemberCode modelMemberCode_zero modelMember_cons ruleTail_defined tailIterationGraph tailIterationGraph_defined)
 @[expose] public section
 /-! # The trace check is Δ1
 
@@ -12,9 +15,7 @@ model of `𝗜𝚺₁`. -/
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
-open Turing.Internal (imp mem eqc all codes cantor impDef memDef eqcDef allDef negDef exDef
-  cneg cex le_cantor_left le_cantor_right le_four_mul)
+open Turing.Internal (imp mem eqc all codes cantor impDef memDef eqcDef allDef negDef exDef cneg cex le_cantor_left le_cantor_right le_four_mul)
 
 section
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

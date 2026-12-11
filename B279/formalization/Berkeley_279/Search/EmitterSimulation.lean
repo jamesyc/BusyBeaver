@@ -13,25 +13,25 @@ open Turing Turing.RegisterMachine
 open TreeData
 
 /-- A left sibling jump skips the inserted guard and enters the right subtree. -/
-theorem subExecNat_skipLeft {n : Nat} {right : DAGTree 9}
+theorem subExecNat_skipLeft {n : Nat} {right : ProgramTree 9}
     {initial final : Fin 9 → Nat}
     (ran : SubExecNat right initial .norm final) :
     SubExecNat (.node n (.leaf .jmpSib) right) initial .norm final := by
   intro pref entry atNode located target exited
   obtain ⟨rightPC, rightLocated, _, rightExit⟩ :=
-    DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref atNode entry located
-  have leftAt := (DAGTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).1
-  have leftLocated := (DAGTree.locate_subtree_node registerDAG (.leaf .jmpSib) right n pref 0 entry.val
+    ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref atNode entry located
+  have leftAt := (ProgramTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).1
+  have leftLocated := (ProgramTree.locate_subtree_node registerDAG (.leaf .jmpSib) right n pref 0 entry.val
     atNode located).1
-  have jump : registerDAG.program id entry = .jmp rightPC := by
-    rw [DAGTree.program_of_leaf registerDAG_wellFormed leftLocated leftAt]
-    simp [DAGTree.resolveSite, rightLocated, rightPC.isLt]
+  have jump : registerDAG.programWithFallback id (fun _ => .halt) entry = .jmp rightPC := by
+    rw [ProgramTree.program_of_leaf registerDAG_wellFormed leftLocated leftAt]
+    simp [ProgramTree.resolveSite, ProgramTree.resolveWith, rightLocated, rightPC.isLt]
   have first : RMReachesPos ⟨entry,initial⟩ ⟨rightPC,initial⟩ :=
     rmReachesPos_step (by simp [RegisterMachine.step, jump])
   apply rmReachesPos_trans first
   apply ran (pref ++ [true]) rightPC
-    (DAGTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).2 rightLocated target
-  simpa only [DAGTree.exitTarget, DAGTree.afterPath_append_true] using exited
+    (ProgramTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).2 rightLocated target
+  simpa only [ProgramTree.exitTarget, ProgramTree.afterPath_append_true] using exited
 
 namespace Emitter
 open Turing.Calculus.CGB2.Emitter
@@ -40,7 +40,7 @@ inductive Atom where
   | push | imp | inc | impInc
   deriving DecidableEq, Repr
 
-def Atom.tree : Atom → DAGTree 9
+def Atom.tree : Atom → ProgramTree 9
   | .push => registerNode_59
   | .imp => registerNode_75
   | .inc => registerNode_52
@@ -52,10 +52,10 @@ def Atom.operations : Atom → List Op
   | .inc => [.inc]
   | .impInc => [.imp, .inc]
 
-def recognize (tree : DAGTree 9) : Option Atom :=
+def recognize (tree : ProgramTree 9) : Option Atom :=
   [.push, .imp, .inc, .impInc].find? fun atom => decide (atom.tree = tree)
 
-theorem recognize_sound {tree : DAGTree 9} {atom : Atom}
+theorem recognize_sound {tree : ProgramTree 9} {atom : Atom}
     (found : recognize tree = some atom) : atom.tree = tree := by
   unfold recognize at found
   have matched := List.find?_some found
@@ -78,12 +78,12 @@ theorem atom_runs (atom : Atom) (np a d h pl : Nat) (r : Registers Nat) :
     exact subExecNat_nodeSeqNorm (registerNode_75_runs np r.top r.stack a d h pl)
       (subExecNat_inc_eq (RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _))
 
-theorem parsed_runs {tree : DAGTree 9} {atoms : List Atom}
-    (parsed : DAGTree.tokenize recognize tree = some atoms)
+theorem parsed_runs {tree : ProgramTree 9} {atoms : List Atom}
+    (parsed : ProgramTree.tokenize recognize tree = some atoms)
     (np a d h pl : Nat) (r : Registers Nat) :
     SubExecNat tree (registers np a d h pl r) .norm
       (registers np a d h pl (execute (operations atoms) r)) := by
-  apply DAGTree.tokenize_induction (P := fun tree atoms => ∀ r : Registers Nat,
+  apply ProgramTree.tokenize_induction (P := fun tree atoms => ∀ r : Registers Nat,
     SubExecNat tree (registers np a d h pl r) .norm
       (registers np a d h pl (execute (operations atoms) r))) recognize
       (fun {tree atom} found r => ?_) (fun {n left right xs ys} _ _ _ hl hr r => ?_) parsed r
@@ -92,12 +92,12 @@ theorem parsed_runs {tree : DAGTree 9} {atoms : List Atom}
   · simpa only [operations, List.flatMap_append, execute, List.foldl_append] using
       subExecNat_nodeSeqNorm (hl r) (hr (execute (operations xs) r))
 
-def tree : DAGTree 9 :=
-  DAGTree.normalizeNop Native.Decoder.node176
+def tree : ProgramTree 9 :=
+  ProgramTree.normalizeNop Native.Decoder.node176
 
-def tokens : List Atom := (DAGTree.tokenize recognize tree).getD []
+def tokens : List Atom := (ProgramTree.tokenize recognize tree).getD []
 
-theorem tokens_parsed : DAGTree.tokenize recognize tree = some tokens := by
+theorem tokens_parsed : ProgramTree.tokenize recognize tree = some tokens := by
   decide +kernel
 
 theorem tokens_binding : operations tokens = Source.operations := by

@@ -1,10 +1,12 @@
 module
-public import Turing.Theory.ZF.Source.Bounds
+public import Turing.Logic.Membership.Renaming
+public import Turing.Theory.ZF.Axioms
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation
-
-export Turing.Theory.ZF (sourceIff separationFormula functionalityFormula replacementFormula
-  allPrefix sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema)
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 
 theorem bound_allPrefix (n m : Nat) (a : Formula) : Bound (allPrefix n a) m ↔ Bound a (m+n) := by
  induction n generalizing m with

@@ -1,16 +1,17 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.SelectorTerms
 public import Turing.Calibration.Ground.GroundCongruence
+
+open Turing.Arithmetic.CodedVector (appendVector)
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
 open Turing.Equations
-open Turing.Equations.Arithmetic (Chain)
 open Turing.Calibration (FunctionSymbol)
 open Turing.Calibration.TermWords
 open Turing.Compiler.Source (definableAllCons)
-open Turing.ArithmeticMachine.SourceWords (appendVector)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

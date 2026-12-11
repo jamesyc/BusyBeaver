@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Split
 public import I0_387.Source.LetterRun
 
+open Turing.RegisterMachine (write)
+
 /-! The already checked letter layouts are interpreted over arbitrary
 arithmetic-model register values. All counter loops use internal induction;
 the letter alphabet and its finite instruction layouts are shared. -/
@@ -27,7 +29,7 @@ private theorem add_cons (s : Store V) (j : Nat) (js : List Nat) :
   · have hh : j ≠ i := Ne.symm h
     simp [addList,write,h,hh]
 
-theorem At.runIncrements {nodes : List (Nat × Nat)} {p : Program Nat}
+theorem At.runIncrements {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
     {begin : V} {pc dest js s} (here : At nodes begin pc s) (ok : incrementsTo p js pc = some dest) :
     At nodes begin dest (addList s js) := by
@@ -49,7 +51,7 @@ theorem At.runIncrements {nodes : List (Nat × Nat)} {p : Program Nat}
         exact ih (here.increment closed row) ok
       | _ => simp [incrementsTo,row] at ok
 
-theorem At.runLoop {nodes : List (Nat × Nat)} {p : Program Nat}
+theorem At.runLoop {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
     {begin : V} {pc dest r js s} (here : At nodes begin pc s) (ok : loopEnd p r js pc = some dest) :
     At nodes begin dest (consume s r js) := by
@@ -57,7 +59,7 @@ theorem At.runLoop {nodes : List (Nat × Nat)} {p : Program Nat}
   | none => simp [loopEnd,row] at ok
   | some op =>
     cases op with
-    | dec k yes no =>
+    | dec k no yes =>
       simp [loopEnd,row] at ok
       obtain ⟨⟨⟨rfl,disjoint⟩,back⟩,rfl⟩ := ok
       let delta (i : Nat) : V := js.count i
@@ -97,7 +99,7 @@ theorem At.runAtom {nodes : List (Nat × Nat)} {c : Char}
     | none => simp [resolve,row] at ok
     | some instr =>
       cases instr with
-      | dec j p e =>
+      | dec j e p =>
         by_cases h : pairRows c pc e <;> simp [resolve,row,h] at ok
         subst dest
         obtain ⟨r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩ := h

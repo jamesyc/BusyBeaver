@@ -2,11 +2,13 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyClosure
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -13,9 +13,9 @@ namespace Berkeley_279.Search.ArithmeticTree
 open Turing.Calculus.CGB2.RegisterLayout (registers)
 open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelTree
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
@@ -46,15 +46,15 @@ include hPA
 theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     (h : axSymStepNormA s a = some s') :
     match a with
-    | .inc1 => SubExecA registerDAG A registerNode_52 s.toRegs .norm s'.toRegs
-    | .p0 => SubExecA registerDAG A registerNode_59 s.toRegs .norm s'.toRegs
-    | .ph => SubExecA registerDAG A registerNode_63 s.toRegs .norm s'.toRegs
-    | .pd => SubExecA registerDAG A registerNode_69 s.toRegs .norm s'.toRegs
-    | .pa => SubExecA registerDAG A registerNode_83 s.toRegs .norm s'.toRegs
-    | .opI => SubExecA registerDAG A registerNode_75 s.toRegs .norm s'.toRegs
-    | .unpH => SubExecA registerDAG A registerNode_79 s.toRegs .norm s'.toRegs
-    | .a7Head => SubExecA registerDAG A registerNode_86 s.toRegs .norm s'.toRegs
-    | .aToT => SubExecA registerDAG A registerNode_141 s.toRegs .norm s'.toRegs
+    | .inc1 => SubExecA registerDAG (fun _ => .halt) A registerNode_52 s.toRegs .norm s'.toRegs
+    | .p0 => SubExecA registerDAG (fun _ => .halt) A registerNode_59 s.toRegs .norm s'.toRegs
+    | .ph => SubExecA registerDAG (fun _ => .halt) A registerNode_63 s.toRegs .norm s'.toRegs
+    | .pd => SubExecA registerDAG (fun _ => .halt) A registerNode_69 s.toRegs .norm s'.toRegs
+    | .pa => SubExecA registerDAG (fun _ => .halt) A registerNode_83 s.toRegs .norm s'.toRegs
+    | .opI => SubExecA registerDAG (fun _ => .halt) A registerNode_75 s.toRegs .norm s'.toRegs
+    | .unpH => SubExecA registerDAG (fun _ => .halt) A registerNode_79 s.toRegs .norm s'.toRegs
+    | .a7Head => SubExecA registerDAG (fun _ => .halt) A registerNode_86 s.toRegs .norm s'.toRegs
+    | .aToT => SubExecA registerDAG (fun _ => .halt) A registerNode_141 s.toRegs .norm s'.toRegs
     | .gate => True := by
   cases a
   · simp only [axSymStepNormA, stepNormal, modelAxOps, Option.some.injEq] at h; subst h
@@ -121,14 +121,14 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     · exact absurd (Eq.trans (ite_eq_right hss).symm h) (by simp)
   · cases h
 
-private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.DAGTree registerCount) :
-    ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : DAGTree.Exit),
+private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.ProgramTree registerCount) :
+    ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs →
       axSymExecA xs s = some (ex, s') →
-      SubExecA registerDAG A t (AxSymA.toRegs s) ex (AxSymA.toRegs s') := by
+      SubExecA registerDAG (fun _ => .halt) A t (AxSymA.toRegs s) ex (AxSymA.toRegs s') := by
   intro xs s s' ex parsed ran
   exact @parse_sound A (Classical.decEq A) (modelAxOps A) _ atomTree
-    (fun t x e y => SubExecA registerDAG A t (AxSymA.toRegs x) e (AxSymA.toRegs y))
+    (fun t x e y => SubExecA registerDAG (fun _ => .halt) A t (AxSymA.toRegs x) e (AxSymA.toRegs y))
     (fun {atom x y} live step => by
       cases atom <;> first | contradiction | exact axSymStepNormA_runs hPA _ x y step)
     (fun {initial next exit} gate => by
@@ -334,7 +334,7 @@ theorem dagNd_164_runsA (np t w a d h pl : A) :
     let h2 := addA A h p1.1
     let mem' := (cStepCmdA A (.ax a p2.1 p1.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A,
       zeroA A⟩
-    SubExecA registerDAG A registerNode_164 (registers np t w a d h (zeroA A) (zeroA A) pl)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_164 (registers np t w a d h (zeroA A) (zeroA A) pl)
       (if a = d2 then .norm else .brk 1)
       (registers np (if a = h2 then zeroA A else cAxGSwA A a d2 h2) mem'.w (zeroA A)
         (zeroA A) (zeroA A) (zeroA A) (zeroA A) p2.2) := by
@@ -346,7 +346,7 @@ theorem dagNd_164_runsA (np t w a d h pl : A) :
 theorem dagNd_168_runsA (np t w d h pl : A) :
     let p := unpairC A pl
     let mem' := (cStepCmdA A (.mp p.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
-    SubExecA registerDAG A registerNode_168 (registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_168 (registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
       (registers np mem'.t mem'.w (zeroA A) mem'.d mem'.h (zeroA A) (zeroA A) p.2) := by
   set x := fstC A pl
   set pl' := sndC A pl
@@ -369,7 +369,7 @@ theorem dagNd_168_runsA (np t w d h pl : A) :
       (subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h53 (subExecA_nodeLeftBrk1 (root := registerDAG) (h11.2 heq)))
 
 theorem dagNd_173_runsA (np t w d h pl : A) :
-    SubExecA registerDAG A registerNode_173 (registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_173 (registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
       (registers np h w (zeroA A) d (addA A t h) (zeroA A) (zeroA A) pl) := by
   have h53 := dagNd_54_runsA hPA np w (zeroA A) d h (zeroA A) pl t (zeroA A)
   have h69 := dagNd_62_runsA hPA np (zeroA A) w (zeroA A) d h t pl

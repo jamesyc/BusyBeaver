@@ -3,25 +3,29 @@ public import Turing.SetTheory.Classes.Coded.BoundedPreimage
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerRepresentatives
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Z.Z
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Classes.Coded.Satisfaction
 public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Classes.Coded.Hierarchy
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair atDef at_defines)
-open I0Theory (functionGraph functionGraph_defines)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair at_defines)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.Graphs (functionGraph functionGraph_defines)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] noncomputable def rankLowerPoint (γ : Ordinal V) : ConstructiblePoint (cumulativeLevel (γ.succ : V)) :=
-  ⟨cumulativeLevel (γ : V), class_mem (base_in_class _) ((RankStage.level_succ γ).symm ▸ self_mem_power _)⟩
+  ⟨cumulativeLevel (γ : V), class_mem (base_in_class _) ((Turing.SetTheory.Rank.level_succ γ).symm ▸ self_mem_power _)⟩
 
 variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -47,7 +51,7 @@ theorem preimageRepresentative_value (W b t : Point) (ht : t.val ∈ X) :
   f ∈ range f ^ X ∧ ∀ t ∈ X, (⟨t, boundedPreimage W t b⟩ₖ : V) ∈ f
 
 def preimageGraphDef : SetTheorySemisentence 4 :=
-  “C W b f. ∃ Y, !range.dfn Y f ∧ !functionGraph f Y C ∧ ∀ t ∈ C, ∃ y,
+  “C W b f. ∃ Y, !range.dfn Y f ∧ !Turing.SetTheory.Graphs.functionGraph f Y C ∧ ∀ t ∈ C, ∃ y,
     (∀ x, x ∈ y ↔ x ∈ W ∧ ∃ u ∈ b, !atDef t x u) ∧ !atDef f t y”
 
 theorem preimageGraph_defines : ℒₛₑₜ-relation₄[V] IsPreimageGraph via preimageGraphDef := by
@@ -61,7 +65,7 @@ theorem preimageGraph_defines : ℒₛₑₜ-relation₄[V] IsPreimageGraph via 
       have same : y = boundedPreimage W t b := mem_ext_iff.mpr fun x => (members x).trans mem_boundedPreimage.symm
       exact same ▸ edge
     · exact fun edge => ⟨_, fun _ => mem_boundedPreimage, edge⟩
-  simp [preimageGraphDef, IsPreimageGraph, at_defines.iff, functionGraph_defines.iff, range.defined.iff,
+  simp [preimageGraphDef, IsPreimageGraph, at_defines.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, E, read]
 
 theorem isPreimageGraph_definable (X W : V) : ℒₛₑₜ-relation[V] (IsPreimageGraph X W) := by

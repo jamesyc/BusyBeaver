@@ -3,6 +3,8 @@ public import I3_276.Proof.ModelPackedRewrite
 public import Turing.Equations.Guarded.Dictionary
 public import Turing.Calibration.Ground.SelectorCollapse
 public import Turing.Calculus.GuardedEquations.Search.Model.RowState
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc appendVector_cons appendVector_empty_suffix appendVector_nil)
 @[expose] public section
 
 open Turing
@@ -10,8 +12,7 @@ open Turing
 namespace I3_276.CodedPacked
 
 open Turing.Equational Turing.Equations
-open Turing.Equational.SearchProgram (modelTemplate modelApplication joinVectors ClosedVector
-  closed_application contextWord modelMatch)
+open Turing.Equational.SearchProgram (modelTemplate modelApplication joinVectors ClosedVector closed_application contextWord modelMatch)
 open Turing.ArithmeticMachine.SourceWords
 open Turing.Equations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -275,7 +276,7 @@ theorem derives_of_modelRewrite {x y : M} (edge : SearchProgram.ModelRewrite x y
 theorem derives_of_modelDerives {x y : M} (h : SearchProgram.ModelDerives x y) : Derives x y := by
   obtain ⟨n,trace⟩ := h
   have relation := derives_definable (M := M)
-  exact Arithmetic.Chain.last_holds trace (Derives x) (by definability) (Derives.refl x)
+  exact Turing.Arithmetic.InternalTrace.Chain.last_holds trace (Derives x) (by definability) (Derives.refl x)
     (fun _ _ before edge => before.trans (derives_of_modelRewrite edge))
 
 /-- A coded collapse yields a packed-capture derivation. The witnesses in

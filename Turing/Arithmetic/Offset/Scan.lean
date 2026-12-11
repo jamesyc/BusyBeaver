@@ -85,7 +85,7 @@ theorem modelRepeat_push (b : Bool) (n tail : V) :
 
 /-- Verify an internally finite sequence of configurations by checking its
 definable formula for the configuration at each clock value. -/
-theorem trace_follows (table : Nat) (limit : V) (path : V → V)
+theorem trace_follows (table : Table) (limit : V) (path : V → V)
     (defined : 𝚺ᴬ₁-Function₁[V] path)
     (advance : ∀ j < limit, modelTick table (path j) = path (j + 1)) :
     ∀ j ≤ limit, trace table j (path 0) = path j := by
@@ -103,7 +103,7 @@ private theorem remaining_succ {j limit : V} (before : j < limit) :
   simpa only [zero_add, add_zero] using (sub_succ_add_succ before (0 : V)).symm
 
 theorem model_scan_right {table : Table} {q : Nat} {read write : Bool}
-    (edge : row table q read = transition write true q) (n l r : V) :
+    (edge : row table q read = transitionCode write true q) (n l r : V) :
     trace table n (modelConfig q l (modelRepeat read n r)) =
       modelConfig q (modelRepeat write n l) r := by
   let path (j : V) := modelConfig q (modelRepeat write j l) (modelRepeat read (n - j) r)
@@ -130,14 +130,14 @@ noncomputable def modelFromLeft (q : Nat) (l r : V) : V :=
   rfl
 
 theorem model_move_left {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (l r : V) :
+    (edge : row table q read = transitionCode write false t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       modelFromLeft t l (modelPush write r) := by
   obtain ⟨a, split⟩ := modelPush_split l
   rw [← split, model_step_left edge a, modelFromLeft_push]
 
 theorem model_scan_left {table : Table} {q : Nat} {read write : Bool}
-    (edge : row table q read = transition write false q) (n l r : V) :
+    (edge : row table q read = transitionCode write false q) (n l r : V) :
     trace table n (modelFromLeft q (modelRepeat read n l) r) =
       modelFromLeft q l (modelRepeat write n r) := by
   let path (j : V) := modelFromLeft q (modelRepeat read (n - j) l) (modelRepeat write j r)

@@ -56,8 +56,8 @@ theorem graphMap_fixes_previous_level (γ : Ordinal V) {g : V}
   let D := cumulativeLevel γ.succ.succ.val
   let p : StagePoint D := ⟨X, h⟩
   let q := graphMap fn p
-  have power : D = ℘ X := level_succ γ.succ
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have power : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have top : topDef.Evalb ![p] := (stage_top_read transitive p).mpr fun x hx =>
     mem_power_iff.mp (power ▸ hx)
   have mapped : topDef.Evalb ![q] := by
@@ -130,24 +130,24 @@ theorem rank_map_seed (γ : Ordinal V) (closed : ∀ α < γ, α.succ < γ) {g :
   let W := cumulativeLevel γ.val
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
-  have power : D = ℘ X := level_succ γ.succ
+  have power : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
   have inD : W ∈ D := power.symm ▸ mem_power_iff.mpr (cumulativeLevel_mono (le_of_lt γ.lt_succ))
   have carrierIn : X ∈ D := power.symm ▸ mem_power_iff.mpr (subset_refl _)
   let p : StagePoint D := ⟨X, carrierIn⟩
   let q : StagePoint D := ⟨W, inD⟩
   have union : q.val = ⋃ˢ p.val := by
     change W = ⋃ˢ X
-    rw [show X = ℘ W from level_succ γ, union_powerset]
-  have trans := level_transitive γ.succ.succ
+    rw [show X = ℘ W from Turing.SetTheory.Rank.level_succ γ, union_powerset]
+  have trans := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have pFix : graphMap fn p = p := graphMap_fixes_previous_level γ fn elementary carrierIn
   have qFix := graphMap_fixes_union trans fn elementary q p union pFix
   have edge : ⟨W, W⟩ₖ ∈ g := by
     have read := graphMap_entry fn q
     rwa [qFix] at read
   obtain ⟨h, valid, lookup, internal⟩ :=
-    fixed_transitive_restriction fn elementary trans trans (level_transitive γ) inD edge
+    fixed_transitive_restriction fn elementary trans trans (Turing.SetTheory.Rank.level_transitive γ) inD edge
   have seedIn : h ∈ X := by
-    rw [show X = ℘ W from level_succ γ]
+    rw [show X = ℘ W from Turing.SetTheory.Rank.level_succ γ]
     apply mem_power_iff.mpr
     intro z hz
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function valid z hz)

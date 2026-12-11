@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Stack
 public import I0_387.Arithmetic.Relocate
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! The exact revised EXTRA block in every arithmetic model. Its 511

@@ -5,8 +5,10 @@ public import Turing.Search.Arithmetic.CodedLines
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (CodedLines clear inc move whilePositive coded_increment coded_clear coded_move)
+open Turing.Compiler.Source (CodedLines clear inc move whileDecrementing coded_increment coded_clear coded_move)
 open Turing.ArithmeticMachine.SourceWords
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -14,18 +16,18 @@ open scoped FFL.FirstOrder.Arithmetic
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-def modelScanSetup (slot : Fin 4) : List Program :=
+def modelScanSetup (slot : Fin 4) : List (Program (Fin count)) :=
   [clear goal,clear tmp,copy dc tmp] ++ dictionarySlot slot ++ [inc goal]
 
-noncomputable def modelScanInitial (s : Store M) (slot : Fin 4) : Store M :=
+noncomputable def modelScanInitial (s : (Store M (Fin count))) (slot : Fin 4) : (Store M (Fin count)) :=
   (s.set tmp (modelSlot (s dc) slot)).set goal 1
 
-theorem modelScanInitial_clean (s : Store M) (slot : Fin 4) (good : Scratch s) :
+theorem modelScanInitial_clean (s : (Store M (Fin count))) (slot : Fin 4) (good : Scratch s) :
     Scratch (modelScanInitial s slot) := by
   simpa [Scratch.iff_fields,modelScanInitial,Store.set,goal,tmp,expected,tok,u]
     using Scratch.iff_fields.mp good
 
-theorem coded_scanSetup (s : Store M) (slot : Fin 4) (good : Scratch s) :
+theorem coded_scanSetup (s : (Store M (Fin count))) (slot : Fin 4) (good : Scratch s) :
     CodedLines (modelScanSetup slot) s.code (modelScanInitial s slot).code := by
   let clearGoal := s.set goal 0
   let clearTmp := clearGoal.set tmp 0
@@ -34,7 +36,7 @@ theorem coded_scanSetup (s : Store M) (slot : Fin 4) (good : Scratch s) :
   have first := coded_clear goal s
   have second := coded_clear tmp clearGoal
   have third : (copy dc tmp).Runs .normal clearTmp.code copied.code := by
-    have move := coded_copy (a := dc) (b := tmp) (by decide) (by decide) (by decide) clearTmp
+    have move := coded_copy (a := dc) (b := tmp) (by simp) (by simp) (by simp) clearTmp
       (by simpa [clearTmp,clearGoal,Store.set,goal,tmp,u] using good.auxiliaryEmpty)
     have read : clearTmp dc = s dc := by simp [clearTmp,clearGoal,Store.set,goal,tmp,dc]
     have zero : clearTmp tmp = 0 := Store.get_set _ _ _
@@ -56,8 +58,8 @@ theorem coded_scanSetup (s : Store M) (slot : Fin 4) (good : Scratch s) :
   exact (CodedLines.cons first (.cons second (.cons third (.nil _)))).append
     (fourth.append (.cons last (.nil _)))
 
-theorem coded_scan_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (slot : Fin 4) (s : Store M) (clean : Scratch s) :
-    ∃ t : Store M, (scan slot).Runs .normal s.code t.code ∧ Scratch t ∧ t goal = 0 ∧
+theorem coded_scan_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s) :
+    ∃ t : (Store M (Fin count)), (scan slot).Runs .normal s.code t.code ∧ Scratch t ∧ t goal = 0 ∧
       ∀ r ∉ [goal,tmp,fr,gues], t r = s r := by
   have initial := coded_scanSetup s slot clean
   obtain ⟨t,body,good,clear,preserved⟩ := coded_scanLoop_total slot (modelScanInitial s slot)
@@ -69,7 +71,7 @@ theorem coded_scan_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (slot : Fin 4) (s : Sto
   simp only [List.mem_cons,List.not_mem_nil,or_false,not_or] at outside
   simp [preserved r (by simpa using outside),modelScanInitial,Store.set,outside.1,outside.2.1]
 
-theorem coded_scan_selected (slot : Fin 4) (s : Store M) (clean : Scratch s)
+theorem coded_scan_selected (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s)
     (tokens dictionary front : M)
     (dictWord : modelSlot (s dc) slot = emitRaw tokens dictionary (bias slot : M))
     (frontWord : s fr = emitVector tokens front)
@@ -89,15 +91,15 @@ theorem coded_scan_selected (slot : Fin 4) (s : Store M) (clean : Scratch s)
   rw [final] at body
   simpa only [scan,modelScanSetup,List.append_assoc,List.singleton_append] using (initial.append (.cons body (.nil _))).block
 
-theorem coded_exchange (s : Store M) (scratchZero : s u = 0) :
+theorem coded_exchange (s : (Store M (Fin count))) (scratchZero : s u = 0) :
     exchange.Runs .normal s.code ((s.set fr (s lv)).set lv (s fr)).code := by
   let first := (s.set fr 0).set u (s fr)
   let second := (first.set lv 0).set fr (s lv)
   have a : (move fr u).Runs .normal s.code first.code := by
-    simpa only [first,scratchZero,zero_add] using coded_move (a := fr) (b := u) (by decide) s
+    simpa only [first,scratchZero,zero_add] using coded_move (a := fr) (b := u) (by simp) s
   have b : (move lv fr).Runs .normal first.code second.code := by
-    simpa [first,second,Store.set,fr,u,lv] using coded_move (a := lv) (b := fr) (by decide) first
-  have c := coded_move (a := u) (b := lv) (by decide) second
+    simpa [first,second,Store.set,fr,u,lv] using coded_move (a := lv) (b := fr) (by simp) first
+  have c := coded_move (a := u) (b := lv) (by simp) second
   have equal : (second.set u 0).set lv (second lv+second u) = (s.set fr (s lv)).set lv (s fr) := by
     funext i
     by_cases x : i = fr <;> by_cases y : i = lv <;> by_cases z : i = u <;>

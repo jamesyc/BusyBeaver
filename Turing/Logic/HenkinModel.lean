@@ -1,12 +1,15 @@
 module
 public import Turing.Logic.Membership.Equality
 public import Turing.Logic.HenkinExtensions
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
+open Turing.Logic.FirstOrder
 open Turing.Logic.Membership (fixedRefl fixedSym fixedTrans fixedEqElem)
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Logic.Membership
 
 theorem instantiateRenamed (p : Formula) (σ : Nat → Nat) (k : Nat) :
     subst k (rename (lift σ) p) = rename (pushValue σ k) p := by
@@ -74,10 +77,6 @@ theorem _root_.Turing.Logic.Membership.Theory.Derives.membership_congr (h : T.De
     simpa [fixedEqElem,subst,substMap,rename,lift] using (((h.allE a).allE b).allE c).allE d
   exact ((ax.app ac).app bd).app ab
 
-namespace Derives
-export Turing.Logic.Membership.Theory.Derives
-  (counterexample equality_refl equality_symm equality_trans membership_congr)
-end Derives
 
 variable (T) (consistent : T.Consistent) (closed : ∀ p, T p → Closed p)
 
@@ -214,4 +213,4 @@ theorem countable_model_of_consistency :
   exact henkinUnion_extends T consistent closed p hp
 
 end Theory
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership

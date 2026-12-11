@@ -3,10 +3,15 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationModel
 public import Turing.Theory.I0.Iteration.Forcing.Rank.UnionName
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem entry_def (s : V) : ℒₛₑₜ-function₂[V] (fun i k : V => value (value s k) i) := by definability

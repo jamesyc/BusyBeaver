@@ -3,13 +3,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCritical
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankCapture
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory.Rank (SuccClosed)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at at_iff_mem_kpair)
-open RankStage RankStatement RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -96,7 +103,7 @@ theorem class_orbit_data (γ κ : Ordinal V) (closed : SuccClosed γ) (below : �
   have shift (n : Point) (hn : n ∈ (ω : Point)) : j (znth seq n) = znth seq (SetTheory.succ n) := by
     have ni : n.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show n.val ∈ (ω : Point).val from hn)
     have inHeight := (mem_of_mem_functions orbit.indexed (modelSeq.znth (len.symm ▸ ni))).2
-    have raw : (znth seq n).val ∈ X := (class_znth_val seq n).symm ▸ widen _ (ordinal_subset_level γ _ inHeight)
+    have raw : (znth seq n).val ∈ X := (class_znth_val seq n).symm ▸ widen _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ inHeight)
     apply Subtype.ext
     have hit := (agrees (znth seq n) raw _).mp ((class_znth_val seq n).symm ▸ orbit.follows n.val ni)
     rw [class_znth_val seq (SetTheory.succ n),class_succ_val]

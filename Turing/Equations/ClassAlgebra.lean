@@ -1,7 +1,8 @@
 module
 public import Turing.Logic.ExpandedSubstitution
-public import Turing.Logic.ModelOperations
-public import Turing.SetTheory.Definable
+public import Turing.SetTheory.Square.Context
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing Turing.Equations

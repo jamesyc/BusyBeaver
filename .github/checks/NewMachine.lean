@@ -2,10 +2,12 @@ module
 import Turing.SetTheory.BinaryHalting
 import Turing.SetTheory.PackedHalting
 
-set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.Axiom
+open Turing.Logic.Membership
 
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
+set_option warningAsError true in
+assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.NamedModels
+
+open Turing.Logic.FirstOrder Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Standard
 open Turing.Machine.Binary
 

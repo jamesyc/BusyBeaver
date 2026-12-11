@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.ModelEmbedding
-public import Foundation.FirstOrder.SetTheory.TransitiveClosure
+public import Turing.SetTheory.PowerHull
+
+open Turing.Logic.Membership
 @[expose] public section
 
 /-! Parameter envelopes for arbitrary ZF membership models. The power-hull
@@ -13,73 +15,6 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Logic.FirstOrder
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-def powerBlueprint : NaturalNumberRec.Blueprint 1 where
-  zero := “y x. y = x”
-  succ := “y prev i x. !power.dfn y prev”
-
-noncomputable def powerIteration : NaturalNumberRec.Construction V powerBlueprint where
-  zero := fun v => v 0
-  succ := fun _ _ x => ℘ x
-  zero_defined := ⟨fun v => by simp [powerBlueprint]⟩
-  succ_defined := ⟨fun v => power.defined.eval_iff ![v 0, v 1]⟩
-
-def powerImageBlueprint : Repl.Blueprint 1 where
-  graph := powerBlueprint.resultDef
-
-noncomputable def powerImage : Repl.Construction V powerImageBlueprint where
-  map := powerIteration.result
-  map_defined := powerIteration.result_defined
-
-noncomputable def powerHull (x : V) : V := ⋃ˢ powerImage.result ![x] (ω : V)
-
-theorem mem_powerHull_iff (x z : V) :
-    z ∈ powerHull x ↔ ∃ n ∈ (ω : V), z ∈ powerIteration.result ![x] n := by
-  unfold powerHull
-  simp only [mem_sUnion_iff, Repl.Construction.mem_result]
-  constructor
-  · rintro ⟨_, ⟨n, hn, rfl⟩, hz⟩
-    exact ⟨n, hn, hz⟩
-  · rintro ⟨n, hn, hz⟩
-    exact ⟨_, ⟨n, hn, rfl⟩, hz⟩
-
-theorem power_transitive {x : V} (hx : IsTransitive x) : IsTransitive (℘ x) := by
-  constructor
-  intro y hy z hz
-  apply mem_power_iff.mpr
-  have zy : z ∈ x := mem_power_iff.mp hy z hz
-  exact hx.transitive z zy
-
-theorem powerStage_defined (x : V) :
-    ℒₛₑₜ-function₁[V] (powerIteration.result ![x]) := by
-  let terms : Fin 3 → Semiterm ℒₛₑₜ V 2 := ![#0, #1, &x]
-  refine ⟨(Rew.embSubsts terms) ▹ powerBlueprint.resultDef, fun v => ?_⟩
-  rw [Semiformula.eval_embSubsts]
-  have args : (Semiterm.val (L := ℒₛₑₜ) v id ∘ terms) = ![v 0, v 1, x] := by
-    funext i
-    have small : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 := by decide
-    rcases small i with rfl | rfl | rfl <;> rfl
-  rw [args]
-  have one : Fin.succ (0 : Fin 1) = (1 : Fin 2) := by decide
-  simpa only [Matrix.cons_val_zero, Matrix.cons_val_succ, Matrix.vec_single_eq_const, one] using
-    powerIteration.result_defined.iff ![v 0, v 1, x]
-
-theorem stage_transitive {x n : V} (hx : IsTransitive x) (hn : n ∈ (ω : V)) :
-    IsTransitive (powerIteration.result ![x] n) := by
-  apply naturalNumber_induction (fun n => IsTransitive (powerIteration.result ![x] n)) ?_ ?_ ?_ n hn
-  · have graph := powerStage_defined x
-    definability
-  · rw [powerIteration.result_zero]
-    exact hx
-  · intro k hk ih
-    rw [powerIteration.result_succ ![x] hk]
-    exact power_transitive ih
-
-theorem powerHull_transitive {x : V} (hx : IsTransitive x) : IsTransitive (powerHull x) := by
-  constructor
-  intro y hy z hz
-  obtain ⟨n, hn, h⟩ := (mem_powerHull_iff x y).mp hy
-  exact (mem_powerHull_iff x z).mpr ⟨n, hn, (stage_transitive hx hn).transitive y h z hz⟩
 
 private theorem stage_retains_seed {seed n : V} (transitive : IsTransitive seed) (hn : n ∈ (ω : V)) :
     seed ⊆ powerIteration.result ![seed] n := by
@@ -186,21 +121,21 @@ theorem parameterEnvelope (b : V) :
     have which : q = ({b} : V) := by simpa [kpair] using hq
     simp [which]
 
-open SetFormula in
-def parameterMarker : SetFormula :=
+open UncheckedSetFormula in
+def parameterMarker : UncheckedSetFormula :=
   someSet fun marker => both
     (every fun y => neg (mem marker y))
     (someIn marker fun p => eachIn p fun q => mem 0 q)
 
-theorem parameterMarker_scope : SetFormula.Scoped 1 parameterMarker :=
+theorem parameterMarker_scope : UncheckedSetFormula.Scoped 1 parameterMarker :=
   (checkBound_sound _ _).mp (by decide +kernel)
 
 theorem parameterMarker_holds {D : V} (transitive : IsTransitive D) (x : {x : V // x ∈ D}) :
-    SetFormula.holds (fun a b : {x : V // x ∈ D} => a.val ∈ b.val)
+    UncheckedSetFormula.holds (fun a b : {x : V // x ∈ D} => a.val ∈ b.val)
       parameterMarker 1 (fun _ => x) x ↔ NamesParameter D x.val := by
-  simp (disch := omega) only [parameterMarker, SetFormula.holds_someSet, SetFormula.holds_both,
-    SetFormula.holds_every, SetFormula.holds_neg, SetFormula.holds_mem, SetFormula.holds_someIn,
-    SetFormula.holds_eachIn, SetFormula.assign_here, SetFormula.assign_earlier]
+  simp (disch := omega) only [parameterMarker, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
+    UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_someIn,
+    UncheckedSetFormula.holds_eachIn, UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
   constructor
   · rintro ⟨A, maximal, p, hp, common⟩
     refine ⟨A.val, ⟨A.property, fun y hy => maximal ⟨y, hy⟩⟩, p.val, hp, ?_⟩
@@ -213,7 +148,7 @@ theorem parameterMarker_holds {D : V} (transitive : IsTransitive D) (x : {x : V 
 theorem parameterEnvelope_fixes (b : V) :
     ∃ D : V, IsTransitive D ∧ b ∈ D ∧
       ∀ {w j : V}, CodedSelfEmbedding w D j →
-        Internal.At (fun x y : V => x ∈ y) j b b := by
+        Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j b b := by
   obtain ⟨D, transitive, hb, unique⟩ := parameterEnvelope b
   refine ⟨D, transitive, hb, fun {w j} emb => ?_⟩
   let param : {x : V // x ∈ D} := ⟨b,hb⟩
@@ -231,7 +166,7 @@ theorem pair_components_in {D x y : V} (transitive : IsTransitive D) (pair : ⟨
 theorem parameterEnvelope_pair (x y : V) :
     ∃ D : V, IsTransitive D ∧ x ∈ D ∧ y ∈ D ∧
       ∀ {w j : V}, CodedSelfEmbedding w D j →
-        Internal.At (fun x y : V => x ∈ y) j x x ∧ Internal.At (fun x y : V => x ∈ y) j y y := by
+        Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j x x ∧ Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j y y := by
   obtain ⟨D, transitive, pair, fixed⟩ := parameterEnvelope_fixes ⟨x,y⟩ₖ
   obtain ⟨hx,hy⟩ := pair_components_in transitive pair
   refine ⟨D, transitive, hx, hy, fun {w j} emb => ?_⟩
@@ -246,8 +181,8 @@ theorem parameterEnvelope_pair (x y : V) :
 theorem parameterEnvelope_three (x y z : V) :
     ∃ D : V, IsTransitive D ∧ x ∈ D ∧ y ∈ D ∧ z ∈ D ∧
       ∀ {w j : V}, CodedSelfEmbedding w D j →
-        Internal.At (fun x y : V => x ∈ y) j x x ∧ Internal.At (fun x y : V => x ∈ y) j y y ∧
-          Internal.At (fun x y : V => x ∈ y) j z z := by
+        Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j x x ∧ Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j y y ∧
+          Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) j z z := by
   obtain ⟨D, transitive, hx, pair, fixed⟩ := parameterEnvelope_pair x ⟨y,z⟩ₖ
   obtain ⟨hy,hz⟩ := pair_components_in transitive pair
   refine ⟨D, transitive, hx, hy, hz, fun {w j} emb => ?_⟩

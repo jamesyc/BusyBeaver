@@ -32,7 +32,7 @@ private theorem row_defines : Defined (fun v : Fin 12 → V =>
 can use a different reserve, old map, lower bound and prescription.
 Backward preimages stay inside any fixed member of all the reserves. -/
 theorem choose_reserve_tail {W C height orbit locks stages old cuts bounds tests top X B : V}
-    (dc : InternalChoice.PointedDC V) (bX : B ∈ X)
+    (dc : Turing.SetTheory.Choice.PointedDC V) (bX : B ∈ X)
     (stageBounds : ∀ n ∈ (ω : V), znth stages n ⊆ top ∧ X ∈ znth stages n ∧ znth cuts n ⊆ height)
     (locked : ∀ n ∈ (ω : V), X ∈ znth locks n)
     (cutOrd : ∀ n ∈ (ω : V), IsOrdinal (znth cuts n))

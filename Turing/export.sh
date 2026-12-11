@@ -2,14 +2,14 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-  echo "Usage: bash Turing/export.sh MACHINE NEW_DIRECTORY" >&2
+  echo "Usage: bash Turing/export.sh {--library|MACHINE} NEW_DIRECTORY" >&2
   exit 2
 fi
 
 machine="$1"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 destination="$2"
-if [[ $machine == */* || ! -f "$repo/$machine/formalization/lakefile.toml" ]]; then
+if [[ $machine != --library && ( $machine == */* || ! -f "$repo/$machine/formalization/lakefile.toml" ) ]]; then
   echo "No machine formalization found for $machine" >&2
   exit 2
 fi
@@ -20,16 +20,22 @@ fi
 
 # Export the complete Lake packages, including sources imported by other modules
 # of Turing. Take the snapshot before creating the destination to avoid recursion.
-sources=(LICENSE lakefile.toml lake-manifest.json lean-toolchain Turing Vendor "$machine/README.md" "$machine/formalization")
-for directory in data docs licenses paper provenance scripts; do
-  if [[ -d "$repo/$machine/$directory" ]]; then
-    sources+=("$machine/$directory")
-  fi
-done
+sources=(LICENSE lakefile.toml lake-manifest.json lean-toolchain Turing Vendor
+  .github/checks .github/benchmarks)
+manifest="$repo/lake-manifest.json"
+if [[ $machine != --library ]]; then
+  sources+=("$machine/README.md" "$machine/formalization")
+  manifest="$repo/$machine/formalization/lake-manifest.json"
+  for directory in data docs licenses paper provenance scripts; do
+    if [[ -d "$repo/$machine/$directory" ]]; then
+      sources+=("$machine/$directory")
+    fi
+  done
+fi
 archive=$(mktemp)
 trap 'rm -f -- "$archive"' EXIT
 vendor_excludes=()
-dependencies=$(python3 - "$repo/$machine/formalization/lake-manifest.json" <<'PYTHON'
+dependencies=$(python3 - "$manifest" <<'PYTHON'
 import json
 from pathlib import Path
 import sys

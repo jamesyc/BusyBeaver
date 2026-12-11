@@ -7,11 +7,14 @@ import all Turing.Theory.I0.Iteration.InverseReflection.Theta
 import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
-open Turing.Theory.I0.Iteration RelativeHierarchy MembershipFormula Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def shortBadDef : SetTheorySemisentence 2 :=
@@ -20,7 +23,7 @@ private def shortBadDef : SetTheorySemisentence 2 :=
     ∃ W C r, !cumulativeLevelDef W δ ∧ !power.dfn C W ∧ ¬!solvesTableDef W C γ r”
 
 private theorem shortBad_eval (H γ : V) : shortBadDef.Evalb ![H,γ] ↔
-    ∃ δ : Ordinal V, δ.val ∈ H ∧ γ ∈ δ.val ∧ RankStatement.SuccClosed δ ∧
+    ∃ δ : Ordinal V, δ.val ∈ H ∧ γ ∈ δ.val ∧ Turing.SetTheory.Rank.SuccClosed δ ∧
       ∃ r, ¬SolvesTable (cumulativeLevel δ.val) (℘ (cumulativeLevel δ.val)) γ r := by
   simp [shortBadDef,IsOrdinal.defined.iff,succ.defined.iff,cumulativeLevel_defines.iff,power.defined.iff,
     solvesTable_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,-Subtype.exists]
@@ -34,8 +37,8 @@ private def rankClosedDef : SetTheorySemisentence 1 :=
   “H. ∀ a ∈ H, ∃ b ∈ H, !succ.dfn b a”
 
 private theorem rankClosed_eval (h : Ordinal V) :
-    rankClosedDef.Evalb ![h.val] ↔ RankStatement.SuccClosed h := by
-  simp [rankClosedDef,RankStatement.SuccClosed,succ.defined.iff,Matrix.comp_vecCons',Function.comp_def,
+    rankClosedDef.Evalb ![h.val] ↔ Turing.SetTheory.Rank.SuccClosed h := by
+  simp [rankClosedDef,Turing.SetTheory.Rank.SuccClosed,succ.defined.iff,Matrix.comp_vecCons',Function.comp_def,
     Matrix.vec_single_eq_const]
   exact ⟨fun a i hi => a i.val hi,fun a i hi => a (h.ordinal.of_mem hi).toOrdinal hi⟩
 
@@ -45,16 +48,16 @@ point to the constructible carrier. The only use of compactness is to
 give full reserve stages with the original named peak action. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [Countable V]
     {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
     let C := carrierPoint X
     let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
     let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
-    InternalChoice.PointedDC P →
+    Turing.SetTheory.Choice.PointedDC P →
     ∀ (s γ β : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       γ ∈ β → (ω : P) ∈ β → β ∈ K →
-      (∀ δ : Ordinal P, δ.val ∈ H → γ ∈ δ.val → RankStatement.SuccClosed δ →
+      (∀ δ : Ordinal P, δ.val ∈ H → γ ∈ δ.val → Turing.SetTheory.Rank.SuccClosed δ →
         OrdinalChoice.HistoryChoiceOn γ (℘ (cumulativeLevel δ.val))) →
       OrdinalChoice.HistoryChoiceOn γ C := by
   classical
@@ -71,12 +74,12 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   have hEq : h.val = H := rfl
   have rankFacts := w.source_orbit_levels
   have rVal : R.val = W := (congrArg Subtype.val rankFacts.1).trans w.lowerPoint_val
-  have power : C = ℘ R := rankFacts.2.symm.trans (RankStage.level_succ h)
+  have power : C = ℘ R := rankFacts.2.symm.trans (Turing.SetTheory.Rank.level_succ h)
   have trX : IsTransitive X := by
     rw [w.carrier]
-    exact RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+    exact Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have trC : IsTransitive C := (TransitiveClass.transitive_iff C).mpr trX
-  have hclosed : RankStatement.SuccClosed h := by
+  have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro i hi
     change (SetTheory.succ i.val).val ∈ H.val
     rw [TransitiveClass.succ_val]
@@ -93,7 +96,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   have γH : γ ∈ H := orbit.heightOrdinal.toIsTransitive.transitive _ orbit.below _ γκ
   have γOrd : IsOrdinal γ := orbit.heightOrdinal.of_mem γH
   let length := γOrd.toOrdinal
-  have fits : γ ⊆ R := subset_trans (orbit.heightOrdinal.toIsTransitive.transitive _ γH) (RankStage.ordinal_subset_level h)
+  have fits : γ ⊆ R := subset_trans (orbit.heightOrdinal.toIsTransitive.transitive _ γH) (Turing.SetTheory.Rank.ordinal_subset_level h)
   change OrdinalChoice.HistoryChoiceOn γ C
   rw [power]
   apply (history_choice_iff_bounded_tables h length hclosed fits).mpr
@@ -161,7 +164,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   obtain ⟨peak,action⟩ := (peakActionTest_eval levels p g (e R) (e C) (e H) (e K) (e s)).mp guard
   have ord : IsOrdinal (e H) := eOrdinal H orbit.heightOrdinal
   let mh := ord.toOrdinal
-  have hcl : RankStatement.SuccClosed mh := (rankClosed_eval mh).mp
+  have hcl : Turing.SetTheory.Rank.SuccClosed mh := (rankClosed_eval mh).mp
     ((acrossOne rankClosedDef H).mp ((rankClosed_eval h).mpr hclosed))
   have rank : e R = cumulativeLevel (e H) :=
     (cumulativeLevel_defines.iff ![e R,e H]).mp
@@ -180,18 +183,18 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   have ordΘ : IsOrdinal (e θ) := eOrdinal θ least.1
   have stageC : IsTransitive (e C) := (IsTransitive.defined.iff ![e C]).mp
     ((acrossOne IsTransitive.dfn C).mp ((IsTransitive.defined.iff ![C]).mpr trC))
-  have dcM : InternalChoice.PointedDC M := by
-    have law := elementary (lower InternalChoice.pointedSentence id Empty.elim) (![] : Fin 0 → P)
+  have dcM : Turing.SetTheory.Choice.PointedDC M := by
+    have law := elementary (lower Turing.SetTheory.Choice.pointedSentence id Empty.elim) (![] : Fin 0 → P)
     rw [show e ∘ (![] : Fin 0 → P) = ![] from Subsingleton.elim _ _] at law
-    exact (InternalChoice.models_iff_pointed (V := M)).mp
-      ((closed_eval (V := M) InternalChoice.pointedSentence).mp (law.mp
-        ((closed_eval (V := P) InternalChoice.pointedSentence).mpr ((InternalChoice.models_iff_pointed (V := P)).mpr dc))))
+    exact (Turing.SetTheory.Choice.models_iff_pointed (V := M)).mp
+      ((closed_eval (V := M) Turing.SetTheory.Choice.pointedSentence).mp (law.mp
+        ((closed_eval (V := P) Turing.SetTheory.Choice.pointedSentence).mpr ((Turing.SetTheory.Choice.models_iff_pointed (V := P)).mpr dc))))
   have seqFn : s ∈ H ^ (ω : P) := len ▸ seq_function_into seq (fun x hx => by
     obtain ⟨i,edge⟩ := mem_range_iff.mp hx
     exact seq.znth_eq_of_mem edge ▸ orbit.stages i (len ▸ seq.lt_lh_of_mem edge))
-  have mapFn := (I0Theory.functionGraph_defines.iff ![e s,e H,e (ω : P)]).mp
-    ((acrossThree I0Theory.functionGraph s H (ω : P)).mp
-      ((I0Theory.functionGraph_defines.iff ![s,H,(ω : P)]).mpr seqFn))
+  have mapFn := (Turing.SetTheory.Graphs.functionGraph_defines.iff ![e s,e H,e (ω : P)]).mp
+    ((acrossThree Turing.SetTheory.Graphs.functionGraph s H (ω : P)).mp
+      ((Turing.SetTheory.Graphs.functionGraph_defines.iff ![s,H,(ω : P)]).mpr seqFn))
   rw [ωeq] at mapFn
   have shifts (i : M) (hi : i ∈ (ω : M)) : znth (e s) i ∈ e H := by
     have q : Seq (e s) := ⟨IsFunction.of_mem mapFn,ω,domain_eq_of_mem_function mapFn,inferInstance⟩
@@ -207,23 +210,23 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   have earlier := (shortBad_eval (e H) (e γ)).mpr ⟨δ,δH,γδ,cl,rule,ruleBad⟩
   obtain ⟨d,dH,γd,dc,r,wrong⟩ := (shortBad_eval H γ).mp ((acrossTwo shortBadDef H γ).mpr earlier)
   exact wrong (solves_table_of_history_choice d length dc
-    (subset_trans (d.ordinal.toIsTransitive.transitive _ γd) (RankStage.ordinal_subset_level d)) (short d dH γd dc) r)
+    (subset_trans (d.ordinal.toIsTransitive.transitive _ γd) (Turing.SetTheory.Rank.ordinal_subset_level d)) (short d dH γd dc) r)
 
 /-- Promote short rank choice at every length below the common height.
 The critical point is raised by an internal finite iteration chosen
 from the cofinal orbit. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_below_height [Countable V]
     {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
     let C := carrierPoint X
     let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
     let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
-    InternalChoice.PointedDC P →
+    Turing.SetTheory.Choice.PointedDC P →
     ∀ (s γ : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       γ ∈ H →
-      (∀ δ : Ordinal P, δ.val ∈ H → γ ∈ δ.val → RankStatement.SuccClosed δ →
+      (∀ δ : Ordinal P, δ.val ∈ H → γ ∈ δ.val → Turing.SetTheory.Rank.SuccClosed δ →
         OrdinalChoice.HistoryChoiceOn γ (℘ (cumulativeLevel δ.val))) →
       OrdinalChoice.HistoryChoiceOn γ C := by
   letI := class_zf X

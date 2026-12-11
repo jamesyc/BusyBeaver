@@ -11,7 +11,7 @@ so the results apply before it is linked to an arbitrary next operator. -/
 namespace I0_387.Source.CounterMacros
 open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
 
-def code (c : Char) : Program Nat := fun pc => do
+def code (c : Char) : Program Nat Nat := fun pc => do
   let (_,rows) ← MacroProgram.compile c
   rows[pc]?
 
@@ -28,9 +28,9 @@ def pairSite (i : Fin 17) := pairSites[i.val]!
 
 def pairRows (c : Char) (h e : Nat) : Prop :=
   let p := code c
-  p h = some (.dec 6 (h+6) (h+4)) ∧ p (h+6) = some (.inc 1 (h+5)) ∧
-  p (h+5) = some (.inc 7 h) ∧ p (h+4) = some (.dec 1 (h+2) e) ∧
-  p (h+2) = some (.dec 1 (h+3) (h+1)) ∧ p (h+3) = some (.inc 6 (h+2)) ∧ p (h+1) = some (.inc 7 h)
+  p h = some (.dec 6 (h+4) (h+6)) ∧ p (h+6) = some (.inc 1 (h+5)) ∧
+  p (h+5) = some (.inc 7 h) ∧ p (h+4) = some (.dec 1 e (h+2)) ∧
+  p (h+2) = some (.dec 1 (h+1) (h+3)) ∧ p (h+3) = some (.inc 6 (h+2)) ∧ p (h+1) = some (.inc 7 h)
 
 instance (c h e) : Decidable (pairRows c h e) := by unfold pairRows; infer_instance
 
@@ -52,8 +52,8 @@ def splitSite (i : Fin 4) := splitSites[i.val]!
 
 def splitRows (c : Char) (h : Nat) : Prop :=
   let p := code c
-  p h = some (.dec 2 (h+4) (h-2)) ∧ p (h+4) = some (.inc 7 (h+3)) ∧
-  p (h+3) = some (.dec 6 h (h+1)) ∧ p (h+1) = some (.dec 7 (h+2) h) ∧ p (h+2) = some (.inc 6 (h+1))
+  p h = some (.dec 2 (h-2) (h+4)) ∧ p (h+4) = some (.inc 7 (h+3)) ∧
+  p (h+3) = some (.dec 6 (h+1) h) ∧ p (h+1) = some (.dec 7 h (h+2)) ∧ p (h+2) = some (.inc 6 (h+1))
 
 instance (c h) : Decidable (splitRows c h) := by unfold splitRows; infer_instance
 

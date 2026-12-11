@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Arithmetic.Internal
+
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Internal
@@ -8,8 +9,7 @@ namespace Turing.Logic.FirstOrder.Internal
 
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
-export Turing.SetTheory.Arithmetic
-  (Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons)
+open Turing.SetTheory.Arithmetic
 
 structure Configuration (V : Type u) where
   state : V

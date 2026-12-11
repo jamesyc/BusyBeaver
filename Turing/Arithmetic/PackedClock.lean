@@ -2,14 +2,16 @@ module
 public import Turing.Arithmetic.DefinableClasses
 public import Turing.Arithmetic.StandardRun
 public import Turing.Logic.PackedHaltingFormula
+
+open Turing.Logic.Membership
 @[expose] public section
 
-/-! The internal arithmetic clock for any standard-format packed machine.
+/-! The internal arithmetic clock for any packed machine with any row format.
 The construction is uniform in the packed transition table and works in
 the internal natural numbers of an arbitrary ZF model. -/
 
 namespace Turing.ArithmeticMachine.InternalClock
-variable (machine : Turing.Machine.Packed.StandardMachine)
+variable {format : Turing.Machine.Packed.RowFormat} (machine : Turing.Machine.Packed.Machine format)
 open Turing.ArithmeticMachine
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -27,11 +29,13 @@ theorem clockCoordinates_eval {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧
 end Turing.ArithmeticMachine.InternalClock
 
 namespace Turing.ArithmeticMachine.InternalClock
-variable (machine : Turing.Machine.Packed.StandardMachine)
+variable {format : Turing.Machine.Packed.RowFormat} (machine : Turing.Machine.Packed.Machine format)
 
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.Logic.FirstOrder.Internal (At FunctionOn Succ ConfigurationCode)
+open Turing.SetTheory.Arithmetic (At FunctionOn Succ)
+open Turing.Logic.FirstOrder.Internal (ConfigurationCode)
+open Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic

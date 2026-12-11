@@ -6,6 +6,8 @@ public import Turing.SetTheory.Rank.FoundationRankMap
 /-! The lower restriction generates the proper ultrapower. -/
 @[expose] public section
 
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -50,7 +52,7 @@ private theorem preimage_graph_read (c D a g : W) :
 
 omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem Witness.carrier_eq_power_lower (w : Witness height κ lower X U graph) : X = ℘ lower :=
-  w.carrier.trans ((level_succ w.heightOrdinal.toOrdinal).trans (congrArg power w.lowerLevel.symm))
+  w.carrier.trans ((Turing.SetTheory.Rank.level_succ w.heightOrdinal.toOrdinal).trans (congrArg power w.lowerLevel.symm))
 
 private theorem Witness.lowerPoint_val (w : Witness height κ lower X U graph) :
     (⋃ˢ (C : W)).val = lower := by

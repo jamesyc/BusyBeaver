@@ -3,6 +3,10 @@ module
 public import Turing.Machine.Binary.TapeEncoding
 public import Turing.Machine.Packed.BinaryTable
 
+open Turing.Machine.Binary.TapeEncoding (packHalf packHalf_head packHalf_tail)
+
+open Turing.Encoding.Bits
+
 /-! The packed and tape-based semantics agree at every step of a run. -/
 
 @[expose] public section
@@ -10,8 +14,6 @@ public import Turing.Machine.Packed.BinaryTable
 namespace Turing.Machine.Correspondence
 
 variable {format : Packed.RowFormat}
-
-export Binary.TapeEncoding (packList packHalf packHalf_cons packHalf_head packHalf_tail)
 
 /-- Encode the tape, including the scanned cell as bit zero of the right half. -/
 def packConfiguration (c : Binary.Configuration Nat) : Packed.Configuration :=

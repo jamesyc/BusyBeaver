@@ -47,23 +47,9 @@ theorem stage_mem_definable (S : V) : S ∈ definableSubsets S := by
 private theorem stage_history (base : V) (α : Ordinal V) :
     ∃ f : V, Seq f ∧ lh f = (α : V) ∧
       (∀ β ∈ (α : V), znth f β = relativeConstructibleStage base β) ∧
-      relativeConstructibleStage base (α : V) = constructibleStep (TransitiveClosure.transClosure ({base} : V)) f := by
-  let c := relativeConstructibleIteration (V := V)
-  let seed := TransitiveClosure.transClosure ({base} : V)
-  let v : Fin 1 → V := ![seed]
-  obtain ⟨g, attempt, length, here⟩ := c.result_spec_of_isOrdinal v (α : V)
-  have bound : (α : V) ⊆ lh g := by
-    rw [length]
-    exact fun x hx => mem_succ_iff.mpr (.inr hx)
-  let f := g ↾ (α : V)
-  have seq : Seq f := attempt.1.restrict bound
-  have size : lh f = (α : V) := attempt.1.lh_restrict bound
-  refine ⟨f, seq, size, ?_, ?_⟩
-  · intro β earlier
-    have entry := seq.znth (size.symm ▸ earlier)
-    have onG := SetTheory.restrict_subset g (α : V) _ entry
-    exact c.result_eq_of_mem v β attempt onG
-  · exact (attempt.2 (α : V) (length.symm ▸ mem_succ_self _) _).mp here
+      relativeConstructibleStage base (α : V) = UnionHierarchy.step definableSubsets (TransitiveClosure.transClosure ({base} : V)) f :=
+  (UnionHierarchy.construction definableSubsets definableSubsets_defines).result_history
+    ![TransitiveClosure.transClosure ({base} : V)] α
 
 theorem stages_transitive (base : V) (α : Ordinal V) : IsTransitive (relativeConstructibleStage base (α : V)) := by
   let P (a : V) := IsTransitive (relativeConstructibleStage base a)
@@ -76,7 +62,7 @@ theorem stages_transitive (base : V) (α : Ordinal V) : IsTransitive (relativeCo
   change IsTransitive (relativeConstructibleStage base (a : V))
   obtain ⟨f, seq, length, records, stage⟩ := stage_history base a
   rw [stage]
-  unfold constructibleStep
+  unfold UnionHierarchy.step
   rw [length]
   by_cases zero : (a : V) = ∅
   · rw [ite_eq_left zero]
@@ -99,7 +85,7 @@ theorem stage_successor (base : V) (α : Ordinal V) :
     relativeConstructibleStage base (α.succ : V) = definableSubsets (relativeConstructibleStage base (α : V)) := by
   obtain ⟨f, _, length, records, stage⟩ := stage_history base α.succ
   rw [stage]
-  unfold constructibleStep
+  unfold UnionHierarchy.step
   have populated : SetTheory.succ (α : V) ≠ ∅ := fun eq => not_mem_empty (eq ▸ mem_succ_self (α : V))
   rw [length, Ordinal.succ_val, ite_eq_right populated, union_successor α.ordinal, ite_eq_left rfl]
   exact congrArg definableSubsets (records (α : V) (mem_succ_self (α : V)))
@@ -109,7 +95,7 @@ theorem mem_stage_limit (base : V) (α : Ordinal V) (nonzero : (α : V) ≠ ∅)
     z ∈ relativeConstructibleStage base (α : V) ↔
       ∃ β ∈ (α : V), z ∈ relativeConstructibleStage base β := by
   obtain ⟨f, seq, length, records, stage⟩ := stage_history base α
-  rw [stage, constructibleStep, length, ite_eq_right nonzero, ite_eq_right limit]
+  rw [stage, UnionHierarchy.step, length, ite_eq_right nonzero, ite_eq_right limit]
   constructor
   · rintro member
     obtain ⟨value, atF, inside⟩ := mem_sUnion_iff.mp member
@@ -131,7 +117,7 @@ theorem stages_monotone (base : V) (α : Ordinal V) :
   intro a previous β before z atZ
   obtain ⟨f, seq, length, records, stage⟩ := stage_history base a
   rw [stage]
-  unfold constructibleStep
+  unfold UnionHierarchy.step
   rw [length, ite_eq_right (fun eq => not_mem_empty (eq ▸ before))]
   by_cases next : (a : V) = SetTheory.succ (⋃ˢ (a : V))
   · rw [ite_eq_left next]
@@ -161,7 +147,7 @@ theorem stage_zero (X : V) : relativeConstructibleStage X (∅ : V) = Transitive
   obtain ⟨f, _, length, _, stage⟩ := stage_history X zero
   change lh f = ∅ at length
   change relativeConstructibleStage X ∅ = _ at stage
-  rw [stage, constructibleStep, ite_eq_left length]
+  rw [stage, UnionHierarchy.step, ite_eq_left length]
 
 theorem base_in_class (X : V) : RelativeConstructible X X := by
   exact ⟨∅, inferInstance, (stage_zero X).symm ▸

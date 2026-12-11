@@ -5,11 +5,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterCharts
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterRecursion
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open Turing.Theory.I0.Iteration RankGround Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
@@ -51,7 +54,7 @@ theorem outer_master (height : Ordinal V) {critical s : V} {j : V → V}
     (initial : Points height) (initialSmall : initial.val ∈ cumulativeLevel critical)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow initial ⟨i,RankStage.ordinal_subset_level height i hi⟩).val)
+      value W i = (scheduleRow initial ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height i hi⟩).val)
     (fixed : j W = W) (inverse : height.val ∉ finalCuts W) (nonzero : (∅ : V) ∉ finalCuts W)
     (h : History (finalCuts W) (priorWidths W) (priorCutoffs W) height.val)
     (graphEq : h.graph = posets W) (positive : ∀ t ∈ height.val, (∅ : V) ∈ value (priorWidths W) t)
@@ -201,14 +204,14 @@ master construction. The remaining input concerns choice and
 regularity in the outer generics of its individual prefixes. -/
 theorem outer_master_from_prefix_choice (height : Ordinal V) {critical s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val critical s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val)
     (seedRegular : RegularLength seed.val) (seedShort : ∀ t ∈ seed.val, OrdinalChoice.HistoryChoice t)
     (seedSmall : seed.val.val ∈ cumulativeLevel critical)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow seed.val ⟨i,RankStage.ordinal_subset_level height i hi⟩).val)
+      value W i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height i hi⟩).val)
     (fixed : j W = W)
     (short : ∀ i : Ordinal V, ∀ hi : i < height,
       let P := limitPoset (posets (posets W)) (finalCuts W) i.val
@@ -222,11 +225,11 @@ theorem outer_master_from_prefix_choice (height : Ordinal V) {critical s : V} {j
     j P = P ∧ j R = R ∧ ∃ p ∈ P, ∀ G : GroundGeneric P (Refines R), G.holds p →
       ∀ q, G.holds q → G.holds (j q) := by
   let U (z : V) := z ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (RankStage.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := MembershipEndEmbedding.rankInclusion height
-  let idx (i : V) (hi : i ∈ height.val) : Points height := ⟨i,RankStage.ordinal_subset_level height i hi⟩
+  let idx (i : V) (hi : i ∈ height.val) : Points height := ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height i hi⟩
   let index (i : V) (hi : i ∈ height.val) : Ordinal (Points height) :=
     ((TransitiveClass.ordinal_iff (P := U) (idx i hi)).mpr (height.ordinal.of_mem hi)).toOrdinal
   obtain ⟨h,graphEq,status⟩ := outer_history height elem orbit seq closed seed nat seedRegular seedShort seedSmall fn atW

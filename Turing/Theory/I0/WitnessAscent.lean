@@ -8,9 +8,12 @@ public import Turing.SetTheory.Classes.EndEmbeddingElementarity
 
 /-! Preservation of the proper ultrapower witness under a rank-preserving end extension. -/
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel)
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Rank
+open Turing.SetTheory Turing.SetTheory.Graphs Turing.SetTheory.Rank
+open Turing.SetTheory.Classes
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Subtype P
@@ -90,7 +93,7 @@ theorem Witness.ascends_at_limit {height κ W X U graph : Point} (w : Witness he
     (γ : Ordinal V) (limit : ∀ α < γ, α.succ < γ) (oldHeight : height.val = (γ : V))
     (lower : W.val = cumulativeLevel (γ : V)) (carrier : X.val = cumulativeLevel (γ.succ : V))
     (ords : ∀ α : Ordinal V, P (α : V)) : Witness height.val κ.val W.val X.val U.val graph.val := by
-  have transitive : IsTransitive X.val := carrier.symm ▸ level_transitive γ.succ
+  have transitive : IsTransitive X.val := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have filter := (constructibleUltrafilter_eval X U).mp w.ultrafilter
   have map (a b : Point) : MapAt X.val U.val a.val b.val ↔ MapAt X U a b := by
     rw [map_iff_inner X U a transitive ords w.collapse]

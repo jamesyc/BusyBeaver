@@ -1,43 +1,45 @@
 module
-public import Turing.Theory.Berkeley.Axiom
+public import Turing.Theory.Berkeley.Extension
 public import Turing.Logic.SatisfactionSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.Berkeley
 
 open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 
-variable {V : Type} (E : V → V → Prop)
+variable {V : Type u} (E : V → V → Prop)
 
 def IsBijection (graph domain range : V) : Prop :=
   Internal.FunctionInto E graph domain range ∧
-    (∀ y, E y range → ∃ x, E x domain ∧ Internal.At E graph x y) ∧
+    (∀ y, E y range → ∃ x, E x domain ∧ Turing.SetTheory.Arithmetic.At E graph x y) ∧
     (∀ x, E x domain → ∀ y, E y domain → ∀ z,
-      Internal.At E graph x z → Internal.At E graph y z → x = y)
+      Turing.SetTheory.Arithmetic.At E graph x z → Turing.SetTheory.Arithmetic.At E graph y z → x = y)
 
 def IsInitialOrdinal (delta : V) : Prop :=
   Internal.OrdinalLike E delta ∧ ∀ alpha, E alpha delta → ∀ graph,
     ¬ IsBijection E graph alpha delta
 
 def IsCriticalPoint (embedding kappa : V) : Prop :=
-  (∀ alpha, E alpha kappa → Internal.At E embedding alpha alpha) ∧
-    ∃ image, Internal.At E embedding kappa image ∧ kappa ≠ image
+  (∀ alpha, E alpha kappa → Turing.SetTheory.Arithmetic.At E embedding alpha alpha) ∧
+    ∃ image, Turing.SetTheory.Arithmetic.At E embedding kappa image ∧ kappa ≠ image
 
 def IsBerkeley (omega delta : V) : Prop :=
-  Internal.Omega E omega ∧ IsInitialOrdinal E delta ∧
+  Turing.SetTheory.Arithmetic.Omega E omega ∧ IsInitialOrdinal E delta ∧
     (∀ x, E x omega → E x delta) ∧
     ∀ domain, Internal.Transitive E domain ∧ E delta domain →
       ∀ eta, E eta delta → ∃ embedding kappa, E kappa delta ∧ E eta kappa ∧
         Internal.FunctionInto E embedding domain domain ∧
-        Internal.ElementaryOnRank E omega domain embedding ∧ IsCriticalPoint E embedding kappa
+        Internal.InternallyElementaryOn E omega domain embedding ∧ IsCriticalPoint E embedding kappa
 
 /-- One set has a moved member in every transitive set containing it. -/
 def HasMovingSet (omega : V) : Prop :=
   ∃ witness, ∀ domain, Internal.Transitive E domain → E witness domain →
     ∃ embedding, Internal.FunctionInto E embedding domain domain ∧
-      Internal.ElementaryOnRank E omega domain embedding ∧
-      ∃ x, E x witness ∧ ¬ Internal.At E embedding x x
+      Internal.InternallyElementaryOn E omega domain embedding ∧
+      ∃ x, E x witness ∧ ¬ Turing.SetTheory.Arithmetic.At E embedding x x
 
 theorem IsBerkeley.hasMovingSet {omega delta : V} (h : IsBerkeley E omega delta) :
     HasMovingSet E omega := by
@@ -74,7 +76,7 @@ theorem holds_berkeleyAt {w d : Nat} (hw : w < depth) (hd : d < depth) :
   simp (disch := omega) only [berkeleyAt, IsBerkeley, allOf, holds_both, holds_omegaSet,
     holds_initialOrdinal, holds_subset, holds_every, holds_implies, holds_transitive,
     holds_mem, holds_eachIn, holds_someSet, holds_someIn, holds_functionInto,
-    holds_elementaryOnRank, holds_criticalPoint, holds_neg, holds_falsity,
+    holds_internallyElementaryOn, holds_criticalPoint, holds_neg, holds_falsity,
     not_false_eq_true, and_true, assign_here, assign_earlier]
 
 theorem eval_berkeleyAxiom :
@@ -84,5 +86,17 @@ theorem eval_berkeleyAxiom :
     simp (disch := omega) only [body, holds_someSet, holds_berkeleyAt, assign_here, assign_earlier]
   exact (eval_congr_bound berkeleyAxiom berkeleyAxiom_closed
     (t := assignment 0 env (env 0)) (fun i hi => by omega)).trans semantics
+
+/-- The meaning of the added sentence is independent of the base theory. -/
+theorem models_withBerkeley_iff (base : Turing.Logic.Membership.Theory) (inhabited : Nonempty V) :
+    (withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta := by
+  constructor
+  · intro model
+    obtain ⟨point⟩ := inhabited
+    exact ⟨fun p hp => model p (.inl hp),
+      eval_berkeleyAxiom.mp (model _ (.inr rfl) (fun _ => point))⟩
+  · rintro ⟨model, cardinal⟩ p (hp | rfl) env
+    · exact model p hp env
+    · exact eval_berkeleyAxiom.mpr cardinal
 
 end Turing.Theory.Berkeley

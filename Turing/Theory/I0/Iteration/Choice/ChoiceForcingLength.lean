@@ -3,7 +3,12 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCofinal
 public import Turing.SetTheory.Forcing.Rank.ClosedChoiceHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Choice (compose_onto subset_retraction)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -203,4 +208,4 @@ theorem history_choice_of_length_surjection (γ δ : Ordinal V) {s : V} (clock :
         (fun β before => prior β before (le_trans (le_of_lt before) (show α ≤ δ from small)) Y)
   exact all δ (subset_refl _)
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

@@ -4,6 +4,8 @@ public import Turing.Search.Arithmetic.CounterPrograms
 
 namespace Turing.Compiler.Source
 
+variable {count : Nat}
+
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic

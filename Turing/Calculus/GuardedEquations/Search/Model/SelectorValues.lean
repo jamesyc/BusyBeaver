@@ -1,6 +1,8 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.TermQuotient
 public import Turing.Calibration.Ground.GroundTerms
+
+open Turing.Arithmetic.CodedVector (appendVector_empty_suffix)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram

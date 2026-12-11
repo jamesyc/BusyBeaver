@@ -5,8 +5,10 @@ public import Turing.Encoding.Pairing.Cantor
 
 namespace Turing.Compiler.Source
 
+variable {Reg : Type} [DecidableEq Reg]
 
-theorem run_increments (r : Register) (n : Nat) (s : Store) :
+
+theorem run_increments (r : Reg) (n : Nat) (s : (Store Nat Reg)) :
     LineRuns (List.replicate n (inc r)) s (s.set r (s r + n)) := by
   induction n generalizing s with
   | zero =>
@@ -18,14 +20,14 @@ theorem run_increments (r : Register) (n : Nat) (s : Store) :
     exact .cons (run_inc r s) rest
 
 /-- Transfer a unary counter, preserving the previous destination value. -/
-theorem run_move {a b : Register} (different : a ≠ b) (s : Store) :
+theorem run_move {a b : Reg} (different : a ≠ b) (s : (Store Nat Reg)) :
     Executes (move a b) s .normal ((s.set a 0).set b (s b + s a)) := by
   generalize eq : s a = n
   induction n generalizing s with
   | zero =>
     simp only [Nat.add_zero]
     rw [← eq, Store.set_same, Store.set_same]
-    exact whilePositive_zero eq
+    exact whileDecrementing_zero eq
   | succ n ih =>
     let next := (s.set a (s a - 1)).set b (s b + 1)
     have hNext : next a = n := by simp [next, Store.set, different, eq]
@@ -37,19 +39,19 @@ theorem run_move {a b : Register} (different : a ≠ b) (s : Store) :
       by_cases ha : i = a <;> by_cases hb : i = b <;>
         simp [next, Store.set, ha, hb, different] <;> omega
     rw [normalized] at rest
-    exact whilePositive_pos (by omega) first rest
+    exact whileDecrementing_pos (by omega) first rest
 
-theorem run_copy_with {a b scratch : Register} (ab : a ≠ b) (au : a ≠ scratch) (bu : b ≠ scratch)
-    (s : Store) (hu : s scratch = 0) :
-    Executes (.seq (whilePositive a (.seq (inc b) (inc scratch))) (move scratch a)) s .normal (s.set b (s b + s a)) := by
-  have loop (s : Store) : Executes (whilePositive a (.seq (inc b) (inc scratch))) s .normal
+theorem run_copy_with {a b scratch : Reg} (ab : a ≠ b) (au : a ≠ scratch) (bu : b ≠ scratch)
+    (s : (Store Nat Reg)) (hu : s scratch = 0) :
+    Executes (.seq (whileDecrementing a (.seq (inc b) (inc scratch))) (move scratch a)) s .normal (s.set b (s b + s a)) := by
+  have loop (s : (Store Nat Reg)) : Executes (whileDecrementing a (.seq (inc b) (inc scratch))) s .normal
       (((s.set a 0).set b (s b + s a)).set scratch (s scratch + s a)) := by
     generalize eq : s a = n
     induction n generalizing s with
     | zero =>
       simp only [Nat.add_zero]
       rw [← eq, Store.set_same, Store.set_same, Store.set_same]
-      exact whilePositive_zero eq
+      exact whileDecrementing_zero eq
     | succ n ih =>
       let decState := s.set a (s a - 1)
       let next := (decState.set b (s b + 1)).set scratch (s scratch + 1)
@@ -70,7 +72,7 @@ theorem run_copy_with {a b scratch : Register} (ab : a ≠ b) (au : a ≠ scratc
         by_cases ha : i = a <;> by_cases hb : i = b <;> by_cases hc : i = scratch <;>
           simp [next, decState, Store.set, ha, hb, hc, ab, au, bu] <;> omega
       rw [normalized] at rest
-      exact whilePositive_pos (by omega) first rest
+      exact whileDecrementing_pos (by omega) first rest
   let mid := ((s.set a 0).set b (s b + s a)).set scratch (s scratch + s a)
   have finish := run_move (Ne.symm au) mid
   have normalized : (mid.set scratch 0).set a (mid a + mid scratch) = s.set b (s b + s a) := by
@@ -80,8 +82,8 @@ theorem run_copy_with {a b scratch : Register} (ab : a ≠ b) (au : a ≠ scratc
   rw [normalized] at finish
   exact then_normal (loop s) finish
 
-theorem run_advance {a b : Register} (ab : a ≠ b) (s : Store) :
-    Executes (.seq (inc b) (ifZero a (move b a))) s .normal
+theorem run_advance {a b : Reg} (ab : a ≠ b) (s : (Store Nat Reg)) :
+    Executes (.seq (inc b) (ifZeroElseDecrement a (move b a))) s .normal
       ((s.set a (Turing.Encoding.Pairing.Cantor.advance (s a, s b)).1).set b (Turing.Encoding.Pairing.Cantor.advance (s a, s b)).2) := by
   let next := s.set b (s b + 1)
   have ha : next a = s a := Store.get_set_other _ _ _ _ ab
@@ -93,16 +95,16 @@ theorem run_advance {a b : Register} (ab : a ≠ b) (s : Store) :
       exact Store.set_comm _ (Ne.symm ab) _ _
     rw [normalized] at after
     simpa only [Turing.Encoding.Pairing.Cantor.advance, zero, ↓reduceIte] using
-      then_normal (run_inc b s) (ifZero_zero_normal (ha.trans zero) after)
-  · have after := ifZero_pos (body := move b a) (s := next) (r := a) (by rwa [ha])
+      then_normal (run_inc b s) (ifZeroElseDecrement_zero_normal (ha.trans zero) after)
+  · have after := ifZeroElseDecrement_pos (body := move b a) (s := next) (r := a) (by rwa [ha])
     simp only [ha] at after
     have normalized : next.set a (s a - 1) = (s.set a (s a - 1)).set b (s b + 1) :=
       Store.set_comm _ (Ne.symm ab) _ _
     rw [normalized] at after
     simpa only [Turing.Encoding.Pairing.Cantor.advance, zero, ↓reduceIte] using then_normal (run_inc b s) after
 
-theorem run_unpair_from {a b input : Register} (ab : a ≠ b) (ai : a ≠ input) (bi : b ≠ input)
-    (s : Store) :
+theorem run_unpair_from {a b input : Reg} (ab : a ≠ b) (ai : a ≠ input) (bi : b ≠ input)
+    (s : (Store Nat Reg)) :
     let output := Turing.Encoding.Pairing.Cantor.advanceLoop (s input) (s a, s b)
     Executes (unpair a b input) s .normal (((s.set input 0).set a output.1).set b output.2) := by
   generalize eq : s input = n
@@ -110,7 +112,7 @@ theorem run_unpair_from {a b input : Register} (ab : a ≠ b) (ai : a ≠ input)
   | zero =>
     simp only [Turing.Encoding.Pairing.Cantor.advanceLoop]
     rw [← eq, Store.set_same, Store.set_same, Store.set_same]
-    exact whilePositive_zero eq
+    exact whileDecrementing_zero eq
   | succ n ih =>
     let decState := s.set input n
     let cell := Turing.Encoding.Pairing.Cantor.advance (s a, s b)
@@ -133,10 +135,10 @@ theorem run_unpair_from {a b input : Register} (ab : a ≠ b) (ai : a ≠ input)
         simp [next, decState, Store.set, h₁, h₂, h₃]
     dsimp only at rest
     rw [normalized] at rest
-    exact whilePositive_pos (by omega) (startEq.symm ▸ first) rest
+    exact whileDecrementing_pos (by omega) (startEq.symm ▸ first) rest
 
-theorem run_unpair {a b input : Register} (ab : a ≠ b) (ai : a ≠ input) (bi : b ≠ input)
-    (s : Store) (ha : s a = 0) (hb : s b = 0) :
+theorem run_unpair {a b input : Reg} (ab : a ≠ b) (ai : a ≠ input) (bi : b ≠ input)
+    (s : (Store Nat Reg)) (ha : s a = 0) (hb : s b = 0) :
     let output := Turing.Encoding.Pairing.Cantor.unpair (s input)
     Executes (unpair a b input) s .normal (((s.set input 0).set a output.1).set b output.2) := by
   simpa only [ha, hb, Turing.Encoding.Pairing.Cantor.advanceLoop_unpair] using run_unpair_from ab ai bi s

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Recursion.SetRecursion
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SetRecursion
@@ -12,10 +14,10 @@ variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion 
 
 theorem solution_definable {n d o u s f : Nat}
     (hd : d < n) (ho : o < n) (hu : u < n) (hs : s < n) (hf : f < n) :
-    N.square.Definable n (fun env => Internal.FunctionOn N.mem (env f) (env s) ∧
+    N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.FunctionOn N.mem (env f) (env s) ∧
       ∀ x, N.mem x (env s) → ∃ cut prior value,
         (∀ y, N.mem y cut ↔ N.mem y (env d) ∧ R.order (env o) y x) ∧
-        N.Restricts (env f) cut prior ∧ Internal.At N.mem (env f) x value ∧
+        N.Restricts (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) x value ∧
         R.update (env u) x prior value) := by
   have cut := R.cut_definable (n := n + 4) (i := d + 4) (j := o + 4) (k := 3) (l := 2)
     (by omega) (by omega) (by omega) (by omega)
@@ -33,10 +35,10 @@ theorem full_solution_definable {n d o u x f : Nat}
     (hd : d < n) (ho : o < n) (hu : u < n) (hx : x < n) (hf : f < n) :
     N.square.Definable n (fun env => ∃ segment,
       (∀ y, N.mem y segment ↔ N.mem y (env d) ∧ (R.order (env o) y (env x) ∨ y = env x)) ∧
-      Internal.FunctionOn N.mem (env f) segment ∧
+      Turing.SetTheory.Arithmetic.FunctionOn N.mem (env f) segment ∧
       ∀ a, N.mem a segment → ∃ cut prior value,
         (∀ y, N.mem y cut ↔ N.mem y (env d) ∧ R.order (env o) y a) ∧
-        N.Restricts (env f) cut prior ∧ Internal.At N.mem (env f) a value ∧
+        N.Restricts (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) a value ∧
         R.update (env u) a prior value) :=
   Definable.ex ((R.through_definable (i := d + 1) (j := o + 1) (k := x + 1) (l := 0)
     (by omega) (by omega) (by omega) (by omega)).and
@@ -45,7 +47,7 @@ theorem full_solution_definable {n d o u x f : Nat}
 
 private theorem differences_exist (a f g : V) :
     ∃ diff, ∀ x, N.mem x diff ↔ N.mem x a ∧
-      ∃ y, Internal.At N.mem f x y ∧ ¬ Internal.At N.mem g x y :=
+      ∃ y, Turing.SetTheory.Arithmetic.At N.mem f x y ∧ ¬ Turing.SetTheory.Arithmetic.At N.mem g x y :=
   N.separate [f, g] (Definable.ex
     ((Definable.graphValue (N := N) (n := 5) (i := 3) (j := 1) (k := 0)
       (by decide) (by decide) (by decide)).and
@@ -76,7 +78,7 @@ theorem solution_unique {a f g : V} (init : R.Initial a) (hf : R.Solution a f) (
         rcases least z hzDiff with eq | after
         · exact R.wellOrder.irrefl x (sub x hx) (eq ▸ pred)
         · exact SquareContext.WellOrderOn.asymm N R.wellOrder dom (sub x hx) pred after
-      have transferred (v : V) (h : Internal.At N.mem f z v) : Internal.At N.mem g z v :=
+      have transferred (v : V) (h : Turing.SetTheory.Arithmetic.At N.mem f z v) : Turing.SetTheory.Arithmetic.At N.mem g z v :=
         Classical.byContradiction fun missing => notDiff ((split z).mpr ⟨cutIn z hz, v, h, missing⟩)
       refine and_congr_right fun hz => ⟨transferred value, fun gv => ?_⟩
       obtain ⟨v, hv, _⟩ := hf.functionOn.1 z (cutIn z hz)
@@ -91,7 +93,7 @@ theorem solution_unique {a f g : V} (init : R.Initial a) (hf : R.Solution a f) (
     exact notG ((matchY.trans same).symm ▸ gAt)
   apply N.function_ext hf.functionOn hg.functionOn
   intro x y hx
-  have transfer (y : V) (hf : Internal.At N.mem f x y) : Internal.At N.mem g x y :=
+  have transfer (y : V) (hf : Turing.SetTheory.Arithmetic.At N.mem f x y) : Turing.SetTheory.Arithmetic.At N.mem g x y :=
     Classical.byContradiction fun missing => noDiff ⟨x, (split x).mpr ⟨hx, y, hf, missing⟩⟩
   refine ⟨transfer y, fun h => ?_⟩
   obtain ⟨z, hz, _⟩ := hf.functionOn.1 x hx
@@ -109,7 +111,7 @@ theorem full_solution_unique {x f g : V} (xIn : N.mem x R.domain)
 theorem solutions_agree {a b f g : V} (initA : R.Initial a) (initB : R.Initial b)
     (hf : R.Solution a f) (hg : R.Solution b g) {x y : V}
     (ha : N.mem x a) (hb : N.mem x b) :
-    Internal.At N.mem f x y ↔ Internal.At N.mem g x y := by
+    Turing.SetTheory.Arithmetic.At N.mem f x y ↔ Turing.SetTheory.Arithmetic.At N.mem g x y := by
   let sub := N.inter a b
   let f' := N.restrictGraph f sub
   let g' := N.restrictGraph g sub
@@ -123,11 +125,11 @@ theorem solutions_agree {a b f g : V} (initA : R.Initial a) (initB : R.Initial b
   have h : N.mem x sub := (N.mem_inter _ _ _).mpr ⟨ha, hb⟩
   constructor
   · intro value
-    have carried : Internal.At N.mem f' x y := (N.restricts_value fa).mpr ⟨h, value⟩
+    have carried : Turing.SetTheory.Arithmetic.At N.mem f' x y := (N.restricts_value fa).mpr ⟨h, value⟩
     rw [same] at carried
     exact ((N.restricts_value gb).mp carried).2
   · intro value
-    have carried : Internal.At N.mem g' x y := (N.restricts_value gb).mpr ⟨h, value⟩
+    have carried : Turing.SetTheory.Arithmetic.At N.mem g' x y := (N.restricts_value gb).mpr ⟨h, value⟩
     rw [← same] at carried
     exact ((N.restricts_value fa).mp carried).2
 

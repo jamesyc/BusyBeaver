@@ -2,6 +2,8 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.Lift
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure

@@ -4,11 +4,15 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Clock
 public import Turing.Theory.I0.Iteration.Hulls.StableHullIteration
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel_mono)
-open Turing.Theory.I0.Iteration RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def AdequateStep (φ : Formula 2) (C a b : V) : Prop := NextChart C a b ∧ StageTest φ C a b
@@ -100,11 +104,11 @@ theorem chart_ladder_exists (φ : Formula 2) (C θ a : V) (ord : IsOrdinal θ) (
 witnesses can move. Countable dependent choice bounds the *whole*
 set-sized ladder strictly below Θ. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_chart_ladder {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let C := carrierPoint X
-    InternalChoice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
+    Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ b ∈ θ, b ≠ ∅ → φ.eval (· ∈ ·) ![C,b]) →
       ∃ h : Point, ChartLadder φ C a h ∧ w.classMap h = h ∧ (∀ i ∈ (ω : Point), w.classMap (znth h i) = znth h i) ∧
         ∃ β ∈ θ, range h ⊆ β := by

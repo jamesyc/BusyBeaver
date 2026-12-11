@@ -138,71 +138,35 @@ theorem FirstTrace.costed_positive {cost : WordConfig → Nat} {a b}
   exact ⟨cost a + n, Nat.lt_of_lt_of_le positive (Nat.le_add_right ..),
     (TraceCost.step (cost := cost) first).trans trace⟩
 
-/-- Take at least one step and stop at the first selected configuration. -/
-def replay (stepConfig : WordConfig → Option WordConfig) (stop : WordConfig → Bool) :
-    Nat → WordConfig → Option WordConfig
-  | 0, _ => none
-  | fuel+1, c => do
-    let t ← stepConfig c
-    if stop t then some t else replay stepConfig stop fuel t
-
-theorem replay_trace {stop n c t} (h : replay stepConfig stop n c = some t) :
-    Trace stepConfig c t := by
+/-- Lift an exact run through any map preserving successful symbolic steps. -/
+theorem Trace.of_runExact (embed : WordConfig → WordConfig)
+    (preserves : ∀ {a b}, stepConfig a = some b → stepConfig (embed a) = some (embed b))
+    {n c out} (ran : PartialRun.runExact stepConfig c n = some out) :
+    Trace stepConfig (embed c) (embed out) := by
   induction n generalizing c with
-  | zero => simp [replay] at h
+  | zero =>
+    have eq : c = out := Option.some.inj ran
+    subst out
+    exact .refl _
   | succ n ih =>
-    cases hs : stepConfig c with
-    | none => simp [replay, hs] at h
-    | some s =>
-      cases done : stop s with
-      | true =>
-        have eq : s = t := by simpa [replay, hs, done] using h
-        subst t
-        exact .step hs
-      | false => exact .trans (.step hs) (ih (by simpa [replay, hs, done] using h))
+    rw [PartialRun.runExact, PartialRun.advance_succ_left] at ran
+    obtain ⟨middle, first, rest⟩ := Option.bind_eq_some_iff.mp ran
+    exact .trans (.step (preserves first)) (ih rest)
 
-def runLocal (stepConfig : WordConfig → Option WordConfig) (stop : WordConfig → Bool) : Nat → WordConfig → Option WordConfig
-  | 0, _ => none
-  | n+1, c => if stop c then some c else (stepConfig c).bind (runLocal stepConfig stop n)
+/-- An after-first search yields a trace using the shared transition-budget executor. -/
+theorem searchAfterFirst_trace {stop n c out}
+    (found : PartialRun.searchAfterFirst stepConfig stop n c = some out) :
+    Trace stepConfig c out := by
+  obtain ⟨_, _, _, ran, _⟩ := PartialRun.searchAfterFirst_sound stepConfig stop found
+  exact Trace.of_runExact id (fun h => h) ran
 
-/-- The local verifier uses a stop-test budget, so `fuel + 1` tests permit `fuel` moves. -/
-theorem runLocal_eq_searchWithin (stepConfig : WordConfig → Option WordConfig)
-    (stop : WordConfig → Bool) (fuel : Nat) (c : WordConfig) :
-    runLocal stepConfig stop (fuel + 1) c = PartialRun.searchWithin stepConfig stop fuel c := by
-  induction fuel generalizing c with
-  | zero => cases hs : stop c <;> cases ht : stepConfig c <;>
-      simp [runLocal, PartialRun.searchWithin, hs, ht]
-  | succ fuel ih =>
-    change (if stop c then some c else (stepConfig c).bind (runLocal stepConfig stop (fuel + 1))) =
-      (if stop c then some c else (stepConfig c).bind (PartialRun.searchWithin stepConfig stop fuel))
-    rw [funext ih]
-
-/-- Replay's budget counts symbolic transitions and ignores the initial stop test. -/
-theorem replay_eq_searchAfterFirst (stepConfig : WordConfig → Option WordConfig)
-    (stop : WordConfig → Bool) (fuel : Nat) (c : WordConfig) :
-    replay stepConfig stop fuel c = PartialRun.searchAfterFirst stepConfig stop fuel c := by
-  have shifted (n : Nat) (start : WordConfig) :
-      (if stop start then some start else replay stepConfig stop n start) =
-        PartialRun.searchWithin stepConfig stop n start := by
-    induction n generalizing start with
-    | zero => rfl
-    | succ n ih => simp [replay, PartialRun.searchWithin, ih]
-  cases fuel with
-  | zero => rfl
-  | succ fuel => simp [replay, PartialRun.searchAfterFirst, shifted]
-
-theorem runLocal_trace
-    (frameStep : ∀ {a b}, stepConfig a = some b → ∀ l r, stepConfig (extend a l r) = some (extend b l r))
-    {stop n c out} (h : runLocal stepConfig stop n c = some out) (l r) :
+/-- A bounded search yields a trace under any extension preserving successful steps. -/
+theorem searchWithin_trace
+    (frameStep : ∀ {a b}, stepConfig a = some b →
+      ∀ l r, stepConfig (extend a l r) = some (extend b l r))
+    {stop n c out} (found : PartialRun.searchWithin stepConfig stop n c = some out) (l r) :
     Trace stepConfig (extend c l r) (extend out l r) := by
-  induction n generalizing c with
-  | zero => simp [runLocal] at h
-  | succ n ih =>
-    cases done : stop c with
-    | true => simp [runLocal,done] at h; subst_vars; exact .refl _
-    | false =>
-      cases e : stepConfig c with
-      | none => simp [runLocal,done,e] at h
-      | some u => exact .trans (.step (frameStep e l r)) (ih (by simpa [runLocal,done,e] using h))
+  obtain ⟨_, _, ran, _⟩ := PartialRun.searchWithin_sound stepConfig stop found
+  exact Trace.of_runExact (fun a => extend a l r) (fun h => frameStep h l r) ran
 
 end Turing.Machine.Tape

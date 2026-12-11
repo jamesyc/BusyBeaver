@@ -3,13 +3,15 @@ public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerRepresentatives
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding (ultrapowerEqDef ultrapowerMemDef)
+open Turing.SetTheory.Classes (ultrapowerEqDef ultrapowerMemDef)
 open Turing.SetTheory.Coding.SetAssignments (at_defines)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

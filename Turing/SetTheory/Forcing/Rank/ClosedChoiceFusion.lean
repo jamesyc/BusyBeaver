@@ -2,10 +2,14 @@ module
 public import Turing.SetTheory.Forcing.Rank.ClosedChoiceHistories
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.ClosedChoice
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

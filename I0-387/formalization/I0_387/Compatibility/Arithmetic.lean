@@ -5,6 +5,8 @@ public import I0_387.Machine
 public import Turing.Arithmetic.Offset.StandardRun
 public import Turing.SetTheory.Arithmetic.SigmaReading
 
+open Turing.Logic.Membership
+
 @[expose] public section
 namespace I0_387.Compatibility.Sigma
 
@@ -55,14 +57,15 @@ theorem published_nat (p : Turing.Logic.FirstOrder.SigmaFormula) (s : Nat → Na
   | disj _ _ hp hq => exact or_congr (hp s) (hq s)
   | exists_ p hp =>
     exact exists_congr fun x => (hp (I0451.Standalone.pushValue s x)).trans
-      (by rw [push_eq])
+      (Iff.of_eq (congrArg p.natEval (push_eq s x)))
   | forallLt t p hp =>
     change (∀ x < (publishedTerm t).natValue s,
       (published p).natEval (I0451.Standalone.pushValue s x)) ↔
       ∀ x < t.natValue s, p.natEval (Turing.Logic.Membership.pushValue s x)
     rw [term_nat]
     exact forall_congr' fun x => imp_congr_right fun _ =>
-      (hp (I0451.Standalone.pushValue s x)).trans (by rw [push_eq])
+      (hp (I0451.Standalone.pushValue s x)).trans
+        (Iff.of_eq (congrArg p.natEval (push_eq s x)))
 
 private theorem term_graph {V : Type} (E : V → V → Prop)
     (t : Turing.Logic.FirstOrder.ArithTerm) (s : Nat → V) (out : V) :
@@ -110,7 +113,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open I0_387.Compatibility.Sigma
 open Turing.Logic.FirstOrder (compileSigma compileSigma_correct)
 
-def haltingArithmetic : SigmaFormula := published (compileSigma arithmeticHalting.val)
+def haltingArithmetic : SigmaFormula := published (compileSigma arithmeticHalting.val arithmeticHalting.sigma_prop)
 
 theorem haltingArithmetic_bound : haltingArithmetic.bound 0 :=
   (published_bound _ 0).mpr (compileSigma_correct _ arithmeticHalting.sigma_prop).1

@@ -2,9 +2,13 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingDistributive
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure InternalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -86,4 +90,4 @@ theorem surjection_chain_closed {θ γ : Ordinal V} {X p : V}
   obtain ⟨condition,all⟩ := union_surjection_condition cond directed (lt_of_le_of_lt supSmall cap)
   exact ⟨_,condition,all p (mem_insert.mpr (.inl rfl)),fun i hi => all _ (among i hi)⟩
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

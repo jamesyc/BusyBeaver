@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Alias
 public import I0_387.Arithmetic.Split
 
+open Turing.RegisterMachine (write)
+
 /-! Finite macro layouts can be linked by equality of their next observable
 instructions. Pure return addresses need not coincide. The arithmetic loop
 proofs are reused on the linked finite relation. -/
@@ -10,11 +12,11 @@ namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program Instr successors)
 open I0_387Native.Physical
 
-def Matches (q : Program Nat) (site : Nat → Nat) (count : Nat) :
-    Option (Instr Nat) → Option (Instr Nat) → Prop
+def Matches (q : Program Nat Nat) (site : Nat → Nat) (count : Nat) :
+    Option (Instr Nat Nat) → Option (Instr Nat Nat) → Prop
   | none, _ | some .halt, _ => True
   | some (.inc r a), some (.inc t b) => r = t ∧ a < count ∧ q b = q (site a)
-  | some (.dec r a b), some (.dec t c d) =>
+  | some (.dec r b a), some (.dec t d c) =>
       r = t ∧ a < count ∧ b < count ∧ q c = q (site a) ∧ q d = q (site b)
   | _, _ => False
 
@@ -28,18 +30,18 @@ instance {q site count a b} : Decidable (Matches q site count a b) := by
       cases b with
       | none => exact isFalse id
       | some b => cases b <;> dsimp [Matches] <;> infer_instance
-    | dec r x y =>
+    | dec r y x =>
       cases b with
       | none => exact isFalse id
       | some b => cases b <;> dsimp [Matches] <;> infer_instance
 
-def Observes (p q : Program Nat) (site : Nat → Nat) (count : Nat) : Prop :=
+def Observes (p q : Program Nat Nat) (site : Nat → Nat) (count : Nat) : Prop :=
   ∀ a : Fin count, Matches q site count (p a) (q (site a))
 
 instance {p q site count} : Decidable (Observes p q site count) :=
   inferInstanceAs (Decidable (∀ a : Fin count, Matches q site count (p a) (q (site a))))
 
-def observationNodes (q : Program Nat) (site : Nat → Nat) (count : Nat)
+def observationNodes (q : Program Nat Nat) (site : Nat → Nat) (count : Nat)
     (nodes : List (Nat × Nat)) : List (Nat × Nat) :=
   (List.range count).flatMap fun a =>
     (nodes.filter fun n => q n.1 == q (site a)).map fun n => (a,n.2)
@@ -85,12 +87,12 @@ theorem observation_closed {p q site count nodes}
         simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
         subst n
         exact mem_observationNodes.mpr ⟨small,_,related _ (by simp),eq⟩
-  | dec r yes no =>
+  | dec r no yes =>
     cases source : q (site a) with
     | none => simp [source,Matches] at matched
     | some mid =>
       cases mid <;> simp only [source,Matches] at matched
-      obtain ⟨rfl,ha,hb,ea,eb⟩ := matched
+      obtain ⟨rfl,positiveBound,zeroBound,positiveMatches,zeroMatches⟩ := matched
       have src := same.trans source
       obtain ⟨next,ok,related⟩ := closed (b,c) inside _ src (by simp)
       cases actual : I0_387.physicalStep c with
@@ -102,8 +104,8 @@ theorem observation_closed {p q site count nodes}
         intro n hn
         simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
         rcases hn with rfl | rfl
-        · exact mem_observationNodes.mpr ⟨ha,_,related _ (by simp),ea⟩
-        · exact mem_observationNodes.mpr ⟨hb,_,related _ (by simp),eb⟩
+        · exact mem_observationNodes.mpr ⟨zeroBound,_,related _ (by simp),zeroMatches⟩
+        · exact mem_observationNodes.mpr ⟨positiveBound,_,related _ (by simp),positiveMatches⟩
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -119,40 +121,40 @@ theorem at_observation {q site count nodes a start s} :
   · rintro ⟨small,b,same,c,inside,run⟩
     exact ⟨c,⟨small,b,inside,same⟩,run⟩
 
-def transferCode (src dst : Nat) : Program Nat
-  | 0 => some (.dec src 1 2)
+def transferCode (src dst : Nat) : Program Nat Nat
+  | 0 => some (.dec src 2 1)
   | 1 => some (.inc dst 0)
   | _ => none
 
-def duplicateCode (src a b : Nat) : Program Nat
-  | 0 => some (.dec src 1 3)
+def duplicateCode (src a b : Nat) : Program Nat Nat
+  | 0 => some (.dec src 3 1)
   | 1 => some (.inc a 2)
   | 2 => some (.inc b 0)
   | _ => none
 
-def drainCode (src : Nat) : Program Nat
-  | 0 => some (.dec src 0 1)
+def drainCode (src : Nat) : Program Nat Nat
+  | 0 => some (.dec src 1 0)
   | _ => none
 
-def pairCode (a b out : Nat) : Program Nat
-  | 0 => some (.dec b 1 3)
+def pairCode (a b out : Nat) : Program Nat Nat
+  | 0 => some (.dec b 3 1)
   | 1 => some (.inc a 2)
   | 2 => some (.inc out 0)
-  | 3 => some (.dec a 4 7)
-  | 4 => some (.dec a 5 6)
+  | 3 => some (.dec a 7 4)
+  | 4 => some (.dec a 6 5)
   | 5 => some (.inc b 4)
   | 6 => some (.inc out 0)
   | _ => none
 
-def splitCode (src a b : Nat) : Program Nat
-  | 0 => some (.dec src 1 5)
+def splitCode (src a b : Nat) : Program Nat Nat
+  | 0 => some (.dec src 5 1)
   | 1 => some (.inc b 2)
-  | 2 => some (.dec a 0 3)
-  | 3 => some (.dec b 4 0)
+  | 2 => some (.dec a 3 0)
+  | 3 => some (.dec b 0 4)
   | 4 => some (.inc a 3)
   | _ => none
 
-variable {p : Program Nat} {nodes : List (Nat × Nat)}
+variable {p : Program Nat Nat} {nodes : List (Nat × Nat)}
 variable (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
 include closed
 

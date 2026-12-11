@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.GraphUpdates
 public import Turing.SetTheory.Classes.ModelSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -10,18 +12,18 @@ open Turing.Equations
 open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
-theorem natObject_iff {w : V} (omega : Internal.Omega N.mem w) (a : V) :
-    Internal.NatObject N.mem a ↔ N.mem a w :=
+theorem natObject_iff {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (a : V) :
+    Turing.SetTheory.Arithmetic.NatObject N.mem a ↔ N.mem a w :=
   ⟨fun ⟨_,other,atOther⟩ => (N.omega_unique other omega) ▸ atOther,fun ha => ⟨w,omega,ha⟩⟩
 
 /-- A natural history is a graph defined on the inclusive initial segment
 of the model's natural numbers, with a fixed successor update. -/
 structure NaturalHistory (step : V → V → V → Prop) (a graph w start n : V) : Prop where
-  function : Internal.FunctionOn N.mem graph (N.succ n)
-  initial : Internal.At N.mem graph N.empty start
-  closed : ∀ i x, Internal.At N.mem graph i x → N.mem x w
-  stepwise : ∀ i, N.mem i n → ∃ x y, Internal.At N.mem graph i x ∧
-    Internal.At N.mem graph (N.succ i) y ∧ step a x y
+  function : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph (N.succ n)
+  initial : Turing.SetTheory.Arithmetic.At N.mem graph N.empty start
+  closed : ∀ i x, Turing.SetTheory.Arithmetic.At N.mem graph i x → N.mem x w
+  stepwise : ∀ i, N.mem i n → ∃ x y, Turing.SetTheory.Arithmetic.At N.mem graph i x ∧
+    Turing.SetTheory.Arithmetic.At N.mem graph (N.succ i) y ∧ step a x y
 
 variable {step : V → V → V → Prop}
 
@@ -59,7 +61,7 @@ theorem naturalHistory_def (stepDef : Definable.Relation3 N step)
 theorem naturalHistory_zero {w start a : V} (hs : N.mem start w) :
     ∃ f, N.NaturalHistory step a f w start N.empty := by
   let g := N.adjoinValue N.empty N.empty start
-  have emptyFunction : Internal.FunctionOn N.mem N.empty N.empty :=
+  have emptyFunction : Turing.SetTheory.Arithmetic.FunctionOn N.mem N.empty N.empty :=
     ⟨fun x hx => (N.empty_mem x hx).elim,fun x hx => (N.empty_mem x hx).elim⟩
   have function := N.function_adjoinValue (i := N.empty) (v := start) emptyFunction (N.empty_mem _)
   rw [N.succDomain_self] at function
@@ -69,11 +71,11 @@ theorem naturalHistory_zero {w start a : V} (hs : N.mem start w) :
   · exact (N.empty_mem p hp).elim
   · exact same.symm ▸ hs
 
-theorem naturalHistory_extend {w start a f n : V} (omega : Internal.Omega N.mem w)
+theorem naturalHistory_extend {w start a f n : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (nIn : N.mem n w) (before : N.NaturalHistory step a f w start n)
     (total : ∀ x, N.mem x w → ∃ y, N.mem y w ∧ step a x y) :
     ∃ g, N.NaturalHistory step a g w start (N.succ n) ∧
-      ∀ i x, Internal.At N.mem f i x → Internal.At N.mem g i x := by
+      ∀ i x, Turing.SetTheory.Arithmetic.At N.mem f i x → Turing.SetTheory.Arithmetic.At N.mem g i x := by
   let dom := N.succ n
   obtain ⟨x,atOld,_⟩ := before.function.1 n ((N.mem_succ _ _).mpr (Or.inr rfl))
   obtain ⟨y,yn,transition⟩ := total x (before.closed _ _ atOld)
@@ -81,7 +83,7 @@ theorem naturalHistory_extend {w start a f n : V} (omega : Internal.Omega N.mem 
   have ordinal := (N.omega_ordinal omega).of_mem N (N.omega_succ omega nIn)
   have function := N.function_adjoinValue (i := dom) (v := y) before.function (ordinal.not_mem_self N)
   rw [N.succDomain_self] at function
-  have old (i v : V) (h : Internal.At N.mem f i v) : Internal.At N.mem g i v :=
+  have old (i v : V) (h : Turing.SetTheory.Arithmetic.At N.mem f i v) : Turing.SetTheory.Arithmetic.At N.mem g i v :=
     (N.at_adjoinValue ..).mpr (Or.inl h)
   refine ⟨g,⟨function,old _ _ before.initial,fun i v h => ?_,fun i hi => ?_⟩,old⟩
   · rcases (N.at_adjoinValue ..).mp h with h | ⟨_,same⟩
@@ -92,7 +94,7 @@ theorem naturalHistory_extend {w start a f n : V} (omega : Internal.Omega N.mem 
       exact ⟨v,z,old _ _ atV,old _ _ atZ,step⟩
     · exact ⟨x,y,old _ _ atOld,(N.at_adjoinValue ..).mpr (Or.inr ⟨rfl,rfl⟩),transition⟩
 
-theorem naturalHistory_exists {w start a : V} (omega : Internal.Omega N.mem w)
+theorem naturalHistory_exists {w start a : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (startIn : N.mem start w) (stepDef : Definable.Relation3 N step)
     (total : ∀ x, N.mem x w → ∃ y, N.mem y w ∧ step a x y) :
     ∀ n, N.mem n w → ∃ f, N.NaturalHistory step a f w start n := by
@@ -104,12 +106,12 @@ theorem naturalHistory_exists {w start a : V} (omega : Internal.Omega N.mem w)
       obtain ⟨g,hg,_⟩ := N.naturalHistory_extend omega hn hf total
       exact ⟨g,hg⟩)
 
-theorem naturalHistory_agree {w a start f g n m : V} (omega : Internal.Omega N.mem w)
+theorem naturalHistory_agree {w a start f g n m : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (nf : N.mem n w) (mf : N.mem m w) (history : N.NaturalHistory step a f w start n)
     (other : N.NaturalHistory step a g w start m)
     (unique : ∀ a x y z, step a x y → step a x z → y = z) :
     ∀ i, N.mem i w → N.mem i (N.succ n) → N.mem i (N.succ m) →
-      ∀ x y, Internal.At N.mem f i x → Internal.At N.mem g i y → x = y := by
+      ∀ x y, Turing.SetTheory.Arithmetic.At N.mem f i x → Turing.SetTheory.Arithmetic.At N.mem g i y → x = y := by
   have memF := Definable.mem (N := N) (n := 5) (i := 0) (j := 1) (by decide) (by decide)
   have memG := Definable.mem (N := N) (n := 5) (i := 0) (j := 2) (by decide) (by decide)
   have atF := Definable.graphValue (N := N) (n := 7) (i := 5) (j := 2) (k := 1) (by decide) (by decide) (by decide)

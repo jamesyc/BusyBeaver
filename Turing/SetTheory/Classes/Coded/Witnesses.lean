@@ -4,7 +4,9 @@ public import Turing.SetTheory.Recursion.DefinableIteration
 public import Turing.SetTheory.Coding.MembershipAssignments
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetFormulaPrograms Turing.SetTheory.Coding.ZFModel
@@ -374,4 +376,4 @@ theorem reflecting_stage (X : V) (α : Ordinal V) {n : Nat} (φ : Formula n) :
   let b := (grow i hi).2.1.toOrdinal
   exact ⟨a, b, le_of_lt before, within _ (ω_succ_closed hi), (grow i hi).2.2.2.1⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

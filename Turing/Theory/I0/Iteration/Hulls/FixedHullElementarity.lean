@@ -3,19 +3,21 @@ public import Turing.Theory.I0.Iteration.Hulls.ChartWitnessSelection
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullClosure
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open MembershipFormula (lower lower_eval)
-open RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- An existential assertion with parameters in the fixed hull class
 has a witness there if it has a witness in the constructible class. -/
 theorem Witness.fixed_hull_exists_witness {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
     (φ : Formula (k + 1)) (args : Fin k → ConstructiblePoint X) (given : ∀ i, FixedHullMember X history (args i).val)
@@ -58,7 +60,7 @@ abbrev FixedHullPoint (X history : V) := {x : ConstructiblePoint X // FixedHullM
 
 /-- The inclusion of the fixed-hull class into the constructible class is elementary. -/
 theorem Witness.fixed_hull_elementary {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat} (φ : Formula k) :
     ∀ params : Fin k → FixedHullPoint X history,

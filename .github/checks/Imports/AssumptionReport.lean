@@ -13,6 +13,8 @@ import Turing.Logic.SecondIncompleteness
 import Turing.Logic.ArithmeticCalibration
 import Turing.Logic.Membership.ArithmeticSoundness
 
+open Turing.Logic.Membership
+
 /-! Keep the Lean axiom report in Turing/Assumptions.md reproducible. -/
 open Lean in
 run_cmd do

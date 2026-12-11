@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Recursion.RecursionExistence
 public import Turing.SetTheory.Membership.RankExistence
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -38,7 +40,7 @@ theorem allPowers (hi : i < n) (hj : j < n) :
   exact all (iff (mem (i := 0) (j := j + 1) (by omega) (by omega)) (ex (ex (code.and sub))))
 
 theorem successor (hi : i < n) (hj : j < n) :
-    N.square.Definable n (fun s => Internal.Succ N.mem (s i) (s j)) :=
+    N.square.Definable n (fun s => Turing.SetTheory.Arithmetic.Succ N.mem (s i) (s j)) :=
   all (iff (mem (i := 0) (j := j + 1) (by omega) (by omega))
     ((mem (i := 0) (j := i + 1) (by omega) (by omega)).or
       (eq (i := 0) (j := i + 1) (by omega) (by omega))))
@@ -49,17 +51,17 @@ namespace SquareContext
 
 variable (N : SquareContext M V)
 
-theorem internal_succ (a b : V) : Internal.Succ N.mem a b ↔ b = N.succ a :=
+theorem internal_succ (a b : V) : Turing.SetTheory.Arithmetic.Succ N.mem a b ↔ b = N.succ a :=
   ⟨fun h => N.ext b (N.succ a) fun x => (h x).trans (N.mem_succ a x).symm,
     fun h => h.symm ▸ N.mem_succ a⟩
 
 structure Hierarchy (height graph : V) : Prop where
-  functionOn : Internal.FunctionOn N.mem graph (N.succ height)
-  members : ∀ b stage, Internal.At N.mem graph b stage →
-    ∀ x, N.mem x stage ↔ ∃ a, N.mem a b ∧ ∃ earlier, Internal.At N.mem graph a earlier ∧ N.Subset x earlier
+  functionOn : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph (N.succ height)
+  members : ∀ b stage, Turing.SetTheory.Arithmetic.At N.mem graph b stage →
+    ∀ x, N.mem x stage ↔ ∃ a, N.mem a b ∧ ∃ earlier, Turing.SetTheory.Arithmetic.At N.mem graph a earlier ∧ N.Subset x earlier
 
 def Rank (height stage : V) : Prop :=
-  N.Ordinal height ∧ ∃ graph, N.Hierarchy height graph ∧ Internal.At N.mem graph height stage
+  N.Ordinal height ∧ ∃ graph, N.Hierarchy height graph ∧ Turing.SetTheory.Arithmetic.At N.mem graph height stage
 
 theorem Hierarchy.internal {height graph : V} (h : N.Hierarchy height graph) :
     Internal.Hierarchy N.mem graph (N.succ height) :=
@@ -88,7 +90,7 @@ theorem hierarchy_unique {height f g : V} (ho : N.Ordinal height)
   have ord := N.ordinal_succ ho
   apply N.function_ext hf.functionOn hg.functionOn
   intro i v hi
-  have agree {a b : V} (left : Internal.At N.mem f i a) (right : Internal.At N.mem g i b) : a = b :=
+  have agree {a b : V} (left : Turing.SetTheory.Arithmetic.At N.mem f i a) (right : Turing.SetTheory.Arithmetic.At N.mem g i b) : a = b :=
     Turing.SetTheory.Membership.hierarchy_agreement N.extensional N.pureSchemas.separation
       ord.transitive (ord.hasMinima N) (hf.internal N) (hg.internal N) hi left right
   constructor

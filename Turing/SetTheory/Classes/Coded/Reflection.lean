@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Classes.Coded.Witnesses
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.ZFModel
@@ -94,4 +96,4 @@ theorem class_separation {X : V} (A : ConstructiblePoint X) {n : Nat} (φ : Form
   rw [mem_inter_iff, spec, guard]
   exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, (stages_transitive X δ).transitive A.val aIn x.val h.1, h.2⟩⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

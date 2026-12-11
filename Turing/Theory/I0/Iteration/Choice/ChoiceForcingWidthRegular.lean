@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularDense
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}
@@ -26,9 +28,9 @@ private theorem bounded_decision_defined (Q r i σ δ : V) : ℒₛₑₜ-predic
 /-- The Levy collapse at a strongly inaccessible rank preserves regularity
 of the cutoff in the generic quotient. Only shorter ground DC is used. -/
 theorem levy_preserves_cutoff_regularity (γ δ : Ordinal V) (low : γ < δ)
-    (nat : (ω : V) ⊆ γ.val) (lim : RankStatement.SuccClosed γ) (reg : RegularLength γ.val)
+    (nat : (ω : V) ⊆ γ.val) (lim : Turing.SetTheory.Rank.SuccClosed γ) (reg : RegularLength γ.val)
     (dc : ∀ i : Ordinal V, i < γ → HistoryChoice i.val)
-    (big : Iteration.Inaccessible δ.val) (closed : RankStatement.SuccClosed δ)
+    (big : Iteration.Inaccessible δ.val) (closed : Turing.SetTheory.Rank.SuccClosed δ)
     (poset : Q = levy γ.val (cumulativeLevel δ.val))
     (orderReads : ∀ p ∈ Q, ∀ q ∈ Q, Refines order p q ↔ q ⊆ p) :
     letI := generic_extension_zf tr G re inQ top

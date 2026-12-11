@@ -3,6 +3,8 @@ public import Turing.Theory.ZF.Independence.Interpretation.MarkedQuotient
 public import ZF171.Interpretation.ORearZF
 public import Turing.Theory.ZF.Foundation.Models.ProofEquivalence
 
+open Turing.Logic.Membership
+
 /-!
 # Finite proof transfer for the ordinary set language
 
@@ -56,14 +58,14 @@ theorem toSource_eval {V : Type u} (E : V → V → Prop) (s : Nat → V)
 
 /-- Universally close the formula after translating its named variables. -/
 def sentence (p : FOFormula) : Sentence ℒₛₑₜ :=
-  (Turing.SetTheory.Representation.FoundationBridge.ofSource 0 (toSource id p)).univCl
+  (Turing.Logic.Membership.Foundation.ofSource 0 (toSource id p)).univCl
 
 theorem models_sentence {V : Type u} [SetStructure V] [Nonempty V] (p : FOFormula) :
     V↓[ℒₛₑₜ] ⊧ sentence p ↔ ∀ s : Nat → V, Holds (fun x y : V => x ∈ y) s p := by
   rw [sentence, models_iff_proposition]
   apply forall_congr'
   intro s
-  exact (Turing.SetTheory.Representation.FoundationBridge.certificate_ofSource_eval (toSource id p) 0 ![] s).trans
+  exact (Turing.Logic.Membership.Foundation.certificate_ofSource_eval (toSource id p) 0 ![] s).trans
     (toSource_eval _ s p id)
 
 /-- Ordinary first-order presentation of O'Rear’s five axiom families. -/
@@ -94,7 +96,7 @@ theorem refutation_of_ordinary_refutation (hZF : Provable .bot) :
   intro V _ _ hM
   have o := models_iff.mp hM
   obtain ⟨W, E, nonemptyW, ordinary⟩ := ORear.ordinary_model_of_orear _ o
-  exact False.elim (Turing.Theory.ZF.Deduction.provable_valid E ordinary hZF (fun _ => nonemptyW.some))
+  exact False.elim (Turing.Logic.Membership.Theory.provable_valid E ordinary hZF (fun _ => nonemptyW.some))
 
 /-- A separate finite certificate records exactly which assumptions of the
 O'Rear presentation are used and contains the actual pure-logic sequent
@@ -177,8 +179,8 @@ pure sequent proof of its explicit first-order translation from the five
 O'Rear axiom families and equality. -/
 theorem proof_transfer {p : Formula} (hZF : Provable p) :
     Nonempty (Theory.Proof oRearTheory
-      (interpret (Turing.SetTheory.Representation.FoundationBridge.ofSource 0 p).univCl)) := by
-  let σ := (Turing.SetTheory.Representation.FoundationBridge.ofSource 0 p).univCl
+      (interpret (Turing.Logic.Membership.Foundation.ofSource 0 p).univCl)) := by
+  let σ := (Turing.Logic.Membership.Foundation.ofSource 0 p).univCl
   have hσ : (𝗭𝗙 : SetTheory) ⊢ σ := Turing.SetTheory.Representation.NDSemantics.source_proof_to_foundation hZF
   apply SetTheory.complete.{0}
   intro V _ _ hT

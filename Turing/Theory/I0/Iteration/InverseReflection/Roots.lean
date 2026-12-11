@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Core
 public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementaryDef codedElementary_defines)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines cumulativeLevelDef cumulativeLevel_mono mem_cumulativeLevel)
-open I0Theory (functionGraph functionGraph_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevelDef cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Graphs (functionGraph functionGraph_defines)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,14 +23,14 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
     value k A = image ∧ B ∈ range k ∧ (k ↾ W) ∈ D ∧ value k (k ↾ W) = lower ∧ value k c = upper
 
 def rootWitnessDef : SetTheorySemisentence 10 :=
-  “D W top beta a image b seed k c. !functionGraph k D D ∧ !codedElementaryDef D k ∧ !IsOrdinal.dfn c ∧
+  “D W top beta a image b seed k c. !Turing.SetTheory.Graphs.functionGraph k D D ∧ !codedElementaryDef D k ∧ !IsOrdinal.dfn c ∧
     c ∈ top ∧ beta ∈ c ∧ ¬!value.dfn c k c ∧ (∀ u ∈ c, !value.dfn u k u) ∧
     (∃ L, !cumulativeLevelDef L c ∧ ∀ x ∈ L, !value.dfn x k x) ∧
     !value.dfn image k a ∧ (∃ r, !range.dfn r k ∧ b ∈ r) ∧ ∃ low, !restrict.dfn low k W ∧ low ∈ D ∧ !value.dfn seed k low ∧ !value.dfn top k c”
 
 theorem rootWitness_defines : Defined (fun v : Fin 10 → V => RootWitness (v 0) (v 1) (v 2) (v 3)
     (v 4) (v 5) (v 6) (v 7) (v 8) (v 9)) rootWitnessDef :=
-  .mk fun v => by simp [rootWitnessDef,RootWitness,functionGraph_defines.iff,codedElementary_defines.iff,IsOrdinal.defined.iff,
+  .mk fun v => by simp [rootWitnessDef,RootWitness,Turing.SetTheory.Graphs.functionGraph_defines.iff,codedElementary_defines.iff,IsOrdinal.defined.iff,
     cumulativeLevel_defines.iff,value.defined.iff,range.defined.iff,restrict.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,eq_comm]
 
 private def enrichedRootDef (extra : SetTheorySemisentence 3) : SetTheorySemisentence 9 :=

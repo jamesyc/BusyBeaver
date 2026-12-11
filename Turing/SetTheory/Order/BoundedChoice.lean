@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Recursion.RecursionBounds
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext.ClassUpdate
@@ -10,7 +12,7 @@ open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
 
 def Candidate (key bounds i previous value : V) : Prop :=
-  ∃ height stage, Internal.At N.mem bounds i height ∧ N.Rank height stage ∧
+  ∃ height stage, Turing.SetTheory.Arithmetic.At N.mem bounds i height ∧ N.Rank height stage ∧
     N.mem value stage ∧ U.choices key i previous value
 
 theorem candidate_def {n k h i p y : Nat}
@@ -27,8 +29,8 @@ theorem candidate_def {n k h i p y : Nat}
 def ChooseStep (parameters i previous value : V) : Prop :=
   ∃ key bounds order, N.Triple key bounds order parameters ∧
     ((U.Candidate key bounds i previous value ∧
-      ∀ y, U.Candidate key bounds i previous y → value = y ∨ Internal.At N.mem order value y) ∨
-      ((¬∃ y, U.Candidate key bounds i previous y) ∧ Internal.Empty N.mem value))
+      ∀ y, U.Candidate key bounds i previous y → value = y ∨ Turing.SetTheory.Arithmetic.At N.mem order value y) ∨
+      ((¬∃ y, U.Candidate key bounds i previous y) ∧ Turing.SetTheory.Arithmetic.Empty N.mem value))
 
 theorem chooseStep_def : Definable.Relation4 N U.ChooseStep := by
   intro n p i f y hp hi hf hy
@@ -52,8 +54,8 @@ structure Selector where
   bounds : V
   order : V
   ambient : V
-  wellOrder : N.WellOrderOn (Internal.At N.mem order) ambient
-  within : ∀ i b s, Internal.At N.mem bounds i b → N.Rank b s → N.Subset s ambient
+  wellOrder : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem order) ambient
+  within : ∀ i b s, Turing.SetTheory.Arithmetic.At N.mem bounds i b → N.Rank b s → N.Subset s ambient
 
 variable {U : ClassUpdate N}
 

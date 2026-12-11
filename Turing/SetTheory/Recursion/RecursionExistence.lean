@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Graphs.GraphUpdates
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SetRecursion
@@ -73,9 +75,9 @@ private theorem failure_set : ∃ set, ∀ x, N.mem x set ↔
     (by decide) (by decide) (by decide) (by decide) (by decide)))
   obtain ⟨bad, spec⟩ := N.separate params formula R.domain R.domain
   refine ⟨bad, fun x => (spec x).trans (and_congr_right fun _ => not_congr ?_)⟩
-  change (∃ graph b, R.IsThrough x b ∧ Internal.FunctionOn N.mem graph b ∧
+  change (∃ graph b, R.IsThrough x b ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem graph b ∧
     (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ N.Restricts graph cut prior ∧
-      Internal.At N.mem graph y value ∧ R.update R.updateKey y prior value)) ↔ _
+      Turing.SetTheory.Arithmetic.At N.mem graph y value ∧ R.update R.updateKey y prior value)) ↔ _
   constructor
   · rintro ⟨g, a, h, funOn, eq⟩
     exact ⟨g, a, h, ⟨funOn, eq⟩⟩

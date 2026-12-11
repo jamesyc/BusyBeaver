@@ -5,7 +5,7 @@ import Turing.RegisterMachine.UnarySemantics
 set_option warningAsError true in
 assert_not_imported Cryptids.Semantics.PA.Zf173.PAMBridge Cryptids.Zf173.Core.RMDefs
 
-open FirstOrder Turing.ClassicalProof.Arithmetic Turing.ModelMachine.Sigma1
+open FirstOrder Turing.ClassicalProof.Arithmetic Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 
 example (r : Fin 2) (z n : Fin 3) :

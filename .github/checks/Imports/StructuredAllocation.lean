@@ -7,7 +7,7 @@ open Turing.Compiler
 
 def source : Program (Fin 1) := .seq (.op (.inc 0)) (.op (.inc 0))
 
-def allocate (_ : Fin 1) : Register := 5
+def allocate (_ : Fin 1) : Fin 12 := 5
 
 private theorem injective : Function.Injective allocate := fun _ _ _ => Subsingleton.elim _ _
 
@@ -23,7 +23,7 @@ private theorem sourceRuns : Executes source (fun _ => 0) .normal (fun _ => 2) :
   rw [← last]
   exact .rightExit (.instruction inc initial) (.instruction inc middle) rfl
 
-example (physical : Store) (agree : physical 5 = 0) :
+example (physical : Store Nat (Fin 12)) (agree : physical 5 = 0) :
     ∃ result, Executes (source.mapRegisters allocate) physical .normal result ∧
       result 5 = 2 ∧ result 8 = physical 8 := by
   obtain ⟨result, ran, same, frame⟩ :=

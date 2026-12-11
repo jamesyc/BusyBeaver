@@ -2,12 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.SuccessorRankCapture
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
-open RankForcing RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 omit [Countable V] in
@@ -29,7 +33,7 @@ set_option maxHeartbeats 650000 in
 /-- Rank β is available at prefix β. This induction uses checked tables
 of name pools and projected filters in the full generic model. -/
 theorem History.full_rank_has_bounded_names (nonzero : (∅ : V) ∉ cuts)
-    (heightClosed : RankStatement.SuccClosed height)
+    (heightClosed : Turing.SetTheory.Rank.SuccClosed height)
     (ord : ∀ i ∈ height.val, IsOrdinal (value widths i))
     (positive : ∀ i ∈ height.val, (∅ : V) ∈ value widths i)
     (natWidths : ∀ i ∈ height.val, (ω : V) ⊆ value widths i)
@@ -135,7 +139,7 @@ theorem History.full_rank_has_bounded_names (nonzero : (∅ : V) ∉ cuts)
       obtain ⟨early⟩ := h.prefix_values nonzero positive (full := full) (G := G) k.succ earlyFits.le
       have before : x ∈ cumulativeLevel (f k.succ.val) := by
         have fs : f k.succ.val = (e.map_ordinal k.val k.ordinal).toOrdinal.succ.val := e.map_succ k.val
-        rw [fs,level_succ,mem_power_iff]
+        rw [fs,Turing.SetTheory.Rank.level_succ,mem_power_iff]
         exact eq ▸ sub
       obtain ⟨name,hn,read⟩ := (coverage k.succ earlyFits early).mp (stage k.succ next) x before
       obtain ⟨y,hy,seen⟩ := early.expand_name nonzero positive late next.le (le_of_lt rawIn) k.succ hn
@@ -158,13 +162,13 @@ theorem History.full_rank_has_bounded_names (nonzero : (∅ : V) ∉ cuts)
   have hi : i < height := heightClosed k rawIn
   have localRank : x ∈ cumulativeLevel (f i.val) := by
     have si : f i.val = (e.map_ordinal k.val k.ordinal).toOrdinal.succ.val := e.map_succ k.val
-    rw [si,level_succ,mem_power_iff]
+    rw [si,Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact eq ▸ sub
   obtain ⟨p⟩ := h.prefix_values nonzero positive (full := full) (G := G) i hi.le
   obtain ⟨z,hz,existsName⟩ := (coverage i hi p).mp (all (e.map_ordinal i.val i.ordinal).toOrdinal) x localRank
   have nameInRank : rankNames P[i.val] i.val ∈ cumulativeLevel height.val :=
     (congrArg (fun A : V => A ∈ cumulativeLevel height.val) (nameRead i.val hi)).mp
       (mem_of_mem_functions fn (function_value_entry fn hi)).2
-  exact ⟨i,hi,p,z,(level_transitive height).transitive _ nameInRank _ hz,existsName⟩
+  exact ⟨i,hi,p,z,(Turing.SetTheory.Rank.level_transitive height).transitive _ nameInRank _ hz,existsName⟩
 
 end Turing.SetTheory.Forcing.Iteration

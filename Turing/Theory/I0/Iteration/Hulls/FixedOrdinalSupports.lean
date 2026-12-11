@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullOrdinals
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (mem_ofNat_iff)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -16,10 +18,10 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 def fixedByIterationDef : SetTheorySemisentence 3 :=
   “X history a. ∃ N, !isω N ∧ ∀ n ∈ N, ∃ state U,
-    !znth.dfn state history n ∧ !kpair.π₁.dfn U state ∧ !I0Theory.ultrapowerEmbeddingDef X U a a”
+    !znth.dfn state history n ∧ !kpair.π₁.dfn U state ∧ !Turing.Theory.I0.ultrapowerEmbeddingDef X U a a”
 
 theorem fixedByIteration_defines : ℒₛₑₜ-relation₃[V] FixedByIteration via fixedByIterationDef := by
-  have edge : Defined (fun v : Fin 4 → V => MapAt (v 0) (v 1) (v 2) (v 3)) I0Theory.ultrapowerEmbeddingDef := by
+  have edge : Defined (fun v : Fin 4 → V => MapAt (v 0) (v 1) (v 2) (v 3)) Turing.Theory.I0.ultrapowerEmbeddingDef := by
     refine .mk fun v => ?_
     have shape : (![v 0,v 1,v 2,v 3] : Fin 4 → V) = v := by
       funext i

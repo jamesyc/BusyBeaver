@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Recursion.RecursionUnion
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -21,19 +23,19 @@ noncomputable def adjoinValue (f x y : V) : V :=
   N.union₂ f (N.singleton (N.orderedPair x y))
 
 theorem at_adjoinValue (f i v x y : V) :
-    Internal.At N.mem (N.adjoinValue f i v) x y ↔
-      Internal.At N.mem f x y ∨ x = i ∧ y = v := by
+    Turing.SetTheory.Arithmetic.At N.mem (N.adjoinValue f i v) x y ↔
+      Turing.SetTheory.Arithmetic.At N.mem f x y ∨ x = i ∧ y = v := by
   rw [N.at_pair,N.at_pair,adjoinValue,N.mem_union₂,N.mem_singleton]
   exact or_congr Iff.rfl ⟨N.orderedPair_inj,fun ⟨rfl,rfl⟩ => rfl⟩
 
-theorem at_unique {f a i x y : V} (function : Internal.FunctionOn N.mem f a)
-    (left : Internal.At N.mem f i x) (right : Internal.At N.mem f i y) : x = y := by
+theorem at_unique {f a i x y : V} (function : Turing.SetTheory.Arithmetic.FunctionOn N.mem f a)
+    (left : Turing.SetTheory.Arithmetic.At N.mem f i x) (right : Turing.SetTheory.Arithmetic.At N.mem f i y) : x = y := by
   have hi := SetRecursion.at_domain function left
   obtain ⟨_,_,unique⟩ := function.1 i hi
   exact (unique x left).trans (unique y right).symm
 
-theorem function_adjoinValue {f a i v : V} (function : Internal.FunctionOn N.mem f a)
-    (fresh : ¬N.mem i a) : Internal.FunctionOn N.mem (N.adjoinValue f i v) (N.succDomain a i) := by
+theorem function_adjoinValue {f a i v : V} (function : Turing.SetTheory.Arithmetic.FunctionOn N.mem f a)
+    (fresh : ¬N.mem i a) : Turing.SetTheory.Arithmetic.FunctionOn N.mem (N.adjoinValue f i v) (N.succDomain a i) := by
   refine ⟨fun x hx => ?_,fun p hp => ?_⟩
   · rcases (N.mem_succDomain _ _ _).mp hx with old | same
     · obtain ⟨y,hit,one⟩ := function.1 x old

@@ -4,12 +4,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinSchedule
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines domainMem)
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
-open RankGround RankStage Turing.Theory.I0.Iteration MembershipFormula
+open RankGround Turing.SetTheory.RankStage Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -39,12 +42,12 @@ theorem initial_width_below_critical (height : Ordinal V) {κ s : V} {j : V → 
   let K := o.criticalOrdinal.toOrdinal
   obtain ⟨b,hb,found⟩ := small_witness elem height K o.below o.fixed o.fixedHeight o.first o.shift o.stages o.cofinal body
     (![] : Fin 0 → V) (fun i => i.elim0) ⟨γ.val.val,γ.val.property,(read γ.val).mpr ⟨γ.ordinal,bad⟩⟩
-  let t : Points height := ⟨b,Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (show K ≤ height from le_of_lt o.below) _ hb⟩
+  let t : Points height := ⟨b,Turing.SetTheory.Rank.cumulativeLevel_mono (show K ≤ height from le_of_lt o.below) _ hb⟩
   have failed := (read t).mp found
   have le : γ ≤ failed.1.toOrdinal := le_of_not_gt fun small => failed.2 (short failed.1.toOrdinal small)
   rcases eq_or_lt_of_le le with eq | lt
   · exact (congrArg (fun z : Ordinal (Points height) => z.val.val ∈ cumulativeLevel κ) eq).mpr hb
-  · exact (level_transitive K).transitive b hb γ.val.val lt
+  · exact (Turing.SetTheory.Rank.level_transitive K).transitive b hb γ.val.val lt
 
 def rowFormula : Formula 3 := lower scheduleRowDef id Empty.elim
 
@@ -87,22 +90,22 @@ theorem orbit_schedule_row_closure (height : Ordinal V) {κ s : V} {j : V → V}
   let D := cumulativeLevel height.val
   have chooseRow := rank_schedule_row_read height seed
   have defB := (closedRows_defined (V := V)).to_definable
-  have levels := Turing.SetTheory.Coding.ZFModel.cumulativeLevel_defined (V := V)
+  have levels := Turing.SetTheory.Rank.cumulativeLevel_defined (V := V)
   have all : ∀ n ∈ (ω : V), ClosedRows D seed.val (znth s n) (cumulativeLevel (znth s n)) := by
     apply naturalNumber_induction (fun n => ClosedRows D seed.val (znth s n) (cumulativeLevel (znth s n))) (by definability)
     · rw [o.first]
       intro i hi r hr found
       let K := o.criticalOrdinal.toOrdinal
-      let index : Points height := ⟨i,ordinal_subset_level height _ (height.ordinal.toIsTransitive.transitive _ o.below _ hi)⟩
+      let index : Points height := ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ (height.ordinal.toIsTransitive.transitive _ o.below _ hi)⟩
       let out : Points height := ⟨r,hr⟩
       let args : Fin 2 → V := ![i,seed.val]
       have below (k : Fin 2) : args k ∈ cumulativeLevel κ := by
         rcases (show k=0 ∨ k=1 by omega) with rfl | rfl
-        · exact ordinal_subset_level K _ hi
+        · exact Turing.SetTheory.Rank.ordinal_subset_level K _ hi
         · exact small
       obtain ⟨v,hv,eq⟩ := small_witness elem height K o.below o.fixed o.fixedHeight o.first o.shift o.stages o.cofinal
         rowFormula args below ⟨r,hr,found⟩
-      let v' : Points height := ⟨v,Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (show K ≤ height from le_of_lt o.below) _ hv⟩
+      let v' : Points height := ⟨v,Turing.SetTheory.Rank.cumulativeLevel_mono (show K ≤ height from le_of_lt o.below) _ hv⟩
       have same : v' = out := ((chooseRow v' index).mp eq).trans ((chooseRow out index).mp found).symm
       exact (congrArg (fun z : V => z ∈ cumulativeLevel κ) (show v = r from congrArg Subtype.val same)).mp hv
     · intro n hn ih

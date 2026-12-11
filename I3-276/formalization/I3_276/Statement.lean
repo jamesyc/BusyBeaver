@@ -1,8 +1,13 @@
 module
 public import I3_276.Literal
+public import Turing.Logic.History
 public import Turing.Theory.I3.ArithmeticSoundness
 public import Turing.Machine.Packed.Simulation
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 open Turing
 
@@ -12,16 +17,16 @@ namespace Theory
 
 open Turing.Logic.FirstOrder
 
-abbrev ZFAxiom := Turing.Logic.FirstOrder.Axiom
-abbrev choiceAxiom := Turing.Logic.FirstOrder.choiceAxiom
-abbrev i3Axiom := Turing.Logic.FirstOrder.i3Axiom
+abbrev ZFAxiom := Turing.Theory.ZF.Axiom
+abbrev choiceAxiom := Turing.Logic.Membership.choiceAxiom
+abbrev i3Axiom := Turing.Theory.I3.i3Axiom
 
 /-- The axioms of ZF together with Choice and I3. -/
 abbrev Axiom := ZFCI3Axiom
 abbrev Provable := ZFCI3Provable
 abbrev Consistent := ZFCI3Consistent
 abbrev Model {V : Type} (E : V → V → Prop) := ZFCI3Model E
-abbrev ArithmeticSigma1Sound := Turing.Logic.FirstOrder.ArithmeticSigma1Sound
+abbrev ArithmeticSigma1Sound := Turing.Theory.I3.ArithmeticSigma1Sound
 
 end Theory
 
@@ -31,6 +36,7 @@ open Turing.Logic.FirstOrder
 namespace Internal
 
 open Turing.Logic.FirstOrder.Internal
+open Turing.SetTheory.Arithmetic
 
 variable {V : Type} (E : V → V → Prop)
 

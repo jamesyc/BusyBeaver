@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.TruthMap
 public import Mathlib.Order.Preorder.Finite
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Graph

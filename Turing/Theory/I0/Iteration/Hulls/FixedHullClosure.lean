@@ -1,16 +1,21 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullDescriptions
 public import Mathlib.Logic.Equiv.Fin.Basic
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage cumulativeLevel_mono)
-open MembershipFormula (lower lower_eval toFormula toFormula_eval)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.MembershipFormula (lower lower_eval toFormula toFormula_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -80,7 +85,7 @@ theorem substituteHullDescriptions_eval {k m : Nat} (φ : Formula (k + 1)) (rows
 /-- The fixed hull class is closed under unique first-order definitions
 over the constructible model from finitely many members of the class. -/
 theorem Witness.fixed_hull_closed_under_formula {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
     (φ : Formula (k + 1)) (x : ConstructiblePoint X) (args : Fin k → ConstructiblePoint X)
@@ -147,10 +152,9 @@ theorem Witness.fixed_hull_closed_under_formula {height κ W X U graph history s
   obtain ⟨δ, indexFixed, member⟩ := w.fixed_stage_hull_of_formula closed clock pairs onto states formula support x actual identifies
   let index : Point := ⟨δ, class_ordinal X δ⟩
   let S := Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage C index
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive γ.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have stage : S.val = Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage X δ.val :=
-    TransitiveClass.stage_val C transitive (class_ordinal X)
-      (definableSubsets_val (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible X)) δ
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) δ
   refine ⟨δ.val, support.val, indexFixed, fixed, ?_⟩
   have actualHull : x.val ∈ (definableHull D S).val := member
   have readD : D.val = insert support.val (insert X X) := fixed_hull_support_val C support

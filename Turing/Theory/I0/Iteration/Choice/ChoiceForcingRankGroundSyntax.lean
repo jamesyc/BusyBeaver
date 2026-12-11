@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCritical
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open MembershipFormula
+open Turing.SetTheory.MembershipFormula
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -6,8 +6,8 @@ public import Turing.Calculus.CGB2.Proof.Quotation
 namespace Turing.Calculus.CGB2.Certificates.Theory
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.Internal.Tait Turing.Halting
-open Turing.ClassicalProof.Arithmetic Turing.ModelMachine.Sigma1
+open Turing.Internal Turing.Internal.Tait
+open Turing.ClassicalProof.Arithmetic Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Certificates.Formula
 open Turing.ClassicalProof.Named (CGB2Proof cI)
 
@@ -30,7 +30,7 @@ local instance standardNatPAModel : PAModel Nat := Turing.Arithmetic.NativePA.mo
 
 /-- Standard finite Hilbert proofs provide the exact bounded certificates
 used by the recursive theory; no concrete proof trace is expanded. -/
-theorem certificate_of_proof (premises : List Nat) (G : CodeFn) (s : Nat)
+theorem certificate_of_proof (premises : List Nat) (G : Turing.Arithmetic.CodeFunction) (s : Nat)
     (proof : Turing.ClassicalProof.Named.CGB2Proof
       (premises.foldr Turing.ClassicalProof.Named.cI (CGB2Recode.recode (chiS 0 (G.f Nat s))))) :
     ∃ witness : Nat, (certificateFormula premises G).val.Evalb ![s,witness] := by
@@ -46,11 +46,11 @@ theorem certificate_of_proof (premises : List Nat) (G : CodeFn) (s : Nat)
   exact equal ▸ checked
 
 theorem proves_of_native (L : Language) [L.Encodable] [L.LORDefinable]
-    (premises : List Nat) (G : CodeFn) (p : Sentence L)
+    (premises : List Nat) (G : Turing.Arithmetic.CodeFunction) (p : Sentence L)
     (proof : Turing.ClassicalProof.Named.CGB2Proof
       (premises.foldr Turing.ClassicalProof.Named.cI (CGB2Recode.recode (chiS 0 (G.f Nat (⌜p⌝ : Nat)))))) :
     theory L premises G ⊢ p := by
   obtain ⟨w, checked⟩ := certificate_of_proof premises G _ proof
-  exact Turing.CertifiedTheory.proves_of_certificate L (certificates premises G) p w checked
+  exact Turing.Arithmetic.Craig.Language.proves_of_certificate L (certificates premises G) p w checked
 
 end Turing.Calculus.CGB2.Certificates.Theory

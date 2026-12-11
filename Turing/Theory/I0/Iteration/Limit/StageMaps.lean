@@ -1,17 +1,22 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.CollapseClassIdentification
 public import Turing.SetTheory.Classes.Coded.MapOperations
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
@@ -63,13 +68,13 @@ theorem fixes_numeric_word {j : Point → Point} (elementary : Elementary (· �
 
 /-- A self-map of the relative constructible class induces exact
 set-sized stage graphs preserving internally coded satisfaction. -/
-theorem stage_graphs_from_self (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem stage_graphs_from_self (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     {j : Point → Point} (elementary : Elementary (· ∈ ·) j)
     (map : ∀ x y, MapAt X U x.val y ↔ y = (j x).val)
     (fixCarrier : j (carrierPoint X) = carrierPoint X)
     (fixNatural : ∀ x ∈ (ω : Point), j x = x) :
-    I0Theory.elementaryOnConstructibleStagesDef.Evalb ![X, U] := by
+    Turing.Theory.I0.elementaryOnConstructibleStagesDef.Evalb ![X, U] := by
   apply (stage_graphs X U).mpr
   intro a aOrdinal
   let base : Point := carrierPoint X
@@ -83,12 +88,11 @@ theorem stage_graphs_from_self (γ : Ordinal V) (closed : RankStatement.SuccClos
   have relativeMap := SetTheoryMap.preservesFunction elementary relativeConstructibleStage_defines ![base, α]
   change j S = relativeConstructibleStage (j base) β at relativeMap
   rw [show j base = base from fixCarrier] at relativeMap
-  have transitive : IsTransitive X := carrier.symm ▸ RankStage.level_transitive γ.succ
-  have absolute := definableSubsets_val (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible X)
+  have transitive : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have src : S.val = relativeConstructibleStage X a :=
-    TransitiveClass.stage_val base transitive (class_ordinal X) absolute aOrdinal.toOrdinal
+    TransitiveClass.coded_stage_val_at_ambient_ordinal base transitive (class_ordinal X) aOrdinal.toOrdinal
   have dst : T.val = relativeConstructibleStage X β.val :=
-    TransitiveClass.stage_val base transitive (class_ordinal X) absolute ambientOrdinal.toOrdinal
+    TransitiveClass.coded_stage_val_at_ambient_ordinal base transitive (class_ordinal X) ambientOrdinal.toOrdinal
   have onStage (x : Point) (hx : x ∈ S) : j x ∈ T := by
     have h := (elementary.mem_iff x S).mp hx
     rwa [relativeMap] at h

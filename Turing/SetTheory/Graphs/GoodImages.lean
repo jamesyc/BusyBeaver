@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Graphs.SelfCodeSyntax
 public import Turing.SetTheory.Graphs.Multimap
 
+open Turing.Graph (TotalStrongMultimap)
+
 /-!
 # Choice-free elementary reductions for the graph sentence
 
@@ -26,8 +28,6 @@ definition; constructing it as a set in a ZF model additionally uses Separation.
 def GoodRelation (carrier : α → Prop) (edge candidate : α → α → Prop)
     (x u : α) : Prop :=
   carrier x ∧ GoodImage carrier edge candidate x u
-
-export Turing.Graph (TotalStrongMultimap)
 
 theorem goodRelation_subrelation (carrier : α → Prop)
     (edge candidate : α → α → Prop) {x u : α} :

@@ -1,7 +1,7 @@
 module
-public import Foundation.FirstOrder.SetTheory.TransitiveClosure
+public import Turing.SetTheory.Recursion.TransitiveClosureSyntax
 public import Turing.SetTheory.Classes.FoundationSatisfaction
-public import Turing.SetTheory.Recursion.FoundationSyntax
+public import Turing.SetTheory.Recursion.UnionHierarchySyntax
 
 /-! First-order formulas for definable subsets and stages of the relative constructible hierarchy. -/
 @[expose] public section
@@ -19,20 +19,11 @@ def definedSubsetDef : SetTheorySemisentence 2 :=
 def definableSubsetsDef : SetTheorySemisentence 2 :=
   “result d. ∀ x, x ∈ result ↔ x ⊆ d ∧ !definedSubsetDef x d”
 
-def constructibleStepDef : SetTheorySemisentence 3 :=
-  “result history base. ∃ length pred,
-    !lh.dfn length history ∧ !sUnion.dfn pred length ∧
-      ((!isEmpty length ∧ result = base) ∨
-       (¬!isEmpty length ∧ !succ.dfn length pred ∧
-        ∃ prior, !znth.dfn prior history pred ∧ !definableSubsetsDef result prior) ∨
-       (¬!isEmpty length ∧ ¬!succ.dfn length pred ∧
-        ∃ values, !range.dfn values history ∧ !sUnion.dfn result values))”
-
-def relativeConstructibleBlueprint : RecursionBlueprint 1 where
-  graph := constructibleStepDef
+def relativeConstructibleBlueprint : RecursionBlueprint 1 :=
+  UnionHierarchy.blueprint definableSubsetsDef
 
 def relativeConstructibleStageDef : SetTheorySemisentence 3 :=
-  “stage X α. ∃ seed base, !singleton.dfn seed X ∧ !TransitiveClosure.transClosure.dfn base seed ∧
+  “stage X α. ∃ seed base, !singleton.dfn seed X ∧ !transitiveClosureDef base seed ∧
     !relativeConstructibleBlueprint.result_dfn stage α base”
 
 def relativeConstructibleDef : SetTheorySemisentence 2 :=

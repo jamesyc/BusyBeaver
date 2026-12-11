@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Control
 public import I0_387.SourceBoot
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! Lift any checked standard finite register prefix into an arbitrary
@@ -27,7 +29,7 @@ private theorem readStandard_set {v : List Nat} {r : Nat} (h : r < v.length) (k 
 
 attribute [local irreducible] At AtPhysical Physical.fullFrame
 
-private theorem At.standard_tick {p : Program Nat} {nodes start} {c d : SourceBoot.State}
+private theorem At.standard_tick {p : Program Nat Nat} {nodes start} {c d : SourceBoot.State}
     (closed : StepClosed p physicalStep (fun n => n ∈ nodes))
     (here : At nodes start c.1 (readStandard (V := V) c.2))
     (run : SourceBoot.tick p c = some d) : At nodes start d.1 (readStandard d.2) := by
@@ -43,7 +45,7 @@ private theorem At.standard_tick {p : Program Nat} {nodes start} {c d : SourceBo
       have moved := here.increment closed row
       rw [readStandard_set fits]
       simpa only [readStandard,Nat.cast_add,Nat.cast_one] using moved
-    | dec r positive no =>
+    | dec r no positive =>
       by_cases fits : r < regs.length <;> simp [SourceBoot.tick,row,fits] at run
       cases value : SourceBoot.read regs r with
       | zero =>
@@ -58,7 +60,7 @@ private theorem At.standard_tick {p : Program Nat} {nodes start} {c d : SourceBo
         rw [readStandard_set fits]
         exact here.decrement_positive closed row (by simp [readStandard,value,Nat.cast_succ])
 
-theorem At.standard_prefix {p : Program Nat} {nodes start} {c d : SourceBoot.State} {n : Nat}
+theorem At.standard_prefix {p : Program Nat Nat} {nodes start} {c d : SourceBoot.State} {n : Nat}
     (closed : StepClosed p physicalStep (fun n => n ∈ nodes))
     (here : At nodes start c.1 (readStandard (V := V) c.2))
     (run : SourceBoot.execute p n c = some d) : At nodes start d.1 (readStandard d.2) := by

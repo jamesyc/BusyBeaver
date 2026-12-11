@@ -7,7 +7,7 @@ open Turing
 namespace I3_276.SchedulerProof
 open Turing.Equational Turing.Equational.SearchProgram
 open Turing.Equations Turing.Machine.Packed Turing.Compiler
-open Turing.Compiler.Source (LineRuns prefixSummary ifZero)
+open Turing.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
 theorem literal_header_replay (original : Scheduler) :
     ∃ loaded compared, I3_276.Search.Runs (I3_276.Search.program .entry) original.store (.go .context) loaded ∧
       I3_276.Search.Visits .context loaded .rows compared ∧
@@ -44,14 +44,14 @@ theorem literal_header_replay (original : Scheduler) :
   have output : ((compared.set pl (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).2).set dc
         (compared dc + (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).1)) = TrieInput s h := by
     funext r
-    by_cases q : r = pl <;> by_cases l : r = fr <;> by_cases b : r = lv <;>
-      by_cases g : r = gues <;> by_cases d : r = dc <;> by_cases a : r = goal <;>
+    by_cases q : r = 1 <;> by_cases l : r = 3 <;> by_cases b : r = 5 <;>
+      by_cases g : r = 4 <;> by_cases d : r = 6 <;> by_cases a : r = 2 <;>
       simp [TrieInput,compared,contextResult,loaded,unpaired,produceEffect,
         TrialHeader.prefix,h,TrialHeader.decode,Scheduler.store,Store.set,
         q,l,b,g,d,a,goal,np,pl,fr,tmp,gues,lv,dc]
   rw [output] at readDict
   have first : I3_276.Search.Runs (I3_276.Search.program .entry) original.store (.go .context) loaded :=
-    .cons ((I3_276.Search.ifZero_replay I3_276.Search.replayRules.restart) (run_begin original)).2
+    .cons ((I3_276.Search.ifZeroElseDecrement_replay I3_276.Search.replayRules.restart) (run_begin original)).2
       (.cons (I3_276.Search.replayRules.produce proposal).2 (.cons ((I3_276.Search.replayRules.read I3_276.Search.goal) setup).2 (.consExit (by decide) (.go _ _))))
   exact ⟨loaded,compared,first,context,(I3_276.Search.replayRules.read I3_276.Search.dc readDict).2⟩
 

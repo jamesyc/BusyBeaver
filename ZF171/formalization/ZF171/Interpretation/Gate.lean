@@ -1,7 +1,10 @@
 module
 
 public import ZF171.Interpretation.WitnessHulls
-public import Turing.Theory.ZF.Soundness
+public import Turing.Logic.Membership.TheorySemantics
+public import Turing.Theory.ZF.Basic
+
+open Turing.Logic.Membership
 
 /-! Every ordinary definable relation in a structured CGB2 model has a
 pointed hull. The preferred-target argument follows the ZF180 version of
@@ -133,7 +136,7 @@ private theorem definable_preferred (h : DefRel E R) (v : V) : DefRel E (preferr
   have ht : w ∘ atTarget = pushValue (pushValue s v) x := by
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   change (eval E (rename skip p) w ∧ (y=v ∨ ¬eval E (rename atTarget p) w)) ↔ _
-  rw [Turing.Theory.ZF.Deduction.eval_rename, Turing.Theory.ZF.Deduction.eval_rename,hs,ht,h,h]
+  rw [Turing.Logic.Membership.eval_rename, Turing.Logic.Membership.eval_rename,hs,ht,h,h]
   rfl
 
 /-- The point can be chosen in advance wherever it is a witness.

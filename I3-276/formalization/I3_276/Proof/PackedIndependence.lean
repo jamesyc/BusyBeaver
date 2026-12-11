@@ -2,7 +2,11 @@ module
 public import I3_276.Statement
 public import I3_276.Proof.InternalArithmetic
 public import Turing.Theory.I3.Refutation
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 open I3_276.Shared
 

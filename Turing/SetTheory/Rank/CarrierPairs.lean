@@ -2,11 +2,13 @@ module
 public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
-namespace Turing.Theory.I0.Iteration.RankStage
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RelativeHierarchy (pair_at_limit)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy (pair_at_limit)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -40,7 +42,7 @@ theorem taggedPair_rank (γ : Ordinal V) (closed : ∀ β < γ, β.succ < γ) {l
     (leftIn : left ∈ cumulativeLevel (γ : V)) (rightIn : right ∈ cumulativeLevel (γ : V))
     (aIn : A ∈ cumulativeLevel (γ.succ : V)) (bIn : B ∈ cumulativeLevel (γ.succ : V)) :
     taggedPair left right A B ∈ cumulativeLevel (γ.succ : V) := by
-  rw [level_succ, mem_power_iff] at aIn bIn ⊢
+  rw [Turing.SetTheory.Rank.level_succ, mem_power_iff] at aIn bIn ⊢
   intro p hp
   rcases mem_taggedPair.mp hp with ⟨a, ha, rfl⟩ | ⟨b, hb, rfl⟩
   · exact pair_at_limit γ closed leftIn (aIn a ha)
@@ -90,7 +92,7 @@ theorem tagged_rank (γ : Ordinal V) (closed : ∀ β < γ, β.succ < γ) {left 
     (iIn : i ∈ cumulativeLevel (γ : V)) (aIn : A ∈ cumulativeLevel (γ.succ : V)) :
     tagged left right i A ∈ cumulativeLevel (γ.succ : V) := by
   have singleton : ({i} : V) ∈ cumulativeLevel (γ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     intro a ha
     exact (mem_singleton_iff.mp ha).symm ▸ iIn
   exact taggedPair_rank γ closed leftIn rightIn singleton aIn
@@ -169,7 +171,7 @@ theorem carrierSquareChart_unique {C f g : V} (first : CarrierSquareChart C f) (
 
 section ClassCarrier
 
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -209,7 +211,7 @@ theorem class_carrier_square_decoding (C : Point) (γ : Ordinal V) (closed : ∀
   let zero := (0 : Point)
   have zeroIn : zero ∈ C := by
     change zero.val ∈ C.val
-    rw [show zero.val = (0 : V) from class_ofNat_val 0, carrier, level_succ, mem_power_iff, zero_def]
+    rw [show zero.val = (0 : V) from class_ofNat_val 0, carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff, zero_def]
     exact empty_subset _
   let fallback : Point := ⟨zero, zero⟩ₖ
   let decodes (p y : Point) := ∃ a ∈ C, ∃ b ∈ C, p = code a b ∧ y = (⟨a, b⟩ₖ : Point)
@@ -257,4 +259,4 @@ theorem class_carrier_square (C : Point) (γ : Ordinal V) (closed : ∀ β < γ,
 
 end ClassCarrier
 
-end Turing.Theory.I0.Iteration.RankStage
+end Turing.SetTheory.RankStage

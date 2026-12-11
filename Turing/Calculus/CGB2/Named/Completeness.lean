@@ -3,14 +3,16 @@ public import Turing.Calculus.CGB2.Named.Debruijn.Deduction
 public import Turing.Calculus.CGB2.Named.Closure
 public import Turing.Logic.Completeness
 public import Turing.Logic.Membership.Equality
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Named.Debruijn
 open Turing.ClassicalProof.Named
 
 /-- The closed de Bruijn sentences provable in a given named theory. -/
-def SentenceTheory (Ax : FOFormula → Prop) (p : DB.Formula) : Prop :=
-  DB.Closed p ∧ ND Ax [] (encode id p)
+def SentenceTheory (Ax : FOFormula → Prop) (p : Turing.Logic.Membership.Formula) : Prop :=
+  Turing.Logic.Membership.Closed p ∧ ND Ax [] (encode id p)
 
 /-- Consistency is transferred by translating a finite deduction, including
 every quantifier rule, rather than by identifying two consistency predicates. -/
@@ -27,19 +29,19 @@ theorem sentenceTheory_consistent {Ax : FOFormula → Prop} (consistent : ¬ND A
   simpa only [encode_closed p closed (fun _ => B) id] using proof
 
 theorem sentenceTheory_equality (Ax : FOFormula → Prop) :
-    Turing.Logic.FirstOrder.Theory.EqualityAxioms (SentenceTheory Ax) := by
+    Turing.Logic.Membership.Theory.EqualityAxioms (SentenceTheory Ax) := by
   constructor
-  · refine ⟨by simp [DB.Closed, DB.Bound, Turing.Logic.Membership.fixedRefl], ?_⟩
+  · refine ⟨by simp [Turing.Logic.Membership.Closed, Turing.Logic.Membership.Bound, Turing.Logic.Membership.fixedRefl], ?_⟩
     change ND Ax [] (.all 0 (.eq 0 0))
     exact .allI (by simp) (.eqRefl 0)
-  · refine ⟨by simp [DB.Closed, DB.Bound, Turing.Logic.Membership.fixedSym], ?_⟩
+  · refine ⟨by simp [Turing.Logic.Membership.Closed, Turing.Logic.Membership.Bound, Turing.Logic.Membership.fixedSym], ?_⟩
     change ND Ax [] (.all 1 (.all 0 (.imp (.eq 1 0) (.eq 0 1))))
     exact .allI (by simp) (.allI (by simp) (.impI (ND.eqSymm ND.hyp0)))
-  · refine ⟨by simp [DB.Closed, DB.Bound, Turing.Logic.Membership.fixedTrans], ?_⟩
+  · refine ⟨by simp [Turing.Logic.Membership.Closed, Turing.Logic.Membership.Bound, Turing.Logic.Membership.fixedTrans], ?_⟩
     change ND Ax [] (.all 2 (.all 1 (.all 0 (.imp (.eq 2 1) (.imp (.eq 1 0) (.eq 2 0))))))
     exact .allI (by simp) (.allI (by simp) (.allI (by simp)
       (.impI (.impI (ND.eqTrans' ND.hyp1 ND.hyp0)))))
-  · refine ⟨by simp [DB.Closed, DB.Bound, Turing.Logic.Membership.fixedEqElem], ?_⟩
+  · refine ⟨by simp [Turing.Logic.Membership.Closed, Turing.Logic.Membership.Bound, Turing.Logic.Membership.fixedEqElem], ?_⟩
     change ND Ax [] (.all 3 (.all 2 (.all 1 (.all 0
       (.imp (.eq 3 1) (.imp (.eq 2 0) (.imp (.mem 3 2) (.mem 1 0))))))))
     exact .allI (by simp) (.allI (by simp) (.allI (by simp) (.allI (by simp)
@@ -47,8 +49,8 @@ theorem sentenceTheory_equality (Ax : FOFormula → Prop) :
 
 theorem countable_sentence_model {Ax : FOFormula → Prop} (consistent : ¬ND Ax [] .bot) :
     ∃ (V : Type) (mem : V → V → Prop), Nonempty (Turing.Logic.FirstOrder.Expanded.Listing V) ∧
-      ∀ p, SentenceTheory Ax p → ∀ s : Nat → V, DB.eval mem p s :=
-  Turing.Logic.FirstOrder.Theory.countable_model_of_consistency (SentenceTheory Ax)
+      ∀ p, SentenceTheory Ax p → ∀ s : Nat → V, Turing.Logic.Membership.eval mem p s :=
+  Turing.Logic.Membership.Theory.countable_model_of_consistency (SentenceTheory Ax)
     (sentenceTheory_consistent consistent) (fun _ h => h.1) (sentenceTheory_equality Ax)
 
 /-- Countable model existence for the actual named calculus. The construction

@@ -1,13 +1,19 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Hulls.HullParameterCodes
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines cumulativeLevel_mono)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -29,7 +35,7 @@ theorem fixedHullRead_defines : Defined (fun v : Fin 8 → V =>
       and_comm, and_assoc, and_left_comm]
 
 theorem Witness.fixed_hull_has_description {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (x : ConstructiblePoint X) (belongs : FixedHullMember X history x.val) :
     letI := class_zf X
     let C := carrierPoint X
@@ -47,9 +53,8 @@ theorem Witness.fixed_hull_has_description {height κ W X U graph history : V}
   let support : Point := ⟨p,paramFixed.1⟩
   let S := relativeConstructibleStage C index
   let D := insert support (insert C C)
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive γ.succ
-  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.stage_val C transitive (class_ordinal X)
-    (definableSubsets_val (P := RelativeConstructible X)) α
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
+  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) α
   have readD : D.val = insert p (insert X X) := fixed_hull_support_val C support
   obtain ⟨xIn, word, formed, i, hi, params, paramsIn, _, defines⟩ := mem_definableHull.mp member
   obtain ⟨f, fIn, well, _, _, _, eval⟩ := formula_word_in_carrier γ closed w.naturals_below_height formed
@@ -95,7 +100,7 @@ theorem packedHullRead_defines : Defined (fun v : Fin 9 → V =>
 /-- The descriptions of a finite assignment in the fixed hull class
 use a single fixed support and carrier parameters. -/
 theorem Witness.fixed_hull_assignment_descriptions {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (states : ∀ t ∈ (ω : V), IterationState height W X (znth history t)) {k : Nat} :
     letI := class_zf X
     let Point := ConstructiblePoint X

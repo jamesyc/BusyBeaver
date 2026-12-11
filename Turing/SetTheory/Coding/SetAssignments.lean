@@ -1,8 +1,11 @@
 module
+public import Turing.SetTheory.Graphs.FoundationSyntax
 public import Turing.SetTheory.Coding.ZFModel
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (atDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -42,8 +45,6 @@ theorem pair_iff_kpair (p x y : V) : Pair E p x y ↔ p = kpair x y := by
 
 theorem at_iff_mem_kpair (g x y : V) : At E g x y ↔ kpair x y ∈ g := by
   simp [At, pair_iff_kpair]
-
-def atDef : SetTheorySemisentence 3 := “g x y. ∃ p ∈ g, !kpair.dfn p x y”
 
 @[simp] theorem eval_atDef (g x y : V) : atDef.Evalb ![g,x,y] ↔ At E g x y := by
   simp [atDef, kpair.defined.iff, at_iff_mem_kpair]

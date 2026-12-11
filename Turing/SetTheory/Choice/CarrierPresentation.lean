@@ -4,11 +4,18 @@ public import Turing.SetTheory.Classes.Coded.Extension
 public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory.Choice (OrdinalCover)
+
+open Turing.SetTheory.Classes (tupleUniverseDef)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel RelativeConstructible relativeConstructibleStage definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -18,12 +25,12 @@ descriptors of arbitrary definable subsets. -/
 @[expose] noncomputable def formulaRecordTuples (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : V :=
   tupleUniverse ((ω : V) ×ˢ ((ω : V) ×ˢ ((ω : V) ×ˢ (ω : V))))
 
-theorem rank_contains_formula_record_tuples (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem rank_contains_formula_record_tuples (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) :
     formulaRecordTuples V ⊆ cumulativeLevel (γ.succ : V) := by
   intro t ht
   obtain ⟨seq,finite,rangeIn⟩ := (mem_tupleUniverse _ _).mp ht
-  rw [RankStage.level_succ,mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
   intro p hp
   obtain ⟨i,hi,z,hz,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function seq.IsFunction.mem_function p hp)
   obtain ⟨a,ha,q,hq,rfl⟩ := mem_prod_iff.mp (rangeIn z hz)
@@ -40,7 +47,7 @@ theorem descriptors_of_record_tuples {C S y : V} (contains : formulaRecordTuples
   obtain ⟨w,wf,i,hi,args,tuple,arity,truth⟩ := ((mem_definableSubsets _ _).mp hy).2
   let δ := Ordinal.ω (V := V)
   obtain ⟨u,_,uf,len,arities,numeric,agree⟩ :=
-    formula_word_in_carrier δ (fun _ h => ω_succ_closed h) (RankStage.ordinal_subset_level δ) wf
+    formula_word_in_carrier δ (fun _ h => ω_succ_closed h) (Turing.SetTheory.Rank.ordinal_subset_level δ) wf
   have inside : u ∈ formulaRecordTuples V := by
     apply (mem_tupleUniverse _ _).mpr
     refine ⟨uf.1,uf.2.1,fun z hz => ?_⟩
@@ -130,7 +137,7 @@ theorem class_formula_record_tuples_val (B : V) [(ConstructiblePoint B)↓[ℒ�
     (formulaRecordTuples (ConstructiblePoint B)).val = formulaRecordTuples V := by
   simp only [formulaRecordTuples,class_tuple_universe_val,class_product_val,class_omega_val]
 
-theorem rank_carrier_presentation (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem rank_carrier_presentation (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {X : V} (carrier : X = cumulativeLevel (γ.succ : V))
     [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : CarrierPresentation (carrierPoint X) := by
   let C := carrierPoint X
@@ -139,7 +146,7 @@ theorem rank_carrier_presentation (γ : Ordinal V) (closed : RankStatement.SuccC
     rw [class_omega_val]
     change (ω : V) ⊆ X
     rw [carrier]
-    exact subset_trans naturals (Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (le_of_lt γ.lt_succ))
+    exact subset_trans naturals (Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ))
   have zero := small _ zero_mem_ω
   obtain ⟨q,fn,onto⟩ := RankStage.class_carrier_square C γ closed naturals carrier
   obtain ⟨tuples,tf,to'⟩ := carrier_enumerates_finite_sequences (base := X) γ closed naturals
@@ -155,4 +162,4 @@ theorem rank_carrier_presentation (γ : Ordinal V) (closed : RankStatement.SuccC
     exact (all_stages_enumerable γ closed naturals carrier ord.toOrdinal).subset
       (fun x hx => (stages_transitive X ord.toOrdinal).transitive S.val member x.val hx) populated
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

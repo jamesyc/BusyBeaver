@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Ground.GroundSubstitution
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
+
+open Turing.Arithmetic.CodedVector (appendBlueprint appendVector_eval)
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

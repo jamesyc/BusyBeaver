@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 -/
 module
 public import Turing.SetTheory.Choice.FoundationPaths
-public import Turing.SetTheory.Choice.FoundationDependent
+public import Turing.SetTheory.Choice.FromChoice
 
 /-! Directed families characterize pointed dependent choice in ZF. -/
 @[expose] public section

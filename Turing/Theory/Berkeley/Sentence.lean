@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.CodedSatisfaction
+
+open Turing.Logic.Membership
 @[expose] public section
 
 /-!
@@ -14,38 +16,36 @@ so the empty ordinal cannot satisfy a vacuous critical-point condition.
 -/
 
 namespace Turing.Theory.Berkeley
-open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 
 /-- A set-coded bijection; functionality and range bounds come from the shared
 function-graph definition, not an external Lean choice function. -/
-def bijection (graph domain range : Nat) : SetFormula :=
+def bijection (graph domain range : Nat) : UncheckedSetFormula :=
   allOf [functionInto graph domain range,
     eachIn range fun y => someIn domain fun x => graphValue graph x y,
     eachIn domain fun x => eachIn domain fun y => every fun z =>
       implies (both (graphValue graph x z) (graphValue graph y z)) (eq x y)]
 
 /-- An initial ordinal, using only membership-language set quantifiers. -/
-def initialOrdinal (delta : Nat) : SetFormula :=
+def initialOrdinal (delta : Nat) : UncheckedSetFormula :=
   both (ordinal delta)
     (eachIn delta fun alpha => every fun graph => neg (bijection graph alpha delta))
 
 /-- The embedding fixes every ordinal below kappa and moves kappa itself.
 Transitivity of the domain and kappa < delta in the caller put these points
 inside the embedding's domain. -/
-def criticalPoint (embedding kappa : Nat) : SetFormula :=
+def criticalPoint (embedding kappa : Nat) : UncheckedSetFormula :=
   both (eachIn kappa fun alpha => graphValue embedding alpha alpha)
     (someSet fun image => both (graphValue embedding kappa image) (neg (eq kappa image)))
 
 /-- Uniform internal elementarity is inherited from the shared truth-set
-construction. Despite the upstream name `elementaryOnRank`, its definition
-accepts an arbitrary set as its domain; this formula imposes no rank equation. -/
-def berkeleyAt (omega delta : Nat) : SetFormula :=
+construction. The definition accepts an arbitrary set as its domain; this formula imposes no rank equation. -/
+def berkeleyAt (omega delta : Nat) : UncheckedSetFormula :=
   allOf [omegaSet omega, initialOrdinal delta, subset omega delta,
     every fun domain => implies (both (transitive domain) (mem delta domain))
       (eachIn delta fun eta => someSet fun embedding => someIn delta fun kappa =>
         allOf [mem eta kappa, functionInto embedding domain domain,
-          elementaryOnRank omega domain embedding, criticalPoint embedding kappa])]
+          internallyElementaryOn omega domain embedding, criticalPoint embedding kappa])]
 
 def berkeleyAxiom : Formula := (someSet fun omega => someSet fun delta => berkeleyAt omega delta) 0
 

@@ -31,7 +31,7 @@ private def subF {n} (x y : Fin n) : Formula n := allF (.imp (.mem 0 x.succ) (.m
 private theorem sub_eval (α : Ordinal V) {n} (x y : Fin n) (v : Fin n → Point (cumulativeLevel α.val)) :
     (subF x y).eval (relation _) v ↔ (v x).val⊆(v y).val := by
   simp only [subF,all_eval,Formula.eval,Fin.cases_zero,Fin.cases_succ,relation]
-  exact ⟨fun h z hz => h ⟨z,(level_transitive α).transitive _ (v x).property z hz⟩ hz,
+  exact ⟨fun h z hz => h ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ (v x).property z hz⟩ hz,
     fun h z hz => h z.val hz⟩
 private def emptyF : Formula 2 := allF (.imp (.mem 0 1) .bot)
 private theorem empty_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val)) :
@@ -39,7 +39,7 @@ private theorem empty_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val
   simp only [emptyF,all_eval,Formula.eval,Fin.cases_zero,two,Fin.cases_succ,relation]
   constructor
   · intro h
-    exact mem_ext_iff.mpr (fun z => ⟨fun hz => (h ⟨z,(level_transitive α).transitive _ x.property z hz⟩ hz).elim,
+    exact mem_ext_iff.mpr (fun z => ⟨fun hz => (h ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ x.property z hz⟩ hz).elim,
       fun hz => (not_mem_empty hz).elim⟩)
   · intro same z hz; exact not_mem_empty (same ▸ hz)
 private def powerF : Formula 2 := allF (andF
@@ -54,7 +54,7 @@ private theorem power_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val
     intro z
     rw [mem_power_iff]
     constructor
-    · intro hz; exact (h ⟨z,(level_transitive α).transitive _ y.property z hz⟩).1 hz
+    · intro hz; exact (h ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ y.property z hz⟩).1 hz
     · intro hz
       obtain ⟨β,below,bound⟩ := (mem_cumulativeLevel α).mp x.property
       have inside := (mem_cumulativeLevel α).mpr ⟨β,below,subset_trans hz bound⟩
@@ -103,7 +103,7 @@ theorem binary_no_finite_level (α : Ordinal V) (g : V)
     apply mem_ext_iff.mpr
     intro z
     have reflects (hz : z∈B.val) : z∈x.val ↔ z∈(f x).val := by
-      let b : Point (cumulativeLevel α.val) := ⟨z,(level_transitive α).transitive _ B.property z hz⟩
+      let b : Point (cumulativeLevel α.val) := ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ B.property z hz⟩
       have preserves := member b x
       rw [pointwise b hz] at preserves
       exact preserves
@@ -124,7 +124,7 @@ theorem binary_no_finite_level (α : Ordinal V) (g : V)
       let old : Point (cumulativeLevel α.val) := ⟨cumulativeLevel n,point n nIn⟩
       have oldFixed : f old=old := (fixed old).mp (previous.2 nIn)
       let β : Ordinal V := (IsOrdinal.nat hn).toOrdinal
-      have asPower : cumulativeLevel (SetTheory.succ n)=℘ old.val := level_succ β
+      have asPower : cumulativeLevel (SetTheory.succ n)=℘ old.val := Turing.SetTheory.Rank.level_succ β
       refine ⟨fun x hx => ?_,fun below => ?_⟩
       · have belongs : x∈cumulativeLevel α.val := cumulativeLevel_mono (a := β.succ) (b := α) bound x hx
         let value : Point (cumulativeLevel α.val) := ⟨x,belongs⟩

@@ -5,12 +5,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Lift
 public import Turing.Theory.I0.Iteration.InverseReflection.Roots
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair CodedElementary ReadsTuple mem_universe)
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration RelativeHierarchy
+open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A lower graph computes the whole carrier map whenever images of
@@ -87,7 +91,7 @@ theorem coded_of_internal_restriction {j : V → V} (elem : Elementary (· ∈ �
   intro word wf i hi args tuple images reads
   let ωrank := Ordinal.ω (V := V)
   obtain ⟨u,_,formed,len,_,numeric,truth⟩ := formula_word_in_carrier ωrank
-    (fun _ b => ω_succ_closed b) (RankStage.ordinal_subset_level ωrank) wf
+    (fun _ b => ω_succ_closed b) (Turing.SetTheory.Rank.ordinal_subset_level ωrank) wf
   have wu := map_numeric_word elem nat formed numeric
   have index := nat i ((show IsTransitive (ω : V) from inferInstance).transitive _ wf.2.1 _ hi)
   have length : lh args ∈ (ω : V) := tuple.2.1.symm ▸ (wf.2.2 i hi).1
@@ -110,7 +114,7 @@ theorem enriched_root_from_chart {j : V → V} (elem : Elementary (· ∈ ·) j)
     (fixD : j D = D) (fixW : j W = W) (gfn : g ∈ W ^ W) (lower : ∀ x ∈ W, value g x = j x)
     (subsets : ∀ d ∈ W, ∀ a ⊆ d, a ∈ W) (cofinal : ∀ b ∈ W, ∃ d ∈ W, b ∈ j d)
     (chart : q ∈ D ^ (℘ W)) (onto : range q = D) (WD : W ⊆ D) (gD : g ∈ D)
-    (nat : ∀ i ∈ (ω : V), j i = i) (ord : IsOrdinal κ) (rankIn : Turing.SetTheory.Coding.ZFModel.cumulativeLevel κ ⊆ D)
+    (nat : ∀ i ∈ (ω : V), j i = i) (ord : IsOrdinal κ) (rankIn : Turing.SetTheory.Rank.cumulativeLevel κ ⊆ D)
     (critIn : κ ∈ D) (moves : κ ∈ j κ) (fixed : ∀ u ∈ κ, u ∈ D ∧ j u = u)
     (below : β ∈ κ) (aIn : A ∈ D) (bIn : B ∈ D)
     (extra : SetTheorySemisentence 3) (par : V)

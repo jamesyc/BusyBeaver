@@ -3,6 +3,7 @@ public import Turing.SetTheory.Collapse.Mostowski
 public import Turing.SetTheory.Graphs.BoundedRelation
 
 public section
+
 namespace Turing.SetTheory.Collapse
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 

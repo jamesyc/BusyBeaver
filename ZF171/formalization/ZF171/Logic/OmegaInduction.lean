@@ -3,6 +3,8 @@ module
 public import ZF171.Logic.OmegaLanguage
 import all Cryptids.Zf173.Core.ArithInterface
 
+open Turing.Logic.Membership
+
 /-! Definable arithmetic induction follows from the least inductive set axiom
 and the ZF schemas. All parameters of the arithmetic formula are retained. -/
 

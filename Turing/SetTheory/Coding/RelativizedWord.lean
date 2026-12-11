@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Coding.SetSequencePrepend
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion (sequenceFromFunction)
 namespace Turing.SetTheory.Coding.SetFormulaPrograms
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

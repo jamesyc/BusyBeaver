@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Rank.RankRelations
 public import Turing.SetTheory.Order.Cardinal
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder Manifest SetContext
+open Turing.Logic.FirstOrder Manifest SetContextWithChoice
 variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
 
 namespace Definable
@@ -42,13 +44,13 @@ theorem stage_cardinal_increase {a b α β : V}
     · exact Or.inl before
     · exact Or.inr same
     · exact (no after).elim
-  have contained := N.injects_trans ca.equinumerous.1
-    (N.injects_trans (N.injects_sub boundAlpha) cb.equinumerous.2)
+  have contained := N.injects_trans ca.mutuallyEmbeddable.1
+    (N.injects_trans (N.injects_sub boundAlpha) cb.mutuallyEmbeddable.2)
   obtain ⟨f, injection⟩ := contained
   obtain ⟨formula, bound, meanings⟩ := Definable.graphValue (N := N.toSquareContext) (n := 3) (i := 2) (j := 0) (k := 1)
     (by decide) (by decide) (by decide)
   obtain ⟨edge, described⟩ := N.square.represented_binary N.projections N.names [f] formula bound
-  have desc (x y : V) : N.square.rel edge x y ↔ Internal.At N.mem f x y :=
+  have desc (x y : V) : N.square.rel edge x y ↔ Turing.SetTheory.Arithmetic.At N.mem f x y :=
     (described x y).trans (meanings _)
   apply no_stage_contraction N.laws N.names sa sb inside edge
   · intro x ha
@@ -64,8 +66,8 @@ private theorem successor_heights (a : V) :
     (Definable.ex ((Definable.rank (N := N.toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
       (Definable.successor (N := N.toSquareContext) (n := 3) (i := 0) (j := 2) (by decide) (by decide))))
   have one (x y z : V) :
-      (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Internal.Succ N.mem h y) →
-      (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Internal.Succ N.mem h z) → y = z := by
+      (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Turing.SetTheory.Arithmetic.Succ N.mem h y) →
+      (N.square.Stage x ∧ ∃ h, N.Rank h x ∧ Turing.SetTheory.Arithmetic.Succ N.mem h z) → y = z := by
     rintro ⟨_, h, hRank, ySucc⟩ ⟨_, k, kRank, zSucc⟩
     cases N.rank_height_unique hRank kRank
     exact ((N.internal_succ _ _).mp ySucc).trans ((N.internal_succ _ _).mp zSucc).symm

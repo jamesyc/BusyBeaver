@@ -4,6 +4,8 @@ public import Turing.Theory.I0.ReverseRank
 /-! Cumulative-rank traces for locating a moved ordinal in a coded rank map. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -163,9 +165,9 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : ∀ α < γ, α.s
   let W := cumulativeLevel γ.val
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
-  have tr : IsTransitive D := level_transitive γ.succ.succ
-  have xShape : X = ℘ W := level_succ γ
-  have dShape : D = ℘ X := level_succ γ.succ
+  have tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
+  have xShape : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have dShape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   let trace := sep W (fun p => ∃ k ∈ γ.val, p = ⟨k,cumulativeLevel k⟩ₖ) (by
     have levels := cumulativeLevel_defined (V := V)
@@ -177,7 +179,7 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : ∀ α < γ, α.s
       obtain ⟨rfl,rfl⟩ := kpair_inj pair
       exact ⟨hl,rfl⟩
     · rintro ⟨hk,rfl⟩
-      exact ⟨kpair_mem_level closed (ordinal_subset_level γ _ hk) (level_in_level γ hk),k,hk,rfl⟩
+      exact ⟨kpair_mem_level closed (Turing.SetTheory.Rank.ordinal_subset_level γ _ hk) (level_in_level γ hk),k,hk,rfl⟩
   have initial : StageTrace trace γ.val W := by
     refine ⟨fun k hk => ⟨_,level_in_level γ hk,(read _ _).mpr ⟨hk,rfl⟩⟩, ?_⟩
     intro k hk a _ ha z
@@ -199,7 +201,7 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : ∀ α < γ, α.s
   let t : StagePoint D := ⟨trace, xd _ (xShape.symm ▸ mem_power_iff.mpr
     fun _ edge => (mem_sep_iff.mp edge).1)⟩
   have subsets (b : V) (hb : b ∈ w.val) (z : V) (inc : z ⊆ b) : z ∈ D :=
-    xd z (xShape.symm ▸ mem_power_iff.mpr (subset_trans inc ((level_transitive γ).transitive b hb)))
+    xd z (xShape.symm ▸ mem_power_iff.mpr (subset_trans inc ((Turing.SetTheory.Rank.level_transitive γ).transitive b hb)))
   have transported := (graphMap_elementary fn elementary traceSentence ![t,h,w]).mp
     ((trace_eval tr t h w subsets).mpr initial)
   have arguments : graphMap fn ∘ (![t,h,w] : Fin 3 → StagePoint D) = ![graphMap fn t,h,w] := by
@@ -268,7 +270,7 @@ theorem rank_graph_fixes_below (γ : Ordinal V) (closed : ∀ α < γ, α.succ <
     (bound : Ordinal V) (le : bound ≤ γ) (fixed : ∀ k ∈ bound.val, ⟨k,k⟩ₖ ∈ g) :
     ∀ x ∈ cumulativeLevel bound.val, ⟨x,x⟩ₖ ∈ g := by
   let D := cumulativeLevel γ.succ.succ.val
-  have tr : IsTransitive D := level_transitive γ.succ.succ
+  have tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   let P (i : V) := i ⊆ bound.val → ∀ x ∈ cumulativeLevel i, ⟨x,x⟩ₖ ∈ g
   have defined : ℒₛₑₜ-predicate[V] P := by
     have levels := cumulativeLevel_defined (V := V)

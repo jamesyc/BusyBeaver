@@ -5,12 +5,14 @@ import all Turing.SetTheory.Forcing.CheckEmbedding
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankBadTable
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 
-open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs.DefinableClosure MembershipFormula RelativeHierarchy RankGround
+open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy RankGround
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

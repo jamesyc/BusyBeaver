@@ -1,11 +1,16 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Calibration.Interpretation.Certificates
 public import Turing.Calibration.Interpretation.TranslationSemantics
 public import Turing.Calibration.Filters.FilterSatisfiability
 public import Turing.Theory.I3.Calibration.ArithmeticConsequences
 public import Turing.Theory.I3.OmegaCompleteness
 public import Turing.Theory.I3.EquationalConsistency
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Calibration
 
@@ -16,13 +21,13 @@ open scoped FFL.FirstOrder.Arithmetic
 open Turing.Logic.FirstOrder.Expanded
 
 theorem source_reads_pa {φ : ArithmeticSentence} (pa : 𝗣𝗔 ⊢ φ) :
-    Turing.Logic.FirstOrder.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ) := by
+    Turing.Theory.I3.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ) := by
   apply Turing.Theory.I3.provable_of_omega_models (Turing.Logic.FirstOrder.readArithmetic_closed φ)
   intro _ _ _ _ env D
   exact (Turing.Logic.FirstOrder.readArithmetic_eval D φ env).mpr (Theory.Proof.sound pa D.models_peano)
 
 theorem graphTheory_proves_translation {φ : ArithmeticSentence}
-    (source : Turing.Logic.FirstOrder.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ)) :
+    (source : Turing.Theory.I3.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ)) :
     graphTheory ⊢ translatedSentence φ := by
   apply Theory.Proof.complete
   apply consequence_iff_eq.mpr
@@ -36,11 +41,11 @@ theorem graphTheory_proves_translation {φ : ArithmeticSentence}
   let env := fun _ : Nat => Classical.choice inhabited
   have zfc := sourceModel.zfc
   obtain ⟨w,omega⟩ := zfc.omega env
-  let D : OmegaDomain (ClassAxioms.from_ordinary zfc) inhabited := ⟨w,omega⟩
+  let D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inhabited := ⟨w,omega⟩
   obtain ⟨rep,_⟩ := C.asPoint_onto (env 0)
   obtain ⟨Γ,axioms,proof⟩ := source
-  have reads : Turing.Logic.FirstOrder.eval C.mem (Turing.Logic.FirstOrder.readArithmetic φ) env :=
-    Turing.Logic.FirstOrder.NDSemantics.sound C.mem proof env (fun p hp => sourceModel p (axioms p hp) env)
+  have reads : Turing.Logic.Membership.eval C.mem (Turing.Logic.FirstOrder.readArithmetic φ) env :=
+    Turing.Logic.Membership.sound C.mem proof env (fun p hp => sourceModel p (axioms p hp) env)
   have truth := (Turing.Logic.FirstOrder.readArithmetic_eval D φ env).mp reads
   have checked := (translatedSentence_reads C D φ rep).mpr truth
   change @Semiformula.Evalb GraphLanguage A 0 (graphStructure (A := A)) ![] (translatedSentence φ) at checked
@@ -48,13 +53,13 @@ theorem graphTheory_proves_translation {φ : ArithmeticSentence}
   exact checked
 
 theorem arithmeticTheory_absorb {φ : ArithmeticSentence}
-    (proved : Turing.Logic.FirstOrder.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ)) : arithmeticTheory ⊢ φ :=
+    (proved : Turing.Theory.I3.ZFCI3Provable (Turing.Logic.FirstOrder.readArithmetic φ)) : arithmeticTheory ⊢ φ :=
   arithmeticTheory_admits (graphTheory_proves_translation proved)
 
 theorem arithmeticTheory_extends_pa : 𝗣𝗔 ⪯ arithmeticTheory :=
   FFL.Entailment.weakerThan_iff.mpr fun pa => arithmeticTheory_absorb (source_reads_pa pa)
 
-theorem arithmeticTheory_consistent (source : Turing.Logic.FirstOrder.ZFCI3Consistent) :
+theorem arithmeticTheory_consistent (source : Turing.Theory.I3.ZFCI3Consistent) :
     FFL.Entailment.Consistent arithmeticTheory := by
   have unproved := equational_underivability_of_consistency source
   obtain ⟨A,nonempty,structure',equal,model⟩ :=
@@ -68,7 +73,7 @@ theorem arithmeticTheory_consistent (source : Turing.Logic.FirstOrder.ZFCI3Consi
   let env := fun _ : Nat => Classical.choice inh
   have zfc := sourceModel.zfc
   obtain ⟨w,omega⟩ := zfc.omega env
-  let D : OmegaDomain (ClassAxioms.from_ordinary zfc) inh := ⟨w,omega⟩
+  let D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inh := ⟨w,omega⟩
   obtain ⟨rep,_⟩ := C.asPoint_onto (env 0)
   letI : D.Points↓[ℒₒᵣ] ⊧* arithmeticTheory := models_theory_iff.mpr fun p member => by
     obtain ⟨original,certificate,rfl,accepted⟩ := Turing.Arithmetic.Craig.unpad graphCertificates member

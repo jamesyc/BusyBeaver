@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.ModelProgram
 public import Turing.Search.Arithmetic.ProgramEquivalence
+
+open Turing.Arithmetic.InternalTrace (Chain tabulateVector)
 @[expose] public section
 
 open Turing
 namespace I3_276.ModelSearch
 open Turing.Equations Turing.Machine.Packed Turing.Compiler
-open Turing.Equations.Arithmetic (Chain tabulateVector)
 open Source
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -24,8 +25,8 @@ private theorem chain_drop {e : M → M → Prop} {n a b : M} (w : Chain e (n+1)
     rw [eq _ (h.trans (lt_add_one _)),eq _ (by simpa only [add_comm] using add_lt_add_right h 1)]
     exact steps (i+1) (by simpa only [add_comm] using add_lt_add_right h 1)
 
-private theorem inner_extract {body : Program} {u v : M} {flow : Compiler.Flow} (closed : body.closed)
-    (h : (.seq body (continue_ 1) : Program).Runs flow u v)
+private theorem inner_extract {body : (Program (Fin 12))} {u v : M} {flow : Compiler.Flow} (closed : body.closed)
+    (h : (.seq body (continue_ 1) : (Program (Fin 12))).Runs flow u v)
     (kind : flow = .repeatAt 0 ∨ flow = .normal) :
     flow = .repeatAt 0 ∧ body.Runs .normal u v := by
   obtain ⟨n,last,walk,end_⟩ := h
@@ -44,9 +45,9 @@ private theorem inner_extract {body : Program} {u v : M} {flow : Compiler.Flow} 
     · exact ⟨rfl,cont.2 ▸ first⟩
     · cases (show Compiler.Flow.normal = .repeatAt 1 from cont.1)
 
-theorem peel {r : Register} {body : Program} (closed : body.closed) (s : Store M) {t : M}
-    (run : (whilePositive r body).Runs .normal (s.set r (s r+1)).code t) :
-    ∃ middle, body.Runs .normal s.code middle ∧ (whilePositive r body).Runs .normal middle t := by
+theorem peel {r : (Fin 12)} {body : (Program (Fin 12))} (closed : body.closed) (s : (Store M (Fin 12))) {t : M}
+    (run : (whileDecrementing r body).Runs .normal (s.set r (s r+1)).code t) :
+    ∃ middle, body.Runs .normal s.code middle ∧ (whileDecrementing r body).Runs .normal middle t := by
   let raised := s.set r (s r+1)
   have nonzero : raised r ≠ 0 := by simp [raised]
   have reduce : raised.set r (raised r - 1) = s := by simp [raised,Store.set_set,Store.set_same]

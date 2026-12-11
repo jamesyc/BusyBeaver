@@ -5,7 +5,8 @@ public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Z.Z
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Graphs.DefinableGraphs
 public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Graphs.DefinableClosure
@@ -14,8 +15,12 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure
 
@@ -41,7 +46,7 @@ theorem levy_empty {γ X : V} (positive : (∅ : V) ∈ γ) : (∅ : V) ∈ levy
   simp only [domain_empty]
   exact ⟨∅,positive,∅,by simp,by simp⟩
 
-theorem levy_insert {γ : Ordinal V} (closed : RankStatement.SuccClosed γ) {X p i x y : V}
+theorem levy_insert {γ : Ordinal V} (closed : Turing.SetTheory.Rank.SuccClosed γ) {X p i x y : V}
     (condition : p ∈ levy (γ : V) X) (hi : i ∈ (γ : V)) (hx : x ∈ X) (hy : y ∈ x)
     (fresh : (⟨i,x⟩ₖ : V) ∉ domain p) :
     insert (⟨(⟨i,x⟩ₖ : V),y⟩ₖ : V) p ∈ levy (γ : V) X := by
@@ -101,7 +106,7 @@ theorem levy_fresh_index {γ : Ordinal V} (cardinal : ∀ α ∈ (γ : V), ¬∃
 
 /-- The two dense requirements of a collapse column: fill a fixed slot
 and put a fixed member of x somewhere in that column. -/
-theorem levy_column_dense {γ : Ordinal V} (closed : RankStatement.SuccClosed γ)
+theorem levy_column_dense {γ : Ordinal V} (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (cardinal : ∀ α ∈ (γ : V), ¬∃ f ∈ (γ : V) ^ α, range f = (γ : V))
     {X p i x y : V} (condition : p ∈ levy (γ : V) X) (hi : i ∈ (γ : V)) (hx : x ∈ X) (hy : y ∈ x) :
     ∃ q ∈ levy (γ : V) X, p ⊆ q ∧ (⟨i,x⟩ₖ : V) ∈ domain q ∧

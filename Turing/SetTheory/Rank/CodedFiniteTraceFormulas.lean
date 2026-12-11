@@ -8,7 +8,9 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement.Trace
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement.Trace
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
 
@@ -99,4 +101,4 @@ theorem relative_power (family : TruthSets E D U C) (transitive : IsTransitive D
     rw [← same x xi, ← same y yi]
     exact powerSet (k i)
 
-end Turing.Theory.I0.Iteration.RankStatement.Trace
+end Turing.SetTheory.RankStatement.Trace

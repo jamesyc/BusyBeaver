@@ -1,7 +1,10 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Equations.Guarded.RankPreservation
 public import Turing.Equations.Guarded.Ground
 public import Turing.Equations.EquationModelLaws
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing.Rewriting
@@ -12,9 +15,9 @@ open Turing.Equations Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
 open Turing.SquareRepresentation Turing.Equations.Guarded.Templates
 
 variable {V : Type} {E G : V → V → Prop}
-variable (L : ClassAxioms E G) (inhabited : Nonempty V)
+variable (L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)) (inhabited : Nonempty V)
 
-local notation "Ctx" => (L.context inhabited)
+local notation "Ctx" => (L.contextWithChoice inhabited)
 local notation "R" => ClassRelation E G
 local infixl:70 " ⋆ " => ClassRelation.product
 
@@ -95,12 +98,12 @@ theorem eval_guarded (stage j : V) : (t : RawTerm) → Guarded t →
 termination_by t _ => sizeOf t
 decreasing_by have h := List.sizeOf_lt_of_mem mem; simp_wf; omega
 
-theorem guarded_preserved {w height stage j : V} (omega : Internal.Omega E w)
+theorem guarded_preserved {w height stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
     (rank : (Ctx).Rank height stage)
     (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j)
+    (elementary : Internal.InternallyElementaryOn E w stage j)
     (t : RawTerm) (safe : Guarded t) {x y u v : V}
-    (left : Internal.At E j x u) (right : Internal.At E j y v)
+    (left : Turing.SetTheory.Arithmetic.At E j x u) (right : Turing.SetTheory.Arithmetic.At E j y v)
     (edge : ((algebra L inhabited stage j).evalRaw t).holds x y) :
     ((algebra L inhabited stage j).evalRaw t).holds u v := by
   let D := fun z => E z stage
@@ -112,7 +115,7 @@ theorem guarded_preserved {w height stage j : V} (omega : Internal.Omega E w)
   let graph (a : RankPreservation.In D) := mapping.1.1 a.val a.property
   let f (a : RankPreservation.In D) : RankPreservation.In D :=
     ⟨Classical.choose (graph a), mapping.2 _ a.property _ (Classical.choose_spec (graph a)).1⟩
-  have hf (a : RankPreservation.In D) : Internal.At E j a.val (f a).val :=
+  have hf (a : RankPreservation.In D) : Turing.SetTheory.Arithmetic.At E j a.val (f a).val :=
     (Classical.choose_spec (graph a)).1
   have ux : (f ix).val = u := ((Classical.choose_spec (graph ix)).2 _ left).symm
   have vy : (f iy).val = v := ((Classical.choose_spec (graph iy)).2 _ right).symm
@@ -152,10 +155,10 @@ private theorem meet_top : (ClassRelation.top : R).meet ClassRelation.top = Clas
   ClassRelation.ext fun _ _ => ⟨fun _ => trivial, fun _ => ⟨trivial, trivial⟩⟩
 
 open Manifest in
-theorem models {w height stage j : V} (omega : Internal.Omega E w)
-    (rank : (Ctx).Rank height stage) (limit : Internal.Inductive E height)
+theorem models {w height stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
+    (rank : (Ctx).Rank height stage) (limit : Turing.SetTheory.Arithmetic.Inductive E height)
     (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j) (minimum : ClassMinimum E G) :
+    (elementary : Internal.InternallyElementaryOn E w stage j) (minimum : ClassMinimum E G) :
     (algebra L inhabited stage j).Models := by
   let old := EquationModel.algebra L inhabited stage j
   have oldModel : old.Models preceding :=
@@ -295,11 +298,11 @@ theorem models {w height stage j : V} (omega : Internal.Omega E w)
   · rfl
 
 include L inhabited in
-theorem underivability {w height stage j x y : V} (omega : Internal.Omega E w)
-    (rank : (Ctx).Rank height stage) (limit : Internal.Inductive E height)
+theorem underivability {w height stage j x y : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
+    (rank : (Ctx).Rank height stage) (limit : Turing.SetTheory.Arithmetic.Inductive E height)
     (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j) (minimum : ClassMinimum E G)
-    (edge : Internal.At E j x y) (different : x ≠ y) :
+    (elementary : Internal.InternallyElementaryOn E w stage j) (minimum : ClassMinimum E G)
+    (edge : Turing.SetTheory.Arithmetic.At E j x y) (different : x ≠ y) :
     ¬ Derives (.app 1 []) (.app 0 []) := by
   let M := algebra L inhabited stage j
   have isModel := models L inhabited omega rank limit mapping elementary minimum

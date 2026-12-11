@@ -5,6 +5,8 @@ public import ZF171.Logic.FoundationOmega
 public import Turing.SetTheory.Omega.Peano
 public import Turing.Theory.ZF.Foundation.Models.ZF
 
+open Turing.Logic.Membership
+
 /-! Identify the native FFL semiring on internal ω with the arithmetic carrier
 used to construct set-coded finite tape histories. -/
 

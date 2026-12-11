@@ -4,12 +4,14 @@ public import Turing.Logic.TapeFormulas
 public import Turing.SetTheory.BinaryHistory
 public import Mathlib.Data.Fin.Embedding
 
+open Turing.Logic.Membership
+
 /-! A finite partial table and two membership predicates compile to a closed
 sentence about model-internal time and tape stacks. -/
 
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary (Transition)
@@ -17,7 +19,7 @@ open Turing.Machine.Binary (Transition)
 /-- A successful row tests its source state and scanned bit, then performs
 its write and move. The destination code may be outside the source states. -/
 def successfulRow (source : Nat) (read write right : Bool) (next : Nat)
-    (s t : Levels) : SetFormula :=
+    (s t : Levels) : UncheckedSetFormula :=
   both (numeral source s.state) (move read write right next s t)
 
 theorem scope_successfulRow (source : Nat) (read write right : Bool) (next : Nat)
@@ -30,14 +32,14 @@ theorem holds_successfulRow (source : Nat) (read write right : Bool) (next : Nat
     (hs : inScope d s) (ht : inScope d t) :
     holds E (successfulRow source read write right next s t) d env default ↔
       Numeral E source (levelValue env s).state ∧
-        Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
+        Turing.Logic.FirstOrder.Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
   simp only [successfulRow, holds_both, holds_numeral _ hs.1, holds_move _ _ _ _ hs ht, levelValue]
 
 variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
 
 /-- List transitions in input enumeration order, with false before true. An
 undefined table entry contributes falsity to the disjunction. -/
-def binaryStep (s t : Levels) : SetFormula :=
+def binaryStep (s t : Levels) : UncheckedSetFormula :=
   anyOf (states.map fun q => anyOf ([false, true].map fun read =>
     match table q read with
     | none => falsity
@@ -52,7 +54,7 @@ theorem scope_binaryStep {s t : Levels} {d : Nat} (hs : inScope d s) (ht : inSco
   | none => exact scope_falsity d
   | some a => exact scope_successfulRow _ _ _ _ _ hs ht
 
-theorem holds_anyOf_map {A : Type} (xs : List A) (f : A → SetFormula)
+theorem holds_anyOf_map {A : Type} (xs : List A) (f : A → UncheckedSetFormula)
     {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V} :
     holds E (anyOf (xs.map f)) d env default ↔ ∃ a ∈ xs, holds E (f a) d env default := by
   induction xs with
@@ -77,15 +79,15 @@ theorem holds_binaryStep (covers : ∀ q, q ∈ states) {V : Type u} {E : V → 
     cases direction <;> simp [holds_successfulRow _ _ _ _ _ hs ht]
 
 /-- Read all three configuration coordinates at one time in the history. -/
-def atConfiguration (graphs : Levels) (time : Nat) (body : Levels → SetFormula) : SetFormula :=
+def atConfiguration (graphs : Levels) (time : Nat) (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
   someConfig fun c => allOf [graphValue graphs.state time c.state,
     graphValue graphs.left time c.left, graphValue graphs.right time c.right, body c]
 
 /-- There are graph values for the initial configuration at zero, an edge
 between each time and its successor up to the last time, and a terminal
 configuration at the last time. The initial template also receives zero. -/
-def binaryHistory (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula) :
-    SetFormula :=
+def binaryHistory (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula) :
+    UncheckedSetFormula :=
   someSet fun k => someSet fun dom => someSet fun z => someConfig fun graphs =>
     allOf [natObject k, successor k dom, empty z,
       functionOn graphs.state dom, functionOn graphs.left dom, functionOn graphs.right dom,
@@ -95,7 +97,7 @@ def binaryHistory (initial : Nat → Levels → SetFormula) (terminal : Levels �
           atConfiguration graphs j fun t => binaryStep states code table s t),
       atConfiguration graphs k terminal]
 
-theorem binaryHistory_closed (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula)
+theorem binaryHistory_closed (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula)
     (initialScope : ∀ {d z c}, z < d → inScope d c → Scoped d (initial z c))
     (terminalScope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
     Closed (binaryHistory states code table initial terminal 0) := by
@@ -106,7 +108,7 @@ theorem binaryHistory_closed (initial : Nat → Levels → SetFormula) (terminal
     terminalScope, scope_binaryStep states code table, and_self]
 
 theorem eval_binaryHistory (covers : ∀ q, q ∈ states)
-    (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula)
+    (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula)
     (initialScope : ∀ {d z c}, z < d → inScope d c → Scoped d (initial z c))
     (terminalScope : ∀ {d c}, inScope d c → Scoped d (terminal c))
     {V : Type u} (E : V → V → Prop) (valuation : Nat → V)
@@ -128,7 +130,7 @@ theorem eval_binaryHistory (covers : ∀ q, q ∈ states)
 
 /-- The standard enumeration and inclusion into naturals for finite labels. -/
 def finBinaryHistory {n : Nat} (table : Transition (Fin n))
-    (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula) : Formula :=
+    (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula) : Formula :=
   binaryHistory (List.finRange n) Fin.valEmbedding table initial terminal 0
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

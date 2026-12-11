@@ -2,6 +2,8 @@ module
 public import Turing.Calibration.Truth.TruthDecoding
 public import Turing.Arithmetic.SetValuedRecursion
 import Mathlib.Tactic.FinCases
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

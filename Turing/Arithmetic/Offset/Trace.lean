@@ -15,52 +15,54 @@ both lengths belong to the arithmetic model. -/
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
 
+open Turing.Machine.Offset
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-def traceBlueprint (table : Nat) : PR.Blueprint 1 :=
+def traceBlueprint (table : Table) : PR.Blueprint 1 :=
   iterationBlueprint (tickDef table)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable def traceConstruction (table : Nat) : PR.Construction V (traceBlueprint table) :=
+noncomputable def traceConstruction (table : Table) : PR.Construction V (traceBlueprint table) :=
   iterationConstruction (tickDef table) (modelTick table) (tickDef_eval table)
 
-noncomputable def trace (table : Nat) (n start : V) : V :=
+noncomputable def trace (table : Table) (n start : V) : V :=
   (traceConstruction table).result ![start] n
 
-theorem trace_eval (table : Nat) (endState n start : V) :
+theorem trace_eval (table : Table) (endState n start : V) :
     (traceBlueprint table).resultDef.val.Evalb ![endState,n,start] ↔ endState = trace table n start := by
   simp only [(traceConstruction table).result_defined_iff, Matrix.cons_val_zero,
     Matrix.cons_val_succ, trace]
   rfl
 
-@[simp] theorem trace_zero (table : Nat) (start : V) : trace table (0 : V) start = start := by
+@[simp] theorem trace_zero (table : Table) (start : V) : trace table (0 : V) start = start := by
   change (traceConstruction table).result ![start] 0 = start
   rw [PR.Construction.result_zero]
   rfl
 
-@[simp] theorem trace_succ (table : Nat) (n start : V) :
+@[simp] theorem trace_succ (table : Table) (n start : V) :
     trace table (n + 1) start = modelTick table (trace table n start) := by
   rw [trace, PR.Construction.result_succ]
   rfl
 
-theorem trace_defined (table : Nat) : 𝚺ᴬ₁-Function₂[V] (trace table) via (traceBlueprint table).resultDef := by
+theorem trace_defined (table : Table) : 𝚺ᴬ₁-Function₂[V] (trace table) via (traceBlueprint table).resultDef := by
   refine .mk fun v => ?_
   rw [Matrix.fun_eq_vec_three v]
   exact trace_eval table _ _ _
 
-@[definability] instance trace_definable (table : Nat) : 𝚺ᴬ₁-Function₂[V] (trace table) :=
+@[definability] instance trace_definable (table : Table) : 𝚺ᴬ₁-Function₂[V] (trace table) :=
   (trace_defined table).to_definable
 
-theorem trace_add (table : Nat) (start m n : V) :
+theorem trace_add (table : Table) (start m n : V) :
     trace table (m + n) start = trace table n (trace table m start) := by
   induction n using ISigma1.sigma1_succ_induction with
   | zero => simp
   | succ n ih => rw [← add_assoc, trace_succ, trace_succ, ih]
   | hP => definability
 
-theorem blankTime_defined (table : Nat) :
+theorem blankTime_defined (table : Table) :
     𝚺ᴬ₁-Function₁[V] (atTime table) via (machineBlueprint table).resultDef := by
   refine .mk fun v => ?_
   have args : (fun i : Fin 0 => v i.succ.succ) = (![] : Fin 0 → V) := by
@@ -69,25 +71,25 @@ theorem blankTime_defined (table : Nat) :
   have one : Fin.succ (0 : Fin 1) = (1 : Fin 2) := by decide
   simp only [(machineConstruction table).result_defined_iff, atTime, args, one]
 
-@[definability] instance blankTime_definable (table : Nat) : 𝚺ᴬ₁-Function₁[V] (atTime table) :=
+@[definability] instance blankTime_definable (table : Table) : 𝚺ᴬ₁-Function₁[V] (atTime table) :=
   (blankTime_defined table).to_definable
 
-theorem trace_from_blank (table : Nat) (n : V) : trace table n (0 : V) = atTime table n := by
+theorem trace_from_blank (table : Table) (n : V) : trace table n (0 : V) = atTime table n := by
   induction n using ISigma1.sigma1_succ_induction with
   | zero => simp
   | succ n ih => simp [ih]
   | hP => definability
 
-def Terminal (table : Nat) (state : V) : Prop :=
+def Terminal (table : Table) (state : V) : Prop :=
   modelDigit table (π₁ state) (π₂ (π₂ state)) = 0
 
-theorem tick_terminal {table : Nat} {state : V} (terminal : Terminal table state) :
+theorem tick_terminal {table : Table} {state : V} (terminal : Terminal table state) :
     modelTick table state = state := by
   unfold modelTick
   dsimp only
   exact ite_eq_left terminal
 
-theorem trace_terminal {table : Nat} {state : V} (terminal : Terminal table state) (n : V) :
+theorem trace_terminal {table : Table} {state : V} (terminal : Terminal table state) (n : V) :
     trace table n state = state := by
   induction n using ISigma1.sigma1_succ_induction with
   | zero => exact trace_zero table state
@@ -97,7 +99,7 @@ theorem trace_terminal {table : Nat} {state : V} (terminal : Terminal table stat
 /-- Advancing the clock leaves the existence of a halting witness equivalent
 in any arithmetic model. The clock remains at the terminal configuration
 when the chosen prefix already contains a halt. -/
-theorem halts_after_prefix (table : Nat) (m : V) :
+theorem halts_after_prefix (table : Table) (m : V) :
     (haltsDef table).val.Evalb (![] : Fin 0 → V) ↔
       ∃ n : V, Terminal table (trace table n (trace table m (0 : V))) := by
   rw [haltsDef_eval]

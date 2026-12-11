@@ -4,12 +4,16 @@ public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Classes.Coded.SetOperations
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open RankStage Turing.Theory.I0.Iteration
+open Turing.SetTheory.RankStage
 open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver mem_functionGraphOver functionGraphOver_apply functionGraphOver_function historySpace mem_historySpace boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -55,13 +59,13 @@ private theorem mem_membershipTable (W f p : V) : p ∈ membershipTable W f ↔
 private theorem membershipTable_subset (W f : V) : membershipTable W f ⊆ W :=
   fun p hp => ((mem_membershipTable W f p).mp hp).1
 
-private theorem decode_row (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {A f : V}
+private theorem decode_row (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {A f : V}
     (indices : A ⊆ cumulativeLevel (γ : V)) (function : f ∈ cumulativeLevel (γ.succ : V) ^ A)
     {i z : V} (value : (⟨i, z⟩ₖ : V) ∈ f) :
     (boundedPreimage (cumulativeLevel (γ : V)) (membershipTable (cumulativeLevel (γ : V)) f) ({i} : V) : V) = z := by
   letI : IsFunction f := IsFunction.of_mem function
   obtain ⟨hi, hz⟩ := mem_of_mem_functions function value
-  have zBound := mem_power_iff.mp (level_succ γ ▸ hz)
+  have zBound := mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ ▸ hz)
   apply mem_ext_iff.mpr
   intro w
   simp only [mem_boundedPreimage, mem_singleton_iff, exists_eq_left, at_iff_mem_kpair, mem_membershipTable]
@@ -80,12 +84,12 @@ local notation "Point" => ConstructiblePoint base
 /-- A sequence of carrier elements indexed inside the lower rank belongs
 to the constructible class. Its membership table is a subset of the lower
 rank, and the class decodes each value using a bounded inverse image. -/
-theorem carrier_histories_in_class (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {A f : V}
+theorem carrier_histories_in_class (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {A f : V}
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V))) (indices : A ⊆ cumulativeLevel (γ : V))
     (function : f ∈ cumulativeLevel (γ.succ : V) ^ A) : RelativeConstructible base f := by
   let W := cumulativeLevel (γ : V)
   let X := cumulativeLevel (γ.succ : V)
-  have powX : X = ℘ W := level_succ γ
+  have powX : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
   let members : V := membershipTable W f
   have insideX (S : V) (included : S ⊆ W) : RelativeConstructible base S := by
     have member : S ∈ X := powX.symm ▸ mem_power_iff.mpr included
@@ -123,14 +127,14 @@ theorem carrier_histories_in_class (γ : Ordinal V) (closed : RankStatement.Succ
 
 /-- The carrier and an index set enumerate the internal history space
 of carrier-valued functions. The enumeration lives in the same class. -/
-theorem carrier_enumerates_histories_decoding (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_enumerates_histories_decoding (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V))) (height : Point)
     (indices : ∀ n ∈ height, n.val ⊆ cumulativeLevel (γ : V)) :
     let X : Point := ⟨cumulativeLevel (γ.succ : V), carrier⟩
     ∃ g ∈ (historySpace height X) ^ (X ×ˢ height), range g = historySpace height X ∧ HistoryDecoderChart (⋃ˢ X) X height g := by
   let X : Point := ⟨cumulativeLevel (γ.succ : V), carrier⟩
   let W := cumulativeLevel (γ : V)
-  have power : X.val = ℘ W := level_succ γ
+  have power : X.val = ℘ W := Turing.SetTheory.Rank.level_succ γ
   have lowerInside : W ∈ X.val := power.symm ▸ self_mem_power W
   let lower : Point := ⟨W, class_mem carrier lowerInside⟩
   let reads (code i : Point) := boundedPreimage lower code ({i} : Point)
@@ -227,7 +231,7 @@ theorem carrier_enumerates_histories_decoding (γ : Ordinal V) (closed : RankSta
       exact (atGraph (⟨c,n⟩ₖ : Point) f).mpr ⟨mem_prod_iff.mpr ⟨c, hc, n, hn, rfl⟩,
         mem_historySpace.mpr ⟨n, hn, hit.1⟩, c, hc, n, hn, rfl, hit⟩
 
-theorem carrier_enumerates_histories (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_enumerates_histories (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V))) (height : Point)
     (indices : ∀ n ∈ height, n.val ⊆ cumulativeLevel (γ : V)) :
     let X : Point := ⟨cumulativeLevel (γ.succ : V), carrier⟩
@@ -235,7 +239,7 @@ theorem carrier_enumerates_histories (γ : Ordinal V) (closed : RankStatement.Su
   obtain ⟨g, fn, onto, _⟩ := carrier_enumerates_histories_decoding γ closed carrier height indices
   exact ⟨g, fn, onto⟩
 
-theorem carrier_enumerates_finite_sequences (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_enumerates_finite_sequences (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V))
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V))) :
     let X : Point := ⟨cumulativeLevel (γ.succ : V), carrier⟩
@@ -245,7 +249,7 @@ theorem carrier_enumerates_finite_sequences (γ : Ordinal V) (closed : RankState
   have inOmega : n.val ∈ (ω : V) := by simpa only [class_omega_val] using (show n.val ∈ (ω : Point).val from hn)
   exact subset_trans ((show IsOrdinal (ω : V) from inferInstance).toIsTransitive.transitive _ inOmega) naturals
 
-theorem carrier_enumerates_finite_sequences_decoding (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_enumerates_finite_sequences_decoding (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V))
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V))) :
     let X : Point := ⟨cumulativeLevel (γ.succ : V), carrier⟩
@@ -256,4 +260,4 @@ theorem carrier_enumerates_finite_sequences_decoding (γ : Ordinal V) (closed : 
   have inOmega : n.val ∈ (ω : V) := by simpa only [class_omega_val] using (show n.val ∈ (ω : Point).val from hn)
   exact subset_trans ((show IsOrdinal (ω : V) from inferInstance).toIsTransitive.transitive _ inOmega) naturals
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

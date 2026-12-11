@@ -43,10 +43,10 @@ instance level_definable : ℒₛₑₜ-function₂[V] level := by
   exact defined.to_definable
 
 theorem level_zero (A : V) : level 0 A=A := construction.result_zero ![A]
-theorem level_succ {n : V} (hn : n∈(ω : V)) (A : V) : level (succ n) A=grow (level n A) :=
+theorem Turing.SetTheory.Rank.level_succ {n : V} (hn : n∈(ω : V)) (A : V) : level (succ n) A=grow (level n A) :=
   construction.result_succ ![A] hn
 theorem level_in_next {n : V} (hn : n∈(ω : V)) (A : V) : level n A⊆level (succ n) A := by
-  intro x hx; rw [level_succ hn,mem_grow]; exact .inl hx
+  intro x hx; rw [Turing.SetTheory.Rank.level_succ hn,mem_grow]; exact .inl hx
 
 noncomputable def hull (A : V) : V := ⋃ˢ repl (fun n => level n A) (by definability) ω
 theorem mem_hull (A x : V) : x∈hull A ↔ ∃ n∈(ω : V), x∈level n A := by
@@ -71,7 +71,7 @@ theorem pair_mem {A x y : V} (hx : x∈hull A) (hy : y∈hull A) : doubleton x y
   obtain ⟨n,hn,xn⟩ := (mem_hull A x).mp hx
   obtain ⟨m,hm,ym⟩ := (mem_hull A y).mp hy
   have build (k : V) (hk : k∈(ω : V)) (xk : x∈level k A) (yk : y∈level k A) : doubleton x y∈hull A :=
-    (mem_hull A _).mpr ⟨succ k,ω_succ_closed hk,(level_succ hk A).symm ▸
+    (mem_hull A _).mpr ⟨succ k,ω_succ_closed hk,(Turing.SetTheory.Rank.level_succ hk A).symm ▸
       (mem_grow _ _).mpr (.inr ⟨x,xk,y,yk,rfl⟩)⟩
   rcases IsOrdinal.ω.trichotomy n hn m hm with less|same|more
   · exact build m hm (level_mono A m hm n (mem_succ_iff.mpr (.inr less)) x xn) ym
@@ -86,7 +86,7 @@ theorem induction (A : V) (P : V → Prop) (defined : ℒₛₑₜ-predicate P)
     · definability
     · simpa only [level_zero] using base
     · intro n hn ih x hx
-      rw [level_succ hn,mem_grow] at hx
+      rw [Turing.SetTheory.Rank.level_succ hn,mem_grow] at hx
       rcases hx with old|⟨a,ha,b,hb,rfl⟩
       · exact ih x old
       · exact step a ((mem_hull A a).mpr ⟨n,hn,ha⟩) b ((mem_hull A b).mpr ⟨n,hn,hb⟩) (ih a ha) (ih b hb)

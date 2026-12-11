@@ -1,6 +1,8 @@
 module
 public import I0_387.Arithmetic.At
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 namespace I0_387Native.Program
 open Turing.Machine.Offset Turing.ArithmeticMachine.Offset I0_387Native.Physical
@@ -24,14 +26,14 @@ private theorem AtPhysical.stop {start : V} {a s}
   obtain ⟨m,halted⟩ := implements row (s := s) (c := fullFrame a gap left (layout s)) ⟨gap,left,rfl⟩
   exact ⟨n+m,by rwa [trace_add,ran]⟩
 
-def StepClosed (p q : Program Nat) (r : Nat × Nat → Prop) : Prop :=
+def StepClosed (p q : Program Nat Nat) (r : Nat × Nat → Prop) : Prop :=
   ∀ x, r x → ∀ op, p x.1 = some op → op ≠ .halt →
     ∃ next, successors p q x = some next ∧ ∀ y ∈ next, r y
 
-theorem step_closed {p q : Program Nat} {r : Nat × Nat → Prop}
+theorem step_closed {p q : Program Nat Nat} {r : Nat × Nat → Prop}
     (closed : Closed p q r) : StepClosed p q r := fun x member _ _ _ => closed x member
 
-variable {nodes : List (Nat × Nat)} {p : Program Nat}
+variable {nodes : List (Nat × Nat)} {p : Program Nat Nat}
 variable (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
 include closed
 
@@ -47,7 +49,7 @@ theorem At.increment {start : V} {a b i s} (here : At nodes start a s)
     exact ⟨_,related _ (by simp),run.move physical rfl⟩
 
 theorem At.decrement_zero {start : V} {a b c i s} (here : At nodes start a s)
-    (row : p a = some (.dec i b c)) (zero : s i = 0) : At nodes start c s := by
+    (row : p a = some (.dec i c b)) (zero : s i = 0) : At nodes start c s := by
   obtain ⟨actual,member,run⟩ := here
   obtain ⟨next,ok,related⟩ := closed (a,actual) member _ row (by simp)
   cases physical : I0_387.physicalStep actual with
@@ -55,11 +57,11 @@ theorem At.decrement_zero {start : V} {a b c i s} (here : At nodes start a s)
   | some op =>
     cases op <;> simp [successors,row,physical] at ok
     obtain ⟨rfl,rfl⟩ := ok
-    rename_i yes no
-    exact ⟨no,related _ (by simp),run.move physical (by simp [nextState,zero])⟩
+    rename_i zeroTarget positiveTarget
+    exact ⟨zeroTarget,related _ (by simp),run.move physical (by simp [nextState,zero])⟩
 
 theorem At.decrement_positive {start value : V} {a b c i s} (here : At nodes start a s)
-    (row : p a = some (.dec i b c)) (positive : s i = value+1) :
+    (row : p a = some (.dec i c b)) (positive : s i = value+1) :
     At nodes start b (write s i value) := by
   obtain ⟨actual,member,run⟩ := here
   obtain ⟨next,ok,related⟩ := closed (a,actual) member _ row (by simp)
@@ -68,8 +70,8 @@ theorem At.decrement_positive {start value : V} {a b c i s} (here : At nodes sta
   | some op =>
     cases op <;> simp [successors,row,physical] at ok
     obtain ⟨rfl,rfl⟩ := ok
-    rename_i yes no
-    exact ⟨yes,related _ (by simp),run.move physical (by simp [nextState,positive])⟩
+    rename_i zeroTarget positiveTarget
+    exact ⟨positiveTarget,related _ (by simp),run.move physical (by simp [nextState,positive])⟩
 
 omit closed in
 theorem At.stop (checked : Closed p I0_387.physicalStep (fun n => n ∈ nodes)) {start : V} {a s} (here : At nodes start a s)

@@ -2,6 +2,8 @@ module
 
 public import Turing.Theory.ZF.Basic
 
+open Turing.Logic.Membership
+
 /-! Compositional construction of closed formulas. The bound carried by each
 node prevents free-variable capture when the halting sentence is assembled. -/
 

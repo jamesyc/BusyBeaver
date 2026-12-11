@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Filters.FilterReading
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration
@@ -25,7 +27,7 @@ def namedArguments (n : Nat) : Semisentence FilterLanguage n :=
 
 /-- Interpret a membership template on named point representatives.
 The guard ensures that each argument has a well-defined point value. -/
-def namedMembership (n : Nat) (φ : Turing.Logic.FirstOrder.Formula) : Semisentence FilterLanguage n :=
+def namedMembership (n : Nat) (φ : Turing.Logic.Membership.Formula) : Semisentence FilterLanguage n :=
   namedArguments n ⋏ interpretMembership φ representativeTerms
 
 section Semantics
@@ -41,21 +43,21 @@ theorem named_argument_eval {n : Nat} (arg : Fin n) (env : Fin n → A) :
   simpa [Semiformula.Operator.operator,Semiformula.eval_substs,Semiterm.val,
     Function.comp_def,Matrix.constant_eq_singleton,Fin.forall_fin_one] using point
 
-theorem namedMembership_eval {n : Nat} {φ : Turing.Logic.FirstOrder.Formula} (bound : Turing.Logic.FirstOrder.Bound φ n)
+theorem namedMembership_eval {n : Nat} {φ : Turing.Logic.Membership.Formula} (bound : Turing.Logic.Membership.Bound φ n)
     (env : Fin n → A) (default : C.Representative) :
     (namedMembership n φ).Evalb env ↔
       ∃ v : Fin n → C.Representative, (∀ i, (v i).val.val = env i) ∧
-        Turing.Logic.FirstOrder.eval C.mem φ (fun i => if inside : i < n then C.asPoint (v ⟨i,inside⟩) else C.asPoint default) := by
+        Turing.Logic.Membership.eval C.mem φ (fun i => if inside : i < n then C.asPoint (v ⟨i,inside⟩) else C.asPoint default) := by
   let extend := fun (v : Fin n → C.Representative) (i : Nat) =>
     if inside : i < n then v ⟨i,inside⟩ else default
   have readings (v : Fin n → C.Representative) (same : ∀ i, (v i).val.val = env i) :
       (interpretMembership φ representativeTerms).Evalb env ↔
-        Turing.Logic.FirstOrder.eval C.mem φ (fun i => if inside : i < n then C.asPoint (v ⟨i,inside⟩) else C.asPoint default) := by
+        Turing.Logic.Membership.eval C.mem φ (fun i => if inside : i < n then C.asPoint (v ⟨i,inside⟩) else C.asPoint default) := by
     have values : ∀ i, i < n → (representativeTerms i).valb env = (extend v i).val.val := by
       intro i inside
       simp [representativeTerms,extend,inside,Semiterm.valb,Semiterm.val,same]
     have h := interpretMembership_eval C φ bound representativeTerms env (extend v) values
-    exact h.trans (Iff.of_eq (congrArg (Turing.Logic.FirstOrder.eval C.mem φ) (funext fun i => by
+    exact h.trans (Iff.of_eq (congrArg (Turing.Logic.Membership.eval C.mem φ) (funext fun i => by
       by_cases inside : i < n <;> simp [extend,inside])))
   change ((namedArguments n).Evalb env ∧ (interpretMembership φ representativeTerms).Evalb env) ↔ _
   constructor
@@ -75,21 +77,21 @@ def pointLevels {n : Nat} (points : Fin n → C.Representative) (default : C.Rep
     Nat → C.Domain := fun i =>
   if inside : i < n then C.asPoint (points ⟨n-(i+1),by omega⟩) else C.asPoint default
 
-theorem namedSetFormula_eval {n : Nat} (p : Turing.Logic.FirstOrder.SetFormula) (bound : Turing.Logic.FirstOrder.Bound (p n) n)
+theorem namedSetFormula_eval {n : Nat} (p : Turing.Logic.Membership.UncheckedSetFormula) (bound : Turing.Logic.Membership.Bound (p n) n)
     (env : Fin n → A) (default : C.Representative) :
     (namedMembership n (p n)).Evalb env ↔
       ∃ v : Fin n → C.Representative, (∀ i, (v i).val.val = env i) ∧
-        Turing.Logic.FirstOrder.SetFormula.holds C.mem p n (pointLevels C v default) (C.asPoint default) := by
+        Turing.Logic.Membership.UncheckedSetFormula.holds C.mem p n (pointLevels C v default) (C.asPoint default) := by
   rw [namedMembership_eval C bound env default]
   apply exists_congr
   intro v
   apply and_congr_right
   intro _
-  apply Turing.Logic.FirstOrder.eval_congr_bound _ bound
+  apply Turing.Logic.Membership.eval_congr_bound _ bound
   intro i hi
   have reversed : n-(i+1) < n := by omega
   have restore : n-(n-(i+1)+1) = i := by omega
-  simp [Turing.Logic.FirstOrder.SetFormula.assignment,pointLevels,hi,reversed,restore]
+  simp [Turing.Logic.Membership.UncheckedSetFormula.assignment,pointLevels,hi,reversed,restore]
 
 end Semantics
 end Turing.Calibration

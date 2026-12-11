@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Arithmetic.SigmaReading
 public import Turing.Arithmetic.OmegaSigma
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.OmegaInterpretation

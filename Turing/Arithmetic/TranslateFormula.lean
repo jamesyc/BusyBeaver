@@ -1,5 +1,7 @@
 module
 public import Turing.Arithmetic.TranslateTerm
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

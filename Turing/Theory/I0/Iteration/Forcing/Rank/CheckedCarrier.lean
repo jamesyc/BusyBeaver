@@ -2,12 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
+
+open Turing.SetTheory.Choice (subset_retraction)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- In any generic extension of the normalized outer ground, choice
@@ -33,7 +37,7 @@ theorem DiagonalGround.generic_choice_of_carrier {Y k : V} (d : DiagonalGround Y
   have old : j.toEmbedding C ⊆ ℘ (cumulativeLevel (j.toEmbedding height.val)) := by
     intro z hz
     obtain ⟨x,hx,rfl⟩ := (j.mem_image_iff z C).mp hz
-    have inside : x ∈ ℘ (cumulativeLevel height.val) := (rank.trans (RankStage.level_succ height)) ▸ hx
+    have inside : x ∈ ℘ (cumulativeLevel height.val) := (rank.trans (Turing.SetTheory.Rank.level_succ height)) ▸ hx
     exact mem_power_iff.mpr (subset_trans (j.map_subset (mem_power_iff.mp inside)) (RankForcing.map_level_subset j height))
   obtain ⟨p,hp⟩ := chart.populated.nonempty
   have pop : IsNonempty (j.toEmbedding C) := ⟨_,(j.mem_iff _ _).mpr hp⟩

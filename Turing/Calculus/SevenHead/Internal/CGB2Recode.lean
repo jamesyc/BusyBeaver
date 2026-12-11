@@ -2,12 +2,14 @@ module
 public import Turing.Arithmetic.TableRecursion
 public import Turing.Calculus.SevenHead.Internal.Codes
 public import Turing.Encoding.Pairing.UnpairGraph
+
+open Turing.Arithmetic.Definability (graphValue_spec)
+open Turing.Encoding.Pairing (modelCantor modelCantor_left_le modelCantor_right_le modelCantor_unique modelCantor_zero modelUnpairLeft modelUnpairLeft_pair modelUnpairRight modelUnpairRight_pair unpairLeftGraph unpairLeftGraph_total unpairRightGraph unpairRightGraph_total)
 @[expose] public section
 
 namespace Turing.Internal.CGB2Recode
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 open Turing.ArithmeticModel
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

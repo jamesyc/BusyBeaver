@@ -15,6 +15,9 @@ public import Init.Ext
 public import Mathlib.Logic.Equiv.Defs
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -22,8 +25,8 @@ open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair at_defines)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructible_defines)
-open I0Theory (constructibleFunctionDef ultrapowerEmbeddingDef ultrapowerValueDef)
-open RelativeHierarchy
+open Turing.Theory.I0 (constructibleFunctionDef ultrapowerEmbeddingDef ultrapowerValueDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 
@@ -44,7 +47,7 @@ theorem collapse_point_mem {x y : V}
 
 theorem admissible_definable (X : V) : ℒₛₑₜ-predicate[V] (Admissible X) := by
   let args : Fin 2 → SetTheorySemiterm V 1 := ![&X, #0]
-  refine ⟨(Rew.embSubsts args) ▹ I0Theory.constructibleFunctionDef, fun v => ?_⟩
+  refine ⟨(Rew.embSubsts args) ▹ Turing.Theory.I0.constructibleFunctionDef, fun v => ?_⟩
   rw [Semiformula.eval_embSubsts]
   have read : Semiterm.val v id ∘ args = ![X, v 0] := by
     simp [args, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
@@ -79,9 +82,9 @@ theorem embedding_at_eval (x : ConstructiblePoint X) (y : V) :
     simp only [Admissible, Matrix.vec_single_eq_const] <;> rfl
   have value (f : V) : ultrapowerValueDef.Eval (X :> U :> f :> fun _ : Fin 1 => y) Empty.elim ↔ ValueAt X U f y := by
     simp only [ValueAt, Matrix.vec_single_eq_const] <;> rfl
-  have reads (f t : V) : Turing.SetTheory.Coding.SetAssignments.atDef.Eval (f :> t :> fun _ : Fin 1 => x.val) Empty.elim ↔
+  have reads (f t : V) : Turing.SetTheory.Graphs.atDef.Eval (f :> t :> fun _ : Fin 1 => x.val) Empty.elim ↔
       At E f t x.val :=
-    (eval_three Turing.SetTheory.Coding.SetAssignments.atDef f t x.val).trans (at_defines.iff ![f, t, x.val])
+    (eval_three Turing.SetTheory.Graphs.atDef f t x.val).trans (at_defines.iff ![f, t, x.val])
   have constant (t : V) (ht : t ∈ X) : At E (Representative.constant x).graph.val t x.val := by
     let p : ConstructiblePoint X := ⟨t, class_mem (base_in_class X) ht⟩
     exact ((Representative.constant x).value_at p x ht).mp (Representative.constant_value x p ht).symm

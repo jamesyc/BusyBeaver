@@ -5,13 +5,19 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingMatchedLevy
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingStageEmbedding
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory.Rank (SuccClosed)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.Theory.I0.Iteration RankStage RankStatement OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Pt" => Domain (fun x y : V => x ∈ y)
@@ -47,7 +53,7 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
   let params := [τ.val,D.conditions.val,D.order.val,A.val,R.val]
   have an := (D.includeName A).property
   have rn := (D.includeName R).property
-  have ti := ordinal_subset_level D.height _ room
+  have ti := Turing.SetTheory.Rank.ordinal_subset_level D.height _ room
   have fits (x : V) (hx : x ∈ params) : x ∈ cumulativeLevel D.height.val := by
     simp only [params,List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl
@@ -75,12 +81,12 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
   obtain ⟨a,ja⟩ := liftParam A.val (by simp [params])
   obtain ⟨r,jr⟩ := liftParam R.val (by simp [params])
   have targetOrd : IsOrdinal (j t).val := jt.symm ▸ τ.ordinal
-  have tOrd :=  (rank_map_ordinal (level_transitive b) (level_transitive D.height) j elem t).mpr targetOrd
+  have tOrd :=  (rank_map_ordinal (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive D.height) j elem t).mpr targetOrd
   let σ := tOrd.toOrdinal
-  have sb : σ < b := (ordinal_mem_level_iff σ b).mp t.property
+  have sb : σ < b := (Turing.SetTheory.Rank.ordinal_mem_level_iff σ b).mp t.property
   have γb : γ < b := lt_trans (show γ < μ from low) (show μ < b from mb)
-  let width : Pt B := ⟨γ.val,ordinal_subset_level b _ γb⟩
-  have widthEq : (j width).val = γ.val := fixed _ (ordinal_subset_level μ _ low)
+  let width : Pt B := ⟨γ.val,Turing.SetTheory.Rank.ordinal_subset_level b _ γb⟩
+  have widthEq : (j width).val = γ.val := fixed _ (Turing.SetTheory.Rank.ordinal_subset_level μ _ low)
   have smallPos := matched_rank_levy b D.height μ δ bc D.closed mb j elem width P o move widthEq
     (jp.trans poset) (jo.trans (order.trans (congrArg extensionOrder jp.symm)))
   let pool : Pt B := ⟨cumulativeLevel σ.val,level_in_level b sb⟩
@@ -90,7 +96,7 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
     poset smallPos.1 order smallPos.2 D.generic
   have trans := smallPos.2.symm ▸ extensionOrder_trans P.val
   have refl := smallPos.2.symm ▸ extensionOrder_refl P.val
-  let C : Stage V := ⟨b,bc,pool,P,o,level_transitive σ,trans,H,refl⟩
+  let C : Stage V := ⟨b,bc,pool,P,o,Turing.SetTheory.Rank.level_transitive σ,trans,H,refl⟩
   have criticalRegular := reflected_critical_regular b D.height μ bc mb fn pres (move.symm ▸ μδ) fixed
   have one : (1 : V) ∈ μ.val := mo.toIsTransitive.transitive _ low _ (naturals _ (by simp))
   have μc := regular_length_succ_closed μ one criticalRegular
@@ -123,7 +129,7 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
     change Refines o.val p ∅
     rw [smallPos.2]
     exact extensionOrder_iff.mpr ⟨hp,ct,empty_subset _⟩
-  have reserve := reflected_ordinal_closed (level_transitive b) (level_transitive D.height) j elem t tOrd targetOrd (by
+  have reserve := reflected_ordinal_closed (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive D.height) j elem t tOrd targetOrd (by
     have eq : targetOrd.toOrdinal = τ := Ordinal.ext jt
     exact eq.symm ▸ tc)
   have γσ : γ < σ := (member width t).mpr (by rw [widthEq,jt]; exact large)

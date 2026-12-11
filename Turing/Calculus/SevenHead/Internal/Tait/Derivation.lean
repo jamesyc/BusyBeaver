@@ -302,7 +302,7 @@ lemma rule_exs {s p t m : V} (hs : IsFormulaSet ℒₛₑₜ s) (h : ^∃ p ∈ 
   have hp1 : IsSemiformula ℒₛₑₜ 1 p := by simpa using hs _ h
   have hp := hp1.isUFormula
   obtain ⟨j, rfl⟩ : ∃ j, t = ^&j := by
-    rcases set_term_cases.mp ht with ⟨i, hi, _⟩ | h'
+    rcases Turing.FirstOrder.MembershipLanguage.set_term_cases.mp ht with ⟨i, hi, _⟩ | h'
     · simp at hi
     · exact h'
   set G := seqC s m

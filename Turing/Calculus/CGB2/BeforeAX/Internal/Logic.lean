@@ -6,7 +6,7 @@ public import Turing.Arithmetic.NativePA.Definability
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 
 section NamedArithmetic
 variable {M : Type} [PAStructure M] [PAModel M]

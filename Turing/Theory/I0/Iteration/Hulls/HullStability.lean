@@ -2,6 +2,8 @@ module
 public import Turing.Theory.I0.Iteration.Limit.CarrierLimitWellFounded
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

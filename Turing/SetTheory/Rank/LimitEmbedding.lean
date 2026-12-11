@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Rank.LimitElementarity
 public import Turing.Logic.SatisfactionSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -17,10 +19,10 @@ theorem rank_to_internal {a stage : V} (rank : N.Rank a stage) : Internal.RankLi
     info.internal N.toSquareContext, value⟩
 
 theorem limit_graph {w heights stages limit : V} (run : N.CriticalRun w heights stages)
-    (omega : Internal.Omega N.mem w)
-    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Internal.At N.mem stages n stage ∧ N.mem x stage) :
+    (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage) :
     ∃ graph, Internal.FunctionInto N.mem graph limit limit ∧
-      ∀ x y, Internal.At N.mem graph x y ↔ N.mem x limit ∧ N.square.rel (M.constant .J) x y := by
+      ∀ x y, Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ N.mem x limit ∧ N.square.rel (M.constant .J) x y := by
   have active (x : V) (hx : N.mem x limit) : N.square.activePoint x := by
     obtain ⟨i,s,atS,hs⟩ := (covers x).mp hx
     exact active_transitive N.laws (run.stageSequence.active i s atS) hs
@@ -46,11 +48,11 @@ theorem limit_graph {w heights stages limit : V} (run : N.CriticalRun w heights 
   exact (covers y).mpr ⟨N.succ i,next,atNext,value ▸ fact⟩
 
 theorem limit_embedding_elementary {w heights stages limit f : V}
-    (run : N.CriticalRun w heights stages) (omega : Internal.Omega N.mem w)
+    (run : N.CriticalRun w heights stages) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (activeW : N.square.activePoint w)
-    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Internal.At N.mem stages n stage ∧ N.mem x stage)
-    (graph : ∀ x y, Internal.At N.mem f x y ↔ N.mem x limit ∧ N.square.rel (M.constant .J) x y) :
-    Internal.ElementaryOnRank N.mem w limit f := by
+    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage)
+    (graph : ∀ x y, Turing.SetTheory.Arithmetic.At N.mem f x y ↔ N.mem x limit ∧ N.square.rel (M.constant .J) x y) :
+    Internal.InternallyElementaryOn N.mem w limit f := by
   intro arity count rows code
   obtain ⟨_,sat,_,_,table⟩ := N.truthSet_exists omega code limit
   refine ⟨sat,table,fun i hi source target typedSource typedTarget mapped => ?_⟩
@@ -69,8 +71,8 @@ theorem limit_embedding_elementary {w heights stages limit f : V}
   have fixA := N.fixes_natural omega activeW a code.1
   have newType := (N.preserves_functionInto env a s).mp sourceIn
   rw [jS,fixA] at newType
-  have supports (j x : V) (hj : N.mem j arity) (atSource : Internal.At N.mem source j x) :
-      ∃ y, Internal.At N.mem (N.embedding env).val j y ∧ Internal.At N.mem target j y := by
+  have supports (j x : V) (hj : N.mem j arity) (atSource : Turing.SetTheory.Arithmetic.At N.mem source j x) :
+      ∃ y, Turing.SetTheory.Arithmetic.At N.mem (N.embedding env).val j y ∧ Turing.SetTheory.Arithmetic.At N.mem target j y := by
     let index : N.Active := ⟨j,active_transitive N.laws a.property hj⟩
     let v : N.Active := ⟨x,active_transitive N.laws s.property (sourceIn.2 j hj x atSource)⟩
     have fixIndex := N.fixes_natural omega activeW index ((N.omega_ordinal omega).transitive arity code.1 j hj)

@@ -6,6 +6,8 @@ public import ZF171.Logic.FoundationOmega
 public import Turing.Theory.ZF.FoundationModels
 public import ZF171.Logic.ORearLanguage
 
+open Turing.Logic.Membership
+
 /-! Inside ordinary first-order ZF, an O'Rear refutation implies an internal
 halting history for the concrete machine. This implication also supplies
 sufficient conditions for independence in terms of ordinary proof predicates. -/

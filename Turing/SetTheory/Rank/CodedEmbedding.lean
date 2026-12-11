@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.Coding.CodedRestrictions
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Choice.CodedClosedChoice
 public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Classes.Coded.SetOperations
@@ -21,17 +22,22 @@ public import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.Order.Defs.PartialOrder
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory.Rank (SuccClosed succ_or_closed)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines domainMem mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 local notation "Point" => Domain E
 
-open RelativeSetOperations (union_power)
+open Turing.SetTheory.RelativeSetOperations (union_power)
 
 private theorem moves_below_power {D j : V} (transitive : IsTransitive D) {f : Map D} (code : Encodes E D j f)
     (elementary : Turing.FirstOrder.MembershipFragment.Elementary (domainMem D) f) {R : V} (shape : D = ℘ R)
@@ -67,7 +73,7 @@ private theorem complement_at_limit (γ : Ordinal V) (closed : SuccClosed γ)
   let high := max α β
   have below : high < γ := max_lt_iff.mpr ⟨aBelow, bBelow⟩
   have xIn : x ∈ cumulativeLevel (high.succ : V) := by
-    rw [RankStage.level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact subset_trans atA (cumulativeLevel_mono (le_max_left α β))
   have covers : cumulativeLevel (γ : V) ⊆ cumulativeLevel (high.succ : V) := by
     intro w hw
@@ -87,9 +93,9 @@ private theorem filled_of_elementary (γ : Ordinal V) {j : V}
   let D := cumulativeLevel (γ.succ.succ : V)
   let R := cumulativeLevel (γ.succ : V)
   let W := cumulativeLevel (γ : V)
-  have DPower : D = ℘ R := RankStage.level_succ γ.succ
-  have RPower : R = ℘ W := RankStage.level_succ γ
-  have transitive : IsTransitive D := RankStage.level_transitive γ.succ.succ
+  have DPower : D = ℘ R := Turing.SetTheory.Rank.level_succ γ.succ
+  have RPower : R = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   obtain ⟨f, code, elementary⟩ := coded.decoded_elementary
   let Rpoint : Point D := ⟨R, DPower.symm ▸ self_mem_power R⟩
   have Rfixed : f Rpoint = Rpoint := largest_fixed transitive elementary Rpoint fun x hx =>
@@ -112,7 +118,7 @@ private theorem filled_of_elementary (γ : Ordinal V) {j : V}
       have outside : deleted ∉ W := by
         rcases succ_or_closed γ with ⟨η, top⟩ | closed
         · let F := cumulativeLevel (η : V)
-          have power : W = ℘ F := by simpa only [W, top] using RankStage.level_succ η
+          have power : W = ℘ F := by simpa only [W, top] using Turing.SetTheory.Rank.level_succ η
           have FIn : F ∈ W := power.symm ▸ self_mem_power F
           let marker : Point D := ⟨F, transitive.transitive _ Wpoint.property _ FIn⟩
           have markerUnion : F = ⋃ˢ W := by rw [power, union_power]
@@ -212,8 +218,8 @@ private theorem restrict_one_rank (γ : Ordinal V) {j : V}
       ∃ p ∈ cumulativeLevel (γ.succ : V), ¬At E k p p := by
   let X := cumulativeLevel (γ.succ : V)
   let D := cumulativeLevel (γ.succ.succ : V)
-  have power : D = ℘ X := RankStage.level_succ γ.succ
-  have transitive := RankStage.level_transitive γ.succ.succ
+  have power : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have transitive := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have inside : X ∈ D := power.symm ▸ self_mem_power X
   let carrier : Point D := ⟨X, inside⟩
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
@@ -227,7 +233,7 @@ private theorem restrict_one_rank (γ : Ordinal V) {j : V}
     rw [fixed] at image
     exact ((reads.at_iff pt y).mp edge) ▸ image
   obtain ⟨x, hx, changes⟩ := moves_below_power transitive reads elementary power moved
-  refine ⟨restrictedGraph j X, coded.restrictGraph (RankStage.level_transitive γ.succ) contained inside
+  refine ⟨restrictedGraph j X, coded.restrictGraph (Turing.SetTheory.Rank.level_transitive γ.succ) contained inside
     ((reads.at_iff carrier X).mpr (congrArg Subtype.val fixed)) preserves, x.val, hx, ?_⟩
   intro stays
   have same := (reads.at_iff x x.val).mp ((restrictedGraph_at _ _ _ _).mp stays).2.2
@@ -259,4 +265,4 @@ theorem embedding_at_least_limit (h : V↓[ℒₛₑₜ] ⊧ rankEmbeddingSenten
     by_contra moved
     exact not_le_of_gt before (least δ ⟨k, elementary, x, inside, moved⟩)
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

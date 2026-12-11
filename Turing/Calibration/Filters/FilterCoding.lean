@@ -51,8 +51,6 @@ theorem relations_distinct (k : Nat) : (relations k).Nodup := by
     | succ k => cases k <;> simp [relations]
 
 open Turing.FirstOrder (FiniteSymbolTable)
-export Turing.FirstOrder (listCoding listCoding_range)
-
 instance : FilterLanguage.DecidableEq where
   func k := inferInstanceAs (DecidableEq (FunctionSymbol k))
   rel k := inferInstanceAs (DecidableEq (RelationSymbol k))

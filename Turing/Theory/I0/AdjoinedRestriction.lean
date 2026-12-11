@@ -7,6 +7,8 @@ public import Turing.Theory.I0.PowerRestriction
 /-! Adjoining the restriction graph of a proper witness realizes the rank
 embedding axiom when it preserves the constructible subsets of the carrier. -/
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel)
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Rank
@@ -38,9 +40,9 @@ theorem Witness.rank_in_adjoined_restriction {height κ W X U g : V} (w : Witnes
     exact (class_level_val γ.succ (w.carrier ▸ c.property) γ.succ le_rfl).trans w.carrier.symm
   have powerEq : (℘ C).val = (℘ c).val :=
     (TransitiveClass.power_eq_iff C.property c.property).mpr fun A sub =>
-      ⟨extension_contains_class (w.carrier.symm ▸ level_transitive γ.succ) h, noNew A sub⟩
+      ⟨extension_contains_class (w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ) h, noNew A sub⟩
   have toRank := models_rank_embedding_of_function (V := ExtendedPoint X h) δ (j := graph)
-  rw [level_succ δ.succ, level] at toRank
+  rw [Turing.SetTheory.Rank.level_succ δ.succ, level] at toRank
   apply toRank
   · exact (TransitiveClass.function_iff graph (℘ c) (℘ c)).mpr (powerEq ▸ restricts.1)
   · apply TransitiveClass.inclusion.reflect_preservesSatisfaction

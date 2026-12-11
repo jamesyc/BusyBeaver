@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
@@ -119,4 +121,4 @@ theorem union_legal_branches {Y r F : V} (height : Ordinal V)
       exact kpair_mem_restrict_iff.mpr ⟨mem_sUnion_iff.mpr ⟨f,hf,prior⟩,hj⟩
   exact same.symm ▸ (stages f hf).2.2.2 i inDom y hit
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

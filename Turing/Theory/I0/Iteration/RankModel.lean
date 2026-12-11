@@ -3,13 +3,20 @@ public import Turing.Theory.I0.Iteration.Rank.HeightSplit
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingConstructible
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingExtension
 public import Turing.Theory.I0.Iteration.Limit.TailCollapseRankLimit
-public import Turing.SetTheory.Rank.CodedRankChoice
-public import Turing.Theory.I0.Iteration.TheoryInstances
+public import Turing.SetTheory.Rank.FoundationRankChoice
+public import Turing.SetTheory.Choice.FromChoice
+public import Turing.Theory.I0.ZFC
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
 
 @[expose] public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration.ForwardConsistency
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
-open RelativeHierarchy Turing.Theory.I0.Iteration InternalChoice MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Choice Turing.SetTheory.MembershipFormula
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
@@ -17,7 +24,7 @@ open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem rank_model (dc : PointedDC V)
-    (rank : V↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence) : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory := by
+    (rank : V↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence) : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory := by
   constructor
   rintro σ (zf | pointed | moves)
   · exact Theory.models V 𝗭𝗙 zf
@@ -29,7 +36,7 @@ theorem rank_model (dc : PointedDC V)
     exact rank
 
 omit [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
-private theorem consistent_from_model (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory) : Consistent RankChoiceTheory.theory := by
+private theorem consistent_from_model (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory) : Consistent Turing.SetTheory.Rank.rankChoiceTheory := by
   apply consistent_iff_unprovable_bot.mpr
   intro proof
   simpa [models_iff] using models_of_provable model proof
@@ -54,7 +61,7 @@ private theorem lower_reads {M : Type} [SetStructure M] {n : Nat} (φ : SetTheor
 These are first-order assertions, even when the limit carrier has a
 different cumulative rank in the ambient universe. -/
 theorem first_limit_choice {height κ W X U graph history square Y : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (ambientDC : PointedDC V) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
     (carrier : LimitValueAt X history 0 X Y)
@@ -94,7 +101,7 @@ theorem first_limit_choice {height κ W X U graph history square Y : V}
 diagonal restriction at the first limit of the finite I₀ iteration. -/
 def NoNewDiagonalSubsets (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : Prop :=
   ∀ {height κ W X U graph history square Y k : V} (w : Witness height κ W X U graph),
-    RankStatement.SuccClosed w.heightOrdinal.toOrdinal → (V↓[ℒₛₑₜ] ⊧ Axiom.choice) →
+    Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal → (V↓[ℒₛₑₜ] ⊧ Axiom.choice) →
     square ∈ (X ×ˢ X) ^ X → range square = X ×ˢ X →
     znth history 0 = (⟨U,graph⟩ₖ : V) →
     (∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧
@@ -108,10 +115,11 @@ def NoNewDiagonalSubsets (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛ�
 
 theorem rank_model_at_witness {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (choice : V↓[ℒₛₑₜ] ⊧ Axiom.choice) (noNew : NoNewDiagonalSubsets V) :
-    V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory ∨ ∃ Y k : V,
-      (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory := by
+    V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory ∨ ∃ Y k : V,
+      (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory := by
+  have ambientDC := pointed_of_choice choice
   rcases rank_or_limit_height w with rank | closed
-  · exact .inl (rank_model (pointed_of_closed (closed_of_choice choice)) rank)
+  · exact .inl (rank_model ambientDC rank)
   let := class_zf X
   let C := carrierPoint X
   obtain ⟨q,fn,qOnto⟩ := RankStage.class_carrier_square C w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier
@@ -123,13 +131,13 @@ theorem rank_model_at_witness {height κ W X U graph : V} (w : Witness height κ
   let := class_zf Y
   obtain ⟨k,graphFn,edges,rank⟩ := w.first_limit_rank_extension closed clock pairs onto each start carrier ident
   have agreement := noNew w closed choice pairs onto start each carrier transitive ident graphFn edges
-  obtain ⟨chart,dc⟩ := first_limit_choice w closed clock (pointed_of_closed (closed_of_choice choice)) pairs onto each carrier ident
+  obtain ⟨chart,dc⟩ := first_limit_choice w closed clock ambientDC pairs onto each carrier ident
   let := class_zf (extensionBase Y k)
   exact .inr ⟨Y,k,rank_model (extension_pointed_of_agreement transitive (graph_members_constructible graphFn) agreement chart dc) (rank agreement)⟩
 
 theorem consistent_at_witness {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (choice : V↓[ℒₛₑₜ] ⊧ Axiom.choice) (noNew : NoNewDiagonalSubsets V) :
-    Consistent RankChoiceTheory.theory := by
+    Consistent Turing.SetTheory.Rank.rankChoiceTheory := by
   rcases rank_model_at_witness w choice noNew with here | ⟨Y,k,inner⟩
   · exact consistent_from_model here
   · exact consistent_from_model inner
@@ -138,15 +146,15 @@ theorem consistent_at_witness {height κ W X U graph : V} (w : Witness height κ
 in which to perform the split; the arithmetic proof predicates do not
 enter this direction. -/
 theorem relative (noNew : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙], NoNewDiagonalSubsets V) :
-    Consistent I0Theory.zfcI0 → Consistent RankChoiceTheory.theory := by
+    Consistent Turing.Theory.I0.zfcI0 → Consistent Turing.SetTheory.Rank.rankChoiceTheory := by
   intro consistent
   by_contra failure
   apply consistent_iff_unprovable_bot.mp consistent
   apply SetTheory.complete.{0}
   intro V _ _ model
-  let : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := models_of_subtheory (U := I0Theory.zfcI0) model
-  have choice := model.models_set (show Axiom.choice ∈ I0Theory.zfcI0 from .inl (.inr rfl))
-  have rank := model.models_set (show I0Theory.i0SetAxiom ∈ I0Theory.zfcI0 from .inr rfl)
+  let : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := models_of_subtheory (U := Turing.Theory.I0.zfcI0) model
+  have choice := model.models_set (show Axiom.choice ∈ Turing.Theory.I0.zfcI0 from .inl (.inr rfl))
+  have rank := model.models_set (show Turing.Theory.I0.properUltrapowerSentence ∈ Turing.Theory.I0.zfcI0 from .inr rfl)
   obtain ⟨_,_,_,_,_,_,w⟩ := models_iff_witness.mp rank
   exact False.elim (failure (consistent_at_witness w choice (noNew V)))
 

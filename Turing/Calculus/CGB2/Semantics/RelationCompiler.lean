@@ -1,17 +1,15 @@
 module
 public import Turing.Calculus.CGB2.Semantics.Freshness
-public import Turing.Theory.ZF.Soundness
-public import Turing.SetTheory.GateModel.Hull
-public import Turing.Theory.ZF.Foundation.Semantics.ToSource
+public import Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Semantics
-open Turing.Theory.ZF
+open Turing.Logic.Membership
 open Turing.Calculus.CGB2.Primitive (updateEnv)
 
 variable {V : Type u} {mem : V → V → Prop}
 
-private def named (n : Nat) (ρ : Nat → Nat) : Turing.Theory.ZF.Formula → Turing.Calculus.CGB2.Primitive.Formula
+private def named (n : Nat) (ρ : Nat → Nat) : Turing.Logic.Membership.Formula → Turing.Calculus.CGB2.Primitive.Formula
   | .bot => .F
   | .eq x y => .I (.E (ρ x) (ρ y)) .F
   | .mem x y => .I (.N (ρ x) (ρ y)) .F
@@ -24,7 +22,7 @@ private def named (n : Nat) (ρ : Nat → Nat) : Turing.Theory.ZF.Formula → Tu
 private def Fresh (n : Nat) (ρ : Nat → Nat) : Prop :=
   ∀ k i, n ≤ k → ρ i ≠ 2*k+3
 
-private theorem interpret_named (n : Nat) (ρ : Nat → Nat) (p : Turing.Theory.ZF.Formula)
+private theorem interpret_named (n : Nat) (ρ : Nat → Nat) (p : Turing.Logic.Membership.Formula)
     (fresh : Fresh n ρ) (v : Nat → V) :
     (named n ρ p).eval mem (fun x y => x ≠ y) v ↔ eval mem p (v ∘ ρ) := by
   classical
@@ -58,10 +56,10 @@ private theorem interpret_named (n : Nat) (ρ : Nat → Nat) (p : Turing.Theory.
       intro x
       simpa only [hv] using ih _ _ hf (updateEnv v (2*n+3) x)
     | change (¬∀ x, ¬_) ↔ ∃ x, _
-      rw [not_forall]
+      rw [Classical.not_forall]
       apply exists_congr
       intro x
-      simp only [not_not]
+      simp only [Classical.not_not]
       simpa only [hv] using ih _ _ hf (updateEnv v (2*n+3) x)
 
 private def slot : Nat → Nat
@@ -72,7 +70,7 @@ private def slot : Nat → Nat
 /-- Ordinary de Bruijn definability with two distinguished arguments and
 finitely many parameters (only finitely many assignment slots are read). -/
 def DefRel (mem : V → V → Prop) (R : V → V → Prop) : Prop :=
-  ∃ (p : Turing.Theory.ZF.Formula) (v : Nat → V),
+  ∃ (p : Turing.Logic.Membership.Formula) (v : Nat → V),
     ∀ x y, eval mem p (pushValue (pushValue v y) x) ↔ R x y
 
 /-- Compile a definable relation into a primitive matrix. Slots 0 and 1
@@ -98,40 +96,5 @@ theorem matrix_of_defRel {R : V → V → Prop} (definable : DefRel mem R) :
       change v ((2*i+4-4)/2) = v i
       congr 1; omega
   exact (holds_code mem t φ).trans ((interpret_named 0 slot p hf t).trans (he ▸ hv _ _))
-
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Representation.FoundationBridge
-
-/-- Foundation's finite-parameter relation-definability notion supplies the
-ordinary syntax accepted by the primitive matrix compiler. -/
-theorem defRel_of_foundation {V : Type} [SetStructure V] [Nonempty V]
-    {R : V → V → Prop} (h : ℒₛₑₜ-relation R) :
-    DefRel (fun x y : V => x ∈ y) R := by
-  classical
-  obtain ⟨p,hp⟩ := h.definable
-  let ps := p.freeVariables.toList
-  let num : V → Nat := fun x => ps.idxOf x
-  let params : Nat → V := fun i => ps[i]?.getD (Classical.choice ‹Nonempty V›)
-  let q := Rew.rewriteMap num ▹ p
-  refine ⟨toSource q, params, ?_⟩
-  intro x y
-  let v := pushValue (pushValue params y) x
-  have fv : (fun j => v (2+j)) = params := by
-    funext j
-    change pushValue (pushValue params y) x (2+j) = params j
-    rw [Nat.add_comm 2 j]
-    rfl
-  have eqv := (toSource_eval q v).symm
-  rw [fv] at eqv
-  apply eqv.trans
-  rw [show q = Rew.rewriteMap num ▹ p from rfl, Semiformula.eval_rewriteMap]
-  have same := Semiformula.eval_iff_of_funEqOn (s := inferInstance) (b := fun i : Fin 2 => v i.val)
-    (f := fun a => params (num a)) (f' := id) p
-  refine (same ?_).trans (hp (fun i : Fin 2 => v i.val))
-  intro a ha
-  have ha' : a ∈ ps := Finset.mem_toList.mpr ha
-  change ps[ps.idxOf a]?.getD _ = a
-  rw [List.getElem?_idxOf ha']
-  rfl
 
 end Turing.Calculus.CGB2.Semantics

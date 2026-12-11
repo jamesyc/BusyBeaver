@@ -2,11 +2,13 @@ module
 public import Turing.Theory.I0.Iteration.Limit.AmbientBadTail
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.OmegaInterpretation (add zero_add add_succ succ_add add_mem_omega)
-open Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -46,7 +48,7 @@ theorem finiteTail_steps {height W X h n : V} (hn : n ∈ (ω : V))
 /-- Badness at an arbitrary internal time is badness at time zero of
 the corresponding tail. The reduction takes place on one fixed stage. -/
 theorem Witness.bad_at_finite_tail {height κ W X U graph history square n x : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ i ∈ (ω : V), IterationState height W X (znth history i))
     (hn : n ∈ (ω : V)) (hx : Turing.SetTheory.Coding.ZFModel.RelativeConstructible X x) :

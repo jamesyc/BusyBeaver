@@ -4,13 +4,17 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage cumulativeLevel_mono)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
 
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -19,7 +23,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 surjective reach. Below it, each whole stage has a restriction in the
 constructible class. -/
 theorem Witness.theta_and_restrictions {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∃ (θ : ConstructiblePoint X) (g : V), CarrierTheta (carrierPoint X) θ ∧ θ.val ≠ ∅ ∧
       (∀ α : Ordinal V, α.val ∈ θ.val → α.succ.val ∈ θ.val) ∧ MapAt X U θ.val θ.val ∧

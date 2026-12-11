@@ -1,10 +1,15 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Calibration.Truth.InternalGraphSoundness
 public import Turing.Calibration.Interpretation.InternalTransport
 public import Turing.Calibration.Interpretation.InterpretationFacts
 public import Turing.Theory.I3.Calibration.ArithmeticTheoryModels
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Calibration
 
@@ -15,7 +20,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Boot
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding CodedGraph
 
 theorem model_distinction_excludes_refutation
-    {V : Type} {E G : V → V → Prop} {L : ClassAxioms E G} {inhabited : Nonempty V}
+    {V : Type} {E G : V → V → Prop} {L : Turing.SetTheory.Membership.ModelWithSchemas (Turing.Logic.FirstOrder.ZFCModel E) E (Binary E G)} {inhabited : Nonempty V}
     (D : OmegaDomain L inhabited)
     (distinct : (TermWords.stagedAlgebra (M := D.Points)).constant .D ≠
       TermWords.stagedAlgebra.constant .J) :

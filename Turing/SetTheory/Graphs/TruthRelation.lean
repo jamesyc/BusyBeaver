@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Graphs.TaggedRelation
 public import Foundation.FirstOrder.SetTheory.TransitiveClosure
 public import Mathlib.Tactic.FinCases
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Graph
@@ -35,13 +37,13 @@ def truthRelations (w D : V) (tag : Fin 8) (p : V) : Prop :=
 
 def truthPredicate (w D : V) : V → Prop := TaggedRelation (n := 6) (truthRelations w D)
 
-open SetFormula in
-private theorem builder_on_tuple_definable (w : V) (p : SetFormula) :
+open UncheckedSetFormula in
+private theorem builder_on_tuple_definable (w : V) (p : UncheckedSetFormula) :
     ℒₛₑₜ-predicate (fun object =>
       holds memRel p 7 (fun i => if hi : i < 6 then tupleEntry ⟨i,hi⟩ object else w) w) := by
   let s : Nat → V := fun _ => w
   let Q (b : Fin 7 → V) :=
-    eval memRel (p 7) (Representation.FoundationBridge.certificateAssignment 7 b s)
+    eval memRel (p 7) (Turing.Logic.Membership.Foundation.certificateAssignment 7 b s)
   have qDef : FFL.FirstOrder.Language.Definable ℒₛₑₜ Q :=
     ⟨Representation.NDSemantics.parameterFormula 7 (p 7) s,
       Representation.NDSemantics.parameter_eval 7 (p 7) s⟩
@@ -56,14 +58,14 @@ private theorem builder_on_tuple_definable (w : V) (p : SetFormula) :
   apply sub.of_iff
   intro v
   have read :
-      Representation.FoundationBridge.certificateAssignment 7 (fun i => slot i (v 0)) s =
+      Turing.Logic.Membership.Foundation.certificateAssignment 7 (fun i => slot i (v 0)) s =
       assignment 7 (fun i => if hi : i < 6 then tupleEntry ⟨i,hi⟩ (v 0) else w) w := by
     funext i
     by_cases hi : i < 7
-    · simp only [Representation.FoundationBridge.certificateAssignment,
+    · simp only [Turing.Logic.Membership.Foundation.certificateAssignment,
         assignment, hi, ite_true, dite_true, slot]
       rw [show 7 - (i + 1) = 6 - i by omega]
-    · simp [Representation.FoundationBridge.certificateAssignment, assignment, hi, s]
+    · simp [Turing.Logic.Membership.Foundation.certificateAssignment, assignment, hi, s]
   change eval memRel (p 7) _ ↔ Q _
   rw [← read]
 
@@ -80,36 +82,36 @@ private theorem truthRelations_definable (w D : V) (tag : Fin 8) :
     definability
   · change ℒₛₑₜ-predicate (fun p => tupleEntry (0 : Fin 6) p = D)
     definability
-  · apply (builder_on_tuple_definable w (syntaxCode 6 0 1 2)).of_iff
+  · apply (builder_on_tuple_definable w (UncheckedSetFormula.syntaxCode 6 0 1 2)).of_iff
     intro v
     let env (i : Nat) := if hi : i < 6 then tupleEntry ⟨i,hi⟩ v else w
     simpa [truthRelations,env] using
-      (SetFormula.holds_syntaxCode (E := memRel) (env := env) (default := w)
+      (UncheckedSetFormula.holds_syntaxCode (E := memRel) (env := env) (default := w)
         (d := 7) (w := 6) (a := 0) (c := 1) (r := 2)
         (by decide) (by decide) (by decide) (by decide)).symm
-  · apply (builder_on_tuple_definable w (SetFormula.functionInto 5 0 3)).of_iff
+  · apply (builder_on_tuple_definable w (UncheckedSetFormula.functionInto 5 0 3)).of_iff
     intro v
     let env (i : Nat) := if hi : i < 6 then tupleEntry ⟨i,hi⟩ v else w
     simpa [truthRelations,env] using
-      (SetFormula.holds_functionInto (E := memRel) (env := env) (default := w)
+      (UncheckedSetFormula.holds_functionInto (E := memRel) (env := env) (default := w)
         (d := 7) (f := 5) (a := 0) (b := 3) (by decide) (by decide) (by decide)).symm
-  · let p := SetFormula.someSet fun sat => SetFormula.both
-      (truthSet 0 1 2 3 sat) (SetFormula.graphValue sat 4 5)
+  · let p := UncheckedSetFormula.someSet fun sat => UncheckedSetFormula.both
+      (UncheckedSetFormula.truthSet 0 1 2 3 sat) (UncheckedSetFormula.graphValue sat 4 5)
     apply (builder_on_tuple_definable w p).of_iff
     intro v
-    change RowSatisfies _ _ _ _ _ _ ↔ SetFormula.holds memRel p 7 _ w
-    simp (disch := omega) only [p, SetFormula.holds_someSet, SetFormula.holds_both,
-      SetFormula.holds_truthSet, SetFormula.holds_graphValue, SetFormula.assign_here,
-      SetFormula.assign_earlier, RowSatisfies]
+    change RowSatisfies _ _ _ _ _ _ ↔ UncheckedSetFormula.holds memRel p 7 _ w
+    simp (disch := omega) only [p, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
+      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.assign_here,
+      UncheckedSetFormula.assign_earlier, RowSatisfies]
     rfl
-  · let p := SetFormula.someSet fun sat => SetFormula.both
-      (truthSet 0 1 2 3 sat) (SetFormula.graphValue sat 4 5)
-    apply (builder_on_tuple_definable w (SetFormula.neg p)).of_iff
+  · let p := UncheckedSetFormula.someSet fun sat => UncheckedSetFormula.both
+      (UncheckedSetFormula.truthSet 0 1 2 3 sat) (UncheckedSetFormula.graphValue sat 4 5)
+    apply (builder_on_tuple_definable w (UncheckedSetFormula.neg p)).of_iff
     intro v
-    change ¬ RowSatisfies _ _ _ _ _ _ ↔ SetFormula.holds memRel (SetFormula.neg p) 7 _ w
-    simp (disch := omega) only [p, SetFormula.holds_neg, SetFormula.holds_someSet, SetFormula.holds_both,
-      SetFormula.holds_truthSet, SetFormula.holds_graphValue, SetFormula.assign_here,
-      SetFormula.assign_earlier, RowSatisfies]
+    change ¬ RowSatisfies _ _ _ _ _ _ ↔ UncheckedSetFormula.holds memRel (UncheckedSetFormula.neg p) 7 _ w
+    simp (disch := omega) only [p, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
+      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.assign_here,
+      UncheckedSetFormula.assign_earlier, RowSatisfies]
     rfl
 
 theorem truthPredicate_definable (w D : V) : ℒₛₑₜ-predicate (truthPredicate w D) :=
@@ -117,7 +119,7 @@ theorem truthPredicate_definable (w D : V) : ℒₛₑₜ-predicate (truthPredic
 
 noncomputable def syntaxBound (w : V) : V := w ×ˢ (w ×ˢ (w ×ˢ w))
 
-theorem syntax_subset {w a c r : V} (omega : Internal.Omega memRel w)
+theorem syntax_subset {w a c r : V} (omega : Turing.SetTheory.Arithmetic.Omega memRel w)
     (code : Internal.SyntaxCode memRel w a c r) : r ⊆ syntaxBound w := by
   intro p hp
   obtain ⟨i,row,inside,pair⟩ := code.2.2.2.1.2 p hp
@@ -136,7 +138,7 @@ theorem syntax_subset {w a c r : V} (omega : Internal.Omega memRel w)
     (Arithmetic.orderedPair_iff x y ops).mp argsPair]
   exact kpair_mem_iff.mpr ⟨iNat,kpair_mem_iff.mpr ⟨ht,kpair_mem_iff.mpr ⟨hx,hy⟩⟩⟩
 
-theorem assignment_subset {w a M D f : V} (omega : Internal.Omega memRel w) (aNat : a ∈ w)
+theorem assignment_subset {w a M D f : V} (omega : Turing.SetTheory.Arithmetic.Omega memRel w) (aNat : a ∈ w)
     (sub : M ⊆ D) (typed : Internal.FunctionInto memRel f a M) : f ⊆ w ×ˢ D := by
   intro p hp
   obtain ⟨i,x,hi,pair⟩ := typed.1.2 p hp

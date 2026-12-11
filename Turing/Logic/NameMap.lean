@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.ExpandedTemplates
 public import Turing.Logic.NamedParameters
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -64,11 +66,11 @@ theorem mapNames_substitute (p : Formula X) (f : X → Y) (args : Nat → Argume
   induction p generalizing args <;>
     simp only [Formula.mapNames,Formula.substitute,Argument.mapNames_substitute,liftMap , *]
 
-theorem mapNames_membership (p : Turing.Logic.FirstOrder.Formula) (f : X → Y) :
+theorem mapNames_membership (p : Turing.Logic.Membership.Formula) (f : X → Y) :
     (Formula.membership p).mapNames f = Formula.membership p := by
   induction p <;> simp only [Formula.membership,Formula.mapNames,Argument.mapNames , *]
 
-theorem mapNames_template (p : SetFormula) (n : Nat) (args : Nat → Argument X) (f : X → Y) :
+theorem mapNames_template (p : UncheckedSetFormula) (n : Nat) (args : Nat → Argument X) (f : X → Y) :
     (applyTemplate p n args).mapNames f = applyTemplate p n (fun i => (args i).mapNames f) := by
   simp only [applyTemplate,mapNames_substitute,mapNames_membership]
 

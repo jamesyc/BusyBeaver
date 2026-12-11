@@ -2,6 +2,8 @@ module
 
 public import Turing.Theory.ZF.MembershipSyntax
 
+open Turing.Logic.Membership
+
 @[expose] public section
 
 namespace ZF171.Logic

@@ -47,7 +47,7 @@ def axTokensGate : List AxAtom := axTokensBody ++ [.gate]
 
 namespace Blocks
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 
 variable {A : Type} [DecidableEq A] (ops : AxOps A)
 

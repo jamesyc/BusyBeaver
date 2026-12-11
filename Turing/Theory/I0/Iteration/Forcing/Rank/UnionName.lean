@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyClosure
 public import Turing.SetTheory.Forcing.Rank.ValueMapsGeneric
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem NameModel.mem_union_names {M : Type} [SetStructure M] {Q o : V} (N : NameModel Q o M) {s D B : V}

@@ -2,10 +2,12 @@ module
 public import Turing.Theory.I0.Iteration.Limit.InnerLimitComparison
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open CollapseRecursion RelativeHierarchy
+open Turing.SetTheory.CollapseRecursion Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Classes.BoundedSatisfaction
 public import Turing.SetTheory.Rank.CriticalPoint
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A}
 
@@ -17,13 +19,13 @@ variable {N : NamedModel M V}
 
 theorem elementaryIncluded {n w a b : Nat} (hw : w < n) (ha : a < n) (hb : b < n) :
     N.square.Definable n (fun s => Internal.ElementaryIncluded N.mem (s w) (s a) (s b)) := by
-  let body := SetFormula.elementaryIncluded 2 1 0
-  have scope : SetFormula.Scoped 3 (SetFormula.elementaryIncluded 2 1 0) :=
+  let body := UncheckedSetFormula.elementaryIncluded 2 1 0
+  have scope : UncheckedSetFormula.Scoped 3 (UncheckedSetFormula.elementaryIncluded 2 1 0) :=
     (checkBound_sound _ _).mp (by decide +kernel)
   have domain : N.square.Definable 3 (fun s => Internal.ElementaryIncluded N.mem (s 0) (s 1) (s 2)) :=
     of_levels (S := N.square) (body := body) scope
       (p := fun s => Internal.ElementaryIncluded N.mem (s 2) (s 1) (s 0))
-      (fun _ _ => SetFormula.holds_elementaryIncluded (by decide) (by decide) (by decide))
+      (fun _ _ => UncheckedSetFormula.holds_elementaryIncluded (by decide) (by decide) (by decide))
   let mapping (i : Nat) := if i = 0 then w else if i = 1 then a else b
   have lengths : ∀ i, i < 3 → mapping i < n := by
     intro i _
@@ -55,7 +57,7 @@ theorem elementary_trans {w a b c : V} (h : Internal.ElementaryIncluded N.mem w 
     (h.2 p q r code i hi env typed).trans
       (k.2 p q r code i hi env (N.functionInto_mono typed h.1))⟩
 
-theorem absolute_elementaryIncluded (w a b : N.Active) (omega : Internal.Omega N.mem w.val) :
+theorem absolute_elementaryIncluded (w a b : N.Active) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w.val) :
     Internal.ElementaryIncluded N.localMem w a b ↔ Internal.ElementaryIncluded N.mem w.val a.val b.val := by
   constructor
   · intro h
@@ -80,19 +82,19 @@ theorem absolute_elementaryIncluded (w a b : N.Active) (omega : Internal.Omega N
         (N.absolute_satisfiesAt omega w.property arity count rows b i env ambient hi
           (N.functionInto_mono e h.1)).symm)
 
-theorem preserves_elementaryIncluded (w a b : N.Active) (omega : Internal.Omega N.mem w.val) :
+theorem preserves_elementaryIncluded (w a b : N.Active) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w.val) :
     Internal.ElementaryIncluded N.mem w.val a.val b.val ↔
       Internal.ElementaryIncluded N.mem w.val (N.embedding a).val (N.embedding b).val := by
-  let p := SetFormula.elementaryIncluded 0 1 2
+  let p := UncheckedSetFormula.elementaryIncluded 0 1 2
   let env := N.threeValues w a b
-  have scope : SetFormula.Scoped 3 (SetFormula.elementaryIncluded 0 1 2) :=
+  have scope : UncheckedSetFormula.Scoped 3 (UncheckedSetFormula.elementaryIncluded 0 1 2) :=
     (checkBound_sound _ _).mp (by decide +kernel)
-  have before := SetFormula.holds_elementaryIncluded (E := N.localMem) (d := 3)
+  have before := UncheckedSetFormula.holds_elementaryIncluded (E := N.localMem) (d := 3)
     (env := env) (default := w) (w := 0) (a := 1) (b := 2) (by decide) (by decide) (by decide)
-  have after := SetFormula.holds_elementaryIncluded (E := N.localMem) (d := 3)
+  have after := UncheckedSetFormula.holds_elementaryIncluded (E := N.localMem) (d := 3)
     (env := N.embedding ∘ env) (default := N.embedding w) (w := 0) (a := 1) (b := 2)
     (by decide) (by decide) (by decide)
-  change SetFormula.holds N.localMem p 3 (N.embedding ∘ env) (N.embedding w) ↔
+  change UncheckedSetFormula.holds N.localMem p 3 (N.embedding ∘ env) (N.embedding w) ↔
     Internal.ElementaryIncluded N.localMem (N.embedding w) (N.embedding a) (N.embedding b) at after
   have preserved := N.preserves_builder p 3 scope env w
   have wFixed := N.fixes_omega w omega
@@ -100,7 +102,7 @@ theorem preserves_elementaryIncluded (w a b : N.Active) (omega : Internal.Omega 
   exact (N.absolute_elementaryIncluded w a b omega).symm.trans
     (before.symm.trans (preserved.trans (after.trans (N.absolute_elementaryIncluded w _ _ omega))))
 
-theorem critical_elementary {w : V} (omega : Internal.Omega N.mem w) (hW : N.square.activePoint w)
+theorem critical_elementary {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (hW : N.square.activePoint w)
     {point small : N.Active} (crit : N.Critical point small) :
     Internal.ElementaryIncluded N.mem w small.val (N.embedding small).val := by
   have later := (N.preserves_rank point small).mp crit.rank

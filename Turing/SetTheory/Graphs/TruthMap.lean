@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.ModelEmbedding
 public import Turing.SetTheory.Graphs.RelationalMap
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Graph
@@ -13,14 +15,14 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 local notation "memRel" => (fun x y : V => x ∈ y)
 
 def RowSatisfies (arity count rows stage index env : V) : Prop :=
-  ∃ sat, Internal.TruthSet memRel arity count rows stage sat ∧ Internal.At memRel sat index env
+  ∃ sat, Internal.TruthSet memRel arity count rows stage sat ∧ Turing.SetTheory.Arithmetic.At memRel sat index env
 
 /-- The part of a preserved finite relational language used for extracting
 internal elementary restrictions. Syntax and assignments are actual sets. -/
 structure TruthMap (w D N j : V) : Prop where
   ambient : IsTransitive N
   domain_in : D ∈ N
-  omega : Internal.Omega memRel w
+  omega : Turing.SetTheory.Arithmetic.Omega memRel w
   function : j ∈ N ^ N
   member : ∀ x y u v, ⟨x,u⟩ₖ ∈ j → ⟨y,v⟩ₖ ∈ j → x ∈ y → u ∈ v
   fixed_domain : ⟨D,D⟩ₖ ∈ j
@@ -44,7 +46,7 @@ noncomputable def domainRestriction (j M : V) : V :=
   (zfContext (V := V)).restrictGraph j M
 
 private theorem reading {M x y : V} :
-    Internal.At memRel (domainRestriction j M) x y ↔ x ∈ M ∧ ⟨x,y⟩ₖ ∈ j := by
+    Turing.SetTheory.Arithmetic.At memRel (domainRestriction j M) x y ↔ x ∈ M ∧ ⟨x,y⟩ₖ ∈ j := by
   exact ((zfContext (V := V)).restricts_value ((zfContext (V := V)).restricts_canonical j M)).trans
     (and_congr Iff.rfl (Arithmetic.at_iff j x y))
 
@@ -57,7 +59,7 @@ private theorem mapped_in {M x y : V} (fixed : ⟨M,M⟩ₖ ∈ j)
 private theorem restrict_maps {M : V} (fixed : ⟨M,M⟩ₖ ∈ j) :
     Internal.FunctionInto memRel (domainRestriction j M) M M := by
   have mIn : M ∈ N := (mem_of_mem_functions h.function fixed).1
-  have all : Internal.FunctionOn memRel j N := by
+  have all : Turing.SetTheory.Arithmetic.FunctionOn memRel j N := by
     exact (Arithmetic.functionOn_iff j N).mpr
       ⟨IsFunction.of_mem h.function, domain_eq_of_mem_function h.function⟩
   have sub : M ⊆ N := h.ambient.transitive M mIn
@@ -74,7 +76,7 @@ private theorem assignment_image {a M f g : V} (aNat : a ∈ w) (subset : M ⊆ 
   have typeF := h.assignment a M f f' aNat subset fixed fMap source
   have mIn : M ∈ N := (mem_of_mem_functions h.function fixed).1
   have graphValue (i : V) (hi : i ∈ a) : ∃ y,
-      Internal.At memRel f' i y ∧ Internal.At memRel g i y := by
+      Turing.SetTheory.Arithmetic.At memRel f' i y ∧ Turing.SetTheory.Arithmetic.At memRel g i y := by
     obtain ⟨x,atX,_⟩ := source.1.1 i hi
     have xM := source.2 i hi x atX
     have xN := h.ambient.transitive M mIn x xM
@@ -109,7 +111,7 @@ theorem restrict_coded {M : V} (subset : M ⊆ D) (fixed : ⟨M,M⟩ₖ ∈ j) :
   have inGraph := h.assignment_image code.1 subset fixed source target mapped
   have preserved := h.truth a c r M i f g code subset hi fixed inGraph source target
   have eval_at (env : V) (typed : Internal.FunctionInto memRel env a M) :
-      RowSatisfies a c r M i env ↔ Internal.At memRel sat i env :=
+      RowSatisfies a c r M i env ↔ Turing.SetTheory.Arithmetic.At memRel sat i env :=
     ⟨fun ⟨other,otherTable,reading⟩ =>
       (Z.truth_value_unique h.omega code otherTable table i hi env typed).mp reading,
       fun reads => ⟨sat,table,reads⟩⟩
@@ -117,7 +119,7 @@ theorem restrict_coded {M : V} (subset : M ⊆ D) (fixed : ⟨M,M⟩ₖ ∈ j) :
 
 theorem restrictable (transD : IsTransitive D) :
     ∃ r, RestrictableEmbedding w D r ∧ ∀ x y,
-      Internal.At memRel r x y ↔ x ∈ D ∧ ⟨x,y⟩ₖ ∈ j := by
+      Turing.SetTheory.Arithmetic.At memRel r x y ↔ x ∈ D ∧ ⟨x,y⟩ₖ ∈ j := by
   refine ⟨domainRestriction j D,⟨h.restrict_coded (subset_refl D) h.fixed_domain,?_⟩,fun _ _ => reading⟩
   intro M mD _ fixed
   have sub := transD.transitive M mD

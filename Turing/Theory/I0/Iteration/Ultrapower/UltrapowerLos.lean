@@ -1,7 +1,7 @@
 module
 public import Turing.SetTheory.Classes.Coded.Witnesses
 public import Turing.SetTheory.Coding.MembershipFormula
-public import Turing.SetTheory.Choice.DefinableOrdinalSelection
+public import Turing.SetTheory.Choice.OrdinalSelector
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.Basic.Model
@@ -21,13 +21,15 @@ public import Init.Data.Fin.Lemmas
 public import Mathlib.Order.Defs.LinearOrder
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X : V}
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -49,7 +51,7 @@ class by taking the least one. This uses no choice axiom in that class. -/
 theorem ordinal_witness_on_large {U : V} (filter : UltrafilterOn X U) (P : Point → Point → Prop)
     (defined : ℒₛₑₜ-relation P) (available : Large U (fun t => ∃ y, IsOrdinal y ∧ P t y)) :
     ∃ g : Representative X, Large U (fun t => IsOrdinal (g.value t) ∧ P t (g.value t)) := by
-  obtain ⟨F, graph, reads⟩ := Turing.SetTheory.Graphs.DefinableClosure.definable_ordinal_selector P defined
+  obtain ⟨F, graph, reads⟩ := Turing.SetTheory.Choice.definable_ordinal_selector P defined
   apply definable_witness_on_large filter (fun t y => IsOrdinal y ∧ P t y) F graph
   exact large_mono available fun t witness => by
     have chosen := (reads t).resolve_right (fun h => h.1 witness)

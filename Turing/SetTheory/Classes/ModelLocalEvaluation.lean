@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Classes.ModelLocalCode
 public import Turing.SetTheory.Embeddings.SetGraph
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -17,8 +19,8 @@ private theorem eval_row {w rows stage sat env : V} {full before tail : List Loc
     (code : Internal.SyntaxCode N.mem w (N.numeral arity) (N.numeral full.length) rows)
     (table : Internal.TruthSet N.mem (N.numeral arity) (N.numeral full.length) rows stage sat)
     (typed : Internal.FunctionInto N.mem env (N.numeral arity) stage) :
-    Internal.At N.mem sat (N.numeral before.length) env ↔
-      Internal.RowTruth N.mem (Internal.At N.mem sat) (N.numeral arity) stage env
+    Turing.SetTheory.Arithmetic.At N.mem sat (N.numeral before.length) env ↔
+      Internal.RowTruth N.mem (Turing.SetTheory.Arithmetic.At N.mem sat) (N.numeral arity) stage env
         (N.numeral r.tag) (N.numeral r.first) (N.numeral r.second) := by
   subst rows
   have inside : before.length < full.length := by rw [shape]; simp
@@ -40,7 +42,7 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
     (formula : LocalFormula arity) (base tail : List LocalFormula.Row) (shape : full = formula.emit base ++ tail)
     {env : V} (typed : Internal.FunctionInto N.mem env (N.numeral arity) stage)
     {values : Fin arity → V} (reads : N.ReadsAssignment env values) :
-    Internal.At N.mem sat (N.numeral ((formula.emit base).length - 1)) env ↔
+    Turing.SetTheory.Arithmetic.At N.mem sat (N.numeral ((formula.emit base).length - 1)) env ↔
       LocalFormula.eval N.mem (fun x => N.mem x stage) formula values := by
   have tags (a b : Nat) : N.numeral a = N.numeral b ↔ a = b :=
     ⟨fun h => N.numeral_injective h, congrArg N.numeral⟩
@@ -125,11 +127,11 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
 /-- A set-elementary embedding preserves each finite-variable
 definition. The proof builds its internal syntax and assignments
 explicitly. -/
-theorem embedding_preserves_local_between {w domain codomain j : V} (omega : Internal.Omega N.mem w)
+theorem embedding_preserves_local_between {w domain codomain j : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (embedding : Turing.SetTheory.Embeddings.SetGraphEmbedding N.mem w domain codomain j)
     (p : LocalFormula arity) (value mapped : Fin arity → V)
     (inStage : ∀ i, N.mem (value i) domain)
-    (agrees : ∀ i, Internal.At N.mem j (value i) (mapped i)) :
+    (agrees : ∀ i, Turing.SetTheory.Arithmetic.At N.mem j (value i) (mapped i)) :
     LocalFormula.eval N.mem (fun x => N.mem x domain) p value ↔
       LocalFormula.eval N.mem (fun x => N.mem x codomain) p mapped := by
   let rows := p.emit []
@@ -157,12 +159,12 @@ theorem embedding_preserves_local_between {w domain codomain j : V} (omega : Int
   have right := N.eval_emitted code targetTable p [] [] shape good' reads'
   exact left.symm.trans ((preservation _ index source target good good' hMap).trans right)
 
-theorem embedding_preserves_local {w stage j : V} (omega : Internal.Omega N.mem w)
+theorem embedding_preserves_local {w stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (mapping : Internal.FunctionInto N.mem j stage stage)
-    (elementary : Internal.ElementaryOnRank N.mem w stage j)
+    (elementary : Internal.InternallyElementaryOn N.mem w stage j)
     (p : LocalFormula arity) (value mapped : Fin arity → V)
     (inStage : ∀ i, N.mem (value i) stage)
-    (agrees : ∀ i, Internal.At N.mem j (value i) (mapped i)) :
+    (agrees : ∀ i, Turing.SetTheory.Arithmetic.At N.mem j (value i) (mapped i)) :
     LocalFormula.eval N.mem (fun x => N.mem x stage) p value ↔
       LocalFormula.eval N.mem (fun x => N.mem x stage) p mapped :=
   N.embedding_preserves_local_between omega

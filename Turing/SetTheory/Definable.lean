@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.ActiveDomain
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -129,12 +131,12 @@ theorem reindex (h : S.Definable n p) {m : Nat} (map : Nat → Nat)
 
 /-- Reuse a set-builder formula with its established meaning, while
 keeping arbitrary represented predicates available in outer formulas. -/
-theorem of_levels {body : SetFormula} (scope : SetFormula.Scoped n body)
-    (signature : ∀ env default, SetFormula.holds (S.rel (M.constant .E)) body n env default ↔ p env) :
+theorem of_levels {body : UncheckedSetFormula} (scope : UncheckedSetFormula.Scoped n body)
+    (signature : ∀ env default, UncheckedSetFormula.holds (S.rel (M.constant .E)) body n env default ↔ p env) :
     S.Definable n (fun s => p fun i => s (n - (i + 1))) := by
   apply lift_set_formula (body n) scope
   intro s
-  exact (SetFormula.eval_levels (default := s 0) body scope).trans (signature _ _)
+  exact (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans (signature _ _)
 
 end Definable
 

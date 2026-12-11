@@ -2,12 +2,14 @@ module
 public import Turing.SetTheory.Classes.DisjointElementarity
 public import Turing.Equations.Guarded.SafeTerms
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Equational
 
 open Turing.Equations Turing.Logic.FirstOrder
-open Turing.SquareRepresentation (SetContext)
+open Turing.SquareRepresentation (SetContextWithChoice)
 
 namespace RankPreservation
 

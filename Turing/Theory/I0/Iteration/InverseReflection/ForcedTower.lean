@@ -5,12 +5,15 @@ public import Turing.Theory.I0.Iteration.InverseReflection.FormulaHull
 import all Turing.Theory.I0.Iteration.InverseReflection.Reserve
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines relativeConstructibleStage domainMem)
-open Turing.SetTheory.Forcing MembershipFormula RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
+open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,9 +22,9 @@ set_option maxHeartbeats 800000 in
 actual supported family constructed from the seed. -/
 theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels locks cuts names q seed γ : V}
     (height δ : Ordinal V) (high : height.val = H) (below : δ ≤ height)
-    (closed : RankStatement.SuccClosed height) (lowerClosed : RankStatement.SuccClosed δ)
+    (closed : Turing.SetTheory.Rank.SuccClosed height) (lowerClosed : Turing.SetTheory.Rank.SuccClosed δ)
     (rank : W = cumulativeLevel height.val) (power : C = ℘ W) (ωW : (ω : V) ⊆ W) (ωC : (ω : V) ∈ C)
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (levelSeq : Seq levels) (levelLen : lh levels = (ω : V))
     (cutSeq : Seq cuts) (cutLen : lh cuts = (ω : V)) (cutSup : δ.val = ⋃ˢ range cuts)
     (cutIn : ∀ n ∈ (ω : V), znth cuts n ∈ δ.val)
@@ -46,8 +49,8 @@ theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels 
   let D := cumulativeLevel δ.val
   let A := ℘ D
   let S := znth levels (1 : V)
-  have trD := RankStage.level_transitive δ
-  have trW : IsTransitive W := rank.symm ▸ RankStage.level_transitive height
+  have trD := Turing.SetTheory.Rank.level_transitive δ
+  have trW : IsTransitive W := rank.symm ▸ Turing.SetTheory.Rank.level_transitive height
   have inc : D ⊆ W := rank.symm ▸ cumulativeLevel_mono below
   have trA : IsTransitive A :=
     ⟨fun a ha b hb => mem_power_iff.mpr (trD.transitive b ((mem_power_iff.mp ha) b hb))⟩
@@ -68,7 +71,7 @@ theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels 
   have gSmall : γ ⊆ znth rankCuts 0 := by
     rw [rankAt 0 zero_mem_ω]
     let alpha := (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal
-    exact (RankStage.level_transitive alpha).transitive γ γCut
+    exact (Turing.SetTheory.Rank.level_transitive alpha).transitive γ γCut
   have levelsStage (i : V) (hi : i ∈ (ω : V)) (_ : (2 : V) ∈ i) :=
     And.intro (geometry i hi).1 (geometry i hi).2.1
   obtain ⟨f,m,J,e⟩ := tower_graph_exists height δ rank power below cutSeq cutLen cutSup cutIn levelsStage tower rankAt
@@ -78,7 +81,7 @@ theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels 
     obtain ⟨kFn,r,ms,j,rTower,readsMs,jFn,jRead,kRead⟩ := (familyRead k).mp hk
     obtain ⟨g,gs,J,eval⟩ := tower_graph_exists height δ rank power below cutSeq cutLen cutSup cutIn levelsStage rTower rankAt
     have hC : H ∈ C := power.symm ▸ mem_power_iff.mpr
-      (fun u hu => rank.symm ▸ RankStage.ordinal_subset_level height u (high.symm ▸ hu))
+      (fun u hu => rank.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level height u (high.symm ▸ hu))
     have cofinal := tower_limit_cofinal height δ high rank closed power ωW cutIn below rTower
       (fun i hi deep => by
         have r := geometry i hi
@@ -105,10 +108,10 @@ set_option maxHeartbeats 800000 in
 test with a packed rank-bounded parameter below the critical point. -/
 theorem reflected_test_from_reserve_record [Countable V] {C a θ seed h p g W H orbit κ β γ : V}
     (record : ReserveRecord C a θ seed h p g) (θOrd : IsOrdinal θ) (trC : IsTransitive C)
-    (height : Ordinal V) (high : height.val = H) (closed : RankStatement.SuccClosed height)
+    (height : Ordinal V) (high : height.val = H) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (rank : W = cumulativeLevel height.val) (power : C = ℘ W)
     (ωW : (ω : V) ⊆ W) (ωC : (ω : V) ∈ C)
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (full : ∀ d, (d = p ∨ ∃ n ∈ (ω : V), d = znth h (SetTheory.succ n)) →
       ∀ live : Nonempty (Domain (fun x y : V => x ∈ y) (relativeConstructibleStage C d)),
         letI := live
@@ -117,7 +120,7 @@ theorem reflected_test_from_reserve_record [Countable V] {C a θ seed h p g W H 
     (act : FactorAction (value g) W C H orbit ∅ κ)
     (κH : κ ∈ H) (values : ∀ i ∈ (ω : V), znth orbit i ∈ H) (Co : orbit ∈ C)
     (βκ : β ∈ κ) (γβ : γ ∈ cumulativeLevel β) (ωβ : (ω : V) ∈ β) (aOrd : IsOrdinal a) (φ : Formula 2) (bad : StageTest φ C γ a) :
-    ∃ δ : Ordinal V, β ∈ δ.val ∧ δ.val ∈ H ∧ RankStatement.SuccClosed δ ∧
+    ∃ δ : Ordinal V, β ∈ δ.val ∧ δ.val ∈ H ∧ Turing.SetTheory.Rank.SuccClosed δ ∧
       ∃ ξ : Ordinal V, StageTest φ (℘ (cumulativeLevel δ.val)) γ ξ.val := by
   let Pk := relativeConstructibleStage C p
   have pC : C ∈ Pk := record.2.2.2.2.1
@@ -133,7 +136,7 @@ theorem reflected_test_from_reserve_record [Countable V] {C a θ seed h p g W H 
     support_seed_tower peak.1 βκ (fun n hn => (rows n hn).1) (fun n hn => (rows n hn).2)
   have κHeight : κ ∈ height.val := high.symm ▸ κH
   have δH : δ < height := lt_of_le_of_lt δκ (show peak.1.toOrdinal < height from κHeight)
-  have ωD : (ω : V) ∈ cumulativeLevel δ.val := RankStage.ordinal_subset_level δ _
+  have ωD : (ω : V) ∈ cumulativeLevel δ.val := Turing.SetTheory.Rank.ordinal_subset_level δ _
     (δ.ordinal.toIsTransitive.transitive _ βδ _ ωβ)
   have one : (1 : V) ∈ (ω : V) := ofNat_mem_ω 1
   let S := znth levels (1 : V)

@@ -21,7 +21,7 @@ private theorem totalRun_of_run {table : Table} {n : Nat} {first last : Config}
       simpa [totalRun,totalStep,edge] using ih (show run table n next = some last by
         simpa [run,edge] using ran)
 
-private theorem checkpoint_eval (table : Nat) (state n : V) :
+private theorem checkpoint_eval (table : Table) (state n : V) :
     (machineBlueprint table).resultDef.val.Evalb ![state,n] ↔ state = atTime table n := by
   have empty : (fun _ : Fin 0 => n) = (![] : Fin 0 → V) := Subsingleton.elim _ _
   simp [(machineConstruction (V := V) table).result_defined_iff,atTime,empty]

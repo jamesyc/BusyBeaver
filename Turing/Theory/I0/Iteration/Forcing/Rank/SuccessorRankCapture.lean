@@ -5,12 +5,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.PrefixFilterTable
 public import Turing.Theory.I0.Iteration.Forcing.Rank.TailRankAgreement
 
 public section
+
+open Turing.SetTheory.Choice (compose_onto)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankForcing RankStage Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V} (h : History cuts widths ranks height.val)
 local notation "S" => posets h.graph

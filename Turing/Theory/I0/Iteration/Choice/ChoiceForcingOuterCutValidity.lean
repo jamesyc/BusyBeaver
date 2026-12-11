@@ -2,13 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterHistory
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RankForcing RelativeHierarchy Turing.Theory.I0.Iteration OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,11 +22,11 @@ theorem rank_inaccessible_ascends (height : Ordinal V)
     (ωIn : (ω : V) ∈ cumulativeLevel height.val) {k : Points height} (big : Inaccessible k) :
     Inaccessible k.val := by
   let U (z : V) := z ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := MembershipEndEmbedding.rankInclusion height
-  let tr := level_transitive height
+  let tr := Turing.SetTheory.Rank.level_transitive height
   have omegaEq := TransitiveClass.omega_val (P := U) ωIn
   refine ⟨e.map_ordinal k big.1,omegaEq ▸ (show (ω : Points height).val ∈ k.val from big.2.1),?_⟩
   intro a ha p fn
@@ -44,13 +47,13 @@ theorem rank_inaccessible_ascends (height : Ordinal V)
 Marked direct cuts lie strictly below λ and bound all earlier ranks. -/
 theorem outer_cutoff_validity [Countable V] (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val)
     (seedRegular : RegularLength seed.val) (seedShort : ∀ t ∈ seed.val, HistoryChoice t)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow seed.val ⟨i,ordinal_subset_level height _ hi⟩).val) :
+      value W i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val) :
     ⋃ˢ range (priorCutoffs W) = height.val ∧
       (∀ i ∈ height.val, Inaccessible (value (priorCutoffs W) i) ∧
         value (priorWidths W) i ∈ value (priorCutoffs W) i ∧ i ∈ value (priorCutoffs W) i ∧
@@ -58,12 +61,12 @@ theorem outer_cutoff_validity [Countable V] (height : Ordinal V) {κ s : V} {j :
         ∀ t ∈ i, value (priorCutoffs W) t ⊆ value (priorWidths W) i) ∧
       ∀ c ∈ finalCuts W, c ∈ height.val ∧ Inaccessible c ∧ ∀ t ∈ c, value (priorCutoffs W) t ∈ c := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   have small0 := orbit_inaccessible elem orbit 0 zero_mem_ω
   have ωlow : (ω : V) ∈ height.val := height.ordinal.toIsTransitive.transitive _ (orbit.stages 0 zero_mem_ω) _ small0.2.1
-  have ωIn := ordinal_subset_level height (ω : V) ωlow
+  have ωIn := Turing.SetTheory.Rank.ordinal_subset_level height (ω : V) ωlow
   have total := rank_schedule_total height elem orbit seq closed seed nat seedRegular seedShort
   have sup := outer_cutoff_supremum height seed.val fn atW fun len => by
     obtain ⟨w,sw,dom,rows,h,graph,each⟩ := total len
@@ -80,7 +83,7 @@ theorem outer_cutoff_validity [Countable V] (height : Ordinal V) {κ s : V} {j :
     have tiny := cap _ (mem_range_of_kpair_mem ((functionGraphOver_apply _ _ _ _ _).mpr ⟨hn,rfl⟩))
     exact mem_irrefl b ((height.ordinal.of_mem hb).toIsTransitive.transitive _ tiny _ high)
   let index (i : V) (hi : i ∈ height.val) : Points height :=
-    ⟨i,ordinal_subset_level height _ hi⟩
+    ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩
   let ord (i : V) (hi : i ∈ height.val) : Ordinal (Points height) :=
     ((class_ordinal_iff (P := U) (index i hi)).mpr (height.ordinal.of_mem hi)).toOrdinal
   have marked (c : V) (hc : c ∈ finalCuts W) : c ∈ height.val := by
@@ -150,18 +153,18 @@ theorem outer_capture_labels (height : Ordinal V)
     (ωIn : (ω : V) ∈ cumulativeLevel height.val)
     (seed : Points height) (nat : (ω : Points height) ⊆ seed)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     (valid : ∀ i ∈ height.val, Inaccessible (value (priorCutoffs W) i))
     (later : ∀ i ∈ height.val, ∀ t ∈ i, value (priorCutoffs W) t ⊆ value (priorWidths W) i) :
     (∀ i ∈ height.val, value (priorCutoffs W) i ∈ height.val ∧ (ω : V) ⊆ value (priorWidths W) i) ∧
       ∀ i : Ordinal V, i.succ < height → i.succ.val ∉ finalCuts W ∧
         value (priorWidths W) i.succ.val = value (priorCutoffs W) i.val := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := MembershipEndEmbedding.rankInclusion height
-  let index (x : V) (hx : x ∈ height.val) : Points height := ⟨x,ordinal_subset_level height _ hx⟩
+  let index (x : V) (hx : x ∈ height.val) : Points height := ⟨x,Turing.SetTheory.Rank.ordinal_subset_level height _ hx⟩
   let ord (x : V) (hx : x ∈ height.val) : Ordinal (Points height) :=
     ((class_ordinal_iff (P := U) (index x hx)).mpr (height.ordinal.of_mem hx)).toOrdinal
   constructor
@@ -172,7 +175,7 @@ theorem outer_capture_labels (height : Ordinal V)
     have cut : value (priorCutoffs W) x = (value (priorCutoffs w) i.val).val :=
       (outer_cut_agreement height seed fn atW sw len dom rows i.val i.lt_succ).1
     have fits : value (priorCutoffs W) x ∈ cumulativeLevel height.val := cut.symm ▸ (value (priorCutoffs w) i.val).property
-    refine ⟨(ordinal_mem_level_iff (valid x hx).1.toOrdinal height).mp fits,?_⟩
+    refine ⟨(Turing.SetTheory.Rank.ordinal_mem_level_iff (valid x hx).1.toOrdinal height).mp fits,?_⟩
     by_cases zero : x = ∅
     · obtain ⟨hist,_,read⟩ := woodin_history_of_rows len sw dom rows
       have h0 : i.val = ∅ := Subtype.ext (zero.trans e.map_empty.symm)

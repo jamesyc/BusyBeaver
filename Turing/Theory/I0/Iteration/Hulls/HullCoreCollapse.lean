@@ -3,25 +3,29 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullElementarity
 public import Turing.SetTheory.Collapse.LocalCollapses
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
-open RelativeHierarchy
-open CollapseRecursion (MostowskiCollapse InternallyExtensional InternallyWellFounded LocalCollapseAt mostowski_collapse)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.CollapseRecursion (MostowskiCollapse InternallyExtensional InternallyWellFounded LocalCollapseAt mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)
 
 private def membershipCollapseDef : SetTheorySemisentence 3 :=
-  “A values g. !IsTransitive.dfn values ∧ !I0Theory.functionGraph g values A ∧ !range.dfn values g ∧
+  “A values g. !IsTransitive.dfn values ∧ !Turing.SetTheory.Graphs.functionGraph g values A ∧ !range.dfn values g ∧
     ∀ a b x y, !atDef g a x → !atDef g b y → ((a = b ↔ x = y) ∧ (a ∈ b ↔ x ∈ y))”
 
 private theorem membershipCollapse_defines : ℒₛₑₜ-relation₃[V] (fun A values g => MostowskiCollapse A E values g)
     via membershipCollapseDef :=
   .mk fun v => by
-    simp [membershipCollapseDef, IsTransitive.defined.iff, I0Theory.functionGraph_defines.iff,
+    simp [membershipCollapseDef, IsTransitive.defined.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff,
       range.defined.iff, at_defines.iff, at_iff_mem_kpair, Matrix.comp_vecCons', Function.comp_def,
       Matrix.vec_single_eq_const]
     exact ⟨fun ⟨transitive, fn, onto, reflects⟩ => ⟨transitive, fn, onto.symm, reflects⟩,
@@ -59,7 +63,7 @@ instance (X history : V) : TransitiveClass (CollapsedHullCore X history) where
 section Hull
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
 
@@ -140,7 +144,7 @@ theorem Witness.hull_core_collapse_equiv : ∃ f : Subtype (FixedHullMember X hi
 /-- The hull core collapse fixes the base carrier and all its elements. -/
 theorem Witness.hull_core_fixes_carrier {p x : V} (hp : p ∈ insert X X) (reads : HullCoreAt X history p x) : x = p := by
   have base := w.fixed_hull_contains_base closed clock pairs onto states
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have closedBase : IsTransitive (insert X X) := by
     constructor
     intro a ha b hb

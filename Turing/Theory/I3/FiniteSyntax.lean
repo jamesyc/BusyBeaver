@@ -3,9 +3,13 @@ public import Turing.Theory.I3.Witness
 public import Turing.SetTheory.ClassModel
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
 
+open Turing.Logic.Membership
+
 /-! Calibration of every fixed external finite-variable formula at an
 arbitrary witness to the internally coded I₃ axiom in a model of ZF. -/
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
@@ -16,9 +20,9 @@ theorem Witness.preserves_finite_formula {V : Type} {E : V → V → Prop}
     (witness : Witness E w height stage graph)
     {arity : Nat} (formula : LocalFormula arity) (source target : Fin arity → V)
     (members : ∀ i, E (source i) stage)
-    (mapped : ∀ i, Internal.At E graph (source i) (target i)) :
+    (mapped : ∀ i, Turing.SetTheory.Arithmetic.At E graph (source i) (target i)) :
     formula.eval E (fun x => E x stage) source ↔ formula.eval E (fun x => E x stage) target :=
-  (squareContext model model.schemas inhabited).embedding_preserves_local_between
+  (squareContext (model.operations fun _ => w) model.schemas inhabited).embedding_preserves_local_between
     witness.omega witness.setGraph formula source target members mapped
 
 end Turing.Theory.I3

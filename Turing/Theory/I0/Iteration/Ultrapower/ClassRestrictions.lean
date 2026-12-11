@@ -6,13 +6,18 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerEvaluation
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel mem_cumulativeLevel)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair At_definable)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair At_definable)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -22,7 +27,7 @@ attribute [local irreducible] MapAt
 
 theorem Witness.carrier_eq_power_lower {height κ W X U graph : V} (w : Witness height κ W X U graph) :
     X = ℘ W :=
-  w.carrier.trans ((RankStage.level_succ w.heightOrdinal.toOrdinal).trans
+  w.carrier.trans ((Turing.SetTheory.Rank.level_succ w.heightOrdinal.toOrdinal).trans
     (congrArg (fun z : V => ℘ z) w.lowerLevel.symm))
 
 theorem Witness.naturals_below_height {height κ W X U graph : V} (w : Witness height κ W X U graph) :
@@ -30,7 +35,7 @@ theorem Witness.naturals_below_height {height κ W X U graph : V} (w : Witness h
   have bound : Ordinal.ω (V := V) ≤ w.criticalOrdinal.toOrdinal :=
     le_of_not_gt (fun h => w.critical_not_natural h)
   exact subset_trans (bound.trans (le_of_lt (show w.criticalOrdinal.toOrdinal < w.heightOrdinal.toOrdinal from w.below)))
-    (RankStage.ordinal_subset_level w.heightOrdinal.toOrdinal)
+    (Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal)
 
 theorem Witness.lowerPoint_val {height κ W X U graph : V} (w : Witness height κ W X U graph)
     [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : (⋃ˢ carrierPoint X).val = W := by
@@ -45,7 +50,7 @@ theorem Witness.classMap_lower {height κ W X U graph : V} (w : Witness height �
   rwa [w.classMap_carrier] at mapped
 
 theorem Witness.seed_mem_carrier {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) : graph ∈ X := by
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) : graph ∈ X := by
   rw [w.carrier_eq_power_lower, mem_power_iff]
   intro xy entry
   obtain ⟨x, hx, y, hy, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function w.restriction.1 xy entry)
@@ -74,7 +79,7 @@ private theorem Witness.proper_seed_recovers {height κ W X U graph : V} (w : Wi
 /-- Every carrier point has a representative taking values in the carrier,
 using bounded pullback along the proper lower graph. -/
 theorem Witness.proper_seed_represents_carrier {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let s : ConstructiblePoint X := ⟨graph, w.proper⟩
     ∀ a : ConstructiblePoint X, a.val ∈ X →
@@ -121,7 +126,7 @@ theorem Witness.proper_seed_represents_carrier {height κ W X U graph : V}
 /-- The proper lower graph already generates the collapsed identity.
 Every representative can then be evaluated at the recovered index. -/
 theorem Witness.proper_seed_recovers_evaluation_point {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let s : ConstructiblePoint X := ⟨graph, w.proper⟩
     ∃ a : ConstructiblePoint X, a.val ∈ X ∧
@@ -135,7 +140,7 @@ theorem Witness.proper_seed_recovers_evaluation_point {height κ W X U graph : V
 /-- Every value of the proper ultrapower is the image of a
 constructible function evaluated at the lower graph. -/
 theorem Witness.proper_seed_generates {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∀ y : ConstructiblePoint X, ∃ f : Representative X,
       At (fun x y : ConstructiblePoint X => x ∈ y) (w.classMap f.graph) ⟨graph, w.proper⟩ y := by
@@ -223,7 +228,7 @@ set_option maxHeartbeats 400000 in
 /-- A proper embedding's action on the carrier is computed in its
 constructible class from its given graph on the lower rank. -/
 private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     ∃ g, RelativeConstructible X g ∧ Restricts X U X X g ∧
@@ -231,7 +236,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
   let γ := w.heightOrdinal.toOrdinal
   have rank : W = cumulativeLevel (γ : V) := w.lowerLevel
   have carrier : X = ℘ W := w.carrier_eq_power_lower
-  have XT : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive γ.succ
+  have XT : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have lowerIn : W ∈ X := carrier.symm ▸ self_mem_power W
   have subset : W ⊆ X := XT.transitive W lowerIn
   have covered := w.lower_map_cofinal closed
@@ -352,14 +357,14 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
     simpa only [y, lowerName] using correct
 
 theorem Witness.carrier_graph_constructible {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ g, RelativeConstructible X g ∧ Restricts X U X X g := by
   letI := class_zf X
   obtain ⟨g, known, map, _⟩ := w.carrier_graph_and_lift closed
   exact ⟨g, known, map⟩
 
 theorem Witness.carrier_lift_value {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     ∀ a ∈ C, w.classMap a = carrierLift (⋃ˢ C) (⟨graph, w.proper⟩ : ConstructiblePoint X) a := by
@@ -370,7 +375,7 @@ theorem Witness.carrier_lift_value {height κ W X U graph : V} (w : Witness heig
 /-- The restriction to the carrier is computed by a set operation
 on the lower graph, uniformly in the proper witness. -/
 theorem Witness.canonical_carrier_graph {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     Restricts X U X X (carrierGraph (⋃ˢ C) C (⟨graph, w.proper⟩ : ConstructiblePoint X)).val := by
@@ -408,7 +413,7 @@ set_option maxHeartbeats 400000 in
 /-- The proper map has a restriction in the constructible class on
 any set the class can enumerate from the carrier. -/
 theorem Witness.covered_restriction {height κ W X U graph A p : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (present : RelativeConstructible X p) (cover : p ∈ A ^ X) (onto : range p = A) :
     ∃ B g, RelativeConstructible X g ∧ Restricts X U A B g := by
   obtain ⟨c, cIn, carrierMap⟩ := w.carrier_graph_constructible closed

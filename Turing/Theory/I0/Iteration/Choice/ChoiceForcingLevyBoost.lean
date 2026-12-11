@@ -3,13 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingHullLabels
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryImage
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel domainMem)
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {C D : Stage V} (J : StageEmbedding C D)
@@ -23,11 +26,11 @@ the target extension. Short histories in the image are reconstructed
 from old sequences of labels in the smaller name's domain. -/
 theorem levy_branch_for_captured_rule {γ θ : Ordinal V} {X : V}
     (poset : D.conditions.val = levy γ.val X) (order : D.order.val = extensionOrder D.conditions.val)
-    (limit : RankStatement.SuccClosed γ) (regular : RegularLength γ.val) (positive : (0 : V) ∈ γ.val)
+    (limit : Turing.SetTheory.Rank.SuccClosed γ) (regular : RegularLength γ.val) (positive : (0 : V) ∈ γ.val)
     (cardinal : ∀ α ∈ γ.val, ¬∃ e ∈ γ.val ^ α, range e = γ.val)
     (shortDC : ∀ α : Ordinal V, α < γ → HistoryChoice α.val)
     (smallPool : C.names.val ∈ X) (shape : C.names.val = cumulativeLevel θ.val)
-    (room : γ < θ) (reserve : RankStatement.SuccClosed θ) (forcingSmall : C.conditions.val ∈ C.names.val)
+    (room : γ < θ) (reserve : Turing.SetTheory.Rank.SuccClosed θ) (forcingSmall : C.conditions.val ∈ C.names.val)
     (fixed : ∀ p : C.Point, p.val ∈ cumulativeLevel γ.val → (J.map p).val = p.val)
     {g : V} (gf : g ∈ D.names.val ^ C.names.val) (acts : ∀ b : C.Name, value g b.val = (J.mapName b).val)
     (a r : C.Name) :

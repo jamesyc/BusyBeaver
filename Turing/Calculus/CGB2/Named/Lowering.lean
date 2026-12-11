@@ -1,6 +1,8 @@
 module
 public import Turing.Calculus.CGB2.Named.Debruijn.Syntax
 
+open Turing.Logic.Membership (Closed rename)
+
 /-! Closed named formulas can be represented in the shared de Bruijn
 calculus. The roundtrip is proved inside the named natural deduction system. -/
 
@@ -19,7 +21,7 @@ def namedSize : FOFormula → Nat
   | .imp p q => namedSize p + namedSize q + 1
   | .all _ p => namedSize p + 1
 
-def lower (σ : Nat → Nat) : FOFormula → DB.Formula
+def lower (σ : Nat → Nat) : FOFormula → Turing.Logic.Membership.Formula
   | .bot => .bot
   | .eq x y => .eq (σ x) (σ y)
   | .mem x y => .mem (σ x) (σ y)
@@ -46,7 +48,7 @@ theorem encode_lower (p : FOFormula) (ρ σ : Nat → Nat) :
     simp only [lower, encode, height_lower, canonical, ih]
     congr 2
     funext y
-    by_cases same : y = x <;> simp [DB.pushValue, updateEnv, same]
+    by_cases same : y = x <;> simp [Turing.Logic.Membership.pushValue, updateEnv, same]
 
 @[simp] theorem namedHeight_subst (p : FOFormula) (x y : Nat) :
     namedHeight (p.subst x y) = namedHeight p := by

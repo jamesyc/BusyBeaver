@@ -17,7 +17,7 @@ open Turing.Calculus.CGB2
 -- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
 local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 open ZF171.Interop.RegisterMachine (treeProgram)
 
@@ -46,26 +46,26 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
       ∃ len a b : A,
         ArithRMReaches A (treeProgram registerDAG) len a b
           ⟨⟨21, by decide⟩, storeToRegsA A st⟩ ⟨⟨21, by decide⟩, storeToRegsA A st'⟩ := by
-  have hsub_31 : DAGTree.subtree registerDAG [false] = some registerNode_30 := rfl
+  have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
   have hloc_31 : registerDAG.locate [false] 0 = some 0 := rfl
-  have htgt_31 : DAGTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_50 : DAGTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
+  have htgt_31 : ProgramTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
+  have hsub_50 : ProgramTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
   have hloc_50 : registerDAG.locate [true, false, false] 0 = some 21 := rfl
-  have htgt_50 : DAGTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
+  have htgt_50 : ProgramTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
     decide +kernel
-  have hsub_181 : DAGTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
+  have hsub_181 : ProgramTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
   have hloc_181 : registerDAG.locate [true, false, true, false] 0 = some 38 := rfl
-  have htgt_181_norm : DAGTree.exitTarget registerDAG [true, false, true, false] .norm =
+  have htgt_181_norm : ProgramTree.exitTarget registerDAG [true, false, true, false] .norm =
       some ⟨2618, by decide⟩ := by decide +kernel
-  have htgt_181_cont : DAGTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
+  have htgt_181_cont : ProgramTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
       some ⟨21, by decide⟩ := by decide
-  have hsub_182 : DAGTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
+  have hsub_182 : ProgramTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
   have hloc_182 : registerDAG.locate [true, false, true, true] 0 = some 2618 := rfl
-  have htgt_182_norm : DAGTree.exitTarget registerDAG [true, false, true, true] .norm =
+  have htgt_182_norm : ProgramTree.exitTarget registerDAG [true, false, true, true] .norm =
       some ⟨2625, by decide⟩ := by decide +kernel
-  have hsub_36 : DAGTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
+  have hsub_36 : ProgramTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
   have hloc_36 : registerDAG.locate [true, true] 0 = some 2625 := rfl
-  have htgt_36_cont : DAGTree.exitTarget registerDAG [true, true] (.cont 2) =
+  have htgt_36_cont : ProgramTree.exitTarget registerDAG [true, true] (.cont 2) =
       some ⟨0, by decide⟩ := by decide +kernel
   set code := if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)
   set np' := if st.pl = zeroA A then succA A st.np else st.np
@@ -291,7 +291,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
             (mkRegsA A np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A) (zeroA A) rest) :=
               by
           have hex :
-            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (DAGTree.Exit.norm : DAGTree.Exit)
+            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .norm := ite_eq_left had
           rw [← hex]; exact h174
         have h165 : SubExecA A registerNode_165
@@ -366,7 +366,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
             (mkRegsA A np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)
               (zeroA A) rest) := by
           have hex :
-            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (DAGTree.Exit.norm : DAGTree.Exit)
+            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .brk 1 := ite_eq_right had
           rw [← ht_eq, hmd, hmh, ← hex]; exact h174
         have h175 : SubExecA A registerNode_165

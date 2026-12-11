@@ -6,6 +6,9 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! The critical orbit of an internally coded rank embedding. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Recursion (functionFromRelation)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -38,7 +41,7 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : ∀ α < γ, α.succ <
   let h : StagePoint D := ⟨γ.val,cumulativeLevel_mono (le_of_lt γ.succ.lt_succ) _ hIn⟩
   have fixedH : (graphMap fn h).val = γ.val :=
     (exists_unique_of_mem_function fn h.val h.property).unique (graphMap_entry fn h) hEdge
-  let point (a : V) (ha : a ∈ γ.val) : StagePoint D := ⟨a,gd _ (ordinal_subset_level γ a ha)⟩
+  let point (a : V) (ha : a ∈ γ.val) : StagePoint D := ⟨a,gd _ (Turing.SetTheory.Rank.ordinal_subset_level γ a ha)⟩
   have remains (a : V) (ha : a ∈ γ.val) : value g a ∈ γ.val := by
     let p := point a ha
     have law := graphMap_elementary fn elementary “x h. x ∈ h” ![p,h]
@@ -95,10 +98,10 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : ∀ α < γ, α.succ <
   have read (n : V) (hn : n ∈ (ω : V)) : znth s n = f n :=
     seq.znth_eq_of_mem ((entry n (f n)).mpr ⟨hn,bounded n hn,rfl⟩)
   refine ⟨s, ?_, sFn, (read _ zero_mem_ω).trans start, ?_, ?_⟩
-  · rw [level_succ,mem_power_iff]
+  · rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     intro p hp
     obtain ⟨n,hn,a,ha,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function sFn p hp)
-    exact kpair_mem_level closed (ordinal_subset_level γ _ (omegaBelow n hn)) (ordinal_subset_level γ _ ha)
+    exact kpair_mem_level closed (Turing.SetTheory.Rank.ordinal_subset_level γ _ (omegaBelow n hn)) (Turing.SetTheory.Rank.ordinal_subset_level γ _ ha)
   · intro n hn
     rw [read _ hn,read _ (ω_succ_closed hn),step _ hn]
     exact remainsEdge _ (bounded n hn)

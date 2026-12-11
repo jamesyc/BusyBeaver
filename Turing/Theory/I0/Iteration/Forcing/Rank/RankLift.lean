@@ -3,13 +3,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankParameters
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTruth
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem cumulativeLevel)
-open MembershipFormula (lower lower_eval)
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 /-- The rank segment has finite-successor room above each of its
@@ -17,7 +20,7 @@ parameters. Neither Replacement in the segment nor external
 well-foundedness of its ambient ZF model is required. -/
 structure Stage (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] where
   height : Ordinal V
-  closed : RankStatement.SuccClosed height
+  closed : Turing.SetTheory.Rank.SuccClosed height
   names : Domain (fun a b : V => a ∈ b) (cumulativeLevel height.val)
   conditions : Domain (fun a b : V => a ∈ b) (cumulativeLevel height.val)
   order : Domain (fun a b : V => a ∈ b) (cumulativeLevel height.val)
@@ -37,7 +40,7 @@ noncomputable abbrev images : C.Extension := (genericNameModel C.trans C.generic
 abbrev Value := Domain (fun a b : C.Extension => a ∈ b) C.images
 
 def includeName (a : C.Name) : C.Point :=
-  ⟨a.val,(RankStage.level_transitive C.height).transitive _ C.names.property _ a.property⟩
+  ⟨a.val,(Turing.SetTheory.Rank.level_transitive C.height).transitive _ C.names.property _ a.property⟩
 
 noncomputable def certificates : C.Point :=
   ⟨certificatePool C.names.val C.conditions.val,pool_in_limit C.height C.closed C.names.property C.conditions.property⟩
@@ -83,20 +86,20 @@ private theorem evalb {n : Nat} (φ : SetTheorySemisentence n) (v : Fin n → C.
     (mid.trans (by simpa only [Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1,relD] using right))
 
 theorem map_certificates : J.map C.certificates = D.certificates := by
-  have source := (pool_in_stage_iff (RankStage.level_transitive C.height) C.certificates C.names C.conditions
+  have source := (pool_in_stage_iff (Turing.SetTheory.Rank.level_transitive C.height) C.certificates C.names C.conditions
     C.certificates.property).mpr rfl
   have sent := (J.evalb poolDef _).mp source
   have args : J.map ∘ (![C.certificates,C.names,C.conditions] : Fin 3 → C.Point) = ![J.map C.certificates,D.names,D.conditions] := by
     simp [J.names,J.conditions]
   rw [args] at sent
-  exact Subtype.ext ((pool_in_stage_iff (RankStage.level_transitive D.height) _ D.names D.conditions D.certificates.property).mp sent)
+  exact Subtype.ext ((pool_in_stage_iff (Turing.SetTheory.Rank.level_transitive D.height) _ D.names D.conditions D.certificates.property).mp sent)
 
 private theorem map_holds {n : Nat} (φ : Formula n) (v : Fin n → C.Name) (p : C.Point) :
     Holds C.names.val C.conditions.val C.order.val p.val φ (Subtype.val ∘ v) ↔
       Holds D.names.val D.conditions.val D.order.val (J.map p).val φ (Subtype.val ∘ J.mapName ∘ v) := by
   let args := C.names :> C.certificates :> C.conditions :> C.order :> p :> (C.includeName ∘ v)
-  have source := InverseReflection.bounded_set_absolute (RankStage.level_transitive C.height) (translate_bounded φ) args
-  have target := InverseReflection.bounded_set_absolute (RankStage.level_transitive D.height) (translate_bounded φ) (J.map ∘ args)
+  have source := InverseReflection.bounded_set_absolute (Turing.SetTheory.Rank.level_transitive C.height) (translate_bounded φ) args
+  have target := InverseReflection.bounded_set_absolute (Turing.SetTheory.Rank.level_transitive D.height) (translate_bounded φ) (J.map ∘ args)
   have transferred := source.symm.trans ((J.evalb (translate φ) args).trans target)
   simp only [Holds,args,Matrix.comp_vecCons'',J.names,J.map_certificates,J.conditions,J.order,Function.comp_assoc] at transferred
   simpa only [Holds,Stage.certificates,Stage.includeName,mapName,Function.comp_def] using transferred
@@ -106,7 +109,7 @@ private theorem forward {n : Nat} (φ : Formula n) (v : Fin n → C.Name) :
     φ.eval (domainMem D.images) (D.eval ∘ J.mapName ∘ v) := by
   intro h
   obtain ⟨p,hp,forced⟩ := (pool_truth C.namesTransitive C.trans C.generic C.refl φ v).mp h
-  let t : C.Point := ⟨p,(RankStage.level_transitive C.height).transitive _ C.conditions.property _ (C.generic.condition p hp)⟩
+  let t : C.Point := ⟨p,(Turing.SetTheory.Rank.level_transitive C.height).transitive _ C.conditions.property _ (C.generic.condition p hp)⟩
   exact (pool_truth D.namesTransitive D.trans D.generic D.refl φ (J.mapName ∘ v)).mpr
     ⟨(J.map t).val,J.generic t hp,(J.map_holds φ v t).mp forced⟩
 

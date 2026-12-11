@@ -1,6 +1,6 @@
 module
 import Turing.Logic.ProofTransfer.SequentMap.Typed
-import Turing.Calculus.SevenHead.Internal.SetLanguage
+import Turing.FirstOrder.MembershipLanguage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic Turing.Logic.ProofTransfer

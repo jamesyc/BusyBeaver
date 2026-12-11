@@ -2,11 +2,17 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.PolicyTransfer
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel pair_components_in)
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [TransitiveClass.ContainsOmega P]
 variable [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -21,7 +27,7 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
     (old : CriticalFactor S κ.val graph) (action : FactorAction (value graph) w.val c.val height.val orbit.val lock.val κ.val)
     (computes : ∀ x : Pt, (j x).val = value graph x.val)
     (dFixed : j d = d) (lockFixed : j lock = lock) (wRank : w.val = cumulativeLevel height.val) (power : c.val = ℘ w.val)
-    (heightOrd : IsOrdinal height.val) (closed : RankStatement.SuccClosed heightOrd.toOrdinal)
+    (heightOrd : IsOrdinal height.val) (closed : Turing.SetTheory.Rank.SuccClosed heightOrd.toOrdinal)
     (critBelow : κ.val ∈ height.val) (sDomain : ∀ n ∈ (ω : V), znth orbit.val n ∈ height.val)
     (nat : ∀ i ∈ (ω : Pt), j i = i) (chart : q ∈ d ^ (℘ w)) (onto : range q = d)
     (trD : IsTransitive d.val) (wIn : w ∈ d) (cIn : c ∈ d) (heightIn : height ∈ d) (lockIn : lock.val ⊆ d.val)
@@ -38,7 +44,7 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
     subst name
     have rankIn : cumulativeLevel t.val ∈ w.val := by
       rw [wRank]
-      exact (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel H).mpr ⟨u.val,ht,subset_refl _⟩
+      exact (Turing.SetTheory.Rank.mem_cumulativeLevel H).mpr ⟨u.val,ht,subset_refl _⟩
     exact ⟨level,trD.transitive w.val wIn _ (level.symm ▸ rankIn)⟩
   have pairs (a : V) (ha : a ∈ w.val) (b : V) (hb : b ∈ w.val) : (⟨a,b⟩ₖ : V) ∈ w.val := by
     rw [wRank] at ha hb ⊢
@@ -48,11 +54,11 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
   have wd : w ⊆ d := fun x hx => trD.transitive w.val wIn x.val hx
   have cd : c ⊆ d := fun x hx => trD.transitive c.val cIn x.val hx
   have subsets (v : Pt) (hv : v ∈ w) (u : Pt) (uv : u ⊆ v) : u ∈ w := by
-    have b := (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel H).mp (show v.val ∈ cumulativeLevel H.val from wRank ▸ (show v.val ∈ w.val from hv))
+    have b := (Turing.SetTheory.Rank.mem_cumulativeLevel H).mp (show v.val ∈ cumulativeLevel H.val from wRank ▸ (show v.val ∈ w.val from hv))
     obtain ⟨t,ht,vs⟩ := b
     change u.val ∈ w.val
     rw [wRank]
-    exact (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel H).mpr ⟨t,ht,subset_trans ((class_subset_iff u v).mp uv) vs⟩
+    exact (Turing.SetTheory.Rank.mem_cumulativeLevel H).mpr ⟨t,ht,subset_trans ((class_subset_iff u v).mp uv) vs⟩
   have critD : κ ∈ d := trD.transitive height.val heightIn κ.val critBelow
   have jump : κ ∈ j κ := by
     change κ.val ∈ (j κ).val

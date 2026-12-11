@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Filters.NamedRepresentatives
 public import Turing.Arithmetic.OmegaReading
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration
@@ -16,7 +18,7 @@ def liftArguments {n : Nat} (args : Nat → ClosedSemiterm FilterLanguage n) :
 
 /-- Interpret membership on named points using algebra elements as their
 representatives. The equality predicate is equality in the quotient. -/
-def interpretMembership : {n : Nat} → Turing.Logic.FirstOrder.Formula → (Nat → ClosedSemiterm FilterLanguage n) →
+def interpretMembership : {n : Nat} → Turing.Logic.Membership.Formula → (Nat → ClosedSemiterm FilterLanguage n) →
     Semisentence FilterLanguage n
   | _, .bot, _ => ⊥
   | _, .mem i j, args => membershipOp.operator ![args i,args j]
@@ -27,7 +29,7 @@ def interpretMembership : {n : Nat} → Turing.Logic.FirstOrder.Formula → (Nat
   | _, .all p, args => .all (namedPointOp.operator ![.bvar 0] 🡒 interpretMembership p (liftArguments args))
   | _, .ex p, args => .exs (namedPointOp.operator ![.bvar 0] ⋏ interpretMembership p (liftArguments args))
 
-def interpretSentence (p : Turing.Logic.FirstOrder.Formula) : FFL.FirstOrder.Sentence FilterLanguage :=
+def interpretSentence (p : Turing.Logic.Membership.Formula) : FFL.FirstOrder.Sentence FilterLanguage :=
   interpretMembership p (fun _ => unitOp.term)
 
 section Meaning
@@ -50,11 +52,11 @@ private theorem pair_of_values {n : Nat} (left right : ClosedSemiterm FilterLang
   subst j
   exact hy
 
-theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.FirstOrder.Formula) (bound : Turing.Logic.FirstOrder.Bound p n)
+theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.Membership.Formula) (bound : Turing.Logic.Membership.Bound p n)
     (args : Nat → ClosedSemiterm FilterLanguage n) (env : Fin n → A)
     (representatives : Nat → C.Representative)
     (values : ∀ i, i < n → (args i).valb env = (representatives i).val.val) :
-    (interpretMembership p args).Evalb env ↔ Turing.Logic.FirstOrder.eval C.mem p (fun i => C.asPoint (representatives i)) := by
+    (interpretMembership p args).Evalb env ↔ Turing.Logic.Membership.eval C.mem p (fun i => C.asPoint (representatives i)) := by
   induction p generalizing n args env representatives with
   | bot => rfl
   | mem i j =>
@@ -87,10 +89,10 @@ theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.FirstOrder.Formula)
       exact C.representative_eval x
     have inside (r : C.Representative) :
         (interpretMembership p (liftArguments args)).Evalb (r.val.val :> env) ↔
-          Turing.Logic.FirstOrder.eval C.mem p (Turing.Logic.FirstOrder.pushValue (fun i => C.asPoint (representatives i)) (C.asPoint r)) := by
+          Turing.Logic.Membership.eval C.mem p (Turing.Logic.Membership.pushValue (fun i => C.asPoint (representatives i)) (C.asPoint r)) := by
       have compatible :
-          (fun i => C.asPoint (Turing.Logic.FirstOrder.pushValue representatives r i)) =
-            Turing.Logic.FirstOrder.pushValue (fun i => C.asPoint (representatives i)) (C.asPoint r) :=
+          (fun i => C.asPoint (Turing.Logic.Membership.pushValue representatives r i)) =
+            Turing.Logic.Membership.pushValue (fun i => C.asPoint (representatives i)) (C.asPoint r) :=
         funext fun i => by cases i <;> rfl
       rw [← compatible]
       apply ih bound _ _ _
@@ -99,12 +101,12 @@ theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.FirstOrder.Formula)
       | zero => rfl
       | succ i =>
         have inside : i < n := by omega
-        simpa only [liftArguments,Turing.Logic.FirstOrder.pushValue,Semiterm.valb,Semiterm.val_bShift] using values i inside
+        simpa only [liftArguments,Turing.Logic.Membership.pushValue,Semiterm.valb,Semiterm.val_bShift] using values i inside
     first
     | case all =>
         change (∀ x, ((namedPointOp.operator ![.bvar 0] 🡒
           interpretMembership p (liftArguments args))).Evalb (x :> env)) ↔
-          ∀ q, Turing.Logic.FirstOrder.eval C.mem p (Turing.Logic.FirstOrder.pushValue (fun i => C.asPoint (representatives i)) q)
+          ∀ q, Turing.Logic.Membership.eval C.mem p (Turing.Logic.Membership.pushValue (fun i => C.asPoint (representatives i)) q)
         simp only [LogicalConnective.HomClass.map_imply]
         constructor
         · intro h q
@@ -116,7 +118,7 @@ theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.FirstOrder.Formula)
     | case ex =>
         change (∃ x, (namedPointOp.operator ![.bvar 0]).Evalb (x :> env) ∧
           (interpretMembership p (liftArguments args)).Evalb (x :> env)) ↔
-          ∃ q, Turing.Logic.FirstOrder.eval C.mem p (Turing.Logic.FirstOrder.pushValue (fun i => C.asPoint (representatives i)) q)
+          ∃ q, Turing.Logic.Membership.eval C.mem p (Turing.Logic.Membership.pushValue (fun i => C.asPoint (representatives i)) q)
         constructor
         · rintro ⟨x,isNamed,h⟩
           obtain ⟨r,rfl⟩ := (named x).mp isNamed
@@ -125,9 +127,9 @@ theorem interpretMembership_eval {n : Nat} (p : Turing.Logic.FirstOrder.Formula)
           obtain ⟨r,rfl⟩ := C.asPoint_onto q
           exact ⟨r.val.val,(named _).mpr ⟨r,rfl⟩,(inside r).mpr h⟩
 
-theorem interpretSentence_eval [Nonempty A] (p : Turing.Logic.FirstOrder.Formula) (closed : Turing.Logic.FirstOrder.Closed p)
+theorem interpretSentence_eval [Nonempty A] (p : Turing.Logic.Membership.Formula) (closed : Turing.Logic.Membership.Closed p)
     (env : Nat → C.Domain) :
-    A↓[FilterLanguage] ⊧ interpretSentence p ↔ Turing.Logic.FirstOrder.eval C.mem p env := by
+    A↓[FilterLanguage] ⊧ interpretSentence p ↔ Turing.Logic.Membership.eval C.mem p env := by
   classical
   let representatives := fun i => Classical.choose (C.asPoint_onto (env i))
   have eq : (fun i => C.asPoint (representatives i)) = env :=

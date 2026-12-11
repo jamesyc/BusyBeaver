@@ -2,11 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.TailRuns
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -35,13 +38,13 @@ def innerHullTraceDef : SetTheorySemisentence 4 :=
     !ordinalSupportDef p ∧ !isω N ∧ n ∈ N ∧ !sUnion.dfn low C ∧ !relativeConstructibleStageDef S C a ∧
     !insert.dfn B C C ∧ !insert.dfn D p B ∧ !definableHullDef HH D S ∧ x ∈ HH ∧
     !canonicalHullDiagramDef low C S p seed maps ∧ (∀ i ∈ N, !isSubsetOf n i → ∃ g, !znth.dfn g maps i ∧
-      !I0Theory.functionGraph g HH HH) ∧ !carrierRunDef HH maps n x trace”
+      !Turing.SetTheory.Graphs.functionGraph g HH HH) ∧ !carrierRunDef HH maps n x trace”
 
 theorem innerHullTrace_defines : ℒₛₑₜ-relation₄[V] InnerHullTrace via innerHullTraceDef :=
   .mk fun v => by simp [innerHullTraceDef, InnerHullTrace, kpair.defined.iff, IsOrdinal.defined.iff,
     ordinalSupport_defines.iff, ω.defined.iff, sUnion.defined.iff, relativeConstructibleStage_defines.iff,
     insert.defined.iff, definableHull_defines.iff, canonicalHullDiagram_defines.iff, Subset.defined_isSubsetOf.iff,
-    znth.defined.iff, I0Theory.functionGraph_defines.iff, carrierRun_defines.iff, Matrix.comp_vecCons',
+    znth.defined.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, carrierRun_defines.iff, Matrix.comp_vecCons',
     Function.comp_def, Matrix.vec_single_eq_const]
 
 theorem inner_hull_trace_unique {C seed code f g : V} (first : InnerHullTrace C seed code f)

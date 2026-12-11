@@ -1,6 +1,8 @@
 module
 public import I3_276.Statement
 public import Turing.Logic.BinaryHistoryFormula
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open I3_276.Shared
@@ -13,17 +15,17 @@ open Turing.Logic.FirstOrder
 
 namespace MachineFormula
 
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Packed (RowFormat)
 
-def stepRow (s t : Levels) (q : Fin 276) (read : Bool) : SetFormula :=
+def stepRow (s t : Levels) (q : Fin 276) (read : Bool) : UncheckedSetFormula :=
   let row := RowFormat.decode (literal[2 * q.val + (if read then 1 else 0)]?.getD 0)
   successfulRow q.val read row.write row.right row.next s t
 
-def literalStep (s t : Levels) : SetFormula :=
+def literalStep (s t : Levels) : UncheckedSetFormula :=
   anyOf ((List.finRange 276).map fun q => either (stepRow s t q false) (stepRow s t q true))
 
-def halts : SetFormula :=
+def halts : UncheckedSetFormula :=
   someSet fun n => someSet fun domain => someSet fun history => someSet fun origin =>
     someSet fun start => someSet fun finish =>
       allOf [natObject n, successor n domain, functionOn history domain, empty origin,
@@ -90,6 +92,6 @@ theorem haltingSentence_represents : RepresentsHalting haltingSentence := by
   refine ⟨MachineFormula.scope_halts 0, ?_⟩
   intro V E _ _ env
   exact (eval_congr_bound haltingSentence (MachineFormula.scope_halts 0)
-    (t := SetFormula.assignment 0 env (env 0)) (fun i hi => by omega)).trans MachineFormula.holds_halts
+    (t := UncheckedSetFormula.assignment 0 env (env 0)) (fun i hi => by omega)).trans MachineFormula.holds_halts
 
 end I3_276

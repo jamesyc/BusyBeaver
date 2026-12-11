@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Filters.CodedUltrafilter
 public import Turing.Calibration.Interpretation.RelationalTheory
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

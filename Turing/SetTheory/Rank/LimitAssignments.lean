@@ -1,19 +1,21 @@
 module
 public import Turing.SetTheory.Rank.RankLimit
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
 
 theorem CriticalRun.common_stage {w heights stages : V} (run : N.CriticalRun w heights stages)
-    (omega : Internal.Omega N.mem w) {i j a b : V}
-    (ai : Internal.At N.mem stages i a) (bj : Internal.At N.mem stages j b) :
-    ∃ k c, Internal.At N.mem stages k c ∧ Internal.ElementaryIncluded N.mem w a c ∧
+    (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) {i j a b : V}
+    (ai : Turing.SetTheory.Arithmetic.At N.mem stages i a) (bj : Turing.SetTheory.Arithmetic.At N.mem stages j b) :
+    ∃ k c, Turing.SetTheory.Arithmetic.At N.mem stages k c ∧ Internal.ElementaryIncluded N.mem w a c ∧
       Internal.ElementaryIncluded N.mem w b c := by
   have ii := SetRecursion.at_domain run.stageSequence.functionOn ai
   have ji := SetRecursion.at_domain run.stageSequence.functionOn bj
@@ -23,10 +25,10 @@ theorem CriticalRun.common_stage {w heights stages : V} (run : N.CriticalRun w h
   · exact ⟨i,a,ai,N.elementary_refl w a,run.pairwise omega i ii j b a (Or.inl after) bj ai⟩
 
 theorem CriticalRun.bound_assignment {w heights stages limit : V}
-    (run : N.CriticalRun w heights stages) (omega : Internal.Omega N.mem w)
-    (covers : ∀ x, N.mem x limit → ∃ n stage, Internal.At N.mem stages n stage ∧ N.mem x stage) :
+    (run : N.CriticalRun w heights stages) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (covers : ∀ x, N.mem x limit → ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage) :
     ∀ arity, N.mem arity w → ∀ env, Internal.FunctionInto N.mem env arity limit →
-      ∃ i stage, Internal.At N.mem stages i stage ∧ Internal.FunctionInto N.mem env arity stage := by
+      ∃ i stage, Turing.SetTheory.Arithmetic.At N.mem stages i stage ∧ Internal.FunctionInto N.mem env arity stage := by
   have input := Definable.functionInto (N := N.toSquareContext) (n := 5) (i := 0) (j := 1) (k := 3)
     (by decide) (by decide) (by decide)
   have output := Definable.functionInto (N := N.toSquareContext) (n := 7) (i := 2) (j := 3) (k := 0)

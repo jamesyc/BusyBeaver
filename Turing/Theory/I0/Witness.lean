@@ -6,6 +6,12 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 /-! The ultrapower witness in any Foundation model of ZF. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
+
+open Turing.SetTheory.Classes (preservesSatisfactionDef)
+
+open Turing.SetTheory.Classes Turing.SetTheory.Rank
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -90,17 +96,17 @@ structure Witness (height κ lower X U graph : V) : Prop where
   proper : RelativeConstructible X graph
   stages : elementaryOnConstructibleStagesDef.Evalb ![X, U]
 
-theorem models_iff_witness : V↓[ℒₛₑₜ] ⊧ i0SetAxiom ↔ ∃ height κ lower X U graph : V, Witness height κ lower X U graph := by
+theorem models_iff_witness : V↓[ℒₛₑₜ] ⊧ properUltrapowerSentence ↔ ∃ height κ lower X U graph : V, Witness height κ lower X U graph := by
   have reading (X U D graph : V) : ultrapowerRestrictionDef.Eval (X :> U :> D :> D :> fun _ : Fin 1 => graph) Empty.elim ↔
       Restricts X U D D graph := by
     simpa only [Matrix.vec_single_eq_const] using restriction_eval X U D D graph
-  have unfolded : V↓[ℒₛₑₜ] ⊧ i0SetAxiom ↔ ∃ height κ lower X U graph : V,
+  have unfolded : V↓[ℒₛₑₜ] ⊧ properUltrapowerSentence ↔ ∃ height κ lower X U graph : V,
       evenOrdinalDef.Evalb ![height] ∧ IsOrdinal κ ∧ κ ∈ height ∧ lower = cumulativeLevel height ∧
       X = cumulativeLevel (SetTheory.succ height) ∧ constructibleUltrafilterDef.Evalb ![X, U] ∧
       realizesUltrapowerDef.Evalb ![X, U] ∧ MapAt X U X X ∧ MapAt X U height height ∧ ¬MapAt X U κ κ ∧
       (∀ i ∈ κ, MapAt X U i i) ∧ Restricts X U lower lower graph ∧ RelativeConstructible X graph ∧
       elementaryOnConstructibleStagesDef.Evalb ![X, U] := by
-    simp [i0SetAxiom, models_iff, reading, MapAt, IsOrdinal.defined.iff, cumulativeLevel_defines.iff,
+    simp [properUltrapowerSentence, models_iff, reading, MapAt, IsOrdinal.defined.iff, cumulativeLevel_defines.iff,
       succ.defined.iff, relativeConstructible_defines.iff, Matrix.comp_vecCons', Function.comp_def,
       Matrix.vec_single_eq_const]
   simp only [unfolded]
@@ -118,7 +124,7 @@ theorem Witness.heightOrdinal {height κ lower X U graph : V} (w : Witness heigh
 
 theorem Witness.moves_lower {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
     κ ∈ lower ∧ ⟨κ, κ⟩ₖ ∉ graph := by
-  have inside : κ ∈ lower := w.lowerLevel.symm ▸ ordinal_subset_level w.heightOrdinal.toOrdinal κ w.below
+  have inside : κ ∈ lower := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal κ w.below
   exact ⟨inside, fun loop => w.movesCritical ((w.restriction.map_iff inside).mpr loop)⟩
 
 attribute [local irreducible] MapAt

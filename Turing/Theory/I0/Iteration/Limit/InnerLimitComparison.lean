@@ -5,15 +5,17 @@ public import Turing.Theory.I0.Iteration.Hulls.OrdinalHullCover
 public import Turing.Theory.I0.Iteration.Limit.StableTailDiagram
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧

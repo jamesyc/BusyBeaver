@@ -1,6 +1,8 @@
 module
 import Turing.Arithmetic.StandardReplay
 
+open Turing.ArithmeticMachine (haltsFromDef_nat)
+
 open Turing.Machine.Packed Turing.ArithmeticMachine
 
 private def start : Configuration := ⟨0, 4, 3⟩

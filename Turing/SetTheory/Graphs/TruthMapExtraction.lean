@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.TruthRelation
 public import Turing.SetTheory.Graphs.ModelEnvelope
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Graph
@@ -29,7 +31,7 @@ theorem truthAmbient_parameters (w D : V) :
 
 structure TruthRelationMap (w D j : V) : Prop where
   map : RelationalSelfMap (truthAmbient w D) 7 (truthPredicate w D) j
-  omega : Internal.Omega (fun x y : V => x ∈ y) w
+  omega : Turing.SetTheory.Arithmetic.Omega (fun x y : V => x ∈ y) w
 
 namespace TruthRelationMap
 
@@ -96,7 +98,7 @@ private theorem fixes_rows {a c r : V} (code : Internal.SyntaxCode memRel w a c 
     simpa [truthRelations] using h.move_payload 4 ![a,c,r,a,a,a] ![a,c,r',a,a,a]
       (fun i => by fin_cases i <;> simp_all) (by simpa [truthRelations] using code)
   have exactRow (i : V) (hi : i ∈ c) : ∃ row,
-      Internal.At memRel r i row ∧ Internal.At memRel r' i row := by
+      Turing.SetTheory.Arithmetic.At memRel r i row ∧ Turing.SetTheory.Arithmetic.At memRel r' i row := by
     obtain ⟨tag,x,y,⟨row,ops,atRow,tagPair,argsPair⟩,hx,hy,valid⟩ := code.2.2.2.2 i hi
     have tagW : tag ∈ w := by
       rcases valid with ⟨kind,_⟩ | ⟨kind,_⟩ | ⟨kind,_⟩ | ⟨kind,_⟩ | ⟨kind,_⟩
@@ -167,7 +169,7 @@ end TruthRelationMap
 
 theorem RelationalSelfMap.toTruthMap {w D j : V}
     (map : RelationalSelfMap (truthAmbient w D) 7 (truthPredicate w D) j)
-    (omega : Internal.Omega (fun x y : V => x ∈ y) w) :
+    (omega : Turing.SetTheory.Arithmetic.Omega (fun x y : V => x ∈ y) w) :
     TruthMap w D (truthAmbient w D) j :=
   (⟨map,omega⟩ : TruthRelationMap w D j).toTruthMap
 

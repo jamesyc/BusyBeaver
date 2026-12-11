@@ -3,6 +3,8 @@ module
 public import ZF171.Internal.ProjectedRun
 public import ZF171.Logic.ModelGraphs
 
+open Turing.Logic.Membership
+
 /-! Interpret formulas of the model-theoretic PA language in a membership
 structure whose internal natural numbers and operations are given. -/
 

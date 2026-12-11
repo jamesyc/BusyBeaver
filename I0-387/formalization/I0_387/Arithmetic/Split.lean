@@ -1,6 +1,8 @@
 module
 public import I0_387.Arithmetic.Pair
 
+open Turing.RegisterMachine (write)
+
 /-! Cantor unpairing by internal induction on the consumed counter. The
 scratch registers may initially hold any two model values. -/
 @[expose] public section
@@ -11,21 +13,21 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-structure SplitRows (p : Program Nat) (entry exit src a b : Nat) where
+structure SplitRows (p : Program Nat Nat) (entry exit src a b : Nat) where
   first : Nat
   test : Nat
   wrap : Nat
   credit : Nat
-  take : p entry = some (.dec src first exit)
+  take : p entry = some (.dec src exit first)
   incB : p first = some (.inc b test)
-  testA : p test = some (.dec a entry wrap)
-  detach : p wrap = some (.dec b credit entry)
+  testA : p test = some (.dec a wrap entry)
+  detach : p wrap = some (.dec b entry credit)
   back : p credit = some (.inc a wrap)
 
 noncomputable def unpaired (a b : Nat) (s : Store V) (n : V) : Store V :=
   write (write s a (cantorLeft n)) b (cantorRight n)
 
-variable {nodes : List (Nat × Nat)} {p : Program Nat}
+variable {nodes : List (Nat × Nat)} {p : Program Nat Nat}
 variable (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
 include closed
 

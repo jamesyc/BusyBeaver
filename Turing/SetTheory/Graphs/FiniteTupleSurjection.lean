@@ -6,7 +6,8 @@ public section
 namespace Turing.SetTheory.Graphs.DefinableClosure
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse tupleUniverseDef tupleUniverse_defines mem_tupleUniverse)
+open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse tupleUniverse_defines mem_tupleUniverse)
+open Turing.SetTheory.Classes (tupleUniverseDef)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

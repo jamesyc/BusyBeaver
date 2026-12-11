@@ -5,13 +5,18 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Peak
 public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementaryDef codedElementary_defines)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines)
-open RelativeHierarchy Turing.Theory.I0.Iteration MembershipFormula
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Ordinary set data retained when compactness realizes all the standard
@@ -26,7 +31,7 @@ whole carrier and fixes all preceding stage domains. -/
 
 private def reserveRecordDef : SetTheorySemisentence 7 :=
   “C a θ seed h p g. ∃ d N z w, !relativeConstructibleStageDef d C p ∧ !isω N ∧ !isEmpty z ∧ !sUnion.dfn w C ∧
-    !seq.dfn h ∧ !lh.dfn N h ∧ !znth.dfn a h z ∧ p ∈ θ ∧ C ∈ d ∧ !I0Theory.functionGraph g d d ∧
+    !seq.dfn h ∧ !lh.dfn N h ∧ !znth.dfn a h z ∧ p ∈ θ ∧ C ∈ d ∧ !Turing.SetTheory.Graphs.functionGraph g d d ∧
     !codedElementaryDef d g ∧ !value.dfn C g C ∧ (∀ x ∈ C, ∃ y, !value.dfn y g x ∧ !carrierLiftDef y w seed x) ∧
     ∀ n ∈ N, ∃ i S m k, !znth.dfn i h n ∧ !relativeConstructibleStageDef S C i ∧ !succ.dfn m n ∧ !znth.dfn k h m ∧
       i ∈ p ∧ !nextChartDef C i k ∧ S ∈ d ∧ !value.dfn S g S”
@@ -35,7 +40,7 @@ private theorem reserveRecord_defines : Defined (fun v : Fin 7 → V => ReserveR
   have empty : Defined (fun v : Fin 1 → V => v 0 = ∅) isEmpty :=
     .mk fun v => by simpa [isEmpty,SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := v 0))
   exact .mk fun v => by simp [reserveRecordDef,ReserveRecord,relativeConstructibleStage_defines.iff,ω.defined.iff,empty.iff,sUnion.defined.iff,
-    seq.defined.iff,lh.defined.iff,znth.defined.iff,I0Theory.functionGraph_defines.iff,codedElementary_defines.iff,value.defined.iff,
+    seq.defined.iff,lh.defined.iff,znth.defined.iff,Turing.SetTheory.Graphs.functionGraph_defines.iff,codedElementary_defines.iff,value.defined.iff,
     carrierLift_defines.iff,succ.defined.iff,nextChart_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,zero_def,eq_comm]
 
 private def packedRecordDef : SetTheorySemisentence 5 :=
@@ -89,12 +94,12 @@ private theorem stageAxiom_of_conj {C a o : V} {F : List SetTheorySentence}
   exact (closed_eval (V := Domain (fun x y : V => x ∈ y) S) σ).mpr (all σ mem)
 
 private theorem finite_reserve {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let C := carrierPoint X
     let z : Point := ⟨seed,w.proper⟩
-    InternalChoice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
+    Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
     ∀ F : Finset {σ : SetTheorySentence // σ ∈ (𝗭𝗙 : SetTheory)}, ∃ h p g : Point,
       ReserveRecord C a θ z h p g ∧
       (∀ x ∈ relativeConstructibleStage C p, value g x = w.classMap x) ∧
@@ -112,7 +117,7 @@ private theorem finite_reserve {height κ W X U seed : V} (w : Witness height κ
     (conjoinAxioms_iff l _).mpr fun σ hs => by obtain ⟨i,_,rfl⟩ := List.mem_map.mp hs; exact Theory.models Point 𝗭𝗙 i.property
   obtain ⟨h,p,ladder,hfix,under,hp,pfixed,topLaw,g,fn,elem,reads,_⟩ := w.fixed_peak_embedding closed φ dc θ a least small nz fixed every
   let d := relativeConstructibleStage C p
-  have tr : IsTransitive C := (TransitiveClass.transitive_iff C).mpr (show IsTransitive X from w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ)
+  have tr : IsTransitive C := (TransitiveClass.transitive_iff C).mpr (show IsTransitive X from w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ)
   let po := (least.1.of_mem hp).toOrdinal
   have c0 : C ∈ relativeConstructibleStage C (∅ : Point) := by rw [stage_zero_of_transitive tr]; simp
   have cd : C ∈ d := stages_subset C (bot_le : (⊥ : Ordinal Point) ≤ po) C c0
@@ -165,12 +170,12 @@ reserve ladder on which *every* positive-index stage and the peak satisfy
 all standard ZF axioms. Its peak map is an actual set in that extension.
 No such full models are assumed to exist as sets in the original model. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.full_reserve_extension {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (aux : SetTheorySemisentence 2) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (aux : SetTheorySemisentence 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let C := carrierPoint X
     let z : Point := ⟨seed,w.proper⟩
-    InternalChoice.PointedDC Point → ∀ θ a par : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
+    Turing.SetTheory.Choice.PointedDC Point → ∀ θ a par : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ h p g : Point, ReserveRecord C a θ z h p g →
         (∀ x ∈ relativeConstructibleStage C p, value g x = w.classMap x) →
         aux.Evalb ![(⟨h,⟨p,g⟩ₖ⟩ₖ : Point),par]) →
@@ -320,13 +325,13 @@ theorem reserve_level_sequences {C a θ seed h p g : V} (record : ReserveRecord 
 available for the target stage and the backward chart names. -/
 theorem seed_from_reserve_record {C a θ seed h p g W H orbit κ β : V}
     (record : ReserveRecord C a θ seed h p g) (θOrd : IsOrdinal θ) (trC : IsTransitive C)
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (omeg : (ω : V) ∈ relativeConstructibleStage C p)
     (full : letI : Nonempty (Domain (fun x y : V => x ∈ y) (relativeConstructibleStage C p)) := ⟨⟨ω,omeg⟩⟩;
       (Domain (fun x y : V => x ∈ y) (relativeConstructibleStage C p))↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
     (old : CriticalFactor (relativeConstructibleStage C p) κ g)
     (act : FactorAction (value g) W C H orbit ∅ κ)
-    (hOrd : IsOrdinal H) (closed : RankStatement.SuccClosed hOrd.toOrdinal)
+    (hOrd : IsOrdinal H) (closed : Turing.SetTheory.Rank.SuccClosed hOrd.toOrdinal)
     (rank : W = cumulativeLevel H) (power : C = ℘ W)
     (κh : κ ∈ H) (values : ∀ i ∈ (ω : V), znth orbit i ∈ H)
     (orbitS : orbit ∈ relativeConstructibleStage C p) (βκ : β ∈ κ) :
@@ -371,7 +376,7 @@ theorem seed_from_reserve_record {C a θ seed h p g W H orbit κ β : V}
   have wC : W ∈ C := power.symm ▸ self_mem_power W
   have hC : H ∈ C := by
     rw [power,rank]
-    exact mem_power_iff.mpr (RankStage.ordinal_subset_level hOrd.toOrdinal)
+    exact mem_power_iff.mpr (Turing.SetTheory.Rank.ordinal_subset_level hOrd.toOrdinal)
   have zC : (∅ : V) ∈ C := power.symm ▸ mem_power_iff.mpr (empty_subset W)
   have ct (i : V) (hi : i ∈ (ω : V)) : C ∈ znth levels i := by
     rw [(read i hi).1]

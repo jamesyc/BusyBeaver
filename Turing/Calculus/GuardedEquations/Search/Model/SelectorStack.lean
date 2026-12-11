@@ -149,7 +149,7 @@ theorem selectorFold_cons {n : Nat} (f : FunctionSymbol n) (word stack : M) :
   simp only [selectorFold,modelFold_adjoin,selectorSelect_at f selectorSymbols (selectorSymbols_mem f)]
 
 theorem selectorFold_append (a b stack : M) :
-    selectorFold (Turing.ArithmeticMachine.SourceWords.appendVector a b) stack =
+    selectorFold (Turing.Arithmetic.CodedVector.appendVector a b) stack =
       selectorFold a (selectorFold b stack) :=
   modelFold_append _ _ _ _
 

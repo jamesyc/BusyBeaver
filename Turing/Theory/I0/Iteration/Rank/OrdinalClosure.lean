@@ -2,6 +2,8 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.FixedOrdinals
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -12,7 +14,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 /-- Close an ordinal under a definable monotone ordinal operation.
 The construction records a cofinal increasing sequence of the
 prescribed length, computed in the ambient set model. -/
-theorem ordinal_closure_clock (θ start : Ordinal V) (positive : ⊥ < θ) (limit : RankStatement.SuccClosed θ)
+theorem ordinal_closure_clock (θ start : Ordinal V) (positive : ⊥ < θ) (limit : Turing.SetTheory.Rank.SuccClosed θ)
     (F : V → V) (defined : ℒₛₑₜ-function₁[V] F) (ordinals : ∀ a : Ordinal V, IsOrdinal (F a.val))
     (monotone : ∀ a b : Ordinal V, a ≤ b → F a.val ⊆ F b.val) :
     ∃ δ : Ordinal V, start < δ ∧ (∀ a ∈ δ.val, F a ∈ δ.val) ∧

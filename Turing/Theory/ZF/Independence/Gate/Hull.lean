@@ -1,6 +1,7 @@
 module
 public import Turing.Theory.ZF.Independence.Gate.Derivation
 public import Turing.Theory.ZF.Independence.Interpretation.MarkedQuotient
+
 @[expose] public section
 /-! # Pointed hulls in models of the companion theory -/
 namespace Turing.Halting

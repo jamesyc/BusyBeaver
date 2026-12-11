@@ -3,8 +3,10 @@ public import Turing.SetTheory.Classes.EndEmbeddingWords
 public import Turing.SetTheory.Forcing.Rank.ValueGraph
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure

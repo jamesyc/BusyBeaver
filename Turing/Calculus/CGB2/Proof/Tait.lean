@@ -12,7 +12,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Internal Turing.Internal.Tait
 open Turing.Calculus.SevenHead.Generic Turing.Calculus.SevenHead.Generic.Logic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Proof.Logic
 open Turing.Calculus.CGB2.Certificates.Formula (raw_cIA raw_cQA raw_cMA raw_cEA raw_ofNatA cantor_modelCantor)
 

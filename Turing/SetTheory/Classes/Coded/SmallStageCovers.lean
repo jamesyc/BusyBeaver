@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Classes.Coded.StageRecursion
-public import Turing.SetTheory.Classes.Coded.Stages
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.Coded.Hierarchy
 public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Recursion
 public import Foundation.FirstOrder.SetTheory.Recursion.Seq
 public import Foundation.FirstOrder.Tarski.Definability
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Coding.RelativeConstructible
 public import Turing.SetTheory.Coding.SetSatisfaction
 public import Turing.SetTheory.Classes.Coded.Basic
@@ -22,19 +24,24 @@ public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Rank.CarrierPairs
 public import Turing.SetTheory.Rank.CarrierHistories
-public import Turing.SetTheory.Classes.Coded.Hierarchy
-public import Turing.SetTheory.Classes.Coded.TransitiveClass
+public import Turing.SetTheory.Classes.TransitiveClass
+public import Turing.SetTheory.Rank.FoundationSemantics
 public import Init.SimpLemmas
 public import Mathlib.Order.BoundedOrder.Basic
 public import Mathlib.Order.Defs.PartialOrder
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.Graphs.DefinableClosure (parameterGraph parameterGraph_apply parameterGraph_definable parameterGraph_function tupleMapGraph tupleMapGraph_spec tupleMapGraph_definable value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function paired_surjection subset_retraction compose_onto tupleUniverse_eq_histories historySpace)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Graphs.DefinableClosure (parameterGraph parameterGraph_apply parameterGraph_definable parameterGraph_function tupleMapGraph tupleMapGraph_spec tupleMapGraph_definable value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function paired_surjection tupleUniverse_eq_histories historySpace)
+open Turing.SetTheory.Choice (subset_retraction compose_onto)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -373,7 +380,7 @@ variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- An ordinal enumerated by the carrier suffices to enumerate its
 constructible stage, with the chart itself in the constructible model. -/
-theorem carrier_enumerates_small_stage (γ β α : Ordinal V) (fits : β ≤ α) (closed : RankStatement.SuccClosed γ)
+theorem carrier_enumerates_small_stage (γ β α : Ordinal V) (fits : β ≤ α) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (p : ConstructiblePoint X) (indexFn : p.val ∈ (α : V) ^ X) (indexOnto : range p.val = (α : V)) :
     ∃ f : V, RelativeConstructible X f ∧ f ∈ relativeConstructibleStage X β.val ^ X ∧
@@ -398,7 +405,7 @@ theorem carrier_enumerates_small_stage (γ β α : Ordinal V) (fits : β ≤ α)
   have name : (⟨cumulativeLevel (γ.succ : V), rankIn⟩ : ConstructiblePoint X) = C := Subtype.ext carrier.symm
   obtain ⟨head, headFn, headOnto⟩ := head_chart_from_pairs zero naturalIn squareFn squareOnto
     (name ▸ tupleFn) (name ▸ tupleOnto)
-  have transitive : IsTransitive X := carrier.symm ▸ RankStage.level_transitive γ.succ
+  have transitive : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   obtain ⟨base, baseFn, baseOnto⟩ := initial_chart_from_pairs
     ((TransitiveClass.transitive_iff C).mpr transitive) zero one SetTheory.one_ne_zero squareFn squareOnto
   have declared (S y : ConstructiblePoint X) (hy : y ∈ definableSubsets S) :
@@ -411,12 +418,11 @@ theorem carrier_enumerates_small_stage (γ β α : Ordinal V) (fits : β ≤ α)
     (Subtype.ext ((class_range_val p).trans indexOnto)) baseFn baseOnto declared
   let S := relativeConstructibleStage C level
   have stage : S.val = relativeConstructibleStage X β.val :=
-    TransitiveClass.stage_val C transitive (class_ordinal X)
-      (definableSubsets_val (P := RelativeConstructible X)) β
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) β
   have outerFn := (class_function_iff f C S).mp fn
   have outerOnto := (class_range_val f).symm.trans (congrArg Subtype.val onto)
   exact ⟨f.val, f.property, stage ▸ outerFn, outerOnto.trans stage⟩
 
 end InsideTheClass
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

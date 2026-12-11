@@ -1,13 +1,16 @@
 module
-public import Turing.Logic.Deduction
+public import Turing.Logic.Membership.Deduction
 public import Turing.Logic.FormulaListing
 public import Turing.Logic.NamedParameters
 public import Turing.Logic.ExpandedTemplates
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
+open Turing.Logic.FirstOrder
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Logic.Membership
 
 private theorem lower_expand (p : Formula) (n : Nat) :
     (Expanded.Formula.membership (V := Nat) p).lower id n = p := by
@@ -172,4 +175,4 @@ theorem henkinUnion_witness (a : Formula)
   exact witness
 
 end Theory
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership

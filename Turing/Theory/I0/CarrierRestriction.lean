@@ -6,6 +6,10 @@ public import Turing.SetTheory.Rank.FoundationRankMap
 /-! An internal graph for the restriction to the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
+
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -56,7 +60,7 @@ theorem Witness.carrier_lift_eq (w : Witness height κ lower X U graph)
   let D : W := ⋃ˢ C
   let S : W := ⟨graph, w.proper⟩
   have powerEq : X = ℘ lower :=
-    w.carrier.trans ((level_succ w.heightOrdinal.toOrdinal).trans (congrArg power w.lowerLevel.symm))
+    w.carrier.trans ((Turing.SetTheory.Rank.level_succ w.heightOrdinal.toOrdinal).trans (congrArg power w.lowerLevel.symm))
   have lowerEq : D.val = lower := (class_sUnion_val C).trans
     ((congrArg sUnion powerEq).trans (union_powerset lower))
   have fixC : w.classMap C = C := Subtype.ext (w.classMap_value C w.fixesCarrier)

@@ -13,10 +13,10 @@ open Turing.Compiler (Store)
 def gateFragment := Stmt.branch guess
     (.branch guess (.seq [.inc fr,.inc fr,move guess fr,.go .entry]) .halt) (.go .entry)
 
-theorem output_replay (s : Store) (ready : Turing.Equational.SearchProgram.Scratch s) (unused : s 11 = 0) :
+theorem output_replay (s : (Store Nat (Fin 12))) (ready : Turing.Equational.SearchProgram.Scratch s) (unused : s 11 = 0) :
     Runs outputFragment s .normal (Turing.Equational.SearchProgram.gateStore (s (reg np)) (s (reg pl))
       (Turing.Equational.SearchProgram.finalMark s) (s (reg tmp))) := by
-  have h := (Turing.Equational.SearchProgram.run_output s ready unused).block
+  have h := (Turing.Equational.SearchProgram.run_output s ready ((clearedFrame_iff s).mpr unused)).block
   exact (replayRules.block replayRules.output_list h).2
 
 end I3_276.Search
@@ -68,7 +68,7 @@ theorem literal_gate (idx tail marker tmpWord : Nat) :
       have moveIt := Source.run_move (a := gues) (b := fr) (by decide) b
       have fin : (b.set gues 0).set fr (b fr + b gues) = (Scheduler.mk idx tail (m+2) tmpWord).store := by
         funext i
-        by_cases h : i = gues <;> by_cases hh : i = fr <;>
+        by_cases h : i = 4 <;> by_cases hh : i = 3 <;>
           simp [b,a,t,base,Scheduler.store,Store.set,h,hh,fr,gues,np,pl,tmp] <;> omega
       rw [fin] at moveIt
       apply I3_276.Search.Runs.pos (by change s gues ≠ 0; simp [s])

@@ -15,7 +15,7 @@ open Turing.RegisterMachine.Observable (Program)
 open I0_387.Source.CounterMacros (start glyph alphabet membership_properties checks)
 open I0_387Native.Physical
 
-theorem return_relation {p q : Program Nat} {exit finish first entry fuel}
+theorem return_relation {p q : Program Nat Nat} {exit finish first entry fuel}
     (boundary : p exit = none)
     (checked : Turing.Verification.Worklist.check (returnEdges p q exit finish) fuel (entry,first) = true) :
     ∃ ns : List (Nat × Nat), StepClosed p q (fun n => n ∈ ns) ∧ (entry,first) ∈ ns ∧

@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Filters.FilterSets
 public import Turing.Calibration.Filters.FilterSatisfiability
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

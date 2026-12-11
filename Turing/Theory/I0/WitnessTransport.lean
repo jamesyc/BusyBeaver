@@ -4,6 +4,10 @@ public import Turing.FirstOrder.MembershipEquivalence
 
 /-! The six parameters of a proper ultrapower witness are first-order definable. -/
 @[expose] public section
+
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+
+open Turing.SetTheory.Classes (relativeConstructibleDef)
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Rank

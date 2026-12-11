@@ -3,22 +3,25 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundElementar
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 
 @[expose] public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 
-open Turing.Theory.I0.Iteration RelativeHierarchy MembershipFormula
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- In a rank which already satisfies ZF the ambient DC branch on X
 belongs to the rank: it is a subset of the internal product ω × X. -/
 theorem rank_dc (γ : Ordinal V) [Nonempty (Points γ)] [(Points γ)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (omegaIn : (ω : V) ∈ cumulativeLevel γ.val) (dc : InternalChoice.PointedDC V) : InternalChoice.PointedDC (Points γ) := by
+    (omegaIn : (ω : V) ∈ cumulativeLevel γ.val) (dc : Turing.SetTheory.Choice.PointedDC V) : Turing.SetTheory.Choice.PointedDC (Points γ) := by
   let P (x : V) := x ∈ cumulativeLevel γ.val
-  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (RankStage.level_transitive γ).transitive _ ha _ hb,
+  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive γ).transitive _ ha _ hb,
     by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points γ))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points γ)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
@@ -26,10 +29,10 @@ theorem rank_dc (γ : Ordinal V) [Nonempty (Points γ)] [(Points γ)↓[ℒₛ�
   intro r X a bounds start serial
   have bounded : r.val ⊆ X.val ×ˢ X.val := by
     intro z hz
-    let t : Points γ := ⟨z,(RankStage.level_transitive γ).transitive _ r.property _ hz⟩
+    let t : Points γ := ⟨z,(Turing.SetTheory.Rank.level_transitive γ).transitive _ r.property _ hz⟩
     exact class_product_val (P := P) X X ▸ (show t.val ∈ (X ×ˢ X).val from bounds t hz)
   have total (x : V) (hx : x ∈ X.val) : ∃ y ∈ X.val, (⟨x,y⟩ₖ : V) ∈ r.val := by
-    let t : Points γ := ⟨x,(RankStage.level_transitive γ).transitive _ X.property _ hx⟩
+    let t : Points γ := ⟨x,(Turing.SetTheory.Rank.level_transitive γ).transitive _ X.property _ hx⟩
     obtain ⟨y,hy,hit⟩ := serial t hx
     exact ⟨y.val,hy,(class_entry_iff (P := P) r t y).mp hit⟩
   obtain ⟨c,fn,starts,steps⟩ := dc r.val X.val a.val bounded start total

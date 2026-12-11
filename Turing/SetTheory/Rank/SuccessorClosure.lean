@@ -9,7 +9,9 @@ public import Turing.SetTheory.Rank.CodedElementarity
 public import Turing.SetTheory.Rank.CodedNaturals
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments
 
@@ -17,7 +19,6 @@ open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignmen
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (x y : V) => x ∈ y)
 
-export Turing.SetTheory.Rank (SuccClosed succ_or_closed)
 
 private def largestFormula : Turing.FirstOrder.MembershipFragment.Formula 1 :=
   .universal (.universal (.imp (.mem 0 1) (.mem 0 2)))
@@ -47,4 +48,4 @@ theorem largest_fixed {D : V} (trans : IsTransitive D) {f : Domain E D → Domai
   have new := (eval_largest trans (f p)).mp preserved
   exact Subtype.ext (subset_antisymm (largest _ (f p).property) (new _ p.property))
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

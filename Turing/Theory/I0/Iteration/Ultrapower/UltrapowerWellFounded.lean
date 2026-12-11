@@ -1,15 +1,17 @@
 module
 public import Turing.Theory.I0.Iteration.BoundedUltrapower
-public import Turing.SetTheory.Choice.CodedDependentChoice
+public import Turing.SetTheory.Choice.DependentChoice
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair At_definable)
 
-open RelativeHierarchy CollapseRecursion
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
 open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U S : V}
@@ -63,7 +65,7 @@ ambient model. Nonempty intersection is sufficient for well-foundedness. -/
 /-- A descending sequence of classes would give an internal descending
 membership sequence at a point in the intersection of its truth sets. -/
 theorem quotientClasses_wellFounded (filter : UltrafilterOn X U) (closed : ClosedRepresentatives X U S)
-    (dc : InternalChoice.PointedDC V) (complete : InternallyCountablyComplete U) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) (complete : InternallyCountablyComplete U) :
     InternallyWellFounded (quotientClasses U S) (ClassMember U) := by
   classical
   intro bad bounded present
@@ -144,7 +146,7 @@ theorem quotientClasses_wellFounded (filter : UltrafilterOn X U) (closed : Close
 /-- Under internal countable completeness, each admissible function has
 one of the target's local values. -/
 theorem local_values_of_countably_complete (filter : UltrafilterOn X U) (witnesses : ExistentialWitnesses (X := X) U)
-    (dc : InternalChoice.PointedDC V) (complete : InternallyCountablyComplete U) (a : V)
+    (dc : Turing.SetTheory.Choice.PointedDC V) (complete : InternallyCountablyComplete U) (a : V)
     (eligible : Admissible X a) : ∃ y, ValueAt X U a y := by
   obtain ⟨S, inside, closed⟩ := bounded_predecessor_set filter eligible
   exact value_of_internal_wf filter witnesses closed (quotientClasses_wellFounded filter closed dc complete) inside

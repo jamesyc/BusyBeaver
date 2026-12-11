@@ -6,18 +6,20 @@ public import Turing.Theory.I0.Iteration.Hulls.HullTailHistory
 public import Turing.Theory.I0.Iteration.Hulls.StableHullIteration
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Every ordinal represented in a fixed hull is eventually fixed by
 the actual finite iteration. The bound is a natural of the model. -/
 theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
@@ -53,7 +55,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
     have raw : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
     obtain ⟨_, _, state⟩ := (each n.val raw).1
     let j := state.classMap
-    have stateClosed : RankStatement.SuccClosed state.heightOrdinal.toOrdinal :=
+    have stateClosed : Turing.SetTheory.Rank.SuccClosed state.heightOrdinal.toOrdinal :=
       (show state.heightOrdinal.toOrdinal = w.heightOrdinal.toOrdinal from Ordinal.ext rfl).symm ▸ closed
     let seed : Point := ⟨kpair.π₂ (znth history n.val), state.proper⟩
     have seedName : znth seeds n = seed := Subtype.ext (seedData n hn).1

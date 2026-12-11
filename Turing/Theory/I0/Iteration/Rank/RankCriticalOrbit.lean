@@ -4,13 +4,15 @@ public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 public import Turing.Theory.I0.Iteration.Rank.RankGraphFunctions
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open RankStage RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -24,7 +26,7 @@ structure CriticalOrbit (γ κ code s : V) : Prop where
 
 /-- Iterate the critical point along the model's own ω. The entire
 history belongs to the successor rank, even in a nonstandard ZF model. -/
-theorem rank_critical_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem rank_critical_orbit (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (below : κ < γ) (changes : ¬At E code (κ : V) (κ : V))
@@ -32,7 +34,7 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClos
     ∃ s ∈ cumulativeLevel (γ.succ : V), CriticalOrbit (γ : V) (κ : V) code s := by
   let D := cumulativeLevel (γ.succ.succ : V)
   let W := cumulativeLevel (γ : V)
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have enlarge : W ⊆ cumulativeLevel (γ.succ : V) := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   let restricted := restrictedGraph code D
   letI : IsFunction restricted := IsFunction.of_mem (restricted_function coded)
@@ -42,7 +44,7 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClos
   obtain ⟨heightIn, heightAt⟩ := rank_graph_fixes_height γ coded
   let height := rankElement γ (γ : V) heightIn
   have heightFixed : f height = height := Subtype.ext ((reads.at_iff height _).mp heightAt)
-  let point (a : V) (small : a ∈ (γ : V)) := rankElement γ a (enlarge a (ordinal_subset_level γ a small))
+  let point (a : V) (small : a ∈ (γ : V)) := rankElement γ a (enlarge a (Turing.SetTheory.Rank.ordinal_subset_level γ a small))
   have edge (a : V) (small : a ∈ (γ : V)) : At E code a (f (point a small)).val :=
     (reads.at_iff (point a small) _).mpr rfl
   have nextValue (a : V) (small : a ∈ (γ : V)) : next a = (f (point a small)).val := by
@@ -100,10 +102,10 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClos
   have read (n : V) (hn : n ∈ (ω : V)) : znth s n = orbit n :=
     sequence.znth_eq_of_mem ((functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩)
   refine ⟨s, ?_, function, (read _ zero_mem_ω).trans zero, fun n hn => ?_, fun n hn => ?_⟩
-  · rw [level_succ, mem_power_iff]
+  · rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     intro p hp
     obtain ⟨n, hn, rfl⟩ := (mem_functionGraphOver _ _ _ _).mp hp
-    exact pair_at_limit γ closed (naturals n hn) (ordinal_subset_level γ _ (inHeight n hn))
+    exact pair_at_limit γ closed (naturals n hn) (Turing.SetTheory.Rank.ordinal_subset_level γ _ (inHeight n hn))
   · rw [read n hn, read _ (ω_succ_closed hn), successor n hn]
     exact nextEdge _ (inHeight n hn)
   · rw [read n hn, read _ (ω_succ_closed hn)]

@@ -6,7 +6,7 @@ namespace Turing.GateModel
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 section
-variable {M : Type*} [SetStructure M] [ZFMinus M]
+variable {M : Type*} [SetStructure M] [ZFWithoutFoundationWithTransitiveSupersets M]
 
 lemma vec_one {N : Type*} (v : Fin 1 → N) : ![v 0] = v := by
   funext i; rw [Subsingleton.elim i 0]; rfl

@@ -41,7 +41,7 @@ theorem pure_of_proof {p : FOFormula} (proof : ND Axiom [] p) : CGB2Proof (pureP
   Turing.Calculus.CGB2.Named.ClosedContext.discharge (context_of_proof proof)
 
 section Arithmetic
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1 Turing.Calculus.CGB2.BeforeAX.Internal
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model Turing.Calculus.CGB2.BeforeAX.Internal
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 

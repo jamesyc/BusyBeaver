@@ -2,18 +2,21 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.HullCoreModel
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
-open MembershipFormula (lower lower_eval)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A missing ordinal would bound all collapsed hull ordinals. Replacing
 that bounded image by its unique preimages would bound the common fixed ordinals. -/
 theorem Witness.hull_core_contains_ordinals {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (θ : Ordinal V) :
     CollapsedHullCore X history θ.val := by

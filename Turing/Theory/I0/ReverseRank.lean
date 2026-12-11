@@ -5,6 +5,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 /-! Reduction of a nontrivial rank embedding to one at a successor-closed base. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -42,14 +44,14 @@ private theorem restrict_nontrivial (γ : Ordinal V) {g : V}
   dsimp only
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
-  have shape : D = ℘ X := level_succ γ.succ
+  have shape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
   have inD : X ∈ D := shape.symm ▸ mem_power_iff.mpr (subset_refl _)
   have fixed : ⟨X, X⟩ₖ ∈ g := by
     have entry := graphMap_entry fn ⟨X, inD⟩
     rw [graphMap_fixes_previous_level γ fn elementary inD] at entry
     exact entry
   obtain ⟨h, hFn, lookup, hElem⟩ := fixed_transitive_restriction fn elementary
-    (level_transitive γ.succ.succ) (level_transitive γ.succ.succ) (level_transitive γ.succ) inD fixed
+    (Turing.SetTheory.Rank.level_transitive γ.succ.succ) (Turing.SetTheory.Rank.level_transitive γ.succ.succ) (Turing.SetTheory.Rank.level_transitive γ.succ) inD fixed
   refine ⟨h, hFn, hElem, ?_⟩
   by_contra no
   have all : ∀ x ∈ X, ⟨x,x⟩ₖ ∈ g := by
@@ -57,7 +59,7 @@ private theorem restrict_nontrivial (γ : Ordinal V) {g : V}
     by_contra n
     exact no ⟨x, hx, fun edge => n ((lookup x hx x).mp edge)⟩
   obtain ⟨p, hp, ne⟩ := moved
-  exact ne (graphMap_fixes_powerset shape (level_transitive γ.succ.succ) fn elementary all p hp)
+  exact ne (graphMap_fixes_powerset shape (Turing.SetTheory.Rank.level_transitive γ.succ.succ) fn elementary all p hp)
 
 private def RankWitness (γ : V) : Prop :=
   ∃ j, let D := cumulativeLevel (succ (succ γ))
@@ -124,19 +126,19 @@ theorem rank_seed_recovers (γ : Ordinal V) (closed : ∀ α < γ, α.succ < γ)
       intro x hx
       by_contra h
       exact no ⟨x, hx, fun entry => h ((lookup x hx x).mp entry)⟩
-    have shape : D = ℘ X := level_succ γ.succ
+    have shape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
     have inD : X ∈ D := shape.symm ▸ mem_power_iff.mpr (subset_refl _)
     have fixed : ⟨X,X⟩ₖ ∈ g := by
       have entry := graphMap_entry fn ⟨X,inD⟩
       rw [graphMap_fixes_previous_level γ fn elementary inD] at entry
       exact entry
     obtain ⟨k, kFn, entry, kElem⟩ := fixed_transitive_restriction fn elementary
-      (level_transitive γ.succ.succ) (level_transitive γ.succ.succ) (level_transitive γ.succ) inD fixed
+      (Turing.SetTheory.Rank.level_transitive γ.succ.succ) (Turing.SetTheory.Rank.level_transitive γ.succ.succ) (Turing.SetTheory.Rank.level_transitive γ.succ) inD fixed
     have allX : ∀ x ∈ X, ⟨x,x⟩ₖ ∈ k :=
-      graphMap_fixes_powerset (level_succ γ) (level_transitive γ.succ) kFn kElem
+      graphMap_fixes_powerset (Turing.SetTheory.Rank.level_succ γ) (Turing.SetTheory.Rank.level_transitive γ.succ) kFn kElem
         fun x hx => (entry x (wx x hx) x).mpr (allW x hx)
     obtain ⟨z, hz, miss⟩ := moved
-    exact miss (graphMap_fixes_powerset shape (level_transitive γ.succ.succ) fn elementary
+    exact miss (graphMap_fixes_powerset shape (Turing.SetTheory.Rank.level_transitive γ.succ.succ) fn elementary
       (fun x hx => (entry x hx x).mp (allX x hx)) z hz)
   · intro a ha b atB x
     let p : StagePoint D := ⟨a, xd a ha⟩
@@ -150,7 +152,7 @@ theorem rank_seed_recovers (γ : Ordinal V) (closed : ∀ α < γ, α.succ < γ)
       rwa [qb,pb] at law
     constructor
     · intro hx
-      have aSub : a ⊆ W := mem_power_iff.mp (by rw [← level_succ γ]; exact ha)
+      have aSub : a ⊆ W := mem_power_iff.mp (by rw [← Turing.SetTheory.Rank.level_succ γ]; exact ha)
       have xW := aSub x hx
       obtain ⟨y, _, atY⟩ := exists_of_mem_function seedFn x xW
       exact ⟨xW, y, (reflects xW atY).mp hx, atY⟩
@@ -219,17 +221,17 @@ theorem rank_graph_fixes_height (γ : Ordinal V) {g : V}
   let D := cumulativeLevel γ.succ.succ.val
   let X := cumulativeLevel γ.succ.val
   let W := cumulativeLevel γ.val
-  have tr : IsTransitive D := level_transitive γ.succ.succ
+  have tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
-  have xShape : X = ℘ W := level_succ γ
-  have dShape : D = ℘ X := level_succ γ.succ
-  have inX : γ.val ∈ X := xShape.symm ▸ mem_power_iff.mpr (ordinal_subset_level γ)
+  have xShape : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have dShape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have inX : γ.val ∈ X := xShape.symm ▸ mem_power_iff.mpr (Turing.SetTheory.Rank.ordinal_subset_level γ)
   let h : StagePoint D := ⟨γ.val, xd _ inX⟩
   let c : StagePoint D := ⟨X, dShape.symm ▸ mem_power_iff.mpr (subset_refl X)⟩
   let w : StagePoint D := ⟨W, xd _ (xShape.symm ▸ mem_power_iff.mpr (subset_refl W))⟩
   have union : W = ⋃ˢ X := by
     change cumulativeLevel γ.val = ⋃ˢ cumulativeLevel γ.succ.val
-    rw [level_succ, union_powerset]
+    rw [Turing.SetTheory.Rank.level_succ, union_powerset]
   have fixed := graphMap_fixes_union tr fn elementary w c union
     (graphMap_fixes_previous_level γ fn elementary c.property)
   have law := graphMap_elementary fn elementary ordinalPart ![h,w]
@@ -238,8 +240,8 @@ theorem rank_graph_fixes_height (γ : Ordinal V) {g : V}
     exact congrArg (fun a => ![graphMap fn h,a]) fixed
   rw [args, ordinalPart_eval tr, ordinalPart_eval tr] at law
   have reads (a : V) : a ∈ γ.val ↔ a ∈ W ∧ IsOrdinal a :=
-    ⟨fun ha => ⟨ordinal_subset_level γ a ha, γ.ordinal.of_mem ha⟩,
-      fun ⟨ha, ord⟩ => (ordinal_mem_level_iff ord.toOrdinal γ).mp ha⟩
+    ⟨fun ha => ⟨Turing.SetTheory.Rank.ordinal_subset_level γ a ha, γ.ordinal.of_mem ha⟩,
+      fun ⟨ha, ord⟩ => (Turing.SetTheory.Rank.ordinal_mem_level_iff ord.toOrdinal γ).mp ha⟩
   have mapped := law.mp fun p => reads p.val
   have equal : (graphMap fn h).val = γ.val := by
     apply mem_ext_iff.mpr

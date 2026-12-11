@@ -5,11 +5,16 @@ public import Turing.SetTheory.Forcing.Rank.Intermediate
 public import Mathlib.Tactic.FinCases
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P Q op oq π one : V}

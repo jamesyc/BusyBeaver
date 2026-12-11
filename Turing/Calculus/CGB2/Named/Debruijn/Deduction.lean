@@ -1,12 +1,11 @@
 module
 public import Turing.Calculus.CGB2.Named.Debruijn.Syntax
+
+open Turing.Logic.Membership (ND)
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Named.Debruijn
 open Turing.ClassicalProof.Named
-namespace DB
-export Turing.Logic.Membership (Context Row ND shift shiftContext subst substMap)
-end DB
 
 /-- Simultaneous replacement of all hypotheses by deductions in another context. -/
 theorem context_map {Ax : FOFormula → Prop} {Γ Δ : List FOFormula} {p : FOFormula}
@@ -17,18 +16,18 @@ theorem context_map {Ax : FOFormula → Prop} {Γ Δ : List FOFormula} {p : FOFo
     exact .impE (ih (fun r hr => hypotheses r (List.mem_cons_of_mem _ hr)) (.impI proof))
       (hypotheses q List.mem_cons_self)
 
-theorem encode_shift (p : DB.Formula) (ρ : Nat → Nat) (x : Nat) :
-    encode (DB.pushValue ρ x) (DB.shift p) = encode ρ p := by
-  rw [DB.shift, encode_rename]
+theorem encode_shift (p : Turing.Logic.Membership.Formula) (ρ : Nat → Nat) (x : Nat) :
+    encode (Turing.Logic.Membership.pushValue ρ x) (Turing.Logic.Membership.shift p) = encode ρ p := by
+  rw [Turing.Logic.Membership.shift, encode_rename]
   rfl
 
-theorem encode_shiftContext (Γ : DB.Context) (ρ : Nat → Nat) (x : Nat) :
-    (DB.shiftContext Γ).map (encode (DB.pushValue ρ x)) = Γ.map (encode ρ) := by
-  simp only [DB.shiftContext, List.map_map, Function.comp_def, encode_shift]
+theorem encode_shiftContext (Γ : Turing.Logic.Membership.Context) (ρ : Nat → Nat) (x : Nat) :
+    (Turing.Logic.Membership.shiftContext Γ).map (encode (Turing.Logic.Membership.pushValue ρ x)) = Γ.map (encode ρ) := by
+  simp only [Turing.Logic.Membership.shiftContext, List.map_map, Function.comp_def, encode_shift]
 
-theorem encode_instance (p : DB.Formula) (ρ : Nat → Nat) (t : Nat) :
-    encode ρ (DB.subst t p) = encode (DB.pushValue ρ (ρ t)) p := by
-  rw [DB.subst, encode_rename]
+theorem encode_instance (p : Turing.Logic.Membership.Formula) (ρ : Nat → Nat) (t : Nat) :
+    encode ρ (Turing.Logic.Membership.subst t p) = encode (Turing.Logic.Membership.pushValue ρ (ρ t)) p := by
+  rw [Turing.Logic.Membership.subst, encode_rename]
   congr 1
   funext i
   cases i <;> rfl
@@ -36,7 +35,7 @@ theorem encode_instance (p : DB.Formula) (ρ : Nat → Nat) (t : Nat) :
 /-- An eigenvariable bound is chosen once for an entire finite deduction. -/
 def High (B : Nat) (ρ : Nat → Nat) : Prop := ∀ i, B ≤ ρ i
 
-def Judgment (Ax : FOFormula → Prop) (ρ : Nat → Nat) : DB.Row → Prop
+def Judgment (Ax : FOFormula → Prop) (ρ : Nat → Nat) : Turing.Logic.Membership.Row → Prop
   | .seq Γ p => ND Ax (Γ.map (encode ρ)) (encode ρ p)
   | .branches Γ p q r =>
     ND Ax (encode ρ p :: Γ.map (encode ρ)) (encode ρ r) ∧
@@ -44,7 +43,7 @@ def Judgment (Ax : FOFormula → Prop) (ρ : Nat → Nat) : DB.Row → Prop
 
 /-- Natural deduction with de Bruijn eigenvariables compiles to the ordinary
 named calculus. Bounds concern only fresh variable names, never proof strength. -/
-theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
+theorem compile_row {Ax : FOFormula → Prop} {r : Turing.Logic.Membership.Row} (proof : Turing.Logic.Membership.ND r) :
     ∃ B, ∀ ρ, High B ρ → Judgment Ax ρ r := by
   induction proof with
   | ctx h => exact ⟨0, fun ρ _ => .hyp (List.mem_map.mpr ⟨_, h, rfl⟩)⟩
@@ -103,10 +102,10 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
     obtain ⟨B, ih⟩ := ih
     refine ⟨max B (height p + 1), fun ρ hρ => ?_⟩
     let x := height p
-    let body := encode (DB.pushValue ρ x) p
+    let body := encode (Turing.Logic.Membership.pushValue ρ x) p
     let context := Γ.map (encode ρ)
     let y := max B (FOFormula.freshVarList (body :: context))
-    have high : High B (DB.pushValue ρ y) := by
+    have high : High B (Turing.Logic.Membership.pushValue ρ y) := by
       intro i
       cases i with
       | zero => exact Nat.le_max_left _ _
@@ -115,20 +114,20 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
       FOFormula.usesVar_mem_of_ge_freshVarList (Nat.le_max_right _ _) body List.mem_cons_self
     have freshContext : ∀ q ∈ context, q.usesVar y = false := fun q hq =>
       FOFormula.usesVar_mem_of_ge_freshVarList (Nat.le_max_right _ _) q (List.mem_cons_of_mem _ hq)
-    have renamed : body.subst x y = encode (DB.pushValue ρ y) p :=
+    have renamed : body.subst x y = encode (Turing.Logic.Membership.pushValue ρ y) p :=
       encode_subst_head p ρ x y (Nat.le_refl _) (fun i => by have := hρ i; dsimp [x]; omega)
-    have premise : ND Ax context (encode (DB.pushValue ρ y) p) := by
-      simpa only [Judgment, encode_shiftContext] using ih (DB.pushValue ρ y) high
+    have premise : ND Ax context (encode (Turing.Logic.Membership.pushValue ρ y) p) := by
+      simpa only [Judgment, encode_shiftContext] using ih (Turing.Logic.Membership.pushValue ρ y) high
     have alpha : ND Ax [] (.iff (.all x body) (.all y (body.subst x y))) :=
-      ND.alphaRename_nil (encode_hasBound p (DB.pushValue ρ x) x (Nat.le_refl _)) fresh
+      ND.alphaRename_nil (encode_hasBound p (Turing.Logic.Membership.pushValue ρ x) x (Nat.le_refl _)) fresh
     exact .impE (ND.weakenNil (ND.iffER alpha))
       (by rw [renamed]; exact .allI freshContext premise)
   | @allE Γ p t _ ih =>
     obtain ⟨B, ih⟩ := ih
     refine ⟨max B (height p + 1), fun ρ hρ => ?_⟩
     have instance_ := ND.allE (y := ρ t)
-      (encode_hasBound p (DB.pushValue ρ (height p)) (height p) (Nat.le_refl _))
-      (encode_hasBound p (DB.pushValue ρ (height p)) (ρ t) (by have := hρ t; omega))
+      (encode_hasBound p (Turing.Logic.Membership.pushValue ρ (height p)) (height p) (Nat.le_refl _))
+      (encode_hasBound p (Turing.Logic.Membership.pushValue ρ (height p)) (ρ t) (by have := hρ t; omega))
       (ih ρ (fun i => Nat.le_trans (Nat.le_max_left B _) (hρ i)))
     rw [encode_subst_head p ρ (height p) (ρ t) (Nat.le_refl _)
       (fun i => by have := hρ i; omega)] at instance_
@@ -137,8 +136,8 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
     obtain ⟨B, ih⟩ := ih
     refine ⟨max B (height p + 1), fun ρ hρ => ?_⟩
     apply ND.exI (y := ρ t)
-      (encode_hasBound p (DB.pushValue ρ (height p)) (height p) (Nat.le_refl _))
-      (encode_hasBound p (DB.pushValue ρ (height p)) (ρ t) (by have := hρ t; omega))
+      (encode_hasBound p (Turing.Logic.Membership.pushValue ρ (height p)) (height p) (Nat.le_refl _))
+      (encode_hasBound p (Turing.Logic.Membership.pushValue ρ (height p)) (ρ t) (by have := hρ t; omega))
     rw [encode_subst_head p ρ (height p) (ρ t) (Nat.le_refl _)
       (fun i => by have := hρ i; omega)]
     simpa only [Judgment, encode_instance] using
@@ -148,18 +147,18 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
     obtain ⟨C, ih₂⟩ := ih₂
     refine ⟨max (max B C) (height p + 1), fun ρ hρ => ?_⟩
     let x := height p
-    let body := encode (DB.pushValue ρ x) p
+    let body := encode (Turing.Logic.Membership.pushValue ρ x) p
     let conclusion := encode ρ q
     let context := Γ.map (encode ρ)
     let y := max C (FOFormula.freshVarList (body :: conclusion :: context))
     have fresh {a : FOFormula} (ha : a ∈ body :: conclusion :: context) : a.usesVar y = false :=
       FOFormula.usesVar_mem_of_ge_freshVarList (Nat.le_max_right _ _) a ha
-    have high : High C (DB.pushValue ρ y) := by
+    have high : High C (Turing.Logic.Membership.pushValue ρ y) := by
       intro i
       cases i with
       | zero => exact Nat.le_max_left _ _
       | succ i => exact Nat.le_trans (Nat.le_max_right B C) (Nat.le_trans (Nat.le_max_left _ _) (hρ i))
-    have renamed : body.subst x y = encode (DB.pushValue ρ y) p :=
+    have renamed : body.subst x y = encode (Turing.Logic.Membership.pushValue ρ y) p :=
       encode_subst_head p ρ x y (Nat.le_refl _) (fun i => by have := hρ i; dsimp [x]; omega)
     have premise : ND Ax ((body.subst x y) :: context) conclusion := by
       rw [renamed]
@@ -167,7 +166,7 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
     have alpha : ND Ax [] (.iff (.ex x body) (.ex y (body.subst x y))) :=
       ND.notCongr (ND.alphaRename_nil
         (by simpa only [FOFormula.hasBound, Bool.or_false] using
-          encode_hasBound p (DB.pushValue ρ x) x (Nat.le_refl _))
+          encode_hasBound p (Turing.Logic.Membership.pushValue ρ x) x (Nat.le_refl _))
         (by simpa only [FOFormula.usesVar, Bool.or_false] using fresh List.mem_cons_self))
     exact ND.exE_free
       (fun a ha => FOFormula.hasFree_eq_false_of_usesVar
@@ -176,8 +175,8 @@ theorem compile_row {Ax : FOFormula → Prop} {r : DB.Row} (proof : DB.ND r) :
       (.impE (ND.weakenNil (ND.iffEL alpha))
         (ih₁ ρ (fun i => Nat.le_trans (Nat.le_max_left B C) (Nat.le_trans (Nat.le_max_left _ _) (hρ i))))) premise
 
-theorem compile {Ax : FOFormula → Prop} {Γ : DB.Context} {p : DB.Formula}
-    (proof : DB.ND (.seq Γ p)) :
+theorem compile {Ax : FOFormula → Prop} {Γ : Turing.Logic.Membership.Context} {p : Turing.Logic.Membership.Formula}
+    (proof : Turing.Logic.Membership.ND (.seq Γ p)) :
     ∃ B, ∀ ρ, High B ρ → ND Ax (Γ.map (encode ρ)) (encode ρ p) := compile_row proof
 
 end Turing.Calculus.CGB2.Named.Debruijn

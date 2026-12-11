@@ -1,5 +1,7 @@
 module
 public import Turing.Theory.Berkeley.Movement
+
+open Turing.Logic.Membership
 @[expose] public section
 
 /-! The least ordinal supporting the restriction-stable critical-point
@@ -16,7 +18,7 @@ local notation "memRel" => (fun x y : V => x ∈ y)
 
 theorem RestrictableEmbedding.restrict_critical {w D j M k : V}
     (h : RestrictableEmbedding w D j) (transD : IsTransitive D)
-    (inside : M ∈ D) (transM : IsTransitive M) (fixed : Internal.At memRel j M M)
+    (inside : M ∈ D) (transM : IsTransitive M) (fixed : Turing.SetTheory.Arithmetic.At memRel j M M)
     (kIn : k ∈ M) (critical : IsCriticalPoint memRel j k) :
     ∃ r, RestrictableEmbedding w M r ∧ IsCriticalPoint memRel r k := by
   obtain ⟨r, rEmb, reads⟩ := h.restrict transD inside transM fixed

@@ -4,6 +4,10 @@ public import Turing.Theory.I0.Iteration.IterationFixedOrdinals
 public import Turing.SetTheory.Forcing.Choice
 
 public section
+
+open Turing.SetTheory.Choice (OrdinalCover)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -30,7 +34,7 @@ theorem range_clock_from_covers {C X square a b : V} (pop : IsNonempty C)
   letI := generic_extension_zf tr G rf inQ top
   let j := checkEmbedding tr G rf inQ top
   let f := j.toEmbedding
-  have limit : RankStatement.SuccClosed (Ordinal.ω (V := V)) := fun _ hi => ω_succ_closed hi
+  have limit : Turing.SetTheory.Rank.SuccClosed (Ordinal.ω (V := V)) := fun _ hi => ω_succ_closed hi
   have choice := generic_choice tr G rf inQ top limit zero_mem_ω pop rfl reads covers
   have paired : f square ∈ (f X ×ˢ f X) ^ f X := j.map_product X X ▸ j.map_function fn
   have surj : range (f square) = f X ×ˢ f X := by
@@ -44,7 +48,7 @@ theorem range_clock_from_covers {C X square a b : V} (pop : IsNonempty C)
   obtain ⟨θ,same⟩ := generic_ordinal_is_ground tr rf inQ top G d.val d.ordinal
   change d.val = f θ.val at same
   have positive : θ.val ≠ ∅ := fun eq => nz (same.trans ((congrArg f eq).trans j.map_empty))
-  have groundClosed : RankStatement.SuccClosed θ := by
+  have groundClosed : Turing.SetTheory.Rank.SuccClosed θ := by
     intro β hi
     let γ := (j.map_ordinal β.val β.ordinal).toOrdinal
     have lt : γ < d := by change f β.val ∈ d.val; rw [same]; exact (j.mem_iff _ _).mpr hi

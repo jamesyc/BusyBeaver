@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Membership.Context
-public import Turing.Logic.Membership.FirstOrder
+public import Turing.Logic.Membership
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Membership

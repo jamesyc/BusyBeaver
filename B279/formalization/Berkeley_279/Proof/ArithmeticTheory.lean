@@ -10,7 +10,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Boot
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Internal.Tait Turing.Calculus.CGB2.BeforeAX.Internal
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 
 def premises : List Nat :=
   (NamedTheory.closedMatrices.map Turing.ClassicalProof.Named.toCGB2).reverse

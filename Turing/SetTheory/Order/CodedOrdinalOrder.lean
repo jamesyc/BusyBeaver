@@ -3,7 +3,10 @@ public import Turing.SetTheory.Collapse.DefinableMostowski
 public import Turing.SetTheory.Graphs.DefinableClosure
 
 public section
-namespace Turing.Theory.I0.Iteration.CollapseRecursion
+
+
+open Turing.SetTheory
+namespace Turing.SetTheory.CollapseRecursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -283,4 +286,4 @@ theorem ordinal_product_enumeration (α β : Ordinal V) :
     ∃ γ : Ordinal V, ∃ g ∈ ((α : V) ×ˢ (β : V)) ^ (γ : V), range g = (α : V) ×ˢ (β : V) :=
   ordinal_product_subset_enumeration α β _ (subset_refl _)
 
-end Turing.Theory.I0.Iteration.CollapseRecursion
+end Turing.SetTheory.CollapseRecursion

@@ -1,14 +1,17 @@
 module
 public import Turing.SetTheory.Rank.FoundationSemantics
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 public import Turing.SetTheory.Rank.CodedStage
 public import Turing.SetTheory.Rank.CodedWitness
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStage
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStage
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -42,6 +45,5 @@ theorem level_has_stages (α : Ordinal V) :
       exact mem_irrefl _ (cumulativeLevel_mono le _ bIn)
     exact ⟨γ, below, bounded⟩
 
-export Turing.SetTheory.Rank (level_transitive ordinal_subset_level ordinal_mem_level_iff level_succ)
 
-end Turing.Theory.I0.Iteration.RankStage
+end Turing.SetTheory.RankStage

@@ -2,17 +2,21 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularBounds
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice InternalChoice
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice Turing.SetTheory.Choice
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem witness_clock (γ δ start : Ordinal V) (low : γ < δ) (base : start < δ)
-    (big : Iteration.Inaccessible δ.val) (closed : RankStatement.SuccClosed δ)
+    (big : Iteration.Inaccessible δ.val) (closed : Turing.SetTheory.Rank.SuccClosed δ)
     (R : V → V → Prop) (defined : ℒₛₑₜ-relation[V] R) :
     ∃ s ∈ δ.val ^ γ.val, (∀ i ∈ γ.val, start.val ∈ value s i) ∧
       ∀ i ∈ γ.val, ∀ j ∈ γ.val, i ∈ j → value s i ∈ value s j ∧

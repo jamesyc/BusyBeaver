@@ -1,16 +1,18 @@
 module
 public import Turing.Equations.RecoveredInfinity
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
-theorem recovered_zfc (p : Formula) (h : Axiom p ∨ p = choiceAxiom) (env : Nat → V) :
+theorem recovered_zfc (p : Formula) (h : Turing.Theory.ZF.Axiom p ∨ p = choiceAxiom) (env : Nat → V) :
     eval N.mem p env := by
   have basic (h : SquareRepresentation.BaseAxiom p) :=
     N.square.base_axioms N.projections N.laws N.names N.pairs p h env
@@ -63,7 +65,7 @@ theorem active_orderedPair {a b : V} (ha : N.square.activePoint a) (hb : N.squar
     N.square.activePoint (N.orderedPair a b) :=
   N.active_pair (N.active_singleton ha) (N.active_pair ha hb)
 
-theorem orderedPair_coordinates {a b p : V} (h : Internal.OrderedPair N.mem a b p)
+theorem orderedPair_coordinates {a b p : V} (h : Turing.SetTheory.Arithmetic.OrderedPair N.mem a b p)
     (active : N.square.activePoint p) :
     N.square.activePoint a ∧ N.square.activePoint b := by
   obtain ⟨aa, ab, _, hab, pair⟩ := h
@@ -71,7 +73,7 @@ theorem orderedPair_coordinates {a b p : V} (h : Internal.OrderedPair N.mem a b 
   exact ⟨active_transitive N.laws abActive ((hab a).mpr (Or.inl rfl)),
     active_transitive N.laws abActive ((hab b).mpr (Or.inr rfl))⟩
 
-theorem active_graph_coordinates {f a b : V} (h : Internal.At N.mem f a b)
+theorem active_graph_coordinates {f a b : V} (h : Turing.SetTheory.Arithmetic.At N.mem f a b)
     (active : N.square.activePoint f) : N.square.activePoint a ∧ N.square.activePoint b := by
   obtain ⟨p, hp, pair⟩ := h
   exact N.orderedPair_coordinates pair (active_transitive N.laws active hp)
@@ -100,7 +102,7 @@ theorem absolute_ordinal (a : N.Active) :
       fun x hx => (N.absolute_transitive x).mpr (h.members_transitive x.val hx)⟩
 
 theorem absolute_successor (a b : N.Active) :
-    Internal.Succ N.localMem a b ↔ Internal.Succ N.mem a.val b.val := by
+    Turing.SetTheory.Arithmetic.Succ N.localMem a b ↔ Turing.SetTheory.Arithmetic.Succ N.mem a.val b.val := by
   constructor
   · intro h x
     constructor
@@ -116,14 +118,14 @@ theorem absolute_successor (a b : N.Active) :
     exact (h z.val).trans (or_congr Iff.rfl Subtype.ext_iff.symm)
 
 theorem preserves_successor (a b : N.Active) :
-    Internal.Succ N.mem a.val b.val ↔ Internal.Succ N.mem (N.embedding a).val (N.embedding b).val := by
-  let p := SetFormula.successor 0 1
+    Turing.SetTheory.Arithmetic.Succ N.mem a.val b.val ↔ Turing.SetTheory.Arithmetic.Succ N.mem (N.embedding a).val (N.embedding b).val := by
+  let p := UncheckedSetFormula.successor 0 1
   have meaning (a b : N.Active) :
-      SetFormula.holds N.localMem p 2 (N.twoValues a b) a ↔ Internal.Succ N.mem a.val b.val := by
+      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues a b) a ↔ Turing.SetTheory.Arithmetic.Succ N.mem a.val b.val := by
     refine Iff.trans ?_ (N.absolute_successor a b)
-    simpa [p, twoValues] using (SetFormula.holds_successor (E := N.localMem)
+    simpa [p, twoValues] using (UncheckedSetFormula.holds_successor (E := N.localMem)
       (env := N.twoValues a b) (default := a) (a := 0) (b := 1) (d := 2) (by decide) (by decide))
-  have h := N.preserves_builder p 2 (SetFormula.scope_successor (by decide) (by decide)) (N.twoValues a b) a
+  have h := N.preserves_builder p 2 (UncheckedSetFormula.scope_successor (by decide) (by decide)) (N.twoValues a b) a
   rw [N.map_twoValues] at h
   exact (meaning a b).symm.trans (h.trans (meaning _ _))
 

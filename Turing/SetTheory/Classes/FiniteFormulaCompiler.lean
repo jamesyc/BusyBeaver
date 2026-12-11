@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.Membership.Formula
@@ -181,12 +183,12 @@ variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 /-- A set-coded elementary self-map preserves each external membership formula.
 The bound supplies enough slots for its free variables and every binder. -/
-theorem embedding_preserves_formula {w stage j : V} (omega : Internal.Omega N.mem w)
+theorem embedding_preserves_formula {w stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (mapping : Internal.FunctionInto N.mem j stage stage)
-    (elementary : Internal.ElementaryOnRank N.mem w stage j)
+    (elementary : Internal.InternallyElementaryOn N.mem w stage j)
     (p : Membership.Formula) {n : Nat} (bounded : Membership.Bound p n)
     (source target : Nat → V) (inside : ∀ i, N.mem (source i) stage)
-    (maps : ∀ i, Internal.At N.mem j (source i) (target i)) :
+    (maps : ∀ i, Turing.SetTheory.Arithmetic.At N.mem j (source i) (target i)) :
     p.evalOn N.mem (fun x => N.mem x stage) source ↔
       p.evalOn N.mem (fun x => N.mem x stage) target := by
   let next := n + 1

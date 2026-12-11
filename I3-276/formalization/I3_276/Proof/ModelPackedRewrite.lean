@@ -2,6 +2,9 @@ module
 public import I3_276.Proof.ModelPackedDictionary
 public import I3_276.Proof.ModelRelabel
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 open Turing
@@ -10,8 +13,6 @@ namespace I3_276.CodedPacked
 open Turing.Equational
 open Turing.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
 open Turing.Equations
-open Turing.Equations.Arithmetic (Chain)
-open Turing.ArithmeticMachine.SourceWords (appendVector appendVector_assoc)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.Equations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

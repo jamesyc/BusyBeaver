@@ -1,6 +1,8 @@
 module
 public import I3_276.Proof.ModelPhysical
 public import I3_276.Proof.SourceTrials
+open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
+
 @[expose] public section
 
 open Turing
@@ -124,9 +126,9 @@ theorem trial_of_fullRow {x y : M} (h : FullRow x y) : Trial x y := by
 theorem trial_chain_of_selectorCollapse
     (collapse : (Calibration.TermWords.stagedAlgebra (M := M)).constant .D =
       Calibration.TermWords.stagedAlgebra.constant .J) :
-    ∃ n, Arithmetic.Chain Trial n (selectorConst (M := M) 1) (selectorConst 0) := by
+    ∃ n, Turing.Arithmetic.InternalTrace.Chain Trial n (selectorConst (M := M) 1) (selectorConst 0) := by
   obtain ⟨n,chain⟩ := physical_full_chain_of_selectorCollapse collapse
   have identity : 𝚺ᴬ₁-Function₁ (fun x : M => x) := by definability
-  exact ⟨n,Arithmetic.Chain.map chain _ identity (fun _ _ edge => trial_of_fullRow edge)⟩
+  exact ⟨n,Turing.Arithmetic.InternalTrace.Chain.map chain _ identity (fun _ _ edge => trial_of_fullRow edge)⟩
 
 end I3_276.Physical

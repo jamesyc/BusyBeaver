@@ -1,18 +1,20 @@
 module
 public import Turing.SetTheory.Rank.RankOrderExtension
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 private theorem order_parts (source : V) :
     ∃ heights graphs,
-      (∀ a, N.mem a heights ↔ ∃ code, N.mem code source ∧ ∃ r, Internal.OrderedPair N.mem a r code) ∧
-      (∀ r, N.mem r graphs ↔ ∃ code, N.mem code source ∧ ∃ a, Internal.OrderedPair N.mem a r code) := by
+      (∀ a, N.mem a heights ↔ ∃ code, N.mem code source ∧ ∃ r, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r code) ∧
+      (∀ r, N.mem r graphs ↔ ∃ code, N.mem code source ∧ ∃ a, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r code) := by
   have first := Definable.ex (Definable.orderedPair (N := N.toSquareContext) (n := 3) (i := 2) (j := 0) (k := 1)
     (by decide) (by decide) (by decide))
   have second := Definable.ex (Definable.orderedPair (N := N.toSquareContext) (n := 3) (i := 0) (j := 2) (k := 1)
@@ -23,8 +25,8 @@ private theorem order_parts (source : V) :
 
 private theorem index_parts {source heights graphs : V}
     (valid : ∀ code, N.mem code source → N.OrderCondition code)
-    (hHeights : ∀ a, N.mem a heights ↔ ∃ code, N.mem code source ∧ ∃ r, Internal.OrderedPair N.mem a r code)
-    (hGraphs : ∀ r, N.mem r graphs ↔ ∃ code, N.mem code source ∧ ∃ a, Internal.OrderedPair N.mem a r code) :
+    (hHeights : ∀ a, N.mem a heights ↔ ∃ code, N.mem code source ∧ ∃ r, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r code)
+    (hGraphs : ∀ r, N.mem r graphs ↔ ∃ code, N.mem code source ∧ ∃ a, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r code) :
     (∀ a, N.mem a heights ↔ ∃ p s r, N.mem p source ∧ N.RankOrder p a s r) ∧
     (∀ r, N.mem r graphs ↔ ∃ p a s, N.mem p source ∧ N.RankOrder p a s r) := by
   constructor
@@ -87,15 +89,15 @@ theorem close_order_conditions (conditions : V)
     obtain ⟨β,seen,ancestor⟩ := (N.mem_union heights α).mp inside
     obtain ⟨p,s,r,member,cond⟩ := (containsHeight β).mp seen
     exact ⟨p,β,s,r,member,cond,(N.mem_rank_iff cond.ranked x).mpr ⟨α,b,ancestor,rankB,hs⟩⟩
-  have relation {x y : V} : Internal.At N.mem graph x y ↔
-      ∃ p a s r, N.mem p conditions ∧ N.RankOrder p a s r ∧ Internal.At N.mem r x y := by
+  have relation {x y : V} : Turing.SetTheory.Arithmetic.At N.mem graph x y ↔
+      ∃ p a s r, N.mem p conditions ∧ N.RankOrder p a s r ∧ Turing.SetTheory.Arithmetic.At N.mem r x y := by
     simp only [N.at_pair,graph,N.mem_union,containsGraph]
     constructor
     · rintro ⟨r,⟨p,a,s,hp,cond⟩,edge⟩
       exact ⟨p,a,s,r,hp,cond,edge⟩
     · rintro ⟨p,a,s,r,hp,cond,edge⟩
       exact ⟨r,⟨p,a,s,hp,cond⟩,edge⟩
-  have typed {p a s r x y : V} (h : N.RankOrder p a s r) (edge : Internal.At N.mem r x y) :
+  have typed {p a s r x y : V} (h : N.RankOrder p a s r) (edge : Turing.SetTheory.Arithmetic.At N.mem r x y) :
       N.mem x s ∧ N.mem y s := by
     obtain ⟨c,hc,pair⟩ := edge
     obtain ⟨u,v,hu,hv,code⟩ := h.shaped c hc
@@ -121,7 +123,7 @@ theorem close_order_conditions (conditions : V)
     rcases chain p q hp hq with ex | ex
     · exact ⟨p,a,s,r,hp,first,N.subset_refl _,N.rank_subset second.ranked first.ranked (N.refines_transport second first ex).height⟩
     · exact ⟨q,b,t,g,hq,second,N.rank_subset first.ranked second.ranked (N.refines_transport first second ex).height,N.subset_refl _⟩
-  have order : N.WellOrderOn (Internal.At N.mem graph) stage := by
+  have order : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem graph) stage := by
     refine ⟨?_,?_,?_,?_⟩
     · intro x hx edge
       obtain ⟨p,a,s,r,hp,cond,inside⟩ := cofinal x hx
@@ -175,4 +177,4 @@ theorem close_order_conditions (conditions : V)
     obtain ⟨a,s,r,h⟩ := valid p hp
     exact ⟨a,s,r,height,stage,graph,h,condition,restriction hp h⟩⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

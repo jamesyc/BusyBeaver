@@ -4,13 +4,17 @@ public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Classes.Coded.WordCodes
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.Theory.I0.Iteration (PreservesSatisfactionOn)
+open Turing.SetTheory (PreservesSatisfactionOn)
 open Turing.SetTheory.Coding.SetAssignments (ReadsTuple PreservesSatisfaction CodedElementary mem_universe at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (DefinedSubset definableSubsets mem_definableSubsets cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (DefinedSubset definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -203,7 +207,7 @@ private theorem lift_definition (d word : Point) {x i args : V}
     simpa only [class_nodeArity_val, TransitiveClass.succ_val, class_lh_val] using arity
   · exact (reads _ ha).trans ((class_satisfies_iff localWf).trans (by rw [class_seqCons_val])).symm
 
-theorem carrier_definition (C : Point) (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_definition (C : Point) (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : C.val = cumulativeLevel (γ.succ : V))
     {d : Point} {x : V} (definition : DefinedSubset x d.val) :
     ∃ w ∈ C, IsFormulaWord w ∧ ∃ i ∈ lh w, ∃ args ∈ tupleUniverse d,
@@ -238,9 +242,9 @@ theorem class_preservesSatisfactionOn_iff {A d target g : Point} (function : g �
   refine ⟨?_, class_preservesSatisfactionOn_of_ambient⟩
   intro preserves w wf i hi args tuple images reads
   let ωRank := Ordinal.ω (V := V)
-  have closed : RankStatement.SuccClosed ωRank := fun _ below => ω_succ_closed below
+  have closed : Turing.SetTheory.Rank.SuccClosed ωRank := fun _ below => ω_succ_closed below
   obtain ⟨u, _, uf, length, arities, numeric, truth⟩ :=
-    formula_word_in_carrier ωRank closed (RankStage.ordinal_subset_level ωRank) wf
+    formula_word_in_carrier ωRank closed (Turing.SetTheory.Rank.ordinal_subset_level ωRank) wf
   let word : Point := ⟨u, numeric_word_in_class uf numeric⟩
   have formed : IsFormulaWord word := (class_formula_word_iff word).mpr uf
   have within : i ∈ (lh word).val := (class_lh_val word).symm ▸ length.symm ▸ hi
@@ -278,9 +282,9 @@ theorem class_numeric_definition {d : Point} {x : V} (definition : DefinedSubset
       ∀ a ∈ d, a.val ∈ x ↔ Satisfies d w i (args ⁀' a) := by
   obtain ⟨w, wf, i, hi, params, good, arity, reads⟩ := definition
   let height := Ordinal.ω (V := V)
-  have closed : RankStatement.SuccClosed height := fun _ below => ω_succ_closed below
+  have closed : Turing.SetTheory.Rank.SuccClosed height := fun _ below => ω_succ_closed below
   obtain ⟨u, _, uf, length, arities, numeric, eval⟩ :=
-    formula_word_in_carrier height closed (RankStage.ordinal_subset_level height) wf
+    formula_word_in_carrier height closed (Turing.SetTheory.Rank.ordinal_subset_level height) wf
   let word : Point := ⟨u, numeric_word_in_class uf numeric⟩
   exact ⟨word, numeric, lift_definition d word uf (length.symm ▸ hi) good ((arities i hi).trans arity)
     (fun a ha => (reads a ha).trans (eval d.val i (params ⁀' a)).symm)⟩
@@ -323,4 +327,4 @@ theorem definableSubsets_val (d : Point) : (definableSubsets d).val = definableS
       rw [show y = sep d selected defined from rfl, mem_sep_iff, and_iff_right ha]
     exact equivalent ▸ member
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

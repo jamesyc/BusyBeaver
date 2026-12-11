@@ -2,14 +2,20 @@ module
 import Turing.RegisterMachine.Observable
 
 open Turing.RegisterMachine.Observable
+open Turing.RegisterMachine (write)
 
-private def dec : Program Nat
-  | 0 => some (.dec 3 1 2)
+private def dec : Program Nat Nat
+  | 0 => some (.dec 3 2 1)
   | _ => some .halt
 
-example : successors dec dec (0, 0) = some [(1, 1), (2, 2)] := by decide
+example : successors dec dec (0, 0) = some [(2, 2), (1, 1)] := by decide
 
-example (store : Store) : Halts dec 0 store := by
+example (store : (Store Nat)) : Halts dec 0 store := by
   by_cases zero : store 3 = 0
   · exact .zero rfl zero (.stop rfl)
   · exact .pos rfl zero (.stop rfl)
+
+-- Symbolic register domains are independent of control-label types.
+private def symbolic : Program Bool Unit := fun _ => some (.dec true () ())
+example (s : Store Bool) : nextState (.dec true (zeroTarget := 2) (positiveTarget := 3)) s =
+    if s true = 0 then some (2, s) else some (3, write s true (s true - 1)) := rfl

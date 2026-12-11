@@ -1,6 +1,8 @@
 module
 public import I0_387.Arithmetic.Observed
 
+open Turing.RegisterMachine (write)
+
 /-! The destructive equality gate compares arbitrary counters in an
 arithmetic model. Its induction runs to the smaller model-valued counter. -/
 @[expose] public section
@@ -11,13 +13,13 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-def equalityCode (x y : Nat) : Program Nat
-  | 0 => some (.dec x 1 4)
-  | 1 => some (.dec y 0 2)
+def equalityCode (x y : Nat) : Program Nat Nat
+  | 0 => some (.dec x 4 1)
+  | 1 => some (.dec y 2 0)
   | 2 => some (.inc y 3)
-  | 3 => some (.dec x 3 4)
-  | 4 => some (.dec y 5 6)
-  | 5 => some (.dec y 5 7)
+  | 3 => some (.dec x 4 3)
+  | 4 => some (.dec y 6 5)
+  | 5 => some (.dec y 7 5)
   | _ => none
 
 def equalityClear (x y : Nat) (s : Store V) := write (write s x 0) y 0

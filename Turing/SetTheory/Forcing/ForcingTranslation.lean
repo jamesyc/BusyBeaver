@@ -1,14 +1,17 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.Forcing.ClassForcing
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
 open Turing.Logic.FirstOrder.Expanded (Argument Fragment)
-variable {A V : Type} {M : Algebra A} {N : SetContext M V}
+variable {A V : Type} {M : Algebra A} {N : SetContextWithChoice M V}
 
 namespace OrderForcingLanguage
 
@@ -173,7 +176,7 @@ namespace OrdinaryContext
 variable {E : V → V → Prop} (h : ZFCModel E) (inhabited : Nonempty V)
 
 noncomputable abbrev underlying :=
-  (Expanded.ClassAxioms.from_ordinary h).context inhabited
+  (Turing.Logic.FirstOrder.Expanded.zfcExpansion h).contextWithChoice inhabited
 
 theorem formula_from_definition {n : Nat} {predicate : (Nat → V) → Prop}
     (defn : (underlying h inhabited).square.Definable n predicate) :
@@ -194,4 +197,4 @@ theorem forcing_language_exists : Nonempty (OrderForcingLanguage (underlying h i
   exact ⟨r,rScope,rEval,e,eScope,eEval,c,cScope,cEval⟩
 
 end OrdinaryContext
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

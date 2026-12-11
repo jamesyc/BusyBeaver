@@ -73,7 +73,7 @@ private theorem finish_edge {raw : Decoder.State} {t : State} {i : Nat}
   · exact ⟨by simp [rawState, pc], pc.symm ▸ nextPC_lt i bound⟩
 
 /-- A folded instruction takes its raw instruction, followed by the verified
-jump path at its destination. Register contents differ only by the role map. -/
+jump path at its destination. (Fin 12) contents differ only by the role map. -/
 private theorem foldedSimulation : SegmentSimulation (sourceStep sourceCode) Decoder.step RawFrame where
   halt := by
     rintro s raw ⟨rfl, _⟩ stopped

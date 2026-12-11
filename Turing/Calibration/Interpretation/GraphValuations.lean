@@ -1,6 +1,6 @@
 module
 public import Turing.Calibration.Interpretation.VariableTerms
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Basic
 @[expose] public section
 
@@ -93,7 +93,7 @@ theorem variableValue_definable : 𝚺ᴬ₁-Function₃ (variableValue (M := M)
 
 theorem values_exist (terms env fallback : M) : ∃! values, Values values terms env fallback := by
   have eval := variableValue_definable (M := M)
-  obtain ⟨v,length,entries⟩ := Turing.Equations.Arithmetic.tabulateVector
+  obtain ⟨v,length,entries⟩ := Turing.Arithmetic.InternalTrace.tabulateVector
     (fun i => variableValue terms.[i] env fallback) (by definability) (len terms)
   refine ⟨v,⟨length,entries⟩,fun w hw => ?_⟩
   exact nth_ext' _ hw.1 length (fun i hi => (hw.2 i hi).trans (entries i hi).symm)

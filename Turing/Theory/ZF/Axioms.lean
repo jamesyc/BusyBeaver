@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.Membership.Equality
 
+open Turing.Logic.Membership
+
 /-! Fixed axioms and schemas of ordinary first-order ZF. -/
 
 @[expose] public section
@@ -8,28 +10,7 @@ universe u
 
 namespace Turing.Theory.ZF
 
-export Turing.Logic.Membership
-  (Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row
-   shiftContext ND sourceIff allPrefix Closed Neg checkBound checkBound_sound)
-
-namespace Formula
-export Turing.Logic.Membership.Formula (bot mem eq and or imp all ex)
-end Formula
-
-namespace Row
-export Turing.Logic.Membership.Row (seq branches)
-end Row
-
-namespace ND
-export Turing.Logic.Membership.ND
-  (ctx pc ii ie exp ci ce1 ce2 di1 di2 branchPair de wk allI allE exI exE)
-end ND
-
-end Turing.Theory.ZF
-
-namespace Turing.Theory.ZF
-
-export Turing.Logic.Membership (fixedRefl fixedSym fixedTrans fixedEqElem)
+open Turing.Logic.Membership
 
 /-- Extensionality. -/
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))

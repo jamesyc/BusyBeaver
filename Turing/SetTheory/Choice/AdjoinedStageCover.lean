@@ -5,12 +5,16 @@ public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Classes.Coded.Replacement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Choice (OrdinalCover)
 namespace Turing.SetTheory.Graphs.DefinableClosure
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-theorem OrdinalCover.insert_one {C A : V} (populated : IsNonempty C) (cover : OrdinalCover C A) (b : V) :
+theorem _root_.Turing.SetTheory.Choice.OrdinalCover.insert_one {C A : V} (populated : IsNonempty C) (cover : OrdinalCover C A) (b : V) :
     OrdinalCover C (insert b A) := by
   classical
   obtain ⟨α,f,fn,onto⟩ := cover
@@ -45,7 +49,7 @@ theorem OrdinalCover.insert_one {C A : V} (populated : IsNonempty C) (cover : Or
         simp only [read,kpair.π₂_kpair,ite_eq_right ne,value_of_entry hit]⟩)
 
 end Turing.SetTheory.Graphs.DefinableClosure
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -147,4 +151,4 @@ theorem extension_initial_cover {X h : V} (transitive : IsTransitive X)
     rw [zero]
     exact mem_insert.mpr (.inl rfl)
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

@@ -1,12 +1,14 @@
 module
 public import Turing.SetTheory.Classes.ActiveSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -16,78 +18,78 @@ def threeValues (a b c : N.Active) : Nat → N.Active
   | _ + 2 => c
 
 theorem preserves_at (f x y : N.Active) :
-    Internal.At N.mem f.val x.val y.val ↔
-      Internal.At N.mem (N.embedding f).val (N.embedding x).val (N.embedding y).val := by
-  let body := SetFormula.graphValue 0 1 2
+    Turing.SetTheory.Arithmetic.At N.mem f.val x.val y.val ↔
+      Turing.SetTheory.Arithmetic.At N.mem (N.embedding f).val (N.embedding x).val (N.embedding y).val := by
+  let body := UncheckedSetFormula.graphValue 0 1 2
   let env := N.threeValues f x y
   let mapped := N.embedding ∘ env
-  have meaning := (SetFormula.holds_graphValue (E := N.localMem) (d := 3)
+  have meaning := (UncheckedSetFormula.holds_graphValue (E := N.localMem) (d := 3)
     (env := env) (default := f) (f := 0) (x := 1) (y := 2)
     (by decide) (by decide) (by decide)).trans (N.absolute_at f x y)
-  have meaning' := (SetFormula.holds_graphValue (E := N.localMem) (d := 3)
+  have meaning' := (UncheckedSetFormula.holds_graphValue (E := N.localMem) (d := 3)
     (env := mapped) (default := N.embedding f) (f := 0) (x := 1) (y := 2)
     (by decide) (by decide) (by decide)).trans (N.absolute_at (N.embedding f) (N.embedding x) (N.embedding y))
   exact meaning.symm.trans ((N.preserves_builder body 3
-    (SetFormula.scope_graphValue (by decide) (by decide) (by decide)) env f).trans meaning')
+    (UncheckedSetFormula.scope_graphValue (by decide) (by decide) (by decide)) env f).trans meaning')
 
 theorem preserves_orderedPair (x y p : N.Active) :
-    Internal.OrderedPair N.mem x.val y.val p.val ↔
-      Internal.OrderedPair N.mem (N.embedding x).val (N.embedding y).val (N.embedding p).val := by
-  let body := SetFormula.orderedPair 0 1 2
+    Turing.SetTheory.Arithmetic.OrderedPair N.mem x.val y.val p.val ↔
+      Turing.SetTheory.Arithmetic.OrderedPair N.mem (N.embedding x).val (N.embedding y).val (N.embedding p).val := by
+  let body := UncheckedSetFormula.orderedPair 0 1 2
   let env := N.threeValues x y p
   let mapped := N.embedding ∘ env
-  have meaning := (SetFormula.holds_orderedPair (E := N.localMem) (d := 3)
+  have meaning := (UncheckedSetFormula.holds_orderedPair (E := N.localMem) (d := 3)
     (env := env) (default := x) (a := 0) (b := 1) (p := 2)
     (by decide) (by decide) (by decide)).trans (N.absolute_orderedPair x y p)
-  have meaning' := (SetFormula.holds_orderedPair (E := N.localMem) (d := 3)
+  have meaning' := (UncheckedSetFormula.holds_orderedPair (E := N.localMem) (d := 3)
     (env := mapped) (default := N.embedding x) (a := 0) (b := 1) (p := 2)
     (by decide) (by decide) (by decide)).trans
     (N.absolute_orderedPair (N.embedding x) (N.embedding y) (N.embedding p))
   exact meaning.symm.trans ((N.preserves_builder body 3
-    (SetFormula.scope_orderedPair (by decide) (by decide) (by decide)) env x).trans meaning')
+    (UncheckedSetFormula.scope_orderedPair (by decide) (by decide) (by decide)) env x).trans meaning')
 
 theorem preserves_functionOn (f d : N.Active) :
-    Internal.FunctionOn N.mem f.val d.val ↔ Internal.FunctionOn N.mem (N.embedding f).val (N.embedding d).val := by
-  let p := SetFormula.functionOn 0 1
+    Turing.SetTheory.Arithmetic.FunctionOn N.mem f.val d.val ↔ Turing.SetTheory.Arithmetic.FunctionOn N.mem (N.embedding f).val (N.embedding d).val := by
+  let p := UncheckedSetFormula.functionOn 0 1
   have semantics (x y : N.Active) :
-      SetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ Internal.FunctionOn N.mem x.val y.val :=
-    (SetFormula.holds_functionOn (E := N.localMem) (d := 2) (env := N.twoValues x y) (default := x)
+      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ Turing.SetTheory.Arithmetic.FunctionOn N.mem x.val y.val :=
+    (UncheckedSetFormula.holds_functionOn (E := N.localMem) (d := 2) (env := N.twoValues x y) (default := x)
       (f := 0) (domain := 1) (by decide) (by decide)).trans (N.absolute_functionOn x y)
-  have h := N.preserves_builder p 2 (SetFormula.scope_functionOn (by decide) (by decide)) (N.twoValues f d) f
+  have h := N.preserves_builder p 2 (UncheckedSetFormula.scope_functionOn (by decide) (by decide)) (N.twoValues f d) f
   rw [N.map_twoValues] at h
   exact (semantics f d).symm.trans (h.trans (semantics _ _))
 
 theorem preserves_functionInto (f d c : N.Active) :
     Internal.FunctionInto N.mem f.val d.val c.val ↔
       Internal.FunctionInto N.mem (N.embedding f).val (N.embedding d).val (N.embedding c).val := by
-  let p := SetFormula.functionInto 0 1 2
+  let p := UncheckedSetFormula.functionInto 0 1 2
   let env := N.threeValues f d c
   let mapped := N.embedding ∘ env
-  have semantics := (SetFormula.holds_functionInto (E := N.localMem) (d := 3)
+  have semantics := (UncheckedSetFormula.holds_functionInto (E := N.localMem) (d := 3)
     (env := env) (default := f) (f := 0) (a := 1) (b := 2)
     (by decide) (by decide) (by decide)).trans (N.absolute_functionInto f d c)
-  have semantics' := (SetFormula.holds_functionInto (E := N.localMem) (d := 3)
+  have semantics' := (UncheckedSetFormula.holds_functionInto (E := N.localMem) (d := 3)
     (env := mapped) (default := N.embedding f) (f := 0) (a := 1) (b := 2)
     (by decide) (by decide) (by decide)).trans
     (N.absolute_functionInto (N.embedding f) (N.embedding d) (N.embedding c))
-  have scope : SetFormula.Scoped 3 (SetFormula.functionInto 0 1 2) :=
+  have scope : UncheckedSetFormula.Scoped 3 (UncheckedSetFormula.functionInto 0 1 2) :=
     (checkBound_sound _ _).mp (by decide +kernel)
   exact semantics.symm.trans ((N.preserves_builder p 3 scope env f).trans semantics')
 
-theorem fixes_orderedPair (a b p : N.Active) (code : Internal.OrderedPair N.mem a.val b.val p.val)
+theorem fixes_orderedPair (a b p : N.Active) (code : Turing.SetTheory.Arithmetic.OrderedPair N.mem a.val b.val p.val)
     (fa : N.embedding a = a) (fb : N.embedding b = b) : N.embedding p = p := by
   have image := (N.preserves_orderedPair a b p).mp code
   rw [fa, fb] at image
   exact Subtype.ext (Internal.orderedPair_unique N.ext image code)
 
-theorem fixes_function (f domain : N.Active) (h : Internal.FunctionOn N.mem f.val domain.val)
+theorem fixes_function (f domain : N.Active) (h : Turing.SetTheory.Arithmetic.FunctionOn N.mem f.val domain.val)
     (fixedDomain : N.embedding domain = domain)
-    (fixedValues : ∀ x y : N.Active, Internal.At N.mem f.val x.val y.val →
+    (fixedValues : ∀ x y : N.Active, Turing.SetTheory.Arithmetic.At N.mem f.val x.val y.val →
       N.embedding x = x ∧ N.embedding y = y) : N.embedding f = f := by
   have image := (N.preserves_functionOn f domain).mp h
   rw [fixedDomain] at image
-  have forward (x y : V) (fAt : Internal.At N.mem f.val x y) :
-      Internal.At N.mem (N.embedding f).val x y := by
+  have forward (x y : V) (fAt : Turing.SetTheory.Arithmetic.At N.mem f.val x y) :
+      Turing.SetTheory.Arithmetic.At N.mem (N.embedding f).val x y := by
     obtain ⟨xIn, yIn⟩ := N.active_graph_coordinates fAt f.property
     let a : N.Active := ⟨x, xIn⟩
     let b : N.Active := ⟨y, yIn⟩
@@ -103,7 +105,7 @@ theorem fixes_function (f domain : N.Active) (h : Internal.FunctionOn N.mem f.va
   have eq := (same v (forward x v hv)).trans (same y hy).symm
   exact eq ▸ hv
 
-theorem fixes_syntax_rows {w : V} (omega : Internal.Omega N.mem w)
+theorem fixes_syntax_rows {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (activeW : N.square.activePoint w) (arity count rows : N.Active)
     (code : Internal.SyntaxCode N.mem w arity.val count.val rows.val) :
     N.embedding rows = rows := by

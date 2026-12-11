@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingGlobalRankLift
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGenericEmbedding
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -19,7 +21,7 @@ theorem rank_quotient_equiv_with_values (height : Ordinal V) [Nonempty (RankGrou
     [(RankGround.Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Q o one : RankGround.Points height}
     (laws : Iteration.OrderLaws Q o one) (G : GroundGeneric Q (Refines o))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
     let inc := rankInclusion height
     let big := inc.map_order_laws laws
     let H := inc.extendGeneric (rankInclusion_subsets height Q) G
@@ -57,7 +59,7 @@ theorem rank_quotient_equiv (height : Ordinal V) [Nonempty (RankGround.Points he
     [(RankGround.Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Q o one : RankGround.Points height}
     (laws : Iteration.OrderLaws Q o one) (G : GroundGeneric Q (Refines o))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
     let inc := rankInclusion height
     let big := inc.map_order_laws laws
     let H := inc.extendGeneric (rankInclusion_subsets height Q) G
@@ -76,7 +78,7 @@ theorem rank_quotient_equiv_from_outer (height : Ordinal V) [Nonempty (RankGroun
     [(RankGround.Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Q o one : RankGround.Points height}
     (laws : Iteration.OrderLaws Q o one) (G : GroundGeneric ((rankInclusion height).toEmbedding Q) (Refines ((rankInclusion height).toEmbedding o)))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val) :
     let inc := rankInclusion height
     let H := inc.restrictGeneric G
     let big := inc.map_order_laws laws

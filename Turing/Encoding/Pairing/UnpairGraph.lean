@@ -1,6 +1,8 @@
 module
 public import Turing.Encoding.Pairing.CantorInverseLaws
 public import Turing.Encoding.Pairing.Cantor
+
+open Turing.Encoding.Pairing (exactCantorGraph exactCantorGraph_nat modelCantor modelCantor_defined modelCantor_injective modelCantor_surjective)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -80,11 +82,3 @@ lemma unpairRightGraph_nat (b n : Nat) : unpairRightGraph.val.Evalb ![b,n] ↔ b
  simpa only [modelUnpairRight_nat] using h
 
 end Turing.Encoding.Pairing
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Pairing
-  (unpairLeftGraph unpairRightGraph unpairLeftGraph_eval unpairRightGraph_eval
-   unpairLeftGraph_total unpairRightGraph_total modelUnpairLeft modelUnpairRight
-   modelUnpairLeft_pair modelUnpairRight_pair modelUnpair_reconstruct modelCantor_nat
-   modelUnpairLeft_nat modelUnpairRight_nat unpairLeftGraph_nat unpairRightGraph_nat)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.CGB2.Semantics.WitnessHulls
-public import Turing.Calculus.CGB2.Semantics.RelationCompiler
+public import Turing.Calculus.CGB2.Semantics.FoundationRelationCompiler
 public import Turing.Calculus.CGB2.Semantics.GateValidity
 @[expose] public section
 

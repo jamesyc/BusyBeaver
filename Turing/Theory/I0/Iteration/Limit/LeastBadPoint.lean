@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Limit.BadPredecessor
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_covers)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_covers)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A fixed formula of the constructible model, evaluated on ambient

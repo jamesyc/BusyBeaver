@@ -3,9 +3,11 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.DiagonalDefinitions
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -14,14 +16,14 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 def eventuallyFixedDef : SetTheorySemisentence 3 :=
   “X h a. ∃ N, !isω N ∧ ∃ n ∈ N, ∀ i ∈ N, !isSubsetOf n i → ∃ p U, !znth.dfn p h i ∧ !kpair.π₁.dfn U p ∧
-    !I0Theory.ultrapowerEmbeddingDef X U a a”
+    !Turing.Theory.I0.ultrapowerEmbeddingDef X U a a”
 
 theorem eventuallyFixed_defines : ℒₛₑₜ-relation₃[V] EventuallyFixed via eventuallyFixedDef :=
   .mk fun v => by simp [eventuallyFixedDef,EventuallyFixed,EventuallyOnOmega,MapAt,ω.defined.iff,Subset.defined_isSubsetOf.iff,
     znth.defined.iff,kpair.π₁.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))

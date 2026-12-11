@@ -20,7 +20,7 @@ def coordinate (d : Dictionary) (slot : Fin 4) : Nat :=
 
 def capture (d : Dictionary) (slot : Fin 4) : RawTerm :=
   let tokens := (scanRaw (offset slot) (d.coordinate slot) 1).1
-  ((readTree (encodeTokens tokens 0)).map Prod.fst).getD (.app (offset slot) [])
+  ((readTreePrefix (encodeTokens tokens 0)).map Prod.fst).getD (.app (offset slot) [])
 
 def ofTerms (terms : Fin 4 → RawTerm) : Dictionary :=
   let field (i : Fin 4) := writeRaw (offset i) (terms i).tokens 0
@@ -35,7 +35,7 @@ theorem capture_tokens (d : Dictionary) (slot : Fin 4) :
     have : tail = [] := by simpa using len
     subst tail
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] at decoded
-    simp only [capture, ← decoded, readTree_complete, Option.map_some, Option.getD_some]
+    simp only [capture, ← decoded, readTreePrefix_complete, Option.map_some, Option.getD_some]
 
 theorem capture_guarded (d : Dictionary) : Guarded (d.capture 3) := by
   obtain ⟨trees, _, decoded, allowed⟩ := scanRaw_sound 3 d.d 1
@@ -68,7 +68,7 @@ theorem capture_withTail (terms : Fin 4 → RawTerm) (safe : Guarded (terms 3)) 
         (by simpa using allowed)
   refine ⟨funext fun i => ?_, ?_⟩
   · change d.capture i = terms i
-    simp only [capture, decoded, readTree_complete, Option.map_some, Option.getD_some]
+    simp only [capture, decoded, readTreePrefix_complete, Option.map_some, Option.getD_some]
   · simpa [offset, coordinate] using congrArg Prod.snd (decoded 0)
 
 theorem capture_ofTerms (terms : Fin 4 → RawTerm) (safe : Guarded (terms 3)) :

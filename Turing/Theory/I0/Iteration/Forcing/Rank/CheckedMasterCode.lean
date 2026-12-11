@@ -4,12 +4,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalWitness
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterPowerLift
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Graphs.GraphRange
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -109,9 +111,9 @@ theorem initial_inter {a b : V} (ha : R.Initial a) (hb : R.Initial b) : R.Initia
 /-- A solution is an actual graph whose value at each argument is
 determined using its own restriction to all predecessors of that argument. -/
 structure Solution (R : SetRecursion N) (segment graph : V) : Prop where
-  functionOn : Internal.FunctionOn N.mem graph segment
+  functionOn : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph segment
   agrees : ∀ x, N.mem x segment → ∃ cut prior value,
-    R.IsCut x cut ∧ N.Restricts graph cut prior ∧ Internal.At N.mem graph x value ∧
+    R.IsCut x cut ∧ N.Restricts graph cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem graph x value ∧
       R.update R.updateKey x prior value
 
 def FullSolution (x graph : V) : Prop :=

@@ -5,6 +5,8 @@ public import Turing.Machine.Binary.StateEncoding
 public import Turing.Machine.Binary.TapeEncoding
 public import Turing.Machine.Binary.Zipper
 
+open Turing.Logic.Membership
+
 /-! Reusable endpoints for closed binary history sentences. The configuration
 records the tape relative to the head, as in the native tape semantics. -/
 
@@ -19,19 +21,19 @@ variable {Q : Type} {V : Type u}
 
 /-- The state and both tape stacks of a specified starting zipper. -/
 def ZipperStart (E : V → V → Prop) (code : Q ↪ Nat) (start : Zipper Q)
-    (c : Internal.Configuration V) : Prop :=
+    (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   Numeral E (code start.state) c.state ∧
   Numeral E (packHalf start.project.tape.left) c.left ∧
   Numeral E (packHalf start.project.tape.right₀) c.right
 
 /-- Observe a state irrespective of the tape or whether another step is defined. -/
 def StateObservation (E : V → V → Prop) (code : Q ↪ Nat) (state : Q)
-    (c : Internal.Configuration V) : Prop :=
+    (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   Numeral E (code state) c.state
 
 end Turing.SetTheory.Arithmetic
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.Machine.Binary Turing.Machine.Binary.TapeEncoding
 open Turing.SetTheory.Arithmetic
@@ -39,12 +41,12 @@ open Turing.SetTheory.Arithmetic
 variable {Q : Type}
 
 /-- Compile the exact state and head-relative tape of a finite input. -/
-def zipperStart (code : Q ↪ Nat) (start : Zipper Q) (c : Levels) : SetFormula :=
+def zipperStart (code : Q ↪ Nat) (start : Zipper Q) (c : Levels) : UncheckedSetFormula :=
   both (numeral (code start.state) c.state)
     (both (numeral (packHalf start.project.tape.left) c.left)
       (numeral (packHalf start.project.tape.right₀) c.right))
 
-def observeState (code : Q ↪ Nat) (state : Q) (c : Levels) : SetFormula :=
+def observeState (code : Q ↪ Nat) (state : Q) (c : Levels) : UncheckedSetFormula :=
   numeral (code state) c.state
 
 theorem scope_zipperStart (code : Q ↪ Nat) (start : Zipper Q) {d : Nat} {c : Levels}
@@ -73,19 +75,19 @@ theorem holds_observeState (code : Q ↪ Nat) (state : Q)
 
 /-- A closed-history template using a finite input and a caller-supplied endpoint. -/
 def binaryObservation (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
-    (terminal : Levels → SetFormula) : Formula :=
+    (terminal : Levels → UncheckedSetFormula) : Formula :=
   binaryHistory encoding.states encoding.code table (fun _ => zipperStart encoding.code start) terminal 0
 
 theorem binaryObservation_closed (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
-    (terminal : Levels → SetFormula) (scope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
+    (terminal : Levels → UncheckedSetFormula) (scope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
     Closed (binaryObservation encoding table start terminal) :=
   binaryHistory_closed encoding.states encoding.code table _ terminal
     (fun _ hc => scope_zipperStart encoding.code start hc) scope
 
 theorem eval_binaryObservation (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
-    (terminal : Levels → SetFormula) (scope : ∀ {d c}, inScope d c → Scoped d (terminal c))
+    (terminal : Levels → UncheckedSetFormula) (scope : ∀ {d c}, inScope d c → Scoped d (terminal c))
     {V : Type u} (E : V → V → Prop) (valuation : Nat → V)
-    (stops : Internal.Configuration V → Prop)
+    (stops : Turing.Logic.FirstOrder.Internal.Configuration V → Prop)
     (semantics : ∀ {d c env default}, inScope d c →
       (holds E (terminal c) d env default ↔ stops (levelValue env c))) :
     eval E (binaryObservation encoding table start terminal) valuation ↔
@@ -94,4 +96,4 @@ theorem eval_binaryObservation (encoding : StateEncoding Q) (table : Transition 
     (fun _ hc => scope_zipperStart encoding.code start hc) scope E valuation _ stops
     (fun _ hc => holds_zipperStart encoding.code start hc) semantics
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

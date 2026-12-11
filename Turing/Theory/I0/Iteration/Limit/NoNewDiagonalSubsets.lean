@@ -1,13 +1,17 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.DefinablePullbacks
 public import Turing.Theory.I0.Iteration.Limit.TailCollapseExtensionStable
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -26,7 +30,7 @@ private theorem pullbackTest_eval (C seed a s B x : V) : pullbackTest.Evalb ![x,
     zero_def,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
@@ -99,8 +103,7 @@ theorem Witness.no_new_diagonal_subsets {Y D k : V} (carrier : LimitValueAt X hi
   obtain ⟨present,stable,entries⟩ := w.stable_diagonal_extension_base closed clock pairs onto start each oldY oldD fn reads
   let B : Point := ⟨extensionBase Y k,present⟩
   have transitive : IsTransitive B.val := TransitiveClosure.isTransitive_transClosure
-  have belongs := TransitiveClass.class_contains_constructible B transitive (class_ordinal X)
-    (definableSubsets_val (P := RelativeConstructible X)) constructed
+  have belongs := TransitiveClass.contains_coded_constructible B transitive (class_ordinal X) constructed
   exact w.stable_subset_in_limit closed clock pairs onto each carrier sub belongs
     (w.stable_relative_hierarchy closed clock pairs onto start each B transitive stable entries constructed)
 

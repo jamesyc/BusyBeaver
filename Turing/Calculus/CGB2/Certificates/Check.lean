@@ -2,6 +2,8 @@
 module
 public import Turing.Calculus.CGB2.Certificates.Axioms
 
+open Turing.Encoding.Pairing (modelCantor modelCantor_left_le modelCantor_right_le)
+
 @[expose] public section
 set_option maxRecDepth 32768
 
@@ -9,7 +11,6 @@ namespace Turing.Calculus.CGB2.Certificates.Formula
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Internal (cantorDef)
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 
 /-- Verify the line at index i. All code and register witnesses have explicit bounds. -/
 def lineGraph : 𝚺ᴬ₀.Semisentence 3 :=

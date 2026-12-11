@@ -2,6 +2,8 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WidthPolicy
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

@@ -2,10 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.OmegaInterpretation (add add_mem_omega add_succ succ_add)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -173,7 +177,7 @@ theorem inverse_rank_cuts_cofinal {S maps cuts D J : V} (height : Ordinal V)
   have yRank : y ∈ cumulativeLevel α.val := (mem_cumulativeLevel α).mpr ⟨β.val,reach,yb⟩
   refine ⟨n,hn,?_⟩
   rw [jeq,act.2]
-  exact ⟨yRank,(RankStage.level_transitive α).transitive y yRank⟩
+  exact ⟨yRank,(Turing.SetTheory.Rank.level_transitive α).transitive y yRank⟩
 
 /-- Form the actual lower graph of a supported tower. The same fixed
 cut sequence works after any refinement respecting its rank bounds. -/

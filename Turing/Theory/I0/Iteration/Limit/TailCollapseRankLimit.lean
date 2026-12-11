@@ -4,11 +4,15 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalEmbedding
 public import Turing.Theory.I0.Iteration.Limit.TailCollapseRankMap
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -25,7 +29,7 @@ private theorem successorRank_iff (x : V) :
 image of the critical point, and restricts to a coded rank embedding in
 the extension as soon as the carrier power is preserved there. -/
 theorem Witness.first_limit_rank_extension {height κ W X U graph history square Y : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
     (start : znth history 0 = (⟨U,graph⟩ₖ : V)) (carrier : LimitValueAt X history 0 X Y)
@@ -91,7 +95,7 @@ theorem Witness.first_limit_rank_extension {height κ W X U graph history square
   let c : ConstructiblePoint X := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
   have inside : κ ∈ X := by
     rw [w.carrier]
-    exact Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (le_of_lt γ.lt_succ) κ (w.lowerLevel ▸ w.moves_lower.1)
+    exact Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ) κ (w.lowerLevel ▸ w.moves_lower.1)
   have moved : w.classMap c ≠ c := by
     intro e
     have atC := w.classMap_at c

@@ -13,6 +13,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleGraphs
 /-! Semantic forms of the proper-ultrapower formulas in Foundation ZF. -/
 @[expose] public section
 
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

@@ -16,16 +16,16 @@ private def finish : WordConfig := ⟨0, false, [.bit false], []⟩
 
 example : Realizes tiny start finish :=
   Trace.realizes (symStep_sound (carryTicks := fun _ => 0) (by simp) (by simp))
-    (replay_trace (show replay (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide))
+    (searchAfterFirst_trace (show Turing.PartialRun.searchAfterFirst (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide))
 
 example : Trace (symStep tiny [] []) start finish :=
-  replay_trace (show replay (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide)
+  searchAfterFirst_trace (show Turing.PartialRun.searchAfterFirst (symStep tiny [] []) (fun c => !c.right) 1 start = some finish by decide)
 
 example {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
     Turing.Machine.Tape.Model.RealizesIn (M := M) tinyStandard start finish :=
   Turing.Machine.Tape.Model.trace_model
     (Turing.Machine.Tape.Model.symbolic_step (by simp) (by simp))
-    (replay_trace (show replay (symStep tinyStandard [] []) (fun c => !c.right) 1 start = some finish by decide))
+    (searchAfterFirst_trace (show Turing.PartialRun.searchAfterFirst (symStep tinyStandard [] []) (fun c => !c.right) 1 start = some finish by decide))
 
 example {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     (v : Nat → Nat) (tail : Nat) :

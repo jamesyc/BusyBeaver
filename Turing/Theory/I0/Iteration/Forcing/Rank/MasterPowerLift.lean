@@ -3,13 +3,15 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterCodedLift
 public import Turing.Theory.I0.Iteration.Forcing.Rank.PowerCodeEvaluation
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -73,8 +75,8 @@ theorem strengthened_of_power_codes (e : MembershipEndEmbedding V W) {j : V → 
     DefinableFunction₁.comp (F := powerCodeValue (f (j X)) (f (j E)) (f (j F)) (f (j P)))
       (hF := power_code_definable _ _ _ _)
       (DefinableFunction₂.comp (F := value) (DefinableFunction.const k) (DefinableFunction.projection 0))
-  have jEval := (SetTheoryMap.relation elem I0Theory.functionGraph_defines ![E,X,T]).mp eval
-  have jPair := (SetTheoryMap.relation elem I0Theory.functionGraph_defines ![P,B,a]).mp pair
+  have jEval := (SetTheoryMap.relation elem Turing.SetTheory.Graphs.functionGraph_defines ![E,X,T]).mp eval
+  have jPair := (SetTheoryMap.relation elem Turing.SetTheory.Graphs.functionGraph_defines ![P,B,a]).mp pair
   apply strengthened_across_endEmbedding_codes e elem fixNat height rank fix choice moved (C := f C) evalCode imageCode dEval dImage
   · intro x hx
     obtain ⟨y,hy,rfl⟩ := (e.mem_image_iff _ _).mp hx
@@ -157,7 +159,7 @@ theorem strengthened_of_master_power_presentation [Countable V] {Q order one Y T
   have fixedNext : L h.succ.val = h.succ.val :=
     (SetTheoryMap.preservesFunction elementary succ.defined ![h.val]).trans (congrArg SetTheory.succ fixed)
   have fixedX : L X = X := by
-    have moved := SetTheoryMap.preservesFunction elementary Turing.SetTheory.Coding.ZFModel.cumulativeLevel_defines ![h.succ.val]
+    have moved := SetTheoryMap.preservesFunction elementary Turing.SetTheory.Rank.cumulativeLevel_defines ![h.succ.val]
     exact moved.trans (congrArg cumulativeLevel fixedNext)
   have fixedPowers : L (℘ X) = ℘ X :=
     (SetTheoryMap.preservesFunction elementary power.defined ![X]).trans (congrArg (fun u => ℘ u) fixedX)
@@ -168,9 +170,9 @@ theorem strengthened_of_master_power_presentation [Countable V] {Q order one Y T
   have nontriv : ∃ u ∈ ℘ X, L u ≠ u := by
     obtain ⟨a,ha,ne⟩ := moved
     have member : f.toEmbedding a ∈ X :=
-      Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono h.lt_succ.le _
-        (RankStage.ordinal_subset_level h _ ((f.mem_iff _ _).mpr ha))
-    refine ⟨f.toEmbedding a,mem_power_iff.mpr ((RankStage.level_transitive h.succ).transitive _ member),fun eq => ?_⟩
+      Turing.SetTheory.Rank.cumulativeLevel_mono h.lt_succ.le _
+        (Turing.SetTheory.Rank.ordinal_subset_level h _ ((f.mem_iff _ _).mpr ha))
+    refine ⟨f.toEmbedding a,mem_power_iff.mpr ((Turing.SetTheory.Rank.level_transitive h.succ).transitive _ member),fun eq => ?_⟩
     exact ne (f.toEmbedding.injective ((atCheck a).symm.trans eq))
   exact strengthened_of_generic_power_codes law G qs ts pair onto e L X E F K elementary oldNat filter Efn Eonto
     rank fixedPowers dc nontriv k (fun s hs => (action s hs).trans (congrArg e.toEmbedding (atCheck s).symm))

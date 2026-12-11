@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.ConfigurationFormula
 public import Turing.Arithmetic.InternalMoves
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

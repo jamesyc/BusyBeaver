@@ -1,12 +1,14 @@
 module
 public import Turing.Calculus.SevenHead.Internal.TraceRules
 public import Turing.Encoding.Lists.ProofContexts
+
+open Turing.Encoding.Histories (modelTrace modelTrace_cons modelTrace_zero)
+open Turing.Encoding.Lists (appendGraph_defined memberCodeGraph_defined modelListAppend modelListAppend_cons modelListAppend_zero modelListCons modelListHead modelListTail modelListTail_lt modelList_reconstruct modelMember modelMemberCode modelMemberCode_zero modelMember_cons)
 @[expose] public section
 /-! The internal trace predicate is closed under the machine's proof rules. -/
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 open Turing.Internal (imp all codes)
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]

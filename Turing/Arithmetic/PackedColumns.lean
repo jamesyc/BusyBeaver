@@ -1,11 +1,14 @@
 module
 public import Turing.Arithmetic.PackedClock
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.ArithmeticMachine.InternalClock
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.Logic.FirstOrder.Internal (At FunctionOn)
+open Turing.SetTheory.Arithmetic (At FunctionOn)
+open Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open Turing.SquareRepresentation Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -27,10 +30,10 @@ theorem componentTest_eval {M : Type} [ORingStructure M] (j : Fin 3) (q l r x : 
       subst h
       rfl
 
-def clockComponentFormula (machine : StandardMachine) (j : Fin 3) : ArithmeticSemisentence 2 :=
+def clockComponentFormula {format : RowFormat} (machine : Machine format) (j : Fin 3) : ArithmeticSemisentence 2 :=
   “i x. ∃ q l r, !((clockCoordinates machine)) i q l r ∧ !((componentTest j)) q l r x”
 
-variable (machine : StandardMachine)
+variable {format : RowFormat} (machine : Machine format)
 variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 local notation "K" => (L.squareContext inhabited)

@@ -9,7 +9,7 @@ namespace I0_387.Source.WellFoundedPositions
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel
 open Turing.SetTheory.Classes Turing.SetTheory.Classes.InternalGame Turing.SetTheory.Choice Turing.SetTheory.Rank
 open I0_387Native.NativeTokens (Point)
-variable {V : Type} [SetStructure V] [ZFMinus V]
+variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V
 local notation "E" => (fun x y : V => x ∈ y)
 local notation "EW" => (fun x y : W => x ∈ y)

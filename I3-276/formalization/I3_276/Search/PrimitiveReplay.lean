@@ -13,7 +13,7 @@ open Turing.Compiler (Program Store Executes)
 
 /-- Transport normal executions of a reference macro into the source AST.
 All fragments handled here are free of nonlocal scheduler jumps. -/
-def Replays (p : Stmt) (q : Program) : Prop :=
+def Replays (p : Stmt) (q : (Program (Fin 12))) : Prop :=
   ∀ {s t out}, Executes q s out t → out = .normal ∧ Runs p s .normal t
 
 private theorem single {s t p} (h : Runs p s .normal t) : Runs (.seq [p]) s .normal t :=
@@ -40,8 +40,8 @@ theorem nil_replay : Replays (.seq []) (Turing.Compiler.Source.break_ 0) := by
   cases h
   exact ⟨rfl,.nil _⟩
 
-theorem ifZero_replay {r : Nat} {p : Stmt} {q : Program} (hp : Replays p q) :
-    Replays (.branch r (.seq []) p) (Turing.Compiler.Source.ifZero (reg r) q) := by
+theorem ifZeroElseDecrement_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
+    Replays (.branch r (.seq []) p) (Turing.Compiler.Source.ifZeroElseDecrement (reg r) q) := by
   intro s t out h
   by_cases z : s (reg r) = 0
   · have inner : Executes (.seq (Turing.Compiler.Source.dec (reg r))
@@ -55,14 +55,14 @@ theorem ifZero_replay {r : Nat} {p : Stmt} {q : Program} (hp : Replays p q) :
       cases ex
       exact ⟨rfl,.zero z hrun⟩
     | reenter first second _ => cases (hp second).1
-  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.ifZero_pos z)
+  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.ifZeroElseDecrement_pos z)
     exact ⟨rfl,.pos z (.nil _)⟩
 
-private theorem ifPositive_replay {r : Nat} {p : Stmt} {q : Program} (hp : Replays p q) :
-    Replays (.branch r p (.seq [])) (Turing.Compiler.Source.ifPositive (reg r) q) := by
+private theorem decrementIfPositive_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
+    Replays (.branch r p (.seq [])) (Turing.Compiler.Source.decrementIfPositive (reg r) q) := by
   intro s t out h
   by_cases z : s (reg r) = 0
-  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.ifPositive_zero z)
+  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.decrementIfPositive_zero z)
     exact ⟨rfl,.zero z (.nil _)⟩
   · have dec := Turing.Compiler.Source.dec_pos z
     cases h with
@@ -74,10 +74,10 @@ private theorem ifPositive_replay {r : Nat} {p : Stmt} {q : Program} (hp : Repla
       exact ⟨rfl,.pos z hn⟩
     | reenter first second _ => cases (hp second).1
 
-theorem loop_replay {r : Nat} {p : Stmt} {q : Program} (hp : Replays p q) :
-    Replays (.loop r false p) (Turing.Compiler.Source.whilePositive (reg r) q) := by
+theorem loop_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
+    Replays (.loop r false p) (Turing.Compiler.Source.whileDecrementing (reg r) q) := by
   intro s t out h
-  generalize eq : Turing.Compiler.Source.whilePositive (reg r) q = tree at h
+  generalize eq : Turing.Compiler.Source.whileDecrementing (reg r) q = tree at h
   induction h with
   | instruction =>
     cases eq
@@ -153,12 +153,12 @@ theorem replayRules : MacroRules Replays where
   cons := cons_replay
   empty := nil_replay
   loop := loop_replay
-  ifZero := ifZero_replay
-  ifPositive := ifPositive_replay
+  ifZeroElseDecrement := ifZeroElseDecrement_replay
+  decrementIfPositive := decrementIfPositive_replay
 
 open Turing.Equational.SearchProgram (Scratch scanLoopEffect scanBodyEffect run_scanBody run_scanLoop scanBody_clean)
 
-theorem run_post_scan (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem run_post_scan (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s) :
     Runs (.loop goal true (scanBody slot)) s .normal
       (scanLoopEffect slot (s.set (reg goal) (s (reg goal) + 1))) := by
   let raised := s.set (reg goal) (s (reg goal) + 1)
@@ -176,7 +176,7 @@ theorem run_post_scan (slot : Fin 4) (s : Store) (clean : Scratch s) :
     simp [raised,Store.set_set,Store.set_same]
   have body' : Executes (Turing.Equational.SearchProgram.scanBody slot)
       (raised.set (reg goal) (raised (reg goal) - 1)) .normal middle := by rwa [cancel]
-  have fromRaised := Source.whilePositive_pos pos body' tail
+  have fromRaised := Source.whileDecrementing_pos pos body' tail
   have finish := (fromRaised.deterministic full).2
   exact finish ▸ Runs.post ((replayRules.scanBody slot body).2) forward
 

@@ -47,10 +47,10 @@ def PAFormula.HoldsIn {M : Type*} [PAStructure M] (v : ℕ → M) : PAFormula �
   | .all x φ => ∀ a : M, PAFormula.HoldsIn (Function.update v x a) φ
   | .ex x φ => ∃ a : M, PAFormula.HoldsIn (Function.update v x a) φ
 
-/-- A first-order model of Peano Arithmetic (`PA`): an $\mathcal{L}_{\mathrm{PA}}$-structure
-satisfying the six Robinson `Q` axioms together with the first-order induction schema for every
-`PAFormula`. -/
-class PAModel (M : Type*) [PAStructure M] : Prop where
+/-- Successor and arithmetic recursion laws, independently of induction.
+This interface intentionally does not claim to be Robinson Q: it does not
+include the predecessor axiom. -/
+class ArithmeticLaws (M : Type*) [PAStructure M] : Prop where
   zero_ne_succ : ∀ a : M, PAStructure.succ a ≠ PAStructure.zero
   succ_inj : ∀ {a b : M}, PAStructure.succ a = PAStructure.succ b → a = b
   add_zero : ∀ a : M, PAStructure.add a PAStructure.zero = a
@@ -59,11 +59,23 @@ class PAModel (M : Type*) [PAStructure M] : Prop where
   mul_zero : ∀ a : M, PAStructure.mul a PAStructure.zero = PAStructure.zero
   mul_succ : ∀ a b : M, PAStructure.mul a (PAStructure.succ b) =
     PAStructure.add (PAStructure.mul a b) a
-  ind : ∀ (x : ℕ) (φ : PAFormula) (v : ℕ → M),
+/-- First-order induction for a caller-selected class of formulas. -/
+class FormulaInduction (M : Type*) [PAStructure M] (admitted : PAFormula → Prop) : Prop where
+  ind : ∀ (x : ℕ) (φ : PAFormula), admitted φ → ∀ (v : ℕ → M),
     PAFormula.HoldsIn (Function.update v x PAStructure.zero) φ →
     (∀ a : M, PAFormula.HoldsIn (Function.update v x a) φ →
       PAFormula.HoldsIn (Function.update v x (PAStructure.succ a)) φ) →
     ∀ a : M, PAFormula.HoldsIn (Function.update v x a) φ
+
+/-- Full PA is the named specialization using every formula for induction. -/
+class PAModel (M : Type*) [PAStructure M] : Prop extends
+    ArithmeticLaws M, FormulaInduction M (fun _ => True)
+
+/-- Restrict the induction language independently of the arithmetic laws. -/
+theorem FormulaInduction.restrict {M : Type*} [PAStructure M]
+    {P Q : PAFormula → Prop} (induction : FormulaInduction M Q)
+    (included : ∀ φ, P φ → Q φ) : FormulaInduction M P where
+  ind x φ allowed := induction.ind x φ (included φ allowed)
 
 /-! ## Section 2: Freshness, Variable Agreement, and Substitution Lemmas -/
 

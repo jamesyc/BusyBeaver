@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Rank.RankOrder
 public import Turing.SetTheory.Order.WellOrdering
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -11,9 +13,9 @@ open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def SumOrder (domain first second x y : V) : Prop :=
-  (N.mem x domain ∧ N.mem y domain ∧ Internal.At N.mem first x y) ∨
+  (N.mem x domain ∧ N.mem y domain ∧ Turing.SetTheory.Arithmetic.At N.mem first x y) ∨
   (N.mem x domain ∧ ¬N.mem y domain) ∨
-  (¬N.mem x domain ∧ ¬N.mem y domain ∧ Internal.At N.mem second x y)
+  (¬N.mem x domain ∧ ¬N.mem y domain ∧ Turing.SetTheory.Arithmetic.At N.mem second x y)
 
 theorem sumOrder_def {n d f g x y : Nat}
     (hd : d < n) (hf : f < n) (hg : g < n) (hx : x < n) (hy : y < n) :
@@ -25,8 +27,8 @@ theorem sumOrder_def {n d f g x y : Nat}
   exact (left.and (right.and first)).or ((left.and right.not).or (left.not.and (right.not.and next)))
 
 theorem sumOrder_order {a b f g : V}
-    (before : N.WellOrderOn (Internal.At N.mem f) a)
-    (extra : N.WellOrderOn (Internal.At N.mem g) (N.difference b a)) :
+    (before : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem f) a)
+    (extra : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem g) (N.difference b a)) :
     N.WellOrderOn (N.SumOrder a f g) b := by
   classical
   have outside (x : V) (hb : N.mem x b) (ha : ¬N.mem x a) : N.mem x (N.difference b a) :=
@@ -77,11 +79,11 @@ theorem WellOrderOn.congr {N : SquareContext M V} {a : V} {r s : V → V → Pro
 
 end Turing.SquareRepresentation.SquareContext
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem extend_rankOrder {p a old f b stage : V} (before : N.RankOrder p a old f)
     (next : N.Rank b stage) (sub : N.Subset a b) :
@@ -93,7 +95,7 @@ theorem extend_rankOrder {p a old f b stage : V} (before : N.RankOrder p a old f
   obtain ⟨graph, described, shaped⟩ := N.binary_graph [old,f,later] defn stage stage
   let code := N.orderedPair b graph
   have direction (x y : V) (hx : N.mem x stage) (hy : N.mem y stage) :
-      N.SumOrder old f later x y ↔ Internal.At N.mem graph x y :=
+      N.SumOrder old f later x y ↔ Turing.SetTheory.Arithmetic.At N.mem graph x y :=
     ⟨fun h => (described x y).mpr ⟨hx,hy,h⟩, fun h => ((described x y).mp h).2.2⟩
   have newOrder := (N.sumOrder_order before.order extra).congr direction
   have shape : N.RelationOn graph stage := by
@@ -116,9 +118,9 @@ theorem any_rankOrder {a stage : V} (ranked : N.Rank a stage) :
     (by decide) (by decide) (by decide)
   obtain ⟨g, contents, shaped⟩ := N.binary_graph [r] definition stage stage
   have exactness (x y : V) (hx : N.mem x stage) (hy : N.mem y stage) :
-      Internal.At N.mem r x y ↔ Internal.At N.mem g x y :=
+      Turing.SetTheory.Arithmetic.At N.mem r x y ↔ Turing.SetTheory.Arithmetic.At N.mem g x y :=
     ⟨fun h => (contents x y).mpr ⟨hx,hy,h⟩, fun h => ((contents x y).mp h).2.2⟩
   exact ⟨N.orderedPair a g,g,N.orderedPair_intro _ _,ranked,ordered.congr exactness,fun p hp =>
     let ⟨x,y,hx,hy,_,pair⟩ := shaped p hp; ⟨x,y,hx,hy,pair⟩⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

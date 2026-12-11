@@ -71,10 +71,10 @@ theorem agrees_sound {a b : Nat} (h : agrees a b = true) : physicalStep a = phys
 def reversePath (a : Nat) : Nat :=
   a.log2.fold (fun i _ acc => 2 * acc + (a.testBit i).toNat) 0
 
-def children : Instr Nat → List (Bool × Nat)
+def children : Instr Nat Nat → List (Bool × Nat)
   | .halt => []
   | .inc _ p => [(false,p)]
-  | .dec _ p z => [(false,p),(true,z)]
+  | .dec _ z p => [(false,z),(true,p)]
 
 abbrev Routes := Array (Option (List Bool))
 
@@ -100,7 +100,7 @@ def follow (a : Nat) : List Bool → Option Nat
   | b :: bs => do
     let next ← match ← physicalStep a with
       | .inc _ p => if b then none else some p
-      | .dec _ p z => some (if b then z else p)
+      | .dec _ z p => some (if b then p else z)
       | .halt => none
     follow next bs
 

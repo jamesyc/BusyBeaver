@@ -53,7 +53,7 @@ theorem verifyStop_model {src} (ok : checkStop src = true) (v : Nat → M) :
   cases e : replay 500 src with
   | none => simp [checkStop,e] at ok
   | some out => exact ⟨out,by simpa [checkStop,e] using ok,
-      trace_model (Turing.Machine.Tape.replay_trace e) v⟩
+      trace_model (Turing.Machine.Tape.searchAfterFirst_trace e) v⟩
 
 abbrev ExecutesIn := SiteSemantics (RealizesIn (M := M))
   (fun src => ∀ v : Nat → M, ∃ out : WordConfig, out.q = 282 ∧

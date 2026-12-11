@@ -7,20 +7,19 @@ namespace I3_276.Search.RowPaths
 open Turing.Equations Turing.Machine.Packed
 open Turing.Compiler (Store)
 open Turing.Equations.Guarded.Templates (Instruction substituteInstruction)
-open Turing.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read
-  run_exchange run_literalToken)
+open Turing.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read run_exchange run_literalToken)
 
-def effect (dict : Nat) (i : Instruction) (s : Store) : Store :=
+def effect (dict : Nat) (i : Instruction) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match i with
   | .reverse => (s.set (reg fr) (s (reg lv))).set (reg lv) (s (reg fr))
   | i => wordEffect (substituteInstruction (PackedCaptures.fields dict) i) s
 
-def eventEffect (dict : Nat) (e : Event) (s : Store) : Store :=
+def eventEffect (dict : Nat) (e : Event) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match e with
   | .emit i => effect dict i s
   | _ => s
 
-structure Align (dict stream initial : Nat) (a : Registers) (s : Store) : Prop where
+structure Align (dict stream initial : Nat) (a : Registers) (s : (Store Nat (Fin 12))) : Prop where
   dictionary : s (reg dc) = dict
   queue : s (reg pl) = suffix a.level stream
   pending : s (reg goal) = a.g.eval dict stream initial
@@ -101,14 +100,14 @@ private theorem updated {dict stream init a s e pre b}
       all_goals constructor <;> (try simp only [captureEffect,eventEffect,effect,wordEffect,
         Value.eval,substituteInstruction,PackedCaptures.fields]) <;> (try simpleregs) <;> rfl
 
-theorem respects (dict : Nat) (e : Event) {s t : Store} (h : FrontBounds s t) :
+theorem respects (dict : Nat) (e : Event) {s t : (Store Nat (Fin 12))} (h : FrontBounds s t) :
     FrontBounds (eventEffect dict e s) (eventEffect dict e t) := by
   obtain ⟨h1,h2,h3,h4,h5,h6⟩ := h
   cases e with
   | test | read => exact ⟨h1,h2,h3,h4,h5,h6⟩
   | emit i => cases i <;> constructor <;> (try simp only [eventEffect,effect,wordEffect]) <;> (try simpleregs) <;> rfl
 
-def replay (dict : Nat) (es : List Event) (s : Store) : Store :=
+def replay (dict : Nat) (es : List Event) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   es.foldl (fun t e => eventEffect dict e t) s
 
 theorem realize {dict stream init a s es gs b}
@@ -133,7 +132,7 @@ theorem realize {dict stream init a s es gs b}
         obtain ⟨rfl,rfl⟩ := checked
         obtain ⟨m,first,alc,sc,obs⟩ := updated al clean h (fun z hz => valid z (List.mem_append_left _ hz))
         obtain ⟨t,tail,alt,st,obs'⟩ := ih alc sc k (fun z hz => valid z (List.mem_append_right _ hz))
-        have lift (xs : List Event) {x y : Store} (b : FrontBounds x y) :
+        have lift (xs : List Event) {x y : (Store Nat (Fin 12))} (b : FrontBounds x y) :
             FrontBounds (replay dict xs x) (replay dict xs y) := by
           induction xs generalizing x y with
           | nil => exact b

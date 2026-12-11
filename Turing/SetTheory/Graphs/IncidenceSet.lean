@@ -6,6 +6,7 @@ public import Mathlib.Tactic.DeriveFintype
 and one set of ordered pairs in an arbitrary ZF model. -/
 
 @[expose] public section
+
 namespace Turing.SetTheory.Graph
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 

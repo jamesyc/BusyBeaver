@@ -6,7 +6,7 @@ open Turing.Compiler Turing.Machine.Packed
 open Turing.RegisterMachine (IndexedDAG)
 
 -- The semantics-preserving normalizer can increase the expanded node count.
-private def threeHalts : Program := .seq (.seq (.op .halt) (.op .halt)) (.op .halt)
+private def threeHalts : Program (Fin 12) := .seq (.seq (.op .halt) (.op .halt)) (.op .halt)
 example : (threeHalts.nodeCount, (normalize threeHalts).nodeCount) = (5, 7) := by decide
 
 -- Two DAG nodes represent two occurrences of the same leaf.

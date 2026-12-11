@@ -1,5 +1,7 @@
 module
 public import Turing.Arithmetic.StandardRun
+
+open Turing.ArithmeticMachine (clock_nat)
 @[expose] public section
 
 namespace Turing.ArithmeticMachine
@@ -27,7 +29,3 @@ theorem replay_of_run (m : Machine format) {n : Nat} {start stop : Configuration
   rw [clock_cast,clock_nat,totalRun_of_run _ runTo]
 
 end Turing.ArithmeticMachine
-
-namespace Turing.Machine.Packed.StandardRun
-export Turing.ArithmeticMachine (totalStep totalRun clock_nat clock_cast replay_of_run haltsFromDef_nat)
-end Turing.Machine.Packed.StandardRun

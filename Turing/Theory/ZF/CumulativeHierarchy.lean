@@ -1,7 +1,10 @@
 module
 
 public import Turing.SetTheory.StandardNaturals
-public import Turing.Theory.ZF.Soundness
+public import Turing.Logic.Membership.TheorySemantics
+public import Turing.Theory.ZF.Basic
+
+open Turing.Logic.Membership
 
 /-! The membership relation on Mathlib's cumulative hierarchy is a model of
 the exact axioms (including both schemas) used by Chang's ZF statement. -/
@@ -10,7 +13,7 @@ the exact axioms (including both schemas) used by Chang's ZF statement. -/
 
 namespace Turing.Theory.ZF
 
-open Turing.SetTheory.Arithmetic
+open Turing.SetTheory.Arithmetic Turing.SetTheory.Standard
 private abbrev Z := ZFSet.{0}
 private abbrev elem (x y : Z) := x ∈ y
 
@@ -78,7 +81,7 @@ private theorem separation_valid (body : Formula) (n : Nat) (s : Nat → Z) :
   refine ⟨a.sep P, fun x => ?_⟩
   have henv : pushValue (pushValue (pushValue s a) (a.sep P)) x ∘ sepIndex = pushValue s x := by
     funext i; cases i <;> rfl
-  have he := Deduction.eval_rename elem body sepIndex (pushValue (pushValue (pushValue s a) (a.sep P)) x)
+  have he := Turing.Logic.Membership.eval_rename elem body sepIndex (pushValue (pushValue (pushValue s a) (a.sep P)) x)
   rw [henv] at he
   exact ⟨fun h => ⟨(ZFSet.mem_sep.mp h).1, he.mpr (ZFSet.mem_sep.mp h).2⟩,
          fun ⟨ha,hp⟩ => ZFSet.mem_sep.mpr ⟨ha,he.mp hp⟩⟩
@@ -91,15 +94,15 @@ private theorem replacement_valid (body : Formula) (n : Nat) (s : Nat → Z) :
   let P (x y : Z) := eval elem body (pushValue (pushValue s y) x)
   have ha (x y z : Z) :
       eval elem (rename repAIndex body) (pushValue (pushValue (pushValue s x) y) z) ↔ P x y := by
-    rw [Deduction.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
+    rw [Turing.Logic.Membership.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   have hb (x y z : Z) :
       eval elem (rename repBIndex body) (pushValue (pushValue (pushValue s x) y) z) ↔ P x z := by
-    rw [Deduction.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
+    rw [Turing.Logic.Membership.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   have hc (y z x : Z) : eval elem (rename repCIndex body)
       (pushValue (pushValue (pushValue (pushValue s a) y) z) x) ↔ P x z := by
-    rw [Deduction.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
+    rw [Turing.Logic.Membership.eval_rename]; apply Iff.of_eq; apply congrArg (eval elem body)
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   have unique (x y z : Z) (hy : P x y) (hz : P x z) : y = z :=
     hf x y z ((ha x y z).mpr hy) ((hb x y z).mpr hz)

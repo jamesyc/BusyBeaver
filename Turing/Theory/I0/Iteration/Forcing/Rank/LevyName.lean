@@ -3,17 +3,19 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingSmallRankNames
 public import Turing.SetTheory.Forcing.Rank.Canonical
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_mono)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def levyDef : SetTheorySemisentence 3 :=
   “P γ X. ∀ p, p ∈ P ↔ (∀ e ∈ p, ∃ i ∈ γ, ∃ x ∈ X, ∃ y ∈ x, ∃ k, !kpair.dfn k i x ∧ !kpair.dfn e k y) ∧
-    !IsFunction.dfn p ∧ ∃ D, !domain.dfn D p ∧ ∃ α ∈ γ, ∃ f, !I0Theory.functionGraph f D α ∧ !range.dfn D f”
+    !IsFunction.dfn p ∧ ∃ D, !domain.dfn D p ∧ ∃ α ∈ γ, ∃ f, !Turing.SetTheory.Graphs.functionGraph f D α ∧ !range.dfn D f”
 
 private theorem levy_formula (P γ X : V) : levyDef.Evalb ![P,γ,X] ↔ P = levy γ X := by
   have each (p : V) :
@@ -36,7 +38,7 @@ private theorem levy_formula (P γ X : V) : levyDef.Evalb ![P,γ,X] ↔ P = levy
       obtain ⟨i,hi,x,hx,rfl⟩ := mem_prod_iff.mp hk
       exact ⟨i,hi,x,hx,y,ok i x y he,rfl⟩
   rw [mem_ext_iff]
-  simpa [levyDef,IsFunction.defined.iff,domain.defined.iff,I0Theory.functionGraph_defines.iff,
+  simpa [levyDef,IsFunction.defined.iff,domain.defined.iff,Turing.SetTheory.Graphs.functionGraph_defines.iff,
     range.defined.iff,kpair.defined.iff,SmallDomain,eq_comm (a := domain _),← each,Matrix.comp_vecCons',Function.comp_def,
     Matrix.vec_single_eq_const]
 
@@ -107,7 +109,7 @@ include trans refl inQ top in
 /-- The canonical collapse name stays below any regular limit
 containing the initial poset and strictly bounding the cutoff. -/
 theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ) (below : δ < θ)
-    (closed : RankStatement.SuccClosed θ) (reg : RegularLength θ.val)
+    (closed : Turing.SetTheory.Rank.SuccClosed θ) (reg : RegularLength θ.val)
     (small : Q ∈ cumulativeLevel θ.val) :
     rankLevyName Q o one γ.val δ.val ∈ cumulativeLevel θ.val := by
   let α := δ.succ.succ.succ.succ.succ
@@ -123,7 +125,7 @@ theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ
   obtain ⟨b,hb,cap⟩ := (mem_cumulativeLevel θ).mp envelope
   let β := (θ.ordinal.of_mem hb).toOrdinal
   have wSmall : w ∈ cumulativeLevel β.succ.val := by
-    rw [RankStage.level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact fun z hz => cap _ (Turing.SetTheory.Graphs.DefinableClosure.mem_boundedRelationGraph.mp hz).1
   have names (H : GroundGeneric Q (Refines o)) :
       letI := generic_extension_zf trans H refl inQ top
@@ -138,14 +140,14 @@ theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ
       simp only [j.map_succ] <;> rfl
     have cutRank (p : GenericExtension trans H refl) (hp : p ∈ levy g.val (cumulativeLevel d'.val)) :
         p ∈ cumulativeLevel (j.toEmbedding α.val) := by
-      rw [mappedα,RankStage.level_succ,mem_power_iff]
+      rw [mappedα,Turing.SetTheory.Rank.level_succ,mem_power_iff]
       intro z hz
       obtain ⟨k,hk,y,hy,rfl⟩ := mem_prod_iff.mp ((mem_levy.mp hp).1 z hz)
       obtain ⟨i,hi,x,hx,rfl⟩ := mem_prod_iff.mp hk
       have ilow := d'.ordinal.toIsTransitive.transitive _ ((j.mem_iff _ _).mpr low) _ hi
-      have key := RankForcing.ordered_pair_rank d' (RankStage.ordinal_subset_level d' i ilow) hx
+      have key := RankForcing.ordered_pair_rank d' (Turing.SetTheory.Rank.ordinal_subset_level d' i ilow) hx
       obtain ⟨u,hu,yu⟩ := mem_sUnion_iff.mp hy
-      have yr := (RankStage.level_transitive d').transitive _ hu _ yu
+      have yr := (Turing.SetTheory.Rank.level_transitive d').transitive _ hu _ yu
       exact RankForcing.ordered_pair_rank d'.succ.succ key
         (cumulativeLevel_mono (d'.lt_succ.le.trans d'.succ.lt_succ.le) _ yr)
     have truth (x : V) : N.val x ∈ N.val A ↔ ∃ p, H.holds p ∧ good x p :=

@@ -3,18 +3,23 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingSmallDomains
 public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Regularity bounds the ranks of all entries in a small condition.
 Consequently a map fixing the critical rank fixes the entire small filter. -/
 theorem levy_condition_in_rank_of_short_bounds (γ μ : Ordinal V) (low : γ < μ)
-    (closed : RankStatement.SuccClosed μ) (bounds : ∀ a ∈ γ.val, ∀ f ∈ μ.val ^ a, ∃ b ∈ μ.val, range f ⊆ b) {p : V}
+    (closed : Turing.SetTheory.Rank.SuccClosed μ) (bounds : ∀ a ∈ γ.val, ∀ f ∈ μ.val ^ a, ∃ b ∈ μ.val, range f ⊆ b) {p : V}
     (hp : p ∈ levy γ.val (cumulativeLevel μ.val)) : p ∈ cumulativeLevel μ.val := by
   obtain ⟨typed,fp,⟨α,hα,g,gf,onto⟩,allowed⟩ := mem_levy.mp hp
   letI := fp
@@ -30,8 +35,8 @@ theorem levy_condition_in_rank_of_short_bounds (γ μ : Ordinal V) (low : γ < �
     obtain ⟨u,hu,yu⟩ := mem_sUnion_iff.mp hy
     rw [eq]
     exact RelativeHierarchy.pair_at_limit μ closed
-      (RelativeHierarchy.pair_at_limit μ closed (RankStage.ordinal_subset_level μ _ (μ.ordinal.toIsTransitive.transitive _ low _ hj)) hx)
-      ((RankStage.level_transitive μ).transitive _ hu _ yu)
+      (RelativeHierarchy.pair_at_limit μ closed (Turing.SetTheory.Rank.ordinal_subset_level μ _ (μ.ordinal.toIsTransitive.transitive _ low _ hj)) hx)
+      ((Turing.SetTheory.Rank.level_transitive μ).transitive _ hu _ yu)
   let rel (i b : V) := b ∈ μ.val ∧ row i ⊆ cumulativeLevel b
   have defRel : ℒₛₑₜ-relation[V] rel := by
     have := cumulativeLevel_defined (V := V)
@@ -51,11 +56,11 @@ theorem levy_condition_in_rank_of_short_bounds (γ μ : Ordinal V) (low : γ < �
   have hi := (mem_of_mem_functions gf hit).1
   have smaller := all _ (mem_range_of_kpair_mem ((functionGraphOver_apply α F defF i _).mpr ⟨hi,rfl⟩))
   have equal : row i = (⟨k,y⟩ₖ : V) := by simp only [row,value_of_entry hit,value_of_entry hz]
-  rw [← equal,RankStage.level_succ,mem_power_iff]
+  rw [← equal,Turing.SetTheory.Rank.level_succ,mem_power_iff]
   exact subset_trans (bound i hi).2 (cumulativeLevel_mono (show (μ.ordinal.of_mem (bound i hi).1).toOrdinal ≤ δ from le_of_lt smaller))
 
 theorem levy_condition_in_critical_rank (γ μ : Ordinal V) (low : γ < μ)
-    (closed : RankStatement.SuccClosed μ) (regular : RegularLength μ.val) {p : V}
+    (closed : Turing.SetTheory.Rank.SuccClosed μ) (regular : RegularLength μ.val) {p : V}
     (hp : p ∈ levy γ.val (cumulativeLevel μ.val)) : p ∈ cumulativeLevel μ.val :=
   levy_condition_in_rank_of_short_bounds γ μ low closed
     (fun a ha => regular a (μ.ordinal.toIsTransitive.transitive _ low _ ha)) hp

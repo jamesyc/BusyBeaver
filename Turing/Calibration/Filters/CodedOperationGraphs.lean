@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Ground.CanonicalTerms
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

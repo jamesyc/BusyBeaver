@@ -3,6 +3,8 @@ import Turing.Logic.ProofTransfer
 import Turing.FirstOrder.DirectTranslation
 import Turing.Theory.ZF.Foundation.Models.ProofEquivalence
 
+open Turing.Logic.Membership
+
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.FirstOrder Turing.Logic.ProofTransfer
 
 example {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
@@ -13,7 +15,8 @@ example {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _
   fun _ => DirectTranslation.Model.translate_iff
 
 open Turing.SetTheory.Representation Turing.SetTheory.Representation.NDSemantics
+open Turing.Logic.Membership
 
-example : DerivationPreservation (fun p => (FoundationBridge.ofSource 0 p).univCl)
-    SourceTheorem (fun q => (𝗭𝗙 : SetTheory) ⊢ q) :=
+example : DerivationPreservation (fun p => (Turing.Logic.Membership.Foundation.ofSource 0 p).univCl)
+    Turing.Theory.ZF.Provable (fun q => (𝗭𝗙 : SetTheory) ⊢ q) :=
   fun _ => source_proof_to_foundation

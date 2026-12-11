@@ -4,6 +4,8 @@ public import Turing.Theory.I0.ReverseOrbit
 /-! Cofinality of the critical orbit at the least rank base. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -42,7 +44,7 @@ theorem rank_graph_fixes_orbit_sup (γ : Ordinal V) {κ g s : V}
     (natIn : (ω : V) ∈ cumulativeLevel γ.succ.val) :
     ⟨⋃ˢ range s, ⋃ˢ range s⟩ₖ ∈ g := by
   let D := cumulativeLevel γ.succ.succ.val
-  let tr : IsTransitive D := level_transitive γ.succ.succ
+  let tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   let δ := ⋃ˢ range s
   have widen : cumulativeLevel γ.succ.val ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   obtain ⟨hIn,hEdge⟩ := rank_graph_fixes_height γ fn elementary
@@ -61,8 +63,8 @@ theorem rank_graph_fixes_orbit_sup (γ : Ordinal V) {κ g s : V}
     obtain ⟨i,entry⟩ := mem_range_iff.mp ha
     exact γ.ordinal.toIsTransitive.transitive a (mem_of_mem_functions o.indexed entry).2 x hx
   have δIn : δ ∈ cumulativeLevel γ.succ.val := by
-    rw [level_succ,mem_power_iff]
-    exact subset_trans δsub (ordinal_subset_level γ)
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
+    exact subset_trans δsub (Turing.SetTheory.Rank.ordinal_subset_level γ)
   let T : StagePoint D := ⟨δ,widen _ δIn⟩
   have sup_read (x : V) : x ∈ δ ↔ ∃ n ∈ (ω : V), x ∈ znth s n := by
     rw [mem_sUnion_iff]
@@ -144,15 +146,15 @@ theorem rank_critical_orbit_cofinal (γ κ : Ordinal V) (closed : ∀ α < γ, �
       ∀ g ∈ D ^ D, PreservesSatisfaction D D g → ∀ p ∈ D, ⟨p,p⟩ₖ ∈ g) :
     ⋃ˢ range s = γ.val := by
   let D := cumulativeLevel γ.succ.succ.val
-  let tr : IsTransitive D := level_transitive γ.succ.succ
+  let tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have natBelow : (ω : V) ⊆ γ.val := by
     apply naturalNumber_induction (P := fun n => n ∈ γ.val) (by definability)
     · exact lt_of_le_of_lt (show (⊥ : Ordinal V) ≤ κ from bot_le) below
     · intro n _ prev
       exact closed (IsOrdinal.of_mem prev).toOrdinal prev
   have natIn : (ω : V) ∈ cumulativeLevel γ.succ.val := by
-    rw [level_succ,mem_power_iff]
-    exact subset_trans natBelow (ordinal_subset_level γ)
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
+    exact subset_trans natBelow (Turing.SetTheory.Rank.ordinal_subset_level γ)
   let sup := ⋃ˢ range s
   have ord : IsOrdinal sup := IsOrdinal.sUnion (fun a ha => by
     obtain ⟨i,entry⟩ := mem_range_iff.mp ha
@@ -168,7 +170,7 @@ theorem rank_critical_orbit_cofinal (γ κ : Ordinal V) (closed : ∀ α < γ, �
   · exfalso
     have wide : cumulativeLevel γ.val ⊆ D :=
       cumulativeLevel_mono (le_of_lt (γ.lt_succ.trans γ.succ.lt_succ))
-    have small (a : Ordinal V) (ha : a < γ) : a.val ∈ D := wide _ (ordinal_subset_level γ _ ha)
+    have small (a : Ordinal V) (ha : a < γ) : a.val ∈ D := wide _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ ha)
     have d1 := closed δ early
     have d2 := closed δ.succ d1
     have df := rank_graph_fixes_orbit_sup γ fn elementary o sIn natIn
@@ -178,13 +180,13 @@ theorem rank_critical_orbit_cofinal (γ κ : Ordinal V) (closed : ∀ α < γ, �
     let B := cumulativeLevel δ.succ.succ.val
     have inD : B ∈ D := wide _ ((mem_cumulativeLevel γ).mpr ⟨δ.succ.succ.val,d2,subset_refl _⟩)
     obtain ⟨k,kFn,entry,kElem⟩ := fixed_transitive_restriction fn elementary tr tr
-      (level_transitive δ.succ.succ) inD levelFixed
+      (Turing.SetTheory.Rank.level_transitive δ.succ.succ) inD levelFixed
     have κδ : κ < δ := by
       have grows := o.increases 0 zero_mem_ω
       rw [o.starts] at grows
       exact mem_sUnion_iff.mpr ⟨_,mem_range_iff.mpr
         ⟨succ 0,(orbit_stage o (ω_succ_closed zero_mem_ω)).2⟩,grows⟩
-    have inB : κ.val ∈ B := ordinal_subset_level δ.succ.succ _
+    have inB : κ.val ∈ B := Turing.SetTheory.Rank.ordinal_subset_level δ.succ.succ _
       (κδ.trans (δ.lt_succ.trans δ.succ.lt_succ))
     exact moved ((entry κ.val inB κ.val).mp (least δ early k kFn kElem κ.val inB))
 

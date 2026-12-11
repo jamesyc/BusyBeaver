@@ -18,7 +18,7 @@ set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
 open TreeData Turing
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.Calculus.CGB2
 
 /-! ## Physical realization of the symbolic AX interpreter -/
@@ -83,8 +83,8 @@ theorem axSymStepNormNat_runs (a : AxAtom) (s s' : AxSymNat)
          simpa only [AxSymNat.toRegs, foldStkNat, stackCode, cFst_cPair, cSnd_cPair] using
            registerNode_75_runs np t (cPair top (foldStkNat w0 rest)) a0 d h0 pl)
 
-theorem parseAxAtoms_soundNat (t : DAGTree registerCount) :
-    ∀ (xs : List AxAtom) (s s' : AxSymNat) (ex : DAGTree.Exit),
+theorem parseAxAtoms_soundNat (t : ProgramTree registerCount) :
+    ∀ (xs : List AxAtom) (s s' : AxSymNat) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs → axSymExecNat xs s = some (ex, s') →
       SubExecNat t (AxSymNat.toRegs s) ex (AxSymNat.toRegs s') := by
   intro xs s s' ex parsed ran

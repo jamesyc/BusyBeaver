@@ -2,6 +2,8 @@ module
 import Turing.Encoding.Lists.MemberDefinability
 import Turing.Encoding.Histories.TraceEquations
 
+open Turing.Arithmetic.Definability (graphValue graphValue_spec)
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

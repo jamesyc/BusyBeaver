@@ -1,5 +1,9 @@
 module
 public import Turing.Theory.ZF.Independence.Theory.Refutation
+
+open Turing.Encoding.Histories (modelTrace)
+open Turing.Encoding.Lists (modelMember)
+
 @[expose] public section
 /-! # `U`-theorems are exactly the sentences whose translations C proves
 
@@ -8,10 +12,11 @@ public import Turing.Theory.ZF.Independence.Theory.Refutation
 * `U_of_cprov`: a C-proof of `chiS 0 ⌜θ⌝` puts `θ ⋏ ⊤ⁿ` into `U` (Craig padding).
 * `T_of_cprov`: a C-proof of `chiS 0 (kax ι ⌜σ⌝)` puts `σ ⋏ ⊤ⁿ` into `T ι`. -/
 namespace Turing.Halting
+open Turing.Arithmetic.Interpretation Turing.Arithmetic.Padding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Arithmetic.Interpretation
+open Turing.Arithmetic.Interpretation
 open Turing.Internal.Tait (chiS)
 
 lemma shift_quote_sentence {L : Language} [L.Encodable] [L.LORDefinable] {V : Type}
@@ -39,7 +44,7 @@ lemma verumsS_provable {L : Language} {T : Theory L} : ∀ n, T ⊢ (verumsS n :
 section
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
-lemma craigR_pad {L : Language} [L.Encodable] [L.LORDefinable] {G : CodeFn} {s n : V}
+lemma craigR_pad {L : Language} [L.Encodable] [L.LORDefinable] {G : Turing.Arithmetic.CodeFunction} {s n : V}
     (hs : IsFormula L s) (hsh : shift L s = s) (hp : shift L (s ^⋏ qqVerums n) = s ^⋏ qqVerums n)
     (ht : modelTrace cRule n) (hm : modelMember (chiS 0 (G.f V s)) n) :
     CraigR L G (s ^⋏ qqVerums n) :=
@@ -50,7 +55,7 @@ lemma D_of_provable {θ : Sentence ℒₛₑₜ} (h : Bootstrapping.Provable the
     D.val.Evalb ![chiS 0 (⌜θ⌝ : V)] := by
   let L := (provRules (M := V)).intLogic
   have hU : ∀ p ∈ theoryU.Δ₁Class (V := V), ∀ m, L.T.Prov (chiS m p) := fun p hp m =>
-    (L.pr_iff _).mp (D_craig ((mem_craig_iff ℒₛₑₜ idFn p).mp hp) m)
+    (L.pr_iff _).mp (D_craig ((mem_craig_iff ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity p).mp hp) m)
   obtain ⟨d, hd⟩ := internal_provable_iff_internal_derivable.mp h
   have hs := Turing.Internal.Tait.derivation_tr L theoryU hU (d + d) hd.2 d (by simp) le_rfl le_rfl
   rw [hd.1] at hs
@@ -75,7 +80,7 @@ theorem cprov_of_U {θ : Sentence ℒₛₑₜ} (h : theoryU ⊢ θ) : CProv (ch
 theorem U_of_cprov {θ : Sentence ℒₛₑₜ} (h : CProv (chiS 0 (⌜θ⌝ : ℕ))) : theoryU ⊢ θ := by
   obtain ⟨n, hn, hm⟩ := (D_iff _).mp h
   have hmem : θ ⋏ verumsS n ∈ theoryU := by
-    show CraigR ℒₛₑₜ idFn (⌜θ ⋏ verumsS n⌝ : ℕ)
+    show CraigR ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity (⌜θ ⋏ verumsS n⌝ : ℕ)
     have e : (⌜θ ⋏ verumsS n⌝ : ℕ) = ⌜θ⌝ ^⋏ qqVerums n := by simp [quote_verumsS]
     rw [e]
     refine craigR_pad (by simp) (shift_quote_sentence θ) ?_ hn hm
@@ -87,7 +92,7 @@ theorem T_of_cprov (ι : Interp ℒₛₑₜ) {σ : ArithmeticSentence}
     (h : CProv (chiS 0 (kax ι (⌜σ⌝ : ℕ)))) : theoryT ι ⊢ σ := by
   obtain ⟨n, hn, hm⟩ := (D_iff _).mp h
   have hmem : σ ⋏ verumsS n ∈ theoryT ι := by
-    show CraigR ℒₒᵣ (kaxFn ι) (⌜σ ⋏ verumsS n⌝ : ℕ)
+    show CraigR ℒₒᵣ (Turing.Arithmetic.Interpretation.codeFunction ι) (⌜σ ⋏ verumsS n⌝ : ℕ)
     have e : (⌜σ ⋏ verumsS n⌝ : ℕ) = ⌜σ⌝ ^⋏ qqVerums n := by simp [quote_verumsS]
     rw [e]
     refine craigR_pad (by simp) (shift_quote_sentence σ) ?_ hn hm

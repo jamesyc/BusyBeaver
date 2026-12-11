@@ -1,13 +1,19 @@
 module
 public import Turing.Theory.ZF.Foundation.Deduction.SequentCalculus
-public import Turing.Theory.ZF.Source.Provability
+public import Turing.Theory.ZF.Source.Axioms
+public import Turing.Logic.Membership.Deduction
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder
 
-theorem sourceTheorems_finite (ps : List Turing.SetTheory.Representation.Formula)
- (hs : ∀ p ∈ ps, SourceTheorem p) :
- ∃ Δ : Context, (∀ a ∈ Δ, SourceAxiom a) ∧
+theorem sourceTheorems_finite (ps : List Turing.Logic.Membership.Formula)
+ (hs : ∀ p ∈ ps, Turing.Theory.ZF.Provable p) :
+ ∃ Δ : Context, (∀ a ∈ Δ, Turing.Theory.ZF.Axiom a) ∧
  (∀ p ∈ ps, ND (.seq Δ p)) := by
  induction ps with
  | nil => exact ⟨[],by simp,by simp⟩
@@ -28,12 +34,12 @@ theorem sourceTheorems_finite (ps : List Turing.SetTheory.Representation.Formula
 proved translations of the actual source theory axioms. -/
 theorem foundation_source_theorem {T : Theory Language.set} {p : Sentence Language.set}
  (h : T ⊢ p)
- (hs : ∀ a ∈ T, SourceTheorem (toSource (a : Proposition Language.set))) :
- SourceTheorem (toSource (p : Proposition Language.set)) := by
+ (hs : ∀ a ∈ T, Turing.Theory.ZF.Provable (toSource (a : Proposition Language.set))) :
+ Turing.Theory.ZF.Provable (toSource (p : Proposition Language.set)) := by
  classical
  obtain ⟨Γ,hΓ,⟨hd⟩⟩ := Theory.Proof.provable_iff.mp h
  let ps := Γ.toList.map (fun (a : Sentence Language.set) => toSource (a : Proposition Language.set))
- have hp : ∀ q ∈ ps, SourceTheorem q := by
+ have hp : ∀ q ∈ ps, Turing.Theory.ZF.Provable q := by
    intro q hq
    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hq
    exact hs a (hΓ a (by simpa using ha))

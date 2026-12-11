@@ -6,6 +6,10 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Sequence
 import all Turing.Theory.I0.Iteration.Rank.StageRestriction
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure

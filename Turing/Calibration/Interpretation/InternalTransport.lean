@@ -13,17 +13,6 @@ open Turing.Arithmetic.Interpretation
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem insert_formulaSet {p gamma : M} (pFormula : IsFormula GraphLanguage p)
-    (context : IsFormulaSet GraphLanguage gamma) : IsFormulaSet GraphLanguage (insert p gamma) := by
-  intro q member
-  rcases mem_bitInsert_iff.mp member with rfl | rest
-  · exact pFormula
-  · exact context q rest
-
-theorem derive_verums {gamma : M} (context : IsFormulaSet GraphLanguage gamma) (n : M) :
-    Derivable graphTheory (insert (qqVerums n) gamma) :=
-  Companion.derive_verums context n
-
 theorem graphAxiomStep [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : AxStep filterInterpretation arithmeticTheory graphTheory M :=
   Companion.axiomStep filterInterpretation
 

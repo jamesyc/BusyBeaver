@@ -1,13 +1,18 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Hulls.HullLiftAgreement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -29,7 +34,7 @@ private theorem hullMembership_iff {X : V} [(ConstructiblePoint X)↓[ℒₛₑ�
   let C := carrierPoint X
   let β := ((class_ordinal_iff b).mp ordinal).toOrdinal
   have stage : (relativeConstructibleStage C b).val = relativeConstructibleStage X b.val :=
-    TransitiveClass.stage_val C transitive (class_ordinal X) (definableSubsets_val (P := RelativeConstructible X)) β
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) β
   have support : (insert z (insert C C) : Point).val = insert z.val (insert X X) := fixed_hull_support_val C z
   change y.val ∈ (definableHull (insert z (insert C C)) (relativeConstructibleStage C b)).val ↔
     y.val ∈ definableHull (insert z.val (insert X X)) (relativeConstructibleStage X b.val)
@@ -38,7 +43,7 @@ private theorem hullMembership_iff {X : V} [(ConstructiblePoint X)↓[ℒₛₑ�
 /-- The uncollapse commutes with all finite iterates. Pulling the fixed
 supports of a hull back along it therefore covers the entire constructible model. -/
 theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (x : ConstructiblePoint X) : FixedHullMember X history x.val := by
@@ -71,7 +76,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
   have preP : i param = pPoint.val := congrArg Subtype.val (e.apply_symm_apply pPoint)
   have ordA : IsOrdinal (i α) := preA.symm ▸ (class_ordinal_iff aPoint.val).mpr aFixed.1
   have αOrd : IsOrdinal α := (SetTheoryMap.relation elementary IsOrdinal.defined ![α]).mpr ordA
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have target : hullMembership C (i α) (i param) (i x) := by
     apply (hullMembership_iff transitive (i α) (i param) (i x) ordA).mpr
     rw [preA, preP]
@@ -88,7 +93,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
 /-- In the exact internally finite iteration, every ambient ordinal is
 fixed by all sufficiently late maps. -/
 theorem Witness.iteration_ordinals_eventually_fixed {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
@@ -100,7 +105,7 @@ theorem Witness.iteration_ordinals_eventually_fixed {height κ W X U graph histo
   let index : Point := ⟨a, class_ordinal X fa.1.toOrdinal⟩
   let support : Point := ⟨p, fp.1⟩
   have ordinal : IsOrdinal index := (class_ordinal_iff index).mpr fa.1
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have inHull := (hullMembership_iff transitive index support x ordinal).mpr contained
   obtain ⟨n, hn, fixed⟩ := w.fixed_hull_ordinals_stabilize closed start each index support fa.2 fp.2 x inHull
     ((class_ordinal_iff x).mpr α.ordinal)

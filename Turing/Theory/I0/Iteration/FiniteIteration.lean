@@ -5,13 +5,25 @@ public import Turing.Theory.I0.Iteration.Ultrapower.SuccessorMeasure
 public import Mathlib.Tactic.FinCases
 
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+
+open Turing.SetTheory.Classes (relativeConstructibleDef)
+
+open Turing.SetTheory.Rank
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open I0Theory
-open Turing.SetTheory.Coding (evenOrdinalDef constructibleUltrafilterDef)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleDef relativeConstructible_defines cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
-open RelativeHierarchy
+open Turing.Theory.I0
+open Turing.SetTheory.Rank (evenOrdinalDef)
+open Turing.SetTheory.Classes (constructibleUltrafilterDef)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Classes (relativeConstructibleDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -120,7 +132,7 @@ private theorem advances_pair {X U graph μ seed : V}
 and its agreement with the next map. -/
 theorem Witness.witness_of_advance {height κ W X U graph q : V}
     (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (advance : Advances X (⟨U, graph⟩ₖ : V) q) :
     ∃ ν, Witness height ν W X (kpair.π₁ q) (kpair.π₂ q) ∧ MapAt X U κ ν ∧
       ∀ a b, RelativeConstructible X a → (MapAt X (kpair.π₁ q) a b ↔ NextMapAt X U a b) := by
@@ -135,7 +147,7 @@ theorem Witness.witness_of_advance {height κ W X U graph q : V}
 is the coherence equation for finite iteration. -/
 theorem Witness.advance_commutes {height κ W X U graph q a b c : V}
     (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (advance : Advances X (⟨U, graph⟩ₖ : V) q) (known : RelativeConstructible X a)
     (first : MapAt X U a b) (second : MapAt X U b c) :
     MapAt X (kpair.π₁ q) b c := by
@@ -151,7 +163,7 @@ theorem Witness.advance_commutes {height κ W X U graph q a b c : V}
   rwa [atB] at edge
 
 private theorem iterationState_steps {height W X p : V}
-    (closed : ∀ γ : Ordinal V, γ.val = height → RankStatement.SuccClosed γ)
+    (closed : ∀ γ : Ordinal V, γ.val = height → Turing.SetTheory.Rank.SuccClosed γ)
     (present : IterationState height W X p) :
     ∃! q, IterationState height W X q ∧ Advances X p q := by
   obtain ⟨shape, κ, w⟩ := present
@@ -175,14 +187,14 @@ private theorem iterationState_steps {height W X p : V}
 numbers of the set model, with the successor equation holding at
 every index of that sequence. -/
 theorem Witness.iteration_history {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ f : V, Seq f ∧ lh f = (ω : V) ∧ znth f 0 = (⟨U, graph⟩ₖ : V) ∧
       ∀ n ∈ (ω : V), IterationState height W X (znth f n) ∧
         Advances X (znth f n) (znth f (SetTheory.succ n)) := by
   let init : V := ⟨U, graph⟩ₖ
   let valid := IterationState height W X
   let R (a b : V) := (valid a ∧ valid b ∧ Advances X a b) ∨ (¬valid a ∧ b = init)
-  have invariant : ∀ γ : Ordinal V, γ.val = height → RankStatement.SuccClosed γ := by
+  have invariant : ∀ γ : Ordinal V, γ.val = height → Turing.SetTheory.Rank.SuccClosed γ := by
     intro γ name
     have same : γ = w.heightOrdinal.toOrdinal := Ordinal.ext name
     exact same.symm ▸ closed
@@ -228,7 +240,7 @@ theorem Witness.iteration_history {height κ W X U graph : V} (w : Witness heigh
 the constructible class. They can be recovered from the first lower
 graph without the ambient sequence of measures. -/
 theorem Witness.constructible_seed_history {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
@@ -275,7 +287,7 @@ theorem Witness.constructible_seed_history {height κ W X U graph history : V}
       obtain ⟨_, a, old⟩ := (each n hn).1
       let s : Point := ⟨kpair.π₂ p, old.proper⟩
       have rName : r i = s := Subtype.ext ((read i hi).symm.trans prior)
-      have oldClosed : RankStatement.SuccClosed old.heightOrdinal.toOrdinal :=
+      have oldClosed : Turing.SetTheory.Rank.SuccClosed old.heightOrdinal.toOrdinal :=
         (show old.heightOrdinal.toOrdinal = w.heightOrdinal.toOrdinal from Ordinal.ext rfl).symm ▸ closed
       have evaluates := old.carrier_lift_value oldClosed s (old.seed_mem_carrier oldClosed)
       have next : MapAt X (kpair.π₁ p) s.val (kpair.π₂ (znth history (SetTheory.succ n))) :=
@@ -297,7 +309,7 @@ theorem Witness.constructible_seed_history {height κ W X U graph history : V}
 /-- The constructible model contains the sequence of carrier
 restrictions used to form its set-sized direct limit. -/
 theorem Witness.constructible_carrier_history {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
@@ -331,7 +343,7 @@ theorem Witness.constructible_carrier_history {height κ W X U graph history : V
   refine ⟨f, seq, length, canonical, fun n hn => ?_⟩
   have ambient : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
   obtain ⟨_, _, state⟩ := (each n.val ambient).1
-  have stateClosed : RankStatement.SuccClosed state.heightOrdinal.toOrdinal :=
+  have stateClosed : Turing.SetTheory.Rank.SuccClosed state.heightOrdinal.toOrdinal :=
     (show state.heightOrdinal.toOrdinal = w.heightOrdinal.toOrdinal from Ordinal.ext rfl).symm ▸ closed
   let seed : Point := ⟨kpair.π₂ (znth history n.val), state.proper⟩
   have same : znth seeds n = seed := Subtype.ext (reads n hn).1

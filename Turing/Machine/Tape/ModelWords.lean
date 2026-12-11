@@ -3,6 +3,8 @@ module
 public import Turing.Machine.Tape.SymbolicWords
 public import Turing.RegisterMachine.Tape.Words
 
+open Turing.Encoding.Bits
+
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model

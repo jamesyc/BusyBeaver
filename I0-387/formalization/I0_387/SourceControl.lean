@@ -64,7 +64,7 @@ def entry (i : Nat) : Option Nat := do
 /-- Entry and return sites delimit the source macros. -/
 def extraEntry : Nat := 706912
 
-def original (pc : Nat) : Option (Nat ⊕ Instr Nat) := do
+def original (pc : Nat) : Option (Nat ⊕ Instr Nat Nat) := do
   let (s,q) ← decode pc
   if s == extraEntry then return .inl (← entry 0)
   if 7 ≤ q && q ≤ 9 then return .inl (cut s 1 (10-q))
@@ -75,21 +75,21 @@ def original (pc : Nat) : Option (Nat ⊕ Instr Nat) := do
     if let some slot := indexOf (q-400*k) increments then
       return .inr (.inc slot (if k == 0 then advance s else cut s 1 k))
   if let some slot := indexOf q decrements then
-    return .inr (.dec slot (advance s) (advance (cut s 0 1)))
+    return .inr (.dec slot (advance (cut s 0 1)) (advance s))
   if let some slot := indexOf (q-600) decrements then
-    return .inr (.dec slot s (advance s))
+    return .inr (.dec slot (advance s) s)
   none
 
-def wordStep (pc : Nat) : Option (Instr Nat) := do
+def wordStep (pc : Nat) : Option (Instr Nat Nat) := do
   let i := (pc-base)/64
   let (_,code) ← template i
   let norm := fun j => if j == MacroProgram.exit then entry (i+1) else some (base+64*i+j)
   match ← code[(pc-base)%64]? with
   | .inc r j => return .inc r (← norm j)
-  | .dec r p z => return .dec r (← norm p) (← norm z)
+  | .dec r z p => return .dec r (← norm z) (← norm p)
   | .halt => none
 
-def observe : Nat → Nat → Option (Instr Nat)
+def observe : Nat → Nat → Option (Instr Nat Nat)
   | 0, _ => none
   | n+1, pc => do
     if pc ≥ base then wordStep pc else
@@ -97,7 +97,7 @@ def observe : Nat → Nat → Option (Instr Nat)
     | .inl next => observe n next
     | .inr op => return op
 
-def sourceStep : Program Nat := observe 12
+def sourceStep : Program Nat Nat := observe 12
 
 def sourceStart : Nat := 1
 

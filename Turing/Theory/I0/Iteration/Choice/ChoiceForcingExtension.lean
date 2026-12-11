@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingAgreement
 public import Turing.SetTheory.Choice.AdjoinedStageCover
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory.Choice (OrdinalCover)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open Turing.SetTheory.Graphs.DefinableClosure InternalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -60,4 +64,4 @@ theorem extension_pointed_of_agreement {X h : V} (transitive : IsTransitive X)
   have carrierDC := extension_carrier_choice transitive agree dc qf qo
   exact pointed_of_tuple_choice (carrierDC.of_surjection tf to') charts.covers
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

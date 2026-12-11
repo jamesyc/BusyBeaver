@@ -5,7 +5,9 @@ public import Init.Data.List.Find
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.MembershipFormula
+
+open Turing.SetTheory
+namespace Turing.SetTheory.MembershipFormula
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
@@ -164,4 +166,4 @@ theorem toFormula_eval {n : Nat} (φ : Formula n) (v : Fin n → V) :
   | ex p hp =>
     simp only [toFormula, Formula.eval, Semiformula.eval_ex, ← Semiformula.Evalb.eq_1, case_values, hp]
 
-end Turing.Theory.I0.Iteration.MembershipFormula
+end Turing.SetTheory.MembershipFormula

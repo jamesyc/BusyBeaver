@@ -69,7 +69,7 @@ def logicalSlot : List Nat := [4,1,2,3,5,7,0,6,8]
 
 inductive Dispatch where
   | pure (address : Nat)
-  | observe (instr : Instr Nat)
+  | observe (instr : Instr Nat Nat)
   deriving Repr, DecidableEq
 
 def dispatch (a : Nat) : Option Dispatch := do
@@ -81,9 +81,9 @@ def dispatch (a : Nat) : Option Dispatch := do
   let pos ← returnAddress 147 w
   if let some i := incAtGate.idxOf? w.state then return .observe (.inc (← logicalSlot[i]?) pos)
   let i ← decAtGate.idxOf? w.state
-  return .observe (.dec (← logicalSlot[i]?) pos (← returnAddress 109 w))
+  return .observe (.dec (← logicalSlot[i]?) (← returnAddress 109 w) pos)
 
-def observe : Nat → Nat → Option (Instr Nat)
+def observe : Nat → Nat → Option (Instr Nat Nat)
   | 0, _ => none
   | fuel+1, a => do
     match ← dispatch a with
@@ -94,6 +94,6 @@ end Physical
 
 /-- The compact register control obtained from the literal machine.
 Unresolved paths and out-of-frame queries return `none`. -/
-def physicalStep : Turing.RegisterMachine.Observable.Program Nat := Physical.observe 7
+def physicalStep : Turing.RegisterMachine.Observable.Program Nat Nat := Physical.observe 7
 
 end I0_387

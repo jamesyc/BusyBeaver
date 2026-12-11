@@ -2,11 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinHistory
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure RankStage RankForcing
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel pair_components_in)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage RankForcing
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Every earlier cutoff is bounded by the current width when the earlier
@@ -80,7 +85,7 @@ theorem direct_stage_of_cutoff_closure {seed w : V} (height κ : Ordinal V) (sma
     (valid : ∀ i ∈ height.val, IsOrdinal (value (priorCutoffs w) i) ∧
       widthAt seed (priorCutoffs (w ↾ i)) i ∈ value (priorCutoffs w) i)
     (bounded : ∀ i ∈ κ.val, value (priorCutoffs w) i ∈ κ.val) (big : Inaccessible κ.val)
-    (limit : RankStatement.SuccClosed κ) :
+    (limit : Turing.SetTheory.Rank.SuccClosed κ) :
     ⋃ˢ range (priorCutoffs (w ↾ κ.val)) = κ.val ∧ κ.val ∈ finalCuts w := by
   let u := w ↾ κ.val
   have sub := height.ordinal.toIsTransitive.transitive κ.val small
@@ -116,9 +121,9 @@ private theorem domain_small (θ : Ordinal V) {A : V} (small : A ∈ cumulativeL
   let β := (θ.ordinal.of_mem hb).toOrdinal
   refine (mem_cumulativeLevel θ).mpr ⟨b,hb,fun x hx => ?_⟩
   obtain ⟨y,hit⟩ := mem_domain_iff.mp hx
-  exact (pair_components_in (level_transitive β) (cap _ hit)).1
+  exact (pair_components_in (Turing.SetTheory.Rank.level_transitive β) (cap _ hit)).1
 
-private theorem successor_poset_small (θ : Ordinal V) (closed : RankStatement.SuccClosed θ) {Q o A : V}
+private theorem successor_poset_small (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ) {Q o A : V}
     (q : Q ∈ cumulativeLevel θ.val) (a : A ∈ cumulativeLevel θ.val) :
     successorPoset Q o A ∈ cumulativeLevel θ.val := by
   let raw := ⋃ˢ domain A
@@ -136,7 +141,7 @@ private theorem successor_poset_small (θ : Ordinal V) (closed : RankStatement.S
   exact RankGround.subset_small θ (product_in_limit θ closed q (RankGround.power_small θ closed ⟨_,pool⟩))
     (successorPoset_subset Q o A)
 
-theorem limit_poset_small (θ i : Ordinal V) (closed : RankStatement.SuccClosed θ)
+theorem limit_poset_small (θ i : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     (reg : RegularLength θ.val) (early : i < θ) {S cuts : V}
     (rows : ∀ k ∈ i.val, value S k ∈ cumulativeLevel θ.val) :
     limitPoset S cuts i.val ∈ cumulativeLevel θ.val := by
@@ -160,9 +165,9 @@ theorem limit_poset_small (θ i : Ordinal V) (closed : RankStatement.SuccClosed 
     have low := cap _ (mem_range_of_kpair_mem ((functionGraphOver_apply i.val F dF k _).mpr ⟨hk,rfl⟩))
     have bound : value S k ⊆ cumulativeLevel β := subset_trans (bounds k hk).2
       (cumulativeLevel_mono (show (θ.ordinal.of_mem (bounds k hk).1).toOrdinal ≤ b from le_of_lt low))
-    exact (pair_components_in (level_transitive b) (bound _ edge)).2
+    exact (pair_components_in (Turing.SetTheory.Rank.level_transitive b) (bound _ edge)).2
   have pool := RankGround.subset_small θ (RankStatement.level_in_level θ hβ) names
-  have graph := product_in_limit θ closed (ordinal_subset_level θ _ early) pool
+  have graph := product_in_limit θ closed (Turing.SetTheory.Rank.ordinal_subset_level θ _ early) pool
   apply RankGround.subset_small θ (RankGround.power_small θ closed ⟨_,graph⟩)
   exact fun p hp => mem_power_iff.mpr (subset_prod_of_mem_function (mem_limit.mp hp).function)
 

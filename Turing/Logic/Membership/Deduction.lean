@@ -70,10 +70,6 @@ theorem consistent_add_iff_not_derives_neg : (T.add p).Consistent ↔ ¬T.Derive
   · intro notDenied refutes
     exact notDenied (discharge refutes)
 
-/-- Compatibility form for callers passing an ambient consistency proof. -/
-theorem consistent_add_iff (_h : T.Consistent) : (T.add p).Consistent ↔ ¬T.Derives (Neg p) :=
-  consistent_add_iff_not_derives_neg
-
 theorem either_extension (h : T.Consistent) (p : Formula) :
     (T.add p).Consistent ∨ (T.add (Neg p)).Consistent := by
   classical

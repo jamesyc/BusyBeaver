@@ -2,13 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterCutValidity
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RankForcing Turing.Theory.I0.Iteration OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 section Tail
@@ -124,7 +126,7 @@ end Tail
 choice at the full checked height, using its checked critical clock. -/
 theorem outer_inverse_limit_choice (height : Ordinal V) {critical sequence : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val critical sequence j)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     {W D : V} (fn : W ∈ D ^ height.val)
     (h : History (finalCuts W) (priorWidths W) (priorCutoffs W) height.val)
     (ord : ∀ i ∈ height.val, IsOrdinal (value (priorWidths W) i))

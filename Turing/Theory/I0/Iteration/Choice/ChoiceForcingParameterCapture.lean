@@ -2,14 +2,19 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankCapture
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (domainMem cumulativeLevel pair_components_in)
-open RankStage RankStatement Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Domain (fun x y : V => x ∈ y)
@@ -43,7 +48,7 @@ private theorem split_captured_pair {B T e a x y : V} (bt : IsTransitive B) (tt 
 
 /-- One capture suffices for any finite collection of rank parameters,
 including the name pool, forcing order, state-space name and rule name. -/
-theorem finite_rank_capture {cut κ : V} (θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+theorem finite_rank_capture {cut κ : V} (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     (capture : ∀ A ∈ cumulativeLevel θ.val, CapturesRank cut κ θ.val A)
     (anchor : V) (inside : anchor ∈ cumulativeLevel θ.val)
     (params : List V) (fits : ∀ x ∈ params, x ∈ cumulativeLevel θ.val) :
@@ -63,7 +68,7 @@ theorem finite_rank_capture {cut κ : V} (θ : Ordinal V) (closed : RankStatemen
   induction params generalizing a with
   | nil => simp
   | cons x xs ih =>
-    obtain ⟨left,tail⟩ := split_captured_pair (level_transitive bo.toOrdinal) (level_transitive θ) fn pres ha
+    obtain ⟨left,tail⟩ := split_captured_pair (Turing.SetTheory.Rank.level_transitive bo.toOrdinal) (Turing.SetTheory.Rank.level_transitive θ) fn pres ha
       (show value e a = (⟨x,pack xs⟩ₖ : V) from mapped)
     obtain ⟨d,hd,eq⟩ := tail
     intro z hz
@@ -73,24 +78,24 @@ theorem finite_rank_capture {cut κ : V} (θ : Ordinal V) (closed : RankStatemen
 
 /-- Successor closure of the target height reflects to the source.
 At a successor stage the largest level has no parent within the stage. -/
-theorem reflected_height_closed (b θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+theorem reflected_height_closed (b θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     {e : V} (pres : PreservesSatisfaction (cumulativeLevel b.val) (cumulativeLevel θ.val) e) :
-    RankStatement.SuccClosed b := by
-  rcases RankStatement.succ_or_closed b with ⟨β,rfl⟩ | good
+    Turing.SetTheory.Rank.SuccClosed b := by
+  rcases Turing.SetTheory.Rank.succ_or_closed b with ⟨β,rfl⟩ | good
   · let φ : Formula 0 := .universal (.ex (.mem 1 0))
     have target : φ.eval (domainMem (cumulativeLevel θ.val)) Fin.elim0 := by
       simp only [φ,Formula.eval_universal,Formula.eval]
       change ∀ x : Point (cumulativeLevel θ.val), ∃ y : Point (cumulativeLevel θ.val), x.val ∈ y.val
       intro x
-      obtain ⟨α,hα,sub⟩ := (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel θ).mp x.property
+      obtain ⟨α,hα,sub⟩ := (Turing.SetTheory.Rank.mem_cumulativeLevel θ).mp x.property
       let δ := (θ.ordinal.of_mem hα).toOrdinal
-      exact ⟨⟨_,level_in_level θ (closed δ hα)⟩,(congrArg (fun D : V => x.val ∈ D) (level_succ δ)).mpr (mem_power_iff.mpr sub)⟩
+      exact ⟨⟨_,level_in_level θ (closed δ hα)⟩,(congrArg (fun D : V => x.val ∈ D) (Turing.SetTheory.Rank.level_succ δ)).mpr (mem_power_iff.mpr sub)⟩
     have source := (formula_eval_of_coded_map pres φ Fin.elim0 Fin.elim0 (fun i => i.elim0)).mpr target
     simp only [φ,Formula.eval_universal,Formula.eval] at source
     change ∀ x : Point (cumulativeLevel β.succ.val), ∃ y : Point (cumulativeLevel β.succ.val), x.val ∈ y.val at source
     obtain ⟨y,hy⟩ := source ⟨cumulativeLevel β.val,level_in_level β.succ β.lt_succ⟩
     have yin : y.val ∈ cumulativeLevel β.succ.val := y.property
-    have sub := mem_power_iff.mp ((congrArg (fun D : V => y.val ∈ D) (level_succ β)).mp yin)
+    have sub := mem_power_iff.mp ((congrArg (fun D : V => y.val ∈ D) (Turing.SetTheory.Rank.level_succ β)).mp yin)
     exact (mem_irrefl _ (sub _ hy)).elim
   · exact good
 

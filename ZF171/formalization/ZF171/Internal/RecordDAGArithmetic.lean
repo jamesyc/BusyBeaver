@@ -17,7 +17,7 @@ open Turing.Calculus.CGB2
 -- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
 local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 open ZF171.Interop.RegisterMachine (treeProgram)
 
@@ -71,15 +71,15 @@ theorem subReachesRegsA_trans {k₀ k₁ k₂ : Fin registerDAG.size} {r₀ r₁
   rcases arithRMReaches_trans hPA (treeProgram registerDAG) hr1 hr2 with ⟨a, b, hr⟩
   exact (subReachesRegsA_iff hPA).mpr ⟨addA A len1 len2, a, b, hr⟩
 
-theorem subReachesRegsA_of_subExecA {u : Turing.RegisterMachine.DAGTree registerCount} {ex : DAGTree.Exit}
+theorem subReachesRegsA_of_subExecA {u : Turing.RegisterMachine.ProgramTree registerCount} {ex : ProgramTree.Exit}
     {r₀ r₁ : Fin registerCount → A} (hsub_ex : SubExecA A u r₀ ex r₁)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some u)
+    (hsub : ProgramTree.subtree registerDAG pref = some u)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (htgt : DAGTree.exitTarget registerDAG pref ex = some tgt) :
+    (htgt : ProgramTree.exitTarget registerDAG pref ex = some tgt) :
     SubReachesRegsA A k₀ tgt r₀ r₁ := by
   cases ex with
-  | halt => simp [DAGTree.exitTarget] at htgt
+  | halt => simp [ProgramTree.exitTarget] at htgt
   | norm => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
   | brk _ => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
   | cont _ => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
@@ -213,14 +213,14 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
         rw [← RegisterLayout.write_5 np t w a d (succA A m) (succA A m) s2 pl m]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d m m s2 pl
-      rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+      rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
         ⟨rPC, hrLoc, _, hrTgt⟩
       have h1 := subReachesRegsA_of_subExecA hPA hdec5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
-        (DAGTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
+        (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
       have h2 := subReachesRegsA_of_subExecA hPA h5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
-        (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
+        (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
   have hlt_case : ∀ n d1 : A, ltA A (zeroA A) d1 →
       SubExecA A registerNode_6 (mkRegsA A np t w a d n (addA A n d1) s2 pl) .norm
@@ -255,14 +255,14 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (mkRegsA A np t w a d m (addA A m d1) s2 pl) := by
         rw [hsucc_eq]
         exact registerNode_5_succA hPA np t w a d m (addA A m d1) s2 pl
-      rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+      rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
         ⟨rPC, hrLoc, _, hrTgt⟩
       have h1 := subReachesRegsA_of_subExecA hPA hdec5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
-        (DAGTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
+        (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
       have h2 := subReachesRegsA_of_subExecA hPA h5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
-        (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
+        (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
   have hgt_case : ∀ n d1 : A,
       SubExecA A registerNode_6 (mkRegsA A np t w a d (addA A n (succA A d1)) n s2 pl) (.brk 1)
@@ -302,14 +302,14 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (addA A m (succA A d1))]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d (addA A m (succA A d1)) m s2 pl
-      rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+      rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
         ⟨rPC, hrLoc, _, hrTgt⟩
       have h1 := subReachesRegsA_of_subExecA hPA hdec5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
-        (DAGTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).1
+        (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_5 4 pref 0 k₀.val hsub hloc).1 hrTgt
       have h2 := subReachesRegsA_of_subExecA hPA h5
-        (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
-        (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+        (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_5 4 pref hsub).2 hrLoc
+        (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
   constructor
   · rintro rfl; exact heq_case h
@@ -348,15 +348,15 @@ private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
         (mkRegsA A np t w a d m s1 s2 pl) := by
       rw [← RegisterLayout.write_5 np t w a d (succA A m) s1 s2 pl m]
       exact subExecA_decSucc hPA rfl
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec5
-      (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_0 registerNode_8 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_8 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 :=
       subReachesRegsA_of_subExecA hPA (subExecA_continueTo hPA 1 (mkRegsA A np t w a d m s1 s2 pl))
-      (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
 
 private theorem registerNode_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
@@ -383,15 +383,15 @@ private theorem registerNode_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
         (registerNode_5_zeroA hPA np t w a d (zeroA A) s2 pl))
       hsub hloc htgt
   · intro m ih h_curr
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 :=
       subReachesRegsA_of_subExecA hPA (registerNode_9_runsA hPA np t w a d (succA A m) s2 pl h_curr)
-      (DAGTree.subtree_append_node registerDAG registerNode_9 registerNode_5 5 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_9 registerNode_5 5 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_9 registerNode_5 5 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_9 registerNode_5 5 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA (registerNode_5_succA hPA np t w a d (zeroA A) m s2 pl)
-      (DAGTree.subtree_append_node registerDAG registerNode_9 registerNode_5 5 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_9 registerNode_5 5 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 (ih (zeroA A)))
 
 theorem registerNode_11_runsA (np t w a d h s1 s2 pl : A) :
@@ -460,14 +460,14 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
         (mkRegsA A np t w a d h (succA A s1') m pl) := by
       rw [← RegisterLayout.write_6 np t w a d h s1' m pl (succA A s1')]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec7
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_18 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_17 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_18 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_17 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc6
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_18 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_18 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -504,14 +504,14 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
         (mkRegsA A np t (succA A w') a d h s1 m pl) := by
       rw [← RegisterLayout.write_2 np t w' a d h s1 m pl (succA A w')]
       exact subExecA_incContinue hPA ⟨2, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec7
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_24 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_17 registerNode_24 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_24 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_17 registerNode_24 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc2
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_24 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_24 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A w')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -549,14 +549,14 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
         (mkRegsA A np t w a d (succA A h') m s2 pl) := by
       rw [← RegisterLayout.write_5 np t w a d h' m s2 pl (succA A h')]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec6
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_27 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_1 registerNode_27 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_27 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_1 registerNode_27 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc5
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_27 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_27 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A h')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -653,14 +653,14 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
           (mkRegsA A np t m a d_r h c'' (succA A (cSndA A cs)) pl) := by
         rw [hc'']
         exact registerNode_22_step_succA hPA np t m a d_r h c'' (cSndA A cs) pl
-      rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+      rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
         ⟨rPC, hrLoc, _, hrTgt⟩
       have h1 := subReachesRegsA_of_subExecA hPA hdec2
-        (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
-        (DAGTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
+        (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
+        (ProgramTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
       have h2 := subReachesRegsA_of_subExecA hPA h23
-        (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
-        (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+        (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
+        (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       have ih' := ih (cPairA A c'' (succA A (cSndA A cs))) (by
         simpa [cFstA, cSndA, pa_cUnpair_cPair hPA] using hle'')
       simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at ih'
@@ -676,9 +676,9 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
 
 private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some registerNode_23)
+    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_23)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (_htgt : DAGTree.exitTarget registerDAG pref .norm = some tgt) :
+    (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c s2 k' r1 r2 : A,
       SubReachesRegsA A k₀ tgt
         (mkRegsA A np t k' a d_r h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) pl)
@@ -740,14 +740,14 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
       rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
         pa_add_zero hPA]
     rw [hsuc_eq] at h23
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec2
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h23
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 hnx)
   · intro m ih u hnx
     have hadd_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
@@ -765,14 +765,14 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
     have h23 :=
       registerNode_22_step_succA hPA np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h m
       (cFstA A u) pl
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec2
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_14 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h23
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_22 6 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     let u' := cPairA A (succA A (cFstA A u)) (cSndA A u)
     have hcs' : addA A m (succA A (cFstA A u)) = addA A (succA A m) (cFstA A u) := by
       rw [pa_add_succ hPA, pa_succ_add hPA]
@@ -958,14 +958,14 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
     have h37 : SubExecA A registerNode_35 (mkRegsA A m t w a d h s1' s2' pl) (.cont 1)
         (mkRegsA A m t w a d h (succA A s1') (succA A s2') pl) :=
       subExecA_nodeSeqContEsc hPA hinc7 hinc6
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec0
-      (DAGTree.subtree_append_node registerDAG registerNode_33 registerNode_35 3 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_33 registerNode_35 3 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_33 registerNode_35 3 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_33 registerNode_35 3 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h37
-      (DAGTree.subtree_append_node registerDAG registerNode_33 registerNode_35 3 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_33 registerNode_35 3 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1') (succA A s2')
     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1007,14 +1007,14 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
         (mkRegsA A (succA A np') t w a d h m s2 pl) := by
       rw [← RegisterLayout.write_6 (succA A np') t w a d h (succA A m) s2 pl m]
       exact subExecA_decCont1_succ hPA rfl
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hinc0
-      (DAGTree.subtree_append_node registerDAG registerNode_37 registerNode_38 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_37 registerNode_38 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_37 registerNode_38 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_37 registerNode_38 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hdec6
-      (DAGTree.subtree_append_node registerDAG registerNode_37 registerNode_38 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_37 registerNode_38 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A np')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1053,9 +1053,9 @@ private theorem registerNode_42_zeroA (np t w a d h s1 s2 : A) :
 
 private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some registerNode_42)
+    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_42)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (_htgt : DAGTree.exitTarget registerDAG pref .norm = some tgt)
+    (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt)
     (ih : SubReachesRegsA A k₀ tgt
       (mkRegsA A np t w a d h c (succA A s2) k)
       (mkRegsA A np t w a d h r1 r2 (zeroA A))) :
@@ -1067,14 +1067,14 @@ private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
     rw [← RegisterLayout.write_8 np t w a d h (succA A c) s2 (succA A k) k]
     exact subExecA_decSucc hPA rfl
   have h22 := registerNode_22_step_succA hPA np t w a d h c s2 k
-  rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+  rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
     ⟨rPC, hrLoc, _, hrTgt⟩
   have h1 := subReachesRegsA_of_subExecA hPA hdec8
-    (DAGTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).1
-    (DAGTree.locate_subtree_node registerDAG registerNode_31 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
+    (ProgramTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).1
+    (ProgramTree.locate_subtree_node registerDAG registerNode_31 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
   have h2 := subReachesRegsA_of_subExecA hPA h22
-    (DAGTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).2 hrLoc
-    (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+    (ProgramTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).2 hrLoc
+    (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
   exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
 
 private theorem registerNode_42_leA (np t w a d h : A) :
@@ -1138,9 +1138,9 @@ private theorem registerNode_42_leA (np t w a d h : A) :
 
 private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some registerNode_42)
+    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_42)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (htgt : DAGTree.exitTarget registerDAG pref .norm = some tgt) :
+    (htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c s2 k' r1 r2 : A,
       SubReachesRegsA A k₀ tgt
         (mkRegsA A np t w a d h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) k')
@@ -1214,14 +1214,14 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
         (cSndA A u)]
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t w a d h (cFstA A u) (cSndA A u)
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec8
-      (DAGTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_31 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_31 registerNode_22 6 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h23
-      (DAGTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_31 registerNode_22 6 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 hu)
   · intro m ih u hm_next
     have hk_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
@@ -1344,14 +1344,14 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
         (mkRegsA A np t w a d h s1 m (succA A pl')) := by
       rw [← RegisterLayout.write_8 np t w a d h s1 m pl' (succA A pl')]
       exact subExecA_incContinue hPA ⟨8, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_43 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_17 registerNode_43 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_43 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_17 registerNode_43 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_17 registerNode_43 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_43 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A pl')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1395,14 +1395,14 @@ private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
         (mkRegsA A np t w (succA A a') d h m s2 pl) := by
       rw [← RegisterLayout.write_3 np t w a' d h m s2 pl (succA A a')]
       exact subExecA_incContinue hPA ⟨3, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_46 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_1 registerNode_46 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_46 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_1 registerNode_46 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_46 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_46 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A a')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1464,14 +1464,14 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
         (mkRegsA A np t m a d h (succA A s1') s2 pl) := by
       rw [← RegisterLayout.write_6 np t m a d h s1' s2 pl (succA A s1')]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_18 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_14 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_18 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_14 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_14 registerNode_18 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_18 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1507,14 +1507,14 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
         (mkRegsA A np m w a d h (succA A s1') s2 pl) := by
       rw [← RegisterLayout.write_6 np m w a d h s1' s2 pl (succA A s1')]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_53 registerNode_18 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_53 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_53 registerNode_18 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_53 registerNode_18 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_53 registerNode_18 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_53 registerNode_18 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1537,9 +1537,9 @@ private theorem registerNode_56_zero_zeroA (np w ar d h k pl : A) :
 
 private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some registerNode_57)
+    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_57)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (_htgt : DAGTree.exitTarget registerDAG pref .norm = some tgt) :
+    (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c t_c k_c : A, addA A t_c c = succA A m →
       SubReachesRegsA A k₀ tgt
         (mkRegsA A np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
@@ -1604,14 +1604,14 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
       SubExecA A registerNode_56 (mkRegsA A np (succA A t') w ar d h (zeroA A) k' pl) (.cont 1)
         (mkRegsA A np (zeroA A) w ar d h m (succA A k') pl) :=
       subExecA_nodeSeqContLoop hPA h55 hdec6 h56s
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hinc1
-      (DAGTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_52 registerNode_56 6 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_52 registerNode_56 6 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h56_full
-      (DAGTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 hnx)
   · intro c' ihc t' k' htc hnx
     have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w ar d h (succA A c') k' pl) .norm
@@ -1619,14 +1619,14 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
       rw [← RegisterLayout.write_1 np t' w ar d h (succA A c') k' pl (succA A t')]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h56s := registerNode_56_step_succA hPA np (succA A t') w ar d h c' k' pl
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hinc1
-      (DAGTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_52 registerNode_56 6 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_52 registerNode_56 6 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h56s
-      (DAGTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have htc' : addA A (succA A t') c' = succA A m := by
       rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact htc
     have hnx' : SubReachesRegsA A k₀ tgt
@@ -1762,14 +1762,14 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
     have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w a d m s1' (zeroA A) pl) (.cont 1)
         (mkRegsA A np (succA A t') w a d m (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_60 3 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_0 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_60 3 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h67
-      (DAGTree.subtree_append_node registerDAG registerNode_0 registerNode_60 3 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_60 3 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1832,14 +1832,14 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
     have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w a m h s1' (zeroA A) pl) (.cont 1)
         (mkRegsA A np (succA A t') w a m h (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_64 registerNode_60 3 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_64 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_60 3 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_64 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h67
-      (DAGTree.subtree_append_node registerDAG registerNode_64 registerNode_60 3 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_60 3 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1876,14 +1876,14 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
         (mkRegsA A np t w a (succA A d') h m s2 pl) := by
       rw [← RegisterLayout.write_4 np t w a d' h m s2 pl (succA A d')]
       exact subExecA_incContinue hPA ⟨4, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_66 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_1 registerNode_66 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_66 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_1 registerNode_66 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_1 registerNode_66 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_66 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A d')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -1971,14 +1971,14 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
         (mkRegsA A np (addA A t' (ofNatA A 4)) w a d h (zeroA A) m' pl) := by
       rw [← RegisterLayout.write_7 np (addA A t' (ofNatA A 4)) w a d h (zeroA A) (succA A m') pl m']
       exact subExecA_decCont1_succ hPA rfl
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA h71
-      (DAGTree.subtree_append_node registerDAG registerNode_71 registerNode_72 5 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_71 registerNode_72 5 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_71 registerNode_72 5 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_71 registerNode_72 5 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hdec7
-      (DAGTree.subtree_append_node registerDAG registerNode_71 registerNode_72 5 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_71 registerNode_72 5 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (addA A t' (ofNatA A 4))
     have hmul4 : addA A (addA A t' (ofNatA A 4)) (mulA A (ofNatA A 4) (succA A m')) =
         addA A t' (mulA A (ofNatA A 4) (succA A (succA A m'))) := by
@@ -2071,14 +2071,14 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
     have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w m d h s1' (zeroA A) pl) (.cont 1)
         (mkRegsA A np (succA A t') w m d h (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_50 registerNode_60 3 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_50 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_60 3 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_50 registerNode_60 3 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h67
-      (DAGTree.subtree_append_node registerDAG registerNode_50 registerNode_60 3 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_60 3 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -2138,14 +2138,14 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
     have h56 : SubExecA A registerNode_140 (mkRegsA A np t w m d h s1' s2' pl) (.cont 1)
         (mkRegsA A np t w m d h (succA A s1') (succA A s2') pl) :=
       subExecA_nodeSeqContEsc hPA hinc7 hinc6
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_50 registerNode_140 3 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_50 registerNode_140 3 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_140 3 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_50 registerNode_140 3 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA h56
-      (DAGTree.subtree_append_node registerDAG registerNode_50 registerNode_140 3 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_140 3 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1') (succA A s2')
     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -2196,14 +2196,14 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
         (mkRegsA A np t w a m (succA A h') s1 s2 pl) := by
       rw [← RegisterLayout.write_5 np t w a m h' s1 s2 pl (succA A h')]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
-    rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+    rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
     have h1 := subReachesRegsA_of_subExecA hPA hdec
-      (DAGTree.subtree_append_node registerDAG registerNode_64 registerNode_27 2 pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG registerNode_64 registerNode_27 2 pref 0 k₀.val hsub hloc).1 hrTgt
+      (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_27 2 pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG registerNode_64 registerNode_27 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 := subReachesRegsA_of_subExecA hPA hinc
-      (DAGTree.subtree_append_node registerDAG registerNode_64 registerNode_27 2 pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
+      (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_27 2 pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A h')
     rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')

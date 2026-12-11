@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularFactor
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V}
 variable (h : History cuts widths ranks height.val) (nonzero : (∅ : V) ∉ cuts)

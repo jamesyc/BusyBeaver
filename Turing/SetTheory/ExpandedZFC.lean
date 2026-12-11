@@ -1,9 +1,12 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.Classes.ClassFormulaInterpretation
 public import Turing.SetTheory.Forcing.UniformDensity
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext.OrdinaryContext
+namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 
 open Turing.Equations
 
@@ -87,7 +90,7 @@ theorem answered_monotone (p : Fragment V) (x q r : V) (hqr : (K).Refines r q)
   · exact Or.inr fun ⟨s,y,even,witness⟩ => absent ⟨s,y,(K).refines_trans even hqr,witness⟩
 
 theorem answered_set (L : (K).OrderForcingLanguage) (G : GenericOrder K)
-    {w : V} (omega : Internal.Omega E w) (regular : (K).Regular)
+    {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {p : Fragment V} (scope : p.bound 2) (source : V) :
     ∃ q, G.filter q ∧ ∀ x, E x source → Answered h inh p x q := by
   let R : V → V → V → Prop := fun _ x q => Answered h inh p x q
@@ -113,7 +116,7 @@ theorem answered_iff_witness (L : (K).OrderForcingLanguage) (G : GenericOrder K)
     exact ⟨y,(G.forcing_truth L p scope (arguments x y)).mpr ⟨q,inside,witness⟩⟩
 
 theorem generic_separation (L : (K).OrderForcingLanguage) (G : GenericOrder K)
-    {w : V} (omega : Internal.Omega E w) (regular : (K).Regular)
+    {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {R : V → V → Prop} (defn : Binary E G.order R) (source anchor : V) :
     ∃ output, ∀ x, E x output ↔ E x source ∧ R x anchor := by
   obtain ⟨formula,bound,meaning⟩ := defn
@@ -139,7 +142,7 @@ theorem generic_separation (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   exact ⟨fun ⟨y,truth⟩ => (actual x y).mp truth,fun truth => ⟨anchor,(actual x anchor).mpr truth⟩⟩
 
 theorem generic_replacement (L : (K).OrderForcingLanguage) (G : GenericOrder K)
-    {w : V} (omega : Internal.Omega E w) (regular : (K).Regular)
+    {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {R : V → V → Prop} (defn : Binary E G.order R)
     (functional : ∀ x y z, R x y → R x z → y = z) (source : V) :
     ∃ output, ∀ y, E y output ↔ ∃ x, E x source ∧ R x y := by
@@ -169,8 +172,8 @@ theorem generic_replacement (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   exact fun ⟨x,hx,hr⟩ => ⟨contains x y hx hr,x,hx,hr⟩
 
 theorem generic_class_axioms (L : (K).OrderForcingLanguage) (G : GenericOrder K)
-    {w : V} (omega : Internal.Omega E w) (regular : (K).Regular) : ClassAxioms E G.order :=
+    {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular) : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G.order) :=
   ⟨h,fun _ => generic_separation h inh L G omega regular,
     fun _ => generic_replacement h inh L G omega regular⟩
 
-end Turing.SquareRepresentation.SetContext.OrdinaryContext
+end Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext

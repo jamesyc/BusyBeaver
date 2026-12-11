@@ -3,9 +3,11 @@ public import Turing.Theory.I0.Iteration.RankModel
 public import Turing.Theory.I0.Iteration.Limit.NoNewDiagonalSubsets
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
-open RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 
 theorem no_new_diagonal_subsets (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     ForwardConsistency.NoNewDiagonalSubsets V := by
@@ -17,7 +19,7 @@ theorem no_new_diagonal_subsets (V : Type) [SetStructure V] [Nonempty V] [V↓[�
     ((ident Y).mpr (base_in_class Y)) ((ident D.val).mpr D.property) fn
     (fun x hx y => (Turing.SetTheory.Coding.SetAssignments.at_iff_mem_kpair k x y).symm.trans (edges x hx y)) sub constructed)
 
-theorem rank_choice_consistency_of_i0 : Consistent I0Theory.zfcI0 → Consistent RankChoiceTheory.theory :=
+theorem rank_choice_consistency_of_i0 : Consistent Turing.Theory.I0.zfcI0 → Consistent Turing.SetTheory.Rank.rankChoiceTheory :=
   ForwardConsistency.relative no_new_diagonal_subsets
 
 end Turing.Theory.I0.Iteration

@@ -1,28 +1,33 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Theory.I3.ArithmeticSoundness
-public import Turing.Theory.I3.Model
+public import Turing.Theory.I3.NamedModels
 public import Turing.Theory.I3.OmegaCompleteness
 public import Turing.Arithmetic.OmegaSigma
 public import Turing.Arithmetic.SigmaTranslation
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.Expanded (OmegaDomain ClassAxioms)
+open Turing.Logic.FirstOrder.Expanded (OmegaDomain)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- A closed source sentence reads the given arithmetic sentence in the
 internal naturals of every ZFC + I3 model. -/
-structure ReadsOnOmega (H : Turing.Logic.FirstOrder.Formula) (φ : ArithmeticSentence) : Prop where
+structure ReadsOnOmega (H : Turing.Logic.Membership.Formula) (φ : ArithmeticSentence) : Prop where
   closed : Closed H
   reads : ∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : ZFCI3Model E)
-    (s : Nat → V) (D : OmegaDomain (ClassAxioms.from_ordinary model.zfc) inhabited),
-    Turing.Logic.FirstOrder.eval E H s ↔ φ.Evalb (![] : Fin 0 → D.Points)
+    (s : Nat → V) (D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion model.zfc) inhabited),
+    Turing.Logic.Membership.eval E H s ↔ φ.Evalb (![] : Fin 0 → D.Points)
 
-variable {H : Turing.Logic.FirstOrder.Formula} {φ : ArithmeticSentence}
+variable {H : Turing.Logic.Membership.Formula} {φ : ArithmeticSentence}
     (reading : ReadsOnOmega H φ) (sigma : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
 include reading sigma
 
@@ -43,10 +48,10 @@ theorem ReadsOnOmega.sigma_representation :
   · intro V E inhabited model s env nat
     have zfc := ZFCI3Model.zfc model
     obtain ⟨w, omega⟩ := zfc.omega s
-    let L := ClassAxioms.from_ordinary zfc
+    let L := Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc
     let D : OmegaDomain L inhabited := ⟨w, omega⟩
     let family : Nat → D.Points := fun i =>
-      ⟨env i, ((L.context inhabited).natObject_iff omega _).mp (nat i)⟩
+      ⟨env i, ((L.contextWithChoice inhabited).natObject_iff omega _).mp (nat i)⟩
     have same : (fun i : Fin 0 => family i.val) = ![] := funext fun i => i.elim0
     exact (reading.reads V E inhabited model s D).trans
       (((same ▸ rep D.Points family)).trans (D.sigma_eval p family).symm)

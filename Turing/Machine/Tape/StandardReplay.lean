@@ -2,6 +2,10 @@ module
 public import Turing.Arithmetic.StandardReplay
 public import Turing.RegisterMachine.Tape.Words
 public import Turing.Machine.Tape.Encoding
+
+open Turing.ArithmeticMachine (clock_nat totalRun totalStep)
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.ArithmeticMachine
@@ -35,13 +39,13 @@ theorem repeatBit_cast (b : Bool) (n : Nat) (tail : M) :
     rw [Nat.cast_succ,repeatBit_succ,ih]
     rfl
 
-theorem packWord_bits (word : List Bool) : packWord word (0 : M) = (Engine.bits word : M) := by
+theorem packWord_bits (word : List Bool) : packWord word (0 : M) = (Turing.Encoding.Bits.bits word : M) := by
   induction word with
-  | nil => simp [packWord,Engine.bits]
+  | nil => simp [packWord,Turing.Encoding.Bits.bits]
   | cons b rest ih =>
-    change pushBit b (packWord rest 0) = (Engine.bits (b::rest) : M)
+    change pushBit b (packWord rest 0) = (Turing.Encoding.Bits.bits (b::rest) : M)
     rw [ih]
-    cases b <;> simp [Engine.bits,Engine.bit,pushBit,Nat.cast_add,Nat.cast_mul,add_comm]
+    cases b <;> simp [Turing.Encoding.Bits.bits,Turing.Encoding.Bits.bit,pushBit,Nat.cast_add,Nat.cast_mul,add_comm]
 
 theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
   rintro ⟨q,l,r⟩ ⟨q',l',r'⟩ eq

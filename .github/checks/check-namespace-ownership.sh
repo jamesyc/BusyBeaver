@@ -18,8 +18,10 @@ cat "$work/report"
 [[ $status == 1 ]]
 for message in \
   'declares FFL.foreignDeclaration' \
+  'declares Nat.foreignDeclaration' \
+  'declares FirstOrder.foreignDeclaration' \
   'declares FFL.Fabricated.eq_1' \
   'declares FFL.FirstOrder.Semiterm.fn.extraLaw' \
-  'exports FFL.localApi as an alias of OwnershipFixtures.localApi'; do
+  'exports FFL.localApi as an alias of Turing.OwnershipFixtures.localApi'; do
   grep -Fx "OwnershipFixtures.Foreign $message" "$work/report"
 done > /dev/null

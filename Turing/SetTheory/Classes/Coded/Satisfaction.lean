@@ -1,9 +1,13 @@
 module
 public import Turing.SetTheory.Classes.Coded.Collection
-public import Turing.SetTheory.Classes.Coded.TransitiveClass
+public import Turing.SetTheory.Classes.TransitiveClass
+public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel
@@ -27,4 +31,4 @@ theorem ambient_eval (X : V) {n : Nat} (φ : Formula n) (v : Fin n → Construct
     (ambient X φ).Eval (fun i => (v i).val) id ↔ φ.eval (fun a b : ConstructiblePoint X => a.val ∈ b.val) v :=
   TransitiveClass.relativize_eval φ v
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

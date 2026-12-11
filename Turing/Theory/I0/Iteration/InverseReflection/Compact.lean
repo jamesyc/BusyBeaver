@@ -1,13 +1,19 @@
 module
-public import Turing.Theory.I0.Iteration.InverseReflection.Localization
+public import Turing.SetTheory.Classes.TransitiveClassStages
+public import Turing.SetTheory.Classes.Coded.StageBridges
+public import Turing.Theory.I0.Iteration.Classes.Hull
+public import Turing.Theory.I0.Iteration.InverseReflection.Reduction
+public import Turing.SetTheory.Forcing.CheckEmbedding
 public import Turing.SetTheory.CountableModels
 public import Mathlib.Order.Filter.AtTopBot.Finset
 public import Mathlib.Order.Filter.Germ.Basic
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Filter MembershipFormula
+open Filter Turing.SetTheory.MembershipFormula
 open Turing.FirstOrder.MembershipFragment (Formula)
 
 variable {V I : Type} [SetStructure V] [Nonempty V]

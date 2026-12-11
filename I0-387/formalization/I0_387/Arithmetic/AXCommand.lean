@@ -10,6 +10,8 @@ import all Init.Data.Nat.Control
 import all Init.Data.Char.Basic
 import all Init.Prelude
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! The complete AX handler: generalization header, two argument reads,

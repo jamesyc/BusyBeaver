@@ -3,13 +3,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.CarrierCollapse
 public import Turing.Theory.I0.Iteration.InverseReflection.GenericHull
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

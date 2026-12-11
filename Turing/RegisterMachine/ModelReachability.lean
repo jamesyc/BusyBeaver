@@ -14,10 +14,8 @@ set_option maxHeartbeats 4000000
 
 namespace Turing.RegisterMachine.ModelReachability
 open FirstOrder FirstOrder.Language
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
-
-export Turing.ModelMachine.Sigma1 (definable1_exists_mem definable2_exists_mem definable2_forall_mem)
 
 section RMReachesDefinability
 

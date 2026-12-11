@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Truth.TruthClauses
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

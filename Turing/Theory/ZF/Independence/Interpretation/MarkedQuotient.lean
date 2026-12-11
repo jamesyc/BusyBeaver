@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.GateModel.CodeBridge
 public import Turing.Theory.ZF.Independence.Interpretation.Relativization
+
 @[expose] public section
 /-! # The marked interpretation of ZF
 
@@ -62,7 +63,7 @@ variable {V : Type*} [SetStructure V]
 
 instance IsTransSet.defined : ℒₛₑₜ-predicate[V] IsTransSet via isTransF :=
   ⟨fun v => by simp [isTransF, IsTransSet]⟩
-instance IsWFdSet.defined : ℒₛₑₜ-predicate[V] InternallyWellFoundedSet via isWFdF :=
+instance InternallyWellFoundedSet.defined : ℒₛₑₜ-predicate[V] InternallyWellFoundedSet via isWFdF :=
   ⟨fun v => by simp [isWFdF, InternallyWellFoundedSet]⟩
 instance IsWF.defined : ℒₛₑₜ-predicate[V] IsWF via isWFF :=
   ⟨fun v => by simp [isWFF, IsWF]⟩

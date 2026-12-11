@@ -3,6 +3,8 @@ public import I0_387.Arithmetic.Handlers387
 public import I0_387.Arithmetic.AXCommand
 public import I0_387.Arithmetic.ProofPackets
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! One internally coded command has exactly the command algebra used by

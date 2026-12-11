@@ -1,7 +1,9 @@
 module
 public import Turing.Arithmetic.SigmaTranslation
 public import Turing.SetTheory.Arithmetic.Interpretation
+public import Turing.SetTheory.Arithmetic.SigmaEvaluation
 public import Turing.SetTheory.Omega.ModelStructure
+
 
 @[expose] public section
 
@@ -10,6 +12,7 @@ namespace Turing.OmegaInterpretation
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open Turing.Logic.FirstOrder
+open Turing.Logic.Membership (pushValue)
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -80,7 +83,7 @@ theorem sigma_internal_eval (p : SigmaFormula) (env : Nat → A) :
 
 theorem compileSigma_internal_eval {n : Nat} (φ : ArithmeticSemisentence n)
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (env : Nat → A) :
-    (compileSigma φ).internalEval E (fun i => (env i).val) ↔ φ.Evalb (fun i => env i.val) :=
+    (compileSigma φ h).internalEval E (fun i => (env i).val) ↔ φ.Evalb (fun i => env i.val) :=
   (sigma_internal_eval _ env).trans ((compileSigma_correct φ h).2 A env).symm
 
 end Turing.OmegaInterpretation

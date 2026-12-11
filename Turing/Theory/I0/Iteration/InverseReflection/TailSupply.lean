@@ -2,12 +2,17 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.TailRoots
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
 attribute [local instance] stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -20,7 +25,7 @@ theorem tail_root_supply {S g W C h orbit lock d q κ β tests B : V}
       (Domain (fun x y : V => x ∈ y) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
     (old : CriticalFactor S κ g) (action : FactorAction (value g) W C h orbit lock κ)
     (dS : d ∈ S) (fixed : value g d = d) (lockS : lock ∈ S) (lockFix : value g lock = lock)
-    (hOrd : IsOrdinal h) (closed : RankStatement.SuccClosed hOrd.toOrdinal) (rank : W = cumulativeLevel h) (power : C = ℘ W)
+    (hOrd : IsOrdinal h) (closed : Turing.SetTheory.Rank.SuccClosed hOrd.toOrdinal) (rank : W = cumulativeLevel h) (power : C = ℘ W)
     (κh : κ ∈ h) (values : ∀ i ∈ (ω : V), znth orbit i ∈ h) (orbitS : orbit ∈ S)
     (qS : q ∈ S) (fn : q ∈ d ^ C) (onto : range q = d) (td : IsTransitive d)
     (wIn : W ∈ d) (cIn : C ∈ d) (hIn : h ∈ d) (lockIn : lock ⊆ d)
@@ -58,8 +63,8 @@ theorem tail_root_supply {S g W C h orbit lock d q κ β tests B : V}
 row. The choices preserve the prescribed tests and supply a backward
 sequence through the refined rows. -/
 theorem refine_reserve_tail {T W C h orbit oldStages oldRows caps stages locks X tests bounds q : V}
-    (dc : InternalChoice.PointedDC V)
-    (hOrd : IsOrdinal h) (closed : RankStatement.SuccClosed hOrd.toOrdinal)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
+    (hOrd : IsOrdinal h) (closed : Turing.SetTheory.Rank.SuccClosed hOrd.toOrdinal)
     (rank : W = cumulativeLevel h) (power : C = ℘ W)
     (values : ∀ i ∈ (ω : V), znth orbit i ∈ h) (qX : q ∈ X)
     (cutMono : ∀ n ∈ (ω : V), znth caps n ⊆ znth caps (SetTheory.succ n))
@@ -103,12 +108,12 @@ theorem refine_reserve_tail {T W C h orbit oldStages oldRows caps stages locks X
 same peak map. The chart payload is threaded backwards while the
 critical points grow, even at nonstandard internal times. -/
 theorem seed_reserve_tower {S g W C h orbit stages locks X q κ β : V}
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (tr : IsTransitive S) (om : (ω : V) ∈ S)
     (full : letI : Nonempty (Domain (fun x y : V => x ∈ y) S) := ⟨⟨ω,om⟩⟩;
       (Domain (fun x y : V => x ∈ y) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
     (old : CriticalFactor S κ g)
-    (hOrd : IsOrdinal h) (closed : RankStatement.SuccClosed hOrd.toOrdinal)
+    (hOrd : IsOrdinal h) (closed : Turing.SetTheory.Rank.SuccClosed hOrd.toOrdinal)
     (rank : W = cumulativeLevel h) (power : C = ℘ W)
     (κh : κ ∈ h) (values : ∀ i ∈ (ω : V), znth orbit i ∈ h) (orbitS : orbit ∈ S)
     (βκ : β ∈ κ) (qX : q ∈ X)

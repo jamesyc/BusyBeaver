@@ -1,8 +1,13 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Separation
 public import Turing.Theory.ZF.Foundation.Axioms.Equality
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 def repOpen (p : SetTheorySemiproposition 2) : Proposition Language.set :=

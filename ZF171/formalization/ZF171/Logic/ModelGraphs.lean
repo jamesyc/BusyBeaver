@@ -4,6 +4,8 @@ public import Turing.Theory.ZF.ModelGraphs
 public import ZF171.Logic.ArithmeticSyntax
 public import ZF171.Logic.History
 
+open Turing.Logic.Membership
+
 @[expose] public section
 namespace ZF171.Logic.ModelGraphs
 open Turing.Theory.ZF Turing.Theory.ZF.ModelGraphs Turing.SetTheory.Arithmetic

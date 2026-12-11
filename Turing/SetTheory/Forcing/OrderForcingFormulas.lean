@@ -1,14 +1,16 @@
 module
 public import Turing.SetTheory.Rank.RankOrderClosure
 public import Turing.SetTheory.ClassModel
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem endExtends_def {n a s r b t f : Nat}
     (ha : a < n) (hs : s < n) (hr : r < n) (hb : b < n) (ht : t < n) (hf : f < n) :
@@ -36,7 +38,7 @@ theorem refines_def {n p q : Nat} (hp : p < n) (hq : q < n) :
 
 def OrderEdge (code x y : V) : Prop :=
   ∃ a stage rel, N.RankOrder code a stage rel ∧ N.mem x stage ∧ N.mem y stage ∧
-    Internal.At N.mem rel x y
+    Turing.SetTheory.Arithmetic.At N.mem rel x y
 
 def Covers (p x : V) : Prop :=
   ∃ a stage graph, N.RankOrder p a stage graph ∧ N.mem x stage
@@ -79,14 +81,14 @@ theorem orderEdge_larger {p q x y : V} (h : N.Refines q p) (edge : N.OrderEdge p
   exact ⟨height,t,g,c₁,sub x hx,sub y hy,(ex.agrees x hx y hy).mp out⟩
 
 theorem orderEdge_at {p a s r x y : V} (h : N.RankOrder p a s r) (hx : N.mem x s) (hy : N.mem y s) :
-    N.OrderEdge p x y ↔ Internal.At N.mem r x y := by
+    N.OrderEdge p x y ↔ Turing.SetTheory.Arithmetic.At N.mem r x y := by
   constructor
   · rintro ⟨b,t,f,new,_,_,proof⟩
     have eq := (N.rankOrder_unique new h).2.2
     exact eq ▸ proof
   · exact fun edge => ⟨a,s,r,h,hx,hy,edge⟩
 
-theorem orders_cover {w p : V} (omega : Internal.Omega N.mem w) (foundation : N.Regular)
+theorem orders_cover {w p : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (foundation : N.Regular)
     (condition : N.OrderCondition p) (x : V) :
     ∃ q, N.Refines q p ∧ N.Covers q x := by
   obtain ⟨a,s,r,h⟩ := condition
@@ -99,4 +101,4 @@ theorem orders_cover {w p : V} (omega : Internal.Omega N.mem w) (foundation : N.
     exact ⟨p,N.refines_refl ⟨a,s,r,h⟩,a,s,r,h,same ▸ member⟩
   · exact ⟨p,N.refines_refl ⟨a,s,r,h⟩,a,s,r,h, N.rank_subset ranked h.ranked (h.ranked.1.transitive b bigger) x member⟩
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

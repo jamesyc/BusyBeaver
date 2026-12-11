@@ -1,8 +1,12 @@
 module
 public import Turing.SetTheory.Graphs.EmbeddingGraphs
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Internal
+
+open Turing.SetTheory.Arithmetic
 
 variable {V : Type} (E : V → V → Prop)
 
@@ -18,12 +22,12 @@ def ElementaryIncluded (w small large : V) : Prop :=
 
 end Turing.Logic.FirstOrder.Internal
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
-def satisfiesAt (arity count rows stage i env : Nat) : SetFormula :=
+def satisfiesAt (arity count rows stage i env : Nat) : UncheckedSetFormula :=
   someSet fun sat => both (truthSet arity count rows stage sat) (graphValue sat i env)
 
-def elementaryIncluded (w small large : Nat) : SetFormula :=
+def elementaryIncluded (w small large : Nat) : UncheckedSetFormula :=
   both (subset small large) (every fun arity => every fun count => every fun rows =>
     implies (syntaxCode w arity count rows) (eachIn count fun i => every fun env =>
       implies (functionInto env arity small)
@@ -34,45 +38,45 @@ variable {V : Type} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default 
 theorem holds_satisfiesAt {a c r s i e : Nat}
     (ha : a < d) (hc : c < d) (hr : r < d) (hs : s < d) (hi : i < d) (he : e < d) :
     holds E (satisfiesAt a c r s i e) d env default ↔
-      Internal.SatisfiesAt E (env a) (env c) (env r) (env s) (env i) (env e) := by
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt E (env a) (env c) (env r) (env s) (env i) (env e) := by
   simp (disch := omega) only [satisfiesAt, holds_someSet, holds_both, holds_graphValue, holds_truthSet,
-    assign_here, assign_earlier, Internal.SatisfiesAt]
+    assign_here, assign_earlier, Turing.Logic.FirstOrder.Internal.SatisfiesAt]
 
 theorem holds_elementaryIncluded {w a b : Nat} (hw : w < d) (ha : a < d) (hb : b < d) :
-    holds E (elementaryIncluded w a b) d env default ↔ Internal.ElementaryIncluded E (env w) (env a) (env b) := by
+    holds E (elementaryIncluded w a b) d env default ↔ Turing.Logic.FirstOrder.Internal.ElementaryIncluded E (env w) (env a) (env b) := by
   simp (disch := omega) only [elementaryIncluded, holds_both, holds_subset, holds_every, holds_implies,
     holds_syntaxCode, holds_eachIn, holds_functionInto, holds_iff, holds_satisfiesAt,
-    assign_here, assign_earlier, Internal.ElementaryIncluded]
+    assign_here, assign_earlier, Turing.Logic.FirstOrder.Internal.ElementaryIncluded]
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
-theorem truth_value_unique {w a c r stage left right : V} (omega : Internal.Omega N.mem w)
-    (code : Internal.SyntaxCode N.mem w a c r)
-    (first : Internal.TruthSet N.mem a c r stage left) (second : Internal.TruthSet N.mem a c r stage right) :
-    ∀ i, N.mem i c → ∀ env, Internal.FunctionInto N.mem env a stage →
-      (Internal.At N.mem left i env ↔ Internal.At N.mem right i env) :=
+theorem truth_value_unique {w a c r stage left right : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (code : Turing.Logic.FirstOrder.Internal.SyntaxCode N.mem w a c r)
+    (first : Turing.Logic.FirstOrder.Internal.TruthSet N.mem a c r stage left) (second : Turing.Logic.FirstOrder.Internal.TruthSet N.mem a c r stage right) :
+    ∀ i, N.mem i c → ∀ env, Turing.Logic.FirstOrder.Internal.FunctionInto N.mem env a stage →
+      (Turing.SetTheory.Arithmetic.At N.mem left i env ↔ Turing.SetTheory.Arithmetic.At N.mem right i env) :=
   N.toSquareContext.truth_value_unique omega code first second
 
-theorem satisfiesAt_iff_table {w a c r stage sat i env : V} (omega : Internal.Omega N.mem w)
-    (code : Internal.SyntaxCode N.mem w a c r) (table : Internal.TruthSet N.mem a c r stage sat)
-    (hi : N.mem i c) (typed : Internal.FunctionInto N.mem env a stage) :
-    Internal.SatisfiesAt N.mem a c r stage i env ↔ Internal.At N.mem sat i env :=
+theorem satisfiesAt_iff_table {w a c r stage sat i env : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (code : Turing.Logic.FirstOrder.Internal.SyntaxCode N.mem w a c r) (table : Turing.Logic.FirstOrder.Internal.TruthSet N.mem a c r stage sat)
+    (hi : N.mem i c) (typed : Turing.Logic.FirstOrder.Internal.FunctionInto N.mem env a stage) :
+    Turing.Logic.FirstOrder.Internal.SatisfiesAt N.mem a c r stage i env ↔ Turing.SetTheory.Arithmetic.At N.mem sat i env :=
   ⟨fun ⟨_t, tv, atT⟩ => (N.truth_value_unique omega code tv table i hi env typed).mp atT,
     fun evidence => ⟨sat,table,evidence⟩⟩
 
-theorem absolute_satisfiesAt {w : V} (omega : Internal.Omega N.mem w) (hW : N.square.activePoint w)
-    (a c r s i env : N.Active) (code : Internal.SyntaxCode N.mem w a.val c.val r.val)
-    (hi : N.mem i.val c.val) (typed : Internal.FunctionInto N.mem env.val a.val s.val) :
-    Internal.SatisfiesAt N.localMem a c r s i env ↔
-      Internal.SatisfiesAt N.mem a.val c.val r.val s.val i.val env.val := by
+theorem absolute_satisfiesAt {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (hW : N.square.activePoint w)
+    (a c r s i env : N.Active) (code : Turing.Logic.FirstOrder.Internal.SyntaxCode N.mem w a.val c.val r.val)
+    (hi : N.mem i.val c.val) (typed : Turing.Logic.FirstOrder.Internal.FunctionInto N.mem env.val a.val s.val) :
+    Turing.Logic.FirstOrder.Internal.SatisfiesAt N.localMem a c r s i env ↔
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.mem a.val c.val r.val s.val i.val env.val := by
   constructor
   · rintro ⟨table, rules, value⟩
     exact ⟨table.val, (N.absolute_truthSet _ _ _ _ _).mp rules, (N.absolute_at _ _ _).mp value⟩
@@ -82,11 +86,11 @@ theorem absolute_satisfiesAt {w : V} (omega : Internal.Omega N.mem w) (hW : N.sq
     have holdsAt := (N.satisfiesAt_iff_table omega code rules hi typed).mp h
     exact ⟨table, (N.absolute_truthSet _ _ _ _ _).mpr rules, (N.absolute_at table i env).mpr holdsAt⟩
 
-theorem preserves_satisfiesAt {w : V} (omega : Internal.Omega N.mem w) (hW : N.square.activePoint w)
-    (a c r s i env : N.Active) (code : Internal.SyntaxCode N.mem w a.val c.val r.val)
-    (hi : N.mem i.val c.val) (typed : Internal.FunctionInto N.mem env.val a.val s.val) :
-    Internal.SatisfiesAt N.mem a.val c.val r.val s.val i.val env.val ↔
-      Internal.SatisfiesAt N.mem a.val c.val r.val (N.embedding s).val i.val (N.embedding env).val := by
+theorem preserves_satisfiesAt {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (hW : N.square.activePoint w)
+    (a c r s i env : N.Active) (code : Turing.Logic.FirstOrder.Internal.SyntaxCode N.mem w a.val c.val r.val)
+    (hi : N.mem i.val c.val) (typed : Turing.Logic.FirstOrder.Internal.FunctionInto N.mem env.val a.val s.val) :
+    Turing.Logic.FirstOrder.Internal.SatisfiesAt N.mem a.val c.val r.val s.val i.val env.val ↔
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.mem a.val c.val r.val (N.embedding s).val i.val (N.embedding env).val := by
   have aFixed := N.fixes_natural omega hW a code.1
   have cFixed := N.fixes_natural omega hW c code.2.1
   have rFixed := N.fixes_syntax_rows omega hW a c r code
@@ -100,23 +104,23 @@ theorem preserves_satisfiesAt {w : V} (omega : Internal.Omega N.mem w) (hW : N.s
     | 3 => s
     | 4 => i
     | _ => env
-  let formula := SetFormula.satisfiesAt 0 1 2 3 4 5
-  have scope : SetFormula.Scoped 6 (SetFormula.satisfiesAt 0 1 2 3 4 5) :=
+  let formula := UncheckedSetFormula.satisfiesAt 0 1 2 3 4 5
+  have scope : UncheckedSetFormula.Scoped 6 (UncheckedSetFormula.satisfiesAt 0 1 2 3 4 5) :=
     (checkBound_sound _ _).mp (by decide +kernel)
-  have readOriginal : SetFormula.holds N.localMem formula 6 assignment a ↔
-      Internal.SatisfiesAt N.localMem a c r s i env :=
-    SetFormula.holds_satisfiesAt (a := 0) (c := 1) (r := 2) (s := 3) (i := 4) (e := 5)
+  have readOriginal : UncheckedSetFormula.holds N.localMem formula 6 assignment a ↔
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.localMem a c r s i env :=
+    UncheckedSetFormula.holds_satisfiesAt (a := 0) (c := 1) (r := 2) (s := 3) (i := 4) (e := 5)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have readMapped : SetFormula.holds N.localMem formula 6 (N.embedding ∘ assignment) (N.embedding a) ↔
-      Internal.SatisfiesAt N.localMem (N.embedding a) (N.embedding c) (N.embedding r)
+  have readMapped : UncheckedSetFormula.holds N.localMem formula 6 (N.embedding ∘ assignment) (N.embedding a) ↔
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.localMem (N.embedding a) (N.embedding c) (N.embedding r)
         (N.embedding s) (N.embedding i) (N.embedding env) :=
-    SetFormula.holds_satisfiesAt (env := N.embedding ∘ assignment) (default := N.embedding a)
+    UncheckedSetFormula.holds_satisfiesAt (env := N.embedding ∘ assignment) (default := N.embedding a)
       (a := 0) (c := 1) (r := 2) (s := 3) (i := 4) (e := 5) (d := 6)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   have codeFixed :
-      Internal.SatisfiesAt N.localMem (N.embedding a) (N.embedding c) (N.embedding r)
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.localMem (N.embedding a) (N.embedding c) (N.embedding r)
         (N.embedding s) (N.embedding i) (N.embedding env) ↔
-      Internal.SatisfiesAt N.localMem a c r (N.embedding s) i (N.embedding env) := by
+      Turing.Logic.FirstOrder.Internal.SatisfiesAt N.localMem a c r (N.embedding s) i (N.embedding env) := by
     rw [aFixed, cFixed, rFixed, iFixed]
   have whole := readOriginal.symm.trans ((N.preserves_builder formula 6 scope assignment a).trans
     (readMapped.trans codeFixed))

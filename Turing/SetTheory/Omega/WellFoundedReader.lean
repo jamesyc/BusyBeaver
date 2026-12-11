@@ -46,7 +46,7 @@ def reader : Turing.Arithmetic.Interpretation.Interp ℒₛₑₜ where
   add := pull omegaReader.add
   mul := pull omegaReader.mul
 
-variable {V : Type} [SetStructure V] [Nonempty V] [ZFMinus V]
+variable {V : Type} [SetStructure V] [Nonempty V] [ZFWithoutFoundationWithTransitiveSupersets V]
 
 noncomputable def emptyPoint : WFPart V :=
   ⟨(exists_wf_empty (M := V)).choose, (exists_wf_empty (M := V)).choose_spec.1⟩
@@ -68,7 +68,7 @@ private theorem normalForm_eval (y x : V) :
   have empty : (∀ a : V, a ∉ y) ↔ y = (emptyPoint (V := V)).val := by
     constructor
     · intro h
-      exact ZFMinus.ext _ _ fun a => ⟨fun z => (h a z).elim, fun z => ((exists_wf_empty (M := V)).choose_spec.2 a z).elim⟩
+      exact ZFWithoutFoundationWithTransitiveSupersets.ext _ _ fun a => ⟨fun z => (h a z).elim, fun z => ((exists_wf_empty (M := V)).choose_spec.2 a z).elim⟩
     · rintro rfl
       exact (exists_wf_empty (M := V)).choose_spec.2
   by_cases hx : IsWF x <;> simp [normalForm,wf,project,hx,empty]

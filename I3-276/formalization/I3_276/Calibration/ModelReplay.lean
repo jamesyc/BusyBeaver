@@ -24,7 +24,7 @@ theorem trace_model {a b} (path : Trace a b) : RealizesIn (M := M) a b :=
   Turing.Machine.Tape.Model.trace_model symbolic_step path
 
 theorem replay_in_model {n c t} (h : replay n c = some t) : RealizesIn (M := M) c t :=
-  trace_model (Turing.Machine.Tape.replay_trace h)
+  trace_model (Turing.Machine.Tape.searchAfterFirst_trace h)
 
 theorem verifyStop_model {src} (h : checkStop src = true) (v : Nat → M) :
     ∃ out : WordConfig, out.q = 276 ∧ Reaches machine (code src v) (code out v) := by

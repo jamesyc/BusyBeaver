@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.InitialWidth
 public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationModel
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open OrdinalChoice
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Choiceless strong inaccessibility, using ordinal bounds on the range
@@ -17,11 +19,11 @@ of each function from an earlier cumulative level. -/
 
 def inaccessibleDef : SetTheorySemisentence 1 :=
   “ν. !IsOrdinal.dfn ν ∧ (∃ w ∈ ν, !isω w) ∧ ∀ β ∈ ν, ∃ D, !cumulativeLevelDef D β ∧
-    ∀ f, !I0Theory.functionGraph f ν D → ∃ b ∈ ν, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
+    ∀ f, !Turing.SetTheory.Graphs.functionGraph f ν D → ∃ b ∈ ν, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
 
 theorem inaccessible_defines : ℒₛₑₜ-predicate[V] Inaccessible via inaccessibleDef := .mk fun v => by
   simp [inaccessibleDef,Inaccessible,IsOrdinal.defined.iff,ω.defined.iff,cumulativeLevel_defines.iff,
-    I0Theory.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
+    Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 private def shortDef : SetTheorySemisentence 1 := “γ. ∀ β ∈ γ, !OrdinalChoice.formula β”

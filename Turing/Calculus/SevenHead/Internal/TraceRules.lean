@@ -3,6 +3,9 @@ public import Turing.Encoding.Histories.TraceFormula
 public import Turing.Encoding.Histories.TraceEquations
 public import Turing.Encoding.Lists.MemberDefinability
 public import Turing.Calculus.SevenHead.Internal.Model
+
+open Turing.Encoding.Histories (modelTrace traceFormula traceFormula_defined)
+open Turing.Encoding.Lists (memberFormula memberFormula_defined modelMember)
 @[expose] public section
 /-! # The machine's calculus in arithmetic models
 
@@ -12,9 +15,7 @@ says that a trace of these rules contains the requested code. -/
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
-open Turing.Internal (imp mem eqc all codes cantor impDef memDef eqcDef allDef negDef exDef
-  cneg cex)
+open Turing.Internal (imp mem eqc all codes cantor impDef memDef eqcDef allDef negDef exDef cneg cex)
 
 /-! ## The rule over the machine's codes -/
 

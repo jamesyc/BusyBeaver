@@ -4,6 +4,11 @@ public import Turing.Logic.Membership
 @[expose] public section
 namespace Turing.Logic.Membership
 
+@[simp] theorem lift_zero (σ : Nat → Nat) : lift σ 0 = 0 := rfl
+@[simp] theorem lift_succ (σ : Nat → Nat) (n : Nat) : lift σ (n+1) = σ n+1 := rfl
+@[simp] theorem lift_id : lift id = id := by funext n; cases n <;> rfl
+
+
 theorem lift_comp (f g : Nat → Nat) : lift (f ∘ g) = lift f ∘ lift g := by
   funext i
   cases i <;> rfl
@@ -129,5 +134,43 @@ theorem allPrefix_bound {p : Formula} {m : Nat} (n : Nat) (h : Bound p (m+n)) :
   induction n generalizing m with
   | zero => exact h
   | succ n ih => exact ih (m := m+1) (by simpa only [Nat.add_assoc,Nat.add_comm 1 n] using h)
+
+def renameContext (σ : Nat → Nat) (Γ : Context) := Γ.map (rename σ)
+theorem renameContext_shift (σ : Nat → Nat) (Γ : Context) :
+ renameContext (lift σ) (shiftContext Γ) = shiftContext (renameContext σ Γ) := by
+ simp only [renameContext, shiftContext, List.map_map]
+ apply List.map_congr_left
+ intro a _; exact rename_shift a σ
+
+theorem contextSub_rename (σ : Nat → Nat) {Γ Δ : Context} (h : ContextSub Γ Δ) :
+ ContextSub (renameContext σ Γ) (renameContext σ Δ) := by
+ intro a ha
+ obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+ exact List.mem_map.mpr ⟨b, h b hb, rfl⟩
+
+theorem ND.weaken_cons {Γ : Context} {p q : Formula} (h : ND (.seq Γ p)) :
+    ND (.seq (q::Γ) p) := ND.wk (fun _ ha => List.mem_cons_of_mem _ ha) h
+
+theorem ND.truth (Γ : Context) : ND (.seq Γ (.imp .bot .bot)) :=
+  ND.ii (ND.ctx (by simp))
+
+
+def ClosedContext (Γ : Context) : Prop := ∀ p, p ∈ Γ → Bound p 0
+
+theorem renameContext_closed {Γ : Context} (h : ClosedContext Γ) (σ : Nat → Nat) :
+    renameContext σ Γ = Γ := by
+  induction Γ with
+  | nil => rfl
+  | cons p ps ih =>
+      have hp := h p (by simp)
+      have ht : ClosedContext ps := by
+        intro q hq
+        exact h q (by simp [hq])
+      simp only [renameContext, List.map_cons, rename_closed p hp σ]
+      exact congrArg (List.cons p) (ih ht)
+
+theorem shiftContext_closed {Γ : Context} (h : ClosedContext Γ) : shiftContext Γ = Γ :=
+  renameContext_closed h Nat.succ
+
 
 end Turing.Logic.Membership

@@ -5,6 +5,8 @@ public import Turing.SetTheory.Rank.FoundationEmbedding
 
 @[expose] public section
 
+open Turing.SetTheory.Rank (SuccClosed cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel succ_or_closed)
+
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

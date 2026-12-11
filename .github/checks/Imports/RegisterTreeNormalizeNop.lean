@@ -12,8 +12,8 @@ private def safe : ProgramTree 2 :=
 example : safe.safeNop false = true := rfl
 example : safe.normalizeNop.wellFormed = true := rfl
 
-example (mapReg : Fin 2 → Fin 2) : safe.normalizeNop.program mapReg = safe.program mapReg :=
-  eq_of_heq (safe.normalizeNop_program rfl mapReg)
+example (mapReg : Fin 2 → Fin 2) : safe.normalizeNop.programWithFallback mapReg (fun _ => .halt) = safe.programWithFallback mapReg (fun _ => .halt) :=
+  eq_of_heq (safe.normalizeNop_program rfl mapReg (fun _ => .halt))
 
 example (mapReg : Fin 2 → Fin 2) : safe.normalizeNop.instruction? mapReg 1 =
     some (.inc (mapReg 0) ⟨2, by decide⟩) := rfl
@@ -26,4 +26,4 @@ example : unsafeTree.safeNop false = false := rfl
 example : unsafeTree.instruction? id 1 = some (.jmp ⟨2, by decide⟩) := rfl
 example : unsafeTree.normalizeNop.instruction? id 1 = none := rfl
 
-example : DAGTree.safeNop (.leaf (.breakTo 0) : DAGTree 0) false = false := rfl
+example : ProgramTree.safeNop (.leaf (.breakTo 0) : ProgramTree 0) false = false := rfl

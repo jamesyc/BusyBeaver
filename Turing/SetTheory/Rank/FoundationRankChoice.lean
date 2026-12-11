@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Rank.FoundationEmbedding
-public import Turing.SetTheory.Choice.FoundationDependent
+public import Turing.SetTheory.Choice.PointedSentence
 
 /-! The theory of a rank self-embedding with pointed dependent choice. -/
 @[expose] public section

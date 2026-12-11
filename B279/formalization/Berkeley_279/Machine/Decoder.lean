@@ -28,8 +28,8 @@ def addr (i : Nat) : String :=
 /-- Instruction at a native site, with the original clear-loop bypass only
 where it occurs in the recorded native source. -/
 def finiteCommand (i : Fin graph.size) : Turing.RegisterMachine.Instruction (Fin 9) (Fin graph.size) :=
-  if (nativeSites >>> i.val) % 2 == 1 then graph.inlineProgram physicalRegister i
-  else graph.program physicalRegister i
+  if (nativeSites >>> i.val) % 2 == 1 then graph.inlineWithFallback physicalRegister (fun _ => .halt) i
+  else graph.programWithFallback physicalRegister (fun _ => .halt) i
 
 def cmd (i : Nat) : Turing.RegisterMachine.Instruction Nat Nat :=
   if h : i < graph.size then (finiteCommand ⟨i,h⟩).map Fin.val Fin.val else .halt

@@ -4,11 +4,16 @@ public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Forcing.Rank.Projection
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure CollapseRecursion RankStage
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_covers mem_cumulativeLevel pair_components_in)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.CollapseRecursion Turing.SetTheory.RankStage
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_covers mem_cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -31,7 +36,7 @@ theorem activeChild_wellFounded (W F : V) : InternallyWellFounded W (ActiveChild
   obtain ⟨b,bi,below⟩ := (mem_cumulativeLevel i).mp atLevel
   let β := (i.ordinal.of_mem bi).toOrdinal
   refine ⟨x,hx,fun y hy ⟨p,_,entry⟩ => ?_⟩
-  have small : y ∈ cumulativeLevel b := (pair_components_in (level_transitive β) (below _ entry)).1
+  have small : y ∈ cumulativeLevel b := (pair_components_in (Turing.SetTheory.Rank.level_transitive β) (below _ entry)).1
   exact (not_lt_of_ge (least β ⟨y,hy,small⟩)) (show β < i from bi)
 
 /-- A collapse graph for the active entries of each name in a transitive set. -/

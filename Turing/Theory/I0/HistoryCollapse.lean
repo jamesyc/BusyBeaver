@@ -1,5 +1,5 @@
 module
-public import Turing.Theory.I0
+public import Turing.Theory.I0.ZFC
 public import Turing.Theory.I0.WitnessAscent
 public import Turing.SetTheory.Classes.RelativeConstructibleRanks
 public import Turing.SetTheory.Forcing.Choice
@@ -51,7 +51,7 @@ theorem history_collapse_models_zfcI0 {θ : Ordinal V} {C base height κ W X U g
   · exact Theory.models M 𝗭𝗙 baseAx
   · change σ = Axiom.choice at choice
     exact choice.symm ▸ ac
-  · change σ = i0SetAxiom at i0
+  · change σ = properUltrapowerSentence at i0
     exact i0.symm ▸ models_iff_witness.mpr ⟨_, _, _, _, _, _, keep⟩
 
 /-- An arithmetic-preserving ZFC + I₀ model exists whenever a rank-preserving

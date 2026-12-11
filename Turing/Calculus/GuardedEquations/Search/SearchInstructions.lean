@@ -6,11 +6,13 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Compiler
 open Turing.Compiler.Source (LineRuns inc clear run_clear run_inc run_increments)
 open Turing.Equations.Guarded.Templates (Instruction)
 
-theorem run_dictionarySlot (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem run_dictionarySlot (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     LineRuns (dictionarySlot slot) s (s.set tmp ((Dictionary.decode (s tmp)).coordinate slot)) := by
   let left := fun n : Nat => (Turing.Encoding.Pairing.Cantor.unpair n).1
   let right := fun n : Nat => (Turing.Encoding.Pairing.Cantor.unpair n).2
@@ -35,14 +37,14 @@ theorem run_dictionarySlot (slot : Fin 4) (s : Store) (clean : Scratch s) :
   · exact .cons (start true) (.cons (step true (left word))
       (.cons (step true (left (left word))) .nil))
 
-def captureEffect (slot : Fin 4) (s : Store) : Store :=
+def captureEffect (slot : Fin 4) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let codes := Dictionary.decode (s dc)
   let word := codes.coordinate slot
   let matched := scanMatch (codes.capture slot).tokens (s fr)
   (((s.set goal 0).set tmp (scanRaw (bias slot) word 1).2).set fr matched.rest).set gues
     (markedIf (s gues) (matched.valid = true))
 
-theorem run_scan (slot : Fin 4) (s : Store) (clean : Scratch s) :
+theorem run_scan (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes (scan slot) s .normal (captureEffect slot s) := by
   let cleared := (s.set goal 0).set tmp 0
   let copied := cleared.set tmp (s dc)
@@ -51,7 +53,7 @@ theorem run_scan (slot : Fin 4) (s : Store) (clean : Scratch s) :
   let selected := copied.set tmp spec
   let started := selected.set goal 1
   have first : LineRuns [clear goal,clear tmp,copy dc tmp] s copied := by
-    have copyData := run_copy (a := dc) (b := tmp) (by decide) (by decide) (by decide) cleared
+    have copyData := run_copy (a := dc) (b := tmp) (by simp) (by simp) (by simp) cleared
       (by simpa [cleared,Store.set,goal,tmp,u] using clean.auxiliaryEmpty)
     have result : cleared.set tmp (cleared tmp+cleared dc) = copied := by
       simp [cleared,copied,Store.set,tmp,goal,dc]
@@ -87,11 +89,11 @@ theorem run_scan (slot : Fin 4) (s : Store) (clean : Scratch s) :
   rw [actual] at loop
   exact ((first.append setup).append (.cons increment (.cons loop .nil))).block
 
-def literalEffect (token : Token) (s : Store) : Store :=
+def literalEffect (token : Token) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let result := scanMatch [token] (s fr)
   (s.set fr result.rest).set gues (markedIf (s gues) (result.valid = true))
 
-theorem run_literalToken (token : Token) (s : Store) (clean : Scratch s) :
+theorem run_literalToken (token : Token) (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes (literalToken token) s .normal (literalEffect token s) := by
   let raised := s.set expected (token.arity+1)
   let middle := consumeField raised
@@ -120,20 +122,20 @@ theorem run_literalToken (token : Token) (s : Store) (clean : Scratch s) :
   simpa only [literalToken, List.append_assoc] using
     ((first.append (.cons check₁ .nil)).append (tag.append (.cons check₂ .nil))).block
 
-def instructionEffect (i : Instruction) (s : Store) : Store :=
+def instructionEffect (i : Instruction) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   match i with
   | .literal token => literalEffect token s
   | .capture slot => captureEffect slot s
   | .reverse => (s.set fr (s lv)).set lv (s fr)
 
-theorem run_instruction (i : Instruction) (s : Store) (clean : Scratch s) :
+theorem run_instruction (i : Instruction) (s : (Store Nat Reg)) (clean : Scratch s) :
     Executes (instruction i) s .normal (instructionEffect i s) := by
   cases i with
   | literal t => exact run_literalToken t s clean
   | capture slot => exact run_scan slot s clean
   | reverse => exact run_exchange s clean.auxiliaryEmpty
 
-theorem instruction_clean (i : Instruction) (s : Store) (clean : Scratch s) :
+theorem instruction_clean (i : Instruction) (s : (Store Nat Reg)) (clean : Scratch s) :
     Scratch (instructionEffect i s) := by
   cases i <;> refine ⟨?_,?_,?_⟩ <;>
     simp [instructionEffect,literalEffect,captureEffect,Store.set,goal,tmp,fr,lv,gues,

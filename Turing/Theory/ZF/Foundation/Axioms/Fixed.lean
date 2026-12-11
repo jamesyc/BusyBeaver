@@ -1,9 +1,15 @@
 module
 public import Turing.Theory.ZF.Foundation.Deduction.Negation
-public import Turing.Theory.ZF.Source.Provability
+public import Turing.Theory.ZF.Source.Axioms
+public import Turing.Logic.Membership.Deduction
 public import Foundation.FirstOrder.SetTheory.BST.Basic
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 def bstEmpty : SetTheorySentence := “∃ e, !isEmpty e”
@@ -12,20 +18,20 @@ def bstUnion : SetTheorySentence := “∀ x, ∃ y, ∀ z, z ∈ y ↔ ∃ w �
 def bstPower : SetTheorySentence := “∀ x, ∃ y, ∀ z, z ∈ y ↔ z ⊆ x”
 def bstFoundation : SetTheorySentence := “∀ x, !isNonempty x → ∃ y ∈ x, ∀ z ∈ x, z ∉ y”
 
-def axiomSource (p : SetTheorySentence) : Turing.SetTheory.Representation.Formula := toSource (p : Proposition Language.set)
+def axiomSource (p : SetTheorySentence) : Turing.Logic.Membership.Formula := toSource (p : Proposition Language.set)
 
 theorem empty_exact : axiomSource bstEmpty = fixedEmpty := rfl
 
-theorem fixed_source_theorem (p : Turing.SetTheory.Representation.Formula) (hp : SourceFixedAxiom p) : SourceTheorem p := by
+theorem fixed_source_theorem (p : Turing.Logic.Membership.Formula) (hp : Turing.Theory.ZF.FixedAxiom p) : Turing.Theory.ZF.Provable p := by
  refine ⟨[p],?_,ND.ctx (by simp)⟩
  intro a ha
  have ha' : a = p := by simpa using ha
  subst a
  exact Or.inl hp
 
-theorem source_bstEmpty : SourceTheorem (axiomSource bstEmpty) := by
+theorem source_bstEmpty : Turing.Theory.ZF.Provable (axiomSource bstEmpty) := by
  rw [empty_exact]
- exact fixed_source_theorem fixedEmpty (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom])
+ exact fixed_source_theorem fixedEmpty (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom])
 
 theorem toSource_iff_equiv (Γ : Context) {n : Nat}
  (p q : Semiformula Language.set Nat n) :
@@ -67,7 +73,7 @@ theorem power_equiv (Γ : Context) : NDEquiv Γ (axiomSource bstPower) fixedPowe
      (.rel .mem ![.bvar 0,.bvar 3])
  exact ((NDEquiv.refl _ (toSource P)).imp hq).and (hq.imp (NDEquiv.refl _ (toSource P)))
 
-theorem exchange_imp_equiv (Γ : Context) (p q r : Turing.SetTheory.Representation.Formula) :
+theorem exchange_imp_equiv (Γ : Context) (p q r : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.imp p (.imp q r)) (.imp q (.imp p r)) := by
  constructor
  all_goals
@@ -89,25 +95,25 @@ theorem foundation_equiv (Γ : Context) : NDEquiv Γ (axiomSource bstFoundation)
    (Semiformula.rel .mem ![.bvar 0,.bvar 2] : Semiformula Language.set Nat 3)
    (.nrel .mem ![.bvar 0,.bvar 1])).trans (exchange_imp_equiv _ _ _ _)
 
-theorem source_theorem_of_equiv (p q : Turing.SetTheory.Representation.Formula) (hp : SourceTheorem p)
- (he : ∀ Γ, NDEquiv Γ p q) : SourceTheorem q := by
+theorem source_theorem_of_equiv (p q : Turing.Logic.Membership.Formula) (hp : Turing.Theory.ZF.Provable p)
+ (he : ∀ Γ, NDEquiv Γ p q) : Turing.Theory.ZF.Provable q := by
  obtain ⟨Γ,hΓ,hp⟩ := hp
  exact ⟨Γ,hΓ,ND.ie (he Γ).1 hp⟩
 
-theorem source_bstPair : SourceTheorem (axiomSource bstPair) :=
- source_theorem_of_equiv fixedPair _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_bstPair : Turing.Theory.ZF.Provable (axiomSource bstPair) :=
+ source_theorem_of_equiv fixedPair _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (pair_equiv Γ).symm)
 
-theorem source_bstUnion : SourceTheorem (axiomSource bstUnion) :=
- source_theorem_of_equiv fixedUnion _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_bstUnion : Turing.Theory.ZF.Provable (axiomSource bstUnion) :=
+ source_theorem_of_equiv fixedUnion _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (union_equiv Γ).symm)
 
-theorem source_bstPower : SourceTheorem (axiomSource bstPower) :=
- source_theorem_of_equiv fixedPower _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_bstPower : Turing.Theory.ZF.Provable (axiomSource bstPower) :=
+ source_theorem_of_equiv fixedPower _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (power_equiv Γ).symm)
 
-theorem source_bstFoundation : SourceTheorem (axiomSource bstFoundation) :=
- source_theorem_of_equiv fixedFoundation _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_bstFoundation : Turing.Theory.ZF.Provable (axiomSource bstFoundation) :=
+ source_theorem_of_equiv fixedFoundation _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (foundation_equiv Γ).symm)
 
 end Turing.SetTheory.Representation.FoundationBridge

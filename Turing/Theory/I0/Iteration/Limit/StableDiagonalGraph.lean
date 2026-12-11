@@ -3,9 +3,11 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.StableHierarchy
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 
 
@@ -27,7 +29,7 @@ private theorem restrictedDiagonal_eval (g C seed D : V) : restrictedDiagonalDef
   simp [restrictedDiagonalDef,kpair.defined.iff,innerDiagonal_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))

@@ -1,9 +1,15 @@
 module
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Choice (OrdinalCover)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -129,4 +135,4 @@ theorem history_choice_of_ordinal_covers (γ : Ordinal V) {C : V} (pop : IsNonem
   intro Y r popY total
   exact history_choice_on_of_ordinal_cover γ pop choice (covers Y popY) r popY total
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

@@ -4,7 +4,7 @@ public import Turing.Calculus.SevenHead.Generic.RestrictedImplication
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 
 structure SwProofRules {A : Type} [L_arith.Structure A] (P : A → Prop) : Prop where
   zero : P (zeroA A)

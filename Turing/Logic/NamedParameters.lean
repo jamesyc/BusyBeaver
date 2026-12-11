@@ -1,5 +1,7 @@
 module
 public import Turing.Logic.Expanded
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -24,7 +26,7 @@ def Argument.lower (slot : V → Nat) (n : Nat) : Argument V → Nat
 
 /-- Place the finitely many names in parameter slots above the live
 variables. This translation interprets the extra order as empty. -/
-def Formula.lower (slot : V → Nat) (n : Nat) : Formula V → Turing.Logic.FirstOrder.Formula
+def Formula.lower (slot : V → Nat) (n : Nat) : Formula V → Turing.Logic.Membership.Formula
   | .bot => .bot
   | .eq x y => .eq (x.lower slot n) (y.lower slot n)
   | .mem x y => .mem (x.lower slot n) (y.lower slot n)
@@ -45,7 +47,7 @@ private theorem argument_scope {slot : V → Nat} {n m : Nat} {x : Argument V}
     omega
 
 theorem lower_scope (slot : V → Nat) (p : Formula V) {n m : Nat}
-    (h : Bound p n) (places : ∀v ∈ p.names, slot v < m) : Turing.Logic.FirstOrder.Bound (p.lower slot n) (m + n) := by
+    (h : Bound p n) (places : ∀v ∈ p.names, slot v < m) : Turing.Logic.Membership.Bound (p.lower slot n) (m + n) := by
   induction p generalizing n with
   | bot | order => trivial
   | eq x y | mem x y =>
@@ -69,17 +71,17 @@ theorem lower_eval (E : V → V → Prop) (slot : V → Nat) (p : Formula V) {n 
     (h : Bound p n) (orig translated : Nat → V)
     (variables : ∀ i, i < n → translated i = orig i)
     (names : ∀ v ∈ p.names, translated (n + slot v) = v) :
-    Turing.Logic.FirstOrder.eval E (p.lower slot n) translated ↔ eval E (fun _ _ => False) p orig := by
+    Turing.Logic.Membership.eval E (p.lower slot n) translated ↔ eval E (fun _ _ => False) p orig := by
   induction p generalizing n orig translated with
   | bot | order => exact Iff.rfl
   | eq x y | mem x y =>
     have first := argument_value h.1 variables (fun v hm => names v (List.mem_append_left _ hm))
     have second := argument_value h.2 variables (fun v hm => names v (List.mem_append_right _ hm))
-    simp only [Formula.lower, Turing.Logic.FirstOrder.eval, eval, first, second]
+    simp only [Formula.lower, Turing.Logic.Membership.eval, eval, first, second]
   | and p q ip iq | or p q ip iq | imp p q ip iq =>
     have first := ip h.1 orig translated variables (fun v hm => names v (List.mem_append_left _ hm))
     have next := iq h.2 orig translated variables (fun v hm => names v (List.mem_append_right _ hm))
-    simp only [Formula.lower, Turing.Logic.FirstOrder.eval, eval, first, next]
+    simp only [Formula.lower, Turing.Logic.Membership.eval, eval, first, next]
   | all p ih =>
     apply forall_congr'
     intro x
@@ -118,9 +120,9 @@ private def extra (names : List V) (default : V) : Nat → V :=
 
 theorem lower_binary (E : V → V → Prop) {R : V → V → Prop}
     (definition : Binary E (fun _ _ => False) R) (default : V) :
-    ∃ (n : Nat) (φ : Turing.Logic.FirstOrder.Formula) (constants : Nat → V),
-      Turing.Logic.FirstOrder.Bound φ (n + 2) ∧ ∀ x y,
-        Turing.Logic.FirstOrder.eval E φ (pushValue (pushValue constants y) x) ↔ R x y := by
+    ∃ (n : Nat) (φ : Turing.Logic.Membership.Formula) (constants : Nat → V),
+      Turing.Logic.Membership.Bound φ (n + 2) ∧ ∀ x y,
+        Turing.Logic.Membership.eval E φ (pushValue (pushValue constants y) x) ↔ R x y := by
   obtain ⟨p, scope, meaning⟩ := definition
   let names := p.names
   let extraValues := extra names default

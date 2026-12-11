@@ -2,6 +2,8 @@ module
 public import Turing.Calibration.Truth.TruthBinary
 public import Turing.Calibration.Truth.TruthBinders
 import Mathlib.Tactic.FinCases
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

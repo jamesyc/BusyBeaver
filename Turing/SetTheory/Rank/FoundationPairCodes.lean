@@ -40,7 +40,7 @@ theorem taggedPair_rank (γ : Ordinal V) (closed : ∀ β < γ, β.succ < γ) {l
     (leftIn : left ∈ cumulativeLevel (γ : V)) (rightIn : right ∈ cumulativeLevel (γ : V))
     (aIn : A ∈ cumulativeLevel (γ.succ : V)) (bIn : B ∈ cumulativeLevel (γ.succ : V)) :
     taggedPair left right A B ∈ cumulativeLevel (γ.succ : V) := by
-  rw [level_succ, mem_power_iff] at aIn bIn ⊢
+  rw [Turing.SetTheory.Rank.level_succ, mem_power_iff] at aIn bIn ⊢
   intro p hp
   rcases mem_taggedPair.mp hp with ⟨a, ha, rfl⟩ | ⟨b, hb, rfl⟩
   · exact kpair_mem_level closed leftIn (aIn a ha)

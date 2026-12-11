@@ -7,8 +7,8 @@ public import Turing.Calculus.SevenHead.Internal.Tait.Padding
 namespace Turing.Calculus.CGB2.Certificates.Theory
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ClassicalProof.Arithmetic Turing.ModelMachine.Sigma1
-open Turing.Internal Turing.Internal.Tait Turing.Halting
+open Turing.ClassicalProof.Arithmetic Turing.Arithmetic.Model
+open Turing.Internal Turing.Internal.Tait
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := Turing.Arithmetic.NativePA.arithmeticStructure V
@@ -24,14 +24,14 @@ theorem native_axioms (premises : List Nat) (P : Turing.Calculus.CGB2.Proof.Logi
       P.Prov (Turing.Calculus.CGB2.Proof.Tait.encode (chiS m p)) := by
   intro p hp m
   obtain ⟨s, _, n, _, rfl, hs, _, closed, checked⟩ :=
-    (Turing.CertifiedTheory.paddedAxiom_iff ℒₛₑₜ (certificates premises idFn) p).mp hp
-  have cert := (certificate_iff premises idFn s n).mp checked
+    (Turing.Arithmetic.Craig.Language.paddedAxiom_iff ℒₛₑₜ (certificates premises Turing.Arithmetic.CodeFunction.identity) p).mp hp
+  have cert := (certificate_iff premises Turing.Arithmetic.CodeFunction.identity s n).mp checked
   have pure : CProofA (PAM V)
       ((premises.map (ofNatA (PAM V))).foldr (cIA (PAM V)) (Turing.Calculus.CGB2.Proof.Tait.encode (chiS 0 s))) := by
-    have equal : (⟨target premises idFn s⟩ : PAM V) =
+    have equal : (⟨target premises Turing.Arithmetic.CodeFunction.identity s⟩ : PAM V) =
         (premises.map (ofNatA (PAM V))).foldr (cIA (PAM V)) (Turing.Calculus.CGB2.Proof.Tait.encode (chiS 0 s)) :=
       PAM.ext (prefix_raw premises (Turing.Calculus.CGB2.Proof.Tait.encode (chiS 0 s)))
-    exact equal ▸ (show CProofA (PAM V) ⟨target premises idFn s⟩ from ⟨⟨n⟩,cert⟩)
+    exact equal ▸ (show CProofA (PAM V) ⟨target premises Turing.Arithmetic.CodeFunction.identity s⟩ from ⟨⟨n⟩,cert⟩)
   let L := Turing.Calculus.CGB2.Proof.Tait.intLogic P defined
   have left : L.Pr (chiS 0 s) := (L.pr_iff _).mpr (discharge _ pure)
   have right := L.verums n

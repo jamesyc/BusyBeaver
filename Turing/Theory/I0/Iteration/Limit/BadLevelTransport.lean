@@ -3,11 +3,14 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.LeastBadPoint
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines cumulativeLevel cumulativeLevel_defines)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem leastLevel_read {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

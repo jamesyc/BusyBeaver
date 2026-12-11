@@ -3,18 +3,20 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientCollapseModel
 public import Turing.Theory.I0.Iteration.Limit.AmbientElementarity
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open RelativeHierarchy
-open MembershipFormula (lower closed_eval)
-open CollapseRecursion (InternallyWellFounded)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower closed_eval)
+open Turing.SetTheory.CollapseRecursion (InternallyWellFounded)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem Witness.ambient_collapsed_nonempty {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (wellFounded : ∀ A : V, (∀ r ∈ A, AmbientLimitNode X history r) →
@@ -27,7 +29,7 @@ theorem Witness.ambient_collapsed_nonempty {height κ W X U graph history square
 /-- The transitive collapse of the internally well-founded direct
 limit satisfies every axiom of ZF, including the axiom schemata. -/
 theorem Witness.ambient_collapsed_zf {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (wellFounded : ∀ A : V, (∀ r ∈ A, AmbientLimitNode X history r) →

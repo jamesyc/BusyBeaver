@@ -4,12 +4,17 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryNames
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHull
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (domainMem cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel pair_components_in)
+open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {C D : Stage V} (J : StageEmbedding C D)
@@ -19,7 +24,7 @@ private theorem domain_rank (θ : Ordinal V) {a : V} (inside : a ∈ cumulativeL
   let β := (θ.ordinal.of_mem hb).toOrdinal
   refine (mem_cumulativeLevel θ).mpr ⟨b,hb,fun x hx => ?_⟩
   obtain ⟨y,edge⟩ := mem_domain_iff.mp hx
-  exact (pair_components_in (RankStage.level_transitive β) (sub _ edge)).1
+  exact (pair_components_in (Turing.SetTheory.Rank.level_transitive β) (sub _ edge)).1
 
 private theorem same_function {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {A B C f g : W} (hf : f ∈ B ^ A) (hg : g ∈ C ^ A)
@@ -36,14 +41,14 @@ private theorem same_function {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒ
 /-- Checked indices below a fixed limit rank are represented by the
 same raw names in both rank structures. -/
 theorem fixed_index_names (θ μ : Ordinal V) (pool : C.names.val = cumulativeLevel θ.val)
-    (below : μ ≤ θ) (cl : RankStatement.SuccClosed μ)
+    (below : μ ≤ θ) (cl : Turing.SetTheory.Rank.SuccClosed μ)
     (fixed : ∀ x : C.Point, x.val ∈ cumulativeLevel μ.val → (J.map x).val = x.val)
     {i : V} (small : i ∈ μ.val) :
     ∀ t ∈ insert i i, ∃ n : C.Name, n.val = checkName ∅ t ∧ (J.mapName n).val = checkName ∅ t := by
   intro t ht
   have inMu : t ∈ μ.val := (mem_insert.mp ht).elim (fun e => e.symm ▸ small)
     (fun h => μ.ordinal.toIsTransitive.transitive i small t h)
-  have rank := check_in_limit μ cl (RankStage.ordinal_subset_level μ t inMu)
+  have rank := check_in_limit μ cl (Turing.SetTheory.Rank.ordinal_subset_level μ t inMu)
   let n : C.Name := ⟨_,pool.symm ▸ cumulativeLevel_mono below _ rank⟩
   exact ⟨n,rfl,fixed (C.includeName n) rank⟩
 
@@ -58,7 +63,7 @@ original state-space name. -/
 theorem reconstruct_history (L : C.Value → D.Value)
     (atName : ∀ a : C.Name, L (C.eval a) = D.eval (J.mapName a))
     (elem : ∀ {n : Nat} (φ : Formula n) (v : Fin n → C.Value), φ.eval (domainMem C.images) v ↔ φ.eval (domainMem D.images) (L ∘ v))
-    (θ γ : Ordinal V) (cl : RankStatement.SuccClosed θ) (small : γ < θ)
+    (θ γ : Ordinal V) (cl : Turing.SetTheory.Rank.SuccClosed θ) (small : γ < θ)
     (pool : C.names.val = cumulativeLevel θ.val) (forcingSmall : C.conditions.val ∈ C.names.val)
     (a : C.Name) (i : Ordinal V) (early : i ≤ γ) {s : V} (labels : s ∈ (domain a.val) ^ i.val)
     (indices : ∀ t ∈ insert i.val i.val, ∃ n : C.Name, n.val = checkName ∅ t ∧ (J.mapName n).val = checkName ∅ t)

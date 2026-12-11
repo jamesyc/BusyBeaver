@@ -4,7 +4,7 @@ public import Turing.ClassicalProof.Arithmetic.Internal.EnumerationSoundness
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof.Quotation
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.ClassicalProof.Named
 open Turing.Calculus.CGB2.BeforeAX.Internal
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)

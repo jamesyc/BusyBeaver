@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularProduct
 
 public section
+
+open Turing.SetTheory.Choice (compose_onto)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure CollapseRecursion
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Failure of strong inaccessibility at a limit of inaccessible cutoffs yields an ordinal-indexed short cofinal clock. -/

@@ -18,10 +18,12 @@ public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Order.Basic
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -134,7 +136,7 @@ theorem Witness.no_finite_level {D j U C : V} (w : Witness D j U C) (α : Ordina
   intro finite
   let ops := Turing.SetTheory.Coding.ZFModel.setOperations (V := V)
   obtain ⟨f, code⟩ := (is_map_iff_encodes ops).mp ((w.truth.codes j).mp w.moved.2)
-  have transitive : IsTransitive D := shape.symm ▸ RankStage.level_transitive α
+  have transitive : IsTransitive D := shape.symm ▸ Turing.SetTheory.Rank.level_transitive α
   have closed {x z : V} (hx : x ∈ D) (sub : z ⊆ x) : z ∈ D := by
     obtain ⟨β, earlier, bound⟩ := (mem_cumulativeLevel α).mp (shape ▸ hx)
     exact shape.symm ▸ (mem_cumulativeLevel α).mpr ⟨β, earlier, subset_trans sub bound⟩
@@ -157,7 +159,7 @@ theorem Witness.no_finite_level {D j U C : V} (w : Witness D j U C) (α : Ordina
       let old : Point D := ⟨cumulativeLevel n, point n nIn⟩
       have oldFixed : f old = old := (fixed old).mp (previous.2 nIn)
       let β : Ordinal V := (IsOrdinal.nat hn).toOrdinal
-      have asPower : cumulativeLevel (SetTheory.succ n) = ℘ old.val := RankStage.level_succ β
+      have asPower : cumulativeLevel (SetTheory.succ n) = ℘ old.val := Turing.SetTheory.Rank.level_succ β
       refine ⟨fun x hx => ?_, fun below => ?_⟩
       · have belongs : x ∈ D := shape.symm ▸ cumulativeLevel_mono (a := β.succ) (b := α) bound x hx
         let value : Point D := ⟨x, belongs⟩
@@ -172,4 +174,4 @@ theorem Witness.no_finite_level {D j U C : V} (w : Witness D j U C) (α : Ordina
   obtain ⟨p, hp, moved, _⟩ := w.moved.1
   exact moved ((invariant α finite (subset_refl _)).1 p (shape ▸ hp))
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

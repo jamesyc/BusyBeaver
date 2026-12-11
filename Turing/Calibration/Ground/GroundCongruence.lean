@@ -1,5 +1,7 @@
 module
 public import Turing.Calibration.Ground.GroundRewrites
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Calibration.TermWords
@@ -8,7 +10,7 @@ open Turing.Equations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Equations.Arithmetic (Chain)
+open Turing.Arithmetic.InternalTrace (Chain)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -33,11 +35,11 @@ rewrite steps. The trace is available as evidence for the scheduler. -/
 def Convertible (x y : M) : Prop := ∃ n : M, Chain RewriteStep n x y
 
 noncomputable def convertibleDef : 𝚺ᴬ₁.Semisentence 2 :=
-  .mkSigma “a b. ∃ n, !(Turing.Equations.Arithmetic.chainDef (stepsDef Manifest.final)) n a b”
+  .mkSigma “a b. ∃ n, !(Turing.Arithmetic.InternalTrace.chainDef (stepsDef Manifest.final)) n a b”
 
 theorem convertibleDef_eval (a b : M) :
     convertibleDef.val.Evalb ![a,b] ↔ Convertible a b := by
-  simp [convertibleDef,Convertible,Turing.Equations.Arithmetic.chainDef_eval rewriteStep_eval]
+  simp [convertibleDef,Convertible,Turing.Arithmetic.InternalTrace.chainDef_eval rewriteStep_eval]
 
 theorem Convertible.refl (x : M) : Convertible x x := ⟨0,Chain.refl _ x⟩
 

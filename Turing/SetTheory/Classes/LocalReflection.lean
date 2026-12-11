@@ -1,12 +1,14 @@
 module
 public import Turing.Equations.RecoveredFoundation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -29,15 +31,15 @@ theorem fixed_iff_self_edge (x : N.Active) :
   · intro h
     exact Subtype.ext (j_single_valued N.laws N.active_closure (N.embedding_edge x) h)
 
-theorem preserves_builder (p : SetFormula) (n : Nat) (h : SetFormula.Scoped n p)
+theorem preserves_builder (p : UncheckedSetFormula) (n : Nat) (h : UncheckedSetFormula.Scoped n p)
     (env : Nat → N.Active) (default : N.Active) :
-    SetFormula.holds N.localMem p n env default ↔
-      SetFormula.holds N.localMem p n (N.embedding ∘ env) (N.embedding default) := by
-  have commute : SetFormula.assignment n (N.embedding ∘ env) (N.embedding default) =
-      N.embedding ∘ SetFormula.assignment n env default := by
+    UncheckedSetFormula.holds N.localMem p n env default ↔
+      UncheckedSetFormula.holds N.localMem p n (N.embedding ∘ env) (N.embedding default) := by
+  have commute : UncheckedSetFormula.assignment n (N.embedding ∘ env) (N.embedding default) =
+      N.embedding ∘ UncheckedSetFormula.assignment n env default := by
     funext i
-    by_cases hi : i < n <;> simp [SetFormula.assignment, hi]
-  unfold SetFormula.holds
+    by_cases hi : i < n <;> simp [UncheckedSetFormula.assignment, hi]
+  unfold UncheckedSetFormula.holds
   rw [commute]
   exact local_elementarity N.laws N.active_closure (p n) n h _
 
@@ -56,21 +58,21 @@ theorem absolute_subset (a b : N.Active) :
   · exact fun h x hx => h x.val hx
 
 theorem absolute_empty (a : N.Active) :
-    Internal.Empty N.localMem a ↔ Internal.Empty N.mem a.val := by
+    Turing.SetTheory.Arithmetic.Empty N.localMem a ↔ Turing.SetTheory.Arithmetic.Empty N.mem a.val := by
   constructor
   · intro h x hx
     exact h ⟨x, active_transitive N.laws a.property hx⟩ hx
   · exact fun h x hx => h x.val hx
 
-theorem fixes_empty (a : N.Active) (h : Internal.Empty N.mem a.val) : N.embedding a = a := by
+theorem fixes_empty (a : N.Active) (h : Turing.SetTheory.Arithmetic.Empty N.mem a.val) : N.embedding a = a := by
   let env := fun _ : Nat => a
   have semantic (s : N.Active) :
-      SetFormula.holds N.localMem (SetFormula.empty 0) 1 (fun _ => s) s ↔
-        Internal.Empty N.mem s.val :=
-    (SetFormula.holds_empty (E := N.localMem) (env := fun _ => s) (default := s) (by decide)).trans
+      UncheckedSetFormula.holds N.localMem (UncheckedSetFormula.empty 0) 1 (fun _ => s) s ↔
+        Turing.SetTheory.Arithmetic.Empty N.mem s.val :=
+    (UncheckedSetFormula.holds_empty (E := N.localMem) (env := fun _ => s) (default := s) (by decide)).trans
       (N.absolute_empty s)
-  have preserves := N.preserves_builder (SetFormula.empty 0) 1 (SetFormula.scope_empty (by decide)) env a
-  have e : Internal.Empty N.mem (N.embedding a).val :=
+  have preserves := N.preserves_builder (UncheckedSetFormula.empty 0) 1 (UncheckedSetFormula.scope_empty (by decide)) env a
+  have e : Turing.SetTheory.Arithmetic.Empty N.mem (N.embedding a).val :=
     (semantic (N.embedding a)).mp (preserves.mp ((semantic a).mpr h))
   exact Subtype.ext (((N.empty_unique _).mp e).trans ((N.empty_unique _).mp h).symm)
 
@@ -84,31 +86,31 @@ theorem map_twoValues (a b : N.Active) :
 
 theorem preserves_subset (a b : N.Active) :
     N.Subset a.val b.val ↔ N.Subset (N.embedding a).val (N.embedding b).val := by
-  let p := SetFormula.subset 0 1
+  let p := UncheckedSetFormula.subset 0 1
   have sem (x y : N.Active) :
-      SetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ N.Subset x.val y.val := by
-    have h := (SetFormula.holds_subset (E := N.localMem) (env := N.twoValues x y) (default := x)
+      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ N.Subset x.val y.val := by
+    have h := (UncheckedSetFormula.holds_subset (E := N.localMem) (env := N.twoValues x y) (default := x)
       (a := 0) (b := 1) (d := 2) (by decide) (by decide))
     refine Iff.trans ?_ (N.absolute_subset x y)
     simpa [p, twoValues] using h
-  have h := N.preserves_builder p 2 (SetFormula.scope_subset (by decide) (by decide)) (N.twoValues a b) a
+  have h := N.preserves_builder p 2 (UncheckedSetFormula.scope_subset (by decide) (by decide)) (N.twoValues a b) a
   rw [N.map_twoValues] at h
   exact (sem a b).symm.trans (h.trans (sem _ _))
 
-def powerFormula (a b : Nat) : SetFormula :=
-  SetFormula.every fun z => SetFormula.iff (SetFormula.mem z b) (SetFormula.subset z a)
+def powerFormula (a b : Nat) : UncheckedSetFormula :=
+  UncheckedSetFormula.every fun z => UncheckedSetFormula.iff (UncheckedSetFormula.mem z b) (UncheckedSetFormula.subset z a)
 
 theorem powerFormula_scope {d a b : Nat} (ha : a < d) (hb : b < d) :
-    SetFormula.Scoped d (powerFormula a b) := by
-  simp (disch := omega) only [powerFormula, SetFormula.scope_every, SetFormula.scope_iff,
-    SetFormula.scope_mem, SetFormula.scope_subset, and_self]
+    UncheckedSetFormula.Scoped d (powerFormula a b) := by
+  simp (disch := omega) only [powerFormula, UncheckedSetFormula.scope_every, UncheckedSetFormula.scope_iff,
+    UncheckedSetFormula.scope_mem, UncheckedSetFormula.scope_subset, and_self]
 
 theorem powerFormula_holds {W : Type} {E : W → W → Prop} {n a b : Nat} {env : Nat → W} {default : W}
     (ha : a < n) (hb : b < n) :
-    SetFormula.holds E (powerFormula a b) n env default ↔
+    UncheckedSetFormula.holds E (powerFormula a b) n env default ↔
       ∀ z, E z (env b) ↔ ∀ w, E w z → E w (env a) := by
-  simp (disch := omega) only [powerFormula, SetFormula.holds_every, SetFormula.holds_iff,
-    SetFormula.holds_mem, SetFormula.holds_subset, SetFormula.assign_earlier, SetFormula.assign_here]
+  simp (disch := omega) only [powerFormula, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_iff,
+    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, UncheckedSetFormula.assign_earlier, UncheckedSetFormula.assign_here]
 
 theorem absolute_power (a b : N.Active) :
     (∀ z, N.localMem z b ↔ ∀ w, N.localMem w z → N.localMem w a) ↔ b.val = N.power a.val := by
@@ -131,7 +133,7 @@ theorem absolute_power (a b : N.Active) :
 theorem preserves_power (a b : N.Active) :
     b.val = N.power a.val ↔ (N.embedding b).val = N.power (N.embedding a).val := by
   have sem (x y : N.Active) :
-      SetFormula.holds N.localMem (powerFormula 0 1) 2 (N.twoValues x y) x ↔ y.val = N.power x.val := by
+      UncheckedSetFormula.holds N.localMem (powerFormula 0 1) 2 (N.twoValues x y) x ↔ y.val = N.power x.val := by
     have h := powerFormula_holds (E := N.localMem) (env := N.twoValues x y) (default := x)
       (a := 0) (b := 1) (n := 2) (by decide) (by decide)
     refine Iff.trans ?_ (N.absolute_power x y)

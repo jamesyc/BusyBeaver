@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.FullPowerAgreement
 public import Turing.Theory.I0.Iteration.Forcing.Rank.SecondStage
 
 public section
+
+open Turing.SetTheory
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
 namespace Turing.SetTheory.Forcing
@@ -12,8 +14,8 @@ open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RelativeHierarchy OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -30,7 +32,7 @@ theorem DiagonalGround.target_from_master :
     let C := carrierPoint Y
     ∀ (j : A → A) (elem : Elementary (· ∈ ·) j) (h : Ordinal A),
       (∀ x ∈ ℘ C, At (fun a b : V => a ∈ b) k x.val (j x).val) →
-      RankStatement.SuccClosed h → Ordinal.ω < h → C = cumulativeLevel h.succ.val →
+      Turing.SetTheory.Rank.SuccClosed h → Ordinal.ω < h → C = cumulativeLevel h.succ.val →
       j h.val = h.val → (∀ n ∈ (ω : A), j n = n) → (∃ x ∈ h.val, j x ≠ x) →
       ∀ {P o one : A}, P ⊆ C → j P = P → j o = o → j one = one →
       ∀ law : Iteration.OrderLaws P o one,
@@ -41,7 +43,7 @@ theorem DiagonalGround.target_from_master :
           let δ := (p.map_ordinal h.val h.ordinal).toOrdinal
           HistoryChoice δ.val ∧ ∃ T ⊆ C, ∃ E ∈ cumulativeLevel δ.succ.val ^ p.toEmbedding T, range E = cumulativeLevel δ.succ.val) →
         ∃ (M : Type) (_ : Nonempty M) (structureM : SetStructure M), letI := structureM
-          M↓[ℒₛₑₜ] ⊧* I0Theory.zfcI0 ∧ ∀ φ : ArithmeticSentence,
+          M↓[ℒₛₑₜ] ⊧* Turing.Theory.I0.zfcI0 ∧ ∀ φ : ArithmeticSentence,
             B↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
             M↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by
   letI := class_zf Y
@@ -67,7 +69,7 @@ theorem DiagonalGround.target_from_master :
   let δ' := (q.map_ordinal (f h.val) (e.map_ordinal h.val h.ordinal)).toOrdinal
   obtain ⟨long,T,sub,E,fn,onto⟩ := models G
   have presentation : ∃ g ∈ (℘ (cumulativeLevel δ.val)) ^ p.toEmbedding T, range g = ℘ (cumulativeLevel δ.val) := by
-    rw [← RankStage.level_succ δ]
+    rw [← Turing.SetTheory.Rank.level_succ δ]
     exact ⟨E,fn,onto⟩
   obtain ⟨L,_,checks,ranks,outerDC⟩ := d.full_power_agreement h closed nat rank small sub law H presentation long
   obtain ⟨code,action⟩ := d.checked_master_code j acts law H L checks
@@ -76,7 +78,7 @@ theorem DiagonalGround.target_from_master :
   let η := (L.map_ordinal δ.val δ.ordinal).toOrdinal
   have eq : η = δ' := Ordinal.ext (checks h.val)
   have levels : L.toEmbedding (℘ (cumulativeLevel δ.succ.val)) = cumulativeLevel η.succ.succ.val := by
-    rw [eq,RankStage.level_succ δ]
+    rw [eq,Turing.SetTheory.Rank.level_succ δ]
     exact ranks
   have strong := strengthened_of_master_power_presentation law G small sub pair rangeM elementary fixP fixO fixOne
     (preserve G gr) h fixedH fixes moved L E filter seen fn onto levels ((congrArg (fun θ : Ordinal Z => HistoryChoice θ.val) eq).mpr outerDC) code action

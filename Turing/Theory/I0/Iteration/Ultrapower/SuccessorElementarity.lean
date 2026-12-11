@@ -4,15 +4,18 @@ public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
 public import Turing.Theory.I0.Iteration.IterationDomains
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel_mono relativeConstructibleStage)
-open MembershipFormula (lower toFormula toFormula_eval)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.MembershipFormula (lower toFormula toFormula_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -24,28 +27,28 @@ local notation "Rel" => (fun (a b : Point) => a ∈ b)
 attribute [local irreducible] MapAt
 
 noncomputable def Witness.nextClassMap (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) : Point :=
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) : Point :=
   Classical.choose (w.next_value_exists closed a)
 
 theorem Witness.nextClassMap_at (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
     NextMapAt X U a.val (w.nextClassMap closed a).val :=
   Classical.choose_spec (w.next_value_exists closed a)
 
 theorem Witness.nextClassMap_value (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) {b : V}
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) {b : V}
     (atB : NextMapAt X U a.val b) : b = (w.nextClassMap closed a).val :=
   w.next_value_unique closed atB (w.nextClassMap_at closed a)
 
 theorem Witness.nextClassMap_carrier (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     w.nextClassMap closed (carrierPoint X) = carrierPoint X := by
   have mapped : NextMapAt X U (carrierPoint X).val (carrierPoint X).val := by
     simpa only [w.classMap_carrier] using w.next_value_commutes closed (carrierPoint X)
   exact Subtype.ext (w.nextClassMap_value closed (carrierPoint X) mapped).symm
 
 theorem Witness.nextClassMap_cofinal (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (y : Point) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (y : Point) :
     ∃ x : Point, y ∈ w.nextClassMap closed x := by
   obtain ⟨a, inA⟩ := w.classMap_cofinal y
   obtain ⟨b, inB⟩ := w.classMap_cofinal a
@@ -67,7 +70,7 @@ theorem Witness.nextClassMap_cofinal (w : Witness height κ W X U graph)
 arguments. Moving its restriction transfers truth between transitive
 stages, where bounded truth agrees with the full class. -/
 theorem Witness.nextClassMap_preserves_bounded (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     {n : Nat} {φ : SetTheorySemisentence n} (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → Point) :
     φ.Evalb v ↔ φ.Evalb (w.nextClassMap closed ∘ v) := by
   let γ := w.heightOrdinal.toOrdinal
@@ -147,7 +150,7 @@ theorem Witness.nextClassMap_preserves_bounded (w : Witness height κ W X U grap
   rwa [sourceEnv, targetEnv] at law
 
 theorem Witness.nextClassMap_elementary (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     Elementary Rel (w.nextClassMap closed) := by
   intro n φ v
   have preserves := CofinalElementarity.cofinal_elementary (w.nextClassMap closed)

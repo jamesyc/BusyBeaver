@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Interpretation.ArithmeticTemplates
 public import Turing.Logic.SetScope
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration
@@ -8,7 +10,6 @@ namespace Turing.Calibration
 open Turing.Equations
 
 open FFL FFL.FirstOrder
-open Turing.Logic.FirstOrder (SetFormula)
 open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
@@ -63,11 +64,11 @@ theorem readValue_surjective : Function.Surjective (readValue C D) := by
 
 theorem naturalName_eval (x : A) (default : C.Representative) :
     naturalName.Evalb ![x] ↔ NamedNatural C D x := by
-  have bound := SetFormula.scope_natObject (d := 1) (a := 0) (by decide)
+  have bound := UncheckedSetFormula.scope_natObject (d := 1) (a := 0) (by decide)
   rw [naturalName,namedSetFormula_eval C _ bound _ default]
   constructor
   · rintro ⟨v,same,truth⟩
-    have natural := (SetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mp truth
+    have natural := (UncheckedSetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mp truth
     have inside := ((laws.squareContext inhabited).natObject_iff D.specification _).mp natural
     change C.mem (pointLevels C v default 0) D.omega at inside
     exact ⟨v 0,same 0,by simpa [pointLevels] using inside⟩
@@ -75,7 +76,7 @@ theorem naturalName_eval (x : A) (default : C.Representative) :
     refine ⟨![r],fun i => ?_,?_⟩
     · have equal : i = 0 := Subsingleton.elim _ _
       simpa [equal] using same
-    · apply (SetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mpr
+    · apply (UncheckedSetFormula.holds_natObject (a := 0) (by decide : 0 < 1)).mpr
       apply ((laws.squareContext inhabited).natObject_iff D.specification _).mpr
       change C.mem (pointLevels C ![r] default 0) D.omega
       simpa [pointLevels] using natural
@@ -83,28 +84,28 @@ theorem naturalName_eval (x : A) (default : C.Representative) :
 theorem numeralName_eval (n : Nat) (x : A) (default : C.Representative) :
     (numeralName n).Evalb ![x] ↔
       ∃ r : C.Representative, r.val.val = x ∧ C.asPoint r = (D.numeral n).val := by
-  have bound := SetFormula.scope_numeral n (d := 1) (a := 0) (by decide)
+  have bound := UncheckedSetFormula.scope_numeral n (d := 1) (a := 0) (by decide)
   rw [numeralName,namedSetFormula_eval C _ bound _ default]
   constructor
   · rintro ⟨v,same,truth⟩
-    have hasValue := (SetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mp truth
+    have hasValue := (UncheckedSetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mp truth
     have equal := ((laws.squareContext inhabited).numeral_def n _).mp hasValue
     exact ⟨v 0,same 0,by simpa [pointLevels,OmegaDomain.numeral] using equal⟩
   · rintro ⟨r,same,hasValue⟩
     refine ⟨![r],fun i => ?_,?_⟩
     · have equal : i = 0 := Subsingleton.elim _ _
       simpa [equal] using same
-    · apply (SetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mpr
+    · apply (UncheckedSetFormula.holds_numeral n (a := 0) (by decide : 0 < 1)).mpr
       apply ((laws.squareContext inhabited).numeral_def n _).mpr
       simpa [pointLevels,OmegaDomain.numeral] using hasValue
 
 theorem sameName_eval (x y : A) (default : C.Representative) :
     sameName.Evalb ![x,y] ↔
       ∃ r q : C.Representative, r.val.val = x ∧ q.val.val = y ∧ C.asPoint r = C.asPoint q := by
-  rw [sameName,namedMembership_eval C (show Turing.Logic.FirstOrder.Bound (.eq 0 1) 2 from ⟨by decide,by decide⟩) _ default]
+  rw [sameName,namedMembership_eval C (show Turing.Logic.Membership.Bound (.eq 0 1) 2 from ⟨by decide,by decide⟩) _ default]
   constructor
   · rintro ⟨v,same,equal⟩
-    exact ⟨v 0,v 1,same 0,same 1,by simpa [Turing.Logic.FirstOrder.eval] using equal⟩
+    exact ⟨v 0,v 1,same 0,same 1,by simpa [Turing.Logic.Membership.eval] using equal⟩
   · rintro ⟨r,q,rx,qy,equal⟩
     refine ⟨![r,q],?_ ,?_⟩
     · intro i
@@ -112,7 +113,7 @@ theorem sameName_eval (x y : A) (default : C.Representative) :
       have only : j=0 := Subsingleton.elim _ _
       subst j
       exact qy
-    · simpa [Turing.Logic.FirstOrder.eval] using equal
+    · simpa [Turing.Logic.Membership.eval] using equal
 
 theorem readsName_eval (x y : A) (default : C.Representative) :
     readsName.Evalb ![x,y] ↔

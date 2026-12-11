@@ -20,7 +20,7 @@ theorem exactTable (q : Nat) (b : Bool) :
   by_cases h : q < 387
   · have facts := workingRows ⟨q,h⟩ b
     exact ⟨⟨fun _ => h, fun _ => facts.1⟩, facts.2⟩
-  · have upper : machine < 2048^774 := by decide +kernel
+  · have upper : machine.bits < 2048^774 := by decide +kernel
     have width : 774 ≤ 2*q + b.toNat := by omega
     have zero : row machine q b = 0 := by
       unfold row digit

@@ -1,6 +1,8 @@
 module
 public import I0_387.Arithmetic.Physical
 
+open Turing.RegisterMachine (write)
+
 /-! Each decoded observable instruction advances the actual model trace and
 updates precisely one logical register. The representation has nine active
 registers and uses the literal machine's fixed physical permutation. -/
@@ -13,7 +15,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 abbrev Store (V : Type) := Nat → V
-export Turing.RegisterMachine (write)
 
 def layout (s : Store V) := logicalSlot.map s
 
@@ -55,17 +56,17 @@ theorem split_layout {i : Nat} (hi : i < 9) (s : Store V) :
   rw [atSlot]
   exact split_at (slots := logicalSlot) (by decide) bound s
 
-noncomputable def nextState (op : Instr Nat) (s : Store V) : Option (Nat × Store V) := by
+noncomputable def nextState (op : Instr Nat Nat) (s : Store V) : Option (Nat × Store V) := by
   classical
   exact match op with
   | .halt => none
   | .inc i a => some (a,write s i (s i+1))
-  | .dec i a b => if s i = 0 then some (b,s) else some (a,write s i (s i-1))
+  | .dec i b a => if s i = 0 then some (b,s) else some (a,write s i (s i-1))
 
 def represents (a : Nat) (s : Store V) (c : V) : Prop :=
   ∃ gap l, c = fullFrame a gap l (layout s)
 
-def DecodedAction (s : Store V) (c : V) (op : Instr Nat) : Prop :=
+def DecodedAction (s : Store V) (c : V) (op : Instr Nat Nat) : Prop :=
   match nextState op s with
   | none => Stops c
   | some (b,t) => ∃ n d, 0 < n ∧ trace I0_387.machine n c = d ∧ represents b t d

@@ -1,9 +1,12 @@
 module
+public import Turing.Arithmetic.OmegaZF
 public import Turing.Arithmetic.OmegaReading
 public import Turing.Theory.ZF.Foundation.Models.ZF
 public import Turing.SetTheory.Omega.Peano
 public import Turing.SetTheory.Omega.TotalInterpretation
 public import Turing.SetTheory.Arithmetic.Interpretation
+
+open Turing.Logic.Membership
 
 @[expose] public section
 
@@ -11,7 +14,7 @@ namespace Turing.OmegaInterpretation
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder (DirectTranslation)
-open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticAxioms GuardedArithmeticModel OmegaDomain)
+open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticModel OmegaDomain)
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -25,11 +28,11 @@ include model
 
 /-- The shared source construction can use the Foundation omega set as its witness. -/
 noncomputable def foundationOmega :
-    OmegaDomain (GuardedArithmeticAxioms.from_ordinary model) (inferInstance : Nonempty V) :=
+    OmegaDomain (GuardedArithmeticModel.ofZF model) (inferInstance : Nonempty V) :=
   ⟨ω, foundationOmega_spec⟩
 
 local notation "D" => foundationOmega model
-local notation "K" => GuardedArithmeticModel.squareContext (GuardedArithmeticAxioms.from_ordinary model) (inferInstance : Nonempty V)
+local notation "K" => GuardedArithmeticModel.squareContext (GuardedArithmeticModel.ofZF model) (inferInstance : Nonempty V)
 local notation "A" => arithmeticTranslation.Model V
 
 theorem foundation_mem : (K).mem = (fun x y : V => x ∈ y) := rfl

@@ -2,6 +2,8 @@ module
 public import Turing.Calibration.Ground.GroundQuotient
 public import Turing.Arithmetic.GuardedArithmetic
 public import Turing.Arithmetic.OmegaPeano
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.TermWords

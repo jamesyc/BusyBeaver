@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Square.SquareParameters
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -48,7 +50,7 @@ theorem separation (P : QuasiProjections S) (hM : M.Models preceding)
 
 theorem powerset (S : SquareRepresentation M Point) (hM : M.Models preceding)
     (allNamed : ∀ x, S.Named x)
-    (pairs : ∀ a b, ∃ p, Turing.Logic.FirstOrder.Internal.Pair (S.rel (M.constant .E)) a b p) (x : Point) :
+    (pairs : ∀ a b, ∃ p, Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) a b p) (x : Point) :
     ∃ power, ∀ y, S.rel (M.constant .E) y power ↔
       ∀ z, S.rel (M.constant .E) z y → S.rel (M.constant .E) z x := by
   obtain ⟨singleton, hSingleton⟩ := pairs x x
@@ -61,7 +63,7 @@ theorem powerset (S : SquareRepresentation M Point) (hM : M.Models preceding)
 
 theorem union_set (S : SquareRepresentation M Point) (hM : M.Models preceding)
     (allNamed : ∀ x, S.Named x)
-    (pairs : ∀ a b, ∃ p, Turing.Logic.FirstOrder.Internal.Pair (S.rel (M.constant .E)) a b p) (x : Point) :
+    (pairs : ∀ a b, ∃ p, Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) a b p) (x : Point) :
     ∃ union, ∀ z, S.rel (M.constant .E) z union ↔
       ∃ y, S.rel (M.constant .E) y x ∧ S.rel (M.constant .E) z y := by
   let e := M.constant .E

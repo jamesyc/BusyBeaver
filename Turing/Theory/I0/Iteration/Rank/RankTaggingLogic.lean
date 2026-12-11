@@ -13,15 +13,17 @@ public import Init.SimpLemmas
 public import Mathlib.Basic.Logic.Basic
 
 public section
-namespace Turing.Theory.I0.Iteration.RankStage
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (domainMem unorderedPairFormula unorderedPairFormula_eval)
-open Turing.Theory.I0.Iteration (boundedPreimage mem_boundedPreimage)
-open MembershipFormula (rename rename_eval)
+open Turing.SetTheory (boundedPreimage mem_boundedPreimage)
+open Turing.SetTheory.MembershipFormula (rename rename_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -240,4 +242,4 @@ theorem preimageFormula_eval {D : V} (transitive : IsTransitive D) (v : Fin 4 �
   exact ext_test transitive (v 0).property fun _ h =>
     transitive.transitive _ (v 1).property _ (mem_boundedPreimage.mp h).1
 
-end Turing.Theory.I0.Iteration.RankStage
+end Turing.SetTheory.RankStage

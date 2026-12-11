@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
-public import Turing.SetTheory.Classes.Coded.Stages
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.Coded.Hierarchy
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
 public import Turing.SetTheory.Coding.MembershipAssignments
 public import Turing.SetTheory.Coding.Relativize
@@ -14,13 +15,17 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLos
 public import Mathlib.Logic.Equiv.Defs
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleDef relativeConstructible_defines)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+open Turing.SetTheory.Classes (relativeConstructibleDef)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
-open RelativeHierarchy
-open MembershipFormula (lower lower_eval)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 
@@ -44,10 +49,9 @@ theorem identify_internally_constructible {P : V → Prop} [TransitiveClass P] [
     (internal : (lower internallyConstructible id Empty.elim).eval (· ∈ ·) ![base]) (x : V) :
     P x ↔ RelativeConstructible base.val x := by
   letI : TransitiveClass.ContainsOmega P := ⟨ordinals (Ordinal.ω (V := V))⟩
-  have sets := definableSubsets_val (P := P)
-  exact ⟨fun h => (TransitiveClass.constructible_iff base transitive ordinals sets ⟨x, h⟩).mp
+  exact ⟨fun h => (TransitiveClass.coded_constructible_iff base transitive ordinals ⟨x, h⟩).mp
       ((internallyConstructible_eval base).mp internal ⟨x, h⟩),
-    TransitiveClass.class_contains_constructible base transitive ordinals sets⟩
+    TransitiveClass.contains_coded_constructible base transitive ordinals⟩
 
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -74,9 +78,8 @@ theorem identify_collapse_class (transitive : IsTransitive X)
   have fixedPoint : j (carrierPoint X) = carrier := Subtype.ext identifies.symm
   have sourceOrd := class_ordinal X
   have targetOrd := collapse_contains_ordinals filter witnesses hasValue
-  have sourceDef := definableSubsets_val (P := RelativeConstructible X)
   have allSource : ∀ y : ConstructiblePoint X, RelativeConstructible (carrierPoint X) y := fun y =>
-    (TransitiveClass.constructible_iff (carrierPoint X) transitive sourceOrd sourceDef y).mpr y.property
+    (TransitiveClass.coded_constructible_iff (carrierPoint X) transitive sourceOrd y).mpr y.property
   have allTarget := (elementary (lower internallyConstructible id Empty.elim) ![carrierPoint X]).mp
     ((internallyConstructible_eval (carrierPoint X)).mpr allSource)
   have sourceArgs : j ∘ (![carrierPoint X] : Fin 1 → ConstructiblePoint X) = ![carrier] := by

@@ -1,6 +1,8 @@
 module
 public import Turing.Equations.Guarded.Algebra
 public import Turing.Equations.LocalRelationAlgebra
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing.Rewriting

@@ -4,76 +4,15 @@ public import Turing.SetTheory.Graphs.DefinableGraphs
 public import Turing.SetTheory.Order.CodedOrdinalOrder
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Graphs.DefinableClosure
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration.CollapseRecursion (productListing productListing_spec productListingDef productListing_defines)
+open Turing.SetTheory.Choice
+open Turing.SetTheory.CollapseRecursion (productListing productListing_spec productListingDef productListing_defines)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-theorem product_surjection {D X f : V} (function : f ∈ X ^ D) (onto : range f = X) (Y : V) :
-    ∃ p ∈ (X ×ˢ Y) ^ (D ×ˢ Y), range p = X ×ˢ Y := by
-  let isEntry (p : V) := ∃ i x t : V, p = (⟨(⟨i, t⟩ₖ : V), ⟨x, t⟩ₖ⟩ₖ : V) ∧ (⟨i, x⟩ₖ : V) ∈ f
-  let graph := sep ((D ×ˢ Y) ×ˢ (X ×ˢ Y)) isEntry (by unfold isEntry; definability)
-  have read (p : V) : p ∈ graph ↔ p ∈ (D ×ˢ Y) ×ˢ (X ×ˢ Y) ∧ isEntry p := by simp only [graph, mem_sep_iff]
-  have edge {i x t : V} (atX : (⟨i, x⟩ₖ : V) ∈ f) (inside : t ∈ Y) :
-      (⟨(⟨i, t⟩ₖ : V), ⟨x, t⟩ₖ⟩ₖ : V) ∈ graph := by
-    obtain ⟨hi, hx⟩ := mem_of_mem_functions function atX
-    exact (read _).mpr ⟨mem_prod_iff.mpr ⟨_, mem_prod_iff.mpr ⟨i, hi, t, inside, rfl⟩,
-      _, mem_prod_iff.mpr ⟨x, hx, t, inside, rfl⟩, rfl⟩, i, x, t, rfl, atX⟩
-  have valid : graph ∈ (X ×ˢ Y) ^ (D ×ˢ Y) := by
-    apply mem_function.intro (fun p hp => ((read p).mp hp).1)
-    intro a inA
-    obtain ⟨i, hi, t, ht, rfl⟩ := mem_prod_iff.mp inA
-    obtain ⟨x, _, atX⟩ := exists_of_mem_function function i hi
-    refine ⟨⟨x, t⟩ₖ, edge atX ht, fun b candidate => ?_⟩
-    obtain ⟨_, j, y, u, shape, atY⟩ := (read _).mp candidate
-    obtain ⟨index, result⟩ := kpair_inj shape
-    obtain ⟨sameI, sameT⟩ := kpair_inj index
-    subst j
-    subst u
-    subst b
-    letI := IsFunction.of_mem function
-    exact congrArg (fun w : V => (⟨w, t⟩ₖ : V)) (IsFunction.unique atY atX)
-  refine ⟨graph, valid, mem_ext_iff.mpr fun p => ?_⟩
-  constructor
-  · intro found
-    obtain ⟨q, assigned⟩ := mem_range_iff.mp found
-    exact (mem_of_mem_functions valid assigned).2
-  · intro inProduct
-    obtain ⟨x, hx, t, ht, rfl⟩ := mem_prod_iff.mp inProduct
-    obtain ⟨i, atX⟩ := mem_range_iff.mp (onto.symm ▸ hx)
-    exact mem_range_of_kpair_mem (edge atX ht)
-
-theorem compose_onto {A B f g : V} (right : g ∈ B ^ A)
-    (leftOnto : range f = A) (rightOnto : range g = B) : range (compose f g) = B :=
-  Turing.SetTheory.Choice.compose_onto right leftOnto rightOnto
-
-@[expose] def OrdinalCover (C A : V) : Prop := ∃ α : Ordinal V, ∃ f ∈ A ^ (C ×ˢ (α : V)), range f = A
-
-@[expose] def CoverCode (C A code : V) : Prop := IsOrdinal (kpair.π₁ code) ∧
-  kpair.π₂ code ∈ A ^ (C ×ˢ kpair.π₁ code) ∧ range (kpair.π₂ code) = A
-
-theorem coverCode_definable : ℒₛₑₜ-relation₃[V] (CoverCode : V → V → V → Prop) :=
-  Turing.SetTheory.Choice.coverCode_definable
-
-theorem CoverCode.cover {C A p : V} (pCode : CoverCode C A p) : OrdinalCover C A :=
-  Turing.SetTheory.Choice.CoverCode.cover pCode
-
-theorem OrdinalCover.exists_code {C A : V} (cover : OrdinalCover C A) : ∃ p, CoverCode C A p :=
-  Turing.SetTheory.Choice.OrdinalCover.exists_code cover
-
-theorem OrdinalCover.comp {C A B f : V} (first : OrdinalCover C A) (graph : f ∈ B ^ A) (onto : range f = B) :
-    OrdinalCover C B :=
-  Turing.SetTheory.Choice.OrdinalCover.comp first graph onto
-
-theorem subset_retraction {A B : V} (included : B ⊆ A)
-    (inhabited : IsNonempty B) : ∃ f ∈ B ^ A, range f = B :=
-  Turing.SetTheory.Choice.subset_retraction included inhabited
-
-theorem OrdinalCover.subset {C A B : V} (cover : OrdinalCover C A) (included : B ⊆ A)
-    (inhabited : IsNonempty B) : OrdinalCover C B :=
-  Turing.SetTheory.Choice.OrdinalCover.subset cover included inhabited
 
 /-- A set that absorbs its square also enumerates the product of any
 two of its surjective images. -/
@@ -175,7 +114,7 @@ theorem coverOrdinalCode_spec (C : V) (nonempty : IsNonempty C) (α : Ordinal V)
     exact mem_range_of_kpair_mem ((functionGraphOver_apply _ kpair.π₂ kpair.π₂.defined.to_definable ⟨c, i⟩ₖ i).mpr
       ⟨mem_prod_iff.mpr ⟨c, hc, i, hi, rfl⟩, by simp⟩)
 
-theorem OrdinalCover.ordinal (C : V) (nonempty : IsNonempty C) (α : Ordinal V) : OrdinalCover C (α : V) :=
+theorem _root_.Turing.SetTheory.Choice.OrdinalCover.ordinal (C : V) (nonempty : IsNonempty C) (α : Ordinal V) : OrdinalCover C (α : V) :=
   (coverOrdinalCode_spec C nonempty α).cover
 
 noncomputable def coverSelfCode (C : V) : V :=
@@ -215,7 +154,7 @@ theorem coverSelfCode_spec (C : V) : CoverCode C C (coverSelfCode C) := by
     exact mem_range_of_kpair_mem ((functionGraphOver_apply _ F defined ⟨c, (0 : V)⟩ₖ c).mpr
       ⟨mem_prod_iff.mpr ⟨c, hc, 0, zero, rfl⟩, by simp [F]⟩)
 
-theorem OrdinalCover.carrier (C : V) : OrdinalCover C C := (coverSelfCode_spec C).cover
+theorem _root_.Turing.SetTheory.Choice.OrdinalCover.carrier (C : V) : OrdinalCover C C := (coverSelfCode_spec C).cover
 
 private noncomputable def baseCoverValue (C p : V) : V := by
   classical
@@ -553,7 +492,7 @@ theorem unionCoverCode_spec {C F : V} (D : Ordinal V)
     exact mem_range_of_kpair_mem ((parameterGraph_apply unionCoverValue unionCoverValue_definable _ (⟨F, e⟩ₖ : V) _ _).mpr
       ⟨input, by simp only [output, unionCoverValue, kpair.π₁_kpair, kpair.π₂_kpair, value_of_entry atCode, value_of_entry entry]⟩)
 
-theorem OrdinalCover.indexedUnion {C F : V} (D : Ordinal V)
+theorem _root_.Turing.SetTheory.Choice.OrdinalCover.indexedUnion {C F : V} (D : Ordinal V)
     (well : ∀ i ∈ (D : V), IsOrdinal (indexedLength F i) ∧
       indexedGraph F i ∈ (indexedSet F i) ^ (C ×ˢ indexedLength F i) ∧
       range (indexedGraph F i) = indexedSet F i) : OrdinalCover C (Turing.SetTheory.Graphs.DefinableClosure.indexedUnion (D : V) F) :=

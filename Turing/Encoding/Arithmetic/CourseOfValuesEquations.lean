@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Arithmetic.CourseOfValues
+
+open Turing.Arithmetic.Definability (historyConstruction history_old history_result_definable)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -31,8 +33,3 @@ lemma history_stable {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
  exact h w hu
 
 end Turing.Arithmetic.Definability
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Arithmetic.Definability
-  (history_stable)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

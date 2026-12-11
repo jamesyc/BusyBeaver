@@ -12,11 +12,12 @@ public import Foundation.Syntax.Predicate.Rew
 public import Foundation.Vorspiel.Matrix
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.CodedElementarity
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Choice.CodedClosedChoice
-public import Turing.SetTheory.Choice.CodedDependentChoice
-public import Turing.SetTheory.Rank.CodedRankChoice
+public import Turing.SetTheory.Choice.DependentChoice
+public import Turing.SetTheory.Rank.FoundationRankChoice
 public import Turing.SetTheory.Rank.CodedEmbedding
 public import Turing.SetTheory.Graphs.DefinableClosure
 public import Init.Core
@@ -26,10 +27,13 @@ public import Mathlib.Data.Fin.VecNotation
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory Turing.SetTheory.Choice
+namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines At_definable at_iff_mem_kpair codedElementaryDef codedElementary_defines CodedElementary)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Coding.SetAssignments (at_defines At_definable at_iff_mem_kpair codedElementaryDef codedElementary_defines CodedElementary)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Graphs (functionGraph functionGraph_defines)
 open Turing.SetTheory.Graphs.DefinableClosure (historySpace mem_historySpace)
@@ -115,7 +119,7 @@ theorem HistoryChoice.mono {short long : Ordinal V} (below : short ≤ long)
 /-- If the history length contains ω, dependent choice for that length
 gives the ordinary pointed form on the model's natural numbers. -/
 theorem HistoryChoice.pointed {height : V} [IsOrdinal height] (choice : HistoryChoice height) (naturals : (ω : V) ⊆ height) :
-    InternalChoice.PointedDC V := by
+    Turing.SetTheory.Choice.PointedDC V := by
   classical
   intro r X a _ start serial
   let prior := historySpace height X
@@ -194,4 +198,4 @@ theorem rank_of_strengthened (h : V↓[ℒₛₑₜ] ⊧ strengthenedRank) : V�
   obtain ⟨γ, j, _, elementary, moved⟩ := models_strengthened.mp h
   exact RankStatement.models_iff_embedding.mpr ⟨γ, j, elementary, moved⟩
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

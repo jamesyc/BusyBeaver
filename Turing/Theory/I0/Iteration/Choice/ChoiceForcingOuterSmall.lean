@@ -2,18 +2,22 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterHistory
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A full flat thread is a subset of the lower rank: its index
 and coordinate name are both in that rank. -/
-theorem outer_full_poset_subset (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem outer_full_poset_subset (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {schedule : V} (fn : schedule ∈ cumulativeLevel height.val ^ height.val) :
     limitPoset (posets (posets schedule)) (finalCuts schedule) height.val ⊆
@@ -21,7 +25,7 @@ theorem outer_full_poset_subset (height : Ordinal V) (closed : RankStatement.Suc
   let e := rankInclusion height
   letI := IsFunction.of_mem fn
   have dom := domain_eq_of_mem_function fn
-  rw [level_succ]
+  rw [Turing.SetTheory.Rank.level_succ]
   intro p hp
   have thread := mem_limit.mp hp
   letI := thread.fn
@@ -42,6 +46,6 @@ theorem outer_full_poset_subset (height : Ordinal V) (closed : RankStatement.Suc
     rw [e.map_pi2,← pairEq]
     simpa only [coordinate,kpair.π₂_kpair] using xEq
   have xIn : x ∈ cumulativeLevel height.val := nameEq ▸ (kpair.π₂ pair).property
-  exact RelativeHierarchy.pair_at_limit height closed (ordinal_subset_level height i iIn) xIn
+  exact RelativeHierarchy.pair_at_limit height closed (Turing.SetTheory.Rank.ordinal_subset_level height i iIn) xIn
 
 end Turing.SetTheory.Forcing.Iteration

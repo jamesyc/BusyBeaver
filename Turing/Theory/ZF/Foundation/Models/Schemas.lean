@@ -1,10 +1,15 @@
 module
-public import Turing.Theory.ZF.Foundation.Semantics.FromSource
+public import Turing.Logic.Membership.Foundation.Semantics.FromSource
 public import Turing.Theory.ZF.Source.Models
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.NDSemantics
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 
@@ -40,7 +45,7 @@ theorem parameter_two (p : Formula) (s : Nat → V) (x y : V) :
 theorem sep_eval (p : Formula) (s : Nat → V) (X Y x : V) :
  eval E (rename sepIndex p) (pushValue (pushValue (pushValue s X) Y) x) ↔
  eval E p (pushValue s x) := by
- rw [FiniteCode.eval_rename]
+ rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s X) Y) x) ∘ sepIndex = pushValue s x := by
   funext i; cases i <;> simp [Function.comp_def,sepIndex,pushValue]
  rw [he]
@@ -97,7 +102,7 @@ theorem partial_replacement_exists (R : V → V → Prop)
 
 theorem repA_eval (p : Formula) (s : Nat → V) (x y z : V) :
  eval E (rename repAIndex p) (pushValue (pushValue (pushValue s x) y) z) ↔ sourceRelation p s x y := by
- rw [FiniteCode.eval_rename]
+ rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s x) y) z) ∘ repAIndex = pushValue (pushValue s y) x := by
   funext i; cases i with
   | zero => simp [Function.comp_def,repAIndex,pushValue]
@@ -106,7 +111,7 @@ theorem repA_eval (p : Formula) (s : Nat → V) (x y z : V) :
 
 theorem repB_eval (p : Formula) (s : Nat → V) (x y z : V) :
  eval E (rename repBIndex p) (pushValue (pushValue (pushValue s x) y) z) ↔ sourceRelation p s x z := by
- rw [FiniteCode.eval_rename]
+ rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s x) y) z) ∘ repBIndex = pushValue (pushValue s z) x := by
   funext i; cases i with
   | zero => simp [Function.comp_def,repBIndex,pushValue]
@@ -115,7 +120,7 @@ theorem repB_eval (p : Formula) (s : Nat → V) (x y z : V) :
 
 theorem repC_eval (p : Formula) (s : Nat → V) (X Y y x : V) :
  eval E (rename repCIndex p) (pushValue (pushValue (pushValue (pushValue s X) Y) y) x) ↔ sourceRelation p s x y := by
- rw [FiniteCode.eval_rename]
+ rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue (pushValue s X) Y) y) x) ∘ repCIndex = pushValue (pushValue s y) x := by
   funext i; cases i with
   | zero => simp [Function.comp_def,repCIndex,pushValue]

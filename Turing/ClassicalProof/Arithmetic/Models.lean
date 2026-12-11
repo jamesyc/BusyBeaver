@@ -97,13 +97,13 @@ section Model
 variable {M : Type*} [PAStructure M] [PAModel M]
 
 instance : PAModel (PAM M) where
-  zero_ne_succ a h := PAModel.zero_ne_succ a.raw (congrArg PAM.raw h)
-  succ_inj h := PAM.ext (PAModel.succ_inj (congrArg PAM.raw h))
-  add_zero a := PAM.ext (PAModel.add_zero a.raw)
-  add_succ a b := PAM.ext (PAModel.add_succ a.raw b.raw)
-  mul_zero a := PAM.ext (PAModel.mul_zero a.raw)
-  mul_succ a b := PAM.ext (PAModel.mul_succ a.raw b.raw)
-  ind x φ v h0 hs a := by
+  zero_ne_succ a h := ArithmeticLaws.zero_ne_succ a.raw (congrArg PAM.raw h)
+  succ_inj h := PAM.ext (ArithmeticLaws.succ_inj (congrArg PAM.raw h))
+  add_zero a := PAM.ext (ArithmeticLaws.add_zero a.raw)
+  add_succ a b := PAM.ext (ArithmeticLaws.add_succ a.raw b.raw)
+  mul_zero a := PAM.ext (ArithmeticLaws.mul_zero a.raw)
+  mul_succ a b := PAM.ext (ArithmeticLaws.mul_succ a.raw b.raw)
+  ind x φ _ v h0 hs a := by
     let vr : ℕ → M := fun y ↦ (v y).raw
     have upd_eq : ∀ b : M,
         (fun y ↦ (Function.update v x ⟨b⟩ y).raw) = Function.update vr x b := by
@@ -125,19 +125,19 @@ instance : PAModel (PAM M) where
       have hstep := (holdsIn_iff_raw (Function.update v x (succ ⟨b⟩)) φ).mp (hs ⟨b⟩ hb_pam)
       change PAFormula.HoldsIn (fun y ↦ (Function.update v x ⟨PAStructure.succ b⟩ y).raw) φ at hstep
       rwa [upd_eq (PAStructure.succ b)] at hstep
-    have hres := PAModel.ind x φ vr h0' hs' a.raw
+    have hres := FormulaInduction.ind (admitted := fun _ => True) x φ trivial vr h0' hs' a.raw
     rw [holdsIn_iff_raw]
     change PAFormula.HoldsIn (fun y ↦ (Function.update v x ⟨a.raw⟩ y).raw) φ
     rwa [upd_eq a.raw]
 
 theorem succ_eq_add_one (a : PAM M) : succ a = a + 1 := by
   change PAStructure.succ a = PAStructure.add a (PAStructure.succ PAStructure.zero)
-  rw [PAModel.add_succ, PAModel.add_zero]
+  rw [ArithmeticLaws.add_succ, ArithmeticLaws.add_zero]
 
-theorem pam_add_zero (a : PAM M) : a + 0 = a := PAModel.add_zero a
-private theorem pam_add_succ (a b : PAM M) : a + succ b = succ (a + b) := PAModel.add_succ a b
-theorem pam_mul_zero (a : PAM M) : a * 0 = 0 := PAModel.mul_zero a
-private theorem pam_mul_succ (a b : PAM M) : a * succ b = a * b + a := PAModel.mul_succ a b
+theorem pam_add_zero (a : PAM M) : a + 0 = a := ArithmeticLaws.add_zero a
+private theorem pam_add_succ (a b : PAM M) : a + succ b = succ (a + b) := ArithmeticLaws.add_succ a b
+theorem pam_mul_zero (a : PAM M) : a * 0 = 0 := ArithmeticLaws.mul_zero a
+private theorem pam_mul_succ (a b : PAM M) : a * succ b = a * b + a := ArithmeticLaws.mul_succ a b
 
 /-- First-order induction on `PAM M` for any predicate equivalent to a `PAFormula`. -/
 private theorem ind_pred {P : PAM M → Prop}
@@ -147,7 +147,7 @@ private theorem ind_pred {P : PAM M → Prop}
     ∀ a : PAM M, P a := by
   rcases hdef with ⟨x, φ, v, hiff⟩
   intro a
-  refine (hiff a).mp (PAModel.ind x φ v ((hiff 0).mpr h0) (fun b hb ↦ ?_) a)
+  refine (hiff a).mp (FormulaInduction.ind (admitted := fun _ => True) x φ trivial v ((hiff 0).mpr h0) (fun b hb ↦ ?_) a)
   rw [show PAStructure.succ b = b + 1 from succ_eq_add_one b]
   exact (hiff (b + 1)).mpr (hs b ((hiff b).mp hb))
 
@@ -307,7 +307,7 @@ theorem eq_zero_or_exists_succ (a : PAM M) : a = 0 ∨ ∃ b : PAM M, a = b + 1 
 
 theorem add_one_ne_zero (a : PAM M) : a + 1 ≠ 0 := by
   rw [← succ_eq_add_one]
-  exact PAModel.zero_ne_succ a
+  exact ArithmeticLaws.zero_ne_succ a
 
 theorem add_right_inj_pam {a b : PAM M} (c : PAM M) : a + c = b + c ↔ a = b := by
   refine ⟨?_, fun h ↦ h ▸ rfl⟩
@@ -319,7 +319,7 @@ theorem add_right_inj_pam {a b : PAM M} (c : PAM M) : a + c = b + c ↔ a = b :=
   · have h' : succ (a + d) = succ (b + d) := by
       rw [succ_eq_add_one, succ_eq_add_one, add_assoc, add_assoc]
       exact h
-    exact ih (PAModel.succ_inj h')
+    exact ih (ArithmeticLaws.succ_inj h')
 
 theorem add_left_inj_pam {a b : PAM M} (c : PAM M) : c + a = c + b ↔ a = b := by
   rw [add_comm c a, add_comm c b]

@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.OmegaMultiplication
 public import Foundation.FirstOrder.Arithmetic.Schemata
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

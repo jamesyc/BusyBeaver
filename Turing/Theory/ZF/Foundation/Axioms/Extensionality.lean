@@ -1,12 +1,17 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Equality
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 def bstExtensionality : SetTheorySentence := “∀ x y, x = y ↔ ∀ z, z ∈ x ↔ z ∈ y”
-def extBidirBody : Turing.SetTheory.Representation.Formula := .and (.imp (.mem 0 2) (.mem 0 1)) (.imp (.mem 0 1) (.mem 0 2))
-def extNormal : Turing.SetTheory.Representation.Formula := .all (.all (.and
+def extBidirBody : Turing.Logic.Membership.Formula := .and (.imp (.mem 0 2) (.mem 0 1)) (.imp (.mem 0 1) (.mem 0 2))
+def extNormal : Turing.Logic.Membership.Formula := .all (.all (.and
  (.imp (.eq 1 0) (.all extBidirBody)) (.imp (.all extBidirBody) (.eq 1 0))))
 
 theorem extensionality_equiv (Γ : Context) :
@@ -59,13 +64,13 @@ theorem nd_ext_normal {Γ : Context} (ctx : EqualityContext Γ) (he : fixedExt �
 
 def extensionalitySourceContext : Context := fixedExt :: equalitySourceContext
 
-theorem source_bstExtensionality : SourceTheorem (axiomSource bstExtensionality) := by
+theorem source_bstExtensionality : Turing.Theory.ZF.Provable (axiomSource bstExtensionality) := by
  have hc : EqualityContext extensionalitySourceContext := equalitySourceContext_exact.cons _
  have hp := nd_ext_normal hc (by simp [extensionalitySourceContext])
  refine ⟨extensionalitySourceContext,?_,ND.ie (extensionality_equiv _).2 hp⟩
  intro p hp
  rcases List.mem_cons.mp hp with rfl | hp
- · exact Or.inl (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom])
+ · exact Or.inl (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom])
  · exact equalitySourceContext_in_zfr p hp
 
 end Turing.SetTheory.Representation.FoundationBridge

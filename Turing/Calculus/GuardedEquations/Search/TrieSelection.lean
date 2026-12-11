@@ -5,15 +5,17 @@ public import Turing.Search.Compiler.Dispatch
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (LineRuns selectBranch selectBranch_exists
-  selectBranch_map selectBranch_mem selectBranch_exact dec_zero dec_pos run_break then_normal block)
+open Turing.Compiler.Source (LineRuns selectBranch selectBranch_exists selectBranch_map selectBranch_mem selectBranch_exact dec_zero dec_pos run_break then_normal block)
 open Turing.Equations.Guarded.Templates (Instruction)
 
+omit [RegisterLayout Reg] in
 /-- Saturation follows the final branch and leaves any surplus selector
 in the counter, including the shared goal counter. -/
-theorem run_dispatchBy (counter : Register) (ps : List Program) (s : Store)
-    {p : Program} {r : Nat} {t : Store}
+theorem run_dispatchBy (counter : Reg) (ps : List (Program Reg)) (s : (Store Nat Reg))
+    {p : (Program Reg)} {r : Nat} {t : (Store Nat Reg)}
     (chosen : selectBranch ps (s counter) = some (p,r))
     (run : Executes p (s.set counter r) .normal t) :
     Executes (dispatchBy counter ps) s .normal t := by
@@ -46,42 +48,48 @@ theorem run_dispatchBy (counter : Register) (ps : List Program) (s : Store)
 
 /-- These are the registers observed by a template instruction. Branch
 selection may consume the proof suffix and alter either scratch counter. -/
-structure FrontBounds (s t : Store) : Prop where
+structure FrontBounds (s t : (Store Nat Reg)) : Prop where
   left : t fr = s fr
   right : t lv = s lv
   dictionary : t dc = s dc
   marker : t gues = s gues
   word : t np = s np
-  unused : t 11 = s 11
+  frame : ∀ r, Unassigned r → t r = s r
 
-theorem FrontBounds.refl (s : Store) : FrontBounds s s := ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
+omit [DecidableEq Reg] in
+theorem FrontBounds.refl (s : (Store Nat Reg)) : FrontBounds s s := ⟨rfl,rfl,rfl,rfl,rfl,fun _ _ => rfl⟩
 
-theorem FrontBounds.trans {s t u : Store} (st : FrontBounds s t) (tu : FrontBounds t u) :
+omit [DecidableEq Reg] in
+theorem FrontBounds.trans {s t u : (Store Nat Reg)} (st : FrontBounds s t) (tu : FrontBounds t u) :
     FrontBounds s u := ⟨tu.left.trans st.left,tu.right.trans st.right,tu.dictionary.trans st.dictionary,
-      tu.marker.trans st.marker,tu.word.trans st.word,tu.unused.trans st.unused⟩
+      tu.marker.trans st.marker,tu.word.trans st.word,fun r outside => (tu.frame r outside).trans (st.frame r outside)⟩
 
-theorem instruction_observe (i : Instruction) {s t : Store} (bounds : FrontBounds s t) :
+theorem instruction_observe (i : Instruction) {s t : (Store Nat Reg)} (bounds : FrontBounds s t) :
     FrontBounds (instructionEffect i s) (instructionEffect i t) := by
   cases i <;> constructor <;>
     simp [instructionEffect,literalEffect,captureEffect,Store.set,fr,lv,dc,gues,np,goal,tmp,
-      bounds.left,bounds.right,bounds.dictionary,bounds.marker,bounds.word,bounds.unused]
+      bounds.left,bounds.right,bounds.dictionary,bounds.marker,bounds.word]
+  all_goals
+    intro r outside
+    simpa [instructionEffect,literalEffect,captureEffect,Store.set,fr,lv,gues,goal,tmp,outside] using bounds.frame r outside
 
-theorem instruction_pending (i : Instruction) (s : Store) : instructionEffect i s pl = s pl := by
+theorem instruction_pending (i : Instruction) (s : (Store Nat Reg)) : instructionEffect i s pl = s pl := by
   cases i <;> simp [instructionEffect,literalEffect,captureEffect,Store.set,fr,lv,dc,gues,pl,goal,tmp]
 
-theorem instruction_unused (i : Instruction) (s : Store) : instructionEffect i s 11 = s 11 := by
-  cases i <;> simp [instructionEffect,literalEffect,captureEffect,Store.set,fr,lv,gues,goal,tmp]
+theorem instruction_frame (i : Instruction) (s : Store Nat Reg) (r : Reg) (outside : Unassigned r) :
+    instructionEffect i s r = s r := by
+  cases i <;> simp [instructionEffect,literalEffect,captureEffect,Store.set,fr,lv,gues,goal,tmp,outside]
 
-def instructionsEffect (is : List Instruction) (s : Store) : Store :=
+def instructionsEffect (is : List Instruction) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   is.foldl (fun state i => instructionEffect i state) s
 
-theorem instructions_observe (is : List Instruction) {s t : Store} (bounds : FrontBounds s t) :
+theorem instructions_observe (is : List Instruction) {s t : (Store Nat Reg)} (bounds : FrontBounds s t) :
     FrontBounds (instructionsEffect is s) (instructionsEffect is t) := by
   induction is generalizing s t with
   | nil => exact bounds
   | cons i rest ih => exact ih (instruction_observe i bounds)
 
-theorem instructions_pending (is : List Instruction) (s : Store) :
+theorem instructions_pending (is : List Instruction) (s : (Store Nat Reg)) :
     instructionsEffect is s pl = s pl := by
   induction is generalizing s with
   | nil => rfl
@@ -89,15 +97,15 @@ theorem instructions_pending (is : List Instruction) (s : Store) :
     change instructionsEffect rest (instructionEffect i s) pl = s pl
     rw [ih,instruction_pending]
 
-theorem instructions_unused (is : List Instruction) (s : Store) :
-    instructionsEffect is s 11 = s 11 := by
+theorem instructions_frame (is : List Instruction) (s : Store Nat Reg) (r : Reg) (outside : Unassigned r) :
+    instructionsEffect is s r = s r := by
   induction is generalizing s with
   | nil => rfl
   | cons i rest ih =>
-    change instructionsEffect rest (instructionEffect i s) 11 = s 11
-    rw [ih,instruction_unused]
+    change instructionsEffect rest (instructionEffect i s) r = s r
+    rw [ih,instruction_frame i s r outside]
 
-theorem instructions_run (is : List Instruction) (s : Store) (ready : Scratch s) :
+theorem instructions_run (is : List Instruction) (s : (Store Nat Reg)) (ready : Scratch s) :
     LineRuns (is.map instruction) s (instructionsEffect is s) ∧ Scratch (instructionsEffect is s) := by
   induction is generalizing s with
   | nil => exact ⟨.nil,ready⟩
@@ -109,21 +117,21 @@ private theorem select_pending (x : Nat) : (Turing.Encoding.Pairing.Cantor.unpai
   simpa only [Turing.Encoding.Pairing.Cantor.pair_unpair] using
     (Turing.Encoding.Pairing.Cantor.right_le (Turing.Encoding.Pairing.Cantor.unpair x).1 (Turing.Encoding.Pairing.Cantor.unpair x).2)
 
-structure Choice (keys : List (Option Instruction)) (branches : Option Instruction → List Program)
-    (source : Store) where
+structure Choice (keys : List (Option Instruction)) (branches : Option Instruction → List (Program Reg))
+    (source : (Store Nat Reg)) where
   key : Option Instruction
-  start : Store
+  start : (Store Nat Reg)
   member : key ∈ keys
   scratch : Scratch start
   observed : FrontBounds source start
   pending : start pl ≤ source pl
-  execute : ∀ {t : Store}, LineRuns (branches key) start t →
+  execute : ∀ {t : (Store Nat Reg)}, LineRuns (branches key) start t →
     LineRuns (choose keys branches) source t
 
 /-- Interpret the two branch implementations at the physical counters.
 No assumption is made about a saturated selector. -/
-theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instruction → List Program)
-    (s : Store) (ready : Scratch s) (nonempty : keys ≠ []) :
+theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instruction → List (Program Reg))
+    (s : (Store Nat Reg)) (ready : Scratch s) (nonempty : keys ≠ []) :
     Nonempty (Choice keys branches s) := by
   cases keys with
   | nil => exact (nonempty rfl).elim
@@ -143,6 +151,8 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
           by simpa [start,Store.set,tmp,u] using ready.auxiliaryEmpty⟩
         have fields : FrontBounds s start := by
           constructor <;> simp [start,Store.set,tmp,fr,lv,dc,gues,np]
+          intro r outside
+          simp [start,Store.set,tmp,outside]
         have number : start pl ≤ s pl := by simp [start,Store.set,tmp,pl]
         have member : key ∈ [first, second] := selectBranch_mem found
         refine ⟨⟨key,start,member,good,fields,number,?_⟩⟩
@@ -154,7 +164,7 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
           using LineRuns.cons dispatch .nil
       · let field := Turing.Encoding.Pairing.Cantor.unpair (s pl)
         let loaded := (s.set pl field.2).set goal (s goal+field.1)
-        have read := run_read (target := goal) (by decide) (by decide) s
+        have read := run_read (target := goal) (by simp) (by simp) s
           ready.tokenEmpty ready.auxiliaryEmpty
         obtain ⟨key,value,found⟩ := selectBranch_exists (first::second::rest) (loaded goal) (by simp)
         let start := loaded.set goal value
@@ -164,6 +174,8 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
           by simpa [start,loaded,Store.set,goal,pl,u] using ready.auxiliaryEmpty⟩
         have fields : FrontBounds s start := by
           constructor <;> simp [start,loaded,Store.set,goal,pl,fr,lv,dc,gues,np]
+          intro r outside
+          simp [start,loaded,Store.set,goal,pl,outside]
         have number : start pl ≤ s pl := by
           simpa [start,loaded,Store.set,goal,pl,field] using select_pending (s pl)
         refine ⟨⟨key,start,selectBranch_mem found,good,fields,number,?_⟩⟩

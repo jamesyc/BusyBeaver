@@ -4,39 +4,55 @@ public import Turing.Search.Compiler.Program
 namespace Turing.Equational.SearchProgram
 open Turing.Compiler
 
-/-- Physical slots used by the guarded-equation backend. -/
-abbrev np : Register := 0
-abbrev pl : Register := 1
-abbrev goal : Register := 2
-abbrev fr : Register := 3
-abbrev gues : Register := 4
-abbrev lv : Register := 5
-abbrev dc : Register := 6
-abbrev u : Register := 7
-abbrev tmp : Register := 8
-abbrev tok : Register := 9
-abbrev expected : Register := 10
-
-/-- Register roles of the guarded equation-search compiler. One backend slot is unused. -/
+/-- Logical roles used by the guarded-equation search algorithm. No physical
+register indices or register-file cardinality are part of these roles. -/
 inductive RegisterRole
   | trialIndex | payload | goal | incumbent | guess | contextWord | dictionary
   | auxiliary | scratch | token | expected
   deriving DecidableEq, Repr
 
-def RegisterRole.physical : RegisterRole → Register
-  | .trialIndex => np
-  | .payload => pl
-  | .goal => SearchProgram.goal
-  | .incumbent => fr
-  | .guess => gues
-  | .contextWord => lv
-  | .dictionary => dc
-  | .auxiliary => u
-  | .scratch => tmp
-  | .token => tok
-  | .expected => SearchProgram.expected
+/-- A client supplies distinct registers for the algorithm's logical roles.
+Other registers form an unrestricted frame; no spare register is required. -/
+class RegisterLayout (Reg : outParam Type) where
+  register : RegisterRole → Reg
+  injective : ∀ {a b}, register a = register b → a = b
 
-theorem RegisterRole.physical_injective {a b : RegisterRole} (h : a.physical = b.physical) : a = b := by
-  cases a <;> cases b <;> revert h <;> decide
+variable {Reg : Type} [RegisterLayout Reg]
+
+@[simp] theorem RegisterLayout.register_eq_iff (a b : RegisterRole) :
+    (register a : Reg) = register b ↔ a = b :=
+  ⟨RegisterLayout.injective, congrArg RegisterLayout.register⟩
+
+@[simp] abbrev np : Reg := RegisterLayout.register .trialIndex
+@[simp] abbrev pl : Reg := RegisterLayout.register .payload
+@[simp] abbrev goal : Reg := RegisterLayout.register .goal
+@[simp] abbrev fr : Reg := RegisterLayout.register .incumbent
+@[simp] abbrev gues : Reg := RegisterLayout.register .guess
+@[simp] abbrev lv : Reg := RegisterLayout.register .contextWord
+@[simp] abbrev dc : Reg := RegisterLayout.register .dictionary
+@[simp] abbrev u : Reg := RegisterLayout.register .auxiliary
+@[simp] abbrev tmp : Reg := RegisterLayout.register .scratch
+@[simp] abbrev tok : Reg := RegisterLayout.register .token
+@[simp] abbrev expected : Reg := RegisterLayout.register .expected
+
+/-- A register outside the role assignment. -/
+def Unassigned (r : Reg) : Prop := ∀ role, r ≠ RegisterLayout.register role
+
+@[simp] theorem Unassigned.ne_role {r : Reg} (outside : Unassigned r) (role : RegisterRole) :
+    r ≠ RegisterLayout.register role := outside role
+
+/-- The frame invariant used when comparing a completed search with a reset store. -/
+def ClearedFrame {V : Type} [OfNat V 0] (s : Store V Reg) : Prop :=
+  ∀ r, Unassigned r → s r = 0
+
+theorem store_ext_roles {V : Type} (s t : Store V Reg)
+    (roles : ∀ role, s (RegisterLayout.register role) = t (RegisterLayout.register role))
+    (frame : ∀ r, Unassigned r → s r = t r) : s = t := by
+  classical
+  funext r
+  by_cases assigned : ∃ role, r = RegisterLayout.register role
+  · obtain ⟨role, rfl⟩ := assigned
+    exact roles role
+  · exact frame r (fun role same => assigned ⟨role, same⟩)
 
 end Turing.Equational.SearchProgram

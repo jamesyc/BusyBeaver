@@ -7,6 +7,10 @@ public import Turing.SetTheory.Recursion.FoundationGraphIteration
 /-! Constructible representatives and their evaluation under the witness. -/
 @[expose] public section
 
+open Turing.SetTheory.Recursion (functionFromRelation)
+
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

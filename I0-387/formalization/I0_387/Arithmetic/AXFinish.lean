@@ -3,6 +3,8 @@ public import I0_387.Arithmetic.Equality
 public import I0_387.Arithmetic.Stack
 public import I0_387.SourceControl
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! AX's two freshness guards consume the three parameter counters and

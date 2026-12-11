@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Order.DefinableOrderType
 public import Turing.SetTheory.Membership.Cardinal
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -18,7 +20,7 @@ abbrev Injects (source target : V) :=
   Turing.SetTheory.Membership.Injects N.mem source target
 
 theorem injection_restrict {source target graph a b : V} (f : N.Injection source target graph)
-    (sub : N.Subset a source) (sub' : ∀ x y, N.mem x a → Internal.At N.mem graph x y → N.mem y b) :
+    (sub : N.Subset a source) (sub' : ∀ x y, N.mem x a → Turing.SetTheory.Arithmetic.At N.mem graph x y → N.mem y b) :
     N.Injects a b := by
   let g := N.restrictGraph graph a
   have restr := N.restricts_canonical graph a
@@ -30,12 +32,12 @@ theorem injection_restrict {source target graph a b : V} (f : N.Injection source
 injection is itself a coded set relation. -/
 theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a X f) :
     ∃ r, N.Subset r (N.power (N.power X)) ∧
-      N.WellOrderOn (Internal.At N.mem r) (N.range f) ∧
-        N.OrderType (Internal.At N.mem r) (N.range f) a := by
+      N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) (N.range f) ∧
+        N.OrderType (Turing.SetTheory.Arithmetic.At N.mem r) (N.range f) a := by
   let E := N.mem
   let pred := fun s : Nat → V =>
-    ∃ x y l r, Internal.OrderedPair E l r (s 0) ∧ Internal.At E (s 1) x l ∧
-      Internal.At E (s 1) y r ∧ E x y
+    ∃ x y l r, Turing.SetTheory.Arithmetic.OrderedPair E l r (s 0) ∧ Turing.SetTheory.Arithmetic.At E (s 1) x l ∧
+      Turing.SetTheory.Arithmetic.At E (s 1) y r ∧ E x y
   have formula : N.square.Definable 2 pred := by
     have pair := Definable.orderedPair (N := N) (n := 6) (i := 1) (j := 0) (k := 4)
       (by decide) (by decide) (by decide)
@@ -46,8 +48,8 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
     have order := Definable.mem (N := N) (n := 6) (i := 3) (j := 2) (by decide) (by decide)
     exact Definable.ex (Definable.ex (Definable.ex (Definable.ex (pair.and (first.and (next.and order))))))
   obtain ⟨r, meaning⟩ := N.separate [] formula (N.power (N.power X)) f
-  have rSpec (l u : V) : Internal.At E r l u ↔
-      ∃ x y, Internal.At E f x l ∧ Internal.At E f y u ∧ E x y := by
+  have rSpec (l u : V) : Turing.SetTheory.Arithmetic.At E r l u ↔
+      ∃ x y, Turing.SetTheory.Arithmetic.At E f x l ∧ Turing.SetTheory.Arithmetic.At E f y u ∧ E x y := by
     rw [N.at_pair, meaning]
     constructor
     · rintro ⟨_, x, y, l', r', pair, first, next, before⟩
@@ -57,12 +59,12 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
       exact ⟨N.orderedPair_bound (inj.into x l left) (inj.into y u right), x, y, l, u,
         N.orderedPair_intro l u, left, right, before⟩
   let range := N.range f
-  let inverse := fun s : Nat → V => Internal.At E (s 2) (s 1) (s 0)
+  let inverse := fun s : Nat → V => Turing.SetTheory.Arithmetic.At E (s 2) (s 1) (s 0)
   have described : N.square.Definable 3 inverse :=
     Definable.graphValue (N := N) (i := 2) (j := 1) (k := 0) (by decide) (by decide) (by decide)
   obtain ⟨g, gOn, gSpec⟩ := N.functionOf [f] described
     (fun x y z hy hz => inj.unique y z x hy hz) range (fun x hx => (N.mem_range f x).mp hx)
-  have gValues (x y : V) : Internal.At E g x y ↔ Internal.At E f y x := by
+  have gValues (x y : V) : Turing.SetTheory.Arithmetic.At E g x y ↔ Turing.SetTheory.Arithmetic.At E f y x := by
     refine (gSpec x y).trans ?_
     exact ⟨And.right, fun h => ⟨(N.mem_range _ _).mpr ⟨y, h⟩, h⟩⟩
   have gOnto : N.IsRange g a := by
@@ -73,8 +75,8 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
       exact ⟨x, (gValues x y).mpr atF⟩
     · rintro ⟨x, h⟩
       exact SetRecursion.at_domain inj.functionOn ((gValues _ _).mp h)
-  have relEquiv (x y l u : V) (gx : Internal.At E g l x) (gy : Internal.At E g u y) :
-      Internal.At E r l u ↔ E x y := by
+  have relEquiv (x y l u : V) (gx : Turing.SetTheory.Arithmetic.At E g l x) (gy : Turing.SetTheory.Arithmetic.At E g u y) :
+      Turing.SetTheory.Arithmetic.At E r l u ↔ E x y := by
     let left := (gValues _ _).mp gx
     let right := (gValues _ _).mp gy
     refine (rSpec l u).trans ⟨?_, fun h => ⟨x, y, left, right, h⟩⟩
@@ -82,9 +84,9 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
     have sameX := inj.unique x' x l hLeft left
     have sameY := inj.unique y' y u hRight right
     exact sameX ▸ sameY ▸ order
-  have gInv {x y : V} (hx : Internal.At E g x y) : E y a :=
+  have gInv {x y : V} (hx : Turing.SetTheory.Arithmetic.At E g x y) : E y a :=
     (gOnto y).mpr ⟨x, hx⟩
-  have ordered : N.WellOrderOn (Internal.At E r) range := by
+  have ordered : N.WellOrderOn (Turing.SetTheory.Arithmetic.At E r) range := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro x hx h
       obtain ⟨y, atY, _⟩ := gOn.1 x hx

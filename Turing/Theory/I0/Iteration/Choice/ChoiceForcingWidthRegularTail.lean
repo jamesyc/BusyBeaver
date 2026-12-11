@@ -5,11 +5,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularSingula
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularSmall
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}
 variable (tr : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)
@@ -33,10 +35,10 @@ theorem closed_tail_preserves_bound (α : Ordinal V) (θ : V) (dc : HistoryChoic
   exact ⟨j.toEmbedding b,(j.mem_iff _ _).mpr hb,exactRange.symm ▸ j.map_subset cap⟩
 
 private def boundDef : SetTheorySemisentence 2 :=
-  “a θ. ∀ f, !I0Theory.functionGraph f θ a → ∃ b ∈ θ, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
+  “a θ. ∀ f, !Turing.SetTheory.Graphs.functionGraph f θ a → ∃ b ∈ θ, ∃ r, !range.dfn r f ∧ !isSubsetOf r b”
 
 private theorem bound_defines : Defined (fun v : Fin 2 → V => ∀ f ∈ v 1 ^ v 0, ∃ b ∈ v 1, range f ⊆ b) boundDef :=
-  .mk fun v => by simp [boundDef,I0Theory.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
+  .mk fun v => by simp [boundDef,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,Subset.defined_isSubsetOf.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 theorem range_bounds_equiv {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (e : V ≃ W)

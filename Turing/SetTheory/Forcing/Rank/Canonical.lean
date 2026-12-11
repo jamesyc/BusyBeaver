@@ -4,11 +4,13 @@ public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Forcing.Rank.UniqueName
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_covers cumulativeLevel_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_covers cumulativeLevel_defines)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def hasAtDef {n : Nat} (P : SetTheorySemisentence (n+1)) : SetTheorySemisentence (n+1) :=
@@ -112,7 +114,7 @@ theorem canonicalName_subset_level {n : Nat} (P : SetTheorySemisentence (n+1)) (
   have le : ord.toOrdinal ≤ β := le_of_not_gt fun h => least β.val h ⟨w,hw,works⟩
   intro y hy
   obtain ⟨a,ha,_,inA⟩ := (entry y).mp hy
-  exact (RankStage.level_transitive β).transitive _ (Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono le _ ha) _ inA
+  exact (Turing.SetTheory.Rank.level_transitive β).transitive _ (Turing.SetTheory.Rank.cumulativeLevel_mono le _ ha) _ inA
 
 /-- The canonical union uses exactly the candidates in the first rank
 in which one exists. -/

@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Lists.MemberStepGraph
+
+open Turing.Encoding.Lists (listConsGraph listConsGraph_eval listHeadGraph listHeadGraph_eval listTailGraph listTailGraph_eval modelListCons modelListHead modelListHead_cons modelListTail modelListTail_cons modelListTail_lt)
 @[expose] public section
 namespace Turing.Encoding.Lists
 open Turing.Arithmetic.Definability
@@ -58,10 +60,3 @@ lemma appendGraph_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelListAppend (M :=
  rw [Matrix.fun_eq_vec_three v]
  exact appendGraph_eval _ _ _
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (appendStepGraph appendStepGraph_eval appendStepGraph_total appendHistory modelListAppend
-   modelListAppend_step modelListAppend_lookup modelListAppend_zero modelListAppend_cons
-   appendGraph appendGraph_eval appendGraph_defined)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

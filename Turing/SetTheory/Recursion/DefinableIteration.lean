@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Classes.Coded.Hierarchy
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -42,4 +44,4 @@ theorem definable_iteration (seed : V) (f : V → V) (defined : ℒₛₑₜ-fun
     rw [read _ next]
     simp [step, attempt.1.lh_restrict subset, nonzero, union_successor (IsOrdinal.nat hn), current]
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

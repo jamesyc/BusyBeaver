@@ -4,14 +4,20 @@ public import Turing.SetTheory.Classes.Coded.StageRecursion
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel relativeConstructibleStage)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
-open RelativeHierarchy RankStage
-open Turing.SetTheory.Graphs.DefinableClosure (coverSelfCode coverOrdinalCode coverBaseCode coverSelfCodeDef coverOrdinalCodeDef coverBaseCodeDef coverSelfCode_defines coverOrdinalCode_defines coverBaseCode_defines coverSelfCode_spec coverOrdinalCode_spec coverBaseCode_spec CoverCode tupleUniverse_eq_histories)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
+open Turing.SetTheory.Graphs.DefinableClosure (coverSelfCode coverOrdinalCode coverBaseCode coverSelfCodeDef coverOrdinalCodeDef coverBaseCodeDef coverSelfCode_defines coverOrdinalCode_defines coverBaseCode_defines coverSelfCode_spec coverOrdinalCode_spec coverBaseCode_spec tupleUniverse_eq_histories)
+open Turing.SetTheory.Choice (CoverCode)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -45,7 +51,7 @@ theorem canonical_stage_inputs_unique {C data first data' first' : V}
   exact ⟨d.trans d'.symm, b.trans b'.symm⟩
 
 theorem Witness.canonical_stage_inputs {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     ∃ data first : ConstructiblePoint X, CanonicalStageInputs C data first ∧
@@ -75,14 +81,14 @@ theorem Witness.canonical_stage_inputs {height κ W X U graph : V}
     change (∅ : V) ∈ X
     rw [w.carrier]
     change (∅ : V) ∈ cumulativeLevel (γ.succ : V)
-    rw [level_succ γ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ γ, mem_power_iff]
     exact empty_subset _
   have populated : IsNonempty C := ⟨⟨∅, class_mem C.property inhabited⟩, inhabited⟩
   have tupleCover : CoverCode C (tupleUniverse C) (⟨(ω : Point),histories⟩ₖ : Point) := by
     rw [tupleUniverse_eq_histories]
     simp only [CoverCode, kpair.π₁_kpair, kpair.π₂_kpair]
     exact ⟨IsOrdinal.ω, historiesFn, historiesOnto⟩
-  have transitive : IsTransitive X := w.carrier.symm ▸ level_transitive γ.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   let initial : Point := ⟨relativeConstructibleStage X (∅ : V), stage_in_class X ⊥⟩
   have initialRead : initial = insert C C := by
     apply Subtype.ext
@@ -118,7 +124,7 @@ theorem canonicalStageRead_defines : Defined (fun v : Fin 5 → V =>
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 theorem Witness.canonical_stage_read_unique {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∀ {index c i x y : ConstructiblePoint X}, IsOrdinal index →
       CanonicalStageRead (carrierPoint X) index c i x → CanonicalStageRead (carrierPoint X) index c i y → x = y := by
@@ -141,7 +147,7 @@ theorem Witness.canonical_stage_read_unique {height κ W X U graph : V}
 /-- In the constructible model every element is determined by a
 carrier element and two ordinal parameters using one fixed formula. -/
 theorem Witness.constructible_elements_defined_by_ordinals {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∀ x : ConstructiblePoint X, ∃ index i : ConstructiblePoint X,
       IsOrdinal index ∧ IsOrdinal i ∧ ∃ c ∈ carrierPoint X,

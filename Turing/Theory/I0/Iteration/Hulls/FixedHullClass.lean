@@ -1,13 +1,18 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullFormula
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleDef relativeConstructible_defines relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Classes (relativeConstructibleDef relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -52,7 +57,7 @@ theorem fixed_hull_support_val {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] 
 
 /-- Each fixed parameter and all carrier elements lie in a common fixed hull. -/
 theorem Witness.fixed_hull_contains_parameters {height κ W X U graph history square p : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (fixed : CommonFixedPoint X history p) :
     ∀ x ∈ insert p (insert X X), FixedHullMember X history x := by
@@ -69,7 +74,7 @@ theorem Witness.fixed_hull_contains_parameters {height κ W X U graph history sq
   exact fun x hx => ⟨β.val, p, ⟨β.ordinal, indexFixed⟩, fixed, subset_definableHull includes x hx⟩
 
 theorem Witness.fixed_hull_contains_base {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) :
     ∀ a ∈ insert X X, FixedHullMember X history a := by
@@ -93,9 +98,8 @@ theorem Witness.maps_fixed_hull_class {height κ W X graph history n x y : V}
   let S := relativeConstructibleStage C index
   let D := insert support (insert C C)
   let H := definableHull D S
-  have carrierTransitive : IsTransitive X := state.carrier.symm ▸ RankStage.level_transitive state.heightOrdinal.toOrdinal.succ
-  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.stage_val C carrierTransitive (class_ordinal X)
-    (definableSubsets_val (P := RelativeConstructible X)) α
+  have carrierTransitive : IsTransitive X := state.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive state.heightOrdinal.toOrdinal.succ
+  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.coded_stage_val_at_ambient_ordinal C carrierTransitive (class_ordinal X) α
   have readD : D.val = insert p (insert X X) := fixed_hull_support_val C support
   have readH : H.val = definableHull (insert p (insert X X)) (relativeConstructibleStage X a) := by
     change (definableHull D S).val = _

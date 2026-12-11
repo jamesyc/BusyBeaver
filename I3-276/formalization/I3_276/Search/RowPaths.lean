@@ -46,13 +46,13 @@ set_option maxRecDepth 40000 in
 set_option maxHeartbeats 8000000 in
 theorem emits_row (c : Choice) : literals (events c) = c.sides.1 ++ [.reverse] ++ c.sides.2 := by cases c <;> rfl
 
-inductive Step : Event → Store → Store → Prop
+inductive Step : Event → (Store Nat (Fin 12)) → (Store Nat (Fin 12)) → Prop
  | emit : Runs (Search.emit i) s .normal t → Step (.emit i) s t
  | read : Runs (Search.read goal) s .normal t → Step .read s t
  | pos : s (reg (if b then tmp else goal)) ≠ 0 → Step (.test b true) s (debit s (if b then tmp else goal))
  | zero : s (reg (if b then tmp else goal)) = 0 → Step (.test b false) s s
 
-inductive Steps : List Event → Store → Store → Prop
+inductive Steps : List Event → (Store Nat (Fin 12)) → (Store Nat (Fin 12)) → Prop
  | nil : Steps [] s s
  | cons : Step e s t → Steps es t last → Steps (e::es) s last
 

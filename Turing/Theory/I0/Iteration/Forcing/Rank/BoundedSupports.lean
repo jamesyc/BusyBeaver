@@ -2,6 +2,12 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingDirectThreads
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

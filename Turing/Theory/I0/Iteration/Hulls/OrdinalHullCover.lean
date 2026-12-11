@@ -3,13 +3,15 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedChartAddresses
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullCoverage
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage mem_ofNat_iff)
-open MembershipFormula (lower lower_eval)
-open RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -31,7 +33,7 @@ private theorem ordinalSupportRead_eval (y C s c w i code n : V) : ordinalSuppor
 /-- The fixed hulls that cover the class can be chosen with an ordinal
 support. This makes every other candidate support eventually stable. -/
 theorem Witness.fixed_ordinal_hulls_cover {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (x : ConstructiblePoint X) :
     letI := class_zf X

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.LocalFormulas
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -26,8 +28,8 @@ theorem syntaxGraph_at (rows : List LocalFormula.Row) {i : Nat} (bound : i < row
   let tag := N.numeral sep.tag
   let params := N.orderedPair first second
   let value := N.orderedPair tag params
-  have graph : Internal.At N.mem (N.syntaxGraph rows) (N.numeral i) value := by
-    change Internal.At N.mem (N.listGraph (rows.map N.rowValue)) _ _
+  have graph : Turing.SetTheory.Arithmetic.At N.mem (N.syntaxGraph rows) (N.numeral i) value := by
+    change Turing.SetTheory.Arithmetic.At N.mem (N.listGraph (rows.map N.rowValue)) _ _
     have within : i < (rows.map N.rowValue).length := by simpa only [List.length_map] using bound
     refine (N.listGraph_value _ _ _).mpr ⟨⟨i,within⟩,rfl,?_⟩
     simp only [List.getElem_map]
@@ -39,7 +41,7 @@ theorem row_valid_in_model {r : LocalFormula.Row} {i : Nat} (ready : r.validAt i
       (N.numeral r.first) (N.numeral r.second) := by
   have nm {a b : Nat} (h : a < b) : N.mem (N.numeral a) (N.numeral b) :=
     (N.mem_numeral _ _).mpr ⟨a,h,rfl⟩
-  have literal {t : Nat} (eq : r.tag = t) : Internal.Numeral N.mem t (N.numeral r.tag) :=
+  have literal {t : Nat} (eq : r.tag = t) : Turing.SetTheory.Arithmetic.Numeral N.mem t (N.numeral r.tag) :=
     (N.numeral_def _ _).mpr (congrArg N.numeral eq)
   rcases ready with ⟨tag,a,b⟩ | ⟨tag,a,b⟩ | ⟨tag,a⟩ | ⟨tag,a,b⟩ | ⟨tag,a,b⟩
   · exact Or.inl ⟨literal tag,nm a,nm b⟩
@@ -48,12 +50,12 @@ theorem row_valid_in_model {r : LocalFormula.Row} {i : Nat} (ready : r.validAt i
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨literal tag,nm a,nm b⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨literal tag,nm a,nm b⟩)))
 
-theorem syntaxGraph_code {w : V} (omega : Internal.Omega N.mem w) (rows : List LocalFormula.Row)
+theorem syntaxGraph_code {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (rows : List LocalFormula.Row)
     (nonempty : 0 < rows.length) (valid : LocalFormula.WellFormed rows arity) :
     Internal.SyntaxCode N.mem w (N.numeral arity) (N.numeral rows.length) (N.syntaxGraph rows) := by
-  have window : ¬Internal.Empty N.mem (N.numeral rows.length) :=
+  have window : ¬Turing.SetTheory.Arithmetic.Empty N.mem (N.numeral rows.length) :=
     fun no => no _ ((N.mem_numeral _ _).mpr ⟨0,nonempty,rfl⟩)
-  have graph : Internal.FunctionOn N.mem (N.syntaxGraph rows) (N.numeral rows.length) := by
+  have graph : Turing.SetTheory.Arithmetic.FunctionOn N.mem (N.syntaxGraph rows) (N.numeral rows.length) := by
     simpa only [syntaxGraph,List.length_map] using N.listGraph_function (rows.map N.rowValue)
   refine ⟨N.numeral_in_omega omega arity,N.numeral_in_omega omega _,window,graph,fun i hi => ?_⟩
   obtain ⟨j,inside,eq⟩ := (N.mem_numeral _ _).mp hi
@@ -63,11 +65,11 @@ theorem syntaxGraph_code {w : V} (omega : Internal.Omega N.mem w) (rows : List L
     N.row_valid_in_model (valid j inside)⟩
 
 def ReadsAssignment (env : V) (values : Fin arity → V) : Prop :=
-  ∀ i, Internal.At N.mem env (N.numeral i.val) (values i)
+  ∀ i, Turing.SetTheory.Arithmetic.At N.mem env (N.numeral i.val) (values i)
 
 theorem assignment_values {stage env : V} (typed : Internal.FunctionInto N.mem env (N.numeral arity) stage) :
     ∃ values : Fin arity → V, N.ReadsAssignment env values ∧ ∀ i, N.mem (values i) stage := by
-  have candidates (i : Fin arity) : ∃ x, Internal.At N.mem env (N.numeral i.val) x := by
+  have candidates (i : Fin arity) : ∃ x, Turing.SetTheory.Arithmetic.At N.mem env (N.numeral i.val) x := by
     obtain ⟨x,hx,_⟩ := typed.1.1 (N.numeral i.val) ((N.mem_numeral _ _).mpr ⟨i.val,i.isLt,rfl⟩)
     exact ⟨x,hx⟩
   let values := fun i => Classical.choose (candidates i)
@@ -76,7 +78,7 @@ theorem assignment_values {stage env : V} (typed : Internal.FunctionInto N.mem e
 
 theorem assignment_at_iff {s env : V} {values : Fin arity → V}
     (typed : Internal.FunctionInto N.mem env (N.numeral arity) s) (reads : N.ReadsAssignment env values)
-    (i : Fin arity) (x : V) : Internal.At N.mem env (N.numeral i.val) x ↔ x = values i := by
+    (i : Fin arity) (x : V) : Turing.SetTheory.Arithmetic.At N.mem env (N.numeral i.val) x ↔ x = values i := by
   obtain ⟨k,_,one⟩ := typed.1.1 (N.numeral i.val) ((N.mem_numeral _ _).mpr ⟨i.val,i.isLt,rfl⟩)
   exact ⟨fun h => (one x h).trans (one (values i) (reads i)).symm,fun h => h.symm ▸ reads i⟩
 

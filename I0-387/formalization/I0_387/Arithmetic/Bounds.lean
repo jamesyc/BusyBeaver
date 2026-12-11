@@ -12,7 +12,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem finite_trace_bound (table : Nat) (last : V) :
+private theorem finite_trace_bound (table : Table) (last : V) :
     ∃ bound : V, ∀ t ≤ last, trace table t (0 : V) ≤ bound := by
   induction last using ISigma1.sigma1_succ_induction with
   | zero =>

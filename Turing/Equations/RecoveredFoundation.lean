@@ -1,13 +1,16 @@
 module
+public import Turing.Theory.ZF.Axioms
 public import Turing.SetTheory.Rank.RankedStages
 public import Turing.SetTheory.Rank.RegularRanks
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -37,7 +40,7 @@ theorem foundation (a : V) (ha : N.NonemptySet a) :
   · exact hOrd.ordered.irrefl l inBound (eq.symm ▸ kl)
   · exact SquareContext.WellOrderOn.asymm N.toSquareContext hOrd.ordered less inBound kl wrong
 
-theorem fixed_foundation (env : Nat → V) : eval N.mem fixedFoundation env := by
+theorem fixed_foundation (env : Nat → V) : eval N.mem Turing.Theory.ZF.fixedFoundation env := by
   intro a hasElem
   obtain ⟨x, hx, min⟩ := N.foundation a hasElem
   exact ⟨x, hx, min⟩

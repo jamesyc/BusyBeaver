@@ -3,6 +3,8 @@ public import Berkeley_279.Source.Data
 public import Turing.SetTheory.Graphs.GoodImages
 public import Turing.SetTheory.GateModel.FiniteAxioms
 
+open Turing.Graph (TotalStrongMultimap)
+
 /-!
 # Semantic meaning of the four actual emitted primitive formulas
 

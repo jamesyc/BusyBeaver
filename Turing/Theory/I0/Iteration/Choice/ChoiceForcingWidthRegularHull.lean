@@ -2,18 +2,23 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularClock
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem witness_hull (γ δ start : Ordinal V) (low : γ < δ) (base : start < δ)
-    (pos : ⊥ < γ) (lim : RankStatement.SuccClosed γ) (reg : RegularLength γ.val)
-    (big : Iteration.Inaccessible δ.val) (closed : RankStatement.SuccClosed δ)
+    (pos : ⊥ < γ) (lim : Turing.SetTheory.Rank.SuccClosed γ) (reg : RegularLength γ.val)
+    (big : Iteration.Inaccessible δ.val) (closed : Turing.SetTheory.Rank.SuccClosed δ)
     (R : V → V → Prop) (defined : ℒₛₑₜ-relation[V] R) :
-    ∃ σ : Ordinal V, start < σ ∧ σ < δ ∧ RankStatement.SuccClosed σ ∧
+    ∃ σ : Ordinal V, start < σ ∧ σ < δ ∧ Turing.SetTheory.Rank.SuccClosed σ ∧
       (∀ a ∈ γ.val, ∀ f ∈ σ.val ^ a, ∃ b ∈ σ.val, range f ⊆ b) ∧
       ∀ x ∈ cumulativeLevel σ.val, (∃ y ∈ cumulativeLevel δ.val, R x y) →
         ∃ y ∈ cumulativeLevel σ.val, R x y := by

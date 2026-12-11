@@ -2,11 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCritical
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
-open Turing.SetTheory.Coding.ZFModel (domainMem cumulativeLevel cumulativeLevel_defines cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
-open MembershipFormula
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.MembershipFormula
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 private def slots {n : Nat} : Fin ((n+1)+1) → Fin ((n+2)+1) :=

@@ -1,17 +1,19 @@
 module
 public import Turing.SetTheory.Classes.TruthSets
 public import Turing.SetTheory.Classes.SyntaxModel
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
-theorem active_truthSet_exists {w arity count rows stage : V} (hw : Internal.Omega N.mem w)
+theorem active_truthSet_exists {w arity count rows stage : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (wActive : N.square.activePoint w) (stageActive : N.square.activePoint stage)
     (code : Internal.SyntaxCode N.mem w arity count rows) :
     ∃ sat, N.square.activePoint sat ∧ Internal.TruthSet N.mem arity count rows stage sat := by
@@ -30,7 +32,7 @@ theorem absolute_functionInto (f d r : N.Active) :
   · exact fun h x hx y hy => h x.val hx y.val ((N.absolute_at _ _ _).mp hy)
 
 theorem absolute_numeral (n : Nat) (a : N.Active) :
-    Internal.Numeral N.localMem n a ↔ Internal.Numeral N.mem n a.val := by
+    Turing.SetTheory.Arithmetic.Numeral N.localMem n a ↔ Turing.SetTheory.Arithmetic.Numeral N.mem n a.val := by
   induction n generalizing a with
   | zero => exact N.absolute_empty a
   | succ n ih =>
@@ -113,8 +115,8 @@ theorem absolute_atomic {P : N.Active → N.Active → Prop} {Q : V → V → Pr
     exact ⟨x', y', (N.absolute_at _ _ _).mpr ax, (N.absolute_at _ _ _).mpr by_, (describes x' y').mpr h⟩
 
 theorem absolute_rowTruth (a s sat env t x y : N.Active) :
-    Internal.RowTruth N.localMem (Internal.At N.localMem sat) a s env t x y ↔
-      Internal.RowTruth N.mem (Internal.At N.mem sat.val) a.val s.val env.val t.val x.val y.val := by
+    Internal.RowTruth N.localMem (Turing.SetTheory.Arithmetic.At N.localMem sat) a s env t x y ↔
+      Internal.RowTruth N.mem (Turing.SetTheory.Arithmetic.At N.mem sat.val) a.val s.val env.val t.val x.val y.val := by
   unfold Internal.RowTruth
   have equality := N.absolute_atomic (P := Eq) (Q := Eq)
     (fun _ _ => ⟨congrArg Subtype.val, Subtype.ext⟩) env x y

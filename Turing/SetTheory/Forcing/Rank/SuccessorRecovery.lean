@@ -2,8 +2,10 @@ module
 public import Turing.SetTheory.Forcing.Rank.SuccessorTail
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {Q o A one : V}

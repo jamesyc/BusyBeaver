@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Square.SquareAxioms
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -116,7 +118,7 @@ theorem complement_value {r : Relation Point} (top : S.LocalValue S.localTop) (h
 structure LocalClosure (S : SquareRepresentation M Point) : Prop where
   transitive : ∀ {x y}, S.localSeed x y → S.activePoint x
   pairs : ∀ {x y}, S.activePoint x → S.activePoint y →
-    ∃ p, S.activePoint p ∧ Turing.Logic.FirstOrder.Internal.Pair (S.rel (M.constant .E)) x y p
+    ∃ p, S.activePoint p ∧ Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) x y p
 
 theorem top_value (closed : LocalClosure S) : S.LocalValue S.localTop := by
   have joint (x y : Point) : (∃ z, S.localSeed x z ∧ S.localSeed y z) ↔ S.localTop x y := by

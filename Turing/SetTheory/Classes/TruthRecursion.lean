@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.DefinableTruth
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -20,8 +22,8 @@ noncomputable def truthKey (data : TruthInput V) : V :=
   N.orderedPair data.space (N.orderedPair data.rows (N.orderedPair data.arity data.stage))
 
 def ReadsTruthKey (key : V) (data : TruthInput V) : Prop :=
-  ∃ rest last, Internal.OrderedPair N.mem data.space rest key ∧
-    Internal.OrderedPair N.mem data.rows last rest ∧ Internal.OrderedPair N.mem data.arity data.stage last
+  ∃ rest last, Turing.SetTheory.Arithmetic.OrderedPair N.mem data.space rest key ∧
+    Turing.SetTheory.Arithmetic.OrderedPair N.mem data.rows last rest ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem data.arity data.stage last
 
 theorem reads_truthKey (data : TruthInput V) : N.ReadsTruthKey (N.truthKey data) data :=
   ⟨_, _, N.orderedPair_intro _ _, N.orderedPair_intro _ _, N.orderedPair_intro _ _⟩
@@ -40,7 +42,7 @@ theorem truthKey_unique {key : V} {a b : TruthInput V} (ha : N.ReadsTruthKey key
   simp_all
 
 def FamilyTruth (family row env : V) : Prop :=
-  ∃ trueAssignments, Internal.At N.mem family row trueAssignments ∧ N.mem env trueAssignments
+  ∃ trueAssignments, Turing.SetTheory.Arithmetic.At N.mem family row trueAssignments ∧ N.mem env trueAssignments
 
 theorem familyTruth_definable : Definable.Relation3 N (N.FamilyTruth) := by
   intro n i j k hi hj hk

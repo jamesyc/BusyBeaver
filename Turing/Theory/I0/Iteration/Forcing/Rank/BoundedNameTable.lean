@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularBounds
 public import Turing.Theory.I0.Iteration.Forcing.Rank.NameLedger
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open RankForcing RankStage Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def poolReads (A i W C steps cuts : V) : Prop :=
@@ -28,7 +32,7 @@ private theorem pool_defines : Defined (fun v : Fin 6 → V => poolReads (v 0) (
 /-- Use the same ordinal for the prefix and for its name pool. The
 uniform ledger is in the ground, so later rank induction can read its
 checked image internally in the full model. -/
-theorem bounded_name_table (height : Ordinal V) (closed : RankStatement.SuccClosed height) (steps cuts : V)
+theorem bounded_name_table (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height) (steps cuts : V)
     (bound : ∀ i : Ordinal V, i < height → ∃ δ : Ordinal V,
       i < δ ∧ δ < height ∧ Inaccessible δ.val ∧ limitPoset steps cuts i.val ∈ cumulativeLevel δ.val) :
     ∃ T ∈ cumulativeLevel height.val ^ height.val,
@@ -52,19 +56,19 @@ theorem bounded_name_table (height : Ordinal V) (closed : RankStatement.SuccClos
     exact cumulativeLevel_mono dh.le _ (rankNames_small δ dc reg smallQ a (lt_of_le_of_lt ai id))
   have qSub (i : Ordinal V) (hi : i < height) : limitPoset steps cuts i.val ⊆ W := by
     obtain ⟨δ,_,dh,_,smallQ⟩ := bound i hi
-    exact (level_transitive height).transitive _ (cumulativeLevel_mono dh.le _ smallQ)
+    exact (Turing.SetTheory.Rank.level_transitive height).transitive _ (cumulativeLevel_mono dh.le _ smallQ)
   have pair : ∀ x ∈ W, ∀ y ∈ W, (⟨x,y⟩ₖ : V) ∈ W := fun _ hx _ hy => pair_at_limit height closed hx hy
   have read (i : Ordinal V) (hi : i < height) (A : V) :
       pred i.val A ↔ A = rankNames (limitPoset steps cuts i.val) i.val := by
     constructor
     · rintro ⟨l,ledger,rfl⟩
-      exact rankNameLedger_correct i rfl (level_transitive height) (qSub i hi) pair ledger _ i.lt_succ
+      exact rankNameLedger_correct i rfl (Turing.SetTheory.Rank.level_transitive height) (qSub i hi) pair ledger _ i.lt_succ
     · rintro rfl
       obtain ⟨l,ledger⟩ := rankNameLedger_exists W (limitPoset steps cuts i.val) i
-        (fun a ha => (level_transitive height).transitive _
+        (fun a ha => (Turing.SetTheory.Rank.level_transitive height).transitive _
           (small i hi (i.ordinal.of_mem ha).toOrdinal (le_of_lt (show (i.ordinal.of_mem ha).toOrdinal < i from ha))))
-        ((level_transitive height).transitive _ (small i hi i le_rfl))
-      exact ⟨l,ledger,(rankNameLedger_correct i rfl (level_transitive height) (qSub i hi) pair ledger _ i.lt_succ).symm⟩
+        ((Turing.SetTheory.Rank.level_transitive height).transitive _ (small i hi i le_rfl))
+      exact ⟨l,ledger,(rankNameLedger_correct i rfl (Turing.SetTheory.Rank.level_transitive height) (qSub i hi) pair ledger _ i.lt_succ).symm⟩
   obtain ⟨T,fn,entries⟩ := relation_graph_exists height.val W pred defP
     (fun i hi => ⟨_,(read (height.ordinal.of_mem hi).toOrdinal hi _).mpr rfl,fun A h =>
       (read (height.ordinal.of_mem hi).toOrdinal hi A).mp h⟩)

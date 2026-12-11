@@ -3,11 +3,13 @@ public import Turing.SetTheory.Coding.Relativize
 public import Turing.SetTheory.Coding.MembershipFormula
 
 public section
-namespace Turing.Theory.I0.Iteration.SetTheoryMap
+
+open Turing.SetTheory
+namespace Turing.SetTheory.SetTheoryMap
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open MembershipFormula (lower lower_eval)
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
 
 variable {M : Type} [SetStructure M] {j : M → M}
 
@@ -44,4 +46,4 @@ theorem sequence [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭] (elementary : Eleme
   rw [slots i hi] at nth
   exact nth.symm
 
-end Turing.Theory.I0.Iteration.SetTheoryMap
+end Turing.SetTheory.SetTheoryMap

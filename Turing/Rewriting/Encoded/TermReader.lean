@@ -101,22 +101,19 @@ def readTreePrefix (code : Nat) : Option (RawTerm × Nat) :=
   | some ([t], rest) => some (t, rest)
   | _ => none
 
-/-- Historical name for the prefix reader. -/
-abbrev readTree := readTreePrefix
-
-theorem readTree_complete (t : RawTerm) (remaining : Nat) :
-    readTree (encodeTokens t.tokens remaining) = some (t, remaining) := by
+theorem readTreePrefix_complete (t : RawTerm) (remaining : Nat) :
+    readTreePrefix (encodeTokens t.tokens remaining) = some (t, remaining) := by
   have b := encodeTokens_bound t.tokens remaining
   have h := parseForest_complete (encodeTokens t.tokens remaining) [t] remaining (by
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
     omega)
   simp only [List.length_cons, List.length_nil, List.flatMap_cons, List.flatMap_nil, List.append_nil] at h
-  simp only [readTree, readTreePrefix, h]
+  simp only [readTreePrefix, h]
 
-theorem readTree_sound {code remaining : Nat} {t : RawTerm}
-    (h : readTree code = some (t, remaining)) :
+theorem readTreePrefix_sound {code remaining : Nat} {t : RawTerm}
+    (h : readTreePrefix code = some (t, remaining)) :
     encodeTokens t.tokens remaining = code := by
-  unfold readTree readTreePrefix at h
+  unfold readTreePrefix at h
   cases hp : parseForest code 1 code with
   | none => simp [hp] at h
   | some parsed =>
@@ -145,26 +142,26 @@ theorem decodeTree_eq_some_iff {code : Nat} {t : RawTerm} :
     split at success
     · rename_i tree parsed
       cases success
-      exact readTree_sound parsed
+      exact readTreePrefix_sound parsed
     · contradiction
   · rintro rfl
     unfold decodeTree
-    rw [show readTreePrefix t.encode = some (t, 0) from readTree_complete t 0]
+    rw [show readTreePrefix t.encode = some (t, 0) from readTreePrefix_complete t 0]
     rfl
 
 theorem RawTerm.prefix_unique {x y : RawTerm} {xs ys : List Token}
     (eq : x.tokens ++ xs = y.tokens ++ ys) : x = y ∧ xs = ys := by
   have hCode := congrArg (fun word => encodeTokens word 0) eq
   simp only [encodeTokens_append] at hCode
-  have hRead := congrArg readTree hCode
-  simp only [readTree_complete, Option.some.injEq, Prod.mk.injEq] at hRead
+  have hRead := congrArg readTreePrefix hCode
+  simp only [readTreePrefix_complete, Option.some.injEq, Prod.mk.injEq] at hRead
   exact ⟨hRead.1, encodeTokens_injective hRead.2⟩
 
 /-- Equal numerical words decode to the same tree. -/
 theorem RawTerm.encode_injective : Function.Injective RawTerm.encode := by
   intro s t eq
-  have decoded := congrArg readTree eq
-  simpa only [RawTerm.encode, readTree_complete, Option.some.injEq, Prod.mk.injEq, and_true]
+  have decoded := congrArg readTreePrefix eq
+  simpa only [RawTerm.encode, readTreePrefix_complete, Option.some.injEq, Prod.mk.injEq, and_true]
     using decoded
 
 end Turing.Rewriting

@@ -1,6 +1,8 @@
 module
 public import Turing.Search.Arithmetic.SourceWords
 public import Turing.Arithmetic.CodedVector
+
+open Turing.Arithmetic.CodedVector (appendBlueprint appendVector appendVector_eval)
 @[expose] public section
 
 namespace Turing.ArithmeticMachine.SourceWords
@@ -17,10 +19,6 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 theorem consDef_eval (out a t w : M) :
     consDef.val.Evalb ![out,a,t,w] ↔ out = cons a t w := by
   simp [consDef,cons,SourceCantor.pair_graph]
-
-export Turing.Arithmetic.CodedVector (appendBlueprint appendConstruction appendVector appendVector_eval
-  appendVector_nil appendVector_cons appendVector_definable appendVector_empty_suffix appendVector_assoc
-  appendVector_length)
 
 /-- Concatenate the token vectors of the arguments in their source order. -/
 def flattenBlueprint : VecRec.Blueprint 0 where

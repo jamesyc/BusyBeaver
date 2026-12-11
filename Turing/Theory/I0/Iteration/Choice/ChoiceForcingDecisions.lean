@@ -1,12 +1,16 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingClosure
-public import Turing.SetTheory.Classes.Coded.TransitiveClass
+public import Turing.SetTheory.Classes.TransitiveClass
+public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open InternalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Choice Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -139,4 +143,4 @@ theorem countable_union_decisions {θ γ : Ordinal V} {C X : V} (omegaLe : Ordin
   obtain ⟨n,hn,inside⟩ := covers x hx
   exact meets n hn x inside
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

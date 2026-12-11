@@ -4,13 +4,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.GenericCarrier
 public import Turing.Theory.I0.Iteration.InverseReflection.TargetHull
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
-open MembershipFormula Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.SetTheory.MembershipFormula Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 local notation "E" => (fun x y : V => x ∈ y)
 attribute [local instance] stageSetStructure

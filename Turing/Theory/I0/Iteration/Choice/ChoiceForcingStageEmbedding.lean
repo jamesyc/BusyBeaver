@@ -2,12 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLift
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -26,7 +30,7 @@ theorem embedding_of_restricted_generic (C D : Stage V) {e : V}
   have entry (p : C.Point) : (⟨p.val,value e p.val⟩ₖ : V) ∈ e :=
     function_value_entry fn p.property
   let f (p : C.Point) : D.Point := ⟨value e p.val,(mem_of_mem_functions fn (entry p)).2⟩
-  refine ⟨⟨f,fun φ v => Turing.Theory.I0.Iteration.formula_eval_of_coded_map preserves φ v (f ∘ v)
+  refine ⟨⟨f,fun φ v => Turing.SetTheory.formula_eval_of_coded_map preserves φ v (f ∘ v)
     (fun i => (at_iff_mem_kpair _ _ _).mpr (entry (v i))),
     Subtype.ext names,Subtype.ext conditions,Subtype.ext order,?_⟩,fun _ => rfl⟩
   intro p hp

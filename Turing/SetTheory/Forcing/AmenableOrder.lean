@@ -1,11 +1,14 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.ExpandedZFC
 public import Turing.SetTheory.Classes.DefinableMinima
+
+open Turing.Logic.Membership
 
 /-! The amenable-order expansion of a countable ZFC model. -/
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext.OrdinaryContext
+namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 
 open Turing.Equations
 
@@ -15,7 +18,7 @@ variable {V : Type} {E : V → V → Prop} (h : ZFCModel E) (inh : Nonempty V)
 local notation "K" => underlying h inh
 
 theorem generic_minimum (L : (K).OrderForcingLanguage) (G : GenericOrder K)
-    {w : V} (omega : Internal.Omega E w) (regular : (K).Regular) :
+    {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular) :
     ClassMinimum E G.order := by
   let N := underlying h inh
   refine ⟨?_,?_⟩
@@ -48,7 +51,7 @@ include h inh in
 admitting definable minima and expanded Separation and Replacement.
 The membership structure remains the original model. -/
 theorem amenable_global_order (enumerated : Listing V) :
-    ∃ G : V → V → Prop, ClassAxioms E G ∧ ClassMinimum E G := by
+    ∃ G : V → V → Prop, Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G) ∧ ClassMinimum E G := by
   let env := fun _ : Nat => Classical.choice inh
   obtain ⟨w,omega⟩ := h.omega env
   have regular : (K).Regular := fun set nonempty => h.foundation env set nonempty
@@ -56,4 +59,4 @@ theorem amenable_global_order (enumerated : Listing V) :
   obtain ⟨G⟩ := (K).generic_exists enumerated
   exact ⟨G.order,generic_class_axioms h inh L G omega regular,generic_minimum h inh L G omega regular⟩
 
-end Turing.SquareRepresentation.SetContext.OrdinaryContext
+end Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext

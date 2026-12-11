@@ -1,11 +1,16 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularProduct
 public section
+
+open Turing.SetTheory.Choice (compose_onto definable_ordinal_selector)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure CollapseRecursion
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 set_option maxHeartbeats 400000 in

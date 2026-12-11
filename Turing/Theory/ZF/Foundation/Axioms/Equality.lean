@@ -1,22 +1,27 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Fixed
-public import Turing.Theory.ZF.Source.Derived.EqualityContext
+public import Turing.Logic.Membership.Derived.EqualityContext
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-def equalitySourceContext : Context := [zfrRefl,zfrSym,zfrTrans,zfrEqElem]
+def equalitySourceContext : Context := [fixedRefl,fixedSym,fixedTrans,fixedEqElem]
 
 theorem equalitySourceContext_exact : EqualityContext equalitySourceContext :=
  ⟨by simp [equalitySourceContext],by simp [equalitySourceContext],
  by simp [equalitySourceContext],by simp [equalitySourceContext]⟩
 
-theorem equalitySourceContext_in_zfr : ∀ p, p ∈ equalitySourceContext → SourceAxiom p := by
+theorem equalitySourceContext_in_zfr : ∀ p, p ∈ equalitySourceContext → Turing.Theory.ZF.Axiom p := by
  intro p hp
  simp only [equalitySourceContext,List.mem_cons,List.not_mem_nil,or_false] at hp
  rcases hp with rfl | rfl | rfl | rfl <;>
    simp [Turing.Theory.ZF.Axiom,Turing.Theory.ZF.FixedAxiom,fixedRefl,fixedSym,fixedTrans,fixedEqElem,
-     zfrRefl,zfrSym,zfrTrans,zfrEqElem]
+     fixedRefl,fixedSym,fixedTrans,fixedEqElem]
 
 theorem eq_refl_exact : axiomSource (Theory.Eq.refl Language.set) = fixedRefl := rfl
 
@@ -78,22 +83,22 @@ theorem nd_eq_ext_actual {Γ : Context} (ctx : EqualityContext Γ) :
  have h01 : ND (.seq Δ (.eq 0 1)) := ND.ctx (by simp [Δ])
  exact eq_trans hc (eq_trans hc (eq_symm hc h02) h01) h13
 
-theorem source_eq_refl : SourceTheorem (axiomSource (Theory.Eq.refl Language.set)) := by
+theorem source_eq_refl : Turing.Theory.ZF.Provable (axiomSource (Theory.Eq.refl Language.set)) := by
  rw [eq_refl_exact]
- exact fixed_source_theorem fixedRefl (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom])
+ exact fixed_source_theorem fixedRefl (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom])
 
-theorem source_eq_sym : SourceTheorem (axiomSource (Theory.Eq.symm Language.set)) :=
- source_theorem_of_equiv fixedSym _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_eq_sym : Turing.Theory.ZF.Provable (axiomSource (Theory.Eq.symm Language.set)) :=
+ source_theorem_of_equiv fixedSym _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (eq_sym_equiv Γ).symm)
 
-theorem source_eq_trans : SourceTheorem (axiomSource (Theory.Eq.trans Language.set)) :=
- source_theorem_of_equiv fixedTrans _ (fixed_source_theorem _ (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom]))
+theorem source_eq_trans : Turing.Theory.ZF.Provable (axiomSource (Theory.Eq.trans Language.set)) :=
+ source_theorem_of_equiv fixedTrans _ (fixed_source_theorem _ (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom]))
    (fun Γ => (eq_trans_equiv Γ).symm)
 
 /-- Every actual equality axiom of the pinned set-theory language has an
 actual finite source-Turing.SetTheory.Representation proof. There are no function symbols. -/
 theorem source_equality_axiom {p : SetTheorySentence}
- (hp : Theory.eqAxiom Language.set p) : SourceTheorem (axiomSource p) := by
+ (hp : Theory.eqAxiom Language.set p) : Turing.Theory.ZF.Provable (axiomSource p) := by
  cases hp with
  | refl => exact source_eq_refl
  | symm => exact source_eq_sym

@@ -7,7 +7,9 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
 
@@ -37,4 +39,4 @@ theorem Witness.moved_map {D j U C : V} (w : Witness D j U C) (ops : SetOperatio
   intro fixed
   exact noLoop ((edge_iff_at j p p).mpr ((represents.at_iff x p).mpr (congrArg Subtype.val fixed)))
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

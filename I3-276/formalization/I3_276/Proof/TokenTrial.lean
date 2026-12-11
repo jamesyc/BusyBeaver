@@ -5,6 +5,8 @@ public import I3_276.Proof.PackedCalibration
 public import I3_276.Calculus.SharedSuffix
 @[expose] public section
 
+open Turing.Theory.I3
+
 open Turing
 
 open Turing.Rewriting.Encoded
@@ -228,7 +230,7 @@ theorem numeric_acceptance_iff :
 
 /-- External calibration of the optimized, finite numerical trial relation. -/
 theorem no_acceptance_iff_consistency :
-    (¬ Relation.ReflTransGen NumericStep 4 1) ↔ Turing.Logic.FirstOrder.ZFCI3Consistent :=
+    (¬ Relation.ReflTransGen NumericStep 4 1) ↔ Turing.Theory.I3.ZFCI3Consistent :=
   (not_congr numeric_acceptance_iff).trans PackedCaptures.packed_underivability_iff_consistency
 
 end I3_276.TokenTrial

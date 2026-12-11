@@ -3,12 +3,14 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.AmbientDirectSystem
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage mem_ofNat_iff)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -62,7 +64,7 @@ theorem ambient_truth_along_runs {height W X history S maps start : V} {k : Nat}
 /-- Move a tuple to a later time, preserving its limit representatives
 and its truth in the constructible model. -/
 theorem Witness.ambient_tuple_transport {height κ W X U graph history square n m : V} {k : Nat}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ t ∈ (ω : V), IterationState height W X (znth history t))
     (start : n ∈ (ω : V)) (time : m ∈ (ω : V)) (later : n ⊆ m) (φ : Formula k)
@@ -111,7 +113,7 @@ abbrev ambientLimitMem (X history : V) (p q : AmbientLimitPoint X history) : Pro
 /-- Truth in the ambient direct limit agrees with truth in any component
 from which the assignment is read. -/
 theorem Witness.ambient_limit_eval_iff {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ t ∈ (ω : V), IterationState height W X (znth history t)) {k : Nat} (φ : Formula k) :
     ∀ t ∈ (ω : V), ∀ args : Fin k → ConstructiblePoint X, ∀ points : Fin k → AmbientLimitPoint X history,

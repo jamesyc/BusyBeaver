@@ -4,8 +4,10 @@ public import Turing.Calculus.GuardedEquations.Search.SchedulerInput
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (LineRuns prefixSummary ifZero)
+open Turing.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
 
 structure TrialHeader where
   proposal : Nat
@@ -46,7 +48,7 @@ theorem TrialHeader.selectors_le (h : Nat) : (decode h).selectors ≤ h := by
       Turing.Encoding.Pairing.Cantor.right_le (Turing.Encoding.Pairing.Cantor.unpair n).1 (Turing.Encoding.Pairing.Cantor.unpair n).2
   exact Nat.le_trans (smaller (step (step h))) (Nat.le_trans (smaller (step h)) (smaller h))
 
-def TrieInput (s : Scheduler) (h : TrialHeader) : Store :=
+def TrieInput (s : Scheduler) (h : TrialHeader) : (Store Nat Reg) :=
   let (valid,left,right) := h.prefix s.incumbent
   (((((s.store.set pl h.selectors).set fr (if h.reverse then right else left)).set lv
     (if h.reverse then left else right)).set dc h.dictionary).set gues
@@ -71,7 +73,7 @@ theorem run_trialHeader (s : Scheduler) :
     refine ⟨?_,?_,?_⟩ <;>
       simp [unpaired,produceEffect,Scheduler.store,Store.set,goal,np,pl,fr,tmp,gues,lv,expected,tok,u]
   have setup : Executes (read goal) unpaired .normal loaded :=
-    run_read (by decide) (by decide) unpaired clean₁.tokenEmpty clean₁.auxiliaryEmpty
+    run_read (by simp) (by simp) unpaired clean₁.tokenEmpty clean₁.auxiliaryEmpty
   have clean₂ : Scratch loaded := by
     refine ⟨?_,?_,?_⟩ <;>
       simp [loaded,unpaired,produceEffect,Scheduler.store,Store.set,goal,np,pl,fr,tmp,gues,lv,expected,tok,u]
@@ -83,7 +85,7 @@ theorem run_trialHeader (s : Scheduler) :
     refine ⟨?_,?_,?_⟩ <;>
       simp [compared,contextResult,loaded,unpaired,produceEffect,Scheduler.store,Store.set,
         goal,np,pl,fr,tmp,gues,lv,expected,tok,u]
-  have readDict := run_read (target := dc) (by decide) (by decide) compared
+  have readDict := run_read (target := dc) (by simp) (by simp) compared
     clean₃.tokenEmpty clean₃.auxiliaryEmpty
   have output : ((compared.set pl (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).2).set dc
         (compared dc + (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).1)) = TrieInput s h := by
@@ -97,7 +99,7 @@ theorem run_trialHeader (s : Scheduler) :
   exact .cons proposal (.cons setup (.cons context (.cons readDict .nil)))
 
 theorem run_mainInput (s : Scheduler) :
-    LineRuns [ifZero pl restart,produce,read goal,contextScan,read dc] s.store
+    LineRuns [ifZeroElseDecrement pl restart,produce,read goal,contextScan,read dc] s.store
       (TrieInput s.begin (TrialHeader.decode s.begin.pending)) := by
   exact .cons (run_begin s) (run_trialHeader s.begin)
 

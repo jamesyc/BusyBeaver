@@ -1,9 +1,13 @@
 module
 public import Turing.Search.Arithmetic.FrameNormalForm
 public import Turing.RegisterMachine.Tape.Words
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Compiler
+
+variable {count : Nat}
 
 open Turing.Machine.Packed
 
@@ -54,9 +58,9 @@ private theorem registerList_definable₁ (fields : List (M → M))
     exact Bounding.HierarchySymbol.DefinableFunction₁.comp (F := pushBit false) repeated
 
 private theorem frameRegister_definable₁ (stem : List M) :
-    𝚺ᴬ₁-Function₁ (fun code => registers (stem ++ (Store.ofCode code).file) 0) := by
+    𝚺ᴬ₁-Function₁ (fun code => registers (stem ++ (Store.ofCode (count := count) code).file) 0) := by
   let fields := stem.map (fun value => fun _ : M => value) ++
-    (List.ofFn (fun r : Register => fun code : M => Store.ofCode code r)).reverse
+    (List.ofFn (fun r : (Fin count) => fun code : M => Store.ofCode code r)).reverse
   have every (f : M → M) (entry : f ∈ fields) : 𝚺ᴬ₁-Function₁ f := by
     rcases List.mem_append.mp entry with fixed | logical
     · obtain ⟨constant,_,rfl⟩ := List.mem_map.mp fixed
@@ -70,9 +74,9 @@ private theorem frameRegister_definable₁ (stem : List M) :
 
 theorem packedFrame_definable₂ (root : Nat) (stem : List M) (path : List Bool) :
     𝚺ᴬ₁-Function₂ (fun gap code => cell root 1
-      (packWord (trimPC path) (repeatBit false gap (registers (stem ++ (Store.ofCode code).file) 0)))) := by
-  let buffer := fun code => registers (stem ++ (Store.ofCode code).file) 0
-  letI : 𝚺ᴬ₁-Function₁ buffer := frameRegister_definable₁ stem
+      (packWord (trimPC path) (repeatBit false gap (registers (stem ++ (Store.ofCode (count := count) code).file) 0)))) := by
+  let buffer := fun code => registers (stem ++ (Store.ofCode (count := count) code).file) 0
+  letI : 𝚺ᴬ₁-Function₁ buffer := frameRegister_definable₁ (count := count) stem
   have takeStore : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 1) := by definability
   have load : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => buffer (v 1)) :=
     Bounding.HierarchySymbol.DefinableFunction₁.comp (F := buffer) takeStore

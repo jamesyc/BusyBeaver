@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Classes.RelativeConstructibleSyntax
+public import Turing.SetTheory.Classes.UltrapowerSyntax
 public import Turing.SetTheory.Rank.FoundationSyntax
 
 /-! The proper ultrapower formulation of I₀. A value of the ultrapower
@@ -10,24 +10,15 @@ See Schlutzenberg, *On the consistency of ZF with an elementary embedding
 from V_{λ+2} into V_{λ+2}*, Definition 2.7 and Proposition 3.5. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevelDef)
+
+open Turing.SetTheory.Classes (preservesSatisfactionDef relativeConstructibleStageDef relativeConstructibleDef)
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Rank
-
-/-- A proper ultrafilter on the subsets of X that belong to L(X). -/
-def constructibleUltrafilterDef : SetTheorySemisentence 2 :=
-  “X U. X ∈ U ∧ (∀ A ∈ U, A ⊆ X ∧ !relativeConstructibleDef X A ∧ ¬!isEmpty A) ∧
-    (∀ A ∈ U, ∀ B ∈ U, ∃ C ∈ U, C ⊆ A ∧ C ⊆ B) ∧
-    (∀ A ∈ U, ∀ B, A ⊆ B → B ⊆ X → !relativeConstructibleDef X B → B ∈ U) ∧
-    ∀ A, A ⊆ X → !relativeConstructibleDef X A →
-      (A ∈ U ∨ ∃ B ∈ U, ∀ t ∈ X, t ∈ B ↔ t ∉ A)”
-
-def ultrapowerEqDef : SetTheorySemisentence 3 :=
-  “U f g. ∃ A ∈ U, ∀ t ∈ A, ∃ y, !atDef f t y ∧ !atDef g t y”
-
-def ultrapowerMemDef : SetTheorySemisentence 3 :=
-  “U f g. ∃ A ∈ U, ∀ t ∈ A, ∃ x y, !atDef f t x ∧ !atDef g t y ∧ x ∈ y”
 
 def constructibleFunctionDef : SetTheorySemisentence 2 :=
   “X f. !relativeConstructibleDef X f ∧ ∃ values,
@@ -69,7 +60,7 @@ def elementaryOnConstructibleStagesDef : SetTheorySemisentence 2 :=
     !preservesSatisfactionDef source target graph”
 
 /-- The ultrapower embedding fixes λ, moves κ < λ, and has its V_λ restriction in L(V_{λ+1}). -/
-def i0SetAxiom : SetTheorySentence :=
+def properUltrapowerSentence : SetTheorySentence :=
   “∃ lambda kappa lower X U graph,
     !evenOrdinalDef lambda ∧ !IsOrdinal.dfn kappa ∧ kappa ∈ lambda ∧
     !cumulativeLevelDef lower lambda ∧ (∃ upper, !succ.dfn upper lambda ∧ !cumulativeLevelDef X upper) ∧

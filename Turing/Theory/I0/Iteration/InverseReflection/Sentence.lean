@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassElementarity
 public import Turing.Theory.I0.Iteration.InverseReflection.Rule
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.Theory.I0.Iteration MembershipFormula
+open Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Bounded descriptions of the two-element set and Kuratowski pair

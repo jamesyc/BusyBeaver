@@ -129,7 +129,7 @@ theorem replace (A : V) (R : V → V → Prop) (defR : ℒₛₑₜ-relation R)
 
 
 /-- Turn the collection presentation into the ordinary operations of ZF minus Foundation. -/
-theorem zfMinus [Nonempty V] : ZFMinus V where
+theorem zfMinus [Nonempty V] : ZFWithoutFoundationWithTransitiveSupersets V where
   ext := model.extensionality
   empty := model.empty
   pair := model.pair

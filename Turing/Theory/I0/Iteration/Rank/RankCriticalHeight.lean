@@ -3,15 +3,18 @@ public import Turing.Theory.I0.Iteration.Limit.StageMaps
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalOrbit
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono elementary_preserves_successor)
-open RelativeHierarchy RankStage
-open RankStatement (level_in_level)
+open Turing.SetTheory.Coding.ZFModel (elementary_preserves_successor)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
+open Turing.SetTheory.RankStatement (level_in_level)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -64,7 +67,7 @@ theorem rank_critical_sup_fixed (γ : Ordinal V) {code κ s : V}
     have pointVal := class_znth_val p slot
     have inX : (znth p slot).val ∈ X := by
       rw [pointVal]
-      have grow := cumulativeLevel_mono (le_of_lt γ.lt_succ) (znth s i) (ordinal_subset_level γ _ (atNat i hi))
+      have grow := cumulativeLevel_mono (le_of_lt γ.lt_succ) (znth s i) (Turing.SetTheory.Rank.ordinal_subset_level γ _ (atNat i hi))
       exact carrier.symm ▸ grow
     have next := (agrees (znth p slot) inX _).mp (pointVal.symm ▸ orbit.follows i hi)
     exact (class_znth_val (j p) slot).symm.trans ((congrArg Subtype.val (imageAt slot inSlot)).trans next.symm)
@@ -99,7 +102,7 @@ theorem rank_critical_sup_fixed (γ : Ordinal V) {code κ s : V}
     rw [orbit.starts] at rises
     exact mem_sUnion_iff.mpr ⟨_, (nth_range ambientSeq ambientLength _).mpr ⟨_, ω_succ_closed zero_mem_ω, rfl⟩, rises⟩
   have supIn : sup ∈ X :=
-    carrier.symm ▸ (level_succ γ).symm ▸ mem_power_iff.mpr (subset_trans bounded (ordinal_subset_level γ))
+    carrier.symm ▸ (Turing.SetTheory.Rank.level_succ γ).symm ▸ mem_power_iff.mpr (subset_trans bounded (Turing.SetTheory.Rank.ordinal_subset_level γ))
   let q : Point := ⋃ˢ range p
   have qVal : q.val = sup := by
     change (⋃ˢ range p).val = _
@@ -118,7 +121,7 @@ theorem rank_critical_sup_fixed (γ : Ordinal V) {code κ s : V}
 
 /-- A fixed ordinal containing a moved point cannot lie below the least
 height that supports a nontrivial double-successor rank embedding. -/
-theorem least_rank_height (γ δ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem least_rank_height (γ δ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {code κ : V} (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (least : ∀ α : Ordinal V, α < γ → ∀ k : V, CodedElementary (cumulativeLevel (α.succ.succ : V)) k →
       ∀ x ∈ cumulativeLevel (α.succ.succ : V), At E k x x)
@@ -127,15 +130,15 @@ theorem least_rank_height (γ δ : Ordinal V) (closed : RankStatement.SuccClosed
   rcases lt_or_eq_of_le below with small | same
   · exfalso
     let D := cumulativeLevel (γ.succ.succ : V)
-    have transitive : IsTransitive D := level_transitive γ.succ.succ
+    have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
     have contained : cumulativeLevel (γ : V) ⊆ D :=
       cumulativeLevel_mono (le_of_lt (γ.lt_succ.trans γ.succ.lt_succ))
     have up : δ.succ.succ < γ := closed _ (closed _ small)
     obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
     have steps (a : Ordinal V) (ha : a < γ) (next : a.succ < γ) (fix : At E code (a : V) (a : V)) :
         At E code (a.succ : V) (a.succ : V) := by
-      let n : Domain E D := ⟨a, contained _ (ordinal_subset_level γ _ ha)⟩
-      let m : Domain E D := ⟨a.succ, contained _ (ordinal_subset_level γ _ next)⟩
+      let n : Domain E D := ⟨a, contained _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ ha)⟩
+      let m : Domain E D := ⟨a.succ, contained _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ next)⟩
       have old := (reads.at_iff n _).mp fix
       have preserve := elementary_preserves_successor transitive elementary m n rfl
       exact (reads.at_iff m _).mpr (preserve.trans (congrArg SetTheory.succ old))
@@ -151,14 +154,14 @@ theorem least_rank_height (γ δ : Ordinal V) (closed : RankStatement.SuccClosed
       have h := (elementary.mem_iff p stage).mp hx
       change (f p).val ∈ (f stage).val at h
       rwa [stays, (reads.at_iff p y).mp edge] at h
-    have localCode := coded.restrictGraph (level_transitive δ.succ.succ) members sin fixedSet images
+    have localCode := coded.restrictGraph (Turing.SetTheory.Rank.level_transitive δ.succ.succ) members sin fixedSet images
     have kIn := cumulativeLevel_mono (le_of_lt (δ.lt_succ.trans δ.succ.lt_succ)) κ
-      (ordinal_subset_level δ κ inside)
+      (Turing.SetTheory.Rank.ordinal_subset_level δ κ inside)
     have loop := least δ small (restrictedGraph code S) localCode κ kIn
     exact changes ((restrictedGraph_at _ _ _ _).mp loop).2.2
   · exact same
 
-theorem least_rank_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem least_rank_orbit (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (least : ∀ α : Ordinal V, α < γ → ∀ k : V, CodedElementary (cumulativeLevel (α.succ.succ : V)) k →

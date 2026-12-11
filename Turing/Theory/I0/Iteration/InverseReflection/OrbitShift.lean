@@ -5,13 +5,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.PrefixChart
 import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 open Turing.OmegaInterpretation (add succ_add add_succ)
 
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A set orbit for the measure named by an iteration row. Its
@@ -23,7 +26,7 @@ requirements are first-order in that measure and its critical point. -/
   ∀ a ∈ height, ∃ i ∈ (ω : V), a ∈ znth s i
 
 theorem shift_orbit_trace {height κ W X U graph q s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (adv : Advances X (⟨U,graph⟩ₖ : V) q) (trace : OrbitTrace height X U κ s) :
     ∃ ν t, Witness height ν W X (kpair.π₁ q) (kpair.π₂ q) ∧ OrbitTrace height X (kpair.π₁ q) ν t ∧
       ∀ n ∈ (ω : V), znth t n = znth s (SetTheory.succ n) := by
@@ -47,7 +50,7 @@ theorem shift_orbit_trace {height κ W X U graph q s : V} (w : Witness height κ
     have value : a = znth s (SetTheory.succ i) := (sq.znth_eq_of_mem hx).symm.trans (read i iω)
     rw [w.lowerLevel]
     exact pair_at_limit w.heightOrdinal.toOrdinal closed (w.naturals_below_height i iω)
-      (RankStage.ordinal_subset_level w.heightOrdinal.toOrdinal a
+      (Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal a
         (value.symm ▸ (old _ (ω_succ_closed iω)).1))
   refine ⟨ν,t,next,⟨inside,sq,len,(read 0 zero_mem_ω).trans initial,?_,?_⟩,read⟩
   · intro n hn
@@ -90,7 +93,7 @@ set_option maxHeartbeats 500000 in
 raises the critical point above any requested ordinal below the common
 height, including a point reached at a nonstandard time. -/
 theorem raise_critical_along_orbit {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (trace : OrbitTrace height X U κ s)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (trace : OrbitTrace height X U κ s)
     {b : V} (bH : b ∈ height) :
     ∃ ν μ g t, b ∈ ν ∧ Witness height ν W X μ g ∧ OrbitTrace height X μ ν t := by
   obtain ⟨history,_,_,start,each⟩ := w.iteration_history closed
@@ -213,7 +216,7 @@ theorem class_orbit_of_trace {height κ W X U graph s : V} (w : Witness height �
   have lowEq : cumulativeLevel H = low := w.source_orbit_levels.1
   have typed := w.source_orbit_seed.1
   have reads := w.source_orbit_seed.2
-  have trW : IsTransitive W := w.lowerLevel.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal
+  have trW : IsTransitive W := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal
   have lowAt : MapAt X U W W := by
     have law := w.classMap_at low
     rw [w.classMap_lower,w.lowerPoint_val] at law

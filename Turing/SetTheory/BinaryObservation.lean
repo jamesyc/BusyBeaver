@@ -3,6 +3,8 @@ module
 public import Turing.Logic.BinaryEndpoints
 public import Turing.SetTheory.StandardBinaryHistory
 
+open Turing.Logic.Membership
+
 /-! Interpret finite starts and terminal observations in the standard
 membership structure and compare them with native execution. -/
 
@@ -10,7 +12,7 @@ membership structure and compare them with native execution. -/
 
 namespace Turing.SetTheory.Standard
 
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.FirstOrder Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary
 
@@ -65,7 +67,7 @@ theorem missingBinaryRow_iff (code : Q ↪ Nat) (table : Transition Q) (z : Zipp
 /-- Connect caller-supplied endpoint templates to a run from a specified zipper.
 The interpretation of the initial template is only constrained at time zero. -/
 theorem eval_binaryHistory_iff_run (encoding : StateEncoding Q) (table : Transition Q)
-    (start : Zipper Q) (initial : Nat → Levels → SetFormula) (terminal : Levels → SetFormula)
+    (start : Zipper Q) (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula)
     (initialScope : ∀ {d z c}, z < d → inScope d c → Scoped d (initial z c))
     (terminalScope : ∀ {d c}, inScope d c → Scoped d (terminal c))
     (valuation : Nat → ZFSet.{0})
@@ -84,7 +86,7 @@ theorem eval_binaryHistory_iff_run (encoding : StateEncoding Q) (table : Transit
       (haltingHistory_iff_run encoding.code table start stops))
 
 theorem eval_binaryObservation_iff_run (encoding : StateEncoding Q) (table : Transition Q)
-    (start : Zipper Q) (terminal : Levels → SetFormula)
+    (start : Zipper Q) (terminal : Levels → UncheckedSetFormula)
     (scope : ∀ {d c}, inScope d c → Scoped d (terminal c))
     (valuation : Nat → ZFSet.{0}) (stops : Internal.Configuration ZFSet.{0} → Prop)
     (semantics : ∀ {d c env default}, inScope d c →
@@ -97,7 +99,7 @@ theorem eval_binaryObservation_iff_run (encoding : StateEncoding Q) (table : Tra
     (fun _ c _ => zipperStart_iff encoding.code start c)
 
 theorem eval_binaryObservation_iff_execute (encoding : StateEncoding Q) (table : Transition Q)
-    (start : Zipper Q) (terminal : Levels → SetFormula)
+    (start : Zipper Q) (terminal : Levels → UncheckedSetFormula)
     (scope : ∀ {d c}, inScope d c → Scoped d (terminal c))
     (valuation : Nat → ZFSet.{0}) (stops : Internal.Configuration ZFSet.{0} → Prop)
     (semantics : ∀ {d c env default}, inScope d c →
@@ -138,11 +140,3 @@ theorem eval_binaryObservation_missingRow_iff_run (encoding : StateEncoding Q) (
   simp only [missingBinaryRow_iff]
 
 end Turing.SetTheory.Standard
-
-namespace Turing.Theory.ZF.Standard
-export Turing.SetTheory.Standard (
-  blankStart_iff zipperStart_iff stateObservation_iff missingBinaryRow_iff
-  eval_binaryHistory_iff_run eval_binaryObservation_iff_run
-  eval_binaryObservation_iff_execute eval_observeState_iff_execute
-  eval_binaryObservation_missingRow_iff_run)
-end Turing.Theory.ZF.Standard

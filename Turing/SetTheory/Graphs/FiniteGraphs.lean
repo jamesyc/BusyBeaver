@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.ModelSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -58,7 +60,7 @@ theorem mem_numberedGraph (values : List V) (offset : Nat) (p : V) :
 noncomputable def listGraph (values : List V) : V := N.numberedGraph 0 values
 
 theorem listGraph_value (values : List V) (i y : V) :
-    Internal.At N.mem (N.listGraph values) i y ↔ ∃ j : Fin values.length,
+    Turing.SetTheory.Arithmetic.At N.mem (N.listGraph values) i y ↔ ∃ j : Fin values.length,
       i = N.numeral j.val ∧ y = values[j.val] := by
   rw [N.at_pair]
   change N.mem (N.orderedPair i y) (N.numberedGraph 0 values) ↔ _
@@ -69,7 +71,7 @@ theorem listGraph_value (values : List V) (i y : V) :
   exact ⟨N.orderedPair_inj,fun ⟨a,b⟩ => by rw [a,b]⟩
 
 theorem listGraph_function (values : List V) :
-    Internal.FunctionOn N.mem (N.listGraph values) (N.numeral values.length) := by
+    Turing.SetTheory.Arithmetic.FunctionOn N.mem (N.listGraph values) (N.numeral values.length) := by
   refine ⟨?_,?_⟩
   · intro i hi
     obtain ⟨j,ordinal,same⟩ := (N.mem_numeral _ _).mp hi

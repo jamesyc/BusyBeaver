@@ -1,16 +1,23 @@
 module
 public import Turing.SetTheory.Classes.Coded.TupleSemantics
-public import Turing.Theory.I0.Iteration.Theory
+public import Turing.Theory.I0.Axiom
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
-open I0Theory (constructibleFunctionDef functionGraph_defines)
-open RelativeHierarchy
+open Turing.Theory.I0 (constructibleFunctionDef)
+open Turing.SetTheory.Graphs (functionGraph_defines)
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -37,7 +44,7 @@ theorem representative_eval (X f : V) : constructibleFunctionDef.Evalb ![X, f] �
     ∃ g : Representative X, g.graph.val = f := by
   have read : constructibleFunctionDef.Evalb ![X, f] ↔
       RelativeConstructible X f ∧ f ∈ range f ^ X ∧ ∀ y ∈ range f, RelativeConstructible X y := by
-    simp [constructibleFunctionDef, relativeConstructible_defines.iff, functionGraph_defines.iff, range.defined.iff,
+    simp [constructibleFunctionDef, relativeConstructible_defines.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
       Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, and_assoc]
   rw [read]
   constructor

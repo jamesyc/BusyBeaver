@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Lists.MemberCodeGraph
+
+open Turing.Encoding.Lists (memberCodeGraph memberCodeGraph_eval modelMember modelMemberCode)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -25,8 +27,3 @@ lemma memberFormula_eval (x n : M) : memberFormula.val.Evalb ![x,n] ↔ modelMem
  exact eq_comm
 
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (memberOutputOne memberOutputOne_eval memberFormula memberFormula_eval)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

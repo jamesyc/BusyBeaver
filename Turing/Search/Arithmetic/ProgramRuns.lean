@@ -1,14 +1,17 @@
 module
 public import Turing.Search.Arithmetic.StoreCode
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Compiler
 
+variable {count : Nat}
+
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Equations.Arithmetic (Chain)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -43,18 +46,18 @@ theorem Flow.leftInput_exit (flow : Flow) : flow.leftInput.fromLeft = some flow 
 theorem Flow.rightInput_exit (flow : Flow) : flow.rightInput.fromRight = some flow := by
   cases flow <;> rfl
 
-def Op.Runs (op : Op) (out : Flow) (start finish : M) : Prop :=
+def Op.Runs (op : (Op (Fin count))) (out : Flow) (start finish : M) : Prop :=
   match op with
   | .inc r => out = .normal ∧ finish = Store.writeCode r start (Store.ofCode start r+1)
   | .decNZ r =>
       (out = .escape 0 ∧ Store.ofCode start r = 0 ∧ finish = start) ∨
       (out = .normal ∧ Store.ofCode start r ≠ 0 ∧
         finish = Store.writeCode r start (Store.ofCode start r-1))
-  | .break_ n => out = (Op.effect (V := Nat) (Reg := Register) (.break_ n) (fun _ => 0)).1 ∧ finish = start
+  | .break_ n => out = (Op.effect (V := Nat) (Reg := (Fin count)) (.break_ n) (fun _ => 0)).1 ∧ finish = start
   | .continue_ n => out = .repeatAt n ∧ finish = start
   | .halt => out = .halt ∧ finish = start
 
-private theorem opRuns_definable (op : Op) (flow : Flow) :
+private theorem opRuns_definable (op : (Op (Fin count))) (flow : Flow) :
     𝚺ᴬ₁-Relation (op.Runs (M := M) flow) := by
   change 𝚺ᴬ₁.Definable (fun v : Fin 2 → M => op.Runs flow (v 0) (v 1))
   cases op with
@@ -67,7 +70,7 @@ private theorem opRuns_definable (op : Op) (flow : Flow) :
   | continue_ n | halt =>
     cases flow <;> simp [Op.Runs] <;> definability
 
-theorem Op.Runs.effect_matches {op : Op} {out : Flow} {start finish : M}
+theorem Op.Runs.effect_matches {op : (Op (Fin count))} {out : Flow} {start finish : M}
     (run : op.Runs out start finish) :
     op.effect (Store.ofCode start) = (out,Store.ofCode finish) := by
   cases op with
@@ -88,7 +91,7 @@ theorem Op.Runs.effect_matches {op : Op} {out : Flow} {start finish : M}
 /-- Execution of a fixed program on arithmetic-model codes. Each binary
 sequence iterates its continue edge along a coded finite trace, then
 takes a single exit. There is no external finiteness bound on that trace. -/
-def Program.Runs : Program → Flow → M → M → Prop
+def Program.Runs : (Program (Fin count)) → Flow → M → M → Prop
   | .op instruction, flow, start, finish => instruction.Runs flow start finish
   | .seq p q, flow, start, finish =>
       ∃ steps last,
@@ -96,7 +99,7 @@ def Program.Runs : Program → Flow → M → M → Prop
         (p.Runs flow.leftInput last finish ∨
           ∃ mid, p.Runs .normal last mid ∧ q.Runs flow.rightInput mid finish)
 
-theorem Program.runs_definable (p : Program) (flow : Flow) :
+theorem Program.runs_definable (p : (Program (Fin count))) (flow : Flow) :
     𝚺ᴬ₁-Relation (p.Runs (M := M) flow) := by
   induction p generalizing flow with
   | op op => exact opRuns_definable op flow
@@ -111,25 +114,25 @@ theorem Program.runs_definable (p : Program) (flow : Flow) :
 
 namespace Program.Runs
 
-theorem leftExit {p q : Program} {s t : M} {input out : Flow}
+theorem leftExit {p q : (Program (Fin count))} {s t : M} {input out : Flow}
     (run : p.Runs input s t) (exit : input.fromLeft = some out) :
     (Program.seq p q).Runs out s t := by
   refine ⟨0,s,Chain.refl _ _,Or.inl ?_⟩
   rwa [Flow.leftInput_of_exit exit]
 
-theorem rightExit {p q : Program} {s mid t : M} {input out : Flow}
+theorem rightExit {p q : (Program (Fin count))} {s mid t : M} {input out : Flow}
     (first : p.Runs .normal s mid) (next : q.Runs input mid t)
     (exit : input.fromRight = some out) : (Program.seq p q).Runs out s t := by
   refine ⟨0,s,Chain.refl _ _,Or.inr ⟨mid,first,?_⟩⟩
   rwa [Flow.rightInput_of_exit exit]
 
-theorem reenter {p q : Program} {s mid next t : M} {out : Flow}
+theorem reenter {p q : (Program (Fin count))} {s mid next t : M} {out : Flow}
     (first : p.Runs .normal s mid) (again : q.Runs (.repeatAt 0) mid next)
     (rest : (Program.seq p q).Runs out next t) : (Program.seq p q).Runs out s t := by
   obtain ⟨steps,last,trace,exit⟩ := rest
   exact ⟨1+steps,last,(Chain.single ⟨mid,first,again⟩).trans trace,exit⟩
 
-theorem instruction (op : Op) (s : Store M) :
+theorem instruction (op : (Op (Fin count))) (s : (Store M (Fin count))) :
     (Program.op op).Runs (op.effect s).1 s.code (op.effect s).2.code := by
   cases op with
   | inc r => simp [Program.Runs,Op.Runs,Op.effect,Store.writeCode]
@@ -138,8 +141,8 @@ theorem instruction (op : Op) (s : Store M) :
   | break_ n => cases n <;> simp [Program.Runs,Op.Runs,Op.effect]
   | continue_ n | halt => simp [Program.Runs,Op.Runs,Op.effect]
 
-theorem store_length {p : Program} {out : Flow} {s t : M} (run : p.Runs out s t)
-    (start : len s = (12 : M)) : len t = (12 : M) := by
+theorem store_length {p : (Program (Fin count))} {out : Flow} {s t : M} (run : p.Runs out s t)
+    (start : len s = (count : M)) : len t = (count : M) := by
   induction p generalizing out s t with
   | op instruction =>
     change instruction.Runs out s t at run
@@ -156,7 +159,7 @@ theorem store_length {p : Program} {out : Flow} {s t : M} (run : p.Runs out s t)
       exact start
   | seq p q left right =>
     obtain ⟨steps,last,trace,exit⟩ := run
-    have lastLength := trace.last_holds (fun code => len code = (12 : M)) (by definability) start
+    have lastLength := trace.last_holds (fun code => len code = (count : M)) (by definability) start
       (fun a b ready ⟨mid,first,second⟩ => right second (left first ready))
     rcases exit with leftExit | ⟨mid,first,second⟩
     · exact left leftExit lastLength

@@ -31,7 +31,7 @@ theorem at_definable (i : Nat) : 𝚺ᴬ₁-Predicate (At (M := M) i) := by
       VM.Model.at_definable (M := M) (Decoder.addr i) (fun r => reg (role r))
   · simp [h]
 
-theorem scheduler : At sourceCode.entry (Store.code (fun _ : Register => (0 : M))) := by
+theorem scheduler : At sourceCode.entry (Store.code (fun _ : (Fin 12) => (0 : M))) := by
   refine ⟨by decide, ?_⟩
   change VM.Model.At (Decoder.addr 0) (fun i => Store.ofCode (Store.code _) (reg (role i)))
   rw [Decoder.addr_zero,Store.ofCode_code]
@@ -111,7 +111,7 @@ private theorem effect_of_row (sound : DecoderCorrect) {i op} {u : M}
 
 theorem codeMachine (sound : DecoderCorrect) :
     Lexical.CodeMachine sourceCode (At (M := M)) ((haltsDef machine).val.Evalb (![] : Fin 0 → M)) := by
-  have cast (r : Register) : reg r.val = r := Fin.ext (Nat.mod_eq_of_lt r.isLt)
+  have cast (r : (Fin 12)) : reg r.val = r := Fin.ext (Nat.mod_eq_of_lt r.isLt)
   refine ⟨at_definable, ?_, ?_, ?_, ?_⟩
   · intro i j r u row start
     simpa only [Effect, cast r] using effect_of_row sound row start

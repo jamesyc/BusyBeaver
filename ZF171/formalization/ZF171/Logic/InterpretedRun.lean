@@ -2,6 +2,8 @@ module
 
 public import ZF171.Logic.OmegaLanguage
 
+open Turing.Logic.Membership
+
 /-! The packed PA halting sentence implies the membership-language sentence
 whenever arithmetic is interpreted in the model's own von Neumann naturals. -/
 

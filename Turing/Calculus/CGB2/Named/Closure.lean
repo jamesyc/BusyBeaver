@@ -50,7 +50,7 @@ theorem eval_closeNames {V : Type u} (mem : V → V → Prop) (p : FOFormula)
 
 /-- A named formula's free-variable bound becomes the de Bruijn bound. -/
 theorem lower_bound (p : FOFormula) (σ : Nat → Nat) (n : Nat)
-    (bound : ∀ x, p.hasFree x = true → σ x < n) : DB.Bound (lower σ p) n := by
+    (bound : ∀ x, p.hasFree x = true → σ x < n) : Turing.Logic.Membership.Bound (lower σ p) n := by
   induction p generalizing σ n with
   | bot => trivial
   | eq x y | mem x y =>
@@ -69,32 +69,32 @@ theorem lower_bound (p : FOFormula) (σ : Nat → Nat) (n : Nat)
       omega
 
 theorem lower_closed (p : FOFormula) (closed : ∀ x, p.hasFree x = false) :
-    DB.Closed (lower id p) :=
+    Turing.Logic.Membership.Closed (lower id p) :=
   lower_bound p id 0 (fun x h => by rw [closed x] at h; cases h)
 
 /-- Lowering interprets the same equality and membership, including shadowed
 names. It is independent of the proof system. -/
 theorem eval_lower {V : Type u} (mem : V → V → Prop) (p : FOFormula)
     (σ : Nat → Nat) (s : Nat → V) :
-    DB.eval mem (lower σ p) s ↔ Turing.Calculus.CGB2.Named.Semantics.eval mem p (s ∘ σ) := by
+    Turing.Logic.Membership.eval mem (lower σ p) s ↔ Turing.Calculus.CGB2.Named.Semantics.eval mem p (s ∘ σ) := by
   induction p generalizing σ s with
   | bot | eq | mem => rfl
   | imp p q ip iq => exact imp_congr (ip σ s) (iq σ s)
   | all x p ih =>
     apply forall_congr'
     intro v
-    have same : DB.pushValue s v ∘ (fun y => if y = x then 0 else σ y + 1) =
+    have same : Turing.Logic.Membership.pushValue s v ∘ (fun y => if y = x then 0 else σ y + 1) =
         updateEnv (s ∘ σ) x v := by
       funext y
-      by_cases hit : y = x <;> simp [DB.pushValue, updateEnv, hit]
-    simpa only [same] using ih (fun y => if y = x then 0 else σ y + 1) (DB.pushValue s v)
+      by_cases hit : y = x <;> simp [Turing.Logic.Membership.pushValue, updateEnv, hit]
+    simpa only [same] using ih (fun y => if y = x then 0 else σ y + 1) (Turing.Logic.Membership.pushValue s v)
 
 /-- Every named theorem has a closed de Bruijn representative. The proof of
 the representative and its semantic implication are both constructed. -/
 theorem closed_translation {Ax : FOFormula → Prop} {p : FOFormula} (proof : ND Ax [] p) :
-    ∃ q, DB.Closed q ∧ ND Ax [] (encode id q) ∧
+    ∃ q, Turing.Logic.Membership.Closed q ∧ ND Ax [] (encode id q) ∧
       ∀ (V : Type u) (mem : V → V → Prop) (s : Nat → V),
-        DB.eval mem q s → Turing.Calculus.CGB2.Named.Semantics.eval mem p s := by
+        Turing.Logic.Membership.eval mem q s → Turing.Calculus.CGB2.Named.Semantics.eval mem p s := by
   let closed := closeNames p.freshVar p
   let B := namedHeight closed + 1
   let renamed := FOFormula.freshAlpha B closed

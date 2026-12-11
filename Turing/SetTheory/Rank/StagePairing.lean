@@ -48,11 +48,11 @@ noncomputable def nativeLayers (α : Ordinal V) (infinite : Ordinal.ω≤α) :
   top := ⟨α,infinite,le_rfl⟩
   whole x := x.property
   earlier β γ := β.val<γ.val
-  trans n x hx t ht := (level_transitive (finiteOrdinal n)).transitive x.val hx t.val ht
+  trans n x hx t ht := (Turing.SetTheory.Rank.level_transitive (finiteOrdinal n)).transitive x.val hx t.val ht
   power n x := by
     change x.val∈cumulativeLevel (finiteOrdinal n).succ.val ↔ _
-    rw [level_succ (finiteOrdinal n),mem_power_iff]
-    exact ⟨fun h t ht => h t.val ht,fun h z hz => h ⟨z,(level_transitive α).transitive _ x.property z hz⟩ hz⟩
+    rw [Turing.SetTheory.Rank.level_succ (finiteOrdinal n),mem_power_iff]
+    exact ⟨fun h t ht => h t.val ht,fun h z hz => h ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ x.property z hz⟩ hz⟩
   included β n x hx := cumulativeLevel_mono
     (le_trans (le_of_lt (show finiteOrdinal n < Ordinal.ω from n.property)) β.property.1) x.val hx
   bound β x y hx hy := by
@@ -63,7 +63,7 @@ noncomputable def nativeLayers (α : Ordinal V) (infinite : Ordinal.ω≤α) :
         fun t ht => ht.elim (left t.val) (right t.val)⟩
   absorb {i j} below x bounded :=
     (mem_cumulativeLevel i.val).mpr ⟨j.val.val,below,
-      fun z hz => bounded ⟨z,(level_transitive α).transitive _ x.property z hz⟩ hz⟩
+      fun z hz => bounded ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ x.property z hz⟩ hz⟩
   collectFinite n p defined bounded := collect_below α (finiteOrdinal n)
     (lt_of_lt_of_le (show finiteOrdinal n < Ordinal.ω from n.property) infinite) p defined bounded
   collectEarlier β below p defined bounded := collect_below α β.val below p defined bounded
@@ -72,15 +72,15 @@ theorem native_regular (α : Ordinal V) : OrdinalShift.Regular (relation (cumula
   intro s nonempty
   have : IsNonempty s.val := by obtain ⟨t,ht⟩ := nonempty; exact ⟨t.val,ht⟩
   obtain ⟨t,ht,least⟩ := foundation s.val
-  exact ⟨⟨t,(level_transitive α).transitive _ s.property t ht⟩,ht,fun u hu h => least u.val h hu⟩
+  exact ⟨⟨t,(Turing.SetTheory.Rank.level_transitive α).transitive _ s.property t ht⟩,ht,fun u hu h => least u.val h hu⟩
 
 theorem native_extensional (α : Ordinal V) : Extensional (relation (cumulativeLevel α.val)) := by
   intro x y same
   apply Subtype.ext
   apply mem_ext_iff.mpr
   intro z
-  exact ⟨fun hz => (same ⟨z,(level_transitive α).transitive _ x.property z hz⟩).mp hz,
-    fun hz => (same ⟨z,(level_transitive α).transitive _ y.property z hz⟩).mpr hz⟩
+  exact ⟨fun hz => (same ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ x.property z hz⟩).mp hz,
+    fun hz => (same ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ y.property z hz⟩).mpr hz⟩
 
 private theorem finite_union (x : V) : x∈cumulativeLevel (ω : V) ↔
     ∃ n : FiniteIndex V, x∈cumulativeLevel n.val := by

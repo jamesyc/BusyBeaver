@@ -2,10 +2,10 @@ module
 import Turing.Arithmetic.Definability.FiniteLists
 
 set_option warningAsError true in
-assert_not_imported Turing.Arithmetic.MathlibCoding Turing.RegisterMachine.ModelArithmetic
+assert_not_imported Turing.Arithmetic.Model.PA.Axioms Turing.Arithmetic.Model.PA.Coding Turing.RegisterMachine.ModelArithmetic
   Turing.ClassicalProof.Arithmetic.CertificateVerification
 
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 
 variable {A : Type} [L_arith.Structure A]
 

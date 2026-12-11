@@ -3,13 +3,15 @@ public import Turing.SetTheory.Coding.ElementaryOrdinals
 public import Turing.SetTheory.Coding.MembershipFormula
 
 public section
-namespace Turing.Theory.I0.Iteration.RankStage
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem successorFormula successorFormula_eval)
-open MembershipFormula (rename rename_eval)
+open Turing.SetTheory.MembershipFormula (rename rename_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -97,4 +99,4 @@ theorem elementary_fixes_omega {D : V} (transitive : IsTransitive D) (omegaIn : 
   rw [values] at h
   exact Subtype.ext ((reads_omega transitive omegaIn (j n)).mp h)
 
-end Turing.Theory.I0.Iteration.RankStage
+end Turing.SetTheory.RankStage

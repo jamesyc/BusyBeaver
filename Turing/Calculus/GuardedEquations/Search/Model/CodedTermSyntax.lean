@@ -1,12 +1,13 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedWords
+
+open Turing.Arithmetic.CodedVector (appendVector)
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
 open Turing.Equations
-open Turing.Equations.Arithmetic (Chain)
-open Turing.ArithmeticMachine.SourceWords (appendVector)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -30,12 +31,12 @@ theorem GuardedConsumes.append {offset a b before middle after : M}
     intro x y edge
     obtain ⟨token,rest,live,seen,safe,forward⟩ := edge
     simp only [guardedStep,extend,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
-    exact ⟨token,appendVector rest b,live,by rw [seen,ArithmeticMachine.SourceWords.appendVector_cons],
+    exact ⟨token,appendVector rest b,live,by rw [seen,Arithmetic.CodedVector.appendVector_cons],
       safe,by rw [forward]; simp⟩
   have prefixRun := Chain.map left extend fn valid
-  simp only [extend,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,ArithmeticMachine.SourceWords.appendVector_nil] at prefixRun
+  simp only [extend,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,Arithmetic.CodedVector.appendVector_nil] at prefixRun
   unfold GuardedConsumes
-  rw [ArithmeticMachine.SourceWords.appendVector_length]
+  rw [Arithmetic.CodedVector.appendVector_length]
   exact prefixRun.trans right
 
 theorem GuardedConsumes.lower {offset lower tokens before after : M}
@@ -115,7 +116,7 @@ theorem closed_application (offset tag : M) (args : List M) (allowed : offset �
   simp only [add_zero] at argsUse
   simp only [Arithmetic.sub_self,zero_add,Arithmetic.pi₁_pair] at head
   have combined := head.append argsUse
-  simpa [ClosedVector,modelApplication,ArithmeticMachine.SourceWords.appendVector_cons,
-    ArithmeticMachine.SourceWords.appendVector_nil] using combined
+  simpa [ClosedVector,modelApplication,Arithmetic.CodedVector.appendVector_cons,
+    Arithmetic.CodedVector.appendVector_nil] using combined
 
 end Turing.Equational.SearchProgram

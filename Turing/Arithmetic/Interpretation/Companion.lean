@@ -1,5 +1,6 @@
 module
 public import Turing.Arithmetic.Interpretation.StandardAxioms
+public import Turing.Arithmetic.Interpretation.CodeFunction
 public import Turing.Arithmetic.Presentation.CraigPadding
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
 
@@ -26,16 +27,6 @@ theorem translatedSentence_spec (φ : ArithmeticSentence) :
 theorem translatedSentence_quote (φ : ArithmeticSentence) :
     (⌜translatedSentence ι φ⌝ : Nat) = kax ι (⌜φ⌝ : Nat) := by
   rw [Sentence.quote_def,← translatedSentence_spec,quote_kaxP]
-
-noncomputable def translationGraph : 𝚺ᴬ₁.Semisentence 2 :=
-  .mkSigma “out source. ∃ b m j i, !qqBvarDef b 0 ∧ !(markAtDef ι) m b ∧
-    !(JDef ι) j b 1 source ∧ !(impGraph Target) i m j ∧ !qqAllDef out i”
-
-theorem translation_defined {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
-    𝚺ᴬ₁-Function₁ (kax (V := M) ι) via translationGraph ι :=
-  .mk fun v => by
-    simp [translationGraph,kax,jhat,(markAt_defined ι).iff,
-      (J_defined ι).iff,imp.defined.iff]
 
 variable (U : Theory Target) [U.Δ₁]
 

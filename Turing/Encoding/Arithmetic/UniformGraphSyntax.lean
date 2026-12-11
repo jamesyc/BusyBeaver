@@ -1,5 +1,6 @@
 module
-public import Turing.Encoding.Arithmetic.GraphPrimitiveRecursion
+public import Turing.Arithmetic.Definability.FunctionalGraph
+
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -50,9 +51,3 @@ theorem compositionGraph_total {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
  subst w'
  exact hyu z hz
 end Turing.Arithmetic.Definability
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Arithmetic.Definability
-  (freeGraph freeGraph_sigma compositionFree compositionGraph compositionGraph_eval
-   compositionGraph_total)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.RankSemantics
 
+open Turing.Logic.Membership
+
 /-! Class-defined graphs with external first-order elementarity. -/
 @[expose] public section
 

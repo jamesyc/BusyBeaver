@@ -7,7 +7,7 @@ public import Turing.SetTheory.Rank.WellFoundedStages
 @[expose] public section
 namespace I0_387.Source
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel Turing.SetTheory.Rank
-variable {V : Type} [SetStructure V] [ZFMinus V]
+variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V
 local notation "E" => (fun x y : V => x ∈ y)
 local notation "EW" => (fun x y : W => x ∈ y)

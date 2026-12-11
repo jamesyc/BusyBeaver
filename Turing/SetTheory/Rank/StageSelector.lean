@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Rank.RankCollection
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -28,7 +30,7 @@ theorem stageChoice_def {n x s : Nat} (hx : x < n) (hs : s < n) :
   have lower := N.coverHeight_def (n := n+2) (x := x+2) (a := 0) (by omega) (by omega)
   exact Definable.ex (atStage.and (inside.and (Definable.boundedAll (i := 0) (by omega) _ lower.not)))
 
-theorem stageChoice_exists {w : V} (omega : Internal.Omega N.mem w) (foundation : N.Regular)
+theorem stageChoice_exists {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (foundation : N.Regular)
     (x : V) : ∃ stage, N.StageChoice x stage := by
   obtain ⟨a,s,hr,hx⟩ := N.rank_cover omega foundation x
   obtain ⟨height,_,⟨stage,rank,contained⟩,below⟩ := N.least_definable_ordinal [] x
@@ -60,7 +62,7 @@ theorem rank_member_iff {a b u v : V} (first : N.Rank a u) (second : N.Rank b v)
     exact (N.rank_no_self second (eq ▸ h)).elim
   · exact (N.rank_no_self first (N.rank_transitive first v (N.rank_member second first right) u h)).elim
 
-theorem rank_limit_cover {a s : V} (rank : N.Rank a s) (limit : Internal.Inductive N.mem a) :
+theorem rank_limit_cover {a s : V} (rank : N.Rank a s) (limit : Turing.SetTheory.Arithmetic.Inductive N.mem a) :
     ∀ x, N.mem x s ↔ ∃ t, N.mem x t ∧ N.mem t s ∧ ∃ b, N.Rank b t := by
   intro x
   constructor

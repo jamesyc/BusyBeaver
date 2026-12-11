@@ -1,16 +1,19 @@
 module
 import Turing.Theory.I3.ZF
 
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.ZFC Turing.Theory.I3.Axiom Turing.Theory.I3.Model
-  Turing.Theory.ZF.Compatibility Turing.SetTheory.ClassModel
+assert_not_imported Turing.Theory.I3.ZFC Turing.Theory.I3.NamedModels Turing.Theory.I3.Model
+  Turing.Theory.ZF.SchemaSemantics Turing.SetTheory.ClassModel
 
 open Turing.Logic.Membership
 open Turing.Theory.I3
 
 example (p : Formula) : ZFI3Axiom p = (Turing.Theory.ZF.Axiom p ∨ p = i3Axiom) := rfl
 
-example : Turing.Logic.FirstOrder.ZFI3Axiom = ZFI3Axiom := rfl
+example : Turing.Theory.I3.ZFI3Axiom = ZFI3Axiom := rfl
 
 example {V : Type} (E : V → V → Prop) :
     ZFI3Model E ↔ Turing.Theory.ZF.Model E ∧ (∀ env, eval E i3Axiom env) := by

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.ModelTuples
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -26,7 +28,7 @@ variable (U : ClassUpdate N)
 
 def CollectionWitness (params pair value : V) : Prop :=
   ∃ key domain bound i prior, N.Triple key domain bound params ∧
-    Internal.OrderedPair N.mem i prior pair ∧ N.mem i domain ∧ N.mem prior bound ∧ U.choices key i prior value
+    Turing.SetTheory.Arithmetic.OrderedPair N.mem i prior pair ∧ N.mem i domain ∧ N.mem prior bound ∧ U.choices key i prior value
 
 theorem collectionWitness_def : Definable.Relation3 N U.CollectionWitness := by
   intro n p x y hp hx hy
@@ -57,7 +59,7 @@ theorem coveredBy_def {n k d s a : Nat} (hk : k < n) (hd : d < n) (hs : s < n) (
     (Definable.all (graph.implies (Definable.boundedEx (i := 2) (by omega) _ value)))
   exact Definable.ex (rank.and update)
 
-private theorem possible_bound {w : V} (omega : Internal.Omega N.mem w) (regular : N.Regular)
+private theorem possible_bound {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular)
     (preceding : V) : ∃ a, U.CoveredBy U.key U.domain preceding a := by
   let input := N.power (N.PairBound U.domain preceding)
   let params := N.triple U.key U.domain input
@@ -95,7 +97,7 @@ theorem leastBound_unique {key domain s a b : V}
   · exact same
   · exact (ha.2 b right hb.1).elim
 
-theorem leastBound_exists {w : V} (omega : Internal.Omega N.mem w) (regular : N.Regular) (preceding : V) :
+theorem leastBound_exists {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular) (preceding : V) :
     ∃ a, U.LeastBound U.key U.domain preceding a := by
   obtain ⟨bound, covered⟩ := U.possible_bound omega regular preceding
   have ordinal : N.Ordinal bound := by
@@ -107,9 +109,9 @@ theorem leastBound_exists {w : V} (omega : Internal.Omega N.mem w) (regular : N.
   exact ⟨a,hA,minimal⟩
 
 def BoundStep (params : V) (_ : V) (previous height : V) : Prop :=
-  ∃ key domain, Internal.OrderedPair N.mem key domain params ∧
+  ∃ key domain, Turing.SetTheory.Arithmetic.OrderedPair N.mem key domain params ∧
     ((∃ stage, N.SupRank previous stage ∧ U.LeastBound key domain stage height) ∨
-      ((¬∃ stage, N.SupRank previous stage) ∧ Internal.Empty N.mem height))
+      ((¬∃ stage, N.SupRank previous stage) ∧ Turing.SetTheory.Arithmetic.Empty N.mem height))
 
 theorem boundStep_def : Definable.Relation4 N U.BoundStep := by
   intro n k _ f h hk _ hf hh
@@ -122,7 +124,7 @@ theorem boundStep_def : Definable.Relation4 N U.BoundStep := by
     (Definable.empty (N := N) (n := n+2) (i := h+2) (by omega))
   exact Definable.ex (Definable.ex (key.and ((Definable.ex (supremum.and covering)).or default_)))
 
-theorem boundStep_exists {w : V} (omega : Internal.Omega N.mem w) (regular : N.Regular)
+theorem boundStep_exists {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular)
     (i previous : V) : ∃ height, U.BoundStep (N.orderedPair U.key U.domain) i previous height := by
   classical
   by_cases existsStage : ∃ stage, N.SupRank previous stage
@@ -153,7 +155,7 @@ theorem boundStep_ordinal {params i previous a : V} (h : U.BoundStep params i pr
     exact rank.1
   · exact ((N.empty_unique a).mp empty).symm ▸ N.ordinal_empty
 
-noncomputable def boundsRecursor {w : V} (omega : Internal.Omega N.mem w) (regular : N.Regular) :
+noncomputable def boundsRecursor {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular) :
     SetRecursion N :=
   ⟨U.domain,U.domain,N.orderedPair U.key U.domain,fun _ => N.mem,Definable.membership_relation,
     U.ordered.ordered,U.BoundStep,U.boundStep_def,U.boundStep_exists omega regular,U.boundStep_unique _⟩

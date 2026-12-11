@@ -2,13 +2,17 @@ module
 public import Turing.SetTheory.Rank.LimitEmbedding
 public import Turing.Theory.I3.Witness
 public import Turing.SetTheory.Embeddings.ClassGraph
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -65,14 +69,14 @@ theorem recovered_model : ZFCI3Model N.mem := by
   · exact N.recovered_zfc p (Or.inl zf) env
   · exact N.recovered_zfc p (Or.inr choice) env
   · subst p
-    exact SetFormula.holds_i3.mpr N.recovered_i3
+    exact UncheckedSetFormula.holds_i3.mpr N.recovered_i3
 
 end Turing.SquareRepresentation.NamedModel
 
 namespace Turing.Equations
 
 theorem consistency_of_equational_underivability
-    (h : ¬Derives Manifest.final (.const .D) (.const .J)) : Turing.Logic.FirstOrder.ZFCI3Consistent := by
+    (h : ¬Derives Manifest.final (.const .D) (.const .J)) : Turing.Theory.I3.ZFCI3Consistent := by
   obtain ⟨_, _, _, ⟨N⟩⟩ := Turing.SquareRepresentation.namedModel_of_underivability h
   exact Turing.Theory.I3.consistency_of_model N.mem N.exists_point N.recovered_model
 

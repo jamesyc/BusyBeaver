@@ -3,8 +3,13 @@ public import Turing.Theory.ZF.Foundation.Deduction.UniversalClosure
 public import Turing.Theory.ZF.Foundation.Axioms.Fixed
 public import Turing.Theory.ZF.Source.Schemas.ParameterBounds
 public import Foundation.FirstOrder.SetTheory.Schemata
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 def sepOpen (p : SetTheorySemiproposition 1) : Proposition Language.set :=
@@ -35,12 +40,12 @@ theorem sepOpen_equiv (p : SetTheorySemiproposition 1) (Γ : Context) :
  convert hh using 1 <;> simp [toSource,atom,termIndex,toSource_sep_subst,sourceIff]
  all_goals exact ⟨⟨rfl,rfl⟩,rfl,rfl⟩
 
-theorem source_sepOpen (p : SetTheorySemiproposition 1) : SourceTheorem (toSource (sepOpen p)) := by
+theorem source_sepOpen (p : SetTheorySemiproposition 1) : Turing.Theory.ZF.Provable (toSource (sepOpen p)) := by
  let phi := toSource p
  let n := parameterBound phi
  have hb : Bound phi (n+1) := (parameterBound_valid phi).mono (by omega)
  let Γ := [separationSchema n phi]
- have hs : SourceAxiom (separationSchema n phi) := separationSchema_in_zfr n phi hb
+ have hs : Turing.Theory.ZF.Axiom (separationSchema n phi) := separationSchema_in_zfr n phi hb
  refine ⟨Γ,?_,?_⟩
  · intro a ha
    have he : a = separationSchema n phi := by simpa [Γ] using ha
@@ -48,7 +53,7 @@ theorem source_sepOpen (p : SetTheorySemiproposition 1) : SourceTheorem (toSourc
  · exact ND.ie (sepOpen_equiv p Γ).2 (nd_separation_declose n phi hb (by simp [Γ]))
 
 theorem source_separation_axiom (p : SetTheorySemiproposition 1) :
- SourceTheorem (axiomSource (Axiom.separationSchema p)) :=
+ Turing.Theory.ZF.Provable (axiomSource (Axiom.separationSchema p)) :=
  foundation_source_univCl (sepOpen p) (source_sepOpen p)
 
 end Turing.SetTheory.Representation.FoundationBridge

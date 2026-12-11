@@ -28,8 +28,12 @@ def validate():
         code = 1 + 4 * target + 2 * (direction == "R") + write
         literal |= code << (11 * (2 * q + read))
     assert len(table) == 774
-    for path in (PROJECT / "I0_387" / "Machine.lean", PROJECT / "Challenge.lean"):
-        pattern = r"^def machine : I0451\.Table :=\s*(0x[\da-f]+)"
+    lean_literals = {
+        PROJECT / "I0_387" / "Machine.lean":
+            r"^def machine : Turing\.Machine\.Offset\.Table :=\s*⟨\s*(0x[\da-f]+)\s*⟩",
+        PROJECT / "Challenge.lean": r"^def machine : I0451\.Table :=\s*(0x[\da-f]+)$",
+    }
+    for path, pattern in lean_literals.items():
         match = re.search(pattern, path.read_text(), re.MULTILINE)
         assert match and int(match.group(1), 16) == literal, f"{path.name} differs from the literal table"
     appendix = re.findall(

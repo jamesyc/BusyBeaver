@@ -22,7 +22,7 @@ private meta partial def explore (rs : Array (Option Routes)) (es : Array Nat)
   let next := match op with
     | .halt => []
     | .inc _ p => [p]
-    | .dec _ p z => [p,z]
+    | .dec _ z p => [z,p]
   explore rs es (next ++ rest) (seen.insert pc rows.size) (rows.push (pc,representative,next))
 
 private meta def packed (seen : Index) (row : Row) : CommandElabM Nat := do

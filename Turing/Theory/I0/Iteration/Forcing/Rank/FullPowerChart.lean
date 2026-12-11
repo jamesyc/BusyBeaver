@@ -3,12 +3,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.FullRankCoverage
 public import Turing.Theory.I0.Iteration.Forcing.Rank.PowerPresentation
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy OrdinalChoice RankForcing
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice RankForcing
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V} (h : History cuts widths ranks height.val)
 variable (full : OrderLaws (limitPoset (posets h.graph) cuts height.val)
@@ -19,7 +21,7 @@ variable (G : GroundGeneric (limitPoset (posets h.graph) cuts height.val)
 /-- Interpret bounded-prefix names in a common full generic, then take
 unions along a ground countable clock. The resulting chart presents
 every element of the new successor rank using checked old carrier codes. -/
-theorem History.successor_rank_chart (closed : RankStatement.SuccClosed height)
+theorem History.successor_rank_chart (closed : Turing.SetTheory.Rank.SuccClosed height)
     (nat : Ordinal.ω (V := V) < height) {s : V} (sf : s ∈ height.val ^ (ω : V))
     (cofinal : ∀ b ∈ height.val, ∃ n ∈ (ω : V), b ∈ value s n)
     (groundDC : HistoryChoice (ω : V)) (ωClosed : ClosedChoice.ClosedThrough
@@ -85,11 +87,11 @@ theorem History.successor_rank_chart (closed : RankStatement.SuccClosed height)
   have cs : C ⊆ W := by
     intro z hz
     obtain ⟨i,hi,a,ha,rfl⟩ := mem_prod_iff.mp hz
-    exact pair_at_limit height closed (RankStage.ordinal_subset_level height _ hi) ha
-  have omegaSmall := subset_trans (height.ordinal.toIsTransitive.transitive _ nat) (RankStage.ordinal_subset_level height)
-  refine ⟨C ^ (ω : V),?_,F,(RankStage.level_succ K).symm ▸ ff,(RankStage.level_succ K).symm ▸ fills⟩
+    exact pair_at_limit height closed (Turing.SetTheory.Rank.ordinal_subset_level height _ hi) ha
+  have omegaSmall := subset_trans (height.ordinal.toIsTransitive.transitive _ nat) (Turing.SetTheory.Rank.ordinal_subset_level height)
+  refine ⟨C ^ (ω : V),?_,F,(Turing.SetTheory.Rank.level_succ K).symm ▸ ff,(Turing.SetTheory.Rank.level_succ K).symm ▸ fills⟩
   intro g hg
-  rw [RankStage.level_succ,mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
   intro z hz
   obtain ⟨n,hn,t,ht,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function hg z hz)
   exact pair_at_limit height closed (omegaSmall _ hn) (cs _ ht)

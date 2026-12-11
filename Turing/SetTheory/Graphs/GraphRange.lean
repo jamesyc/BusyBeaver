@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.GraphRestriction
 public import Turing.SetTheory.Square.RankStep
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -31,14 +33,14 @@ theorem orderedPair_bound {a b cover : V} (ha : N.mem a cover) (hb : N.mem b cov
     · exact hb
 
 def IsRange (graph set : V) : Prop :=
-  ∀ y, N.mem y set ↔ ∃ x, Internal.At N.mem graph x y
+  ∀ y, N.mem y set ↔ ∃ x, Turing.SetTheory.Arithmetic.At N.mem graph x y
 
 theorem range_exists (graph : V) : ∃ set, N.IsRange graph set :=
   Turing.SetTheory.Membership.range_exists N.pureSchemas.replacement graph
 
 noncomputable def range (graph : V) : V := Classical.choose (N.range_exists graph)
 
-theorem mem_range (graph y : V) : N.mem y (N.range graph) ↔ ∃ x, Internal.At N.mem graph x y :=
+theorem mem_range (graph y : V) : N.mem y (N.range graph) ↔ ∃ x, Turing.SetTheory.Arithmetic.At N.mem graph x y :=
   Classical.choose_spec (N.range_exists graph) y
 
 theorem range_unique {graph a b : V} (ha : N.IsRange graph a) (hb : N.IsRange graph b) : a = b :=

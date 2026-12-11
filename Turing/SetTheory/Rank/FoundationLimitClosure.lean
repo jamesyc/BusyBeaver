@@ -21,23 +21,23 @@ theorem kpair_mem_level {h : Ordinal V} (limit : ∀ α < h, α.succ < h) {x y :
   let γ := max α β
   have below : γ < h := max_lt_iff.mpr ⟨ha, hb⟩
   have xIn : x ∈ cumulativeLevel γ.succ.val := by
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr (subset_trans xa (cumulativeLevel_mono (le_max_left α β)))
   have yIn : y ∈ cumulativeLevel γ.succ.val := by
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr (subset_trans yb (cumulativeLevel_mono (le_max_right α β)))
   have single : ({x} : V) ∈ cumulativeLevel γ.succ.succ.val := by
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr (by intro z hz; exact (mem_singleton_iff.mp hz).symm ▸ xIn)
   have double : ({x, y} : V) ∈ cumulativeLevel γ.succ.succ.val := by
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     apply mem_power_iff.mpr
     intro z hz
     rcases mem_insert.mp hz with rfl | last
     · exact xIn
     · exact (mem_singleton_iff.mp last).symm ▸ yIn
   exact cumulativeLevel_mono (le_of_lt (limit _ (limit _ (limit _ below)))) _
-    (by rw [level_succ]; exact mem_power_iff.mpr (by
+    (by rw [Turing.SetTheory.Rank.level_succ]; exact mem_power_iff.mpr (by
       intro z hz
       rcases mem_insert.mp (show z ∈ ({ {x}, {x,y} } : V) from hz) with rfl | last
       · exact single

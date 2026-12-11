@@ -1,5 +1,6 @@
 module
 public import Turing.Encoding.Lists.TailIteration
+
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -21,8 +22,3 @@ lemma traceFormula_defined (rel : 𝚺ᴬ₁.Semisentence 2) (R : M → M → Pr
  simp [traceFormula,modelTrace,Semiformula.eval_rew,Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.empty_eq,
  tailIterationGraph_defined.iff,ruleHead_defined.iff,ruleTail_defined.iff,hR.iff,eq_comm])
 end Turing.Encoding.Histories
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Histories
-  (ruleHead_defined traceFormula modelTrace traceFormula_defined)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

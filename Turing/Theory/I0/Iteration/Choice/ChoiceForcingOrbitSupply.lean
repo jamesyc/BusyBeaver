@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrbitAssertion
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCutoffs
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
@@ -18,7 +20,7 @@ theorem orbit_small_forcing_supply [Countable V] {height κ s : V} {j : V → V}
     ∀ n ∈ (ω : V), IndestructibleReflection height (znth s n) := by
   have cutoffs := RankGround.orbit_inaccessible elem o
   have reg {k : V} (hk : Iteration.Inaccessible k) : RegularLength k := fun a ha _ fn =>
-    RankGround.bound_on_small hk (RankStage.ordinal_subset_level hk.1.toOrdinal _ ha) fn
+    RankGround.bound_on_small hk (Turing.SetTheory.Rank.ordinal_subset_level hk.1.toOrdinal _ ha) fn
   have base : Iteration.Inaccessible κ := o.first ▸ cutoffs 0 zero_mem_ω
   apply indestructible_orbit elem o seq base.2.1 (RankGround.critical_closed elem o.criticalOrdinal.toOrdinal o.rises o.fixed) (reg base)
   intro b hb

@@ -1,13 +1,16 @@
 module
+public import Turing.Theory.ZF.Axioms
 public import Turing.SetTheory.Classes.LocalReflection
 public import Turing.SetTheory.Recursion.OmegaSets
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A}
 
@@ -16,7 +19,7 @@ namespace NamedModel
 variable (N : NamedModel M V)
 
 theorem limit_is_inductive {a : V} (ho : N.Ordinal a) (notEmpty : a ≠ N.empty)
-    (notSuccessor : ¬∃ b, a = N.succ b) : Internal.Inductive N.mem a := by
+    (notSuccessor : ¬∃ b, a = N.succ b) : Turing.SetTheory.Arithmetic.Inductive N.mem a := by
   have zero : N.mem N.empty a :=
     ((N.ordinal_subset_iff N.ordinal_empty ho).mp (fun x hx => (N.empty_mem x hx).elim)).resolve_right
       (fun h => notEmpty h.symm)
@@ -46,7 +49,7 @@ private theorem rank_fixed_definable {n i : Nat} (hi : i < n) :
     (Definable.atom (S := N.square) (n := n + 2) (M.constant .J) (i := 0) (j := 0) (by omega) (by omega))
   exact Definable.all (hRank.implies (act.implies (point.and elements)))
 
-theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬Internal.Inductive N.mem a)
+theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬Turing.SetTheory.Arithmetic.Inductive N.mem a)
     (a : V) (ord : N.Ordinal a) : N.RankFixed a := by
   classical
   let bound := N.succ a
@@ -66,7 +69,7 @@ theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬I
   rcases form with empty | ⟨c, next⟩
   · subst b
     have value := N.rank_empty vb
-    have hasNone : Internal.Empty N.mem v := (N.empty_unique v).mpr value
+    have hasNone : Turing.SetTheory.Arithmetic.Empty N.mem v := (N.empty_unique v).mpr value
     exact ⟨(N.fixed_iff_self_edge stage).mp (N.fixes_empty stage hasNone),
       fun x hx => (hasNone x hx).elim⟩
   · subst b
@@ -89,10 +92,10 @@ theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬I
       exact (N.fixed_iff_self_edge member).mp (N.fixes_subsets previous previousFix previousElement member inside)
 
 /-- Nontriviality forces an inductive set in the active domain itself. -/
-theorem active_inductive_exists : ∃ a, N.square.activePoint a ∧ Internal.Inductive N.mem a := by
+theorem active_inductive_exists : ∃ a, N.square.activePoint a ∧ Turing.SetTheory.Arithmetic.Inductive N.mem a := by
   apply Classical.byContradiction
   intro no
-  have absent (a : V) (ha : N.square.activePoint a) : ¬Internal.Inductive N.mem a :=
+  have absent (a : V) (ha : N.square.activePoint a) : ¬Turing.SetTheory.Arithmetic.Inductive N.mem a :=
     fun h => no ⟨a, ha, h⟩
   obtain ⟨x, y, jxy, moved⟩ := N.movement
   have act := (j_active N.laws N.active_closure jxy).1
@@ -107,7 +110,7 @@ namespace NamedModel
 
 variable (N : NamedModel M V)
 
-theorem active_omega_exists : ∃ w, N.square.activePoint w ∧ Internal.Omega N.mem w := by
+theorem active_omega_exists : ∃ w, N.square.activePoint w ∧ Turing.SetTheory.Arithmetic.Omega N.mem w := by
   obtain ⟨start, active, inductiveSet⟩ := N.active_inductive_exists
   have described := Definable.all ((Definable.inductiveSet (N := N.toSquareContext)
     (n := 3) (i := 0) (by decide)).implies
@@ -115,23 +118,23 @@ theorem active_omega_exists : ∃ w, N.square.activePoint w ∧ Internal.Omega N
   obtain ⟨w, spec⟩ := N.separate [] described start start
   have sub : N.Subset w start := fun x hx => ((spec x).mp hx).1
   refine ⟨w, active_subset N.laws active sub, ⟨⟨?_, ?_⟩, ?_⟩⟩
-  · have zero (a : V) (h : Internal.Inductive N.mem a) : N.mem N.empty a := by
+  · have zero (a : V) (h : Turing.SetTheory.Arithmetic.Inductive N.mem a) : N.mem N.empty a := by
       obtain ⟨z, hz, belongs⟩ := h.1
       exact ((N.empty_unique z).mp hz) ▸ belongs
     exact ⟨N.empty, N.empty_mem, (spec N.empty).mpr ⟨zero start inductiveSet, zero⟩⟩
   · intro x hx
     have previous := (spec x).mp hx
-    have next (a : V) (h : Internal.Inductive N.mem a) (xIn : N.mem x a) : N.mem (N.succ x) a := by
+    have next (a : V) (h : Turing.SetTheory.Arithmetic.Inductive N.mem a) (xIn : N.mem x a) : N.mem (N.succ x) a := by
       obtain ⟨y, step, new⟩ := h.2 x xIn
       exact ((N.internal_succ x y).mp step) ▸ new
     exact ⟨N.succ x, N.mem_succ x, (spec (N.succ x)).mpr ⟨next start inductiveSet previous.1,
       fun a ha => next a ha (previous.2 a ha)⟩⟩
   · exact fun a ha x hx => ((spec x).mp hx).2 a ha
 
-theorem fixed_omega (env : Nat → V) : eval N.mem fixedOmega env := by
+theorem fixed_omega (env : Nat → V) : eval N.mem Turing.Theory.ZF.fixedOmega env := by
   obtain ⟨w, _, spec⟩ := N.active_omega_exists
   refine ⟨w, ?_⟩
-  simpa only [Internal.Omega, Internal.Inductive, Internal.Empty, Internal.Succ, iff_def, eval, pushValue] using spec
+  simpa only [Turing.SetTheory.Arithmetic.Omega, Turing.SetTheory.Arithmetic.Inductive, Turing.SetTheory.Arithmetic.Empty, Turing.SetTheory.Arithmetic.Succ, iff_def, eval, pushValue] using spec
 
 end NamedModel
 end Turing.SquareRepresentation

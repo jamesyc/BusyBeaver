@@ -1,12 +1,17 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCofinal
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open InternalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Choice Turing.SetTheory.Graphs.DefinableClosure
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -124,4 +129,4 @@ theorem history_choice_of_cofinal (height : Ordinal V) (cut : V → V)
   exact ⟨_,unionBranch.1,fun i hi y hit => (at_iff_mem_kpair _ _ _).mpr
     (unionBranch.2 i hi y ((at_iff_mem_kpair _ _ _).mp hit))⟩
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

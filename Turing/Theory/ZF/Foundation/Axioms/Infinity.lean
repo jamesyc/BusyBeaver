@@ -1,11 +1,16 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Extensionality
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-def emptySpec (i : Nat) : Turing.SetTheory.Representation.Formula := .all (.imp (.mem 0 (i+1)) .bot)
-def successorSpec (i j : Nat) : Turing.SetTheory.Representation.Formula := .all (.and
+def emptySpec (i : Nat) : Turing.Logic.Membership.Formula := .all (.imp (.mem 0 (i+1)) .bot)
+def successorSpec (i j : Nat) : Turing.Logic.Membership.Formula := .all (.and
  (.imp (.mem 0 (i+1)) (.or (.mem 0 (j+1)) (.eq 0 (j+1))))
  (.imp (.or (.mem 0 (j+1)) (.eq 0 (j+1))) (.mem 0 (i+1))))
 
@@ -15,7 +20,7 @@ theorem shift_emptySpec (i : Nat) : shift (emptySpec i) = emptySpec (i+1) := by
 theorem shift_successorSpec (i j : Nat) : shift (successorSpec i j) = successorSpec (i+1) (j+1) := by
  simp [shift,successorSpec,rename,lift,Nat.add_assoc]
 
-theorem nd_all_fresh {Γ : Context} {p : Turing.SetTheory.Representation.Formula} (h : ND (.seq Γ (.all p))) :
+theorem nd_all_fresh {Γ : Context} {p : Turing.Logic.Membership.Formula} (h : ND (.seq Γ (.all p))) :
  ND (.seq (shiftContext Γ) p) := by
  have hs := h.rename Nat.succ
  have he := ND.allE 0 hs
@@ -45,8 +50,8 @@ theorem nd_transfer_member {Γ : Context} (ctx : EqualityContext Γ) (i j I : Na
  (hi : ND (.seq Γ (.mem i I))) (he : ND (.seq Γ (.eq i j))) : ND (.seq Γ (.mem j I)) :=
  ND.ie (ND.ie (nd_mem_element_eq ctx.refl ctx.elem i I j) hi) he
 
-def existsEmptyMember (I : Nat) := Turing.SetTheory.Representation.Formula.ex (.and (emptySpec 0) (.mem 0 (I+1)))
-def allEmptyMember (I : Nat) := Turing.SetTheory.Representation.Formula.all (.imp (emptySpec 0) (.mem 0 (I+1)))
+def existsEmptyMember (I : Nat) := Turing.Logic.Membership.Formula.ex (.and (emptySpec 0) (.mem 0 (I+1)))
+def allEmptyMember (I : Nat) := Turing.Logic.Membership.Formula.all (.imp (emptySpec 0) (.mem 0 (I+1)))
 
 theorem shift_existsEmptyMember (I : Nat) : shift (existsEmptyMember I) = existsEmptyMember (I+1) := by
  simp [shift,existsEmptyMember,emptySpec,rename,lift,Nat.add_assoc]
@@ -74,9 +79,9 @@ theorem nd_all_empty_members {Γ : Context} (ctx : EqualityContext Γ) (he : fix
  exact nd_transfer_member hc' 0 1 (I+2) (ND.ce2 hw) heq
 
 
-def existsSuccessorMember (x I : Nat) := Turing.SetTheory.Representation.Formula.ex (.and (successorSpec 0 (x+1)) (.mem 0 (I+1)))
-def someSuccessors (I : Nat) := Turing.SetTheory.Representation.Formula.all (.imp (.mem 0 (I+1)) (existsSuccessorMember 0 (I+1)))
-def allSuccessors (I : Nat) := Turing.SetTheory.Representation.Formula.all (.imp (.mem 0 (I+1))
+def existsSuccessorMember (x I : Nat) := Turing.Logic.Membership.Formula.ex (.and (successorSpec 0 (x+1)) (.mem 0 (I+1)))
+def someSuccessors (I : Nat) := Turing.Logic.Membership.Formula.all (.imp (.mem 0 (I+1)) (existsSuccessorMember 0 (I+1)))
+def allSuccessors (I : Nat) := Turing.Logic.Membership.Formula.all (.imp (.mem 0 (I+1))
  (.all (.imp (successorSpec 0 1) (.mem 0 (I+2)))))
 
 theorem shift_existsSuccessorMember (x I : Nat) :
@@ -111,13 +116,13 @@ theorem nd_all_successors {Γ : Context} (ctx : EqualityContext Γ) (he : fixedE
  have heq := nd_successor_equal hex'' 0 1 2 (ND.ce1 hw) hj
  exact nd_transfer_member hc'' 0 1 (I+3) (ND.ce2 hw) heq
 
-def normalInfinity : Turing.SetTheory.Representation.Formula := .ex (.and (allEmptyMember 0) (allSuccessors 0))
+def normalInfinity : Turing.Logic.Membership.Formula := .ex (.and (allEmptyMember 0) (allSuccessors 0))
 
 theorem nd_normalInfinity {Γ : Context} (ctx : EqualityContext Γ)
  (he : fixedExt ∈ Γ) (hw : fixedOmega ∈ Γ) : ND (.seq Γ normalInfinity) := by
  apply ND.exE (ND.ctx hw)
  -- The leastness component of the source Omega axiom is unnecessary here.
- let B : Turing.SetTheory.Representation.Formula := .and (existsEmptyMember 0) (someSuccessors 0)
+ let B : Turing.Logic.Membership.Formula := .and (existsEmptyMember 0) (someSuccessors 0)
  let C := match fixedOmega with | .ex p => p | _ => .bot
  let Δ := C :: shiftContext Γ
  have hc : EqualityContext Δ := ctx.shift.cons _
@@ -141,7 +146,7 @@ def foundationSuccessor : Semiformula Language.set Nat 3 :=
  let Q : Semiformula Language.set Nat 4 := .or (.rel .eq ![.bvar 0,.bvar 2]) (.rel .mem ![.bvar 0,.bvar 2])
  .all (.and (.or (Semiformula.neg P) Q) (.or (Semiformula.neg Q) P))
 
-theorem or_comm_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Formula) : NDEquiv Γ (.or p q) (.or q p) := by
+theorem or_comm_equiv (Γ : Context) (p q : Turing.Logic.Membership.Formula) : NDEquiv Γ (.or p q) (.or q p) := by
  constructor
  · apply ND.ii; apply ND.de (a := p) (b := q) (ND.ctx (by simp)); apply ND.branchPair
    · exact ND.di2 (ND.ctx (by simp))
@@ -177,15 +182,15 @@ theorem infinity_equiv (Γ : Context) : NDEquiv Γ (axiomSource bstInfinity) nor
 
 def infinitySourceContext : Context := fixedOmega :: fixedExt :: equalitySourceContext
 
-theorem source_bstInfinity : SourceTheorem (axiomSource bstInfinity) := by
+theorem source_bstInfinity : Turing.Theory.ZF.Provable (axiomSource bstInfinity) := by
  have hc : EqualityContext infinitySourceContext := equalitySourceContext_exact.cons _ |>.cons _
  have hp := nd_normalInfinity hc (by simp [infinitySourceContext]) (by simp [infinitySourceContext])
  refine ⟨infinitySourceContext,?_,ND.ie (infinity_equiv _).2 hp⟩
  intro p hp
  rcases List.mem_cons.mp hp with rfl | hp
- · exact Or.inl (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom])
+ · exact Or.inl (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom])
  · rcases List.mem_cons.mp hp with rfl | hp
-   · exact Or.inl (by simp [SourceFixedAxiom, Turing.Theory.ZF.FixedAxiom])
+   · exact Or.inl (by simp [Turing.Theory.ZF.FixedAxiom, Turing.Theory.ZF.FixedAxiom])
    · exact equalitySourceContext_in_zfr p hp
 
 end Turing.SetTheory.Representation.FoundationBridge

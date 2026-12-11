@@ -1,5 +1,6 @@
 module
 public import Turing.Theory.ZF.Independence.Gate.EqualityAxioms
+
 @[expose] public section
 /-! # Raw membership is membership up to the defined equality
 

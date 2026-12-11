@@ -28,7 +28,7 @@ theorem checker_comparison : CraigCalibration.CheckerComparison := by
 
 /-- A consistent ordinary ZF cannot prove nonhalting of the specified machine. -/
 theorem negative_of_consistent (hcon : Turing.Theory.ZF.Consistent) :
-    ¬ Turing.Theory.ZF.Provable (Turing.Theory.ZF.Neg H171) :=
+    ¬ Turing.Theory.ZF.Provable (Turing.Logic.Membership.Neg H171) :=
   CraigCalibration.negative_of_old_refutation
     (CraigCalibration.internalHalts_of_comparison checker_comparison) hcon
 
@@ -36,6 +36,6 @@ theorem negative_of_consistent (hcon : Turing.Theory.ZF.Consistent) :
 directions, under the ordinary ZF consistency and arithmetic soundness
 hypotheses specified by the challenge. -/
 theorem independence : IndependenceGoal :=
-  ⟨negative_of_consistent, fun hs => ⟨positive_unprovable, negative_of_consistent (consistent_of_arithmetic_soundness hs)⟩⟩
+  CraigCalibration.independence_of_checker_comparison checker_comparison
 
 end ZF171.Logic

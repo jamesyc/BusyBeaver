@@ -2,7 +2,10 @@ module
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 
 public section
-namespace Turing.SetTheory.Graphs.DefinableClosure
+
+open Turing.SetTheory.Choice (CoverCode)
+namespace Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs.DefinableClosure
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -71,4 +74,4 @@ theorem OrdinalCover.insert_point {C A : V} (cover : OrdinalCover C A)
   have shape : ({x} : V) ∪ A = insert x A := mem_ext_iff.mpr fun _ => by simp [mem_insert, mem_union_iff]
   exact shape ▸ (OrdinalCover.singleton inhabited x).union cover
 
-end Turing.SetTheory.Graphs.DefinableClosure
+end Turing.SetTheory.Choice

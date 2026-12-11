@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Recursion.RecursionExistence
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -35,9 +37,9 @@ theorem order_induction {r : V → V → Prop} {a : V} (ordered : N.WellOrderOn 
 
 structure OrderTypeWitness (r : V → V → Prop) (domain height graph : V) : Prop where
   ordinal : N.Ordinal height
-  functionOn : Internal.FunctionOn N.mem graph domain
+  functionOn : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain
   onto : N.IsRange graph height
-  order : ∀ x₁ x₂ y₁ y₂, Internal.At N.mem graph x₁ y₁ → Internal.At N.mem graph x₂ y₂ →
+  order : ∀ x₁ x₂ y₁ y₂, Turing.SetTheory.Arithmetic.At N.mem graph x₁ y₁ → Turing.SetTheory.Arithmetic.At N.mem graph x₂ y₂ →
     (r x₁ x₂ ↔ N.mem y₁ y₂)
 
 def OrderType (r : V → V → Prop) (domain height : V) : Prop :=
@@ -61,8 +63,8 @@ private def typeRecursion (domain key : V) (definition : Definable.Relation3 N R
 private theorem type_recurrence (domain key : V) (definition : Definable.Relation3 N R)
     (ordered : N.WellOrderOn (R key) domain) {f x y : V}
     (sol : (N.typeRecursion domain key definition ordered).Solution domain f) (hx : N.mem x domain)
-    (value : Internal.At N.mem f x y) :
-    ∀ z, N.mem z y ↔ ∃ a, N.mem a domain ∧ R key a x ∧ Internal.At N.mem f a z := by
+    (value : Turing.SetTheory.Arithmetic.At N.mem f x y) :
+    ∀ z, N.mem z y ↔ ∃ a, N.mem a domain ∧ R key a x ∧ Turing.SetTheory.Arithmetic.At N.mem f a z := by
   obtain ⟨cut, prior, output, hcut, restr, atValue, computes⟩ := sol.agrees x hx
   obtain ⟨v, _, one⟩ := sol.functionOn.1 x hx
   have same := (one output atValue).trans (one y value).symm
@@ -85,9 +87,9 @@ theorem orderType_exists (domain key : V) (formula : Definable.Relation3 N R)
   let recursion := N.typeRecursion domain key formula ordered
   obtain ⟨f, sol⟩ := recursion.solution_exists
   let height := N.range f
-  have fAt (x y : V) (hx : N.mem x domain) (hxy : Internal.At N.mem f x y) :=
+  have fAt (x y : V) (hx : N.mem x domain) (hxy : Turing.SetTheory.Arithmetic.At N.mem f x y) :=
     N.type_recurrence domain key formula ordered sol hx hxy
-  have allOrd : ∀ x, N.mem x domain → ∀ y, Internal.At N.mem f x y → N.Ordinal y := by
+  have allOrd : ∀ x, N.mem x domain → ∀ y, Turing.SetTheory.Arithmetic.At N.mem f x y → N.Ordinal y := by
     let defn := Definable.all
       ((Definable.graphValue (N := N) (n := 4) (i := 3) (j := 1) (k := 0) (by decide) (by decide) (by decide)).implies
         (Definable.ordinal (N := N) (n := 4) (i := 0) (by decide)))
@@ -102,11 +104,11 @@ theorem orderType_exists (domain key : V) (formula : Definable.Relation3 N R)
       obtain ⟨a, ha, earlier, fz⟩ := (fAt x y hx atXY z).mp hz
       exact received a ha earlier z fz
   have order {x z y w : V} (hx : N.mem x domain) (hz : N.mem z domain)
-      (fXY : Internal.At N.mem f x y) (fZW : Internal.At N.mem f z w)
+      (fXY : Turing.SetTheory.Arithmetic.At N.mem f x y) (fZW : Turing.SetTheory.Arithmetic.At N.mem f z w)
       (ordered : R key x z) : N.mem y w :=
     (fAt z w hz fZW y).mpr ⟨x, hx, ordered, fXY⟩
   have one {x z y : V} (hx : N.mem x domain) (hz : N.mem z domain)
-      (fXY : Internal.At N.mem f x y) (fZY : Internal.At N.mem f z y) : x = z := by
+      (fXY : Turing.SetTheory.Arithmetic.At N.mem f x y) (fZY : Turing.SetTheory.Arithmetic.At N.mem f z y) : x = z := by
     rcases ordered.compare x z hx hz with first | same | second
     · exact ((allOrd x hx y fXY).not_mem_self N (order hx hz fXY fZY first)).elim
     · exact same

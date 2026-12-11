@@ -1,5 +1,7 @@
 module
 public import Turing.Arithmetic.PackedClock
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.ArithmeticMachine.InternalClock
@@ -11,7 +13,7 @@ open Turing.SquareRepresentation Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
-variable (machine : StandardMachine)
+variable {format : RowFormat} (machine : Machine format)
 variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 local notation "K" => (L.squareContext inhabited)
@@ -73,7 +75,7 @@ same internal transition. No bound is imposed on the destination label. -/
 theorem binaryStep_iff (s t : Internal.Configuration V) :
     BinaryStep E (stateEncoding machine 0).code (symbolicTable machine 0) s t ↔
       ∃ q : Fin machine.workingStates, ∃ read : Bool,
-        Internal.Numeral E q.val s.state ∧
+        Turing.SetTheory.Arithmetic.Numeral E q.val s.state ∧
         let row := RowFormat.decode (machine.rowCode q read)
         Internal.Move E read row.write row.right row.next s t := by
   constructor

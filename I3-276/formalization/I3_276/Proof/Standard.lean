@@ -3,6 +3,8 @@ public import I3_276.Search.SourceHalting
 public import I3_276.Search.SchedulerSimulation
 public import I3_276.Search.ConcreteLayout
 public import I3_276.Proof.Positive
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open I3_276.Shared

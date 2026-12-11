@@ -4,6 +4,8 @@ public import Turing.SetTheory.Omega.FoundationCoherence
 public import Turing.Theory.ZF.ArithmeticSentences
 public import Turing.Theory.ZF.FoundationModels
 
+open Turing.Logic.Membership
+
 /-! Transfer arithmetic consistency through the internal naturals of models
 of a membership theory extending ZF. -/
 

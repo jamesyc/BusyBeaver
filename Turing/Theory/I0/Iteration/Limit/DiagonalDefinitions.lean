@@ -3,12 +3,14 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalEmbedding
 public import Turing.Theory.I0.Iteration.Limit.LimitCarrierGraph
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each
@@ -24,7 +26,7 @@ theorem Witness.diagonal_definitions_at_time {t : V} (ht : t ∈ (ω : V)) :
   letI := class_zf X
   let Point := ConstructiblePoint X
   let j := (each t ht).1.2.choose_spec
-  have jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal :=
+  have jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=
     (show w.heightOrdinal.toOrdinal = j.heightOrdinal.toOrdinal from Ordinal.ext rfl) ▸ closed
   let tail := finiteTail history t
   let steps := finiteTail_steps ht each

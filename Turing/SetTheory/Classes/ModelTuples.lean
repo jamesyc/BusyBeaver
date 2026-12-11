@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.BinaryGraphs
 public import Turing.SetTheory.Rank.RankCollection
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -11,7 +13,7 @@ open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def Triple (x y z code : V) : Prop :=
-  ∃ yz, Internal.OrderedPair N.mem y z yz ∧ Internal.OrderedPair N.mem x yz code
+  ∃ yz, Turing.SetTheory.Arithmetic.OrderedPair N.mem y z yz ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem x yz code
 
 noncomputable def triple (x y z : V) : V :=
   N.orderedPair x (N.orderedPair y z)
@@ -69,7 +71,7 @@ theorem supRank_def {n f s : Nat} (hf : f < n) (hs : s < n) :
   exact Definable.ex (Definable.ex (range.and (union.and rank)))
 
 def RelationBetween (graph a b : V) : Prop :=
-  ∀ p, N.mem p graph → ∃ x y, N.mem x a ∧ N.mem y b ∧ Internal.OrderedPair N.mem x y p
+  ∀ p, N.mem p graph → ∃ x y, N.mem x a ∧ N.mem y b ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p
 
 theorem relationBetween_def {n f a b : Nat} (hf : f < n) (ha : a < n) (hb : b < n) :
     N.square.Definable n (fun env => N.RelationBetween (env f) (env a) (env b)) := by

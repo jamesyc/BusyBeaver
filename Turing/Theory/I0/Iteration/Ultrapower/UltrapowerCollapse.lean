@@ -2,15 +2,20 @@ module
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLos
 
 public section
+
+open Turing.SetTheory.Classes Turing.SetTheory.Rank
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding (ultrapowerEqDef ultrapowerMemDef)
+open Turing.SetTheory.Classes (ultrapowerEqDef ultrapowerMemDef)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair at_defines At_definable)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
-open I0Theory (constructibleFunctionDef ultrapowerValueDef realizesUltrapowerDef functionGraph_defines)
-open RelativeHierarchy
+open Turing.Theory.I0 (constructibleFunctionDef ultrapowerValueDef realizesUltrapowerDef)
+open Turing.SetTheory.Graphs (functionGraph_defines)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -65,15 +70,15 @@ theorem eval_three (form : SetTheorySemisentence 3) (x y z : V) :
 
 theorem ultrapower_value_eval (X U a y : V) : ultrapowerValueDef.Evalb ![X, U, a, y] ↔
     ∃ codes values graph : V, a ∈ codes ∧ At E graph a y ∧ LocalCollapse X U codes values graph := by
-  have readAt (g a y : V) : Turing.SetTheory.Coding.SetAssignments.atDef.Eval (g :> a :> fun _ : Fin 1 => y) Empty.elim ↔ At E g a y :=
-    (eval_three Turing.SetTheory.Coding.SetAssignments.atDef g a y).trans (at_defines.iff ![g, a, y])
+  have readAt (g a y : V) : Turing.SetTheory.Graphs.atDef.Eval (g :> a :> fun _ : Fin 1 => y) Empty.elim ↔ At E g a y :=
+    (eval_three Turing.SetTheory.Graphs.atDef g a y).trans (at_defines.iff ![g, a, y])
   have eligible (X a : V) : constructibleFunctionDef.Eval (X :> fun _ : Fin 1 => a) Empty.elim ↔ Admissible X a :=
     eval_two constructibleFunctionDef X a
   have equal (U a b : V) : ultrapowerEqDef.Eval (U :> a :> fun _ : Fin 1 => b) Empty.elim ↔ CodeEqual U a b :=
     eval_three ultrapowerEqDef U a b
   have member (U a b : V) : ultrapowerMemDef.Eval (U :> a :> fun _ : Fin 1 => b) Empty.elim ↔ CodeMember U a b :=
     eval_three ultrapowerMemDef U a b
-  simp [ultrapowerValueDef, readAt, eligible, equal, member, IsTransitive.defined.iff, functionGraph_defines.iff,
+  simp [ultrapowerValueDef, readAt, eligible, equal, member, IsTransitive.defined.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff,
     range.defined.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
   constructor
   · rintro ⟨r, inside, g, value, ordered, function, available, respects, closed⟩

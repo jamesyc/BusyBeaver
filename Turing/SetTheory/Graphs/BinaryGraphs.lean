@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Classes.ModelSyntax
 public import Turing.SetTheory.Rank.RegularRanks
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -40,9 +42,9 @@ private theorem pairs_env (params : List V) (a b p x y : V) :
 definable binary relation between two sets. -/
 theorem binary_graph (params : List V) {R : (Nat → V) → Prop}
     (definable : N.square.Definable (params.length + 2) R) (a b : V) :
-    ∃ f, (∀ x y, Internal.At N.mem f x y ↔ N.mem x a ∧ N.mem y b ∧ R (parameterEnv params x y)) ∧
+    ∃ f, (∀ x y, Turing.SetTheory.Arithmetic.At N.mem f x y ↔ N.mem x a ∧ N.mem y b ∧ R (parameterEnv params x y)) ∧
       (∀ p, N.mem p f → ∃ x y, N.mem x a ∧ N.mem y b ∧ R (parameterEnv params x y) ∧
-        Internal.OrderedPair N.mem x y p) := by
+        Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p) := by
   let arity := params.length + 6
   have left := Definable.mem (N := N) (n := arity) (i := 1) (j := 4) (by dsimp [arity]; omega) (by dsimp [arity]; omega)
   have right := Definable.mem (N := N) (n := arity) (i := 0) (j := 5) (by dsimp [arity]; omega) (by dsimp [arity]; omega)
@@ -70,7 +72,7 @@ theorem binary_graph (params : List V) {R : (Nat → V) → Prop}
         rfl
   have built (p : V) :
       N.mem p f ↔ ∃ x y, N.mem x a ∧ N.mem y b ∧ R (parameterEnv params x y) ∧
-        Internal.OrderedPair N.mem x y p := by
+        Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p := by
     rw [represented]
     constructor
     · rintro ⟨_,x,y,xa,yb,related,code⟩

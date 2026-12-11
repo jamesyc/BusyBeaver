@@ -4,13 +4,15 @@ public import Turing.Theory.I0.Iteration.Classes.Uniformization
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open RankStage RelativeHierarchy
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,11 +20,11 @@ local notation "E" => (fun (a b : V) => a ∈ b)
 
 /-- The canonical measure and the proper lower graph witness the target
 at this very rank and critical ordinal. -/
-theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {code : V} (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     (below : κ < γ) (changes : ¬At E code (κ : V) κ) (before : ∀ a ∈ (κ : V), At E code a a)
-    (dc : InternalChoice.PointedDC V) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) :
     let W := cumulativeLevel (γ : V)
     let X := cumulativeLevel (γ.succ : V)
     let seed := restrictedGraph code W
@@ -33,7 +35,7 @@ theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : RankStatement.SuccC
   let seed := restrictedGraph code W
   let U := derivedMeasure X code seed
   letI := RelativeHierarchy.class_zf X
-  have naturals : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (ordinal_subset_level γ)
+  have naturals : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   have widen : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   have wide : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have filter := ultrafilter_from_rank_embedding γ closed coded
@@ -48,11 +50,11 @@ theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : RankStatement.SuccC
     have natural : a.val ∈ (ω : V) := by
       simpa only [class_omega_val] using (show a.val ∈ (ω : ConstructiblePoint X).val from inside)
     have inX := widen _ (naturals _ natural)
-    have unchanged := fixes_natural_ordinals (level_transitive γ.succ.succ) coded _ natural (wide _ inX)
+    have unchanged := fixes_natural_ordinals (Turing.SetTheory.Rank.level_transitive γ.succ.succ) coded _ natural (wide _ inX)
     exact Subtype.ext ((maps a a.val).mp ((graph _ inX _).mpr unchanged)).symm
-  have kIn : (κ : V) ∈ X := widen _ (ordinal_subset_level γ _ below)
+  have kIn : (κ : V) ∈ X := widen _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ below)
   have fixedBelow (a : V) (ha : a ∈ (κ : V)) : MapAt X U a a := by
-    have inW := ordinal_subset_level γ a (γ.ordinal.toIsTransitive.transitive κ.val below a ha)
+    have inW := Turing.SetTheory.Rank.ordinal_subset_level γ a (γ.ordinal.toIsTransitive.transitive κ.val below a ha)
     exact (graph a (widen _ inW) a).mpr (before a ha)
   obtain ⟨properGraph, belongs⟩ := canonical_proper_restriction γ closed coded moved dc
   exact ⟨even_of_succ_closed γ closed, κ.ordinal, below, rfl, rfl, filter,

@@ -22,7 +22,7 @@ theorem checker_of_refutation {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧
     intro V _ _ _
     exact ⟨Classical.arbitrary V,trivial⟩
   exact CalculusConfig.revised.searched_refutation_iff.mp
-    (Companion.refutation reader interpretation_facts (Companion.marker_sequent reader occupied) proof)
+    (Companion.refutation reader interpretation_facts (Turing.Arithmetic.Interpretation.marker_sequent reader occupied) proof)
 
 theorem companion_consistent (h : Consistent rankChoiceTheory) : Consistent companion :=
   consistent_iff_unprovable_bot.mpr fun contradiction =>

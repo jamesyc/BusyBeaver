@@ -14,10 +14,10 @@ namespace Berkeley_279.Search.ArithmeticTree
 open Turing.Calculus.CGB2.RegisterLayout (registers)
 open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.RegisterMachine.ModelTree
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
@@ -34,7 +34,7 @@ theorem modifiedAX_runsA (np t w a d h pl : A) :
     let h2 := addA A h p1.1
     let m := (stepCmd E (.ax a p2.1 p1.1) ⟨t,w,d,h⟩).getD
       ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
-    SubExecA registerDAG A Berkeley_279.Search.modifiedAX
+    SubExecA registerDAG (fun _ => .halt) A Berkeley_279.Search.modifiedAX
       (registers np t w a d h (zeroA A) (zeroA A) pl)
       (if a = d2 then .norm else .brk 1)
       (registers np (if a = h2 then zeroA A else cAxGSwA A a d2 h2) m.w
@@ -43,7 +43,7 @@ theorem modifiedAX_runsA (np t w a d h pl : A) :
   have prefixRun := Emitter.prefix_runsA hPA np t w a d h pl
   have standard := dagNd_164_runsA hPA np E.fourth
     (pairC A E.third (pairC A E.second (pairC A E.first (pairC A t w)))) a d h pl
-  change SubExecA registerDAG A (.node 7212 Emitter.tree registerNode_164) _ _ _
+  change SubExecA registerDAG (fun _ => .halt) A (.node 7212 Emitter.tree registerNode_164) _ _ _
   by_cases matchingDepth : a = d2
   · rw [ite_eq_left matchingDepth]
     dsimp only at standard
@@ -64,26 +64,26 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
       ∃ len a b : A,
         ArithRMReaches A (arithmeticProgram) len a b
           ⟨⟨21, by decide⟩, storeToRegsA A st⟩ ⟨⟨21, by decide⟩, storeToRegsA A st'⟩ := by
-  have hsub_31 : DAGTree.subtree registerDAG [false] = some registerNode_30 := rfl
+  have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
   have hloc_31 : registerDAG.locate [false] 0 = some 0 := rfl
-  have htgt_31 : DAGTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_50 : DAGTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
+  have htgt_31 : ProgramTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
+  have hsub_50 : ProgramTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
   have hloc_50 : registerDAG.locate [true, false, false] 0 = some 21 := rfl
-  have htgt_50 : DAGTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
+  have htgt_50 : ProgramTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
     decide +kernel
-  have hsub_181 : DAGTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
+  have hsub_181 : ProgramTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
   have hloc_181 : registerDAG.locate [true, false, true, false] 0 = some 38 := rfl
-  have htgt_181_norm : DAGTree.exitTarget registerDAG [true, false, true, false] .norm =
+  have htgt_181_norm : ProgramTree.exitTarget registerDAG [true, false, true, false] .norm =
       some ⟨7324, by decide⟩ := by decide +kernel
-  have htgt_181_cont : DAGTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
+  have htgt_181_cont : ProgramTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
       some ⟨21, by decide⟩ := by decide
-  have hsub_182 : DAGTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
+  have hsub_182 : ProgramTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
   have hloc_182 : registerDAG.locate [true, false, true, true] 0 = some 7324 := rfl
-  have htgt_182_norm : DAGTree.exitTarget registerDAG [true, false, true, true] .norm =
+  have htgt_182_norm : ProgramTree.exitTarget registerDAG [true, false, true, true] .norm =
       some ⟨7331, by decide⟩ := by decide +kernel
-  have hsub_36 : DAGTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
+  have hsub_36 : ProgramTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
   have hloc_36 : registerDAG.locate [true, true] 0 = some 7331 := rfl
-  have htgt_36_cont : DAGTree.exitTarget registerDAG [true, true] (.cont 2) =
+  have htgt_36_cont : ProgramTree.exitTarget registerDAG [true, true] (.cont 2) =
       some ⟨0, by decide⟩ := by decide +kernel
   set code := if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)
   set np' := if st.pl = zeroA A then succA A st.np else st.np
@@ -96,14 +96,14 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
         ⟨⟨38, by decide⟩, registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code)⟩ := by
       rw [hc0] at hr50; exact hr50
-    have hdec3 : SubExecA registerDAG A registerNode_50
+    have hdec3 : SubExecA registerDAG (fun _ => .halt) A registerNode_50
         (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
           (sndC A code))
         (.brk 1)
         (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
           (sndC A code)) :=
       subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨3, by decide⟩ rfl
-    have h181 : SubExecA registerDAG A registerNode_172
+    have h181 : SubExecA registerDAG (fun _ => .halt) A registerNode_172
         (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
           (sndC A code))
         .norm
@@ -117,7 +117,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
     rcases h182 [true, false, true,
       true] ⟨7324, by decide⟩ hsub_182 hloc_182 ⟨7331, by decide⟩ htgt_182_norm with
       ⟨l182, a182, b182, hr182⟩
-    have h36 : SubExecA registerDAG A registerNode_21
+    have h36 : SubExecA registerDAG (fun _ => .halt) A registerNode_21
         (registers np' st.mem.h st.mem.w (zeroA A) st.mem.d (addA A st.mem.t st.mem.h)
           (zeroA A) (zeroA A) (sndC A code))
         (.cont 2)
@@ -165,7 +165,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
           ⟨⟨38, by decide⟩, registers np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)⟩ := by
         rw [hfc1] at hr50; exact hr50
-      have hdec3a : SubExecA registerDAG A registerNode_50
+      have hdec3a : SubExecA registerDAG (fun _ => .halt) A registerNode_50
           (registers np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code))
           .norm
@@ -174,7 +174,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
         rw [← RegisterLayout.write_3 np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code) (zeroA A)]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
-      have h175 : SubExecA registerDAG A registerNode_165
+      have h175 : SubExecA registerDAG (fun _ => .halt) A registerNode_165
           (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code))
           .norm
@@ -184,21 +184,21 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
       set mem_mp := (cStepCmdA A (.mp (fstC A (sndC A code))) st.mem).getD
         ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
       have h178 := dagNd_168_runsA hPA np' st.mem.t st.mem.w st.mem.d st.mem.h (sndC A code)
-      have h179 : SubExecA registerDAG A registerNode_169
+      have h179 : SubExecA registerDAG (fun _ => .halt) A registerNode_169
           (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code))
           .norm
           (registers np' mem_mp.t mem_mp.w (zeroA A) mem_mp.d mem_mp.h (zeroA A) (zeroA A)
             (sndC A (sndC A code))) :=
         subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h175 h178
-      have h180 : SubExecA registerDAG A registerNode_171
+      have h180 : SubExecA registerDAG (fun _ => .halt) A registerNode_171
           (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code))
           (.cont 2)
           (registers np' mem_mp.t mem_mp.w (zeroA A) mem_mp.d mem_mp.h (zeroA A) (zeroA A)
             (sndC A (sndC A code))) :=
         subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h179 (subExecA_continueTo (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA 3 _)
-      have h181 : SubExecA registerDAG A registerNode_172
+      have h181 : SubExecA registerDAG (fun _ => .halt) A registerNode_172
           (registers np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code))
           (.cont 1)
@@ -231,7 +231,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
           ⟨⟨38, by decide⟩, registers np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)⟩ := by
         rw [hck] at hr50; exact hr50
-      have hdec3a : SubExecA registerDAG A registerNode_50
+      have hdec3a : SubExecA registerDAG (fun _ => .halt) A registerNode_50
           (registers np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code))
           .norm
@@ -240,7 +240,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
         rw [← RegisterLayout.write_3 np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code) (succA A a)]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
-      have hdec3b : SubExecA registerDAG A registerNode_50
+      have hdec3b : SubExecA registerDAG (fun _ => .halt) A registerNode_50
           (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code))
           .norm
@@ -268,16 +268,16 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
           else
             cAxGSwA A a (addA A st.mem.d (fstC A (sndC A (sndC A code)))) (addA A st.mem.h
             (fstC A (sndC A code)))
-        have h174' : SubExecA registerDAG A Berkeley_279.Search.modifiedAX
+        have h174' : SubExecA registerDAG (fun _ => .halt) A Berkeley_279.Search.modifiedAX
             (registers np' st.mem.t st.mem.w a st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) .norm
             (registers np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A) (zeroA A) rest) :=
               by
           have hex :
-            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (DAGTree.Exit.norm : DAGTree.Exit)
+            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .norm := ite_eq_left had
           rw [← hex]; exact h174
-        have h165 : SubExecA registerDAG A registerNode_165
+        have h165 : SubExecA registerDAG (fun _ => .halt) A registerNode_165
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) .norm
             (registers np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A) (zeroA A) rest) :=
@@ -288,25 +288,25 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
           rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA] at heq
           exact pa_succ_ne_zero hPA _ heq.symm
         have h168_raw := dagNd_168_runsA hPA np' t_mid mem_ax.w (zeroA A) (zeroA A) rest
-        have h168 : SubExecA registerDAG A registerNode_168
+        have h168 : SubExecA registerDAG (fun _ => .halt) A registerNode_168
             (registers np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A)
               (zeroA A) rest) .norm
             (registers np' (zeroA A) mem_ax.w (zeroA A) (fstC A rest) (zeroA A) (zeroA A) (zeroA A)
               (sndC A rest)) := by
           simpa [cStepCmdA, hmp_ne, pa_zero_add hPA, unpairC, fstC, sndC] using h168_raw
-        have h179 : SubExecA registerDAG A registerNode_169
+        have h179 : SubExecA registerDAG (fun _ => .halt) A registerNode_169
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) .norm
             (registers np' (zeroA A) mem_ax.w (zeroA A) (fstC A rest) (zeroA A) (zeroA A) (zeroA A)
               (sndC A rest)) :=
           subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h165 h168
-        have h180 : SubExecA registerDAG A registerNode_171
+        have h180 : SubExecA registerDAG (fun _ => .halt) A registerNode_171
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) (.cont 2)
             (registers np' (zeroA A) mem_ax.w (zeroA A) (fstC A rest) (zeroA A) (zeroA A) (zeroA A)
               (sndC A rest)) :=
           subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h179 (subExecA_continueTo (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA 3 _)
-        have h181 : SubExecA registerDAG A registerNode_172
+        have h181 : SubExecA registerDAG (fun _ => .halt) A registerNode_172
             (registers np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h (zeroA A)
               (zeroA A) (sndC A code)) (.cont 1)
             (registers np' (zeroA A) mem_ax.w (zeroA A) (fstC A rest) (zeroA A) (zeroA A) (zeroA A)
@@ -331,34 +331,34 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
           by_cases hah : a = addA A st.mem.h (fstC A (sndC A code)) <;> simp [had, hah]
         have hmd : mem_ax.d = zeroA A := rfl
         have hmh : mem_ax.h = zeroA A := rfl
-        have h174' : SubExecA registerDAG A Berkeley_279.Search.modifiedAX
+        have h174' : SubExecA registerDAG (fun _ => .halt) A Berkeley_279.Search.modifiedAX
             (registers np' st.mem.t st.mem.w a st.mem.d st.mem.h (zeroA A) (zeroA A) (sndC A code))
               (.brk 1)
             (registers np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)
               (zeroA A) rest) := by
           have hex :
-            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (DAGTree.Exit.norm : DAGTree.Exit)
+            (if a = addA A st.mem.d (fstC A (sndC A (sndC A code))) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .brk 1 := ite_eq_right had
           rw [← ht_eq, hmd, hmh, ← hex]; exact h174
-        have h175 : SubExecA registerDAG A registerNode_165
+        have h175 : SubExecA registerDAG (fun _ => .halt) A registerNode_165
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) (.brk 1)
             (registers np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)
               (zeroA A) rest) :=
           subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide) hdec3b h174'
-        have h179 : SubExecA registerDAG A registerNode_169
+        have h179 : SubExecA registerDAG (fun _ => .halt) A registerNode_169
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) .norm
             (registers np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)
               (zeroA A) rest) :=
           subExecA_nodeLeftBrk1 (root := registerDAG) h175
-        have h180 : SubExecA registerDAG A registerNode_171
+        have h180 : SubExecA registerDAG (fun _ => .halt) A registerNode_171
             (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) (.cont 2)
             (registers np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)
               (zeroA A) rest) :=
           subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h179 (subExecA_continueTo (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA 3 _)
-        have h181 : SubExecA registerDAG A registerNode_172
+        have h181 : SubExecA registerDAG (fun _ => .halt) A registerNode_172
             (registers np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h (zeroA A)
               (zeroA A) (sndC A code)) (.cont 1)
             (registers np' mem_ax.t mem_ax.w (zeroA A) mem_ax.d mem_ax.h (zeroA A)

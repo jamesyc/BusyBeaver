@@ -6,13 +6,16 @@ public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerWellFounded
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono domainMem)
-open RankStage RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -32,9 +35,9 @@ theorem derived_countably_complete (γ : Ordinal V) (limit : ∀ β < γ, β.suc
   let U := derivedMeasure X code seed
   intro family function
   letI : IsFunction family := IsFunction.of_mem function
-  have powD : D = ℘ X := level_succ γ.succ
-  have powX : X = ℘ W := level_succ γ
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have powD : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have powX : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   obtain ⟨j, decoded, elementary⟩ := coded.decoded_elementary
   let asSubset (A : V) (sub : A ⊆ X) : Point D :=
     ⟨A, (congrArg (fun R : V => A ∈ R) powD).mpr (mem_power_iff.mpr sub)⟩
@@ -98,7 +101,7 @@ theorem derived_local_values (γ : Ordinal V) (limit : ∀ β < γ, β.succ < γ
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (seedIn : seed ∈ cumulativeLevel (γ.succ : V))
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (witnesses : ExistentialWitnesses (X := cumulativeLevel (γ.succ : V))
       (derivedMeasure (cumulativeLevel (γ.succ : V)) code seed)) (a : V)
     (eligible : Admissible (cumulativeLevel (γ.succ : V)) a) :

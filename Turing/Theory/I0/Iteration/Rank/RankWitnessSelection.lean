@@ -6,13 +6,16 @@ public import Turing.Theory.I0.Iteration.Rank.RankWitnessLogic
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel domainMem)
-open RankStage RelativeHierarchy RelativeSetOperations
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -22,7 +25,7 @@ local notation "Point" => Domain E
 /-- The rank-derived measure selects constructible witnesses for
 relations on its carrier. Pulling a parameter back along each input's
 graph gives the witness function, using the canonical seed at the image. -/
-theorem rank_preimage_on_large (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem rank_preimage_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -41,13 +44,13 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : RankStatement.SuccClose
   intro large
   obtain ⟨A, measured, step⟩ := large
   obtain ⟨subA, _, imageA, atA, containsSeed⟩ := (mem_derivedMeasure X code seed A).mp measured
-  have subNat : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (ordinal_subset_level γ)
+  have subNat : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   have zeroW : (0 : V) ∈ W := subNat _ zero_mem_ω
   have oneW : (1 : V) ∈ W := subNat _ (ofNat_mem_ω 1)
   have seedX : seed ∈ X := (derived_seed γ limit coded).2
-  have powD : D = ℘ X := level_succ γ.succ
-  have powX : X = ℘ W := level_succ γ
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have powD : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have powX : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   obtain ⟨j, reads, elementary⟩ := coded.decoded_elementary
   let subsetPoint (B : V) (inside : B ⊆ X) : Point D := ⟨B, powD.symm ▸ mem_power_iff.mpr inside⟩
   let carrier := subsetPoint X (subset_refl X)
@@ -63,7 +66,7 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : RankStatement.SuccClose
   have lowIn : W ⊆ X := by
     intro t ht
     rw [powX, mem_power_iff]
-    exact (level_transitive γ).transitive t ht
+    exact (Turing.SetTheory.Rank.level_transitive γ).transitive t ht
   let zero := pt 0 (lowIn _ zeroW)
   let one := pt 1 (lowIn _ oneW)
   have fixedNat (n : V) (hn : n ∈ (ω : V)) (inside : n ∈ X) : j (pt n inside) = pt n inside :=
@@ -139,7 +142,7 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : RankStatement.SuccClose
     Subtype.ext ((preimageRepresentative_value w bClass t inX).trans (class_preimage_val w t bClass).symm)
   exact same.symm ▸ accepts
 
-theorem rank_witness_on_large (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem rank_witness_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Order.DefinableOrder
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -16,7 +18,7 @@ variable (N : SquareContext M V)
 
 def Restricts (original domain result : V) : Prop :=
   ∀ p, N.mem p result ↔ N.mem p original ∧
-    ∃ x, N.mem x domain ∧ ∃ y, Internal.OrderedPair N.mem x y p
+    ∃ x, N.mem x domain ∧ ∃ y, Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p
 
 theorem restriction_exists (original domain : V) :
     ∃ result, N.Restricts original domain result :=
@@ -35,7 +37,7 @@ theorem restricts_unique {original domain a b : V} (ha : N.Restricts original do
   N.ext a b fun p => (ha p).trans (hb p).symm
 
 theorem restricts_value {f domain g x y : V} (restriction : N.Restricts f domain g) :
-    Internal.At N.mem g x y ↔ N.mem x domain ∧ Internal.At N.mem f x y := by
+    Turing.SetTheory.Arithmetic.At N.mem g x y ↔ N.mem x domain ∧ Turing.SetTheory.Arithmetic.At N.mem f x y := by
   rw [N.at_pair, restriction, N.at_pair]
   constructor
   · rintro ⟨member, a, ha, b, pair⟩
@@ -44,9 +46,9 @@ theorem restricts_value {f domain g x y : V} (restriction : N.Restricts f domain
   · rintro ⟨hx, hv⟩
     exact ⟨hv, x, hx, y, N.orderedPair_intro x y⟩
 
-theorem restricts_function {f domain cut g : V} (hf : Internal.FunctionOn N.mem f domain)
+theorem restricts_function {f domain cut g : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain)
     (sub : N.Subset cut domain) (restriction : N.Restricts f cut g) :
-    Internal.FunctionOn N.mem g cut := by
+    Turing.SetTheory.Arithmetic.FunctionOn N.mem g cut := by
   refine ⟨?_, ?_⟩
   · intro x hx
     obtain ⟨y, hy, unique⟩ := hf.1 x (sub x hx)
@@ -67,7 +69,7 @@ theorem restricts_nested {f a b g h : V} (sub : N.Subset b a)
   · rintro ⟨orig, x, hx, y, pxy⟩
     exact ⟨⟨orig, x, sub x hx, y, pxy⟩, x, hx, y, pxy⟩
 
-theorem restricts_identical {f g dom : V} (hf : Internal.FunctionOn N.mem f dom)
+theorem restricts_identical {f g dom : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f dom)
     (restriction : N.Restricts f dom g) : f = g := by
   apply N.ext
   intro p

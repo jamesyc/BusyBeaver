@@ -1,7 +1,10 @@
 module
+public import Turing.Arithmetic.OmegaZF
 public import Turing.Arithmetic.OmegaReading
 public import Turing.Arithmetic.OmegaSigma
 public import Turing.Arithmetic.SigmaTranslation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.ZF
@@ -15,7 +18,7 @@ naturals of every ZF model. No standardness or Choice is imposed. -/
 structure ReadsOnOmega (H : Formula) (φ : ArithmeticSentence) : Prop where
   closed : Closed H
   reads : ∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)
-    (s : Nat → V) (D : OmegaDomain (GuardedArithmeticAxioms.from_ordinary model) inhabited),
+    (s : Nat → V) (D : OmegaDomain (GuardedArithmeticModel.ofZF model) inhabited),
     eval E H s ↔ φ.Evalb (![] : Fin 0 → D.Points)
 
 /-- The explicit Σ₁ representation is valid in every ZF model, including
@@ -24,14 +27,14 @@ theorem ReadsOnOmega.sigma_representation {H : Formula} {φ : ArithmeticSentence
     (reading : ReadsOnOmega H φ) (sigma : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ p : SigmaFormula, p.bound 0 ∧
       (∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)
-        (s env : Nat → V), (∀ i, Internal.NatObject E (env i)) →
+        (s env : Nat → V), (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
           (eval E H s ↔ p.internalEval E env)) ∧
       ∀ env : Nat → Nat, p.natEval env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
   obtain ⟨p,scope,rep⟩ := sigma_representable φ sigma
   refine ⟨p,scope,?_,?_⟩
   · intro V E inhabited model s env nat
     obtain ⟨w,omega⟩ := ZFModel.omega model s
-    let L := GuardedArithmeticAxioms.from_ordinary model
+    let L := GuardedArithmeticModel.ofZF model
     let D : OmegaDomain L inhabited := ⟨w,omega⟩
     let family : Nat → D.Points := fun i =>
       ⟨env i, ((L.squareContext inhabited).natObject_iff omega _).mp (nat i)⟩

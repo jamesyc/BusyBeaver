@@ -3,12 +3,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualRows
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualThread
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height a i b α : Ordinal V}

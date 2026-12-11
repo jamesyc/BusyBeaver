@@ -1,16 +1,23 @@
 module
+public import Foundation.FirstOrder.SetTheory.ZF.ZF
+public import Turing.Theory.ZF.Axioms
 public import Turing.Theory.I3.Model
 public import Turing.SetTheory.Choice.PointedSentence
-public import Turing.Theory.ZF.Foundation.Semantics.ToSource
+public import Turing.Logic.Membership.Foundation.Semantics.ToSource
+
+open Turing.Logic.Membership
 
 /-! The membership-calculus I₃ sentence over ZF with pointed ω-dependent choice. -/
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Logic.FirstOrder.Internal (HasI3)
-open Turing.SetTheory.Representation.FoundationBridge (toSource toSource_eval)
+open Turing.SetTheory.Arithmetic
+open Turing.Logic.Membership.Foundation (toSource toSource_eval)
 open Turing.SetTheory.Choice (PointedDC pointedSentence)
 
 /-- Translate the Foundation choice sentence into the membership calculus. -/
@@ -21,14 +28,14 @@ theorem pointedDCAxiom_closed : Turing.Logic.Membership.Closed pointedDCAxiom :=
   (Turing.Logic.Membership.checkBound_sound _ _).mp (by decide +kernel)
 
 def zfPointedDCI3 : Turing.Logic.Membership.Theory :=
-  Turing.Logic.FirstOrder.withI3
+  Turing.Theory.I3.withI3
     (Turing.Logic.Membership.Theory.extend Turing.Theory.ZF.Axiom (· = pointedDCAxiom))
 
 theorem models_zfPointedDCI3_iff {V : Type u} (E : V → V → Prop) (inh : Nonempty V) :
     zfPointedDCI3.Models E ↔
       Turing.Theory.ZF.Model E ∧ (∀ env, Turing.Logic.Membership.eval E pointedDCAxiom env) ∧ HasI3 E := by
   unfold zfPointedDCI3
-  rw [Turing.Logic.FirstOrder.models_withI3_iff _ inh, Turing.Logic.Membership.Theory.models_extend_iff]
+  rw [Turing.Theory.I3.models_withI3_iff _ inh, Turing.Logic.Membership.Theory.models_extend_iff]
   constructor
   · rintro ⟨⟨zf, choice⟩, i3⟩
     exact ⟨zf, choice _ rfl, i3⟩

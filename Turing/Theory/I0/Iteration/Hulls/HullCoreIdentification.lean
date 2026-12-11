@@ -1,20 +1,24 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Hulls.HullCoreOrdinals
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open RelativeHierarchy
-open MembershipFormula (lower)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The collapse of the elementary union of fixed hulls has the
 same carrier, ordinals, and relative hierarchy as the full model. -/
 theorem Witness.identify_hull_core {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (x : V) :
     CollapsedHullCore X history x ↔ RelativeConstructible X x := by
@@ -27,10 +31,9 @@ theorem Witness.identify_hull_core {height κ W X U graph history square : V}
   let carrier : FixedHullPoint X history := ⟨C, w.fixed_hull_contains_base closed clock pairs onto states X baseMem⟩
   letI : Nonempty Core := ⟨f carrier⟩
   have fixed : (f carrier).val = X := w.hull_core_fixes_carrier closed clock pairs onto states baseMem (reads carrier)
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have source : ∀ y : ConstructiblePoint X, RelativeConstructible C y := fun y =>
-    (TransitiveClass.constructible_iff C transitive (class_ordinal X)
-      (definableSubsets_val (P := RelativeConstructible X)) y).mpr y.property
+    (TransitiveClass.coded_constructible_iff C transitive (class_ordinal X) y).mpr y.property
   let φ := lower internallyConstructible id Empty.elim
   have transfer : φ.eval (domainMemClass X) ![C] ↔ φ.eval (· ∈ ·) ![f carrier] := by
     simpa only [Matrix.vec_single_eq_const, Function.comp_def] using elementary φ ![carrier]

@@ -5,14 +5,19 @@ public import Turing.Theory.I0.Iteration.Ultrapower.NormalizedMeasure
 public import Turing.Theory.I0.Iteration.Ultrapower.SuccessorElementarity
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.SetAssignments (At_definable atDef at_defines at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel_mono)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.SetAssignments (At_definable at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -27,7 +32,7 @@ attribute [local irreducible] MapAt
 /-- The filter defined by the next map is an ultrafilter on the
 constructible subsets of the carrier. -/
 theorem Witness.next_ultrafilter (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ seed μ : V, seed ∈ X ∧ RelativeConstructible X seed ∧ MapAt X U graph seed ∧
       UltrafilterOn X μ ∧
       ∀ A, A ∈ μ ↔ A ⊆ X ∧ RelativeConstructible X A ∧ ∃ B, NextMapAt X U A B ∧ seed ∈ B := by
@@ -105,7 +110,7 @@ private theorem generated_evaluate {j : Point → Point} (elementary : Elementar
   change ∀ t ∈ j C, At Rel (j r.graph) t (value (value (j p.graph) t) (value (j q.graph) t)) at moved
   rw [fixed] at moved
   have isFunction (a : Representative X) : IsFunction (j a.graph) := IsFunction.of_mem
-    ((SetTheoryMap.relation elementary I0Theory.functionGraph_defines ![a.graph, range a.graph, C]).mp a.class_function)
+    ((SetTheoryMap.relation elementary Turing.SetTheory.Graphs.functionGraph_defines ![a.graph, range a.graph, C]).mp a.class_function)
   letI := isFunction p
   letI := isFunction q
   letI := function
@@ -150,7 +155,7 @@ private theorem generated_on_carrier {j : Point → Point} (elementary : Element
 points contain the original embedding's range and its seed, and
 they are closed under evaluating graphs at generated arguments. -/
 theorem Witness.next_seed_generates (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (seed : Point)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (seed : Point)
     (isImage : MapAt X U graph seed.val) (inside : seed ∈ C) :
     ∀ a : Point, ∃ f : Representative X, At Rel (w.nextClassMap closed f.graph) seed a := by
   let k := w.nextClassMap closed
@@ -214,9 +219,9 @@ private theorem nextSeedValue_definable (X U seed : V) : ℒₛₑₜ-relation[V
 /-- The successor measure realizes the exact set-coded ultrapower.
 Its map agrees pointwise with the map constructed on carrier domains. -/
 theorem Witness.next_ultrapower (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ seed μ : V, seed ∈ X ∧ RelativeConstructible X seed ∧ MapAt X U graph seed ∧
-      UltrafilterOn X μ ∧ I0Theory.realizesUltrapowerDef.Evalb ![X, μ] ∧
+      UltrafilterOn X μ ∧ Turing.Theory.I0.realizesUltrapowerDef.Evalb ![X, μ] ∧
       (∀ A, A ∈ μ ↔ A ⊆ X ∧ RelativeConstructible X A ∧ ∃ B, NextMapAt X U A B ∧ seed ∈ B) ∧
       ∀ (a : Point) (b : V), MapAt X μ a.val b ↔ NextMapAt X U a.val b := by
   obtain ⟨seed, μ, seedIn, known, atSeed, filter, measured⟩ := w.next_ultrafilter closed
@@ -303,7 +308,7 @@ private theorem fixesBelow_defines :
 /-- The successor construction produces a witness of the same exact
 I₀ axiom, at the same height and carrier. -/
 theorem Witness.successor_witness (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ κ' μ seed : V, Witness height κ' W X μ seed ∧
       MapAt X U κ κ' ∧
       MapAt X U graph seed ∧
@@ -345,7 +350,7 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
   rw [sameSeed] at qFn qReads
   let newSeed : Point := ⟨seed, known⟩
   have seedImage : w.classMap s = newSeed := Subtype.ext (w.classMap_value s seed mapped)
-  have lowerTrans : IsTransitive W := w.lowerLevel.symm ▸ RankStage.level_transitive γ
+  have lowerTrans : IsTransitive W := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.level_transitive γ
   have originalFixes (a : Point) (ha : a ∈ κp) : At Rel s a a := by
     have inW : a.val ∈ W := lowerTrans.transitive κ w.moves_lower.1 a.val ha
     exact (class_at_iff s a a).mpr ((w.restriction.2 a.val inW a.val).mpr (w.fixesBelow _ ha))
@@ -356,13 +361,13 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
     intro a ha
     let x : Point := ⟨a, class_mem (j κp).property ha⟩
     have small := w.heightOrdinal.toIsTransitive.transitive (j κp).val νBelow a ha
-    have inW : a ∈ W := w.lowerLevel.symm ▸ RankStage.ordinal_subset_level γ a small
+    have inW : a ∈ W := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level γ a small
     exact (maps x a).mpr ((qReads a inW a).mp ((class_at_iff newSeed x x).mp (movedFixes x ha)))
   have restrict : Restricts X μ W W seed := ⟨qFn, fun a ha b =>
     let point : Point := ⟨a, class_mem (class_mem (carrierPoint X).property
       (w.carrier_eq_power_lower.symm ▸ self_mem_power W)) ha⟩
     (qReads a ha b).trans (maps point b).symm⟩
-  have cTrans : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive γ.succ
+  have cTrans : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   obtain ⟨g, _, gElementary, gReads⟩ := w.restricts_fixed_transitive (carrierPoint X).property cTrans w.fixesCarrier
   have fixNatural : ∀ x ∈ (ω : Point), k x = x := by
     intro x hx

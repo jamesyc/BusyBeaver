@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerEvents
 public import Turing.SetTheory.Classes.Coded.Basic
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding (ultrapowerEqDef ultrapowerMemDef)
-open RelativeHierarchy
+open Turing.SetTheory.Classes (ultrapowerEqDef ultrapowerMemDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X : V}
 

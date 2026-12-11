@@ -1,12 +1,11 @@
 module
 import Turing.Arithmetic.Interpretation.CodedValidity
-import Turing.Calculus.SevenHead.Internal.SetLanguage
+import Turing.FirstOrder.MembershipLanguage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Arithmetic.Interpretation Turing.Arithmetic.Interpretation.CodedRelational
-open Turing.Internal
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -44,6 +43,6 @@ noncomputable example (domain : Semisentence ℒₛₑₜ 2) {n : ℕ}
     Bootstrapping.Semiformula V ℒₛₑₜ n :=
   translateFormula domain compileAtom compileAtomDef compileAtom_defined
     (fun {_ _ k r _} _ hr _ => by
-      have hk := ((set_isRel k r).mp hr).1
+      have hk := ((Turing.FirstOrder.MembershipLanguage.set_isRel k r).mp hr).1
       simp [compileAtom, hk])
     marker p

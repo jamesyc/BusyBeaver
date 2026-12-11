@@ -1,20 +1,22 @@
 module
 public import Turing.SetTheory.Choice.ClassRecursion
 public import Turing.SetTheory.Forcing.OrderForcingFormulas
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem ordinal_enumeration (set : V) :
-    ∃ domain graph, N.Ordinal domain ∧ Internal.FunctionOn N.mem graph domain ∧ N.IsRange graph set := by
+    ∃ domain graph, N.Ordinal domain ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain ∧ N.IsRange graph set := by
   obtain ⟨r,order⟩ := N.wellOrdering set
   obtain ⟨domain, f, code⟩ := N.orderType_exists set r (Definable.graph_relation (N := N.toSquareContext)) order
-  have injective (x y z : V) (left : Internal.At N.mem f x z) (right : Internal.At N.mem f y z) : x = y := by
+  have injective (x y z : V) (left : Turing.SetTheory.Arithmetic.At N.mem f x z) (right : Turing.SetTheory.Arithmetic.At N.mem f y z) : x = y := by
     have hi := (code.ordinal.of_mem N.toSquareContext ((code.onto z).mpr ⟨x,left⟩)).not_mem_self N.toSquareContext
     rcases order.compare x y (SetRecursion.at_domain code.functionOn left)
       (SetRecursion.at_domain code.functionOn right) with lt | eq | gt
@@ -36,8 +38,8 @@ theorem ordinal_enumeration (set : V) :
 variable {R : V → V → V → Prop}
 
 def Request (R : V → V → V → Prop) (key base enumeration index previous next : V) : Prop :=
-  N.Refines next base ∧ (∃ x, Internal.At N.mem enumeration index x ∧ R key x next) ∧
-    ∀ j q, Internal.At N.mem previous j q → N.Refines next q
+  N.Refines next base ∧ (∃ x, Turing.SetTheory.Arithmetic.At N.mem enumeration index x ∧ R key x next) ∧
+    ∀ j q, Turing.SetTheory.Arithmetic.At N.mem previous j q → N.Refines next q
 
 theorem request_def (defn : Definable.Relation3 N.toSquareContext R)
     {n key base enum i p q : Nat} (hk : key < n) (hb : base < n) (he : enum < n)
@@ -89,4 +91,4 @@ theorem meetStep_valid {key base enumeration i former later : V}
   subst e
   exact step.elim id (fun none => (none.1 possible).elim)
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

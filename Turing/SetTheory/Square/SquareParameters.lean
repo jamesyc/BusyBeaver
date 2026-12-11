@@ -1,12 +1,14 @@
 module
 public import Turing.SetTheory.Square.SquareDefinability
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder (pushValue)
+open Turing.Logic.Membership (pushValue)
 open RelationFormula
 
 variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}

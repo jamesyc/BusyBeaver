@@ -44,7 +44,7 @@ def parse_table(raw, states):
 
 def logical_sites(tree):
     nodes = []
-    decl = r"^def registerNode_(\d+) : DAGTree registerCount := (.+)$"
+    decl = r"^def registerNode_(\d+) : ProgramTree registerCount := (.+)$"
     for number, body in re.findall(decl, tree.read_text(), re.MULTILINE):
         require(int(number) == len(nodes), "out-of-order DAG")
         if body.startswith(".node "):

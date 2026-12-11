@@ -12,28 +12,33 @@ universe u
 
 variable {α : Type u}
 
-/-- Check the target indices for a terminal, unary or binary row. -/
+/-- Check every successor, retaining its position for index-based certificates.
+A present empty row is terminal; a missing row is a decoding failure. -/
+def checkEntries (accept : Nat → α → Bool) : Nat → List α → Bool
+  | _, [] => true
+  | side, x :: xs => accept side x && checkEntries accept (side + 1) xs
+
 def checkRow (accept : Nat → α → Bool) : Option (List α) → Bool
-  | some [] => true
-  | some [x] => accept 0 x
-  | some [x,y] => accept 0 x && accept 1 y
-  | _ => false
+  | some xs => checkEntries accept 0 xs
+  | none => false
 
 def nodes (roots : List α) (count : Nat) (row : Nat → Option (List α)) : List α :=
   roots ++ (List.range count).flatMap fun i => (row i).getD []
 
+private theorem acceptedEntries {accept : Nat → α → Bool} {xs : List α} {offset : Nat}
+    (valid : checkEntries accept offset xs = true) {x : α} (inside : x ∈ xs) :
+    ∃ side, accept side x = true := by
+  induction xs generalizing offset with
+  | nil => simp at inside
+  | cons a xs ih =>
+    have checked := Bool.and_eq_true_iff.mp valid
+    rcases List.mem_cons.mp inside with rfl | tail
+    · exact ⟨offset, checked.1⟩
+    · exact ih checked.2 tail
+
 private theorem accepted {accept : Nat → α → Bool} {xs : List α}
     (valid : checkRow accept (some xs) = true) {x : α} (inside : x ∈ xs) :
-    ∃ side, accept side x = true := by
-  rcases xs with _ | ⟨a, _ | ⟨b, _ | ⟨c,rest⟩⟩⟩
-  · simp at inside
-  · simp only [List.mem_singleton] at inside
-    subst x
-    exact ⟨0, valid⟩
-  · obtain rfl | rfl := (List.mem_cons.mp inside).imp id List.mem_singleton.mp
-    · exact ⟨0, (Bool.and_eq_true_iff.mp valid).1⟩
-    · exact ⟨1, (Bool.and_eq_true_iff.mp valid).2⟩
-  · simp [checkRow] at valid
+    ∃ side, accept side x = true := acceptedEntries valid inside
 
 /-- The relation of roots and raw successors is closed under the actual step
 function. Row checks may be established with any interval leaf size. -/

@@ -1,22 +1,28 @@
 module
-public import Turing.SetTheory.Classes.Coded.RankAbsoluteness
+public import Turing.SetTheory.Classes.TransitiveClassRanks
+public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Classes.Coded.Replacement
 public import Turing.SetTheory.Rank.CodedEmbedding
 public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
-public import Turing.SetTheory.Classes.Coded.Stages
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.Coded.Hierarchy
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Classes.Coded.Sequences
-public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Rank.CodedLevels
-public import Turing.SetTheory.Classes.Coded.TransitiveClass
+public import Turing.SetTheory.Classes.TransitiveClass
+public import Turing.SetTheory.Rank.FoundationSemantics
 public import Mathlib.Order.Defs.PartialOrder
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 
@@ -47,8 +53,7 @@ theorem extension_contains_class {X : V} (transitive : IsTransitive X) (paramete
   let base := extensionBase X parameter
   letI := class_zf base
   let Xpoint : ExtendedPoint X parameter := ⟨X, extension_has_base X parameter⟩
-  exact TransitiveClass.class_contains_constructible Xpoint transitive (class_ordinal base)
-    (definableSubsets_val (P := RelativeConstructible base)) constructed
+  exact TransitiveClass.contains_coded_constructible Xpoint transitive (class_ordinal base) constructed
 
 /-- The extension has the same cumulative ranks through its carrier. -/
 theorem extension_rank_val {X : V} (γ : Ordinal V) (carrier : X = cumulativeLevel (γ : V))
@@ -117,12 +122,12 @@ theorem extension_models_rank {X : V} (γ : Ordinal V) (carrier : X = cumulative
     apply (TransitiveClass.transitive_iff C).mpr
     change IsTransitive X
     rw [carrier]
-    exact RankStage.level_transitive γ.succ
+    exact Turing.SetTheory.Rank.level_transitive γ.succ
   have found : critical ∈ ℘ C := mem_power_iff.mpr (transitive.transitive critical inside)
   have changes : ¬At (fun a b : ExtendedPoint X parameter => a ∈ b) graph critical critical :=
     fun h => moved ((class_at_iff graph critical critical).mp h)
   refine RankStatement.models_iff_embedding.mpr ⟨δ, graph, ?_⟩
-  rw [RankStage.level_succ δ.succ, level]
+  rw [Turing.SetTheory.Rank.level_succ δ.succ, level]
   exact ⟨inner, critical, found, changes⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

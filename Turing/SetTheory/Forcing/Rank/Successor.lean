@@ -3,8 +3,10 @@ public import Turing.SetTheory.Forcing.Rank.Below
 public import Turing.SetTheory.Forcing.Rank.Factorization
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Graphs.DefinableClosure

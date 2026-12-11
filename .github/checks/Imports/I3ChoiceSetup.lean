@@ -1,6 +1,8 @@
 module
 import Turing.Theory.I3.ChoiceSetup
 
+open Turing.Logic.Membership
+
 open Turing.Logic.FirstOrder
 open Turing.Theory.I3
 

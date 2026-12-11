@@ -1,20 +1,22 @@
 module
 public import Turing.SetTheory.Forcing.DenseClassFamily
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem close_log {base domain cut graph prior : V}
     (baseValid : N.OrderCondition base) (order : N.Ordinal cut) (sub : N.Subset cut domain)
-    (function : Internal.FunctionOn N.mem graph domain) (restricted : N.Restricts graph cut prior)
-    (history : ∀ i, N.mem i cut → ∀ p, Internal.At N.mem graph i p →
-      N.Refines p base ∧ ∀ j, N.mem j i → ∀ q, Internal.At N.mem graph j q → N.Refines p q) :
-    ∃ q, N.Refines q base ∧ ∀ i p, Internal.At N.mem prior i p → N.Refines q p := by
+    (function : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain) (restricted : N.Restricts graph cut prior)
+    (history : ∀ i, N.mem i cut → ∀ p, Turing.SetTheory.Arithmetic.At N.mem graph i p →
+      N.Refines p base ∧ ∀ j, N.mem j i → ∀ q, Turing.SetTheory.Arithmetic.At N.mem graph j q → N.Refines p q) :
+    ∃ q, N.Refines q base ∧ ∀ i p, Turing.SetTheory.Arithmetic.At N.mem prior i p → N.Refines q p := by
   classical
   let family := N.range prior
   by_cases some : N.NonemptySet family
@@ -48,10 +50,10 @@ variable {R : V → V → V → Prop}
 
 private theorem goodIndex_def (definition : Definable.Relation3 N.toSquareContext R)
     {n i g e b k : Nat} (hi : i < n) (hg : g < n) (he : e < n) (hb : b < n) (hk : k < n) :
-    N.square.Definable n (fun env => ∀ q, Internal.At N.mem (env g) (env i) q →
+    N.square.Definable n (fun env => ∀ q, Turing.SetTheory.Arithmetic.At N.mem (env g) (env i) q →
       N.Refines q (env b) ∧
-      (∃ x, Internal.At N.mem (env e) (env i) x ∧ R (env k) x q) ∧
-      ∀ j, N.mem j (env i) → ∀ p, Internal.At N.mem (env g) j p → N.Refines q p) := by
+      (∃ x, Turing.SetTheory.Arithmetic.At N.mem (env e) (env i) x ∧ R (env k) x q) ∧
+      ∀ j, N.mem j (env i) → ∀ p, Turing.SetTheory.Arithmetic.At N.mem (env g) j p → N.Refines q p) := by
   have out := Definable.graphValue (N := N.toSquareContext) (n := n+1) (i := g+1) (j := i+1) (k := 0)
     (by omega) (by omega) (by omega)
   have earlier := N.refines_def (n := n+1) (p := 0) (q := b+1) (by omega) (by omega)
@@ -67,7 +69,7 @@ private theorem goodIndex_def (definition : Definable.Relation3 N.toSquareContex
 set_option maxHeartbeats 1700000 in
 /-- A set-indexed family of monotone dense requirements is dense
 simultaneously. The recursion is set-coded in the membership model. -/
-theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (regular : N.Regular)
+theorem meet_family {w base key source : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular)
     (definition : Definable.Relation3 N.toSquareContext R) (baseValid : N.OrderCondition base)
     (dense : ∀ x, N.mem x source → ∀ p, N.OrderCondition p → ∃ q, N.Refines q p ∧ R key x q)
     (monotone : ∀ x p q, N.Refines q p → R key x p → R key x q) :
@@ -84,10 +86,10 @@ theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (re
   obtain ⟨graph,function,step⟩ := action.class_recursion_exists N.choiceSet omega regular
   have defn := N.goodIndex_def definition (n := 6) (i := 0) (g := 2) (e := 3) (b := 4) (k := 5)
     (by decide) (by decide) (by decide) (by decide) (by decide)
-  have known : ∀ i, N.mem i domain → ∀ p, Internal.At N.mem graph i p →
+  have known : ∀ i, N.mem i domain → ∀ p, Turing.SetTheory.Arithmetic.At N.mem graph i p →
       N.Refines p base ∧
-      (∃ x, Internal.At N.mem enumeration i x ∧ R key x p) ∧
-      ∀ j, N.mem j i → ∀ q, Internal.At N.mem graph j q → N.Refines p q := by
+      (∃ x, Turing.SetTheory.Arithmetic.At N.mem enumeration i x ∧ R key x p) ∧
+      ∀ j, N.mem j i → ∀ q, Turing.SetTheory.Arithmetic.At N.mem graph j q → N.Refines p q := by
     apply N.order_induction domainOrd.ordered [graph,enumeration,base,key] defn
     intro i inside ih p hp
     obtain ⟨prior,value,restriction,atValue,actionTaken⟩ := step i inside
@@ -120,4 +122,4 @@ theorem meet_family {w base key source : V} (omega : Internal.Omega N.mem w) (re
   subst y
   exact monotone x p q (extendsAll i p ((N.restricts_value restriction).mpr ⟨iIn,read⟩)) reply
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

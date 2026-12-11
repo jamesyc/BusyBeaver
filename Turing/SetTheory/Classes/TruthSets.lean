@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.TruthRecursion
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -11,14 +13,14 @@ open Turing.Logic.FirstOrder SquareContext
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem first_before {a i t x y : V} (valid : Internal.ValidRow N.mem a i t x y)
-    (recursive : Internal.Numeral N.mem 2 t ∨ Internal.Numeral N.mem 3 t) : N.mem x i := by
+    (recursive : Turing.SetTheory.Arithmetic.Numeral N.mem 2 t ∨ Turing.SetTheory.Arithmetic.Numeral N.mem 3 t) : N.mem x i := by
   rcases valid with ⟨tag, hb, hc⟩ | ⟨tag, hb, hc⟩ | ⟨tag, bound⟩ | ⟨tag, bound, other⟩ | ⟨tag, hb, hc⟩
   all_goals first
     | exact bound
     | rcases recursive with h | h <;> have clash := N.numeral_not_clash tag h <;> omega
 
 theorem second_before {a i t x y : V} (valid : Internal.ValidRow N.mem a i t x y)
-    (recursive : Internal.Numeral N.mem 3 t ∨ Internal.Numeral N.mem 4 t) : N.mem y i := by
+    (recursive : Turing.SetTheory.Arithmetic.Numeral N.mem 3 t ∨ Turing.SetTheory.Arithmetic.Numeral N.mem 4 t) : N.mem y i := by
   rcases valid with ⟨tag, hb, hc⟩ | ⟨tag, hb, hc⟩ | ⟨tag, hb⟩ | ⟨tag, hb, bound⟩ | ⟨tag, hb, bound⟩
   all_goals first
     | exact bound
@@ -46,8 +48,8 @@ theorem truthSet_rule {w a c r stage sat i env tag x y : V}
     (code : Internal.SyntaxCode N.mem w a c r) (table : Internal.TruthSet N.mem a c r stage sat)
     (hi : N.mem i c) (typed : Internal.FunctionInto N.mem env a stage)
     (atRow : Internal.RowAt N.mem r i tag x y) :
-    Internal.At N.mem sat i env ↔
-      Internal.RowTruth N.mem (Internal.At N.mem sat) a stage env tag x y := by
+    Turing.SetTheory.Arithmetic.At N.mem sat i env ↔
+      Internal.RowTruth N.mem (Turing.SetTheory.Arithmetic.At N.mem sat) a stage env tag x y := by
   obtain ⟨t, p, q, row, spec⟩ := table i hi env typed
   obtain ⟨eq₁, eq₂, eq₃⟩ := N.row_unique code.2.2.2.1 hi row atRow
   subst t
@@ -58,7 +60,7 @@ theorem truthSet_rule {w a c r stage sat i env tag x y : V}
 /-- Compute the truth table using set recursion on the model's syntax
 index set. Its graph lies in the product bound for indices and
 assignments, which is also available in the active domain. -/
-theorem truthSet_exists {w arity count rows : V} (hw : Internal.Omega N.mem w)
+theorem truthSet_exists {w arity count rows : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (code : Internal.SyntaxCode N.mem w arity count rows) (stage : V) :
     ∃ space sat, (∀ env, N.mem env space ↔ Internal.FunctionInto N.mem env arity stage) ∧
       N.Subset sat (N.PairBound count space) ∧ Internal.TruthSet N.mem arity count rows stage sat := by
@@ -77,11 +79,11 @@ theorem truthSet_exists {w arity count rows : V} (hw : Internal.Omega N.mem w)
   have truth := N.familyTruth_definable (n := 4) (i := 3) (j := 1) (k := 0)
     (by decide) (by decide) (by decide)
   obtain ⟨sat, spec⟩ := N.separate [] (Definable.ex (Definable.ex (pair.and truth))) bound family
-  have meanings (i env : V) : Internal.At N.mem sat i env ↔ N.FamilyTruth family i env := by
+  have meanings (i env : V) : Turing.SetTheory.Arithmetic.At N.mem sat i env ↔ N.FamilyTruth family i env := by
     rw [N.at_pair, spec]
     constructor
     · rintro ⟨_, x, y, code, yes⟩
-      change Internal.OrderedPair N.mem x y (N.orderedPair i env) at code
+      change Turing.SetTheory.Arithmetic.OrderedPair N.mem x y (N.orderedPair i env) at code
       change N.FamilyTruth family x y at yes
       obtain ⟨sameX, sameY⟩ := Internal.orderedPair_injective code (N.orderedPair_intro i env)
       exact sameX ▸ sameY ▸ yes
@@ -111,11 +113,11 @@ theorem truthSet_exists {w arity count rows : V} (hw : Internal.Omega N.mem w)
     (N.familyTruth_restrict restrict before).trans (meanings row e).symm))
 
 
-theorem truth_value_unique {w a c r stage left right : V} (omega : Internal.Omega N.mem w)
+theorem truth_value_unique {w a c r stage left right : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (code : Internal.SyntaxCode N.mem w a c r)
     (first : Internal.TruthSet N.mem a c r stage left) (second : Internal.TruthSet N.mem a c r stage right) :
     ∀ i, N.mem i c → ∀ env, Internal.FunctionInto N.mem env a stage →
-      (Internal.At N.mem left i env ↔ Internal.At N.mem right i env) := by
+      (Turing.SetTheory.Arithmetic.At N.mem left i env ↔ Turing.SetTheory.Arithmetic.At N.mem right i env) := by
   have ord := (N.omega_ordinal omega).of_mem N code.2.1
   have typed := Definable.functionInto (N := N) (n := 7) (i := 0) (j := 3) (k := 4)
     (by decide) (by decide) (by decide)

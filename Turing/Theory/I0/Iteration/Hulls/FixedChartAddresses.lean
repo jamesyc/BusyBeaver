@@ -4,10 +4,12 @@ public import Turing.Theory.I0.Iteration.Hulls.CanonicalStageInputs
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullClass
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -48,7 +50,7 @@ private theorem leastChartAddress_unique {C x a i b j : V} (left : leastChartAdd
 /-- The ordinal coordinates of the least address depend on the point
 and carrier. If every iterate fixes the point, they fix both coordinates. -/
 theorem Witness.fixed_point_has_fixed_chart_address {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (x : ConstructiblePoint X)
     (fixed : FixedByIteration X history x.val) :
     letI := class_zf X

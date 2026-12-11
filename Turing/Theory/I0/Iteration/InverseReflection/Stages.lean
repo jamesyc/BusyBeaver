@@ -5,10 +5,15 @@ public import Turing.Theory.I0.Iteration.Limit.TailCollapseRankMap
 public import Turing.Theory.I0.Iteration.Theta
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure InverseReflection
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel_mono)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure InverseReflection
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair CodedElementary)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

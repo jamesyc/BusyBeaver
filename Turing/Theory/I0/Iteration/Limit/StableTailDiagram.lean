@@ -4,12 +4,14 @@ public import Turing.Theory.I0.Iteration.Hulls.TailRuns
 public import Turing.Theory.I0.Iteration.Limit.TailOrdinalSupport
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -35,7 +37,7 @@ theorem Witness.restriction_of_inner_reads {height κ W X U graph : V}
 /-- The canonically computed hull maps agree with the actual class maps
 from some internal natural onward, for any finite ordinal support. -/
 theorem Witness.ordinal_hull_diagram_eventually_exact {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n))) :

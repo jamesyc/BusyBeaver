@@ -3,10 +3,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCutoffs
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectedLevels
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory.Rank (SuccClosed)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open Turing.Theory.I0.Iteration RankStage RankStatement RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,25 +26,25 @@ theorem capture_inside_rank (height : Ordinal V) (closed : SuccClosed height) (o
     (ot : IsOrdinal t) (high : δ ∈ t) (inPool : A ∈ cumulativeLevel t) :
     CapturesRank cut δ t A := by
   let P (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (level_transitive height).transitive _ ha _ hb,
+  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive height).transitive _ ha _ hb,
     by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   letI : TransitiveClass.ContainsOmega P := ⟨omegaIn⟩
   let τ := ((TransitiveClass.ordinal_iff (P := P) t).mp ot).toOrdinal
-  have th : τ < height := (ordinal_mem_level_iff τ height).mp t.property
+  have th : τ < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff τ height).mp t.property
   have level (a : Ordinal V) (ah : a < height) :
-      (cumulativeLevel (⟨a.val,ordinal_subset_level height _ ah⟩ : Points height)).val = cumulativeLevel a.val := by
+      (cumulativeLevel (⟨a.val,Turing.SetTheory.Rank.ordinal_subset_level height _ ah⟩ : Points height)).val = cumulativeLevel a.val := by
     exact TransitiveClass.cumulativeLevel_val_through (P := P) a (level_in_level height ah)
-      (fun β h => ordinal_subset_level height _ (lt_of_le_of_lt h ah)) a le_rfl
+      (fun β h => Turing.SetTheory.Rank.ordinal_subset_level height _ (lt_of_le_of_lt h ah)) a le_rfl
   have atT : (cumulativeLevel t).val = cumulativeLevel t.val := level τ th
   obtain ⟨b,μ,e,a,bo,mo,ck,mb,bd,fn,pres,moves,fix,ha,atA⟩ :=
     reflects cut.val low t.val th high A.val ((congrArg (fun D : V => A.val ∈ D) atT).mp inPool)
   have bh := height.ordinal.toIsTransitive.transitive t.val th b
     (τ.ordinal.toIsTransitive.transitive δ.val high b bd)
   have mh := height.ordinal.toIsTransitive.transitive b bh μ mb
-  let B : Points height := ⟨b,ordinal_subset_level height _ bh⟩
-  let K : Points height := ⟨μ,ordinal_subset_level height _ mh⟩
+  let B : Points height := ⟨b,Turing.SetTheory.Rank.ordinal_subset_level height _ bh⟩
+  let K : Points height := ⟨μ,Turing.SetTheory.Rank.ordinal_subset_level height _ mh⟩
   have atB : (cumulativeLevel B).val = cumulativeLevel b := level bo.toOrdinal bh
   have atK : (cumulativeLevel K).val = cumulativeLevel μ := level mo.toOrdinal mh
   have eIn := subset_small height (Turing.SetTheory.Forcing.RankForcing.product_in_limit height closed
@@ -53,7 +60,7 @@ theorem capture_inside_rank (height : Ordinal V) (closed : SuccClosed height) (o
     (congrArg (fun D : V => x.val ∈ D) atB).mpr hx
   refine ⟨B,K,g,name,(TransitiveClass.ordinal_iff (P := P) B).mpr bo,(TransitiveClass.ordinal_iff (P := P) K).mpr mo,
     ck,mb,bd,gf,class_preservesSatisfaction_of_ambient (P := P) (by simpa only [atB,atT] using pres),
-    Subtype.ext ((val K (memB (ordinal_subset_level bo.toOrdinal _ mb))).trans moves),?_,memB ha,
+    Subtype.ext ((val K (memB (Turing.SetTheory.Rank.ordinal_subset_level bo.toOrdinal _ mb))).trans moves),?_,memB ha,
     Subtype.ext ((val name (memB ha)).trans atA)⟩
   intro x hx
   have small : x.val ∈ cumulativeLevel μ := (congrArg (fun D : V => x.val ∈ D) atK).mp hx

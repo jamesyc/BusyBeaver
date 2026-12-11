@@ -19,7 +19,7 @@ local notation "U" => CalculusConfig.revised.searchedTheory
 
 section
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* NativeTheory.theory native]
-local instance nativeBase : ZFMinus V := Collection.nativeZFMinus native
+local instance nativeBase : ZFWithoutFoundationWithTransitiveSupersets V := Collection.nativeZFMinus native
 
 theorem wellFounded_model : (WFPart V)↓[ℒₛₑₜ] ⊧* rankChoiceTheory := by
   let v : Nat → V := fun _ => Classical.arbitrary V
@@ -47,7 +47,7 @@ theorem interpretation_facts : InterpFacts WellFoundedReader.reader U := by
   apply facts_of_total_readings
   intro V _ _ model
   letI := models_of_subtheory (T := NativeTheory.theory native) model
-  letI : ZFMinus V := Collection.nativeZFMinus native
+  letI : ZFWithoutFoundationWithTransitiveSupersets V := Collection.nativeZFMinus native
   exact ⟨arithmeticTranslation.Model (WFPart V),inferInstance,WellFoundedReader.number,WellFoundedReader.reads⟩
 
 theorem admits_rank_arithmetic {σ : ArithmeticSentence}
@@ -56,7 +56,7 @@ theorem admits_rank_arithmetic {σ : ArithmeticSentence}
   apply SetTheory.complete.{0}
   intro V _ _ model
   letI := models_of_subtheory (T := NativeTheory.theory native) model
-  letI : ZFMinus V := Collection.nativeZFMinus native
+  letI : ZFWithoutFoundationWithTransitiveSupersets V := Collection.nativeZFMinus native
   have translated := models_of_provable (wellFounded_model (V := V)) proof
   have read := Turing.FirstOrder.DirectTranslation.Model.translate_iff
     (π := arithmeticTranslation) (M := WFPart V) (σ := σ)

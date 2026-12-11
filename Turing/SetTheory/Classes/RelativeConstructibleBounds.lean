@@ -6,6 +6,8 @@ public import Turing.SetTheory.Recursion.FoundationIteration
 constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (boundedCollection_of_zf)
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

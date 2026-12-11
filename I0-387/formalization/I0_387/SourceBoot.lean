@@ -9,18 +9,18 @@ namespace I0_387.SourceBoot
 open Turing.RegisterMachine.Observable SourceControl
 
 abbrev State := Nat × List Nat
-def read (v : List Nat) : Store := fun i => v.getD i 0
+def read (v : List Nat) : (Store Nat) := fun i => v.getD i 0
 
-def tick (p : Program Nat) (c : State) : Option State := do
+def tick (p : Program Nat Nat) (c : State) : Option State := do
   let (pc,v) := c
   match ← p pc with
   | .halt => none
   | .inc r y =>
     if r < v.length then some (y,v.set r (read v r + 1)) else none
-  | .dec r y z =>
+  | .dec r z y =>
     if r < v.length then some (if read v r = 0 then (z,v) else (y,v.set r (read v r - 1))) else none
 
-def execute (p : Program Nat) : Nat → State → Option State
+def execute (p : Program Nat Nat) : Nat → State → Option State
   | 0,c => some c
   | n+1,c => (tick p c).bind (execute p n)
 

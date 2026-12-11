@@ -2,7 +2,11 @@ module
 public import Turing.SetTheory.Classes.Coded.StageEnumeration
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory.Classes (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
@@ -89,4 +93,4 @@ theorem subset_definableHull {D S : V} (included : D ⊆ S) : D ⊆ definableHul
   have second : (1 : Fin (1 + 1)) = (0 : Fin 1).succ := rfl
   simpa only [Turing.FirstOrder.MembershipFragment.Formula.eval, second, Fin.cases_zero, Fin.cases_succ] using equality
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

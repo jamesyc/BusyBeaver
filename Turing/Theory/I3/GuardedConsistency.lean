@@ -2,12 +2,16 @@ module
 public import Turing.Equations.Guarded.ForwardModel
 public import Turing.Equations.Guarded.SelectorExtension
 public import Turing.Theory.I3.EquationalConsistency
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Equational
 
 open Turing.Equations Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.SquareRepresentation.SetContext
+open Turing.SquareRepresentation.SetContextWithChoice
 
 theorem guarded_underivability_of_consistency (h : ZFCI3Consistent) :
     ¬ Derives (.app 1 []) (.app 0 []) := by
@@ -17,7 +21,7 @@ theorem guarded_underivability_of_consistency (h : ZFCI3Consistent) :
     setup.mapping setup.elementary setup.minimum setup.edge setup.different
 
 theorem consistency_of_guarded_underivability (h : ¬ Derives (.app 1 []) (.app 0 [])) :
-    Turing.Logic.FirstOrder.ZFCI3Consistent := by
+    Turing.Theory.I3.ZFCI3Consistent := by
   apply Turing.Equations.consistency_of_equational_underivability
   intro derives
   let M := Derives.termAlgebra
@@ -32,7 +36,7 @@ theorem consistency_of_guarded_underivability (h : ¬ Derives (.app 1 []) (.app 
 /-- The ten guarded equations have exactly the consistency strength of
 ZFC + I3 for their distinguished ground equation. -/
 theorem guarded_underivability_iff_consistency :
-    (¬ Derives (.app 1 []) (.app 0 [])) ↔ Turing.Logic.FirstOrder.ZFCI3Consistent :=
+    (¬ Derives (.app 1 []) (.app 0 [])) ↔ Turing.Theory.I3.ZFCI3Consistent :=
   ⟨consistency_of_guarded_underivability, guarded_underivability_of_consistency⟩
 
 end Turing.Equational

@@ -1,10 +1,16 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Choice (compose_onto)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
@@ -102,4 +108,4 @@ theorem theta_bounds_lengths {C θ a b square : V} (least : CarrierTheta C θ)
       ⟨mem_prod_iff.mpr ⟨i,indices i (smaller i hi),x,hx,rfl⟩,by simp [read,hi,value_of_entry atX]⟩)
   exact least.2.1 (.inr ⟨compose square q,compose_function paired qFn,compose_onto qFn pairOnto surj⟩)
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

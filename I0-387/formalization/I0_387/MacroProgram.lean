@@ -9,20 +9,20 @@ variables and the four constructor tags. -/
 namespace I0_387.MacroProgram
 open Turing.RegisterMachine.Observable
 
-abbrev Code := Array (Instr Nat)
+abbrev Code := Array (Instr Nat Nat)
 abbrev Emit := StateM Code Nat
-def node (op : Instr Nat) : Emit := do
+def node (op : Instr Nat Nat) : Emit := do
   let ix := (← get).size
   modify (·.push op)
   return ix
 def inc (r k : Nat) : Emit := node (.inc r k)
-def dec (r p z : Nat) : Emit := node (.dec r p z)
+def dec (r p z : Nat) : Emit := node (.dec r z p)
 
 /-- Reserve a loop header before emitting its back edges. -/
 def loop (r k : Nat) (body : Nat → Emit) : Emit := do
   let h ← node .halt
   let p ← body h
-  modify (·.set! h (.dec r p k))
+  modify (·.set! h (.dec r k p))
   return h
 
 def transfer (a b k : Nat) : Emit := loop a k (inc b)
@@ -32,7 +32,7 @@ def pairing (a b out k : Nat) : Emit := do
   let h ← node .halt
   let debit ← dec a (← transfer a b (← inc out h)) k
   let credit ← inc a (← inc out h)
-  modify (·.set! h (.dec b credit debit))
+  modify (·.set! h (.dec b debit credit))
   return h
 
 def push (k : Nat) : Emit := do transfer 2 6 (← pairing 1 6 7 (← transfer 7 2 k))

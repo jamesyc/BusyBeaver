@@ -3,6 +3,7 @@ public import I3_276.Search.Layout
 public import I3_276.Search.Simulation
 public import I3_276.Machine.CertifiedGraph
 public import I3_276.Machine.Startup
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open I3_276.Shared

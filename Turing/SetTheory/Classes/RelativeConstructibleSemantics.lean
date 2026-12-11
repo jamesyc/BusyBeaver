@@ -1,7 +1,8 @@
 module
 public import Turing.SetTheory.Classes.RelativeConstructibleSyntax
 public import Turing.SetTheory.Classes.FoundationSatisfactionSemantics
-public import Turing.SetTheory.Recursion.FoundationSemantics
+public import Turing.SetTheory.Recursion.UnionHierarchy
+public import Turing.SetTheory.Recursion.TransitiveClosureSemantics
 
 /-! Definable subsets and relative constructible stages in Foundation models of ZF. -/
 @[expose] public section
@@ -41,58 +42,15 @@ theorem definableSubsets_defines :
   .mk fun v => by
     simp [definableSubsetsDef, definedSubset_defines.iff, ← mem_definableSubsets, mem_ext_iff]
 
-noncomputable def constructibleStep (base history : V) : V := by
-  classical
-  exact if lh history = ∅ then base
-    else if lh history = succ (⋃ˢ lh history) then definableSubsets (znth history (⋃ˢ lh history))
-    else ⋃ˢ range history
-
-attribute [local irreducible] definableSubsetsDef definableSubsets definedSubsetDef
-
-theorem constructibleStep_defines :
-    DefinedFunction (fun v : Fin 2 → V => constructibleStep (v 1) (v 0)) constructibleStepDef :=
-  .mk fun v => by
-    have empty : Defined (fun e : Fin 1 → V => e 0 = ∅) isEmpty := by
-      refine .mk fun e => ?_
-      simpa [isEmpty, FFL.FirstOrder.SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := e 0))
-    have expanded :
-        constructibleStepDef.Evalb v ↔
-          (lh (v 1) = ∅ ∧ v 0 = v 2) ∨
-          (lh (v 1) ≠ ∅ ∧ lh (v 1) = succ (⋃ˢ lh (v 1)) ∧
-            v 0 = definableSubsets (znth (v 1) (⋃ˢ lh (v 1)))) ∨
-          (lh (v 1) ≠ ∅ ∧ lh (v 1) ≠ succ (⋃ˢ lh (v 1)) ∧ v 0 = ⋃ˢ range (v 1)) := by
-      simp [constructibleStepDef, empty.iff, lh.defined.iff, succ.defined.iff,
-        sUnion.defined.iff, range.defined.iff, znth.defined.iff, definableSubsets_defines.iff]
-    rw [expanded]
-    change _ ↔ v 0 = constructibleStep (v 2) (v 1)
-    unfold constructibleStep
-    by_cases zero : lh (v 1) = ∅
-    · rw [ite_eq_left zero]
-      exact ⟨fun h => h.elim And.right (fun h => h.elim (fun p => (p.1 zero).elim) (fun p => (p.1 zero).elim)),
-        fun result => .inl ⟨zero, result⟩⟩
-    · rw [ite_eq_right zero]
-      by_cases successor : lh (v 1) = succ (⋃ˢ lh (v 1))
-      · rw [ite_eq_left successor]
-        exact ⟨fun h => h.elim (fun p => (zero p.1).elim)
-          (fun h => h.elim (fun p => p.2.2) (fun p => (p.2.1 successor).elim)),
-          fun result => .inr (.inl ⟨zero, successor, result⟩)⟩
-      · rw [ite_eq_right successor]
-        exact ⟨fun h => h.elim (fun p => (zero p.1).elim)
-          (fun h => h.elim (fun p => (successor p.2.1).elim) (fun p => p.2.2)),
-          fun result => .inr (.inr ⟨zero, successor, result⟩)⟩
-
-noncomputable def relativeConstructibleIteration : Construction V relativeConstructibleBlueprint where
-  map := fun base history => constructibleStep (base 0) history
-  map_defined := constructibleStep_defines
-
 noncomputable def relativeConstructibleStage (X α : V) : V :=
-  relativeConstructibleIteration.result ![TransitiveClosure.transClosure ({X} : V)] α
+  (UnionHierarchy.construction definableSubsets definableSubsets_defines).result
+    ![TransitiveClosure.transClosure ({X} : V)] α
 
 theorem relativeConstructibleStage_defines :
     DefinedFunction (fun v : Fin 2 → V => relativeConstructibleStage (v 0) (v 1)) relativeConstructibleStageDef :=
   .mk fun v => by
-    simp [relativeConstructibleStageDef, relativeConstructibleStage,
-      (relativeConstructibleIteration (V := V)).result_defined_iff,
+    simp [relativeConstructibleStageDef, relativeConstructibleBlueprint, transitiveClosureDef_eq, relativeConstructibleStage,
+      (UnionHierarchy.construction definableSubsets (definableSubsets_defines (V := V))).result_defined_iff,
       TransitiveClosure.transClosure.defined.iff, singleton.defined.iff, Matrix.vec_single_eq_const]
 
 def RelativeConstructible (X x : V) : Prop :=

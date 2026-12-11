@@ -6,6 +6,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleRanks
 /-! Cofinality of the lower restriction at a successor-closed height. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -25,7 +27,7 @@ theorem Witness.lower_map_cofinal {height κ lower X U graph : V} (w : Witness h
     apply class_mem (base_in_class X)
     rw [w.carrier]
     change cumulativeLevel H.val ∈ cumulativeLevel H.succ.val
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr (fun _ h => h)
   have inside : b ∈ cumulativeLevel H.val := w.lowerLevel ▸ hb
   obtain ⟨β, hβ, fit⟩ := (mem_cumulativeLevel H).mp inside
@@ -51,7 +53,7 @@ theorem Witness.lower_map_cofinal {height κ lower X U graph : V} (w : Witness h
   · rw [value]
     apply cumulativeLevel_mono (w.ordinal_le_image α γ edge)
     change b ∈ cumulativeLevel ((IsOrdinal.of_mem hβ).toOrdinal.succ : V)
-    rw [level_succ]
+    rw [Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr fit
 
 end Turing.Theory.I0

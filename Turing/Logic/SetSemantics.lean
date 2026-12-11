@@ -1,8 +1,10 @@
 module
-public import Turing.Logic.SetFormulas
+public import Turing.Logic.Membership.UncheckedSetFormula
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Logic.Membership
 
 universe u
 
@@ -41,9 +43,9 @@ theorem eval_allPrefix {Point : Type} {E : Point → Point → Prop}
   | zero => exact h s
   | succ n ih => exact fun x => ih (pushValue s x)
 
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 universe u
 
@@ -78,7 +80,7 @@ theorem assignment_level {V : Type u} (d x : Nat) (env : Nat → V) (default : V
   have hRepeated : d - (d - (x + 1) + 1) = x := by omega
   simp only [assignment, hIndex, ↓reduceIte, hRepeated]
 
-def holds {V : Type u} (E : V → V → Prop) (p : SetFormula) (d : Nat)
+def holds {V : Type u} (E : V → V → Prop) (p : UncheckedSetFormula) (d : Nat)
     (env : Nat → V) (default : V) : Prop :=
   eval E (p d) (assignment d env default)
 
@@ -92,12 +94,12 @@ def holds {V : Type u} (E : V → V → Prop) (p : SetFormula) (d : Nat)
     holds E (mem x y) d env default ↔ E (env x) (env y) := by
   simp only [holds, mem, eval, assignment_level d x env default hx, assignment_level d y env default hy]
 
-@[simp] theorem holds_every {V : Type u} (E : V → V → Prop) (body : Nat → SetFormula)
+@[simp] theorem holds_every {V : Type u} (E : V → V → Prop) (body : Nat → UncheckedSetFormula)
     (d : Nat) (env : Nat → V) (default : V) :
     holds E (every body) d env default ↔ ∀ x, holds E (body d) (d + 1) (assign env d x) default := by
   simp only [holds, every, eval, assignment_extend]
 
-@[simp] theorem holds_someSet {V : Type u} (E : V → V → Prop) (body : Nat → SetFormula)
+@[simp] theorem holds_someSet {V : Type u} (E : V → V → Prop) (body : Nat → UncheckedSetFormula)
     (d : Nat) (env : Nat → V) (default : V) :
     holds E (someSet body) d env default ↔ ∃ x, holds E (body d) (d + 1) (assign env d x) default := by
   simp only [holds, someSet, eval, assignment_extend]
@@ -112,45 +114,45 @@ def holds {V : Type u} (E : V → V → Prop) (p : SetFormula) (d : Nat)
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_falsity : holds E falsity d env default ↔ False := Iff.rfl
-theorem holds_both (p q : SetFormula) :
+theorem holds_both (p q : UncheckedSetFormula) :
     holds E (both p q) d env default ↔ holds E p d env default ∧ holds E q d env default := Iff.rfl
-theorem holds_either (p q : SetFormula) :
+theorem holds_either (p q : UncheckedSetFormula) :
     holds E (either p q) d env default ↔ holds E p d env default ∨ holds E q d env default := Iff.rfl
-theorem holds_implies (p q : SetFormula) :
+theorem holds_implies (p q : UncheckedSetFormula) :
     holds E (implies p q) d env default ↔ (holds E p d env default → holds E q d env default) := Iff.rfl
-theorem holds_neg (p : SetFormula) :
+theorem holds_neg (p : UncheckedSetFormula) :
     holds E (neg p) d env default ↔ ¬holds E p d env default := Iff.rfl
-theorem holds_iff (p q : SetFormula) :
+theorem holds_iff (p q : UncheckedSetFormula) :
     holds E (iff p q) d env default ↔ (holds E p d env default ↔ holds E q d env default) :=
   ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
 
-theorem holds_allOf (ps : List SetFormula) :
+theorem holds_allOf (ps : List UncheckedSetFormula) :
     holds E (allOf ps) d env default ↔ ∀ p ∈ ps, holds E p d env default := by
   induction ps with
   | nil => simp [allOf, holds_neg, holds_falsity]
   | cons p ps ih => simp [allOf, holds_both, ih]
 
-theorem holds_anyOf (ps : List SetFormula) :
+theorem holds_anyOf (ps : List UncheckedSetFormula) :
     holds E (anyOf ps) d env default ↔ ∃ p ∈ ps, holds E p d env default := by
   induction ps with
   | nil => simp [anyOf, holds_falsity]
   | cons p ps ih => simp [anyOf, holds_either, ih]
 
-theorem holds_eachIn (domain : Nat) (body : Nat → SetFormula) (hd : domain < d) :
+theorem holds_eachIn (domain : Nat) (body : Nat → UncheckedSetFormula) (hd : domain < d) :
     holds E (eachIn domain body) d env default ↔
       ∀ x, E x (env domain) → holds E (body d) (d + 1) (assign env d x) default := by
   simp (disch := omega) only [eachIn, holds_every, holds_implies, holds_mem, assign_here, assign_earlier]
 
-theorem holds_someIn (domain : Nat) (body : Nat → SetFormula) (hd : domain < d) :
+theorem holds_someIn (domain : Nat) (body : Nat → UncheckedSetFormula) (hd : domain < d) :
     holds E (someIn domain body) d env default ↔
       ∃ x, E x (env domain) ∧ holds E (body d) (d + 1) (assign env d x) default := by
   simp (disch := omega) only [someIn, holds_someSet, holds_both, holds_mem, assign_here, assign_earlier]
 
 /-- Reuse builder semantics with an ordinary de Bruijn assignment. -/
-theorem eval_levels (p : SetFormula) (h : Bound (p d) d) :
+theorem eval_levels (p : UncheckedSetFormula) (h : Bound (p d) d) :
     eval E (p d) env ↔ holds E p d (fun i => env (d - (i + 1))) default := by
   apply eval_congr_bound (p d) h
   intro i hi
   simp only [assignment, hi, ↓reduceIte, show d - (d - (i + 1) + 1) = i by omega]
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

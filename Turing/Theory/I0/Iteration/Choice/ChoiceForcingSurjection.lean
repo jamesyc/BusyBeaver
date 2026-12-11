@@ -1,18 +1,23 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCofinal
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure InternalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- For the forcing of Schlutzenberg 8.1, one end extension can mention
 a prescribed domain index and include a prescribed carrier value. -/
-theorem extend_surjection_condition {θ : Ordinal V} (closed : RankStatement.SuccClosed θ)
+theorem extend_surjection_condition {θ : Ordinal V} (closed : Turing.SetTheory.Rank.SuccClosed θ)
     {X p i x : V} (condition : p ∈ historySpace (θ : V) X) (hi : i ∈ (θ : V)) (hx : x ∈ X) :
     ∃ q ∈ historySpace (θ : V) X, p ⊆ q ∧ i ∈ domain q ∧ x ∈ range q := by
   classical
@@ -80,4 +85,4 @@ theorem union_surjection_condition {θ : Ordinal V} {X F : V}
       exact ⟨p,hp,found⟩
   exact ⟨mem_historySpace.mpr ⟨_,bounded,fn⟩,fun p hp z hz => mem_sUnion_iff.mpr ⟨p,hp,hz⟩⟩
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

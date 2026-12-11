@@ -121,6 +121,5 @@ theorem eval_blankHalting_iff_halts (m : Machine format) :
     (haltsDef m).val.Evalb (![] : Fin 0 → Nat) ↔ HaltsFrom m blank := by
   simpa [haltsDef] using haltsFromDef_nat m blank
 
-alias haltsDef_nat_for := eval_blankHalting_iff_halts
 
 end Turing.ArithmeticMachine

@@ -13,13 +13,13 @@ import all Init.Prelude
 namespace I0_387.MacroProgram
 open Turing.RegisterMachine.Observable
 
-private meta instance : Lean.ToExpr (Instr Nat) where
-  toTypeExpr := Lean.mkApp (Lean.mkConst ``Instr) (Lean.mkConst ``Nat)
+private meta instance : Lean.ToExpr (Instr Nat Nat) where
+  toTypeExpr := Lean.mkApp2 (Lean.mkConst ``Instr) (Lean.mkConst ``Nat) (Lean.mkConst ``Nat)
   toExpr i := Id.run do
-    let c := fun n => Lean.mkApp (Lean.mkConst n) (Lean.mkConst ``Nat)
+    let c := fun n => Lean.mkApp2 (Lean.mkConst n) (Lean.mkConst ``Nat) (Lean.mkConst ``Nat)
     match i with
     | .inc s p => return Lean.mkApp2 (c ``Instr.inc) (Lean.mkNatLit s) (Lean.mkNatLit p)
-    | .dec s p z => return Lean.mkApp3 (c ``Instr.dec) (Lean.mkNatLit s) (Lean.mkNatLit p) (Lean.mkNatLit z)
+    | .dec s z p => return Lean.mkApp3 (c ``Instr.dec) (Lean.mkNatLit s) (Lean.mkNatLit z) (Lean.mkNatLit p)
     | .halt => return c ``Instr.halt
 
 elab "compileTemplates%" : term => pure (Lean.toExpr ((Array.range 128).map fun n => compile (Char.ofNat n)))

@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
+
+open Turing.SetTheory.Choice (product_surjection)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y

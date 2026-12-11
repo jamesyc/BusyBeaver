@@ -5,6 +5,8 @@ public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
 open Turing.ArithmeticMachine.SourceWords
 open Turing.ArithmeticMachine.SourceCantor
@@ -25,13 +27,13 @@ theorem modelSlot_safe {values : M} (closed : ModelSubstitution values) (slot : 
   · change ClosedVector ((3 : Nat) : M) values.[((3 : Nat) : M)]
     simpa only [Nat.cast_ofNat] using closed.2.2.2.2
 
-structure RecipeState (s : Store M) (n p mark dict : M) : Prop where
+structure RecipeState (s : (Store M (Fin count))) (n p mark dict : M) : Prop where
   scratch : Scratch s
   index : s np = n
   pending : s pl = p
   marker : s gues = mark
   dictionary : s dc = dict
   counter : s goal = 0
-  unused : s 11 = 0
+  frame : ClearedFrame s
 
 end Turing.Equational.SearchProgram

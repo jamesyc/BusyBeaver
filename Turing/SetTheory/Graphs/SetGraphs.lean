@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Order.OrdinalOrder
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -11,7 +13,7 @@ open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 theorem at_pair (f x y : V) :
-    Internal.At N.mem f x y ↔ N.mem (N.orderedPair x y) f := by
+    Turing.SetTheory.Arithmetic.At N.mem f x y ↔ N.mem (N.orderedPair x y) f := by
   constructor
   · rintro ⟨p, hp, code⟩
     exact ((N.orderedPair_iff _ _ _).mp code) ▸ hp
@@ -41,18 +43,18 @@ theorem graph_image (params : List V) {R : (Nat → V) → Prop}
     (described : N.square.Definable (params.length + 2) R)
     (unique : ∀ x y z, R (parameterEnv params x y) → R (parameterEnv params x z) → y = z)
     (domain : V) :
-    ∃ graph, (∀ x y, Internal.At N.mem graph x y ↔ N.mem x domain ∧ R (parameterEnv params x y)) ∧
+    ∃ graph, (∀ x y, Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ N.mem x domain ∧ R (parameterEnv params x y)) ∧
       (∀ p, N.mem p graph → ∃ x y, N.mem x domain ∧ R (parameterEnv params x y) ∧
         p = N.orderedPair x y) := by
   let desc := fun env => ∃ y, R (pushValue env y ∘ insertOutput) ∧
-    Internal.OrderedPair N.mem (env 0) y (env 1)
+    Turing.SetTheory.Arithmetic.OrderedPair N.mem (env 0) y (env 1)
   have definable : N.square.Definable (params.length + 2) desc := by
     exact Definable.ex ((described.reindex (m := params.length + 3) insertOutput (insertOutput_bound params.length)).and
       (Definable.orderedPair (N := N) (i := 1) (j := 0) (k := 2) (by omega) (by omega) (by omega)))
   have descAt (x p : V) : desc (parameterEnv params x p) ↔
       ∃ y, R (parameterEnv params x y) ∧ p = N.orderedPair x y := by
     change (∃ y, R (pushValue (parameterEnv params x p) y ∘ insertOutput) ∧
-      Internal.OrderedPair N.mem x y p) ↔ _
+      Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p) ↔ _
     simp only [insertOutput_env, N.orderedPair_iff]
   have outputs (x z₁ z₂ : V) (left : desc (parameterEnv params x z₁))
       (right : desc (parameterEnv params x z₂)) : z₁ = z₂ := by
@@ -81,8 +83,8 @@ theorem functionOf (params : List V) {R : (Nat → V) → Prop}
     (described : N.square.Definable (params.length + 2) R)
     (unique : ∀ x y z, R (parameterEnv params x y) → R (parameterEnv params x z) → y = z)
     (domain : V) (total : ∀ x, N.mem x domain → ∃ y, R (parameterEnv params x y)) :
-    ∃ graph, Internal.FunctionOn N.mem graph domain ∧
-      ∀ x y, Internal.At N.mem graph x y ↔ N.mem x domain ∧ R (parameterEnv params x y) := by
+    ∃ graph, Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain ∧
+      ∀ x y, Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ N.mem x domain ∧ R (parameterEnv params x y) := by
   obtain ⟨g, value, shaped⟩ := N.graph_image params described unique domain
   refine ⟨g, ⟨?_, ?_⟩, value⟩
   · intro x hx
@@ -92,12 +94,12 @@ theorem functionOf (params : List V) {R : (Nat → V) → Prop}
     obtain ⟨x, y, hx, _, same⟩ := shaped p hp
     exact ⟨x, y, hx, (N.orderedPair_iff _ _ _).mpr same⟩
 
-theorem functionOn_value {f domain x : V} (hf : Internal.FunctionOn N.mem f domain) (hx : N.mem x domain) :
-    ∃ y, Internal.At N.mem f x y ∧ (∀ z, Internal.At N.mem f x z → z = y) := hf.1 x hx
+theorem functionOn_value {f domain x : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain) (hx : N.mem x domain) :
+    ∃ y, Turing.SetTheory.Arithmetic.At N.mem f x y ∧ (∀ z, Turing.SetTheory.Arithmetic.At N.mem f x z → z = y) := hf.1 x hx
 
 theorem function_ext {f g domain : V}
-    (hf : Internal.FunctionOn N.mem f domain) (hg : Internal.FunctionOn N.mem g domain)
-    (same : ∀ x y, N.mem x domain → (Internal.At N.mem f x y ↔ Internal.At N.mem g x y)) :
+    (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain) (hg : Turing.SetTheory.Arithmetic.FunctionOn N.mem g domain)
+    (same : ∀ x y, N.mem x domain → (Turing.SetTheory.Arithmetic.At N.mem f x y ↔ Turing.SetTheory.Arithmetic.At N.mem g x y)) :
     f = g := by
   apply N.ext
   intro p

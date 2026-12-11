@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerQuotientSets
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 /-- All constructible graphs with the given domain and a bounded range. -/

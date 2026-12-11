@@ -1,14 +1,20 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.FiniteHull
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines RelativeConstructible domainMem)
-open Turing.Theory.I0.Iteration RelativeHierarchy MembershipFormula
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines RelativeConstructible domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 attribute [local instance] stageSetStructure
@@ -52,7 +58,7 @@ private theorem below_eval (C γ θ : V) : belowDef.Evalb ![C,γ,θ] ↔
 
 /-- A metatheoretic consequence of full ZF hulls can be applied
 below Θ using only finite elementary reflection in the original L(X). -/
-theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val)
     (φ : Formula 2) (goal : SetTheorySemisentence 3)
     (derive : ∀ (M : Type) [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -69,11 +75,11 @@ theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : RankStat
   dsimp only
   intro γ θ sub least classTruth
   let v : Fin 3 → Point := ![C,γ,θ]
-  have trX : IsTransitive X := carrier.symm ▸ RankStage.level_transitive height.succ
+  have trX : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive height.succ
   have tr : IsTransitive C := (TransitiveClass.transitive_iff C).mpr trX
   have omegaC : (ω : Point) ∈ C := by
     change (ω : Point).val ∈ X
-    rw [class_omega_val,carrier,RankStage.level_succ]
+    rw [class_omega_val,carrier,Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr naturals
   have finite (F : Finset {σ : SetTheorySentence // σ ∈ (𝗭𝗙 : SetTheory)}) :
       ∃ t : Point, ∃ live : IsNonempty t,
@@ -110,7 +116,7 @@ theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : RankStat
 /-- Localization below the constructible Θ. The elementary extension is
 used only to realize the finite hull types; the existential stage bound
 is transferred back in the ordinary membership language. -/
-theorem localize_bad_rule {X : V} (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem localize_bad_rule {X : V} (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
     let Point := ConstructiblePoint X
@@ -128,7 +134,7 @@ theorem localize_bad_rule {X : V} (height : Ordinal V) (closed : RankStatement.S
 /-- A failure in L(X) occurs in a stage below its actual Θ. The
 offending rule in the smaller upper stage may differ from the initial
 one, while the carrier and length are the original named sets. -/
-theorem upper_bad_stage_below_theta {X : V} (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem upper_bad_stage_below_theta {X : V} (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
     let Point := ConstructiblePoint X
@@ -140,9 +146,9 @@ theorem upper_bad_stage_below_theta {X : V} (height : Ordinal V) (closed : RankS
   let C := carrierPoint X
   dsimp only
   intro γ θ r subset least failure
-  have trans : IsTransitive X := carrier.symm ▸ RankStage.level_transitive height.succ
+  have trans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive height.succ
   let inside (p : Point) : ConstructiblePoint C :=
-    ⟨p,(TransitiveClass.constructible_iff C trans (class_ordinal X) (definableSubsets_val (P := RelativeConstructible X)) p).mpr p.property⟩
+    ⟨p,(TransitiveClass.coded_constructible_iff C trans (class_ordinal X) p).mpr p.property⟩
   obtain ⟨α,holds⟩ := containing_parameters (![inside (⋃ˢ C),inside C,inside γ,inside r] : Fin 4 → ConstructiblePoint C)
   have present := (located_bad_eval C γ).mpr ⟨α,holds 0,holds 1,holds 2,r,holds 3,failure⟩
   obtain ⟨β,small,w,c,g,t,ht,bad⟩ := (below_eval C γ θ).mp

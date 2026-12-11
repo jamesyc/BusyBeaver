@@ -1,11 +1,14 @@
 module
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
 
 public section
-namespace Turing.Theory.I0.Iteration.CollapseRecursion
+
+open Turing.SetTheory
+namespace Turing.SetTheory.CollapseRecursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (boundedCollection_of_zf collection_global)
+open Turing.SetTheory.Rank (boundedCollection_of_zf collection_global)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -179,4 +182,4 @@ theorem collapse_attempt_exists (W : V) (R : V → V → Prop) (defined : ℒₛ
   obtain ⟨g, valid, covers⟩ := collect_attempts wf defined W enough
   exact ⟨g, valid, subset_antisymm valid.bounded covers⟩
 
-end Turing.Theory.I0.Iteration.CollapseRecursion
+end Turing.SetTheory.CollapseRecursion

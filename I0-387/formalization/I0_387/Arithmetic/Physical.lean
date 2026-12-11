@@ -32,7 +32,7 @@ inductive ActionSound (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜�
       (zero : ∀ gap l (pre post : List V), pre.length = i →
         PositiveRun (fullFrame a gap l (pre ++ 0 :: post))
           (fullFrame c gap l (pre ++ 0 :: post))) :
-      ActionSound (V := V) a (.observe (.dec (logicalSlot.getD i 9) b c))
+      ActionSound (V := V) a (.observe (.dec (logicalSlot.getD i 9) c b))
 
 private theorem padded {q reader : Nat} (outward : Goes q true true true q)
     (inward : Goes reader true true false reader) (gap fin fout p : V)
@@ -84,7 +84,7 @@ private theorem gate_dec {a b c i : Nat} {cells : List Bool} (hi : i < 9)
     (departure : depart (boundary a) = some ⟨decChain.getD (i+2) 0, true :: cells, []⟩)
     (pos : returnAddress 147 ⟨decChain.getD (i+2) 0,true :: cells,[]⟩ = some b)
     (zero : returnAddress 109 ⟨decChain.getD (i+2) 0,true :: cells,[]⟩ = some c) :
-    ActionSound (V := V) a (.observe (.dec (logicalSlot.getD i 9) b c)) := by
+    ActionSound (V := V) a (.observe (.dec (logicalSlot.getD i 9) c b)) := by
   refine .dec i hi ?_ ?_
   · intro gap l pre post v hi'
     subst i
@@ -173,7 +173,7 @@ theorem dispatch_sound {a : Nat} {d : Dispatch} (h : dispatch a = some d) : Acti
             cases neg : returnAddress 109 ⟨q,true :: cells,[]⟩ with
             | none => simp [dispatch,failure,guard,valid,e,home,halted,inside,pos,idx,idxD,neg] at h
             | some c =>
-              have hv : d = .observe (.dec (logicalSlot.getD i 9) b c) := by
+              have hv : d = .observe (.dec (logicalSlot.getD i 9) c b) := by
                 simpa [dispatch,failure,guard,valid,e,home,halted,inside,pos,idx,idxD,neg,idslot,logical] using h.symm
               subst d
               rw [hq.symm.trans source] at e

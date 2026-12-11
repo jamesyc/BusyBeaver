@@ -2,6 +2,8 @@ module
 public import Turing.Calibration.Interpretation.ReadFilterArithmetic
 public import Turing.Calibration.Interpretation.GraphTranslation
 public import Turing.Arithmetic.Interpretation.CompanionSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration

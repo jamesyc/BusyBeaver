@@ -2,12 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankTwoStepAgreement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -36,13 +39,13 @@ variable (height : Ordinal V) [Nonempty (Points height)] [(Points height)↓[ℒ
 theorem rank_level_value (b : Ordinal (Points height)) :
     (cumulativeLevel b.val).val = cumulativeLevel b.val.val := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let out := ((rankInclusion height).map_ordinal b.val b.ordinal).toOrdinal
-  have small : out < height := (ordinal_mem_level_iff out height).mp b.val.property
+  have small : out < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff out height).mp b.val.property
   have ords (α : Ordinal V) (low : α ≤ out) : U α.val :=
-    (ordinal_mem_level_iff α height).mpr (lt_of_le_of_lt low small)
+    (Turing.SetTheory.Rank.ordinal_mem_level_iff α height).mpr (lt_of_le_of_lt low small)
   have same : b.val = ⟨out.val,ords out le_rfl⟩ := Subtype.ext rfl
   rw [same]
   exact TransitiveClass.cumulativeLevel_val_through (P := U) out
@@ -54,11 +57,11 @@ tested by exactly the same generics. Thus the literal name agrees. -/
 theorem rank_canonical_levy_agreement [Countable V] [Countable (Points height)]
     {Q o one : Points height} (laws : Iteration.OrderLaws Q o one)
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
     (γ : Points height) (δ : Ordinal (Points height)) :
     (rankLevyName Q o one γ δ.val).val = rankLevyName Q.val o.val one.val γ.val δ.val.val := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := rankInclusion height
@@ -86,19 +89,19 @@ theorem rank_canonical_levy_agreement [Countable V] [Countable (Points height)]
   obtain ⟨i,ii,il,ir⟩ := canonicalName_witness test inner ⟨_,start⟩
   obtain ⟨j,ji,jl,jr⟩ := canonicalName_witness test outer ⟨_,(agrees _).mp start⟩
   let raw := (e.map_ordinal _ i.ordinal).toOrdinal
-  have ilow : raw < height := (ordinal_mem_level_iff raw height).mp i.val.property
+  have ilow : raw < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff raw height).mp i.val.property
   have first : j ≤ raw := le_of_not_gt fun lt => by
     obtain ⟨A,ha,w⟩ := ii
     have old : A.val ∈ (cumulativeLevel i.val).val := ha
     exact jl raw.val lt ⟨A.val,(congrArg (fun R : V => A.val ∈ R) (rank_level_value height i)).mp old,
       (agrees A).mp w⟩
   have second : raw ≤ j := le_of_not_gt fun lt => by
-    let p : Points height := ⟨j.val,ordinal_subset_level height _ (lt_trans lt ilow)⟩
+    let p : Points height := ⟨j.val,Turing.SetTheory.Rank.ordinal_subset_level height _ (lt_trans lt ilow)⟩
     let q := ((class_ordinal_iff (P := U) p).mpr j.ordinal).toOrdinal
     obtain ⟨A,ha,w⟩ := ji
     have lev : (cumulativeLevel q.val).val = cumulativeLevel j.val := rank_level_value height q
     have full : A ∈ (cumulativeLevel q.val).val := (congrArg (fun R : V => A ∈ R) lev).mpr ha
-    let a : Points height := ⟨A,(level_transitive height).transitive _ (cumulativeLevel q.val).property _ full⟩
+    let a : Points height := ⟨A,(Turing.SetTheory.Rank.level_transitive height).transitive _ (cumulativeLevel q.val).property _ full⟩
     exact il p (Ordinal.lt_def.mp lt) ⟨a,full,(agrees a).mpr w⟩
   have levels : (cumulativeLevel i.val).val = cumulativeLevel j.val :=
     (rank_level_value height i).trans (congrArg cumulativeLevel (congrArg Ordinal.val (le_antisymm second first)))
@@ -107,15 +110,15 @@ theorem rank_canonical_levy_agreement [Countable V] [Countable (Points height)]
   intro y
   constructor
   · intro found
-    let y' : Points height := ⟨y,(level_transitive height).transitive _ (canonicalName test inner).property _ found⟩
+    let y' : Points height := ⟨y,(Turing.SetTheory.Rank.level_transitive height).transitive _ (canonicalName test inner).property _ found⟩
     obtain ⟨a,ha,w,hit⟩ := (ir y').mp found
     have here : a.val ∈ (cumulativeLevel i.val).val := ha
     exact (jr y).mpr ⟨a.val,(congrArg (fun R : V => a.val ∈ R) levels).mp here,(agrees a).mp w,hit⟩
   · intro found
     obtain ⟨a,ha,w,hit⟩ := (jr y).mp found
     have atI : a ∈ (cumulativeLevel i.val).val := levels.symm ▸ ha
-    let A : Points height := ⟨a,(level_transitive height).transitive _ (cumulativeLevel i.val).property _ atI⟩
-    let y' : Points height := ⟨y,(level_transitive height).transitive _ A.property _ hit⟩
+    let A : Points height := ⟨a,(Turing.SetTheory.Rank.level_transitive height).transitive _ (cumulativeLevel i.val).property _ atI⟩
+    let y' : Points height := ⟨y,(Turing.SetTheory.Rank.level_transitive height).transitive _ A.property _ hit⟩
     exact (ir y').mpr ⟨A,atI,(agrees A).mpr w,hit⟩
 
 end Turing.SetTheory.Forcing.RankForcing

@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Rank.RegularRanks
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -61,7 +63,7 @@ theorem witnessRank_unique {R : V → V → V → Prop} {k x a b : V}
 
 /-- Set-sized Collection for a definable class relation. Pick least
 witness ranks by Replacement, then take their supremum. -/
-theorem collect_in_rank {w : V} (omega : Internal.Omega N.mem w) (foundation : N.Regular)
+theorem collect_in_rank {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (foundation : N.Regular)
     {R : V → V → V → Prop} (defn : Definable.Relation3 N R) (key domain : V) :
     ∃ height stage, N.Rank height stage ∧
       ∀ x, N.mem x domain → (∃ y, R key x y) → ∃ y, N.mem y stage ∧ R key x y := by

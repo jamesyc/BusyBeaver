@@ -18,7 +18,7 @@ open Turing.Calculus.CGB2
 -- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
 local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open FirstOrder FirstOrder.Language
@@ -55,7 +55,7 @@ include hPA
 omit hPA in
 private theorem axSymExecA_append_norm (xs ys : List AxAtom)
     (hng : xs.all (fun a => a != .gate) = true)
-    (s s1 : AxSymA A) (res : DAGTree.Exit × AxSymA A)
+    (s s1 : AxSymA A) (res : ProgramTree.Exit × AxSymA A)
     (hx : axSymExecA xs s = some (.norm, s1)) (hy : axSymExecA ys s1 = some res) :
     axSymExecA (xs ++ ys) s = some res := by
   dsimp only [axSymExecA] at hx hy ⊢
@@ -148,8 +148,8 @@ private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     · exact absurd (Eq.trans (ite_eq_right hss).symm h) (by simp)
   · cases h
 
-private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.DAGTree registerCount) :
-    ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : DAGTree.Exit),
+private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.ProgramTree registerCount) :
+    ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs →
       axSymExecA xs s = some (ex, s') →
       SubExecA A t (AxSymA.toRegs s) ex (AxSymA.toRegs s') := by

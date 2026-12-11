@@ -14,7 +14,7 @@ open TreeData
 
 abbrev modifiedStepCmd := Turing.Calculus.CGB2.BeforeAX.stepCmd Source.extraAxioms
 abbrev modifiedEnumStep := Turing.Calculus.CGB2.BeforeAX.enumStep Source.extraAxioms
-abbrev modifiedAX := DAGTree.normalizeNop Native.Decoder.node271
+abbrev modifiedAX := ProgramTree.normalizeNop Native.Decoder.node271
 
 theorem modifiedAX_runs (np t w a d h pl : Nat) :
     let p1 := cUnpair pl
@@ -43,7 +43,7 @@ theorem modifiedAX_runs (np t w a d h pl : Nat) :
     rw [ite_eq_right matchD] at second'
     exact subExecNat_nodeSeqBrk (by decide) first second'
 
-/-! ## 5. Single-Step Simulation (`modifiedEnumStep` ↔ `registerDAG.program id`) & Main Theorem -/
+/-! ## 5. Single-Step Simulation (`modifiedEnumStep` ↔ `registerDAG.programWithFallback id (fun _ => .halt)`) & Main Theorem -/
 
 def storeToRegs (st : CStore) : Fin registerCount → ℕ :=
   mkRegsNat st.np st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 st.pl
@@ -117,29 +117,29 @@ theorem cStepCmd_mp_eq (x : ℕ) (m dflt : CMem) :
 
 theorem modifiedEnumStep_sim_recordProgNat (st : CStore) :
     match modifiedEnumStep st with
-    | none => RegisterMachine.Halts (registerDAG.program id) ⟨⟨21, by decide⟩, storeToRegs st⟩
+    | none => RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨⟨21, by decide⟩, storeToRegs st⟩
     | some st' =>
       RMReachesPos ⟨⟨21, by decide⟩, storeToRegs st⟩ ⟨⟨21, by decide⟩, storeToRegs st'⟩ := by
-  have hsub_31 : DAGTree.subtree registerDAG [false] = some registerNode_30 := rfl
+  have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
   have hloc_31 : registerDAG.locate [false] 0 = some 0 := rfl
-  have htgt_31 : DAGTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_50 : DAGTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
+  have htgt_31 : ProgramTree.exitTarget registerDAG [false] .norm = some ⟨21, by decide⟩ := by decide +kernel
+  have hsub_50 : ProgramTree.subtree registerDAG [true, false, false] = some registerNode_49 := rfl
   have hloc_50 : registerDAG.locate [true, false, false] 0 = some 21 := rfl
-  have htgt_50 : DAGTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
+  have htgt_50 : ProgramTree.exitTarget registerDAG [true, false, false] .norm = some ⟨38, by decide⟩ := by
     decide +kernel
-  have hsub_181 : DAGTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
+  have hsub_181 : ProgramTree.subtree registerDAG [true, false, true, false] = some registerNode_172 := rfl
   have hloc_181 : registerDAG.locate [true, false, true, false] 0 = some 38 := rfl
-  have htgt_181_norm : DAGTree.exitTarget registerDAG [true, false, true, false] .norm =
+  have htgt_181_norm : ProgramTree.exitTarget registerDAG [true, false, true, false] .norm =
       some ⟨7324, by decide⟩ := by decide +kernel
-  have htgt_181_cont : DAGTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
+  have htgt_181_cont : ProgramTree.exitTarget registerDAG [true, false, true, false] (.cont 1) =
       some ⟨21, by decide⟩ := by decide +kernel
-  have hsub_182 : DAGTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
+  have hsub_182 : ProgramTree.subtree registerDAG [true, false, true, true] = some registerNode_173 := rfl
   have hloc_182 : registerDAG.locate [true, false, true, true] 0 = some 7324 := rfl
-  have htgt_182_norm : DAGTree.exitTarget registerDAG [true, false, true, true] .norm =
+  have htgt_182_norm : ProgramTree.exitTarget registerDAG [true, false, true, true] .norm =
       some ⟨7331, by decide⟩ := by decide +kernel
-  have hsub_36 : DAGTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
+  have hsub_36 : ProgramTree.subtree registerDAG [true, true] = some registerNode_21 := rfl
   have hloc_36 : registerDAG.locate [true, true] 0 = some 7331 := rfl
-  have htgt_36_cont : DAGTree.exitTarget registerDAG [true, true] (.cont 2) =
+  have htgt_36_cont : ProgramTree.exitTarget registerDAG [true, true] (.cont 2) =
       some ⟨0, by decide⟩ := by decide +kernel
   set code := if st.pl = 0 then cPair 0 st.np else st.pl - 1
   set np' := if st.pl = 0 then st.np + 1 else st.np
@@ -225,7 +225,7 @@ theorem modifiedEnumStep_sim_recordProgNat (st : CStore) :
             (mkRegsNat np' (if a = st.mem.h + cFst (cSnd code) then 0
               else cAxG a (st.mem.d + cFst (cSnd (cSnd code))) (st.mem.h + cFst (cSnd code)))
               mem_ax.w 0 0 0 0 0 rest) := by
-          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (DAGTree.Exit.norm : DAGTree.Exit)
+          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .norm := ite_eq_left had
           rw [← hex]; exact h174
         have h165 : SubExecNat registerNode_165
@@ -267,7 +267,7 @@ theorem modifiedEnumStep_sim_recordProgNat (st : CStore) :
         have h174' : SubExecNat modifiedAX
             (mkRegsNat np' st.mem.t st.mem.w a st.mem.d st.mem.h 0 0 (cSnd code)) (.brk 1)
             (mkRegsNat np' mem_ax.t mem_ax.w 0 mem_ax.d mem_ax.h 0 0 rest) := by
-          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (DAGTree.Exit.norm : DAGTree.Exit)
+          have hex : (if a = st.mem.d + cFst (cSnd (cSnd code)) then (ProgramTree.Exit.norm : ProgramTree.Exit)
               else .brk 1) = .brk 1 := ite_eq_right had
           rw [← ht_eq, hmd, hmh, ← hex]; exact h174
         have h179 : SubExecNat registerNode_169
@@ -291,7 +291,7 @@ def enumeratorFrame (st : CStore) : RegisterMachine.State (Fin registerCount) (F
   ⟨⟨21, by decide⟩, storeToRegs st⟩
 
 theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
-    modifiedEnumStep (RegisterMachine.step (registerDAG.program id))
+    modifiedEnumStep (RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)))
     (fun st s => s = enumeratorFrame st) where
   halt := by
     rintro st _ rfl stopped
@@ -304,7 +304,7 @@ theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
     exact ⟨k, enumeratorFrame st', positive, run, rfl⟩
 
 theorem logicalHalts_iff_enumerator (st : CStore) :
-    RegisterMachine.Halts (registerDAG.program id) (enumeratorFrame st) ↔
+    RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) (enumeratorFrame st) ↔
       Turing.Machine.Simulation.Terminates modifiedEnumStep st :=
   enumeratorSimulation.halts_iff (s := st) rfl
 

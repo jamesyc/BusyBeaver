@@ -1,6 +1,8 @@
 module
 public import I3_276.Compatibility.Logic
 public import Turing.Theory.I3.ArithmeticSoundness
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace I3_276.Compatibility.toStatement
@@ -45,7 +47,7 @@ def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
   all_goals rfl
 
 theorem arithmeticSound (h : PalomarI3380.Logic.ArithmeticSigma1Sound) :
-    Turing.Logic.FirstOrder.ArithmeticSigma1Sound := by
+    Turing.Theory.I3.ArithmeticSigma1Sound := by
   intro φ hφ ψ meaning hψ env
   apply (sigma_value φ env).mp
   apply h (sigma φ) ((sigma_bound φ 0).mpr hφ) (formula ψ) ?_ (provable hψ)

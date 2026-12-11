@@ -13,7 +13,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private def adjoin (p : Program Nat) (nodes : List (Nat × Nat)) (key : Nat) :=
+private def adjoin (p : Program Nat Nat) (nodes : List (Nat × Nat)) (key : Nat) :=
   nodes ++ (nodes.filter fun n => p n.1 == p key).map fun n => (key,n.2)
 
 private theorem mem_adjoin {p nodes key a c} :

@@ -3,6 +3,7 @@ module
 public import Turing.Machine.Correspondence
 public import Turing.Machine.Binary.StateEncoding
 
+
 /-! A finite symbolic table for a literal packed machine, preserving its
 numeric state labels. -/
 

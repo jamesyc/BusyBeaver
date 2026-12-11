@@ -17,11 +17,13 @@ open scoped FFL.FirstOrder.Arithmetic
 and the all-zero entry required by the proof-search scheduler. -/
 theorem modelBackend_of_decoder (sound : Search.DecoderCorrect) (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ModelBackend M := by
   refine ⟨Search.ModelStep.At, Search.ModelStep.codeMachine sound, ?_⟩
-  have eq : schedulerCode (0 : M) 0 0 0 = Store.code (fun _ : Register => (0 : M)) := by
+  have eq : schedulerCode (0 : M) 0 0 0 = Store.code (fun _ : (Fin 12) => (0 : M)) := by
+    let empty : Store M (Fin 12) := fun _ => 0
+    have zeroSet (r : Fin 12) : empty.set r 0 = empty := Store.set_same empty r
     unfold schedulerCode Scheduler.store
     congr 1
-    funext r
-    simp [Store.set]
+    change (((empty.set np 0).set pl 0).set fr 0).set tmp 0 = empty
+    rw [zeroSet, zeroSet, zeroSet, zeroSet]
   rw [eq]
   exact Search.ModelStep.scheduler
 

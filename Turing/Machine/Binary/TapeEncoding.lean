@@ -1,37 +1,24 @@
 module
 
 public import Turing.Machine.Binary
+public import Turing.Encoding.Bits
 
 /-! Natural number encodings of binary tape halves. -/
 
 @[expose] public section
 namespace Turing.Machine.Binary.TapeEncoding
 
-/-- Encode a finite list of bits, least significant bit first. -/
-def packList : List Bool → Nat
-  | [] => 0
-  | bit :: tail => 2 * packList tail + bit.toNat
-
-private theorem packList_append_blanks (bits : List Bool) (n : Nat) :
-    packList (bits ++ List.replicate n false) = packList bits := by
-  induction bits with
-  | nil =>
-    simp only [List.nil_append]
-    induction n with
-    | zero => rfl
-    | succ n ih => simp [List.replicate_succ, packList, ih]
-  | cons bit tail ih => simp [packList, ih]
+open Turing.Encoding.Bits
 
 /-- The closest cell is the least significant bit. Trailing blanks contribute zero. -/
 def packHalf (half : ListBlank Bool) : Nat :=
-  half.liftOn packList (by
+  half.liftOn Turing.Encoding.Bits.bits (by
     rintro bits _ ⟨n, rfl⟩
-    exact (packList_append_blanks bits n).symm)
+    exact (bits_append_zeros bits n).symm)
 
 @[simp] theorem packHalf_cons (bit : Bool) (half : ListBlank Bool) :
     packHalf (half.cons bit) = 2 * packHalf half + bit.toNat := by
-  induction half using ListBlank.induction_on
-  rfl
+  cases bit <;> induction half using ListBlank.induction_on <;> rfl
 
 @[simp] theorem packHalf_head (half : ListBlank Bool) :
     packHalf half % 2 = half.head.toNat := by
@@ -46,6 +33,6 @@ def packHalf (half : ListBlank Bool) : Nat :=
   · simp; omega
 
 @[simp] theorem packHalf_mk (bits : List Bool) :
-    packHalf (ListBlank.mk bits) = packList bits := rfl
+    packHalf (ListBlank.mk bits) = Turing.Encoding.Bits.bits bits := rfl
 
 end Turing.Machine.Binary.TapeEncoding

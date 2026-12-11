@@ -2,6 +2,8 @@ module
 public import Turing.Arithmetic.OmegaPeano
 public import Turing.Arithmetic.Clock
 public import Turing.SetTheory.Graphs.FiniteGraphs
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -28,11 +30,11 @@ theorem numeral_cast (n : Nat) : D.numeral n = (n : W) := by
     change D.successor (D.numeral n) = D.successor (n : W)
     rw [ih]
 
-theorem nat_object (n : W) : Internal.NatObject E n.val :=
+theorem nat_object (n : W) : Turing.SetTheory.Arithmetic.NatObject E n.val :=
   ⟨D.omega,D.specification,n.property⟩
 
 theorem numeral_value {n : Nat} {x : V} :
-    Internal.Numeral E n x ↔ x = ((n : W).val) := by
+    Turing.SetTheory.Arithmetic.Numeral E n x ↔ x = ((n : W).val) := by
   rw [← D.numeral_cast]
   exact (K).numeral_def n x
 
@@ -48,14 +50,14 @@ theorem lt_numeral_iff (x : W) (n : Nat) :
 
 noncomputable def bitValue (b : Bool) : W := if b then 1 else 0
 
-theorem bitCons_natural {b : Bool} {x y : V} (h : Internal.BitCons E b x y) :
+theorem bitCons_natural {b : Bool} {x y : V} (h : Turing.SetTheory.Arithmetic.BitCons E b x y) :
     E x D.omega ∧ E y D.omega := by
   obtain ⟨_,_,_,_,_,mul,add⟩ := h
   exact ⟨((K).natObject_iff D.specification _).mp mul.2.1,
     ((K).natObject_iff D.specification _).mp add.2.2.1⟩
 
 theorem bitCons_eval (b : Bool) (x y : W) :
-    Internal.BitCons E b x.val y.val ↔ y = D.bitValue b + 2*x := by
+    Turing.SetTheory.Arithmetic.BitCons E b x.val y.val ↔ y = D.bitValue b + 2*x := by
   have bit : ((if b then 1 else 0 : Nat) : W) = D.bitValue b := by cases b <;> simp [bitValue]
   constructor
   · rintro ⟨digit,two,twice,hb,hTwo,prod,sum⟩

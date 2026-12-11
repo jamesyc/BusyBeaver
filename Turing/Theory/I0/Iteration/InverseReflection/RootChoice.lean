@@ -2,6 +2,8 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.Backward
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
@@ -15,7 +17,7 @@ theorem choose_backward_roots_ordered {F C B : V} (member : B ∈ C)
     (factor : V → V) (defFactor : ℒₛₑₜ-function₁[V] factor)
     (admissible : V → V → Prop) (defined : ℒₛₑₜ-relation[V] admissible)
     (before : V → V → Prop) (definedBefore : ℒₛₑₜ-relation[V] before)
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (start : ∃ e ∈ F, admissible 0 e ∧ ∃ a ∈ C, value (factor e) a = B)
     (supply : ∀ n ∈ (ω : V), ∀ e ∈ F, admissible n e → ∀ b ∈ C,
       ∃ f ∈ F, admissible (SetTheory.succ n) f ∧ before e f ∧ ∃ a ∈ C, value (factor f) a = b) :
@@ -81,7 +83,7 @@ theorem choose_backward_roots_ordered {F C B : V} (member : B ∈ C)
 theorem choose_backward_roots {F C B : V} (member : B ∈ C)
     (factor : V → V) (defFactor : ℒₛₑₜ-function₁[V] factor)
     (admissible : V → V → Prop) (defined : ℒₛₑₜ-relation[V] admissible)
-    (dc : InternalChoice.PointedDC V)
+    (dc : Turing.SetTheory.Choice.PointedDC V)
     (supply : ∀ n ∈ (ω : V), ∀ b ∈ C, ∃ e ∈ F, admissible n e ∧ ∃ a ∈ C, value (factor e) a = b) :
     ∃ roots past, znth past 0 = B ∧ ∀ n ∈ (ω : V), znth roots n ∈ F ∧ admissible n (znth roots n) ∧
       znth past n ∈ C ∧ value (factor (znth roots n)) (znth past (SetTheory.succ n)) = znth past n := by
@@ -94,7 +96,7 @@ theorem choose_backward_roots {F C B : V} (member : B ∈ C)
 /-- A countable family of definable nonempty sets has one set sequence
 of selections by the same pointed-DC recursion. -/
 theorem choose_natural_family {F : V} (admissible : V → V → Prop)
-    (defined : ℒₛₑₜ-relation[V] admissible) (dc : InternalChoice.PointedDC V)
+    (defined : ℒₛₑₜ-relation[V] admissible) (dc : Turing.SetTheory.Choice.PointedDC V)
     (supply : ∀ n ∈ (ω : V), ∃ e ∈ F, admissible n e) :
     ∃ selections, ∀ n ∈ (ω : V), znth selections n ∈ F ∧ admissible n (znth selections n) := by
   let C : V := {∅}

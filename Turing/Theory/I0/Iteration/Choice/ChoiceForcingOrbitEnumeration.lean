@@ -2,13 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCriticalEnumeration
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
-open RankStage RelativeHierarchy
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
@@ -18,13 +21,13 @@ local notation "E" => (fun x y : V => x ∈ y)
 
 private def rankEnumeratesDef : SetTheorySemisentence 1 :=
   “k. ∀ S, !cumulativeLevelDef S k → ∀ Y ∈ S, !isNonempty Y →
-    ∃ α ∈ k, ∃ f, !I0Theory.functionGraph f Y α ∧ !range.dfn Y f”
+    ∃ α ∈ k, ∃ f, !Turing.SetTheory.Graphs.functionGraph f Y α ∧ !range.dfn Y f”
 
 private theorem rankEnumerates_defines : ℒₛₑₜ-predicate[V] RankEnumerates via rankEnumeratesDef :=
   .mk fun v => by simp [rankEnumeratesDef,RankEnumerates,cumulativeLevel_defines.iff,isNonempty,isNonempty_def,
-    Rew.q_subst,I0Theory.functionGraph_defines.iff,range.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,eq_comm]
+    Rew.q_subst,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,eq_comm]
 
-private theorem class_rank_enumerates {γ : Ordinal V} (closed : RankStatement.SuccClosed γ)
+private theorem class_rank_enumerates {γ : Ordinal V} (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {X : V} (carrier : X = cumulativeLevel (γ.succ : V)) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (κ : Ordinal V) (below : κ < γ) :
     let k : ConstructiblePoint X := ⟨κ,class_ordinal X κ⟩
@@ -47,9 +50,9 @@ private theorem class_rank_enumerates {γ : Ordinal V} (closed : RankStatement.S
     have low : y.val ∈ cumulativeLevel (κ : V) := actual ▸ (show y.val ∈ (cumulativeLevel k).val from hy)
     obtain ⟨n,hn,f,fn,onto⟩ := all y.val low ⟨a.val,ha⟩
     let t : ConstructiblePoint X := ⟨n,class_mem k.property hn⟩
-    have input : n ⊆ cumulativeLevel (γ : V) := fun i hi => ordinal_subset_level γ _ (γ.ordinal.toIsTransitive.transitive _ below i
+    have input : n ⊆ cumulativeLevel (γ : V) := fun i hi => Turing.SetTheory.Rank.ordinal_subset_level γ _ (γ.ordinal.toIsTransitive.transitive _ below i
       (κ.ordinal.toIsTransitive.transitive _ hn i hi))
-    have nested := (level_transitive κ).transitive y.val low
+    have nested := (Turing.SetTheory.Rank.level_transitive κ).transitive y.val low
     have inX : f ∈ X := carrier.symm ▸ graph_in_carrier γ closed input (subset_trans nested large) fn
     let g : ConstructiblePoint X := ⟨f,class_mem (base_in_class X) inX⟩
     exact ⟨t,hn,g,(class_function_iff g t y).mpr fn,Subtype.ext ((class_range_val g).trans onto)⟩
@@ -57,7 +60,7 @@ private theorem class_rank_enumerates {γ : Ordinal V} (closed : RankStatement.S
 /-- The short enumerations below the critical point propagate to every
 stage of its critical orbit, with membership in the constructible class
 checked using the rank bound on each individual graph. -/
-theorem enumerate_along_critical_orbit (γ κ : Ordinal V) (closed : RankStatement.SuccClosed γ) (before : κ < γ)
+theorem enumerate_along_critical_orbit (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) (before : κ < γ)
     {X code s : V} (carrier : X = cumulativeLevel (γ.succ : V))
     (coded : Turing.SetTheory.Coding.SetAssignments.CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (fixed : ∀ i ∈ (κ : V), At E code i i) (orbit : CriticalOrbit (γ : V) (κ : V) code s)
@@ -84,7 +87,7 @@ theorem enumerate_along_critical_orbit (γ κ : Ordinal V) (closed : RankStateme
     have hx : a.val ∈ X := by
       change znth s n ∈ X
       rw [carrier]
-      exact cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (ordinal_subset_level γ _ (inside n hn))
+      exact cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ (inside n hn))
     have transported : j a = b := Subtype.ext ((agrees a hx b.val).mp (orbit.follows n hn)).symm
     have inClass : RankEnumerates a := (class_rank_enumerates closed carrier k (inside n hn)).mpr ih
     have mapped : RankEnumerates (j a) := (SetTheoryMap.relation elementary rankEnumerates_defines ![a]).mp inClass

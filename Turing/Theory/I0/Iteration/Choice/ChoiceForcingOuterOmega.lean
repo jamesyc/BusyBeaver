@@ -4,12 +4,14 @@ public import Turing.Theory.I0.Iteration.InverseReflection.OrbitShift
 public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationDC
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice RankGround RankStage RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
 open Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
@@ -21,7 +23,7 @@ theorem outer_widths_above_omega (height : Ordinal V)
     (seed : Ordinal (Points height)) (strict : Ordinal.ω < seed)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow seed.val ⟨i,ordinal_subset_level height _ hi⟩).val)
+      value W i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     (valid : ∀ i ∈ height.val, Inaccessible (value (priorCutoffs W) i))
     (later : ∀ i ∈ height.val, ∀ t ∈ i, value (priorCutoffs W) t ⊆ value (priorWidths W) i) :
     ∀ i ∈ height.val, (ω : V) ∈ value (priorWidths W) i := by
@@ -81,7 +83,7 @@ theorem History.full_omega_closed {height : Ordinal V} {W : V}
 /-- The original class orbit is itself a ground-coded, cofinal
 ω-sequence. Ordinary ground DC supplies history choice at ω. -/
 theorem class_orbit_ground_clock {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X

@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Coding.SetSequences
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.SetTheory.Omega.OrderArithmetic
 public import Turing.SetTheory.Rank.FoundationSemantics
 public import Foundation.FirstOrder.SetTheory.BST.BST

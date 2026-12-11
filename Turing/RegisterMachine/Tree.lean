@@ -45,14 +45,11 @@ inductive ProgramTree (R : Nat) : Type where
   | node (leafCount : Nat) (left right : ProgramTree R)
   deriving DecidableEq, Repr
 
-/-- Compatibility name for the logical tree accepted by the resolver. -/
-abbrev DAGTree := ProgramTree
+namespace ProgramTree
 
-namespace DAGTree
+variable {Reg : Type}
 
-export ProgramTree (leaf node)
-
-def size {R : Nat} : DAGTree R → Nat
+def size {R : Nat} : ProgramTree R → Nat
   | .leaf _ => 1
   | .node n _ _ => n
 
@@ -60,11 +57,11 @@ def primValid {R : Nat} : DAGPrim R → Bool
   | .inc _ | .dec _ | .clrDec _ | .decCont1 _ | .jmpSib | .jmpLR | .jmpRZ | .halt => true
   | .breakTo d | .continueTo d | .incContinue _ d | .incBreak _ d => 0 < d
 
-def wellFormed {R : Nat} : DAGTree R → Bool
+def wellFormed {R : Nat} : ProgramTree R → Bool
   | .leaf op => primValid op
   | .node n l r => (n == size l + size r) && wellFormed l && wellFormed r
 
-def nthSiteAux {R : Nat} (t : DAGTree R) (i : Nat) (revPre : List Bool) :
+def nthSiteAux {R : Nat} (t : ProgramTree R) (i : Nat) (revPre : List Bool) :
     Option (List Bool × DAGPrim R) :=
   match t with
   | .leaf op => if i = 0 then some (revPre.reverse, op) else none
@@ -72,10 +69,10 @@ def nthSiteAux {R : Nat} (t : DAGTree R) (i : Nat) (revPre : List Bool) :
     if i < size l then nthSiteAux l i (false :: revPre)
     else nthSiteAux r (i - size l) (true :: revPre)
 
-def nthSite {R : Nat} (t : DAGTree R) (i : Nat) : Option (List Bool × DAGPrim R) :=
+def nthSite {R : Nat} (t : ProgramTree R) (i : Nat) : Option (List Bool × DAGPrim R) :=
   t.nthSiteAux i []
 
-def locate {R : Nat} (t : DAGTree R) (path : List Bool) (base : Nat := 0) : Option Nat :=
+def locate {R : Nat} (t : ProgramTree R) (path : List Bool) (base : Nat := 0) : Option Nat :=
   match path, t with
   | [], _ => some base
   | _, .leaf _ => if path.all (!·) then some base else none
@@ -98,78 +95,84 @@ def cutPathRev (edge : Bool) : Nat → List Bool → Option (List Bool)
 def cutPath (path : List Bool) (edge : Bool) (depth : Nat) : Option (List Bool) :=
   (cutPathRev edge depth path.reverse).map List.reverse
 
-def afterPath {R : Nat} (t : DAGTree R) (path : List Bool) : Option Nat :=
+def afterPath {R : Nat} (t : ProgramTree R) (path : List Bool) : Option Nat :=
   (succPath path).bind (t.locate ·)
 
-/-- Resolve site `i < t.size` of `t` into a concrete `Instruction (Fin R) (Fin t.size)` (with `physReg` mapping). -/
-def resolveSite {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R)
-    (site : List Bool × DAGPrim R) : Option (Instruction (Fin R) (Fin t.size)) :=
+theorem afterPath_eq {R : Nat} (t : ProgramTree R) (path : List Bool) :
+    t.afterPath path = (succPath path).bind (fun p => t.locate p) := rfl
+
+/-- Resolve an instruction using a supplied path index. Tree and DAG representations share this resolver. -/
+def resolveWith {R : Nat} (size : Nat) (locate : List Bool → Option Nat) (physReg : Fin R → Reg)
+    (site : List Bool × DAGPrim R) : Option (Instruction Reg (Fin size)) :=
   let (path, op) := site
-  let mkFin (k : Nat) : Option (Fin t.size) := if h : k < t.size then some ⟨k, h⟩ else none
+  let after := fun path => (succPath path).bind locate
+  let mkFin (k : Nat) : Option (Fin size) := if h : k < size then some ⟨k, h⟩ else none
   match op with
-  | .inc r => (t.afterPath path).bind fun k => (mkFin k).map (.inc (physReg r))
+  | .inc r => (after path).bind fun k => (mkFin k).map (.inc (physReg r))
   | .dec r =>
     (cutPath path false 1).bind fun scope =>
-    (t.afterPath scope).bind fun z =>
-    (t.afterPath path).bind fun nz =>
+    (after scope).bind fun z =>
+    (after path).bind fun nz =>
     (mkFin z).bind fun zF =>
     (mkFin nz).map fun nzF => .decNZ (physReg r) zF nzF
   | .clrDec r =>
-    (t.afterPath path).bind fun z =>
-    (t.locate path).bind fun nz =>
+    (after path).bind fun z =>
+    (locate path).bind fun nz =>
     (mkFin z).bind fun zF =>
     (mkFin nz).map fun nzF => .decNZ (physReg r) zF nzF
   | .breakTo d =>
     (cutPath path false d).bind fun scope =>
-    (t.afterPath scope).bind fun k => (mkFin k).map .jmp
+    (after scope).bind fun k => (mkFin k).map .jmp
   | .continueTo d =>
     (cutPath path true d).bind fun scope =>
-    (t.locate scope).bind fun k => (mkFin k).map .jmp
+    (locate scope).bind fun k => (mkFin k).map .jmp
   | .incContinue r d =>
     (cutPath path true d).bind fun scope =>
-    (t.locate scope).bind fun k => (mkFin k).map (.inc (physReg r))
+    (locate scope).bind fun k => (mkFin k).map (.inc (physReg r))
   | .incBreak r d =>
     (cutPath path false d).bind fun scope =>
-    (t.afterPath scope).bind fun k => (mkFin k).map (.inc (physReg r))
+    (after scope).bind fun k => (mkFin k).map (.inc (physReg r))
   | .decCont1 r =>
     (cutPath path true 2).bind fun zScope =>
-    (t.afterPath zScope).bind fun z =>
+    (after zScope).bind fun z =>
     (cutPath path true 1).bind fun nzScope =>
-    (t.locate nzScope).bind fun nz =>
+    (locate nzScope).bind fun nz =>
     (mkFin z).bind fun zF =>
     (mkFin nz).map fun nzF => .decNZ (physReg r) zF nzF
   | .jmpSib =>
     if path.getLast? == some false then
-      (t.locate (path.dropLast ++ [true])).bind fun k => (mkFin k).map .jmp
+      (locate (path.dropLast ++ [true])).bind fun k => (mkFin k).map .jmp
     else none
   | .jmpLR =>
     if !path.isEmpty then
-      (t.locate (path.dropLast ++ [false, true])).bind fun k => (mkFin k).map .jmp
+      (locate (path.dropLast ++ [false, true])).bind fun k => (mkFin k).map .jmp
     else none
   | .jmpRZ =>
     if path.getLast? == some true then
       (cutPath path.dropLast true 1).bind fun scope =>
-      (t.afterPath scope).bind fun k => (mkFin k).map .jmp
+      (after scope).bind fun k => (mkFin k).map .jmp
     else none
   | .halt => some .halt
 
+/-- Resolve one site in the concrete tree representation. -/
+def resolveSite {R : Nat} (t : ProgramTree R) (physReg : Fin R → Reg)
+    (site : List Bool × DAGPrim R) : Option (Instruction Reg (Fin t.size)) :=
+  resolveWith t.size (fun path => t.locate path) physReg site
+
 /-- Look up a path without conflating a missing leaf with the root path. -/
-def sitePath? {R : Nat} (t : DAGTree R) (pc : Nat) : Option (List Bool) :=
+def sitePath? {R : Nat} (t : ProgramTree R) (pc : Nat) : Option (List Bool) :=
   (t.nthSite pc).map Prod.fst
 
-/-- Extract the binary tree path, using the root path for a missing site. -/
-def sitePath {R : Nat} (t : DAGTree R) (pc : Fin t.size) : List Bool :=
-  (t.sitePath? pc.val).getD []
-
 /-- Read and resolve a leaf. An explicit halt returns `some .halt`. -/
-def instruction? {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) (pc : Nat) :
-    Option (Instruction (Fin R) (Fin t.size)) :=
+def instruction? {R : Nat} (t : ProgramTree R) (physReg : Fin R → Reg) (pc : Nat) :
+    Option (Instruction Reg (Fin t.size)) :=
   (t.nthSite pc).bind (t.resolveSite physReg)
 
-/-- Raw total semantics. A missing or unresolved site defaults to halt.
-Use the checked compilation API for evidence that a site resolves. -/
-def program {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) : Program (Fin R) (Fin t.size) :=
-  fun pc => (t.instruction? physReg pc.val).getD .halt
+/-- Totalize a partial resolver with an explicit caller-selected failure policy.
+Use `Checked.program` when all instructions must resolve successfully. -/
+def programWithFallback {R : Nat} (t : ProgramTree R) (physReg : Fin R → Reg)
+    (fallback : Program Reg (Fin t.size)) : Program Reg (Fin t.size) :=
+  fun pc => (t.instruction? physReg pc.val).getD (fallback pc)
 
 /-- First error encountered while checking a structured register program. -/
 inductive ResolutionError where
@@ -180,7 +183,7 @@ inductive ResolutionError where
 
 /-- Check cached counts and primitive depths, then resolve the selected sites in PC order.
 The default checks the whole program. Reachability of a selected set is a separate obligation. -/
-def resolutionError? {R : Nat} (t : DAGTree R) (selected : Fin t.size → Bool := fun _ => true) :
+def resolutionError? {R : Nat} (t : ProgramTree R) (selected : Fin t.size → Bool := fun _ => true) :
     Option ResolutionError :=
   if t.wellFormed then
     (List.finRange t.size).findSome? fun pc =>
@@ -193,9 +196,10 @@ def resolutionError? {R : Nat} (t : DAGTree R) (selected : Fin t.size → Bool :
 
 /-- Inline `CLR` variant of `program`: when `.continueTo 1` is the right sibling of `.dec r`,
 shortcut the jump to `.dec r`'s body. -/
-def inlineProgram {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) : Program (Fin R) (Fin t.size) :=
+def inlineWithFallback {R : Nat} (t : ProgramTree R) (physReg : Fin R → Reg)
+    (fallback : Program Reg (Fin t.size)) : Program Reg (Fin t.size) :=
   fun pc =>
-    let ins := t.program physReg pc
+    let ins := t.programWithFallback physReg fallback pc
     match ins with
     | .jmp i =>
       if _h : i.val + 1 = pc.val then
@@ -203,23 +207,23 @@ def inlineProgram {R : Nat} (t : DAGTree R) (physReg : Fin R → Fin R) : Progra
         | some (p0, .dec _), some (p1, .continueTo 1) =>
           if p0.length == p1.length && p0.dropLast == p1.dropLast &&
               p0.getLast? == some false && p1.getLast? == some true then
-            t.program physReg i
+            t.programWithFallback physReg fallback i
           else ins
         | _, _ => ins
       else ins
     | _ => ins
 
 /-- Register mapping commutes with resolving a site. -/
-theorem resolveSite_map {R : Nat} (t : DAGTree R) (p : Fin R → Fin R)
+theorem resolveSite_map {R : Nat} (t : ProgramTree R) (p : Fin R → Reg)
     (site : List Bool × DAGPrim R) :
     t.resolveSite p site = (t.resolveSite id site).map (Instruction.map p id) := by
   rcases site with ⟨path, op⟩
-  cases op <;> simp [resolveSite, Option.map_bind, Function.comp_def, Instruction.map,
+  cases op <;> simp [resolveSite, resolveWith, Option.map_bind, Function.comp_def, Instruction.map,
     apply_ite] <;> split <;> simp_all
 
 /-- The diagnostic passes exactly when the tree is well formed and each selected leaf resolves.
 This form also accepts certificates proved in smaller ranges. -/
-theorem resolutionError?_eq_none_iff {R : Nat} (t : DAGTree R) (selected : Fin t.size → Bool) :
+theorem resolutionError?_eq_none_iff {R : Nat} (t : ProgramTree R) (selected : Fin t.size → Bool) :
     t.resolutionError? selected = none ↔ t.wellFormed = true ∧
       ∀ pc : Fin t.size, selected pc = true → (t.instruction? id pc.val).isSome = true := by
   unfold resolutionError?
@@ -239,44 +243,50 @@ theorem resolutionError?_eq_none_iff {R : Nat} (t : DAGTree R) (selected : Fin t
         simp [h]
 
 /-- Every selected site resolves to its compiled instruction under any register map. -/
-theorem instruction?_of_checked {R : Nat} {t : DAGTree R} {selected : Fin t.size → Bool}
-    (checked : t.resolutionError? selected = none) (p : Fin R → Fin R)
-    (pc : Fin t.size) (hpc : selected pc = true) :
-    t.instruction? p pc.val = some (t.program p pc) := by
+theorem instruction?_of_checked {R : Nat} {t : ProgramTree R} {selected : Fin t.size → Bool}
+    (checked : t.resolutionError? selected = none) (p : Fin R → Reg)
+    (pc : Fin t.size) (hpc : selected pc = true)
+    (fallback : Program Reg (Fin t.size)) :
+    t.instruction? p pc.val = some (t.programWithFallback p fallback pc) := by
   have resolved := ((t.resolutionError?_eq_none_iff selected).mp checked).2 pc hpc
   cases hs : t.nthSite pc.val with
   | none => simp [instruction?, hs] at resolved
   | some site =>
     cases hr : t.resolveSite id site with
     | none => simp [instruction?, hs, hr] at resolved
-    | some ins => simp [program, instruction?, hs, resolveSite_map t p, hr]
+    | some ins => simp [programWithFallback, instruction?, hs, resolveSite_map t p, hr]
 
-/-- Resolve before or after applying the register map. -/
-theorem program_map {R : Nat} (t : DAGTree R) (p : Fin R → Fin R) (pc : Fin t.size) :
-    t.program p pc = (t.program id pc).map p id := by
-  unfold program instruction?
+/-- Resolve before or after applying the register map, mapping the failure policy too. -/
+theorem program_map {R : Nat} (t : ProgramTree R) (p : Fin R → Reg)
+    (fallback : Program (Fin R) (Fin t.size)) (pc : Fin t.size) :
+    t.programWithFallback p (fun pc => (fallback pc).map p id) pc =
+      (t.programWithFallback id fallback pc).map p id := by
+  unfold programWithFallback instruction?
   cases t.nthSite pc.val with
   | none => rfl
   | some site =>
     simp only [Option.bind_some, resolveSite_map t p]
     cases t.resolveSite id site <;> rfl
 
-private theorem decrement_ne_jump {R : Nat} (t : DAGTree R) (p : Fin R → Fin R)
+private theorem decrement_ne_jump {R : Nat} (t : ProgramTree R) (p : Fin R → Reg)
+    (fallback : Program Reg (Fin t.size))
+    (noJump : ∀ pc target, fallback pc ≠ .jmp target)
     (pc : Fin t.size) {path : List Bool} {r : Fin R}
     (h : t.nthSite pc.val = some (path, .dec r)) (j : Fin t.size) :
-    t.program p pc ≠ .jmp j := by
-  simp only [program, instruction?, h, Option.bind_some, resolveSite]
+    t.programWithFallback p fallback pc ≠ .jmp j := by
+  simp only [programWithFallback, instruction?, h, Option.bind_some, resolveSite, resolveWith]
   intro hx
   rcases Option.getD_eq_iff.mp hx with h | ⟨_, e⟩
   · simp [Option.bind_eq_some_iff] at h
-  · cases e
+  · exact noJump pc j e
 
 /-- Each inlined jump enters a decrement leaf, so the existing native bypass
 theorem applies to the resolved program. -/
-theorem inline_bypasses {R : Nat} (t : DAGTree R) (p : Fin R → Fin R) :
-    Bypasses (t.program p) (t.inlineProgram p) := by
+theorem inline_bypasses {R : Nat} (t : ProgramTree R) (p : Fin R → Reg)
+    (fallback : Program Reg (Fin t.size)) (noJump : ∀ pc target, fallback pc ≠ .jmp target) :
+    Bypasses (t.programWithFallback p fallback) (t.inlineWithFallback p fallback) := by
   intro pc
-  unfold inlineProgram
+  unfold inlineWithFallback
   dsimp only
   split
   next dst jump =>
@@ -285,19 +295,15 @@ theorem inline_bypasses {R : Nat} (t : DAGTree R) (p : Fin R → Fin R) :
       split
       next _ _ _ dec _ =>
         split
-        · exact Or.inr ⟨dst, jump, rfl, decrement_ne_jump t p dst dec⟩
+        · exact Or.inr ⟨dst, jump, rfl, decrement_ne_jump t p fallback noJump dst dec⟩
         · exact Or.inl rfl
       next => exact Or.inl rfl
     next => exact Or.inl rfl
   next => exact Or.inl rfl
 
-end DAGTree
+end ProgramTree
 
 namespace ProgramTree
-
-export DAGTree (size wellFormed nthSiteAux nthSite sitePath? sitePath locate resolveSite afterPath
-  instruction? program ResolutionError resolutionError? resolutionError?_eq_none_iff instruction?_of_checked
-  resolveSite_map program_map inlineProgram inline_bypasses)
 
 /-- Construct an internal node with the correct cached leaf count. -/
 def branch {R : Nat} (left right : ProgramTree R) : ProgramTree R :=
@@ -308,7 +314,7 @@ def branch {R : Nat} (left right : ProgramTree R) : ProgramTree R :=
 
 @[simp] theorem branch_wellFormed {R : Nat} (left right : ProgramTree R) :
     (branch left right).wellFormed = (left.wellFormed && right.wellFormed) := by
-  simp [branch, DAGTree.wellFormed]
+  simp [branch, ProgramTree.wellFormed]
 
 end ProgramTree
 end Turing.RegisterMachine

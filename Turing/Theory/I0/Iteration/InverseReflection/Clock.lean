@@ -3,9 +3,11 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLimit
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingTheta
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure InternalChoice
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -59,7 +61,7 @@ private theorem finite_history_choice : ∀ n ∈ (ω : V), HistoryChoice n := b
 /-- Pointed dependent choice suffices for full history-dependent choice
 of internal length ω. This permits the countable bound at Θ without
 assuming the target long choice principle. -/
-theorem omega_history_choice (dc : InternalChoice.PointedDC V) : OrdinalChoice.HistoryChoice (ω : V) := by
+theorem omega_history_choice (dc : Turing.SetTheory.Choice.PointedDC V) : OrdinalChoice.HistoryChoice (ω : V) := by
   apply history_choice_of_cofinal (Ordinal.ω (V := V)) id (DefinableFunction.projection 0) dc
     (fun _ hn => IsOrdinal.nat hn) (fun i hi => IsTransitive.ω.transitive i hi)
     (fun i _ z hz => mem_succ_iff.mpr (.inr hz)) _ (fun n hn => finite_history_choice n hn)

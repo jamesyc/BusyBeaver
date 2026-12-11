@@ -1,5 +1,7 @@
 module
 public import Turing.Machine.Tape.Encoding
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Compiler.ControlWords
@@ -96,9 +98,3 @@ def zeroDecrement {V : Type} [OfNat V 0] [DecidableEq V] (dec : Bool) (value : V
   dec && decide (value = 0)
 
 end Turing.Compiler.ControlWords
-
-namespace Turing.Engine
-export Turing.Compiler.ControlWords
-  (leadingZeros incrementReversed incrementReversed_length stripThrough stripThrough_length breakPath
-   breakPadding break_length increment_after_marks strip_after_marks break_padding_after_marks registerValue zeroDecrement)
-end Turing.Engine

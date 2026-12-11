@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Recursion.OmegaSets
 public import Turing.Logic.RankSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -50,8 +52,8 @@ theorem rank_from_internal (foundation : N.Regular) {height stage : V}
 
 def ClosureStep (root : V) (_ : V) (graph result : V) : Prop :=
   ∀ x, N.mem x result ↔ x = root ∨
-    (∃ i set, Internal.At N.mem graph i set ∧ N.mem x set) ∨
-    (∃ i set y, Internal.At N.mem graph i set ∧ N.mem y set ∧ N.mem x y)
+    (∃ i set, Turing.SetTheory.Arithmetic.At N.mem graph i set ∧ N.mem x set) ∨
+    (∃ i set y, Turing.SetTheory.Arithmetic.At N.mem graph i set ∧ N.mem y set ∧ N.mem x y)
 
 theorem closureStep_def : Definable.Relation4 N (N.ClosureStep) := by
   intro n r _ g s hr _ hg hs
@@ -70,7 +72,7 @@ theorem closureStep_def : Definable.Relation4 N (N.ClosureStep) := by
 
 theorem closureStep_exists (root i graph : V) : ∃ value, N.ClosureStep root i graph value := by
   let prior := N.union (N.range graph)
-  have before (x : V) : N.mem x prior ↔ ∃ j set, Internal.At N.mem graph j set ∧ N.mem x set := by
+  have before (x : V) : N.mem x prior ↔ ∃ j set, Turing.SetTheory.Arithmetic.At N.mem graph j set ∧ N.mem x set := by
     rw [N.mem_union]
     constructor
     · rintro ⟨y, hy, member⟩
@@ -93,7 +95,7 @@ theorem closureStep_unique (root i graph x y : V)
     (hx : N.ClosureStep root i graph x) (hy : N.ClosureStep root i graph y) : x = y :=
   N.ext x y fun z => (hx z).trans (hy z).symm
 
-theorem transitive_cover {w : V} (omega : Internal.Omega N.mem w) (root : V) :
+theorem transitive_cover {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (root : V) :
     ∃ cover, N.Transitive cover ∧ N.mem root cover := by
   let recursion : SetRecursion N :=
     ⟨w,w,root,fun _ => N.mem,Definable.membership_relation,(N.omega_ordinal omega).ordered,
@@ -158,7 +160,7 @@ theorem least_rank_unique {a x y : V} (hx : N.LeastRankMember a x) (hy : N.Least
 
 /-- Foundation ranks every set by examining a least unranked member of a
 transitive cover, with Replacement collecting the already-ranked members. -/
-theorem rank_cover {w : V} (omega : Internal.Omega N.mem w) (foundation : N.Regular) (x : V) :
+theorem rank_cover {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (foundation : N.Regular) (x : V) :
     ∃ height, N.RankMember x height := by
   classical
   apply Classical.byContradiction

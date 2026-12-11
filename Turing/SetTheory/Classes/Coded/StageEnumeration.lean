@@ -8,15 +8,23 @@ public import Turing.SetTheory.Rank.CarrierHistories
 public import Turing.SetTheory.Coding.MembershipAssignments
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory.Classes (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage definableSubsets definableSubsetsDef definableSubsets_defines mem_definableSubsets)
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage definableSubsets definableSubsets_defines mem_definableSubsets)
+open Turing.SetTheory.Classes (definableSubsetsDef)
 open Turing.SetTheory.Coding.SetFormulaPrograms
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Graphs.DefinableClosure (OrdinalCover tupleUniverse_eq_histories parameterGraph parameterGraphDef parameterGraph_defines parameterGraph_function parameterGraph_apply tupleUniverseValueDef tupleUniverseValue_defines)
-open Turing.SetTheory.Graphs.DefinableClosure (CoverCode coverProductCode coverProductCode_spec coverProductCodeDef coverProductCode_defines coverComposeCode coverComposeCode_spec coverComposeCodeDef coverComposeCode_defines coverOrdinalCode coverOrdinalCode_spec coverOrdinalCodeDef coverOrdinalCode_defines zippedTupleGraph zippedTupleGraph_spec zippedTupleGraphDef zippedTupleGraph_defines tupleMapGraph tupleMapGraph_spec tupleMapGraphDef tupleMapGraph_defines)
-open CollapseRecursion (finiteSequences finiteSequenceListing finiteSequenceListing_spec finiteSequenceListingDef finiteSequenceListing_defines)
+open Turing.SetTheory.Graphs.DefinableClosure (tupleUniverse_eq_histories parameterGraph parameterGraphDef parameterGraph_defines parameterGraph_function parameterGraph_apply tupleUniverseValueDef tupleUniverseValue_defines)
+open Turing.SetTheory.Choice (OrdinalCover)
+open Turing.SetTheory.Graphs.DefinableClosure (coverProductCode coverProductCode_spec coverProductCodeDef coverProductCode_defines coverComposeCode coverComposeCode_spec coverComposeCodeDef coverComposeCode_defines coverOrdinalCode coverOrdinalCode_spec coverOrdinalCodeDef coverOrdinalCode_defines zippedTupleGraph zippedTupleGraph_spec zippedTupleGraphDef zippedTupleGraph_defines tupleMapGraph tupleMapGraph_spec tupleMapGraphDef tupleMapGraph_defines)
+open Turing.SetTheory.Choice (CoverCode)
+open Turing.SetTheory.CollapseRecursion (finiteSequences finiteSequenceListing finiteSequenceListing_spec finiteSequenceListingDef finiteSequenceListing_defines)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X : V}
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -242,4 +250,4 @@ theorem successorCoverState_spec {C pairs carrierTuples self omega S previous : 
   · simpa only [successorCoverState, kpair.π₁_kpair, kpair.π₂_kpair, chartRead] using
       coverComposeCode_spec describesCover graph.1 graph.2
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

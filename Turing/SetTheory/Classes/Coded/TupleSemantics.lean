@@ -2,7 +2,10 @@ module
 public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse mem_tupleUniverse)
@@ -138,4 +141,4 @@ theorem class_tuple_iff (S t : Point) : t ∈ tupleUniverse S ↔ t.val ∈ tupl
     rw [class_length_val internal, absoluteOmega]
     exact finite
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

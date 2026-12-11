@@ -26,11 +26,11 @@ theorem evaluate_syntax (t : ClosedTerm) : syntaxAlgebra.eval Empty.elim t = t :
   case var x => exact x.elim
 
 def enumerateTerm (code : Nat) : ClosedTerm :=
-  ((readTree code).map fun r => Guarded.evaluate syntaxAlgebra r.1).getD (.const .D)
+  ((readTreePrefix code).map fun r => Guarded.evaluate syntaxAlgebra r.1).getD (.const .D)
 
 theorem enumerateTerm_surjective (t : ClosedTerm) : ∃ code, enumerateTerm code = t := by
   refine ⟨t.raw.encode, ?_⟩
-  have h := readTree_complete t.raw 0
+  have h := readTreePrefix_complete t.raw 0
   unfold enumerateTerm RawTerm.encode
   rw [h]
   change Guarded.evaluate syntaxAlgebra t.raw = t

@@ -3,22 +3,26 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyRank
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCutoffs
 
 public section
+
+open Turing.SetTheory.Choice (definable_ordinal_selector)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem inaccessible_regular (δ : Ordinal V) (big : Iteration.Inaccessible δ.val) :
     RegularLength δ.val := fun a ha _ fn =>
-  RankGround.bound_on_small big (RankStage.ordinal_subset_level δ _ ha) fn
+  RankGround.bound_on_small big (Turing.SetTheory.Rank.ordinal_subset_level δ _ ha) fn
 
 /-- A bounded set of requests for witnesses in the inaccessible rank admits
 a common bound on the ranks of the witnesses, even with external parameters. -/
 theorem inaccessible_witness_bound (δ : Ordinal V) (big : Iteration.Inaccessible δ.val)
-    (closed : RankStatement.SuccClosed δ) (R : V → V → Prop) (defR : ℒₛₑₜ-relation[V] R)
+    (closed : Turing.SetTheory.Rank.SuccClosed δ) (R : V → V → Prop) (defR : ℒₛₑₜ-relation[V] R)
     {a : V} (ha : a ∈ δ.val) :
     ∃ b ∈ δ.val, ∀ x ∈ cumulativeLevel a, (∃ y ∈ cumulativeLevel δ.val, R x y) →
       ∃ y ∈ cumulativeLevel b, R x y := by
@@ -39,7 +43,7 @@ theorem inaccessible_witness_bound (δ : Ordinal V) (big : Iteration.Inaccessibl
   obtain ⟨t,ht,sub⟩ := (mem_cumulativeLevel δ).mp hy
   let t' := (δ.ordinal.of_mem ht).toOrdinal
   have inside : y ∈ cumulativeLevel t'.succ.val := by
-    rw [RankStage.level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact sub
   have ok := (pick x).resolve_right fun no =>
     no.1 ⟨t'.succ.val,t'.succ.ordinal,closed t' ht,y,inside,hit⟩

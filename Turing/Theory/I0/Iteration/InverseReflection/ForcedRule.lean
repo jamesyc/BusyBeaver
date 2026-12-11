@@ -3,19 +3,23 @@ public import Turing.Theory.I0.Iteration.InverseReflection.ForcedDecode
 import all Turing.SetTheory.Forcing.CheckEmbedding
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs.DefinableClosure MembershipFormula RelativeHierarchy RankGround
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy RankGround
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 set_option maxHeartbeats 850000 in
 theorem forcedRule_sound {Q o one p γ : V} (laws : Iteration.OrderLaws Q o one)
     (G : GroundGeneric Q (Refines o)) (hp : G.holds p)
-    (δ : Ordinal V) (closed : RankStatement.SuccClosed δ)
+    (δ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed δ)
     (yes : forcedRuleDef.Evalb ![℘ (cumulativeLevel δ.val),packedPrefix Q o p (checkName one γ)]) :
     letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
     let j := check laws.2.1 G laws.1 one
@@ -53,9 +57,9 @@ theorem forcedRule_sound {Q o one p γ : V} (laws : Iteration.OrderLaws Q o one)
       let ordB : Ordinal V := ⟨b,ord.of_mem hb⟩
       have mem : b ∈ W := hW b hb
       rw [wp] at mem
-      exact (RankStage.ordinal_mem_level_iff ordB δ).mp mem
+      exact (Turing.SetTheory.Rank.ordinal_mem_level_iff ordB δ).mp mem
     · intro b hb
-      exact ordW b (wp.symm ▸ RankStage.ordinal_subset_level δ b hb) (δ.ordinal.of_mem hb)
+      exact ordW b (wp.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level δ b hb) (δ.ordinal.of_mem hb)
   have lSame : l = δ.succ.val := lEq.trans (congrArg SetTheory.succ same)
   have ledger' : RankNameLedger (cumulativeLevel δ.val) C Q h δ.succ.val f := by
     rw [← wp,pair2.1,← lSame]
@@ -92,10 +96,10 @@ theorem forcedRule_sound {Q o one p γ : V} (laws : Iteration.OrderLaws Q o one)
   exact ⟨N.val bad,same ▸ lower⟩
 
 theorem forcedRule_of_failure {Q o one γ : V} (laws : Iteration.OrderLaws Q o one)
-    (G : GroundGeneric Q (Refines o)) (h : Ordinal V) (closed : RankStatement.SuccClosed h)
+    (G : GroundGeneric Q (Refines o)) (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed h)
     (qW : Q ⊆ cumulativeLevel h.val)
     (supply : ∀ b ∈ h.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < h ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val)
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q ∈ cumulativeLevel μ.val)
     (failure :
       letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
       let j := check laws.2.1 G laws.1 one
@@ -111,7 +115,7 @@ theorem forcedRule_of_failure {Q o one γ : V} (laws : Iteration.OrderLaws Q o o
   have bounds := lower_rank_name_bounds h closed supply
   obtain ⟨f,lf⟩ := rankNameLedger_exists W Q h (fun a ha => bounds a (mem_succ_iff.mpr (.inr ha))) (bounds h.val h.lt_succ)
   have top := function_value_entry lf.1 h.lt_succ
-  have bEq := rankNameLedger_correct h rfl (RankStage.level_transitive h) qW
+  have bEq := rankNameLedger_correct h rfl (Turing.SetTheory.Rank.level_transitive h) qW
     (fun x hx y hy => pair_at_limit h closed hx hy) lf _ h.lt_succ
   have edge : (⟨h.val,B⟩ₖ : V) ∈ f := by
     change (⟨h.val,rankNames Q h.val⟩ₖ : V) ∈ f
@@ -149,8 +153,8 @@ theorem forcedRule_of_failure {Q o one γ : V} (laws : Iteration.OrderLaws Q o o
   refine ⟨p,hp,(forcedRule_witness C (packedPrefix Q o p χ)).mpr ⟨
     ![⟨Q,o⟩ₖ,⟨p,χ⟩ₖ,Q,o,p,χ,W,h.val,h.succ.val,f,B,wn,℘ wn,cn,S,R,({R} : V),bad],?_⟩⟩
   apply (forcedRuleMatrix_eval C (packedPrefix Q o p χ) _ _ Q o p χ W h.val h.succ.val f B wn (℘ wn) cn S R {R} bad).mpr
-  refine ⟨rfl,rfl,rfl,G.condition _ hp,(RelativeSetOperations.union_power W).symm,h.ordinal,RankStage.ordinal_subset_level h,
-    fun x hx ox => (RankStage.ordinal_mem_level_iff ox.toOrdinal h).mp hx,qW,rfl,lf,edge,rfl,?_,?_,rfl,
+  refine ⟨rfl,rfl,rfl,G.condition _ hp,(RelativeSetOperations.union_power W).symm,h.ordinal,Turing.SetTheory.Rank.ordinal_subset_level h,
+    fun x hx ox => (Turing.SetTheory.Rank.ordinal_mem_level_iff ox.toOrdinal h).mp hx,qW,rfl,lf,edge,rfl,?_,?_,rfl,
     tr,(args 0).property,(args 1).property,(args 2).property,(args 3).property,
     (exactTable_eval tr).mpr exactR,mem_singleton_iff.mpr rfl,fun _ ha => mem_singleton_iff.mp ha,good⟩
   · intro x hx

@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundClosure
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defines)
-open Turing.SetTheory.Graphs.DefinableClosure RankStage
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -14,11 +18,11 @@ variable {j : V → V} (elem : Elementary (· ∈ ·) j) (κ : Ordinal V)
 variable (rises : κ.val ∈ j κ.val) (fix : ∀ x ∈ cumulativeLevel κ.val, j x = x)
 
 include elem rises fix in
-theorem critical_closed : RankStatement.SuccClosed κ := by
-  apply (RankStatement.succ_or_closed κ).resolve_left
+theorem critical_closed : Turing.SetTheory.Rank.SuccClosed κ := by
+  apply (Turing.SetTheory.Rank.succ_or_closed κ).resolve_left
   rintro ⟨δ,same⟩
   have inside : δ < κ := same.symm ▸ δ.lt_succ
-  have fixed := fix δ.val ((ordinal_mem_level_iff δ κ).mpr inside)
+  have fixed := fix δ.val ((Turing.SetTheory.Rank.ordinal_mem_level_iff δ κ).mpr inside)
   have image : j (succ δ.val) = succ (j δ.val) := SetTheoryMap.preservesFunction elem succ.defined ![δ.val]
   have eq : j κ.val = κ.val := by rw [same]; exact image.trans (congrArg succ fixed)
   rw [eq] at rises
@@ -67,7 +71,7 @@ theorem critical_range (A g : V) (small : A ∈ cumulativeLevel κ.val) (fn : g 
     · intro hz
       obtain ⟨u,edge⟩ := mem_range_iff.mp hz
       have hu := (mem_of_mem_functions typed edge).1
-      have key := fix u ((level_transitive κ).transitive A small u hu)
+      have key := fix u ((Turing.SetTheory.Rank.level_transitive κ).transitive A small u hu)
       have old := function_value_entry fn hu
       have vFixed := fix (value g u) (mem_of_mem_functions fn old).2
       have funVal : j (value g u) = value (j g) (j u) := SetTheoryMap.preservesFunction elem value.defined ![g,u]
@@ -80,17 +84,17 @@ theorem critical_range (A g : V) (small : A ∈ cumulativeLevel κ.val) (fn : g 
   have rank : j T = cumulativeLevel (j κ.val) := SetTheoryMap.preservesFunction elem cumulativeLevel_defines ![κ.val]
   apply (elem.mem_iff _ _).mpr
   rw [same,rank]
-  exact (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel jOrd.toOrdinal).mpr ⟨κ.val,rises,range_subset_of_mem_function fn⟩
+  exact (Turing.SetTheory.Rank.mem_cumulativeLevel jOrd.toOrdinal).mpr ⟨κ.val,rises,range_subset_of_mem_function fn⟩
 
 include elem rises fix in
 theorem bounded_ordinal_range (A : V) (small : A ∈ cumulativeLevel κ.val) {g : V} (fn : g ∈ κ.val ^ A) :
     ∃ b ∈ κ.val, range g ⊆ b := by
-  have typed := mem_function_of_mem_function_of_subset fn (ordinal_subset_level κ)
-  obtain ⟨b,hb,sub⟩ := (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel κ).mp (critical_range elem κ rises fix A g small typed)
+  have typed := mem_function_of_mem_function_of_subset fn (Turing.SetTheory.Rank.ordinal_subset_level κ)
+  obtain ⟨b,hb,sub⟩ := (Turing.SetTheory.Rank.mem_cumulativeLevel κ).mp (critical_range elem κ rises fix A g small typed)
   let β := (κ.ordinal.of_mem hb).toOrdinal
   refine ⟨b,hb,fun z hz => ?_⟩
   let δ := (κ.ordinal.of_mem (range_subset_of_mem_function fn z hz)).toOrdinal
-  exact (ordinal_mem_level_iff δ β).mp (sub z hz)
+  exact (Turing.SetTheory.Rank.ordinal_mem_level_iff δ β).mp (sub z hz)
 
 include elem rises fix in
 theorem critical_bounds_rank_maps (β : Ordinal V) (below : β < κ) {g : V}

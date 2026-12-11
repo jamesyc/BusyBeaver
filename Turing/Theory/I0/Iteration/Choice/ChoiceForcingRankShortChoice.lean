@@ -3,14 +3,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankQuotient
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularTail
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RelativeHierarchy OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipEndEmbedding
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,11 +21,11 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 carrier can be discarded. Thus short DC in a transitive rank supplies
 ambient short DC on each carrier belonging to that rank. -/
 theorem rank_history_choice_on (height : Ordinal V) [Nonempty (Points height)]
-    [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (closed : RankStatement.SuccClosed height)
+    [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (closed : Turing.SetTheory.Rank.SuccClosed height)
     (κ : Ordinal (Points height)) (Y : Points height) (dc : HistoryChoice κ.val) :
     HistoryChoiceOn κ.val.val Y.val := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := rankInclusion height
@@ -48,20 +51,20 @@ theorem rank_history_choice_on (height : Ordinal V) [Nonempty (Points height)]
     rw [mem_inter_iff]
     exact ⟨And.left,fun hit => ⟨hit,mem_prod_iff.mpr ⟨f,hf,y,hy,rfl⟩⟩⟩
   obtain ⟨x,hx⟩ := populated.nonempty
-  have pop : IsNonempty Y := ⟨⟨x,(level_transitive height).transitive _ Y.property _ hx⟩,hx⟩
+  have pop : IsNonempty Y := ⟨⟨x,(Turing.SetTheory.Rank.level_transitive height).transitive _ Y.property _ hx⟩,hx⟩
   have serial (i : Points height) (hi : i ∈ κ.val) (f : Points height) (ff : f ∈ Y ^ i) :
       ∃ y ∈ Y, At (· ∈ ·) rule f y := by
     have gf := (class_function_iff (P := U) f i Y).mp ff
     obtain ⟨y,hy,move⟩ := total i.val hi f.val gf
-    let z : Points height := ⟨y,(level_transitive height).transitive _ Y.property _ hy⟩
+    let z : Points height := ⟨y,(Turing.SetTheory.Rank.level_transitive height).transitive _ Y.property _ hy⟩
     exact ⟨z,hy,(class_at_iff (P := U) rule f z).mpr
       ((seen (mem_historySpace.mpr ⟨i.val,hi,gf⟩) hy).mpr move)⟩
   obtain ⟨g,gf,branch⟩ := dc Y rule pop serial
   have full := (class_function_iff (P := U) g κ.val Y).mp gf
   refine ⟨g.val,full,fun i hi y hit => ?_⟩
-  let idx : Points height := ⟨i,(level_transitive height).transitive _ κ.val.property _ hi⟩
+  let idx : Points height := ⟨i,(Turing.SetTheory.Rank.level_transitive height).transitive _ κ.val.property _ hi⟩
   have hy := (mem_of_mem_functions full ((at_iff_mem_kpair _ _ _).mp hit)).2
-  let z : Points height := ⟨y,(level_transitive height).transitive _ Y.property _ hy⟩
+  let z : Points height := ⟨y,(Turing.SetTheory.Rank.level_transitive height).transitive _ Y.property _ hy⟩
   have internal := (class_at_iff (P := U) g idx z).mpr hit
   have raw := (class_at_iff (P := U) rule (g ↾ idx) z).mp (branch idx hi z internal)
   rw [class_restrict_val (P := U) gf idx] at raw
@@ -90,10 +93,10 @@ theorem zf_of_membership_equiv {M : Type} [SetStructure M] [Nonempty M] (e : V �
 /-- In the early outer extension, the lower carriers used by inverse
 reflection inherit each length of choice verified for its rank model. -/
 theorem early_generic_carrier_choice (height : Ordinal V) [Nonempty (Points height)]
-    [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (closed : RankStatement.SuccClosed height)
+    [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (closed : Turing.SetTheory.Rank.SuccClosed height)
     {Q o one : Points height} (laws : Iteration.OrderLaws Q o one) (G : GroundGeneric ((rankInclusion height).toEmbedding Q) (Refines ((rankInclusion height).toEmbedding o)))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
     (κ : Ordinal (Points height)) :
     let inc := rankInclusion height
     let H := inc.restrictGeneric G
@@ -119,7 +122,7 @@ theorem early_generic_carrier_choice (height : Ordinal V) [Nonempty (Points heig
   obtain ⟨E,edges,checks,_⟩ := rank_quotient_equiv_from_outer height laws G supply
   letI : Nonempty (Points h) := ⟨E (check laws.2.1 H laws.1 one κ.val)⟩
   letI : (Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := zf_of_membership_equiv E edges
-  have hClosed : RankStatement.SuccClosed h := by
+  have hClosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro a ah
     obtain ⟨b,bh,eq⟩ := (c.mem_image_iff a.val height.val).mp (Ordinal.lt_def.mp ah)
     let β := (height.ordinal.of_mem bh).toOrdinal
@@ -129,7 +132,7 @@ theorem early_generic_carrier_choice (height : Ordinal V) [Nonempty (Points heig
     rw [eq,← c.map_succ]
     exact moved
   let U (x : GenericExtension big.2.1 G big.1) := x ∈ cumulativeLevel h.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive h).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive h).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points h))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let a := E (check laws.2.1 H laws.1 one κ.val)
@@ -152,11 +155,11 @@ theorem rank_regular_length_iff (height : Ordinal V) [Nonempty (Points height)]
     [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (θ : Points height) :
     RegularLength θ ↔ RegularLength θ.val := by
   let U (z : V) := z ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := rankInclusion height
-  let tr := level_transitive height
+  let tr := Turing.SetTheory.Rank.level_transitive height
   constructor
   · intro regular a ha g gf
     let α : Points height := ⟨a,tr.transitive _ θ.property _ ha⟩
@@ -180,7 +183,7 @@ theorem early_generic_width_regular (height : Ordinal V) [Nonempty (Points heigh
     (laws : Iteration.OrderLaws Q o one)
     (G : GroundGeneric ((rankInclusion height).toEmbedding Q) (Refines ((rankInclusion height).toEmbedding o)))
     (supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ Q.val ∈ cumulativeLevel μ.val)
     (θ : Points height) :
     let e := rankInclusion height
     let H := e.restrictGeneric G

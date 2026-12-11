@@ -2,24 +2,26 @@ module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundSyntax
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
-open RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 abbrev Points (α : Ordinal V) := Domain (fun x y : V => x ∈ y) (cumulativeLevel α.val)
 
 theorem rank_nonempty (α : Ordinal V) (infinite : Ordinal.ω (V := V) < α) : Nonempty (Points α) :=
-  ⟨⟨ω,(ordinal_mem_level_iff _ _).mpr infinite⟩⟩
+  ⟨⟨ω,(Turing.SetTheory.Rank.ordinal_mem_level_iff _ _).mpr infinite⟩⟩
 
 theorem subset_small (α : Ordinal V) {x y : V} (hx : x ∈ cumulativeLevel α.val) (sub : y ⊆ x) :
     y ∈ cumulativeLevel α.val := by
   obtain ⟨b,hb,small⟩ := (mem_cumulativeLevel α).mp hx
   exact (mem_cumulativeLevel α).mpr ⟨b,hb,subset_trans sub small⟩
 
-private theorem pair_small (α : Ordinal V) (cl : RankStatement.SuccClosed α) (x y : Points α) :
+private theorem pair_small (α : Ordinal V) (cl : Turing.SetTheory.Rank.SuccClosed α) (x y : Points α) :
     ({x.val,y.val} : V) ∈ cumulativeLevel α.val := by
   obtain ⟨b,hb,bx⟩ := (mem_cumulativeLevel α).mp x.property
   obtain ⟨c,hc,cy⟩ := (mem_cumulativeLevel α).mp y.property
@@ -28,35 +30,35 @@ private theorem pair_small (α : Ordinal V) (cl : RankStatement.SuccClosed α) (
   let θ := max β δ
   have small : θ < α := max_lt_iff.mpr ⟨hb,hc⟩
   have xIn : x.val ∈ cumulativeLevel θ.succ.val := by
-    rw [level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact subset_trans bx (cumulativeLevel_mono (le_max_left β δ))
   have yIn : y.val ∈ cumulativeLevel θ.succ.val := by
-    rw [level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact subset_trans cy (cumulativeLevel_mono (le_max_right β δ))
   refine (mem_cumulativeLevel α).mpr ⟨θ.succ.val,cl θ small,fun z hz => ?_⟩
   rcases mem_insert.mp hz with rfl | eq
   · exact xIn
   · exact (mem_singleton_iff.mp eq).symm ▸ yIn
 
-theorem power_small (α : Ordinal V) (cl : RankStatement.SuccClosed α) (x : Points α) :
+theorem power_small (α : Ordinal V) (cl : Turing.SetTheory.Rank.SuccClosed α) (x : Points α) :
     ℘ x.val ∈ cumulativeLevel α.val := by
   obtain ⟨b,hb,bx⟩ := (mem_cumulativeLevel α).mp x.property
   let β := (α.ordinal.of_mem hb).toOrdinal
   refine (mem_cumulativeLevel α).mpr ⟨β.succ.val,cl β hb,fun z hz => ?_⟩
-  rw [level_succ,mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
   exact subset_trans (mem_power_iff.mp hz) bx
 
 theorem union_small (α : Ordinal V) (x : Points α) : ⋃ˢ x.val ∈ cumulativeLevel α.val := by
   obtain ⟨b,hb,bx⟩ := (mem_cumulativeLevel α).mp x.property
   refine (mem_cumulativeLevel α).mpr ⟨b,hb,fun z hz => ?_⟩
   obtain ⟨y,hy,hit⟩ := mem_sUnion_iff.mp hz
-  exact (level_transitive (α.ordinal.of_mem hb).toOrdinal).transitive y (bx y hy) z hit
+  exact (Turing.SetTheory.Rank.level_transitive (α.ordinal.of_mem hb).toOrdinal).transitive y (bx y hy) z hit
 
-theorem basic (α : Ordinal V) [Nonempty (Points α)] (cl : RankStatement.SuccClosed α) (infinite : Ordinal.ω (V := V) < α) :
+theorem basic (α : Ordinal V) [Nonempty (Points α)] (cl : Turing.SetTheory.Rank.SuccClosed α) (infinite : Ordinal.ω (V := V) < α) :
     (Points α)↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧 := by
   let T := cumulativeLevel α.val
-  have tr := level_transitive α
-  have omegaIn : (ω : V) ∈ T := (ordinal_mem_level_iff _ _).mpr infinite
+  have tr := Turing.SetTheory.Rank.level_transitive α
+  have omegaIn : (ω : V) ∈ T := (Turing.SetTheory.Rank.ordinal_mem_level_iff _ _).mpr infinite
   constructor
   intro σ ax
   cases ax with
@@ -116,13 +118,13 @@ theorem basic (α : Ordinal V) [Nonempty (Points α)] (cl : RankStatement.SuccCl
 
 /-- A limit rank above ω satisfies ZF as soon as the range of every
 set function from a small domain into the rank is again small. -/
-theorem zf_of_ranges (α : Ordinal V) [Nonempty (Points α)] (cl : RankStatement.SuccClosed α)
+theorem zf_of_ranges (α : Ordinal V) [Nonempty (Points α)] (cl : Turing.SetTheory.Rank.SuccClosed α)
     (infinite : Ordinal.ω (V := V) < α)
     (ranges : ∀ A ∈ cumulativeLevel α.val, ∀ g ∈ cumulativeLevel α.val ^ A, range g ∈ cumulativeLevel α.val) :
     (Points α)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := by
   let T := cumulativeLevel α.val
   let W := Points α
-  have tr := level_transitive α
+  have tr := Turing.SetTheory.Rank.level_transitive α
   apply models_zf (basic α cl infinite)
   · intro A P defP
     obtain ⟨R,d,reads⟩ := lift_definable (fun v : Fin 1 → W => P (v 0)) defP

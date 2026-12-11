@@ -1,6 +1,9 @@
 module
 public import Turing.Theory.ZF.Independence.Theory.Definitions
 public import Turing.Calculus.SevenHead.Internal.Derivation
+public import Turing.Arithmetic.Presentation.PaddingProof
+public import Turing.Arithmetic.Interpretation.Marker
+
 @[expose] public section
 /-! # The internal premise
 
@@ -11,7 +14,8 @@ namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Arithmetic.Interpretation
+open Turing.Arithmetic.Interpretation
+open Turing.Arithmetic.Padding
 open Turing.Internal (cneg cand)
 open Turing.Internal.Tait (chiS)
 open Turing.Calculus.SevenHead.Generic Turing.Calculus.SevenHead.Generic.Logic
@@ -56,7 +60,7 @@ lemma D_verums : ∀ n : V, D.val.Evalb ![chiS 0 (qqVerums n)] := by
   exact h
 
 /-- Padded C-theorems have C-proofs at every offset. -/
-lemma D_craig {p : V} (hp : CraigR ℒₛₑₜ idFn p) (m : V) : D.val.Evalb ![chiS m p] := by
+lemma D_craig {p : V} (hp : CraigR ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity p) (m : V) : D.val.Evalb ![chiS m p] := by
   obtain ⟨s, -, n, -, rfl, hs, -, hsh, ht, hm⟩ := hp
   have hsu : IsUFormula ℒₛₑₜ s := hs.isUFormula
   have hvu : IsUFormula ℒₛₑₜ (qqVerums n : V) := (IsSemiformula.qqVerums (n := 0) n).isUFormula
@@ -67,92 +71,23 @@ lemma D_craig {p : V} (hp : CraigR ℒₛₑₜ idFn p) (m : V) : D.val.Evalb ![
 lemma D_of_nat {x : ℕ} (h : CProv x) : D.val.Evalb ![(x : V)] :=
   Turing.Internal.prov_of_nat x h
 
-variable (ι : Interp ℒₛₑₜ)
-
-lemma markAt_bvar : markAt ι (^#0 : V) = ⌜ι.mark⌝ := by
-  have h1 : IsSemiformula ℒₛₑₜ 1 (tq ι.mark : V) := by simpa using tq_semiformula (V := V) ι.mark
-  have hw : IsSemitermVec ℒₛₑₜ 1 1 (^#0 ∷ (0 : V)) := by
-    rw [show (1 : V) = 0 + 1 by simp]; simp
-  have e : subst ℒₛₑₜ (^#0 ∷ (0 : V)) (tq ι.mark : V) = (tq ι.mark : V) :=
-    subst_eq_self h1 hw (fun i hi => by
-      rcases (lt_one_iff_eq_zero.mp hi) with rfl; simp)
-  unfold markAt
-  rw [e]; exact tq_eq _
 
 end
 
 section
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
-lemma insert_formulaSet {p s : V} (hp : IsFormula ℒₛₑₜ p) (hs : IsFormulaSet ℒₛₑₜ s) :
-    IsFormulaSet ℒₛₑₜ (insert p s) := by
-  intro y hy
-  rcases mem_bitInsert_iff.mp hy with rfl | hy
-  · exact hp
-  · exact hs y hy
-
-variable {U : Theory ℒₛₑₜ} [U.Δ₁]
-
-/-- A padded axiom `θ ⋏ v` gives `θ` in any context. -/
-lemma derivable_of_padded {θ v s : V} (hθ : IsFormula ℒₛₑₜ θ) (hv : IsFormula ℒₛₑₜ v)
-    (hs : IsFormulaSet ℒₛₑₜ s) (hax : θ ^⋏ v ∈ U.Δ₁Class) : Derivable U (insert θ s) := by
-  have hθs := insert_formulaSet hθ hs
-  have hand : IsFormula ℒₛₑₜ (θ ^⋏ v) := by simp [hθ, hv]
-  have d₁ : Derivable U (insert (θ ^⋏ v) (insert θ s)) :=
-    Derivable.by_axm (insert_formulaSet hand hθs) _ (by simp) hax
-  have hnθ : IsFormula ℒₛₑₜ (neg ℒₛₑₜ θ) := IsSemiformula.neg_iff.mpr hθ
-  have hnv : IsFormula ℒₛₑₜ (neg ℒₛₑₜ v) := IsSemiformula.neg_iff.mpr hv
-  have hneg : neg ℒₛₑₜ (θ ^⋏ v) = neg ℒₛₑₜ θ ^⋎ neg ℒₛₑₜ v := by
-    simp [hθ.isUFormula, hv.isUFormula]
-  have d₂ : Derivable U (insert (neg ℒₛₑₜ (θ ^⋏ v)) (insert θ s)) := by
-    rw [hneg]
-    have hS : IsFormulaSet ℒₛₑₜ (insert (neg ℒₛₑₜ θ ^⋎ neg ℒₛₑₜ v) (insert θ s)) :=
-      insert_formulaSet (by simp [hnθ, hnv]) hθs
-    refine Derivable.or_m (p := neg ℒₛₑₜ θ) (q := neg ℒₛₑₜ v) (by simp) ?_
-    exact Derivable.em (insert_formulaSet hnθ (insert_formulaSet hnv hS)) θ (by simp) (by simp)
-  exact Derivable.cut (θ ^⋏ v) d₁ d₂
-
-instance : 𝚺ᴬ₁-Predicate (fun x : V => Derivable U x) := Derivable.definable
-
-/-- `⊤ⁿ` is derivable in any context. -/
-lemma derivable_verums {s : V} (hs : IsFormulaSet ℒₛₑₜ s) :
-    ∀ n : V, Derivable U (insert (qqVerums n) s) := by
-  intro n
-  induction n using ISigma1.sigma1_succ_induction
-  · definability
-  · simpa using Derivable.verum (T := U) (insert_formulaSet (by simp) hs) (by simp)
-  · rename_i n ih
-    rw [qqVerums_succ]
-    have hv : IsFormula ℒₛₑₜ (qqVerums n : V) := IsSemiformula.qqVerums n
-    have hS := insert_formulaSet (show IsFormula ℒₛₑₜ (^⊤ ^⋏ qqVerums n : V) by simp) hs
-    refine Derivable.and_m (p := ^⊤) (q := qqVerums n) (by simp) ?_ ?_
-    · exact Derivable.verum (insert_formulaSet (by simp) hS) (by simp)
-    · refine Derivable.wk (insert_formulaSet hv hS) ?_ ih
-      intro y hy
-      rcases mem_bitInsert_iff.mp hy with rfl | hy
-      · simp
-      · simp [hy]
-
-lemma shift_verums : ∀ n : V, shift ℒₛₑₜ (qqVerums n) = qqVerums n := by
-  intro n
-  induction n using ISigma1.sigma1_succ_induction
-  · definability
-  · simp
-  · rename_i n ih
-    rw [qqVerums_succ, shift_and (by simp) (IsSemiformula.qqVerums (n := 0) n).isUFormula,
-      shift_verum, ih]
-
 variable (ι : Interp ℒₛₑₜ)
 
 /-- `U` derives the translations of `T`'s axioms from the marker. -/
 theorem axStep : AxStep ι (theoryT ι) theoryU V := by
   intro p hp ε he
-  obtain ⟨s, -, n, -, rfl, hs, hssh, -, ht, hm⟩ := (mem_craig_iff ℒₒᵣ (kaxFn ι) p).mp hp
+  obtain ⟨s, -, n, -, rfl, hs, hssh, -, ht, hm⟩ := (mem_craig_iff ℒₒᵣ (Turing.Arithmetic.Interpretation.codeFunction ι) p).mp hp
   have hK : IsFormula ℒₛₑₜ (kax ι s) := kax_formula ι hs
   have hv : IsFormula ℒₛₑₜ (qqVerums n : V) := IsSemiformula.qqVerums n
   have hKsh : shift ℒₛₑₜ (kax ι s) = kax ι s := kax_shift ι hs hssh
   have hq : kax ι s ^⋏ qqVerums n ∈ theoryU.Δ₁Class (V := V) := by
-    refine (mem_craig_iff ℒₛₑₜ idFn _).mpr ⟨kax ι s, (lt_K!_left _ _).le, n,
+    refine (mem_craig_iff ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity _).mpr ⟨kax ι s, (lt_K!_left _ _).le, n,
       le_trans (le_qqVerums n) (lt_K!_right _ _).le, rfl, hK, hKsh, ?_, ht, hm⟩
     simp [hK.isUFormula, hv.isUFormula, hKsh, shift_verums]
   have hM : IsFormula ℒₛₑₜ (markAt ι ε) := markAt_semiformula ι he
@@ -176,11 +111,6 @@ theorem axStep : AxStep ι (theoryT ι) theoryU V := by
     · simp
     · simp at hy
 
-/-- With the axiom `∃e Mark e` derivable, `¬Mark &x` refutes `U`. -/
-theorem refute_of_mark' {x : V} (hex : Derivable U (insert (^∃ (markAt ι (^#0 : V))) (0 : V)))
-    (h : Derivable U (insert (neg ℒₛₑₜ (markAt ι (^&x))) (0 : V))) :
-    Bootstrapping.Provable U (^⊥ : V) :=
-  refute_of_marker_proof ι hex h
 
 end
 

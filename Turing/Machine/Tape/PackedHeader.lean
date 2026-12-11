@@ -45,7 +45,7 @@ structure State where
   dir : Bool
   rear : Nat
   front : Nat
-  deriving BEq,DecidableEq
+  deriving BEq,DecidableEq,Repr
 
 def State.window (s : State) : WordConfig := ⟨s.q,s.dir,bits s.rear,bits s.front⟩
 
@@ -165,31 +165,117 @@ private theorem skip_trace {machine : Machine format} {straightRows carryStates}
     (beq_iff_eq.mp row) 8 (f/256) y x (by omega) l r
   simpa only [← byte] using proof
 
-/-- Scan bounded tape using single steps and eight-cell skips. Check the stop
-predicate between these operations. -/
-def scan (machine : Machine format) (stop : State → Bool) : Nat → State → Option State
-  | 0,_ => none
-  | n+1,s =>
-    if stop s then some s else
-      match skip machine s with
-      | some t => scan machine stop n t
-      | none => (advance machine s).bind (scan machine stop n)
+/-- Check all intermediate literal states. The initial state is checked by the
+caller; the final state of an eight-cell skip is checked by the next scan iteration. -/
+def clearPrefix (machine : Machine format) (stop : State → Bool) : Nat → State → Bool
+  | 0, _ => true
+  | n + 1, s => match advance machine s with
+    | none => false
+    | some next => !stop next && clearPrefix machine stop n next
+
+theorem clearPrefix_avoids {machine : Machine format} {stop n s k t}
+    (clear : clearPrefix machine stop n s = true) (positive : 0 < k) (bound : k ≤ n)
+    (ran : Turing.PartialRun.advance (advance machine) s k = some t) : stop t = false := by
+  induction n generalizing s k with
+  | zero => omega
+  | succ n ih =>
+    cases k with
+    | zero => omega
+    | succ k =>
+      cases first : advance machine s with
+      | none => simp [clearPrefix, first] at clear
+      | some next =>
+        have checked : stop next = false ∧ clearPrefix machine stop n next = true := by
+          simpa [clearPrefix, first] using clear
+        have rest : Turing.PartialRun.advance (advance machine) next k = some t := by
+          simpa only [Turing.PartialRun.advance_succ_left, first, Option.bind_some] using ran
+        cases k with
+        | zero =>
+          have same : next = t := Option.some.inj rest
+          exact same ▸ checked.1
+        | succ k => exact ih checked.2 (by omega) (by omega) rest
+
+/-- A skip is usable only when its seven intermediate states do not satisfy `stop`.
+This checked contract permits arbitrary predicates, including tape-dependent ones. -/
+def skipIfSafe (machine : Machine format) (stop : State → Bool) (s : State) : Option State :=
+  match skip machine s with
+  | none => none
+  | some target => if clearPrefix machine stop 7 s then some target else none
+
+theorem skipIfSafe_spec {machine : Machine format} {stop s t}
+    (ok : skipIfSafe machine stop s = some t) :
+    skip machine s = some t ∧ clearPrefix machine stop 7 s = true := by
+  unfold skipIfSafe at ok
+  cases h : skip machine s with
+  | none => simp [h] at ok
+  | some target =>
+    simp only [h] at ok
+    split at ok
+    · cases ok; exact ⟨rfl, by assumption⟩
+    · cases ok
+
+theorem skipIfSafe_avoids {machine : Machine format} {stop s target k state}
+    (skipped : skipIfSafe machine stop s = some target) (positive : 0 < k) (before : k < 8)
+    (ran : Turing.PartialRun.advance (advance machine) s k = some state) : stop state = false :=
+  clearPrefix_avoids (skipIfSafe_spec skipped).2 positive (by omega) ran
+
+/-- Search outcomes preserve the current state for diagnostics or resumption. -/
+inductive ScanResult where
+  | found (state : State)
+  | exhausted (state : State)
+  | blocked (state : State)
+  deriving DecidableEq, Repr
+
+def ScanResult.found? : ScanResult → Option State
+  | .found state => some state
+  | _ => none
+
+/-- Fuel counts inspected scan positions. A safe eight-cell skip costs one unit;
+when a stop lies inside the skip, literal steps expose that state instead. -/
+def scanDetailed (machine : Machine format) (stop : State → Bool) : Nat → State → ScanResult
+  | 0, s => .exhausted s
+  | n+1, s =>
+    if stop s then .found s else
+      match skipIfSafe machine stop s with
+      | some t => scanDetailed machine stop n t
+      | none => match advance machine s with
+        | none => .blocked s
+        | some t => scanDetailed machine stop n t
+
+/-- Project a search result when the caller only needs a successful destination. -/
+def scan (machine : Machine format) (stop : State → Bool) (fuel : Nat) (s : State) : Option State :=
+  (scanDetailed machine stop fuel s).found?
+
+theorem scan_stopped {machine : Machine format} {stop fuel s t}
+    (ok : scan machine stop fuel s = some t) : stop t = true := by
+  induction fuel generalizing s with
+  | zero => simp [scan, scanDetailed, ScanResult.found?] at ok
+  | succ fuel ih =>
+    by_cases done : stop s = true
+    · simp [scan, scanDetailed, done, ScanResult.found?] at ok
+      exact ok ▸ done
+    · cases skipped : skipIfSafe machine stop s with
+      | some next => exact ih (by simpa [scan, scanDetailed, done, skipped] using ok)
+      | none =>
+        cases step : advance machine s with
+        | none => simp [scan, scanDetailed, done, skipped, step, ScanResult.found?] at ok
+        | some next => exact ih (by simpa [scan, scanDetailed, done, skipped, step] using ok)
 
 theorem scan_trace {machine : Machine format} {straightRows carryStates} {stop fuel s t} (ok : scan machine stop fuel s = some t) (l r) :
     Trace (symStep machine straightRows carryStates) (extend s.window l r) (extend t.window l r) := by
   induction fuel generalizing s with
-  | zero => simp [scan] at ok
+  | zero => simp [scan, scanDetailed, ScanResult.found?] at ok
   | succ n ih =>
     by_cases done : stop s
-    · simp [scan,done] at ok; subst_vars; exact .refl _
-    cases next : skip machine s with
-    | some u => exact .trans (skip_trace next l r) (ih (by simpa [scan,done,next] using ok))
+    · simp [scan,scanDetailed,ScanResult.found?,done] at ok; subst_vars; exact .refl _
+    cases next : skipIfSafe machine stop s with
+    | some u => exact .trans (skip_trace (skipIfSafe_spec next).1 l r) (ih (by simpa [scan,scanDetailed,ScanResult.found?,done,next] using ok))
     | none =>
       cases first : advance machine s with
-      | none => simp [scan,done,next,first] at ok
+      | none => simp [scan,scanDetailed,ScanResult.found?,done,next,first] at ok
       | some u =>
         exact .trans (.step (symStep_extend (advance_sound first) l r))
-          (ih (by simpa [scan,done,next,first] using ok))
+          (ih (by simpa [scan,scanDetailed,ScanResult.found?,done,next,first] using ok))
 
 /-- If the initial window is not a stop, take one literal step before using
 the scanner. This supplies the first step of a nonempty trace. -/

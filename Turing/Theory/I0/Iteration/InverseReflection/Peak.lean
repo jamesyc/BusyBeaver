@@ -1,14 +1,18 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.LocalRoot
 public import Turing.Theory.I0.Iteration.InverseReflection.Stages
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem ladder_sup {φ : Formula 2} {C a h θ b : V} (ladder : ChartLadder φ C a h) (ordA : IsOrdinal a)
@@ -36,11 +40,11 @@ private theorem ladder_sup {φ : Formula 2} {C a h θ b : V} (ladder : ChartLadd
 chosen finite stage theory and an actual coded restriction of the proper
 map. This is the datum that can travel through ordinary compactness. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height κ W X U seed : V} (w : Witness height κ W X U seed)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let C := carrierPoint X
-    InternalChoice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
+    Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ b ∈ θ, b ≠ ∅ → φ.eval (· ∈ ·) ![C,b]) →
       ∃ h p : Point, ChartLadder φ C a h ∧ w.classMap h = h ∧ (∀ i ∈ (ω : Point), znth h i ∈ p) ∧
         p ∈ θ ∧ w.classMap p = p ∧ StageTest φ C (⋃ˢ range h) p ∧
@@ -77,9 +81,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height �
   have fixed := fixes_constructible_stage w.classMap_elementary w.classMap_carrier pf
   let α := ((class_ordinal_iff p).mp index.1.1.1).toOrdinal
   let δ := w.heightOrdinal.toOrdinal
-  have tr : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive δ.succ
+  have tr : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive δ.succ
   have name : d.val = relativeConstructibleStage X p.val :=
-    TransitiveClass.stage_val C tr (class_ordinal X) (definableSubsets_val (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible X)) α
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) α
   have contained : X ⊆ d.val := by
     rw [name]
     have base : X ∈ relativeConstructibleStage X (∅ : V) := (stage_zero X).symm ▸

@@ -12,7 +12,7 @@ namespace ZF171.StatementTransport
 namespace ToShared
 open ZF171.Statement.Theory
 
-def formula : Formula → Turing.Theory.ZF.Formula
+def formula : Formula → Turing.Logic.Membership.Formula
   | .bot => .bot
   | .mem i j => .mem i j
   | .eq i j => .eq i j
@@ -23,16 +23,16 @@ def formula : Formula → Turing.Theory.ZF.Formula
   | .ex p => .ex (formula p)
 
 @[simp] theorem rename (p : Formula) (σ : Nat → Nat) :
-    formula (ZF171.Statement.Theory.rename σ p) = Turing.Theory.ZF.rename σ (formula p) := by
-  induction p generalizing σ <;> simp [ZF171.Statement.Theory.rename, Turing.Theory.ZF.rename, formula, *] <;> rfl
+    formula (ZF171.Statement.Theory.rename σ p) = Turing.Logic.Membership.rename σ (formula p) := by
+  induction p generalizing σ <;> simp [ZF171.Statement.Theory.rename, Turing.Logic.Membership.rename, formula, *] <;> rfl
 
 @[simp] theorem bound (p : Formula) (n : Nat) :
-    Turing.Theory.ZF.Bound (formula p) n ↔ Bound p n := by
-  induction p generalizing n <;> simp [formula, Bound, Turing.Theory.ZF.Bound, *]
+    Turing.Logic.Membership.Bound (formula p) n ↔ Bound p n := by
+  induction p generalizing n <;> simp [formula, Bound, Turing.Logic.Membership.Bound, *]
 
 @[simp] theorem allPrefix (n : Nat) (p : Formula) :
-    formula (ZF171.Statement.Theory.allPrefix n p) = Turing.Theory.ZF.allPrefix n (formula p) := by
-  induction n <;> simp [ZF171.Statement.Theory.allPrefix, Turing.Theory.ZF.allPrefix, formula, *]
+    formula (ZF171.Statement.Theory.allPrefix n p) = Turing.Logic.Membership.allPrefix n (formula p) := by
+  induction n <;> simp [ZF171.Statement.Theory.allPrefix, Turing.Logic.Membership.allPrefix, formula, *]
 
 theorem mapAxiom {p : Formula} (h : Axiom p) : Turing.Theory.ZF.Axiom (formula p) := by
   rcases h with fixed | ⟨n, b, hb, rfl⟩ | ⟨n, b, hb, rfl⟩
@@ -41,27 +41,27 @@ theorem mapAxiom {p : Formula} (h : Axiom p) : Turing.Theory.ZF.Axiom (formula p
       subst p <;> repeat' first | exact Or.inl rfl | exact rfl | apply Or.inr
   · exact Or.inr (Or.inl ⟨n, formula b, (bound b _).mpr hb, by
       simp [separationSchema, Turing.Theory.ZF.separationSchema, separationFormula,
-        Turing.Theory.ZF.separationFormula, sourceIff, Turing.Theory.ZF.sourceIff, formula]
+        Turing.Theory.ZF.separationFormula, sourceIff, Turing.Logic.Membership.sourceIff, formula]
       rfl⟩)
   · exact Or.inr (Or.inr ⟨n, formula b, (bound b _).mpr hb, by
       simp [replacementSchema, Turing.Theory.ZF.replacementSchema, replacementFormula,
         Turing.Theory.ZF.replacementFormula, functionalityFormula, Turing.Theory.ZF.functionalityFormula,
-        sourceIff, Turing.Theory.ZF.sourceIff, formula]
+        sourceIff, Turing.Logic.Membership.sourceIff, formula]
       rfl⟩)
 
-def row : ZF171.Statement.Theory.Row → Turing.Theory.ZF.Row
+def row : ZF171.Statement.Theory.Row → Turing.Logic.Membership.Row
   | .seq Γ a => .seq (Γ.map formula) (formula a)
   | .branches Γ a b c => .branches (Γ.map formula) (formula a) (formula b) (formula c)
 
 @[simp] theorem shiftContext (Γ : Context) :
-    (ZF171.Statement.Theory.shiftContext Γ).map formula = Turing.Theory.ZF.shiftContext (Γ.map formula) := by
-  simp [ZF171.Statement.Theory.shiftContext, Turing.Theory.ZF.shiftContext, List.map_map,
-    ZF171.Statement.Theory.shift, Turing.Theory.ZF.shift, Function.comp_def]
+    (ZF171.Statement.Theory.shiftContext Γ).map formula = Turing.Logic.Membership.shiftContext (Γ.map formula) := by
+  simp [ZF171.Statement.Theory.shiftContext, Turing.Logic.Membership.shiftContext, List.map_map,
+    ZF171.Statement.Theory.shift, Turing.Logic.Membership.shift, Function.comp_def]
 
 private theorem substMap_eq (t : Nat) :
-    ZF171.Statement.Theory.substMap t = Turing.Theory.ZF.substMap t := rfl
+    ZF171.Statement.Theory.substMap t = Turing.Logic.Membership.substMap t := rfl
 
-theorem nd {r : ZF171.Statement.Theory.Row} (h : ND r) : Turing.Theory.ZF.ND (row r) := by
+theorem nd {r : ZF171.Statement.Theory.Row} (h : ND r) : Turing.Logic.Membership.ND (row r) := by
   induction h with
   | ctx hm => exact .ctx (List.mem_map_of_mem hm)
   | pc => exact .pc _ _ _
@@ -76,21 +76,21 @@ theorem nd {r : ZF171.Statement.Theory.Row} (h : ND r) : Turing.Theory.ZF.ND (ro
   | branchPair _ _ h k => exact .branchPair h k
   | de _ _ h k => exact .de h k
   | wk sub _ h =>
-    apply Turing.Theory.ZF.ND.wk _ h
+    apply Turing.Logic.Membership.ND.wk _ h
     intro b hb
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
     exact List.mem_map_of_mem (sub a ha)
   | allI _ h =>
     exact .allI (by simpa only [row, shiftContext] using h)
   | allE t _ h =>
-    simpa only [row, ZF171.Statement.Theory.subst, Turing.Theory.ZF.subst, rename, substMap_eq] using
-      Turing.Theory.ZF.ND.allE t h
+    simpa only [row, ZF171.Statement.Theory.subst, Turing.Logic.Membership.subst, rename, substMap_eq] using
+      Turing.Logic.Membership.ND.allE t h
   | exI t _ h =>
-    exact .exI t (by simpa only [row, ZF171.Statement.Theory.subst, Turing.Theory.ZF.subst, rename, substMap_eq] using h)
+    exact .exI t (by simpa only [row, ZF171.Statement.Theory.subst, Turing.Logic.Membership.subst, rename, substMap_eq] using h)
   | exE _ _ h k =>
     exact .exE h (by
       simpa only [row, List.map_cons, shiftContext, ZF171.Statement.Theory.shift,
-        Turing.Theory.ZF.shift, rename] using k)
+        Turing.Logic.Membership.shift, rename] using k)
 
 theorem provable {p : Formula} (h : Provable p) : Turing.Theory.ZF.Provable (formula p) := by
   obtain ⟨Γ, hΓ, h⟩ := h
@@ -101,6 +101,7 @@ theorem provable {p : Formula} (h : Provable p) : Turing.Theory.ZF.Provable (for
 end ToShared
 
 namespace ToPublished
+open Turing.Logic.Membership
 open Turing.Theory.ZF
 
 def formula : Formula → ZF171.Statement.Theory.Formula
@@ -117,20 +118,20 @@ def formula : Formula → ZF171.Statement.Theory.Formula
   induction p <;> simp [formula, ToShared.formula, *]
 
 @[simp] theorem rename (p : Formula) (σ : Nat → Nat) :
-    formula (Turing.Theory.ZF.rename σ p) = ZF171.Statement.Theory.rename σ (formula p) := by
-  induction p generalizing σ <;> simp [Turing.Theory.ZF.rename, ZF171.Statement.Theory.rename, formula, *] <;> rfl
+    formula (Turing.Logic.Membership.rename σ p) = ZF171.Statement.Theory.rename σ (formula p) := by
+  induction p generalizing σ <;> simp [Turing.Logic.Membership.rename, ZF171.Statement.Theory.rename, formula, *] <;> rfl
 
 @[simp] theorem bound (p : Formula) (n : Nat) :
     ZF171.Statement.Theory.Bound (formula p) n ↔ Bound p n := by
   simpa only [roundtrip] using (ToShared.bound (formula p) n).symm
 
 @[simp] theorem eval (p : Formula) {V : Type u} (E : V → V → Prop) (s : Nat → V) :
-    ZF171.Statement.Theory.eval E (formula p) s ↔ Turing.Theory.ZF.eval E p s := by
-  induction p generalizing s <;> simp [formula, ZF171.Statement.Theory.eval, Turing.Theory.ZF.eval, *] <;> rfl
+    ZF171.Statement.Theory.eval E (formula p) s ↔ Turing.Logic.Membership.eval E p s := by
+  induction p generalizing s <;> simp [formula, ZF171.Statement.Theory.eval, Turing.Logic.Membership.eval, *] <;> rfl
 
 @[simp] theorem allPrefix (n : Nat) (p : Formula) :
-    formula (Turing.Theory.ZF.allPrefix n p) = ZF171.Statement.Theory.allPrefix n (formula p) := by
-  induction n <;> simp [Turing.Theory.ZF.allPrefix, ZF171.Statement.Theory.allPrefix, formula, *]
+    formula (Turing.Logic.Membership.allPrefix n p) = ZF171.Statement.Theory.allPrefix n (formula p) := by
+  induction n <;> simp [Turing.Logic.Membership.allPrefix, ZF171.Statement.Theory.allPrefix, formula, *]
 
 theorem mapAxiom {p : Formula} (h : Axiom p) : ZF171.Statement.Theory.Axiom (formula p) := by
   rcases h with fixed | ⟨n, b, hb, rfl⟩ | ⟨n, b, hb, rfl⟩
@@ -147,19 +148,19 @@ theorem mapAxiom {p : Formula} (h : Axiom p) : ZF171.Statement.Theory.Axiom (for
         sourceIff, ZF171.Statement.Theory.sourceIff, formula]
       rfl⟩)
 
-def row : Turing.Theory.ZF.Row → ZF171.Statement.Theory.Row
+def row : Turing.Logic.Membership.Row → ZF171.Statement.Theory.Row
   | .seq Γ a => .seq (Γ.map formula) (formula a)
   | .branches Γ a b c => .branches (Γ.map formula) (formula a) (formula b) (formula c)
 
 @[simp] theorem shiftContext (Γ : Context) :
-    (Turing.Theory.ZF.shiftContext Γ).map formula = ZF171.Statement.Theory.shiftContext (Γ.map formula) := by
-  simp [Turing.Theory.ZF.shiftContext, ZF171.Statement.Theory.shiftContext, List.map_map,
-    Turing.Theory.ZF.shift, ZF171.Statement.Theory.shift, Function.comp_def]
+    (Turing.Logic.Membership.shiftContext Γ).map formula = ZF171.Statement.Theory.shiftContext (Γ.map formula) := by
+  simp [Turing.Logic.Membership.shiftContext, ZF171.Statement.Theory.shiftContext, List.map_map,
+    Turing.Logic.Membership.shift, ZF171.Statement.Theory.shift, Function.comp_def]
 
 private theorem substMap_eq (t : Nat) :
-    Turing.Theory.ZF.substMap t = ZF171.Statement.Theory.substMap t := rfl
+    Turing.Logic.Membership.substMap t = ZF171.Statement.Theory.substMap t := rfl
 
-theorem nd {r : Turing.Theory.ZF.Row} (h : ND r) : ZF171.Statement.Theory.ND (row r) := by
+theorem nd {r : Turing.Logic.Membership.Row} (h : ND r) : ZF171.Statement.Theory.ND (row r) := by
   induction h with
   | ctx hm => exact .ctx (List.mem_map_of_mem hm)
   | pc => exact .pc _ _ _
@@ -181,13 +182,13 @@ theorem nd {r : Turing.Theory.ZF.Row} (h : ND r) : ZF171.Statement.Theory.ND (ro
   | allI _ h =>
     exact .allI (by simpa only [row, shiftContext] using h)
   | allE t _ h =>
-    simpa only [row, Turing.Theory.ZF.subst, ZF171.Statement.Theory.subst, rename, substMap_eq] using
+    simpa only [row, Turing.Logic.Membership.subst, ZF171.Statement.Theory.subst, rename, substMap_eq] using
       ZF171.Statement.Theory.ND.allE t h
   | exI t _ h =>
-    exact .exI t (by simpa only [row, Turing.Theory.ZF.subst, ZF171.Statement.Theory.subst, rename, substMap_eq] using h)
+    exact .exI t (by simpa only [row, Turing.Logic.Membership.subst, ZF171.Statement.Theory.subst, rename, substMap_eq] using h)
   | exE _ _ h k =>
     exact .exE h (by
-      simpa only [row, List.map_cons, shiftContext, Turing.Theory.ZF.shift,
+      simpa only [row, List.map_cons, shiftContext, Turing.Logic.Membership.shift,
         ZF171.Statement.Theory.shift, rename] using k)
 
 theorem provable {p : Formula} (h : Provable p) : ZF171.Statement.Theory.Provable (formula p) := by
@@ -204,7 +205,7 @@ end ToPublished
 theorem consistent (h : ZF171.Statement.Theory.Consistent) : Turing.Theory.ZF.Consistent :=
   fun hp => h (ToPublished.provable hp)
 
-theorem provable_iff (p : Turing.Theory.ZF.Formula) :
+theorem provable_iff (p : Turing.Logic.Membership.Formula) :
     ZF171.Statement.Theory.Provable (ToPublished.formula p) ↔ Turing.Theory.ZF.Provable p :=
   ⟨fun h => by simpa only [ToPublished.roundtrip] using ToShared.provable h, ToPublished.provable⟩
 

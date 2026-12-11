@@ -5,7 +5,7 @@ public import Turing.RegisterMachine.Bypass
 @[expose] public section
 
 namespace Turing.RegisterMachine.ArithmeticBypass
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 /-- A bypassed jump can leave a logical move pending at its physical predecessor.
 A subsequent nonjump executes the predecessor's replacement instruction. -/
 def Holds {A : Type} {R P : Nat} (source target : Program (Fin R) (Fin P))

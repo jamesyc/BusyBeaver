@@ -5,7 +5,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 module
 
 public import Turing.ClassicalProof.Arithmetic.Models
-public import Turing.Arithmetic.MathlibCoding
+public import Turing.Arithmetic.Model.PA.Coding
 
 /-! Read the nominal arithmetic carrier as a first-order PA model with the same arithmetic
 operations and sequence coding. -/
@@ -15,7 +15,7 @@ operations and sequence coding. -/
 namespace Turing.ClassicalProof.Arithmetic.Internal
 
 open FirstOrder FirstOrder.Language
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ClassicalProof.Arithmetic
 open Turing.ClassicalProof.Arithmetic.PAM
 
@@ -163,35 +163,35 @@ private theorem realize_axInd_pam {n : ℕ} (φ : L_arith.BoundedFormula Empty (
       (hupd (PAM.succ a))).mpr
         (hs a ((holdsIn_bfToPA φ (Function.update v n a) (Fin.snoc ps a) (hupd a)).mp ha))
   exact (holdsIn_bfToPA φ (Function.update v n x) (Fin.snoc ps x) (hupd x)).mp
-    (PAModel.ind n (bfToPA φ) v hv0 hvs x)
+    (FormulaInduction.ind (admitted := fun _ => True) n (bfToPA φ) trivial v hv0 hvs x)
 
-/-- **Every the nominal `PAModel M` induces a `Turing.ModelMachine.Sigma1.PA` model on `PAM M`**. -/
-theorem pam_models_PA : PAM M ⊨ Turing.ModelMachine.Sigma1.PA := by
+/-- **Every the nominal `PAModel M` induces a `Turing.Arithmetic.Model.PA` model on `PAM M`**. -/
+theorem pam_models_PA : PAM M ⊨ Turing.Arithmetic.Model.PA := by
   rw [Theory.model_iff]
   intro φ hφ
   cases hφ with
   | succNeZero =>
     intro x hx
-    exact PAModel.zero_ne_succ x.raw (congrArg PAM.raw hx)
+    exact ArithmeticLaws.zero_ne_succ x.raw (congrArg PAM.raw hx)
   | succInj =>
     intro x y hxy
-    exact PAM.ext (PAModel.succ_inj (congrArg PAM.raw hxy))
+    exact PAM.ext (ArithmeticLaws.succ_inj (congrArg PAM.raw hxy))
   | addZero =>
     intro x
     exact PAM.pam_add_zero x
   | addSucc =>
     intro x y
-    exact PAModel.add_succ x y
+    exact ArithmeticLaws.add_succ x y
   | mulZero =>
     intro x
     exact PAM.pam_mul_zero x
   | mulSucc =>
     intro x y
-    exact PAModel.mul_succ x y
+    exact ArithmeticLaws.mul_succ x y
   | ind ψ =>
     exact realize_axInd_pam ψ
 
-/-! ## 2. Exact Dictionary Between `PAM M` and `Turing.ModelMachine.Sigma1` Arithmetic -/
+/-! ## 2. Exact Dictionary Between `PAM M` and `Turing.Arithmetic.Model` Arithmetic -/
 
 omit [PAModel M] in
 theorem leA_pam_iff (x y : PAM M) : leA (PAM M) x y ↔ x ≤ y := Iff.rfl
@@ -235,7 +235,7 @@ theorem betaA_pam_eq (c d i : PAM M) : betaA (PAM M) c d i = mBeta c d i := by
   congr 1
   ring
 
-/-- `cPairA` in `Turing.ModelMachine.Sigma1` is **IDENTICAL** to `mPair` in the nominal. -/
+/-- `cPairA` in `Turing.Arithmetic.Model` is **IDENTICAL** to `mPair` in the nominal. -/
 theorem cPairA_pam_eq (x y : PAM M) : cPairA (PAM M) x y = mPair x y := by
   unfold cPairA triA mPair
   rw [divA_pam_eq]

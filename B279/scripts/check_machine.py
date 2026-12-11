@@ -87,8 +87,8 @@ def check_table() -> None:
 
 def check_decoder() -> None:
     source = (MACHINE / "DecoderData.lean").read_text()
-    nodes = dict(re.findall(r"^def node(\d+) : DAGTree 9 := (.+)$", source, re.M))
-    root = re.search(r"def graph : DAGTree 9 := node(\d+)", source)
+    nodes = dict(re.findall(r"^def node(\d+) : ProgramTree 9 := (.+)$", source, re.M))
+    root = re.search(r"def graph : ProgramTree 9 := node(\d+)", source)
     assert len(nodes) == 285 and root
     flags = numeral(source, "nativeSites")
     digest = hashlib.sha256()

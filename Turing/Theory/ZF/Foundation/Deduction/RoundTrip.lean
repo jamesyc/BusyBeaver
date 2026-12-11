@@ -1,11 +1,15 @@
 module
-public import Turing.Theory.ZF.Foundation.Syntax.FromSource
+public import Turing.Logic.Membership.Foundation.Syntax.FromSource
 public import Turing.Theory.ZF.Foundation.Deduction.Negation
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder
 
-theorem toSource_ofSource_equiv (p : Turing.SetTheory.Representation.Formula) (n : Nat) (Γ : Context) :
+theorem toSource_ofSource_equiv (p : Turing.Logic.Membership.Formula) (n : Nat) (Γ : Context) :
  NDEquiv Γ (toSource (ofSource n p)) p := by
  induction p generalizing n Γ with
  | bot => exact NDEquiv.refl _ _

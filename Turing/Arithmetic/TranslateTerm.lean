@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.OmegaDomain
 public import Turing.Arithmetic.SetTemplates
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -98,12 +100,12 @@ theorem translateTerm_eval (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
       simp only [translateTerm,eval,first,second,additionAt_eval,multiplicationAt_eval,Argument.up,Argument.value_shift]
       first
       | case add =>
-          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Internal.Add E x y (out.value env)) ↔
+          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Add E x y (out.value env)) ↔
             out.value env = (left+right).val
           rw [exists_eq_left,exists_eq_left]
           exact D.add_result left right (out.value env)
       | case mul =>
-          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Internal.Mul E x y (out.value env)) ↔
+          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Mul E x y (out.value env)) ↔
             out.value env = (left*right).val
           rw [exists_eq_left,exists_eq_left]
           exact D.mul_result left right (out.value env)

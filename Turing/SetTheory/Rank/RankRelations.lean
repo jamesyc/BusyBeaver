@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Rank.RankHierarchy
 public import Turing.SetTheory.Order.OrderType
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -65,7 +67,7 @@ theorem hierarchy_restrict {a b f : V} (ha : N.Ordinal a) (hb : N.Ordinal b)
     exact ⟨j, before, stage, ((N.restricts_value restriction).mp atRestr).2, subs⟩
 
 theorem hierarchy_value_rank {a b f stage : V} (ha : N.Ordinal a) (hb : N.Ordinal b)
-    (sub : N.Subset a b) (h : N.Hierarchy b f) (v : Internal.At N.mem f a stage) :
+    (sub : N.Subset a b) (h : N.Hierarchy b f) (v : Turing.SetTheory.Arithmetic.At N.mem f a stage) :
     N.Rank a stage :=
   ⟨ha, N.restrictGraph f (N.succ a), N.hierarchy_restrict ha hb sub h,
     (N.restricts_value (N.restricts_canonical _ _)).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl), v⟩⟩

@@ -5,6 +5,8 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! Insert one argument at an internally numbered slot. The proof is
 uniform over every natural number of the set-theoretic model. -/
 @[expose] public section
+
+open Turing.SetTheory.Recursion (sequenceFromRelation)
 namespace Turing.SetTheory.Classes.SequenceInsert
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Recursion

@@ -1,6 +1,8 @@
 module
 public import Turing.Equations.ClassAlgebra
 
+open Turing.Logic.Membership
+
 /-! The definable-minimum condition used by class-relation models. -/
 @[expose] public section
 

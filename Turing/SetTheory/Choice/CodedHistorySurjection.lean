@@ -13,7 +13,9 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
@@ -73,4 +75,4 @@ theorem HistoryChoiceOn.of_surjection {height X Y p : V}
   rw [compose_prefix]
   exact eq ▸ law
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

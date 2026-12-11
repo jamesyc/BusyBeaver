@@ -5,9 +5,10 @@ public import Turing.Search.Arithmetic.CodedLines
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (CodedLines inc move clear coded_increment coded_move coded_clear
-  coded_unpair)
+open Turing.Compiler.Source (CodedLines inc move clear coded_increment coded_move coded_clear coded_unpair)
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -32,19 +33,7 @@ theorem modelSlot_dictionary (entry : Fin 4 → M) (slot : Fin 4) :
   rcases cases with rfl | rfl | rfl | rfl <;>
     simp [modelSlot,dictionaryLeft,modelDictionary,decode_pairValue]
 
-theorem coded_increments (r : Register) (count : Nat) (s : Store M) :
-    CodedLines (List.replicate count (inc r)) s.code (s.set r (s r+(count : M))).code := by
-  induction count generalizing s with
-  | zero =>
-    simp only [List.replicate_zero,Nat.cast_zero,add_zero,Store.set_same]
-    exact .nil _
-  | succ n ih =>
-    have rest := ih (s.set r (s r+1))
-    rw [Store.get_set,Store.set_set,add_right_comm] at rest
-    simpa only [List.replicate_succ,Nat.cast_succ,add_assoc] using
-      CodedLines.cons (coded_increment r s) rest
-
-theorem coded_dictionaryPart (takeLeft : Bool) (s : Store M)
+theorem coded_dictionaryPart (takeLeft : Bool) (s : (Store M (Fin count)))
     (freeExpected : s expected = 0) (freeAux : s u = 0) :
     (dictionaryPart takeLeft).Runs .normal s.code
       (s.set tmp (if takeLeft then decodeLeft (s tmp) else decodeRight (s tmp))).code := by
@@ -52,10 +41,10 @@ theorem coded_dictionaryPart (takeLeft : Bool) (s : Store M)
   let b := decodeRight (s tmp)
   let split := ((s.set tmp 0).set expected a).set u b
   have first : (Source.unpair expected u tmp).Runs .normal s.code split.code :=
-    coded_unpair (by decide) (by decide) (by decide) s freeExpected freeAux
+    coded_unpair (by simp) (by simp) (by simp) s freeExpected freeAux
   cases takeLeft
   · let moved := (split.set u 0).set tmp (split tmp + split u)
-    have second : (move u tmp).Runs .normal split.code moved.code := coded_move (by decide) split
+    have second : (move u tmp).Runs .normal split.code moved.code := coded_move (by simp) split
     have cleanup := coded_clear expected moved
     have final : moved.set expected 0 = s.set tmp b := by
       funext i
@@ -64,7 +53,7 @@ theorem coded_dictionaryPart (takeLeft : Bool) (s : Store M)
     rw [final] at cleanup
     exact Program.Runs.rightExit first (Program.Runs.rightExit second cleanup rfl) rfl
   · let moved := (split.set expected 0).set tmp (split tmp + split expected)
-    have second : (move expected tmp).Runs .normal split.code moved.code := coded_move (by decide) split
+    have second : (move expected tmp).Runs .normal split.code moved.code := coded_move (by simp) split
     have cleanup := coded_clear u moved
     have final : moved.set u 0 = s.set tmp a := by
       funext i
@@ -73,7 +62,7 @@ theorem coded_dictionaryPart (takeLeft : Bool) (s : Store M)
     rw [final] at cleanup
     exact Program.Runs.rightExit first (Program.Runs.rightExit second cleanup rfl) rfl
 
-theorem coded_dictionarySlot (slot : Fin 4) (s : Store M) (clean : Scratch s) :
+theorem coded_dictionarySlot (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s) :
     CodedLines (dictionarySlot slot) s.code (s.set tmp (modelSlot (s tmp) slot)).code := by
   let select := fun (left : Bool) (n : M) => if left then decodeLeft n else decodeRight n
   have step (left : Bool) (word : M) :

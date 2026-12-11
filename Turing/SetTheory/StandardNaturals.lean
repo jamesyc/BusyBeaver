@@ -2,6 +2,7 @@ module
 
 public import Mathlib.SetTheory.ZFC.Basic
 
+
 @[expose] public section
 namespace Turing.SetTheory.Standard
 
@@ -14,8 +15,3 @@ def natSet : Nat → ZFSet.{0}
 noncomputable def natSetOmega : ZFSet.{0} := ZFSet.range natSet
 
 end Turing.SetTheory.Standard
-
-namespace Turing.Theory.ZF
-export Turing.SetTheory.Standard (
-  natSet natSetOmega)
-end Turing.Theory.ZF

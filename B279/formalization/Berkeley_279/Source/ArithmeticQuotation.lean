@@ -4,7 +4,7 @@ public import Berkeley_279.Search.ArithmeticEmitter
 @[expose] public section
 
 namespace Berkeley_279.Source
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Emitter
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)

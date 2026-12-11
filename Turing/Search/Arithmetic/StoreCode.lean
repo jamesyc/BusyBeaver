@@ -7,36 +7,38 @@ open Turing
 
 namespace Turing.Compiler
 
+variable {count : Nat}
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- The twelve arithmetic-model registers use Foundation's vector coding.
+/-- An arbitrary finite family of arithmetic-model registers use Foundation's vector coding.
 The declarative program and its model trace share the same store API. -/
-noncomputable def Store.code (s : Store M) : M := matrixToVec s
+noncomputable def Store.code (s : (Store M (Fin count))) : M := matrixToVec s
 
-noncomputable def Store.ofCode (code : M) : Store M :=
+noncomputable def Store.ofCode (code : M) : (Store M (Fin count)) :=
   fun r => code.[(r.val : M)]
 
-@[simp] theorem Store.len_code (s : Store M) : len s.code = (12 : M) := by
+@[simp] theorem Store.len_code (s : (Store M (Fin count))) : len s.code = (count : M) := by
   unfold Store.code
-  exact (matrixToVec_len s).trans (Nat.cast_ofNat)
+  exact (matrixToVec_len s).trans rfl
 
-@[simp] theorem Store.ofCode_code (s : Store M) : Store.ofCode s.code = s := by
+@[simp] theorem Store.ofCode_code (s : (Store M (Fin count))) : Store.ofCode s.code = s := by
   funext r
   exact matrixToVec_nth s r
 
-theorem Store.code_ofCode {code : M} (wellFormed : len code = (12 : M)) :
-    (Store.ofCode code).code = code := by
+theorem Store.code_ofCode {code : M} (wellFormed : len code = (count : M)) :
+    (Store.ofCode (count := count) code).code = code := by
   apply nth_ext' (len code) (by rw [Store.len_code,wellFormed]) rfl
   intro i hi
-  have standard : i < ((12 : Nat) : M) := by exact_mod_cast (wellFormed ▸ hi)
-  have numeralBound : i < ORingStructure.numeral 12 := by rwa [numeral_eq_natCast]
-  obtain ⟨r,same⟩ := (lt_numeral_iff (n := 12)).mp numeralBound
+  have standard : i < (count : M) := by exact_mod_cast (wellFormed ▸ hi)
+  have numeralBound : i < ORingStructure.numeral count := by rwa [numeral_eq_natCast]
+  obtain ⟨r,same⟩ := (lt_numeral_iff (n := count)).mp numeralBound
   rw [numeral_eq_natCast] at same
   subst i
-  exact matrixToVec_nth (Store.ofCode code) r
+  exact matrixToVec_nth (Store.ofCode (count := count) code) r
 
 /-- Code construction for a fixed number of definable fields. Model-finite
 sequences of such stores use the separate trace lemmas. -/
@@ -51,18 +53,18 @@ theorem matrixToVec_definable₁ {n : Nat} (fields : Fin n → M → M)
     simp only [matrixToVec_succ,Matrix.vecHead,Matrix.vecTail]
     definability
 
-theorem Store.read_definable (r : Register) :
+theorem Store.read_definable (r : (Fin count)) :
     𝚺ᴬ₁-Function₁ (fun code : M => Store.ofCode code r) := by
   unfold Store.ofCode
   definability
 
-noncomputable def Store.writeCode (r : Register) (code value : M) : M :=
+noncomputable def Store.writeCode (r : (Fin count)) (code value : M) : M :=
   ((Store.ofCode code).set r value).code
 
-theorem Store.writeCode_definable (r : Register) :
+theorem Store.writeCode_definable (r : (Fin count)) :
     𝚺ᴬ₁-Function₂ (Store.writeCode (M := M) r) := by
-  let fields := fun (i : Register) (pair : M) => if i = r then π₂ pair else (π₁ pair).[(i.val : M)]
-  have individual (i : Register) : 𝚺ᴬ₁-Function₁ (fields i) := by
+  let fields := fun (i : (Fin count)) (pair : M) => if i = r then π₂ pair else (π₁ pair).[(i.val : M)]
+  have individual (i : (Fin count)) : 𝚺ᴬ₁-Function₁ (fields i) := by
     by_cases hi : i = r
     · simp only [fields,hi,↓reduceIte]
       definability

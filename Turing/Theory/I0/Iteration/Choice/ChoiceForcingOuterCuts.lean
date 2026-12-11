@@ -3,25 +3,28 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingFixedStages
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterSchedule
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem outer_row_agreement (height : Ordinal V)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {w : Points height} (seq : Seq w) (len : Ordinal (Points height)) (dom : domain w = len.val)
     (rows : ∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i)) (k : Points height) (hk : k ∈ len.val) :
     k.val ∈ domain W ∧ value W k.val = (value w k).val := by
   let e := MembershipEndEmbedding.rankInclusion height
   have rawOrd : IsOrdinal len.val.val := e.map_ordinal _ len.ordinal
-  have lh : rawOrd.toOrdinal < height := (ordinal_mem_level_iff rawOrd.toOrdinal height).mp len.val.property
+  have lh : rawOrd.toOrdinal < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff rawOrd.toOrdinal height).mp len.val.property
   have kh := height.ordinal.toIsTransitive.transitive _ lh _ (show k.val ∈ len.val.val from hk)
   have bigDom : k.val ∈ domain W := (congrArg (fun t : V => k.val ∈ t) (domain_eq_of_mem_function fn)).mpr kh
   exact ⟨bigDom,(atW _ kh).trans
@@ -30,7 +33,7 @@ theorem outer_row_agreement (height : Ordinal V)
 theorem outer_width_agreement (height : Ordinal V)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {w : Points height} (seq : Seq w) (len : Ordinal (Points height)) (dom : domain w = len.val)
     (rows : ∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i)) (k : Points height) (hk : k ∈ len.val) :
     value (priorWidths W) k.val = (value (priorWidths w) k).val := by
@@ -46,7 +49,7 @@ identifies both direct and inverse cut decisions on every prefix. -/
 theorem outer_cut_agreement (height : Ordinal V)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {w : Points height} (seq : Seq w) (len : Ordinal (Points height)) (dom : domain w = len.val)
     (rows : ∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i)) (k : Points height) (hk : k ∈ len.val) :
     value (priorCutoffs W) k.val = (value (priorCutoffs w) k).val ∧
@@ -75,17 +78,17 @@ theorem outer_columns_below_orbit (height : Ordinal V) {κ s : V} {j : V → V}
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Points height) (seedIn : seed.val ∈ cumulativeLevel κ)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {n : V} (hn : n ∈ (ω : V)) {i : V} (hi : i ∈ znth s n) :
     value (posets (posets W)) i ∈ cumulativeLevel (znth s n) ∧
       value (orders (posets W)) i ∈ cumulativeLevel (znth s n) := by
   let e := MembershipEndEmbedding.rankInclusion height
   have big := orbit_inaccessible elem orbit n hn
   have ih := height.ordinal.toIsTransitive.transitive _ (orbit.stages n hn) _ hi
-  let point : Points height := ⟨i,ordinal_subset_level height _ ih⟩
+  let point : Points height := ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ ih⟩
   have ordinal : IsOrdinal point := by
     let P (x : V) := x ∈ cumulativeLevel height.val
-    letI : TransitiveClass P := ⟨fun {_ _} ha hb => (level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
+    letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
     letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points height))
     letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
     exact (TransitiveClass.ordinal_iff (P := P) point).mpr (height.ordinal.of_mem ih)
@@ -98,7 +101,7 @@ theorem outer_columns_below_orbit (height : Ordinal V) {κ s : V} {j : V → V}
     change e.toEmbedding (⟨(⟨Q,o⟩ₖ : Points height),(⟨ν,(⟨γ,flag⟩ₖ : Points height)⟩ₖ : Points height)⟩ₖ : Points height) = _
     rw [e.map_kpair,e.map_kpair,e.map_kpair,e.map_kpair]
     rfl
-  have tr := level_transitive big.1.toOrdinal
+  have tr := Turing.SetTheory.Rank.level_transitive big.1.toOrdinal
   have rawIn := (congrArg (fun z : V => z ∈ cumulativeLevel (znth s n)) eq).mp inside
   have fields := Turing.SetTheory.Coding.ZFModel.pair_components_in tr (Turing.SetTheory.Coding.ZFModel.pair_components_in tr rawIn).1
   have iw : i ∈ domain W := (congrArg (fun D : V => i ∈ D) (domain_eq_of_mem_function fn)).mpr ih
@@ -112,25 +115,25 @@ entire forcing extensions is needed to compute this supremum. -/
 theorem outer_cutoff_supremum (height : Ordinal V)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     (total : ∀ len : Ordinal (Points height), ∃ w : Points height, Seq w ∧ domain w = len.val ∧
       (∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i)) ∧
       ∀ i ∈ len.val, IsOrdinal (value (priorCutoffs w) i) ∧ widthAt seed (priorCutoffs (w ↾ i)) i ∈ value (priorCutoffs w) i) :
     ⋃ˢ range (priorCutoffs W) = height.val := by
   let e := MembershipEndEmbedding.rankInclusion height
   let P (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
+  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   have row (i : V) (hi : i ∈ height.val) :
       i ∈ value (priorCutoffs W) i ∧ value (priorCutoffs W) i ∈ height.val := by
-    let slot : Points height := ⟨i,ordinal_subset_level height i hi⟩
+    let slot : Points height := ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height i hi⟩
     let idx := ((TransitiveClass.ordinal_iff (P := P) slot).mpr (height.ordinal.of_mem hi)).toOrdinal
     obtain ⟨w,seq,len,steps,valid⟩ := total idx.succ
     have matchCut := (outer_cut_agreement height seed fn atW seq idx.succ len steps slot idx.lt_succ).1
     have low := (schedule_cutoffs_grow idx.succ seq len valid slot idx.lt_succ).1
     have ord := e.map_ordinal _ (valid slot idx.lt_succ).1
-    have bound := (ordinal_mem_level_iff ord.toOrdinal height).mp (value (priorCutoffs w) slot).property
+    have bound := (Turing.SetTheory.Rank.ordinal_mem_level_iff ord.toOrdinal height).mp (value (priorCutoffs w) slot).property
     rw [matchCut]
     exact ⟨low,bound⟩
   letI := IsFunction.of_mem fn

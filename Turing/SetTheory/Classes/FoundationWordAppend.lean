@@ -5,6 +5,10 @@ public import Turing.SetTheory.Classes.FoundationFormulaAppend
 /-! Copy an arbitrary internal formula word behind another word, rebasing
 its node references while preserving every arity and truth value. -/
 @[expose] public section
+
+open Turing.SetTheory.Recursion (sequenceFromFunction)
+
+open Turing.SetTheory.Classes (firstDef secondDef)
 namespace Turing.SetTheory.Classes.WordAppend
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Recursion Turing.SetTheory.Classes

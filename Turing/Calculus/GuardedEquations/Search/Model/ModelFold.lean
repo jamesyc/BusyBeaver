@@ -1,13 +1,14 @@
 module
 public import Turing.Search.Arithmetic.WordEmission
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_definable)
 @[expose] public section
 
 open Turing
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.ArithmeticMachine.SourceWords (appendVector appendVector_definable)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -150,11 +151,11 @@ theorem modelFold_append {step : M → M → M} (graph : 𝚺ᴬ_[2]-Function₂
   have prop : 𝚺ᴬ_[2]-Predicate P := equal.comp left right
   refine modelVector_induction (P := P) (prop.of_lt (by decide)) ?_ ?_ a
   · change modelFold step graph (appendVector 0 b) start = modelFold step graph 0 (modelFold step graph b start)
-    rw [Turing.ArithmeticMachine.SourceWords.appendVector_nil,modelFold_nil]
+    rw [Turing.Arithmetic.CodedVector.appendVector_nil,modelFold_nil]
   · intro h t ih
     change modelFold step graph (appendVector (h ∷ t) b) start =
       modelFold step graph (h ∷ t) (modelFold step graph b start)
-    rw [Turing.ArithmeticMachine.SourceWords.appendVector_cons,modelFold_adjoin,modelFold_adjoin]
+    rw [Turing.Arithmetic.CodedVector.appendVector_cons,modelFold_adjoin,modelFold_adjoin]
     exact congrArg (step h) ih
 
 end Turing.Equational.SearchProgram

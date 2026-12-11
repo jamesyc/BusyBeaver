@@ -3,12 +3,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Hull
 public import Turing.Theory.I0.Iteration.InverseReflection.HullRange
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy MembershipFormula CollapseRecursion
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula Turing.SetTheory.CollapseRecursion
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun a b : V => a ∈ b)

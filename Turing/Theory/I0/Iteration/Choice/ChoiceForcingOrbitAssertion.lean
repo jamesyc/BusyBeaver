@@ -3,10 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrbitLift
 public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationOrder
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevelDef cumulativeLevel_defines)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -65,9 +68,9 @@ theorem IndestructibleReflection.in_generic [Countable V] {height critical Q o o
 indexed critical sequence by induction in the ground. -/
 theorem indestructible_orbit [Countable V] {height critical s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height critical s j) (seq : Seq s)
-    (ωsmall : (ω : V) ∈ critical) (cl : RankStatement.SuccClosed orbit.criticalOrdinal.toOrdinal)
+    (ωsmall : (ω : V) ∈ critical) (cl : Turing.SetTheory.Rank.SuccClosed orbit.criticalOrdinal.toOrdinal)
     (reg : RegularLength critical) (supply : ∀ b ∈ height, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ.val ∈ height ∧
-      RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ critical ∈ μ.val) :
+      Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ critical ∈ μ.val) :
     ∀ n ∈ (ω : V), IndestructibleReflection height (znth s n) := by
   have d := (assertion_defined (V := V)).to_definable
   apply naturalNumber_induction (fun n => IndestructibleReflection height (znth s n)) (by definability)

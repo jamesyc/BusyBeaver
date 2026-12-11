@@ -4,12 +4,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.PrefixStage
 import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
+
+open Turing.SetTheory.Choice (OrdinalCover subset_retraction)
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RankForcing RelativeHierarchy Turing.Theory.I0.Iteration OrdinalChoice InverseReflection
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice InverseReflection
 open Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
@@ -19,7 +24,7 @@ carriers. Inverse reflection promotes exactly this callback to the
 successor carrier of the full-height prefix extension. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_carrier_choice
     {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
@@ -44,7 +49,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_carrier_choice
   letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
   let j := check laws.2.1 G laws.1 (inc.toEmbedding row.one)
   let e := checkEmbedding laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
-  have hclosed : RankStatement.SuccClosed h := by
+  have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro i ih
     change (SetTheory.succ i.val).val ∈ height
     rw [TransitiveClass.succ_val]
@@ -53,10 +58,10 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_carrier_choice
   let v : A := ⟨s,class_mem (base_in_class X) trace.1⟩
   obtain ⟨seq,len,orbit⟩ := class_orbit_of_trace w trace
   intro a ha
-  let x : Points h := ⟨a,(level_transitive h).transitive _ row.width.val.property _ ha⟩
+  let x : Points h := ⟨a,(Turing.SetTheory.Rank.level_transitive h).transitive _ row.width.val.property _ ha⟩
   let b := (row.width.ordinal.of_mem (show x ∈ row.width.val from ha)).toOrdinal
   let γ := (inc.map_ordinal b.val b.ordinal).toOrdinal
-  have γh : γ < h := (ordinal_mem_level_iff γ h).mp x.property
+  have γh : γ < h := (Turing.SetTheory.Rank.ordinal_mem_level_iff γ h).mp x.property
   let H₀ := inc.restrictGeneric G
   letI := generic_extension_zf row.laws.2.1 H₀ row.laws.1 row.laws.2.2.1 row.laws.2.2.2
   let check₀ := checkEmbedding row.laws.2.1 H₀ row.laws.1 row.laws.2.2.1 row.laws.2.2.2
@@ -100,7 +105,7 @@ constructible ground. The prefix forcing and its width are the bounded
 row's literal outer coordinates. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_forces_short
     {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
@@ -125,7 +130,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_forces_short
   let γ := (e.map_ordinal a (((rankInclusion h).map_ordinal row.width.val row.width.ordinal).of_mem ha)).toOrdinal
   have carrier := w.bounded_prefix_carrier_choice closed dc trace schedule k row G a ha
   have rank : carrierPoint X = ℘ (cumulativeLevel h.val) :=
-    w.source_orbit_levels.2.symm.trans (RankStage.level_succ h)
+    w.source_orbit_levels.2.symm.trans (Turing.SetTheory.Rank.level_succ h)
   have chart := rank_carrier_presentation w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier
   exact prefix_choice_from_carrier h rank chart.populated chart.covers laws G γ carrier
 
@@ -133,7 +138,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_forces_short
 every full-height prefix of the constructible ground. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.outer_history_forces_short
     {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
@@ -144,7 +149,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.outer_history_forces_short
       (seed : Ordinal (Points h)), (ω : Points h) ⊆ seed.val → RegularLength seed.val →
       (∀ t ∈ seed.val, HistoryChoice t) → seed.val.val ∈ cumulativeLevel K →
       ∀ {schedule : A}, schedule ∈ cumulativeLevel h.val ^ h.val →
-      (∀ (i : A) (hi : i ∈ h.val), value schedule i = (scheduleRow seed.val ⟨i,ordinal_subset_level h _ hi⟩).val) →
+      (∀ (i : A) (hi : i ∈ h.val), value schedule i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level h _ hi⟩).val) →
       ∃ table : History (finalCuts schedule) (priorWidths schedule) (priorCutoffs schedule) h.val,
         table.graph = posets schedule ∧ ∀ k ∈ h.val,
           IsOrdinal (value (priorWidths schedule) k) ∧ (∅ : A) ∈ value (priorWidths schedule) k ∧
@@ -160,7 +165,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.outer_history_forces_short
   let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   dsimp only
   intro _ _ seed nat seedRegular seedShort seedIn schedule fn atW
-  have hclosed : RankStatement.SuccClosed h := by
+  have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro i ih
     change (SetTheory.succ i.val).val ∈ height
     rw [TransitiveClass.succ_val]

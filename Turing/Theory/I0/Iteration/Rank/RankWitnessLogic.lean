@@ -2,14 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
 
 public section
-namespace Turing.Theory.I0.Iteration.RankStage
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open MembershipFormula (rename rename_eval)
-open Turing.Theory.I0.Iteration (boundedPreimage)
+open Turing.SetTheory.MembershipFormula (rename rename_eval)
+open Turing.SetTheory (boundedPreimage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -155,4 +157,4 @@ theorem preimageConstantEventFormula_eval {D : V} (transitive : IsTransitive D) 
   rw [rename_eval]
   exact preimageFormula_eval transitive _
 
-end Turing.Theory.I0.Iteration.RankStage
+end Turing.SetTheory.RankStage

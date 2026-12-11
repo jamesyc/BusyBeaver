@@ -1,6 +1,8 @@
 module
 public import Turing.Machine.Tape.ModelDefinability
 public import Turing.Arithmetic.FullDefinability
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model

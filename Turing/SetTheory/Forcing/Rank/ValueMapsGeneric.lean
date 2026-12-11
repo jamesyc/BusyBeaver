@@ -3,8 +3,10 @@ public import Turing.SetTheory.Forcing.EvaluationGraph
 public import Turing.SetTheory.Forcing.Rank.ValueMaps
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs.DefinableClosure

@@ -9,7 +9,7 @@ namespace I0_387Native.Program
 open I0_387 Turing.RegisterMachine.Observable
 
 /-- At the return label, compare the next observable instruction. -/
-def returnEdges (p q : Program Nat) (exit finish : Nat) (x : Nat × Nat) : Option (List (Nat × Nat)) :=
+def returnEdges (p q : Program Nat Nat) (exit finish : Nat) (x : Nat × Nat) : Option (List (Nat × Nat)) :=
   if x.1 == exit then if q x.2 == q finish then some [] else none
   else successors p q x
 

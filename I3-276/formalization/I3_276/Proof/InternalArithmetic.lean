@@ -1,11 +1,16 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import I3_276.Machine.ArithmeticRows
 public import I3_276.Proof.HaltingFormula
 public import Turing.Arithmetic.DefinableClasses
 public import Turing.Theory.I3.ArithmeticSentences
 public import Turing.Arithmetic.StandardRun
 public import Turing.Theory.I3.SigmaSoundness
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 open I3_276.Shared
 
@@ -32,16 +37,17 @@ namespace I3_276.Clock
 
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.Logic.FirstOrder.Internal (At FunctionOn Succ ConfigurationCode)
+open Turing.SetTheory.Arithmetic (At FunctionOn Succ)
+open Turing.Logic.FirstOrder.Internal (ConfigurationCode)
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 open Turing.SquareRepresentation Turing.ArithmeticMachine
 
 variable {V : Type} {E G : V → V → Prop}
-variable {L : ClassAxioms E G} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+variable {L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.contextWithChoice inhabited)
 local notation "W" => D.Points
 local instance : (W)↓[ℒₒᵣ] ⊧* 𝗣𝗔 := D.models_peano
 
@@ -297,7 +303,7 @@ theorem first_clock_halt {witness : W} (hwitness : ¬(clockAt D witness).state <
     ∃ first : W, ¬(clockAt D first).state < (276 : W) ∧
       ∀ i : W, i < first → (clockAt D i).state < (276 : W) := by
   let halted := fun x (_ : V) => ∃ h : E x D.omega, ¬(clockAt D ⟨x,h⟩).state < (276 : W)
-  obtain ⟨cut,spec⟩ := L.separation halted (terminal_class D) D.omega D.omega
+  obtain ⟨cut,spec⟩ := L.schemas.separation halted (terminal_class D) D.omega D.omega
   have sub : (K).Subset cut D.omega := fun x hx => ((spec x).mp hx).1
   have someTerminal : (K).NonemptySet cut :=
     ⟨witness.val,(spec _).mpr ⟨witness.property,witness.property,hwitness⟩⟩
@@ -382,7 +388,7 @@ theorem halting_is_sigma1 :
       ∀ env : Nat → Nat, p.natEval env ↔ HaltsFrom machine blank := by
   obtain ⟨p, scope, represents, means⟩ := haltingSentence_reads_clock.sigma_representation
     (Turing.ArithmeticMachine.haltsDef machine).sigma_prop
-  exact ⟨p, scope, represents, fun env => (means env).trans (Turing.ArithmeticMachine.haltsDef_nat_for machine)⟩
+  exact ⟨p, scope, represents, fun env => (means env).trans (Turing.ArithmeticMachine.eval_blankHalting_iff_halts machine)⟩
 
 theorem halting_unprovable_of_nonhalting (soundness : ArithmeticSigma1Sound)
     (nonhalting : ¬HaltsFrom machine blank) : ¬ZFCI3Provable haltingSentence := by

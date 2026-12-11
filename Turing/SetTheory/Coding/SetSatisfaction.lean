@@ -1,7 +1,10 @@
 module
+public import Turing.SetTheory.Classes.FoundationSatisfaction
 public import Turing.SetTheory.Coding.SetFormulaPrograms
 
 @[expose] public section
+
+open Turing.SetTheory.Classes (nodeSatisfactionDef evaluationPrefixDef satisfiesDef)
 namespace Turing.SetTheory.Coding.SetFormulaPrograms
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -18,16 +21,6 @@ def NodeSatisfies (d word index table args : V) : Prop :=
   (kind = SetTheory.ofNat 3 ∧ (args ∈ znth table x → args ∈ znth table y)) ∨
   (kind = SetTheory.ofNat 4 ∧ ∃ value ∈ d, (args ⁀' value) ∈ znth table x) ∨
   (kind = SetTheory.ofNat 5 ∧ ∃ value ∈ d, value ∈ znth args y ∧ (args ⁀' value) ∈ znth table x)
-
-def nodeSatisfactionDef : SetTheorySemisentence 5 :=
-  f“d word index table args.
-    ∃ tag x y, !kindDef tag word index ∧ !firstDef x word index ∧ !secondDef y word index ∧
-      ((!(finiteOrdinalDef 0) tag ∧ !znth.dfn args x ∈ !znth.dfn args y) ∨
-       (!(finiteOrdinalDef 1) tag ∧ !znth.dfn args x = !znth.dfn args y) ∨
-       (!(finiteOrdinalDef 3) tag ∧ (args ∈ !znth.dfn table x → args ∈ !znth.dfn table y)) ∨
-       (!(finiteOrdinalDef 4) tag ∧ (∃ value ∈ d, !seqCons.dfn args value ∈ !znth.dfn table x)) ∨
-       (!(finiteOrdinalDef 5) tag ∧ ∃ value ∈ d, value ∈ !znth.dfn args y ∧
-          !seqCons.dfn args value ∈ !znth.dfn table x))”
 
 theorem nodeSatisfaction_defines :
     Defined (fun v : Fin 5 → V => NodeSatisfies (v 0) (v 1) (v 2) (v 3) (v 4)) nodeSatisfactionDef :=
@@ -110,12 +103,6 @@ structure EvaluationPrefix (d word count table : V) : Prop where
   evaluates : ∀ index ∈ count, ∀ args,
     args ∈ znth table index ↔ args ∈ tupleUniverse d ∧
       lh args = nodeArity word index ∧ NodeSatisfies d word index table args
-
-def evaluationPrefixDef : SetTheorySemisentence 4 :=
-  “d word count table. !seq.dfn table ∧ !lh.dfn count table ∧
-    ∀ index ∈ count, ∀ args, ∃ values, !znth.dfn values table index ∧
-     (args ∈ values ↔ !tupleUniverseDef d args ∧
-       (∃ n, !lh.dfn n args ∧ !arityDef n word index) ∧ !nodeSatisfactionDef d word index table args)”
 
 theorem evaluationPrefix_defines :
     Defined (fun v : Fin 4 → V => EvaluationPrefix (v 0) (v 1) (v 2) (v 3)) evaluationPrefixDef :=
@@ -226,10 +213,6 @@ theorem EvaluationPrefix.unique {d word count a b : V} (wf : IsFormulaWord word)
 
 def Satisfies (d word index args : V) : Prop :=
   ∃ table, EvaluationPrefix d word (lh word) table ∧ args ∈ znth table index
-
-def satisfiesDef : SetTheorySemisentence 4 :=
-  “d word index args. ∃ length table values, !lh.dfn length word ∧
-    !evaluationPrefixDef d word length table ∧ !znth.dfn values table index ∧ args ∈ values”
 
 theorem satisfies_defines :
     Defined (fun v : Fin 4 → V => Satisfies (v 0) (v 1) (v 2) (v 3)) satisfiesDef :=

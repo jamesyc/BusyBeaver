@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Membership.Formulas
 public import Turing.Logic.SetScope
 
+open Turing.Logic.Membership
+
 /-! The update at a cumulative-hierarchy stage is the union of the
 powersets of all earlier stages. Both images used below are definable
 in pure membership, even if the ambient model has extra symbols. -/
@@ -14,31 +16,31 @@ open Turing.Logic.FirstOrder
 variable {V : Type u} {E : V → V → Prop}
 
 def AllPowers (E : V → V → Prop) (graph stage : V) : Prop :=
-  ∀ x, E x stage ↔ ∃ i previous, Internal.At E graph i previous ∧ Subset E x previous
+  ∀ x, E x stage ↔ ∃ i previous, Turing.SetTheory.Arithmetic.At E graph i previous ∧ Subset E x previous
 
 private theorem secondCoordinate_formula :
-    PureBinary E (fun p y => ∃ i, Internal.OrderedPair E i y p) := by
-  let body := SetFormula.someSet fun i => SetFormula.orderedPair i 0 1
-  have scope : SetFormula.Scoped 2 body := SetFormula.scope_orderedPair (by decide) (by decide) (by decide)
+    PureBinary E (fun p y => ∃ i, Turing.SetTheory.Arithmetic.OrderedPair E i y p) := by
+  let body := UncheckedSetFormula.someSet fun i => UncheckedSetFormula.orderedPair i 0 1
+  have scope : UncheckedSetFormula.Scoped 2 body := UncheckedSetFormula.scope_orderedPair (by decide) (by decide) (by decide)
   refine PureBinary.of_formula (body 2) scope fun s =>
-    (SetFormula.eval_levels (default := s 0) body scope).trans ?_
-  simp (disch := decide) only [body, SetFormula.holds_someSet, SetFormula.holds_orderedPair,
-    SetFormula.assign_here, SetFormula.assign_earlier]
+    (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_
+  simp (disch := decide) only [body, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_orderedPair,
+    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
   <;> rfl
 
 private theorem power_formula : PureBinary E (fun a p => ∀ x, E x p ↔ Subset E x a) := by
-  let body := SetFormula.every fun x => SetFormula.iff (SetFormula.mem x 0) (SetFormula.subset x 1)
-  have scope : SetFormula.Scoped 2 body := by
-    simp (disch := decide) only [body, SetFormula.scope_every, SetFormula.scope_iff,
-      SetFormula.scope_mem, SetFormula.scope_subset, and_self]
+  let body := UncheckedSetFormula.every fun x => UncheckedSetFormula.iff (UncheckedSetFormula.mem x 0) (UncheckedSetFormula.subset x 1)
+  have scope : UncheckedSetFormula.Scoped 2 body := by
+    simp (disch := decide) only [body, UncheckedSetFormula.scope_every, UncheckedSetFormula.scope_iff,
+      UncheckedSetFormula.scope_mem, UncheckedSetFormula.scope_subset, and_self]
   refine PureBinary.of_formula (body 2) scope fun s =>
-    (SetFormula.eval_levels (default := s 0) body scope).trans ?_
-  simp (disch := decide) only [body, SetFormula.holds_every, SetFormula.holds_iff,
-    SetFormula.holds_mem, SetFormula.holds_subset, SetFormula.assign_here, SetFormula.assign_earlier]
+    (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_
+  simp (disch := decide) only [body, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_iff,
+    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
   <;> rfl
 
 theorem range_exists (replace : Replacement E (PureBinary E)) (graph : V) :
-    ∃ dom, ∀ y, E y dom ↔ ∃ i, Internal.At E graph i y := by
+    ∃ dom, ∀ y, E y dom ↔ ∃ i, Turing.SetTheory.Arithmetic.At E graph i y := by
   obtain ⟨dom, contents⟩ := replace _ secondCoordinate_formula
     (fun _ _ _ ⟨_, hp⟩ ⟨_, hq⟩ => (Internal.orderedPair_injective hp hq).2) graph
   refine ⟨dom, fun y => (contents y).trans ?_⟩

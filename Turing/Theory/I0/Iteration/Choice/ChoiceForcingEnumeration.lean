@@ -1,11 +1,17 @@
 module
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Classes.Coded.MapOperations
-public import Turing.Theory.I0.Iteration.Theory
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.OrdinalChoice
+
+open Turing.SetTheory
+namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Graphs.DefinableClosure
@@ -59,7 +65,7 @@ theorem no_injection_into_pointwise_fixed {j : V → V} (elementary : Turing.Fir
     (stays : j Y = Y) (fixed : ∀ y ∈ Y, j y = y) :
     ¬∃ f ∈ Y ^ κ, Injective f := by
   rintro ⟨f,fn,inj⟩
-  have image : j f ∈ j Y ^ j κ := (SetTheoryMap.relation elementary I0Theory.functionGraph_defines ![f,Y,κ]).mp fn
+  have image : j f ∈ j Y ^ j κ := (SetTheoryMap.relation elementary Turing.SetTheory.Graphs.functionGraph_defines ![f,Y,κ]).mp fn
   have embeds : Injective (j f) := (SetTheoryMap.relation elementary Injective.defined ![f]).mp inj
   obtain ⟨y,hy,hit⟩ := exists_of_mem_function image κ moves
   have same := fixed y (stays ▸ hy)
@@ -73,4 +79,4 @@ theorem no_injection_into_pointwise_fixed {j : V → V} (elementary : Turing.Fir
   rw [below i hi,same] at atI
   exact mem_irrefl κ ((embeds i κ y atI hit) ▸ hi)
 
-end Turing.Theory.I0.Iteration.OrdinalChoice
+end Turing.SetTheory.OrdinalChoice

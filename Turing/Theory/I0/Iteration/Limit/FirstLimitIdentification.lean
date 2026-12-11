@@ -1,11 +1,15 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.InnerCollapseAgreement
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -13,7 +17,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
   ∃ c t, InnerHullTrace C seed c t ∧ InnerLimitValue C seed c x
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each
@@ -48,7 +52,7 @@ theorem Witness.first_limit_is_constructible {n : V} (hn : n ∈ (ω : V)) :
   letI := w.ambient_collapsed_nonempty closed clock pairs onto states wf
   letI := w.ambient_collapsed_zf closed clock pairs onto states wf
   obtain ⟨j,graph,elementary⟩ := w.first_limit_elementary closed clock pairs onto each hn
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have transfer (φ : SetTheorySemisentence 1) : φ.Evalb ![C] ↔ φ.Evalb ![j C] := by
     have source := lower_eval φ id Empty.elim ![C]
     have target := lower_eval φ id Empty.elim ![j C]
@@ -65,7 +69,7 @@ theorem Witness.first_limit_is_constructible {n : V} (hn : n ∈ (ω : V)) :
   have targetTransitive : IsTransitive (j C).val := (TransitiveClass.transitive_iff (j C)).mp
     ((IsTransitive.defined.iff ![j C]).mp ((transfer IsTransitive.dfn).mp ((IsTransitive.defined.iff ![C]).mpr original)))
   have sourceAll : ∀ x : ConstructiblePoint X, RelativeConstructible C x := fun x =>
-    (TransitiveClass.constructible_iff C transitive (class_ordinal X) (definableSubsets_val (P := RelativeConstructible X)) x).mpr x.property
+    (TransitiveClass.coded_constructible_iff C transitive (class_ordinal X) x).mpr x.property
   have holds := (elementary (lower internallyConstructible id Empty.elim) ![C]).mp
     ((internallyConstructible_eval C).mpr sourceAll)
   have args : j ∘ (![C] : Fin 1 → ConstructiblePoint X) = ![j C] :=

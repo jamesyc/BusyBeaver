@@ -7,6 +7,8 @@ public import Turing.SetTheory.Rank.StageFinite
 
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel)
+
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

@@ -5,6 +5,8 @@ public import Turing.SetTheory.BinaryHistory
 public import Turing.Theory.ZF.Basic
 public import ZF171.Table
 
+open Turing.Logic.Membership
+
 /-! The literal table and halting control select the shared model-internal run. -/
 
 @[expose] public section

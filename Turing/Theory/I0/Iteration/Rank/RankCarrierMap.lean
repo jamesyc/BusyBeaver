@@ -2,15 +2,18 @@ module
 public import Turing.Theory.I0.Iteration.Rank.RankWitnessSelection
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain Encodes)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel domainMem)
-open RankStage RelativeHierarchy RelativeSetOperations
-open MembershipFormula (rename rename_eval)
+open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
+open Turing.SetTheory.MembershipFormula (rename rename_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -19,25 +22,25 @@ local notation "E" => (fun (x y : V) => x ∈ y)
 abbrev RankDomain (γ : Ordinal V) := Domain E (cumulativeLevel (γ.succ.succ : V))
 
 @[expose] def rankSubset (γ : Ordinal V) (A : V) (included : A ⊆ cumulativeLevel (γ.succ : V)) : RankDomain γ :=
-  ⟨A, (level_succ γ.succ).symm ▸ mem_power_iff.mpr included⟩
+  ⟨A, (Turing.SetTheory.Rank.level_succ γ.succ).symm ▸ mem_power_iff.mpr included⟩
 
 @[expose] noncomputable def rankCarrier (γ : Ordinal V) : RankDomain γ := rankSubset γ _ (subset_refl _)
 
 @[expose] def rankElement (γ : Ordinal V) (A : V) (inside : A ∈ cumulativeLevel (γ.succ : V)) : RankDomain γ :=
-  ⟨A, (level_transitive γ.succ.succ).transitive _ (rankCarrier γ).property A inside⟩
+  ⟨A, (Turing.SetTheory.Rank.level_transitive γ.succ.succ).transitive _ (rankCarrier γ).property A inside⟩
 
 @[expose] noncomputable def rankLower (γ : Ordinal V) : RankDomain γ :=
-  rankElement γ _ ((level_succ γ).symm ▸ self_mem_power _)
+  rankElement γ _ ((Turing.SetTheory.Rank.level_succ γ).symm ▸ self_mem_power _)
 
 theorem rank_anchors_fixed (γ : Ordinal V) {j : RankDomain γ → RankDomain γ}
     (elementary : Elementary (domainMem (cumulativeLevel (γ.succ.succ : V))) j) :
     j (rankCarrier γ) = rankCarrier γ ∧ j (rankLower γ) = rankLower γ := by
-  have transitive := level_transitive γ.succ.succ
+  have transitive := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   have fixed : j (rankCarrier γ) = rankCarrier γ := RankStatement.largest_fixed transitive elementary (rankCarrier γ)
-    (fun A h => mem_power_iff.mp (level_succ γ.succ ▸ h))
+    (fun A h => mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ.succ ▸ h))
   have union : (rankLower γ).val = ⋃ˢ (rankCarrier γ).val := by
     change cumulativeLevel (γ : V) = ⋃ˢ cumulativeLevel (γ.succ : V)
-    rw [level_succ, union_power]
+    rw [Turing.SetTheory.Rank.level_succ, union_power]
   have image := preserves_union transitive elementary (out := rankLower γ) (A := rankCarrier γ) union
   rw [fixed] at image
   exact ⟨fixed, Subtype.ext (image.trans union.symm)⟩
@@ -82,38 +85,38 @@ theorem rank_graph_fixes_height (γ : Ordinal V) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code) :
     (γ : V) ∈ cumulativeLevel (γ.succ : V) ∧ At E code (γ : V) (γ : V) := by
   have inside : (γ : V) ∈ cumulativeLevel (γ.succ : V) :=
-    (level_succ γ).symm ▸ mem_power_iff.mpr (ordinal_subset_level γ)
+    (Turing.SetTheory.Rank.level_succ γ).symm ▸ mem_power_iff.mpr (Turing.SetTheory.Rank.ordinal_subset_level γ)
   obtain ⟨j, reads, elementary⟩ := coded.decoded_elementary
   let height := rankElement γ (γ : V) inside
   let env : Fin 2 → RankDomain γ := ![height, rankLower γ]
   have before : rankOrdinalsFormula.eval (domainMem _) env := by
-    apply (rankOrdinalsFormula_eval (level_transitive γ.succ.succ) env).mpr
+    apply (rankOrdinalsFormula_eval (Turing.SetTheory.Rank.level_transitive γ.succ.succ) env).mpr
     intro p
-    exact ⟨fun h => ⟨ordinal_subset_level γ _ h, γ.ordinal.of_mem h⟩,
-      fun ⟨h, ordinal⟩ => (ordinal_mem_level_iff ordinal.toOrdinal γ).mp h⟩
+    exact ⟨fun h => ⟨Turing.SetTheory.Rank.ordinal_subset_level γ _ h, γ.ordinal.of_mem h⟩,
+      fun ⟨h, ordinal⟩ => (Turing.SetTheory.Rank.ordinal_mem_level_iff ordinal.toOrdinal γ).mp h⟩
   have agree : j ∘ env = ![j height, rankLower γ] := by
     funext i
     fin_cases i <;> first | rfl | exact (rank_anchors_fixed γ elementary).2
   have after := (elementary rankOrdinalsFormula env).mp before
   rw [agree] at after
-  have correct := (rankOrdinalsFormula_eval (level_transitive γ.succ.succ) _).mp after
+  have correct := (rankOrdinalsFormula_eval (Turing.SetTheory.Rank.level_transitive γ.succ.succ) _).mp after
   have shape : (j height).val = (γ : V) := by
     apply mem_ext_iff.mpr
     intro a
     constructor
     · intro h
-      let p : RankDomain γ := ⟨a, (level_transitive γ.succ.succ).transitive _ (j height).property a h⟩
+      let p : RankDomain γ := ⟨a, (Turing.SetTheory.Rank.level_transitive γ.succ.succ).transitive _ (j height).property a h⟩
       obtain ⟨inside, ordinal⟩ := (correct p).mp h
-      exact (ordinal_mem_level_iff ordinal.toOrdinal γ).mp inside
+      exact (Turing.SetTheory.Rank.ordinal_mem_level_iff ordinal.toOrdinal γ).mp inside
     · intro h
-      have inLower := ordinal_subset_level γ a h
-      let p : RankDomain γ := ⟨a, (level_transitive γ.succ.succ).transitive _ (rankLower γ).property a inLower⟩
+      have inLower := Turing.SetTheory.Rank.ordinal_subset_level γ a h
+      let p : RankDomain γ := ⟨a, (Turing.SetTheory.Rank.level_transitive γ.succ.succ).transitive _ (rankLower γ).property a inLower⟩
       exact (correct p).mpr ⟨inLower, γ.ordinal.of_mem h⟩
   exact ⟨inside, (reads.at_iff height _).mpr shape⟩
 
 /-- On the canonical carrier representatives, ultrapower membership
 is precisely ambient membership. Evaluate their comparison at the seed. -/
-theorem preimage_modulo_member (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem preimage_modulo_member (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (a b : ConstructiblePoint (cumulativeLevel (γ.succ : V)))
@@ -131,8 +134,8 @@ theorem preimage_modulo_member (γ : Ordinal V) (closed : RankStatement.SuccClos
   have defined : ℒₛₑₜ-predicate compares :=
     DefinableRel.comp (P := Membership.mem) right.value_defined left.value_defined
   let eventSet := event compares defined
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
-  have XPower : X = ℘ W := level_succ γ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
+  have XPower : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
   have seedIn : seed ∈ X := (derived_seed γ closed coded).2
   have filter : UltrafilterOn X U := (ultrafilter_eval X U).mp (ultrafilter_from_rank_embedding γ closed coded)
   obtain ⟨j, reads, elementary⟩ := coded.decoded_elementary
@@ -170,7 +173,7 @@ theorem preimage_modulo_member (γ : Ordinal V) (closed : RankStatement.SuccClos
 
 /-- A carrier constant agrees modulo the rank measure with the
 preimage representative of its image under the rank graph. -/
-theorem preimage_modulo_constant (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem preimage_modulo_constant (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (a b : ConstructiblePoint (cumulativeLevel (γ.succ : V)))
@@ -196,7 +199,7 @@ theorem preimage_modulo_constant (γ : Ordinal V) (closed : RankStatement.SuccCl
   let B := rankElement γ b.val hb
   let env : Fin 5 → Domain E D := ![C, rankCarrier γ, rankLower γ, B, A]
   have before : preimageConstantEventFormula.eval (domainMem D) env := by
-    apply (preimageConstantEventFormula_eval (level_transitive γ.succ.succ) env).mpr
+    apply (preimageConstantEventFormula_eval (Turing.SetTheory.Rank.level_transitive γ.succ.succ) env).mpr
     intro t ht
     let input : ConstructiblePoint X := ⟨t, class_mem (base_in_class X) ht⟩
     change t ∈ eventSet.val ↔ a.val = boundedPreimage W t b.val
@@ -208,7 +211,7 @@ theorem preimage_modulo_constant (γ : Ordinal V) (closed : RankStatement.SuccCl
     fin_cases i <;> first | rfl | exact fixed | exact lowerFixed
   have after := (elementary preimageConstantEventFormula env).mp before
   rw [args] at after
-  have transferred := (preimageConstantEventFormula_eval (level_transitive γ.succ.succ) _).mp after seed
+  have transferred := (preimageConstantEventFormula_eval (Turing.SetTheory.Rank.level_transitive γ.succ.succ) _).mp after seed
     (derived_seed γ closed coded).2
   change seed ∈ (j C).val ↔ (j A).val = boundedPreimage W seed (j B).val at transferred
   have position : (j A).val = b.val := (reads.at_iff A _).mp edge

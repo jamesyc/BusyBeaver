@@ -2,6 +2,8 @@ module
 public import Turing.Theory.Berkeley.AxiomSemantics
 public import Turing.SetTheory.Graphs.ModelEmbedding
 public import Turing.SetTheory.Graphs.ModelRankGraph
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.Berkeley
@@ -17,7 +19,7 @@ local notation "E" => (fun x y : V => x ∈ y)
 members of the chosen domain. -/
 def HasRestrictableMovingSet (w : V) : Prop :=
   ∃ a : V, ∀ D : V, IsTransitive D → a ∈ D →
-    ∃ j : V, RestrictableEmbedding w D j ∧ ∃ x ∈ a, ¬ Internal.At E j x x
+    ∃ j : V, RestrictableEmbedding w D j ∧ ∃ x ∈ a, ¬ Turing.SetTheory.Arithmetic.At E j x x
 
 
 /-- Each transitive set containing the bound admits a critical point below it. -/
@@ -35,9 +37,9 @@ theorem HasRestrictableMovingSet.ordinal_bound {w : V} (movement : HasRestrictab
     parameterEnvelope_three M (hierarchyGraph bound.val) a
   obtain ⟨j, emb, x, xIn, xMoves⟩ := moves D transD aIn
   obtain ⟨fixedM, fixedGraph, _⟩ := keeps emb.embedding
-  have movedOrdinal : ∃ k ∈ bound.val, ¬ Internal.At E j k k := by
+  have movedOrdinal : ∃ k ∈ bound.val, ¬ Turing.SetTheory.Arithmetic.At E j k k := by
     by_contra noneMoved
-    have fixes (i : V) (inside : i ∈ bound.val) : Internal.At E j i i :=
+    have fixes (i : V) (inside : i ∈ bound.val) : Turing.SetTheory.Arithmetic.At E j i i :=
       Classical.byContradiction (fun no => noneMoved ⟨i,inside,no⟩)
     obtain ⟨level, below, included⟩ := (Hulls.mem_hierarchy_iff bound a).mp atRank
     exact xMoves (emb.embedding.fixes_below_hierarchy transD bound.ordinal
@@ -57,7 +59,7 @@ theorem HasRestrictableMovingSet.ordinal_bound {w : V} (movement : HasRestrictab
   · intro i hi
     have iM := transM.transitive _ kM _ hi
     have iBound := bound.ordinal.transitive k.val hk.1 i hi
-    have fixed : Internal.At E j i i := by
+    have fixed : Turing.SetTheory.Arithmetic.At E j i i := by
       by_contra h
       letI := k.ordinal
       let iOrd := (IsOrdinal.of_mem hi).toOrdinal
@@ -69,20 +71,20 @@ theorem HasRestrictableMovingSet.ordinal_bound {w : V} (movement : HasRestrictab
     exact (Arithmetic.at_iff j k.val k.val).mp ((reads _ _).mp (eq.symm ▸ atSmall)).2.2
 
 
-open SetFormula in
-def embeddingAt (w D j : Nat) : SetFormula :=
-  allOf [omegaSet w, functionInto j D D, elementaryOnRank w D j]
+open UncheckedSetFormula in
+def embeddingAt (w D j : Nat) : UncheckedSetFormula :=
+  allOf [omegaSet w, functionInto j D D, internallyElementaryOn w D j]
 
-open SetFormula in
-def restrictionAt (w D j : Nat) : SetFormula :=
+open UncheckedSetFormula in
+def restrictionAt (w D j : Nat) : UncheckedSetFormula :=
   both (embeddingAt w D j)
     (every fun M => implies (allOf [mem M D, transitive M, graphValue j M M])
       (someSet fun h => both (embeddingAt w M h)
         (every fun x => every fun y => iff (graphValue h x y)
           (allOf [mem x M, mem y M, graphValue j x y]))))
 
-open SetFormula in
-def criticalBelowAt (w d : Nat) : SetFormula :=
+open UncheckedSetFormula in
+def criticalBelowAt (w d : Nat) : UncheckedSetFormula :=
   every fun M => implies (both (transitive M) (mem d M))
     (someSet fun j => someIn d fun k => both (restrictionAt w M j) (criticalPoint j k))
 
@@ -92,13 +94,13 @@ theorem transitive_semantics (x : V) :
 
 section Semantics
 
-open SetFormula
+open UncheckedSetFormula
 variable {n : Nat} {env : Nat → V} {default : V}
 
 theorem holds_embeddingAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n) :
     holds E (embeddingAt w D j) n env default ↔ CodedSelfEmbedding (env w) (env D) (env j) := by
   simp (disch := omega) only [embeddingAt, allOf, holds_both, holds_omegaSet, holds_functionInto,
-    holds_elementaryOnRank, holds_neg, holds_falsity, not_false_eq_true, and_true]
+    holds_internallyElementaryOn, holds_neg, holds_falsity, not_false_eq_true, and_true]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.omega,h.maps,h.elementary⟩⟩
 
 theorem holds_restrictionAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n) :
@@ -116,7 +118,7 @@ theorem holds_criticalBelowAt {w d : Nat} (hw : w < n) (hd : d < n) :
     holds_criticalPoint, transitive_semantics, assign_here, assign_earlier, and_imp]
 end Semantics
 
-open SetFormula in
+open UncheckedSetFormula in
 set_option maxHeartbeats 1000000 in
 theorem criticalBelow_definable (w : V) : ℒₛₑₜ-predicate (CriticalBelow w) := by
   let p := criticalBelowAt 0 1

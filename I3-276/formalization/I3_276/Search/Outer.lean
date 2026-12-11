@@ -12,7 +12,7 @@ open Turing.Compiler (Store Executes)
 open Turing.Equational.SearchProgram (Scheduler TrialHeader TrieInput Scratch contextResult)
 
 /-- One or more transfers between named blocks are composed at the store level. -/
-inductive Visits : Label → Store → Label → Store → Prop
+inductive Visits : Label → (Store Nat (Fin 12)) → Label → (Store Nat (Fin 12)) → Prop
   | refl (l s) : Visits l s l s
   | next : Runs (program l) s (.go k) t → Visits k t m v → Visits l s m v
 
@@ -36,7 +36,7 @@ theorem append_normal {ps qs s t v out} (h : Runs (.seq ps) s .normal t)
     | cons head tail => exact .cons head (ih tail)
     | consExit ex _ => exact (ex rfl).elim
 
-theorem context_to_rows (n : Nat) (rev : Bool) (s : Store) (clean : Scratch s)
+theorem context_to_rows (n : Nat) (rev : Bool) (s : (Store Nat (Fin 12))) (clean : Scratch s)
     (code : s Turing.Equational.SearchProgram.goal = 2*n + rev.toNat) :
     Visits .context s .rows (contextResult n rev s) := by
   induction n generalizing s with
@@ -56,8 +56,8 @@ theorem context_to_rows (n : Nat) (rev : Bool) (s : Store) (clean : Scratch s)
       have swap := Turing.Equational.SearchProgram.run_exchange middle (by simpa [middle,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty)
       have eq : (middle.set Turing.Equational.SearchProgram.fr (middle Turing.Equational.SearchProgram.lv)).set Turing.Equational.SearchProgram.lv (middle Turing.Equational.SearchProgram.fr) = contextResult 0 true s := by
         funext i
-        by_cases x : i = Turing.Equational.SearchProgram.fr <;> by_cases y : i = Turing.Equational.SearchProgram.lv <;> by_cases z : i = Turing.Equational.SearchProgram.gues <;>
-          simp [middle,contextResult,Turing.Compiler.Source.prefixSummary,Store.set,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.markedIf,x,y,z]
+        by_cases x : i = 3 <;> by_cases y : i = 5 <;> by_cases z : i = 4 <;>
+          simp [middle,contextResult,Turing.Compiler.Source.prefixSummary,Store.set,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.markedIf,x,y,z] <;> rfl
       rw [eq] at swap
       apply Visits.next (k := .rows) _ (.refl _ _)
       apply Runs.pos (show s (reg goal) ≠ 0 by change s Turing.Equational.SearchProgram.goal ≠ 0; omega)
@@ -80,16 +80,19 @@ theorem context_to_rows (n : Nat) (rev : Bool) (s : Store) (clean : Scratch s)
     have token := Turing.Equational.SearchProgram.run_contextToken two clean₂
     have fields := (seq_replay replayRules.field replayRules.field token).2
     have afterClean : Scratch after := by
+      have expectedEmpty : s 10 = 0 := clean.expectedEmpty
+      have tokenEmpty : s 9 = 0 := clean.tokenEmpty
+      have auxiliaryEmpty : s 7 = 0 := clean.auxiliaryEmpty
       refine ⟨?_,?_,?_⟩ <;>
         simp [after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.expected,Turing.Equational.SearchProgram.tok,Turing.Equational.SearchProgram.u,
-          clean.expectedEmpty,clean.tokenEmpty,clean.auxiliaryEmpty]
+          expectedEmpty,tokenEmpty,auxiliaryEmpty]
     have code' : after Turing.Equational.SearchProgram.goal = 2*n+rev.toNat := by
       simp [after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.gues]
     have finish := ih after afterClean code'
     have output : contextResult n rev after = contextResult (n+1) rev s := by
       funext i
-      cases rev <;> by_cases a : i = Turing.Equational.SearchProgram.fr <;> by_cases b : i = Turing.Equational.SearchProgram.lv <;>
-        by_cases c : i = Turing.Equational.SearchProgram.goal <;> by_cases d : i = Turing.Equational.SearchProgram.gues <;>
+      cases rev <;> by_cases a : i = 3 <;> by_cases b : i = 5 <;>
+        by_cases c : i = 2 <;> by_cases d : i = 4 <;>
         simp [contextResult,Turing.Compiler.Source.prefixSummary,after,Turing.Equational.SearchProgram.contextTokenEffect,two,Store.set,a,b,c,d,
           Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.markedIf_and, Bool.and_eq_true, beq_iff_eq, and_assoc] <;> rfl
     rw [output] at finish

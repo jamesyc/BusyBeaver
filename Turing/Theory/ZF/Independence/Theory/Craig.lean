@@ -1,6 +1,10 @@
 module
 public import Turing.Calculus.SevenHead.Internal.DeltaOne
 public import Turing.Calculus.SevenHead.Internal.Tait.Instance
+public import Turing.Arithmetic.CodeFunction
+
+open Turing.Encoding.Histories (modelTrace)
+open Turing.Encoding.Lists (modelMember)
 @[expose] public section
 /-! # Craig-padded theories over C-traces
 
@@ -12,16 +16,9 @@ exactly the codes satisfying the same predicate read in `V`. -/
 namespace Turing.Halting
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 open Turing.Internal.Tait (chiS chiSDef)
 
-/-- A code function on every model of `𝗜𝚺₁` with a uniform Σ1 graph. -/
-structure CodeFn where
-  graph : 𝚺ᴬ₁.Semisentence 2
-  f : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V → V
-  defined : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], 𝚺ᴬ₁-Function₁ (f V) via graph
-
-variable (L : Language) [L.Encodable] [L.LORDefinable] (G : CodeFn)
+variable (L : Language) [L.Encodable] [L.LORDefinable] (G : Turing.Arithmetic.CodeFunction)
 
 section
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

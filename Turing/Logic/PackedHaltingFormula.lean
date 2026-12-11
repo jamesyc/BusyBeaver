@@ -3,12 +3,14 @@ module
 public import Turing.Machine.Packed.SymbolicTable
 public import Turing.Logic.BinaryHaltingFormula
 
+open Turing.Logic.Membership
+
 /-! Compile packed rows to a membership sentence while retaining their
 literal state numerals and terminal convention. -/
 
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.Machine.Packed
 
@@ -25,4 +27,4 @@ theorem packedHalting_closed (m : Machine format) (start : Nat) :
 /-- The standard packed-machine start is state zero on a blank tape. -/
 def packedBlankHalting (m : Machine format) : Formula := packedHalting m 0
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

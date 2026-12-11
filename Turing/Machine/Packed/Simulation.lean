@@ -1,6 +1,8 @@
 module
 public import Turing.Machine.Packed
 public import Turing.Machine.Simulation
+
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Turing
@@ -12,8 +14,6 @@ variable {format : RowFormat}
 /-- A terminal configuration reached after finitely many literal steps. -/
 def HaltsFrom (m : Machine format) (c : Configuration) : Prop :=
   ∃ n terminal, run m n c = some terminal ∧ step m terminal = none
-
-export Turing.Machine.Simulation (Terminates)
 
 theorem halts_iff_terminates (m : Machine format) (c : Configuration) :
     HaltsFrom m c ↔ Terminates (step m) c := by

@@ -4,13 +4,15 @@ public import Turing.Theory.I0.Iteration.Limit.CarrierLimitDiagram
 public import Turing.Theory.I0.Iteration.Hulls.HullDiagram
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -24,7 +26,7 @@ theorem Witness.classMap_fixes_naturals {height κ W X U graph : V}
 /-- The sequence computed from the first lower graph reads the exact
 finite iterate at each time when its index and parameter are fixed. -/
 theorem Witness.constructible_hull_diagram_reads {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
@@ -67,7 +69,7 @@ theorem Witness.constructible_hull_diagram_reads {height κ W X U graph history 
 
 /-- Common fixed hulls use the canonical diagram at every time. -/
 theorem Witness.constructible_fixed_hull_diagram {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (start : znth history 0 = (⟨U, graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :

@@ -14,10 +14,10 @@ namespace Berkeley_279.Search.ArithmeticTree
 open Turing.Calculus.CGB2.RegisterLayout (registers)
 open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.RegisterMachine.ModelTree
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
@@ -64,15 +64,15 @@ theorem subReachesRegsA_trans {k₀ k₁ k₂ : Fin registerDAG.size} {r₀ r₁
   rcases arithRMReaches_trans hPA (arithmeticProgram) hr1 hr2 with ⟨a, b, hr⟩
   exact (subReachesRegsA_iff hPA).mpr ⟨addA A len1 len2, a, b, hr⟩
 
-theorem subReachesRegsA_of_subExecA {u : DAGTree registerCount} {ex : DAGTree.Exit}
-    {r₀ r₁ : Fin registerCount → A} (hsub_ex : SubExecA registerDAG A u r₀ ex r₁)
+theorem subReachesRegsA_of_subExecA {u : ProgramTree registerCount} {ex : ProgramTree.Exit}
+    {r₀ r₁ : Fin registerCount → A} (hsub_ex : SubExecA registerDAG (fun _ => .halt) A u r₀ ex r₁)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some u)
+    (hsub : ProgramTree.subtree registerDAG pref = some u)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (htgt : DAGTree.exitTarget registerDAG pref ex = some tgt) :
+    (htgt : ProgramTree.exitTarget registerDAG pref ex = some tgt) :
     SubReachesRegsA A k₀ tgt r₀ r₁ := by
   cases ex with
-  | halt => simp [DAGTree.exitTarget] at htgt
+  | halt => simp [ProgramTree.exitTarget] at htgt
   | norm => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
   | brk _ => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
   | cont _ => exact (subReachesRegsA_iff hPA).mpr (hsub_ex pref k₀ hsub hloc tgt htgt)
@@ -80,22 +80,22 @@ theorem subReachesRegsA_of_subExecA {u : DAGTree registerCount} {ex : DAGTree.Ex
 
 /-- One complete loop iteration returns to the enclosing node's entry.
 The arithmetic invariant can therefore be proved independently of tree locations. -/
-theorem subReachesRegsA_nodeLoop {n : ℕ} {l r : DAGTree registerCount}
+theorem subReachesRegsA_nodeLoop {n : ℕ} {l r : ProgramTree registerCount}
     {r₀ r₁ r₂ : Fin registerCount → A}
-    (hl : SubExecA registerDAG A l r₀ .norm r₁) (hr : SubExecA registerDAG A r r₁ (.cont 1) r₂)
+    (hl : SubExecA registerDAG (fun _ => .halt) A l r₀ .norm r₁) (hr : SubExecA registerDAG (fun _ => .halt) A r r₁ (.cont 1) r₂)
     {pref : List Bool} {k₀ : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some (.node n l r))
+    (hsub : ProgramTree.subtree registerDAG pref = some (.node n l r))
     (hloc : registerDAG.locate pref 0 = some k₀.val) :
     SubReachesRegsA A k₀ k₀ r₀ r₂ := by
-  rcases DAGTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
+  rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
     ⟨rPC, hrLoc, _, hrTgt⟩
   exact subReachesRegsA_trans hPA
     (subReachesRegsA_of_subExecA hPA hl
-      (DAGTree.subtree_append_node registerDAG l r n pref hsub).1
-      (DAGTree.locate_subtree_node registerDAG l r n pref 0 k₀.val hsub hloc).1 hrTgt)
+      (ProgramTree.subtree_append_node registerDAG l r n pref hsub).1
+      (ProgramTree.locate_subtree_node registerDAG l r n pref 0 k₀.val hsub hloc).1 hrTgt)
     (subReachesRegsA_of_subExecA hPA hr
-      (DAGTree.subtree_append_node registerDAG l r n pref hsub).2 hrLoc
-      (DAGTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc))
+      (ProgramTree.subtree_append_node registerDAG l r n pref hsub).2 hrLoc
+      (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc))
 
 /-- Reachability is definable for arbitrary finite register families. -/
 theorem pa_definable1_subReachesRegsA_of_coords (k₀ tgt : Fin registerDAG.size)
@@ -185,7 +185,7 @@ theorem pa_definable1_all2' {P : A → A → A → Prop}
 register placement and uses PA induction, so it also covers nonstandard values. -/
 theorem subExecA_transfer (src dst : Fin registerCount) (different : src ≠ dst)
     (regs : Fin registerCount → A) :
-    SubExecA registerDAG A (.node 2 (.leaf (.dec src)) (.leaf (.incContinue dst 1))) regs .norm
+    SubExecA registerDAG (fun _ => .halt) A (.node 2 (.leaf (.dec src)) (.leaf (.incContinue dst 1))) regs .norm
       (Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src (zeroA A)) dst (addA A (regs dst) (regs src))) := by
   let state := fun n a => Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src n) dst a
   have defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
@@ -213,14 +213,14 @@ theorem subExecA_transfer (src dst : Fin registerCount) (different : src ≠ dst
         (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA src
           (by simp [state, Turing.RegisterMachine.write, different]))) hsub hloc htgt
     · intro n ih a
-      have dec : SubExecA registerDAG A (.leaf (.dec src)) (state (succA A n) a) .norm
+      have dec : SubExecA registerDAG (fun _ => .halt) A (.leaf (.dec src)) (state (succA A n) a) .norm
           (state n a) := by
         convert subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA (r := src) (regs := state (succA A n) a)
           (v := n) (by simp [state, Turing.RegisterMachine.write, different]) using 1
         clear hPA defined start invariant ih hsub hloc htgt
         funext i
         by_cases hs : i = src <;> by_cases hd : i = dst <;> simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
-      have inc : SubExecA registerDAG A (.leaf (.incContinue dst 1)) (state n a) (.cont 1)
+      have inc : SubExecA registerDAG (fun _ => .halt) A (.leaf (.incContinue dst 1)) (state n a) (.cont 1)
           (state n (succA A a)) := by
         convert subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst 1 (state n a) using 1
         funext i
@@ -235,7 +235,7 @@ registers vary; the invariant and finite trace construction are shared. -/
 theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
     (h₁ : src ≠ dst₁) (h₂ : src ≠ dst₂) (h₃ : dst₁ ≠ dst₂)
     (regs : Fin registerCount → A) :
-    SubExecA registerDAG A (.node 3 (.leaf (.dec src))
+    SubExecA registerDAG (fun _ => .halt) A (.node 3 (.leaf (.dec src))
       (.node 2 (.leaf (.inc dst₁)) (.leaf (.incContinue dst₂ 2)))) regs .norm
       (Turing.RegisterMachine.write (Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src (zeroA A))
         dst₁ (addA A (regs dst₁) (regs src))) dst₂ (addA A (regs dst₂) (regs src))) := by
@@ -271,7 +271,7 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
         (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA src
           (by simp [state, Turing.RegisterMachine.write, h₁, h₂]))) hsub hloc htgt
     · intro n ih a b
-      have dec : SubExecA registerDAG A (.leaf (.dec src)) (state (succA A n) a b) .norm
+      have dec : SubExecA registerDAG (fun _ => .halt) A (.leaf (.dec src)) (state (succA A n) a b) .norm
           (state n a b) := by
         convert subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA (r := src) (regs := state (succA A n) a b)
           (v := n) (by simp [state, Turing.RegisterMachine.write, h₁, h₂]) using 1
@@ -279,7 +279,7 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
         funext i
         by_cases hs : i = src <;> by_cases ha : i = dst₁ <;> by_cases hb : i = dst₂ <;>
           simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
-      have inc₁ : SubExecA registerDAG A (.leaf (.inc dst₁)) (state n a b) .norm
+      have inc₁ : SubExecA registerDAG (fun _ => .halt) A (.leaf (.inc dst₁)) (state n a b) .norm
           (state n (succA A a) b) := by
         convert subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst₁ (state n a b) using 1
         clear hPA defined start invariant ih hsub hloc htgt first second dec
@@ -288,7 +288,7 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
         · subst i
           simp only [state, Turing.RegisterMachine.write, ite_eq_right h₃, ite_true]
         · simp only [state, Turing.RegisterMachine.write, ite_eq_right hi]
-      have inc₂ : SubExecA registerDAG A (.leaf (.incContinue dst₂ 2)) (state n (succA A a) b) (.cont 2)
+      have inc₂ : SubExecA registerDAG (fun _ => .halt) A (.leaf (.incContinue dst₂ 2)) (state n (succA A a) b) (.cont 2)
           (state n (succA A a) (succA A b)) := by
         convert subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst₂ 2 (state n (succA A a) b) using 1
         funext i
@@ -300,43 +300,43 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
   simpa only [start] using run (regs src) (regs dst₁) (regs dst₂)
 
 theorem dagNd_3_zeroA (np t w a d h s2 pl : A) :
-    SubExecA registerDAG A registerNode_3 (registers np t w a d h (zeroA A) s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_3 (registers np t w a d h (zeroA A) s2 pl) .norm
       (registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨6, by decide⟩ rfl)
 
 theorem dagNd_3_succA (np t w a d h v s2 pl : A) :
-    SubExecA registerDAG A registerNode_3 (registers np t w a d h (succA A v) s2 pl) (.cont 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_3 (registers np t w a d h (succA A v) s2 pl) (.cont 1)
       (registers np t w a d h v s2 pl) := by
-  have hdec : SubExecA registerDAG A registerNode_1 (registers np t w a d h (succA A v) s2 pl) .norm
+  have hdec : SubExecA registerDAG (fun _ => .halt) A registerNode_1 (registers np t w a d h (succA A v) s2 pl) .norm
       (registers np t w a d h v s2 pl) := by
     rw [← RegisterLayout.write_6 np t w a d h (succA A v) s2 pl v]
     exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
   exact subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hdec (subExecA_continueTo (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA 2 _)
 
 theorem dagNd_5_zeroA (np t w a d h s2 pl : A) :
-    SubExecA registerDAG A registerNode_5 (registers np t w a d h (zeroA A) s2 pl) (.brk 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_5 (registers np t w a d h (zeroA A) s2 pl) (.brk 1)
       (registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide) (dagNd_3_zeroA hPA np t w a d h s2 pl)
     (subExecA_breakTo (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA 1 _)
 
 theorem dagNd_5_succA (np t w a d h v s2 pl : A) :
-    SubExecA registerDAG A registerNode_5 (registers np t w a d h (succA A v) s2 pl) (.cont 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_5 (registers np t w a d h (succA A v) s2 pl) (.cont 1)
       (registers np t w a d h v s2 pl) :=
   subExecA_nodeLeftCont (root := registerDAG) (by decide) (dagNd_3_succA hPA np t w a d h v s2 pl)
 
 theorem dagNd_6_runsA (np t w a d s2 pl : A) :
     ∀ h s1 : A,
-      (h = s1 → SubExecA registerDAG A registerNode_6 (registers np t w a d h s1 s2 pl) .norm
+      (h = s1 → SubExecA registerDAG (fun _ => .halt) A registerNode_6 (registers np t w a d h s1 s2 pl) .norm
         (registers np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
       (h ≠ s1 →
-        (∃ h' : A, SubExecA registerDAG A registerNode_6 (registers np t w a d h s1 s2 pl) (.brk 1)
+        (∃ h' : A, SubExecA registerDAG (fun _ => .halt) A registerNode_6 (registers np t w a d h s1 s2 pl) (.brk 1)
           (registers np t w a d h' (zeroA A) s2 pl)) ∨
         (∃ s1' : A, ltA A (zeroA A) s1' ∧
-          SubExecA registerDAG A registerNode_6 (registers np t w a d h s1 s2 pl) .norm
+          SubExecA registerDAG (fun _ => .halt) A registerNode_6 (registers np t w a d h s1 s2 pl) .norm
             (registers np t w a d (zeroA A) s1' s2 pl))) := by
   intro h s1
   have hle_case : ∀ n d1 : A,
-      SubExecA registerDAG A registerNode_6 (registers np t w a d n (addA A n d1) s2 pl) .norm
+      SubExecA registerDAG (fun _ => .halt) A registerNode_6 (registers np t w a d n (addA A n d1) s2 pl) .norm
         (registers np t w a d (zeroA A) d1 s2 pl) := by
     intro n d1 pref k₀ hsub hloc tgt htgt
     rw [← subReachesRegsA_iff hPA]
@@ -360,18 +360,18 @@ theorem dagNd_6_runsA (np t w a d s2 pl : A) :
     · intro m ih
       have hsucc_eq : addA A (succA A m) d1 = succA A (addA A m d1) := pa_succ_add hPA m d1
       have hdec5 :
-        SubExecA registerDAG A registerNode_0 (registers np t w a d (succA A m) (addA A (succA A m) d1) s2 pl) .norm
+        SubExecA registerDAG (fun _ => .halt) A registerNode_0 (registers np t w a d (succA A m) (addA A (succA A m) d1) s2 pl) .norm
           (registers np t w a d m (addA A (succA A m) d1) s2 pl) := by
         rw [← RegisterLayout.write_5 np t w a d (succA A m) (addA A (succA A m) d1) s2 pl m]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
-      have h5 : SubExecA registerDAG A registerNode_5 (registers np t w a d m (addA A (succA A m) d1) s2 pl) (.cont 1)
+      have h5 : SubExecA registerDAG (fun _ => .halt) A registerNode_5 (registers np t w a d m (addA A (succA A m) d1) s2 pl) (.cont 1)
           (registers np t w a d m (addA A m d1) s2 pl) := by
         rw [hsucc_eq]
         exact dagNd_5_succA hPA np t w a d m (addA A m d1) s2 pl
       have hloop := subReachesRegsA_nodeLoop hPA hdec5 h5 hsub hloc
       exact subReachesRegsA_trans hPA hloop ih
   have hgt_case : ∀ n d1 : A,
-      SubExecA registerDAG A registerNode_6 (registers np t w a d (addA A n (succA A d1)) n s2 pl) (.brk 1)
+      SubExecA registerDAG (fun _ => .halt) A registerNode_6 (registers np t w a d (addA A n (succA A d1)) n s2 pl) (.brk 1)
         (registers np t w a d d1 (zeroA A) s2 pl) := by
     intro n d1 pref k₀ hsub hloc tgt htgt
     rw [← subReachesRegsA_iff hPA]
@@ -390,7 +390,7 @@ theorem dagNd_6_runsA (np t w a d s2 pl : A) :
         (DefinableFun1.const s2) (DefinableFun1.const pl)
     refine (pa_induction hPA hP ?_ ?_) n
     · rw [pa_zero_add hPA]
-      have hdec5 : SubExecA registerDAG A registerNode_0 (registers np t w a d (succA A d1) (zeroA A) s2 pl) .norm
+      have hdec5 : SubExecA registerDAG (fun _ => .halt) A registerNode_0 (registers np t w a d (succA A d1) (zeroA A) s2 pl) .norm
           (registers np t w a d d1 (zeroA A) s2 pl) := by
         rw [← RegisterLayout.write_5 np t w a d (succA A d1) (zeroA A) s2 pl d1]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
@@ -400,7 +400,7 @@ theorem dagNd_6_runsA (np t w a d s2 pl : A) :
     · intro m ih
       have hsucc_eq : addA A (succA A m) (succA A d1) = succA A (addA A m (succA A d1)) :=
         pa_succ_add hPA m (succA A d1)
-      have hdec5 : SubExecA registerDAG A registerNode_0
+      have hdec5 : SubExecA registerDAG (fun _ => .halt) A registerNode_0
           (registers np t w a d (addA A (succA A m) (succA A d1)) (succA A m) s2 pl) .norm
           (registers np t w a d (addA A m (succA A d1)) (succA A m) s2 pl) := by
         rw [hsucc_eq,
@@ -425,7 +425,7 @@ theorem dagNd_6_runsA (np t w a d s2 pl : A) :
       rw [← hd1]; exact hgt_case s1 d1
 
 theorem dagNd_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
-    SubExecA registerDAG A registerNode_9 (registers np t w a d h s1 s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_9 (registers np t w a d h s1 s2 pl) .norm
       (registers np t w a d (zeroA A) s1 s2 pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
@@ -444,7 +444,7 @@ theorem dagNd_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
   · exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih
-    have hdec5 : SubExecA registerDAG A registerNode_0 (registers np t w a d (succA A m) s1 s2 pl) .norm
+    have hdec5 : SubExecA registerDAG (fun _ => .halt) A registerNode_0 (registers np t w a d (succA A m) s1 s2 pl) .norm
         (registers np t w a d m s1 s2 pl) := by
       rw [← RegisterLayout.write_5 np t w a d (succA A m) s1 s2 pl m]
       exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
@@ -453,7 +453,7 @@ theorem dagNd_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
     exact subReachesRegsA_trans hPA hloop ih
 
 theorem dagNd_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
-    SubExecA registerDAG A registerNode_10 (registers np t w a d h s1 s2 pl) (.brk 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_10 (registers np t w a d h s1 s2 pl) (.brk 1)
       (registers np t w a d (zeroA A) (zeroA A) s2 pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
@@ -482,31 +482,31 @@ theorem dagNd_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
     exact subReachesRegsA_trans hPA hloop (ih (zeroA A))
 
 theorem dagNd_11_runsA (np t w a d h s1 s2 pl : A) :
-    (h = s1 → SubExecA registerDAG A registerNode_11 (registers np t w a d h s1 s2 pl) .norm
+    (h = s1 → SubExecA registerDAG (fun _ => .halt) A registerNode_11 (registers np t w a d h s1 s2 pl) .norm
       (registers np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
-    (h ≠ s1 → SubExecA registerDAG A registerNode_11 (registers np t w a d h s1 s2 pl) (.brk 1)
+    (h ≠ s1 → SubExecA registerDAG (fun _ => .halt) A registerNode_11 (registers np t w a d h s1 s2 pl) (.brk 1)
       (registers np t w a d (zeroA A) (zeroA A) s2 pl)) := by
   constructor
   · intro heq
     have h6 := (dagNd_6_runsA hPA np t w a d s2 pl h s1).1 heq
-    have h7 : SubExecA registerDAG A registerNode_7 (registers np t w a d h s1 s2 pl) (.brk 1)
+    have h7 : SubExecA registerDAG (fun _ => .halt) A registerNode_7 (registers np t w a d h s1 s2 pl) (.brk 1)
         (registers np t w a d (zeroA A) (zeroA A) s2 pl) :=
       subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide) h6 (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨6, by decide⟩ rfl)
     exact subExecA_nodeLeftBrk1 (root := registerDAG) h7
   · intro hne
     rcases (dagNd_6_runsA hPA np t w a d s2 pl h s1).2 hne with ⟨h', h6⟩ | ⟨s1', hs1', h6⟩
-    · have h7 : SubExecA registerDAG A registerNode_7 (registers np t w a d h s1 s2 pl) .norm
+    · have h7 : SubExecA registerDAG (fun _ => .halt) A registerNode_7 (registers np t w a d h s1 s2 pl) .norm
           (registers np t w a d h' (zeroA A) s2 pl) :=
         subExecA_nodeLeftBrk1 (root := registerDAG) h6
       exact subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide) h7 (dagNd_10_runsA hPA np t w a d s2 pl h'
         (zeroA A))
     · rcases pa_cases hPA s1' with hzs | ⟨v', rfl⟩
       · exact absurd hzs (fun hz => pa_lt_irrefl hPA _ (hz ▸ hs1'))
-      · have hdec6 : SubExecA registerDAG A registerNode_1 (registers np t w a d (zeroA A) (succA A v') s2 pl) .norm
+      · have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_1 (registers np t w a d (zeroA A) (succA A v') s2 pl) .norm
             (registers np t w a d (zeroA A) v' s2 pl) := by
           rw [← RegisterLayout.write_6 np t w a d (zeroA A) (succA A v') s2 pl v']
           exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
-        have h7 : SubExecA registerDAG A registerNode_7 (registers np t w a d h s1 s2 pl) .norm
+        have h7 : SubExecA registerDAG (fun _ => .halt) A registerNode_7 (registers np t w a d h s1 s2 pl) .norm
             (registers np t w a d (zeroA A) v' s2 pl) :=
           subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h6 hdec6
         exact subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide) h7 (dagNd_10_runsA hPA np t w a d s2 pl
@@ -514,68 +514,68 @@ theorem dagNd_11_runsA (np t w a d h s1 s2 pl : A) :
 
 -- Helper: move/copy loops `registerNode_19`, `registerNode_26`, `registerNode_29`
 theorem dagNd_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
-    SubExecA registerDAG A registerNode_19 (registers np t w a d h s1 s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_19 (registers np t w a d h s1 s2 pl) .norm
       (registers np t w a d h (addA A s1 s2) (zeroA A) pl) := by
   convert subExecA_transfer hPA ⟨7, by decide⟩ ⟨6, by decide⟩ (by decide)
       (registers np t w a d h s1 s2 pl) using 1 <;>
     first | rfl | simp only [RegisterLayout.write_7, RegisterLayout.write_6, RegisterLayout.registers]
 
 theorem dagNd_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
-    SubExecA registerDAG A registerNode_25 (registers np t w a d h s1 s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_25 (registers np t w a d h s1 s2 pl) .norm
       (registers np t (addA A w s2) a d h s1 (zeroA A) pl) := by
   convert subExecA_transfer hPA ⟨7, by decide⟩ ⟨2, by decide⟩ (by decide)
       (registers np t w a d h s1 s2 pl) using 1 <;>
     first | rfl | simp only [RegisterLayout.write_7, RegisterLayout.write_2, RegisterLayout.registers]
 
 theorem dagNd_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
-    SubExecA registerDAG A registerNode_28 (registers np t w a d h s1 s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_28 (registers np t w a d h s1 s2 pl) .norm
       (registers np t w a d (addA A h s1) (zeroA A) s2 pl) := by
   convert subExecA_transfer hPA ⟨6, by decide⟩ ⟨5, by decide⟩ (by decide)
       (registers np t w a d h s1 s2 pl) using 1 <;>
     first | rfl | simp only [RegisterLayout.write_6, RegisterLayout.write_5, RegisterLayout.registers]
 
 theorem dagNd_16_zeroA (np t w a d h s2 pl : A) :
-    SubExecA registerDAG A registerNode_16 (registers np t w a d h (zeroA A) s2 pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_16 (registers np t w a d h (zeroA A) s2 pl) .norm
       (registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨6, by decide⟩ rfl)
 
 theorem dagNd_16_succA (np t w a d h c s2 pl : A) :
-    SubExecA registerDAG A registerNode_16 (registers np t w a d h (succA A c) s2 pl) (.cont 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_16 (registers np t w a d h (succA A c) s2 pl) (.cont 1)
       (registers np t w a d h c (succA A s2) pl) := by
-  have hdec6 : SubExecA registerDAG A registerNode_1 (registers np t w a d h (succA A c) s2 pl) .norm
+  have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_1 (registers np t w a d h (succA A c) s2 pl) .norm
       (registers np t w a d h c s2 pl) := by
     rw [← RegisterLayout.write_6 np t w a d h (succA A c) s2 pl c]
     exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
-  have hinc7 : SubExecA registerDAG A registerNode_15 (registers np t w a d h c s2 pl) (.cont 2)
+  have hinc7 : SubExecA registerDAG (fun _ => .halt) A registerNode_15 (registers np t w a d h c s2 pl) (.cont 2)
       (registers np t w a d h c (succA A s2) pl) := by
     rw [← RegisterLayout.write_7 np t w a d h c s2 pl (succA A s2)]
     exact subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨7, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hdec6 hinc7
 
 theorem dagNd_22_step_zeroA (np t w a d h s2 pl : A) :
-    SubExecA registerDAG A registerNode_22 (registers np t w a d h (zeroA A) s2 pl) (.cont 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_22 (registers np t w a d h (zeroA A) s2 pl) (.cont 1)
       (registers np t w a d h (succA A s2) (zeroA A) pl) := by
   have h16 := dagNd_16_zeroA hPA np t w a d h s2 pl
   have h19 := dagNd_19_runsA hPA np t w a d h pl (zeroA A) (zeroA A) s2
   rw [pa_zero_add hPA] at h19
-  have h20 : SubExecA registerDAG A registerNode_20 (registers np t w a d h (zeroA A) s2 pl) .norm
+  have h20 : SubExecA registerDAG (fun _ => .halt) A registerNode_20 (registers np t w a d h (zeroA A) s2 pl) .norm
       (registers np t w a d h s2 (zeroA A) pl) :=
     subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h16 h19
-  have hinc6 : SubExecA registerDAG A registerNode_21 (registers np t w a d h s2 (zeroA A) pl) (.cont 2)
+  have hinc6 : SubExecA registerDAG (fun _ => .halt) A registerNode_21 (registers np t w a d h s2 (zeroA A) pl) (.cont 2)
       (registers np t w a d h (succA A s2) (zeroA A) pl) := by
     rw [← RegisterLayout.write_6 np t w a d h s2 (zeroA A) pl (succA A s2)]
     exact subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨6, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h20 hinc6
 
 theorem dagNd_22_step_succA (np t w a d h c s2 pl : A) :
-    SubExecA registerDAG A registerNode_22 (registers np t w a d h (succA A c) s2 pl) (.cont 1)
+    SubExecA registerDAG (fun _ => .halt) A registerNode_22 (registers np t w a d h (succA A c) s2 pl) (.cont 1)
       (registers np t w a d h c (succA A s2) pl) :=
   subExecA_nodeLeftCont (root := registerDAG) (by decide)
     (subExecA_nodeLeftCont (root := registerDAG) (by decide) (dagNd_16_succA hPA np t w a d h c s2 pl))
 
 theorem dagNd_23_leA (np t a d_r h pl : A) :
     ∀ k c s2 : A, leA A k c →
-      SubExecA registerDAG A registerNode_23 (registers np t k a d_r h c s2 pl) .norm
+      SubExecA registerDAG (fun _ => .halt) A registerNode_23 (registers np t k a d_r h c s2 pl) .norm
         (registers np t (zeroA A) a d_r h (subA A c k) (addA A s2 k) pl) := by
   intro k c s2 hle pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
@@ -616,12 +616,12 @@ theorem dagNd_23_leA (np t a d_r h pl : A) :
         rcases hle' with ⟨d', hd'⟩
         exact ⟨d', pa_succ_inj hPA (by rw [← pa_succ_add hPA, hd', hc''])⟩
       have hdec2 :
-        SubExecA registerDAG A registerNode_14 (registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
+        SubExecA registerDAG (fun _ => .halt) A registerNode_14 (registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
           (registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
         rw [← RegisterLayout.write_2 np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl m]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
       have h23 :
-        SubExecA registerDAG A registerNode_22 (registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) (.cont 1)
+        SubExecA registerDAG (fun _ => .halt) A registerNode_22 (registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) (.cont 1)
           (registers np t m a d_r h c'' (succA A (cSndA A cs)) pl) := by
         rw [hc'']
         exact dagNd_22_step_succA hPA np t m a d_r h c'' (cSndA A cs) pl
@@ -641,9 +641,9 @@ theorem dagNd_23_leA (np t a d_r h pl : A) :
 
 theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : DAGTree.subtree registerDAG pref = some registerNode_23)
+    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_23)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (_htgt : DAGTree.exitTarget registerDAG pref .norm = some tgt) :
+    (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c s2 k' r1 r2 : A,
       SubReachesRegsA A k₀ tgt
         (registers np t k' a d_r h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) pl)
@@ -692,7 +692,7 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     have hadd_eq : addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1)) = succA A (cSndA A u) := by
       rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
         pa_add_zero hPA]
-    have hdec2 : SubExecA registerDAG A registerNode_14
+    have hdec2 : SubExecA registerDAG (fun _ => .halt) A registerNode_14
         (registers np t (addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1))) a d_r h (zeroA A)
           (cFstA A u) pl) .norm
         (registers np t (cSndA A u) a d_r h (zeroA A) (cFstA A u) pl) := by
@@ -711,7 +711,7 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     have hadd_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
         succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))) := by
       rw [pa_succ_add hPA, pa_add_succ hPA]
-    have hdec2 : SubExecA registerDAG A registerNode_14
+    have hdec2 : SubExecA registerDAG (fun _ => .halt) A registerNode_14
         (registers np t (addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1))) a d_r h (succA A m)
           (cFstA A u) pl) .norm
         (registers np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h (succA A m)
@@ -735,7 +735,7 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     exact subReachesRegsA_trans hPA hloop ih'
 
 theorem dagNd_23_diagA (np t a d_r h pl : A) (w : A) :
-    SubExecA registerDAG A registerNode_23 (registers np t w a d_r h (zeroA A) (zeroA A) pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_23 (registers np t w a d_r h (zeroA A) (zeroA A) pl) .norm
       (registers np t (zeroA A) a d_r h (fstC A w) (sndC A w) pl) := by
   let x := fstC A w
   let y := sndC A w
@@ -805,7 +805,7 @@ theorem dagNd_23_diagA (np t a d_r h pl : A) (w : A) :
       (addA A rem y) x y hih
 
 theorem dagNd_26_runsA (np t w a d h pl : A) :
-    SubExecA registerDAG A registerNode_26 (registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_26 (registers np t w a d h (zeroA A) (zeroA A) pl) .norm
       (registers np t (sndC A w) a d h (fstC A w) (zeroA A) pl) := by
   have h24 := dagNd_23_diagA hPA np t a d h pl w
   have h26 := dagNd_25_runsA hPA np t a d h (fstC A w) pl (zeroA A) (sndC A w)
@@ -813,7 +813,7 @@ theorem dagNd_26_runsA (np t w a d h pl : A) :
   exact subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h24 h26
 
 theorem dagNd_29_runsA (np t w a d pl : A) :
-    SubExecA registerDAG A registerNode_29 (registers np t w a d (zeroA A) (zeroA A) (zeroA A) pl) .norm
+    SubExecA registerDAG (fun _ => .halt) A registerNode_29 (registers np t w a d (zeroA A) (zeroA A) (zeroA A) pl) .norm
       (registers np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl) := by
   have h27 := dagNd_26_runsA hPA np t w a d (zeroA A) pl
   have h29 := dagNd_28_runsA hPA np t (sndC A w) a d pl (zeroA A) (fstC A w) (zeroA A)
@@ -821,9 +821,9 @@ theorem dagNd_29_runsA (np t w a d pl : A) :
   exact subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h27 h29
 
 theorem dagNd_30_runsA (np t w a d h s1 pl : A) :
-    (h = s1 → SubExecA registerDAG A registerNode_30 (registers np t w a d h s1 (zeroA A) pl) .halt
+    (h = s1 → SubExecA registerDAG (fun _ => .halt) A registerNode_30 (registers np t w a d h s1 (zeroA A) pl) .halt
       (registers np t w a d (zeroA A) (zeroA A) (zeroA A) pl)) ∧
-    (h ≠ s1 → SubExecA registerDAG A registerNode_30 (registers np t w a d h s1 (zeroA A) pl) .norm
+    (h ≠ s1 → SubExecA registerDAG (fun _ => .halt) A registerNode_30 (registers np t w a d h s1 (zeroA A) pl) .norm
       (registers np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl)) := by
   constructor
   · intro heq

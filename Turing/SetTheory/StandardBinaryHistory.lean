@@ -5,6 +5,9 @@ public import Turing.SetTheory.StandardArithmetic
 public import Turing.Machine.Binary.TapeEncoding
 public import Turing.Machine.Binary.Zipper
 
+open Turing.Encoding.Bits
+
+
 /-! The finite histories internal to the standard membership structure
 record exactly the successful transitions of the executable binary machine. -/
 
@@ -214,9 +217,3 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
       exact ⟨_, _, _, finish.1, finish.2.1, finish.2.2, by simpa only [encoded, eq] using halted⟩
 
 end Turing.SetTheory.Standard
-
-namespace Turing.Theory.ZF.Standard
-export Turing.SetTheory.Standard (
-  encodeConfiguration encodeZipper bitCons_packHalf_iff binaryStep_iff_step
-  binaryStep_iff_zipper_step haltingHistory_iff_run)
-end Turing.Theory.ZF.Standard

@@ -4,11 +4,14 @@ public import Turing.SetTheory.Forcing.Rank.LevyConditions
 public import Turing.SetTheory.Forcing.Choice
 
 public section
+
+open Turing.SetTheory.Choice (OrdinalCover)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
-open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}
@@ -18,7 +21,7 @@ variable (topIn : one ∈ Q) (top : ∀ p ∈ Q, Refines order p one)
 
 private theorem column_dense_generic {γ : Ordinal V} {X x : V} (poset : Q = levy (γ : V) X)
     (reads : ∀ p ∈ Q, ∀ q ∈ Q, Refines order p q ↔ q ⊆ p)
-    (closed : RankStatement.SuccClosed γ) (cardinal : ∀ α ∈ (γ : V), ¬∃ f ∈ (γ : V) ^ α, range f = (γ : V))
+    (closed : Turing.SetTheory.Rank.SuccClosed γ) (cardinal : ∀ α ∈ (γ : V), ¬∃ f ∈ (γ : V) ^ α, range f = (γ : V))
     (hx : x ∈ X) {i y : V} (hi : i ∈ (γ : V)) (hy : y ∈ x) :
     ∃ p, G.holds p ∧ (⟨i,x⟩ₖ : V) ∈ domain p ∧ ∃ j ∈ (γ : V), (⟨(⟨j,x⟩ₖ : V),y⟩ₖ : V) ∈ p := by
   let good (p : V) := (⟨i,x⟩ₖ : V) ∈ domain p ∧ ∃ j ∈ (γ : V), (⟨(⟨j,x⟩ₖ : V),y⟩ₖ : V) ∈ p
@@ -33,7 +36,7 @@ include topIn top in
 surjection from check γ onto each nonempty checked member of X. -/
 theorem generic_levy_column {γ : Ordinal V} {X x : V} (poset : Q = levy (γ : V) X)
     (reads : ∀ p ∈ Q, ∀ q ∈ Q, Refines order p q ↔ q ⊆ p)
-    (closed : RankStatement.SuccClosed γ) (positive : (0 : V) ∈ (γ : V))
+    (closed : Turing.SetTheory.Rank.SuccClosed γ) (positive : (0 : V) ∈ (γ : V))
     (cardinal : ∀ α ∈ (γ : V), ¬∃ f ∈ (γ : V) ^ α, range f = (γ : V))
     (hx : x ∈ X) (pop : IsNonempty x) :
     letI := generic_extension_zf trans G refl topIn top

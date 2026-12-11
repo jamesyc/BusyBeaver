@@ -6,6 +6,8 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Compiler
 open Turing.Equations.Guarded.Templates (Instruction Pattern substituteInstruction equationInstructions)
 
@@ -19,29 +21,31 @@ theorem scanMatch_append (xs ys : List Token) (word : Nat) :
   | cons tok rest ih =>
     simp only [List.cons_append,scanMatch,ih,Bool.and_assoc]
 
-def wordEffect (tokens : List Token) (s : Store) : Store :=
+def wordEffect (tokens : List Token) (s : (Store Nat Reg)) : (Store Nat Reg) :=
   let result := scanMatch tokens (s fr)
   (s.set fr result.rest).set gues (markedIf (s gues) (result.valid = true))
 
-theorem wordEffect_append (xs ys : List Token) (s : Store) :
+theorem wordEffect_append (xs ys : List Token) (s : (Store Nat Reg)) :
     wordEffect (xs++ys) s = wordEffect ys (wordEffect xs s) := by
   simp only [wordEffect,scanMatch_append]
   funext i
   by_cases a : i = fr <;> by_cases b : i = gues <;>
     simp [Store.set,a,b,fr,gues,markedIf_and,Bool.and_eq_true] <;> rfl
 
-theorem wordEffect_dict (w : List Token) (s : Store) : wordEffect w s dc = s dc := by
+theorem wordEffect_dict (w : List Token) (s : (Store Nat Reg)) : wordEffect w s dc = s dc := by
   simp [wordEffect,Store.set,fr,gues,dc]
 
 /-- A side contains literals and captures only. Its effect is the match
 against the instantiated preorder tokens. -/
-theorem side_match (is : List Instruction) (s : Store) (side : .reverse ∉ is) :
+theorem side_match (is : List Instruction) (s : (Store Nat Reg)) (side : .reverse ∉ is) :
     FrontBounds
       (wordEffect (is.flatMap (substituteInstruction (Dictionary.decode (s dc)).capture)) s)
       (instructionsEffect is s) := by
   induction is generalizing s with
   | nil =>
     constructor <;> simp [instructionsEffect,wordEffect,scanMatch,Store.set,markedIf,fr,gues,dc,lv,np]
+    intro r outside
+    simp [outside]
   | cons i rest ih =>
     have next := ih (instructionEffect i s) (fun bad => side (List.mem_cons_of_mem _ bad))
     have constant : instructionEffect i s dc = s dc := by
@@ -56,22 +60,26 @@ theorem side_match (is : List Instruction) (s : Store) (side : .reverse ∉ is) 
       | capture slot =>
         constructor <;>
           simp [instructionEffect,captureEffect,wordEffect,substituteInstruction,Store.set,
-            gues,fr,lv,dc,np,tmp,goal] <;> rfl
+            gues,fr,lv,dc,np,tmp,goal] <;> try rfl
+        intro r outside
+        simp [outside]
     let restTokens := rest.flatMap (substituteInstruction (Dictionary.decode (s dc)).capture)
     have next' : FrontBounds (wordEffect restTokens (instructionEffect i s))
         (instructionsEffect rest (instructionEffect i s)) := by
       simpa only [constant,restTokens] using next
-    have preserves (tokens : List Token) {a b : Store} (same : FrontBounds a b) :
+    have preserves (tokens : List Token) {a b : (Store Nat Reg)} (same : FrontBounds a b) :
         FrontBounds (wordEffect tokens a) (wordEffect tokens b) := by
       constructor <;> simp [wordEffect,Store.set,fr,lv,dc,np,gues,
-        same.left,same.right,same.dictionary,same.marker,same.word,same.unused]
+        same.left,same.right,same.dictionary,same.marker,same.word]
+      intro r outside
+      simpa [outside] using same.frame r outside
     have composed := (preserves restTokens first).trans next'
     simpa only [List.flatMap_cons,wordEffect_append,instructionsEffect,List.foldl_cons,restTokens] using composed
 
 theorem instructions_no_reverse (p : Pattern) : .reverse ∉ p.instructions := by
   induction p <;> simp [Pattern.instructions, List.mem_append, *]
 
-theorem pattern_match (p : Pattern) (s : Store) :
+theorem pattern_match (p : Pattern) (s : (Store Nat Reg)) :
     FrontBounds (wordEffect (p.instantiate (Dictionary.decode (s dc)).capture).tokens s)
       (instructionsEffect p.instructions s) := by
   rw [p.instantiate_instructions]
@@ -96,7 +104,7 @@ theorem frontsAccept_exact (eqn : Turing.Equations.Guarded.Templates.Equation) (
 
 /-- Read the first side, exchange the two numeric fronts, and compare
 the second side. The updated marker still needs the residual equality. -/
-theorem row_fronts (eqn : Turing.Equations.Guarded.Templates.Equation) (s : Store) :
+theorem row_fronts (eqn : Turing.Equations.Guarded.Templates.Equation) (s : (Store Nat Reg)) :
     let dict := Dictionary.decode (s dc)
     let a := scanMatch (eqn.1.instantiate dict.capture).tokens (s fr)
     let b := scanMatch (eqn.2.instantiate dict.capture).tokens (s lv)

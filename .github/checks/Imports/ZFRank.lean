@@ -1,10 +1,12 @@
 module
 import Turing.SetTheory.Membership.ZFRank
 
+open Turing.Logic.Membership
+
 set_option warningAsError true in
 assert_not_imported Turing.SetTheory.Square.SquareAxioms Turing.SetTheory.ClassModel
   Turing.Equations.ClassAlgebra Turing.RelationAlgebra.Representation
-  Turing.Theory.I3.Axiom Turing.Theory.I0 Turing.Logic.ModelOperations Turing.Logic.SatisfactionSemantics
+  Turing.Theory.I3.NamedModels Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.Membership.ZFC Turing.Logic.SatisfactionSemantics
 
 open Turing.Logic.FirstOrder Turing.SetTheory.Membership
 
@@ -13,7 +15,7 @@ example {V : Type} {E : V → V → Prop} (model : ZFModel E)
   allPowers_exists (model.operations env) model.pureSchemas.replacement graph
 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E)
-    (env : Nat → V) (a b : V) : ∃ p, Internal.Pair E a b p :=
+    (env : Nat → V) (a b : V) : ∃ p, Turing.SetTheory.Arithmetic.Pair E a b p :=
   let ops := model.operations env
   ⟨ops.pair a b, ops.mem_pair a b⟩
 

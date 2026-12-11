@@ -1,6 +1,8 @@
 module
 public import I0_387.Arithmetic.Control
 
+open Turing.RegisterMachine (write)
+
 /-! Arithmetic induction for register loops. The predicate `At` denotes an
 actual literal tape trace through a checked finite control relation. -/
 @[expose] public section
@@ -10,7 +12,7 @@ open I0_387Native.Physical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {nodes : List (Nat × Nat)} {p : Program Nat}
+variable {nodes : List (Nat × Nat)} {p : Program Nat Nat}
 variable (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
 
 def scaled (r delta : Store V) (n : V) : Store V := fun i => r i + n * delta i
@@ -29,7 +31,7 @@ def scaled (r delta : Store V) (n : V) : Store V := fun i => r i + n * delta i
 include closed
 
 theorem At.accumulate {start : V} {entry body exit src : Nat} {r delta : Store V}
-    (here : At nodes start entry r) (test : p entry = some (.dec src body exit))
+    (here : At nodes start entry r) (test : p entry = some (.dec src exit body))
     (unchanged : delta src = 0)
     (loop : ∀ s, At nodes start body s → At nodes start entry (scaled s delta 1)) :
     At nodes start exit (write (scaled r delta (r src)) src 0) := by
@@ -56,7 +58,7 @@ theorem At.accumulate {start : V} {entry body exit src : Nat} {r delta : Store V
   simpa only [states,Arithmetic.sub_self] using arrived.decrement_zero closed test exhausted
 
 theorem At.transfer {start : V} {entry body exit src dst : Nat} {r : Store V}
-    (here : At nodes start entry r) (test : p entry = some (.dec src body exit))
+    (here : At nodes start entry r) (test : p entry = some (.dec src exit body))
     (inc : p body = some (.inc dst entry)) (distinct : src ≠ dst) :
     At nodes start exit (write (write r src 0) dst (r dst+r src)) := by
   let delta (i : Nat) : V := if i = dst then 1 else 0
@@ -72,7 +74,7 @@ theorem At.transfer {start : V} {entry body exit src dst : Nat} {r : Store V}
   exact update ▸ complete
 
 theorem At.drain {start : V} {entry exit src : Nat} {r : Store V}
-    (here : At nodes start entry r) (test : p entry = some (.dec src entry exit)) :
+    (here : At nodes start entry r) (test : p entry = some (.dec src exit entry)) :
     At nodes start exit (write r src 0) := by
   have unchanged (s : Store V) (n : V) : scaled s (fun _ => 0) n = s := by funext i; simp [scaled]
   have complete := here.accumulate closed test (delta := fun _ => 0) rfl
@@ -80,7 +82,7 @@ theorem At.drain {start : V} {entry exit src : Nat} {r : Store V}
   simpa only [unchanged] using complete
 
 theorem At.duplicate {start : V} {entry first second exit src a b : Nat} {r : Store V}
-    (here : At nodes start entry r) (test : p entry = some (.dec src first exit))
+    (here : At nodes start entry r) (test : p entry = some (.dec src exit first))
     (incA : p first = some (.inc a second)) (incB : p second = some (.inc b entry))
     (sa : src ≠ a) (sb : src ≠ b) (ab : a ≠ b) :
     At nodes start exit (write (write (write r src 0) a (r a+r src)) b (r b+r src)) := by

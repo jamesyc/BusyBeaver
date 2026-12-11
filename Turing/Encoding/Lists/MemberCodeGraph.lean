@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Lists.MemberStepGraph
+
+open Turing.Encoding.Lists (memberHistory memberStepGraph memberStepGraph_eval modelMemberCode modelMember_step)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -26,8 +28,3 @@ lemma memberCodeGraph_eval (z x n : M) : memberCodeGraph.val.Evalb ![z,x,n] ↔ 
  rfl
 
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (modelMemberCode_boolean memberCodeGraph memberCodeGraph_eval)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

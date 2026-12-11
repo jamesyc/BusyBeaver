@@ -4,13 +4,16 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.SetAssignments (At_definable atDef at_iff_mem_kpair)
+open Turing.SetTheory.Coding.SetAssignments (At_definable at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -25,8 +28,8 @@ domain is enumerated by the original carrier. -/
 
 theorem mapAt_definable_with_measure (X : V) : ℒₛₑₜ-relation₃[V] (MapAt X) := by
   let args : Fin 4 → SetTheorySemiterm V 3 := ![&X, #0, #1, #2]
-  refine ⟨(Rew.embSubsts args) ▹ I0Theory.ultrapowerEmbeddingDef, fun v => ?_⟩
-  change ((Rew.embSubsts args) ▹ I0Theory.ultrapowerEmbeddingDef).Eval v id ↔ MapAt X (v 0) (v 1) (v 2)
+  refine ⟨(Rew.embSubsts args) ▹ Turing.Theory.I0.ultrapowerEmbeddingDef, fun v => ?_⟩
+  change ((Rew.embSubsts args) ▹ Turing.Theory.I0.ultrapowerEmbeddingDef).Eval v id ↔ MapAt X (v 0) (v 1) (v 2)
   rw [Semiformula.eval_embSubsts]
   have values : Semiterm.val v id ∘ args = ![X, v 0, v 1, v 2] := by
     simp [args, Matrix.comp_vecCons', Matrix.vec_single_eq_const, Function.comp_def]
@@ -34,7 +37,7 @@ theorem mapAt_definable_with_measure (X : V) : ℒₛₑₜ-relation₃[V] (MapA
 
 private theorem restricts_definable_with_measure (X : V) : ℒₛₑₜ-relation₄[V] (Restricts X) := by
   let args : Fin 5 → SetTheorySemiterm V 4 := ![&X, #0, #1, #2, #3]
-  refine ⟨(Rew.embSubsts args) ▹ I0Theory.ultrapowerRestrictionDef, fun v => ?_⟩
+  refine ⟨(Rew.embSubsts args) ▹ Turing.Theory.I0.ultrapowerRestrictionDef, fun v => ?_⟩
   rw [Semiformula.eval_embSubsts]
   have values : Semiterm.val v id ∘ args = ![X, v 0, v 1, v 2, v 3] := by
     simp [args, Matrix.comp_vecCons', Matrix.vec_single_eq_const, Function.comp_def]
@@ -87,7 +90,7 @@ theorem Witness.next_on_chart (w : Witness height κ W X U graph)
 /-- The proper seed witnesses membership in the image of some
 constructible carrier-enumerated set for every point of the class. -/
 theorem Witness.in_image_of_carrier_chart (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
     ∃ f : Representative X, a ∈ w.classMap (range f.graph) := by
   obtain ⟨f, atA⟩ := w.proper_seed_generates closed a
   have imageFn := w.classMap_function f.class_function
@@ -106,7 +109,7 @@ private theorem tupleValues_defines :
 /-- One image domain contains every entry of an internally finite
 tuple. Encode all coordinates using the carrier and its natural numbers. -/
 theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) {a square : Point}
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) {a square : Point}
     (sequence : Seq a) (finite : lh a ∈ (ω : Point)) (naturals : (ω : Point) ⊆ C)
     (squareFn : square ∈ (C ×ˢ C) ^ C) (squareOnto : range square = C ×ˢ C) :
     ∃ f : Representative X, range a ⊆ w.classMap (range f.graph) := by
@@ -120,10 +123,10 @@ theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
     exact mem_prod_iff.mpr ⟨t, ht, i, naturals _ hi, rfl⟩
   have base : (⟨(0 : Point), (0 : Point)⟩ₖ : Point) ∈ C ×ˢ N :=
     mem_prod_iff.mpr ⟨0, naturals _ zero_mem_ω, 0, zero_mem_ω, rfl⟩
-  obtain ⟨r, rFn, rOnto⟩ := Turing.SetTheory.Graphs.DefinableClosure.subset_retraction sub ⟨_, base⟩
+  obtain ⟨r, rFn, rOnto⟩ := Turing.SetTheory.Choice.subset_retraction sub ⟨_, base⟩
   let chart := compose square r
   have chartFn : chart ∈ (C ×ˢ N) ^ C := compose_function squareFn rFn
-  have chartOnto : range chart = C ×ˢ N := Turing.SetTheory.Graphs.DefinableClosure.compose_onto rFn squareOnto rOnto
+  have chartOnto : range chart = C ×ˢ N := Turing.SetTheory.Choice.compose_onto rFn squareOnto rOnto
   let entryAt (z : Point) := znth (value p.graph (kpair.π₁ z)) (kpair.π₂ z)
   have defined : ℒₛₑₜ-function₁ entryAt := by unfold entryAt; definability
   let h := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (C ×ˢ N) entryAt defined
@@ -143,7 +146,7 @@ theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
   rw [w.classMap_carrier, fixed] at mapped
   let q := compose chart h
   have qFn : q ∈ range h ^ C := compose_function chartFn hFn
-  have rangeAt : range q = range h := Turing.SetTheory.Graphs.DefinableClosure.compose_onto hFn chartOnto rfl
+  have rangeAt : range q = range h := Turing.SetTheory.Choice.compose_onto hFn chartOnto rfl
   let f : Representative X :=
     ⟨q, mem_function_range_of_mem_function ((class_function_iff q C (range h)).mp qFn)⟩
   refine ⟨f, fun y hy => ?_⟩
@@ -159,7 +162,7 @@ theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
   rwa [rangeAt]
 
 theorem Witness.next_value_exists (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
     ∃ b : Point, NextMapAt X U a.val b.val := by
   obtain ⟨f, inside⟩ := w.in_image_of_carrier_chart closed a
   let D := range f.graph
@@ -185,7 +188,7 @@ private theorem Witness.next_value_data (w : Witness height κ W X U graph) {a b
 /-- The image restrictions agree on overlap. Pull the overlap back to
 the intersection of the two original carrier-enumerated domains. -/
 theorem Witness.next_value_unique (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) {a b c : V}
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) {a b c : V}
     (first : NextMapAt X U a b) (second : NextMapAt X U a c) : b = c := by
   obtain ⟨p, g, T, pFn, original, inP, atB⟩ := w.next_value_data first
   obtain ⟨q, h, T', qFn, another, inQ, atC⟩ := w.next_value_data second
@@ -202,10 +205,10 @@ theorem Witness.next_value_unique (w : Witness height κ W X U graph)
     (SetTheoryMap.relation w.classMap_elementary nonemptyDef ![J]).mpr ⟨x, inJ⟩
   have left : J ⊆ D := fun t ht => (mem_inter_iff.mp ht).1
   have right : J ⊆ F := fun t ht => (mem_inter_iff.mp ht).2
-  obtain ⟨r, rFn, rOnto⟩ := Turing.SetTheory.Graphs.DefinableClosure.subset_retraction left inhabited
+  obtain ⟨r, rFn, rOnto⟩ := Turing.SetTheory.Choice.subset_retraction left inhabited
   let chart := compose p r
   have chartFn : chart ∈ J ^ C := compose_function pFn rFn
-  have chartOnto : range chart = J := Turing.SetTheory.Graphs.DefinableClosure.compose_onto rFn rfl rOnto
+  have chartOnto : range chart = J := Turing.SetTheory.Choice.compose_onto rFn rfl rOnto
   have outerOnto : range chart.val = J.val := (class_range_val chart).symm.trans (congrArg Subtype.val chartOnto)
   obtain ⟨B, k, known, restricts⟩ := w.covered_restriction closed chart.property
     ((class_function_iff chart C J).mp chartFn) outerOnto
@@ -225,7 +228,7 @@ theorem Witness.next_value_unique (w : Witness height κ W X U graph)
 
 /-- The next map intertwines the original embedding with its square. -/
 theorem Witness.next_value_commutes (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (a : Point) :
     NextMapAt X U (w.classMap a).val (w.classMap (w.classMap a)).val := by
   let f := Representative.constant a
   let D := range f.graph
@@ -248,7 +251,7 @@ theorem Witness.next_value_commutes (w : Witness height κ W X U graph)
 /-- The image of the old lower graph is the restriction of the next
 map to the lower rank. It belongs to the constructible class. -/
 theorem Witness.next_seed_graph (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ seed : V, RelativeConstructible X seed ∧ MapAt X U graph seed ∧ seed ∈ W ^ W ∧
       ∀ x ∈ W, ∀ y, At E seed x y ↔ NextMapAt X U x y := by
   let D := ⋃ˢ C
@@ -256,14 +259,14 @@ theorem Witness.next_seed_graph (w : Witness height κ W X U graph)
   let q := w.classMap s
   have name : D.val = W := w.lowerPoint_val
   have fixed : w.classMap D = D := w.classMap_lower
-  have transitive : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have sub : D ⊆ C := by
     apply (class_subset_iff D C).mpr
     rw [name]
     exact transitive.transitive W (w.carrier_eq_power_lower.symm ▸ self_mem_power W)
   have hit : κ ∈ D.val := name.symm ▸ w.moves_lower.1
   have inhabited : IsNonempty D := ⟨⟨κ, class_mem D.property hit⟩, hit⟩
-  obtain ⟨p, pFn, onto⟩ := Turing.SetTheory.Graphs.DefinableClosure.subset_retraction sub inhabited
+  obtain ⟨p, pFn, onto⟩ := Turing.SetTheory.Choice.subset_retraction sub inhabited
   have chartFn : p ∈ range p ^ C := onto.symm ▸ pFn
   have before : Restricts X U (range p).val W s.val := by
     rw [onto, name]
@@ -300,7 +303,7 @@ end Class
 /-- Separate the next measure on the constructible subsets of the
 carrier, using the next map and the image of the lower graph. -/
 theorem Witness.next_measure_candidate {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     ∃ seed μ : V, seed ∈ X ∧ RelativeConstructible X seed ∧ MapAt X U graph seed ∧
       ∀ A, A ∈ μ ↔ A ⊆ X ∧ RelativeConstructible X A ∧ ∃ B, NextMapAt X U A B ∧ seed ∈ B := by
   obtain ⟨seed, ⟨known, mapped⟩, _⟩ := w.class_image w.proper

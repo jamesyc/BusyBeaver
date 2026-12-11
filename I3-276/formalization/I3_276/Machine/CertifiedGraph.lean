@@ -8,6 +8,7 @@ public import I3_276.Machine.Ranges.Part4
 public import I3_276.Machine.Ranges.Part5
 public import I3_276.Machine.Ranges.Part6
 public import I3_276.Machine.Ranges.Part7
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open I3_276.Shared

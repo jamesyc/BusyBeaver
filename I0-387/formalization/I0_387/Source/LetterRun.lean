@@ -4,25 +4,27 @@ import all Init.Data.Array.Set
 import all Init.Data.Nat.Control
 import all Init.Data.Char.Basic
 
+open Turing.RegisterMachine (write)
+
 /-! Contracts for the complete local code of every letter. One induction over
 the debited counter proves all clear, transfer, duplicate, and scale loops. -/
 @[expose] public section
 namespace I0_387.Source.CounterMacros
 open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
 
-def bump (s : Store) (r : Nat) := write s r (s r + 1)
-def addList (s : Store) (js : List Nat) : Store := fun i => s i + js.count i
+def bump (s : (Store Nat)) (r : Nat) := write s r (s r + 1)
+def addList (s : (Store Nat)) (js : List Nat) : (Store Nat) := fun i => s i + js.count i
 
-def consume (s : Store) (r : Nat) (js : List Nat) : Store := fun i =>
+def consume (s : (Store Nat)) (r : Nat) (js : List Nat) : (Store Nat) := fun i =>
   if i = r then 0 else s i + js.count i * s r
 
-def incrementsTo (p : Program Nat) : List Nat → Nat → Option Nat
+def incrementsTo (p : Program Nat Nat) : List Nat → Nat → Option Nat
   | [], pc => some pc
   | j :: js, pc => do
     let .inc i next ← p pc | none
     if i == j then incrementsTo p js next else none
 
-private theorem add_cons (s : Store) (j : Nat) (js : List Nat) :
+private theorem add_cons (s : (Store Nat)) (j : Nat) (js : List Nat) :
     addList (bump s j) js = addList s (j :: js) := by
   funext i
   by_cases h : i = j
@@ -30,7 +32,7 @@ private theorem add_cons (s : Store) (j : Nat) (js : List Nat) :
   · have hh : j ≠ i := Ne.symm h
     simp [addList,bump,write,h,hh]
 
-theorem incrementsTo_sound {p pc endPC js} (ok : incrementsTo p js pc = some endPC) (s : Store) :
+theorem incrementsTo_sound {p pc endPC js} (ok : incrementsTo p js pc = some endPC) (s : (Store Nat)) :
     Runs p pc s endPC (addList s js) := by
   induction js generalizing pc s with
   | nil =>
@@ -50,15 +52,15 @@ theorem incrementsTo_sound {p pc endPC js} (ok : incrementsTo p js pc = some end
         exact (Runs.step row (by rfl : nextState (.inc r next) s = some (next,bump s r))).trans (ih ok _)
       | _ => simp [incrementsTo,row] at ok
 
-def loopEnd (p : Program Nat) (r : Nat) (js : List Nat) (pc : Nat) : Option Nat := do
-  let .dec k yes no ← p pc | none
+def loopEnd (p : Program Nat Nat) (r : Nat) (js : List Nat) (pc : Nat) : Option Nat := do
+  let .dec k no yes ← p pc | none
   if k == r && !(js.contains r) && incrementsTo p js yes == some pc then some no else none
 
-private def frame (s : Store) (r : Nat) (js : List Nat) (n k : Nat) : Store := fun i =>
+private def frame (s : (Store Nat)) (r : Nat) (js : List Nat) (n k : Nat) : (Store Nat) := fun i =>
   if i = r then n else s i + js.count i * k
 
-private theorem loop_run {p pc yes no r js} (row : p pc = some (.dec r yes no))
-    (back : incrementsTo p js yes = some pc) (disjoint : r ∉ js) (s : Store) (n k : Nat) :
+private theorem loop_run {p pc yes no r js} (row : p pc = some (.dec r no yes))
+    (back : incrementsTo p js yes = some pc) (disjoint : r ∉ js) (s : (Store Nat)) (n k : Nat) :
     Runs p pc (frame s r js n k) no (frame s r js 0 (k+n)) := by
   induction n generalizing k with
   | zero => exact .step row (by simp [nextState, frame])
@@ -77,13 +79,13 @@ private theorem loop_run {p pc yes no r js} (row : p pc = some (.dec r yes no))
     rw [filled] at move
     simpa only [Nat.add_succ, Nat.succ_add] using (debit.trans move).trans (ih (k+1))
 
-theorem loopEnd_sound {p r js pc y} (ok : loopEnd p r js pc = some y) (s : Store) :
+theorem loopEnd_sound {p r js pc y} (ok : loopEnd p r js pc = some y) (s : (Store Nat)) :
     Runs p pc s y (consume s r js) := by
   cases row : p pc with
   | none => simp [loopEnd,row] at ok
   | some instr =>
     cases instr with
-    | dec k yes no =>
+    | dec k no yes =>
       simp [loopEnd,row] at ok
       obtain ⟨⟨⟨rfl,disjoint⟩,back⟩,rfl⟩ := ok
       have same : frame s k js (s k) 0 = s := by
@@ -100,7 +102,7 @@ inductive Atom where
   | split
   deriving DecidableEq, Repr
 
-def Atom.effect (s : Store) : Atom → Store
+def Atom.effect (s : (Store Nat)) : Atom → (Store Nat)
   | .add r => bump s r
   | .loop r credits => consume s r credits
   | .pair => embed pairSlots s ⟨0,0,s 7 + Turing.Encoding.Pairing.Cantor.pair (s 1) (s 6)⟩
@@ -111,11 +113,11 @@ def resolve (c : Char) (pc : Nat) : Atom → Option Nat
   | .add r => incrementsTo (code c) [r] pc
   | .loop r js => loopEnd (code c) r js pc
   | .pair => do
-    let .dec _ _ e ← code c (pc+4) | none
+    let .dec _ e _ ← code c (pc+4) | none
     if pairRows c pc e then some e else none
   | .split => if splitRows c pc then some (pc-2) else none
 
-private theorem embed_self (m : Slots) (s : Store) :
+private theorem embed_self (m : Slots) (s : (Store Nat)) :
     embed m s ⟨s m.a,s m.b,s m.c⟩ = s := by
   funext i; simp only [embed]; split <;> rename_i h
   · rw [h]
@@ -123,7 +125,7 @@ private theorem embed_self (m : Slots) (s : Store) :
     · rw [k]
     · split <;> simp_all
 
-theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : Store) :
+theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : (Store Nat)) :
     Runs (code c) pc s y (op.effect s) := by
   cases op with
   | add r =>
@@ -139,7 +141,7 @@ theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : Store) :
     | none => simp [resolve,row] at ok
     | some instr =>
       cases instr with
-      | dec j p e =>
+      | dec j e p =>
         by_cases h : pairRows c pc e <;> simp [resolve,row,h] at ok
         subst y
         obtain ⟨r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩ := h
@@ -185,7 +187,7 @@ def route (c : Char) : Nat → List Atom → Option Nat
   | pc, [] => some pc
   | pc, op :: rest => do route c (← resolve c pc op) rest
 
-theorem route_sound {c pc dest ops} (ok : route c pc ops = some dest) (s : Store) :
+theorem route_sound {c pc dest ops} (ok : route c pc ops = some dest) (s : (Store Nat)) :
     Runs (code c) pc s dest (ops.foldl Atom.effect s) := by
   induction ops generalizing pc s with
   | nil =>
@@ -221,7 +223,7 @@ theorem starts_before_exit {c pc} (supported : c ∈ alphabet.toList) (hs : star
   omega
 
 theorem letter_run {c pc g} (verified : checks c) (entry : start c = some pc)
-    (h : glyph c = some g) (s : Store) :
+    (h : glyph c = some g) (s : (Store Nat)) :
     Runs (code c) pc s MacroProgram.exit (g.atoms.foldl Atom.effect s) := by
   apply route_sound
   simpa [checks,entry,h] using verified

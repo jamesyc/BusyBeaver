@@ -7,7 +7,9 @@ open Turing
 
 namespace Turing.Compiler
 
-theorem Executes.deterministic {p : Program} {s t u : Store} {out flow : Flow}
+variable {Reg : Type} [DecidableEq Reg]
+
+theorem Executes.deterministic {p : (Program Reg)} {s t u : (Store Nat Reg)} {out flow : Flow}
     (h : Executes p s out t) (k : Executes p s flow u) : out = flow ∧ t = u := by
   induction h generalizing flow u with
   | instruction op s =>
@@ -52,7 +54,7 @@ theorem Executes.deterministic {p : Program} {s t u : Store} {out flow : Flow}
 
 namespace Source
 
-variable {s t after : Store} {r : Register} {body : Program} {out : Flow}
+variable {s t after : (Store Nat Reg)} {r : Reg} {body : (Program Reg)} {out : Flow}
 
 theorem dec_zero (h : s r = 0) : Executes (dec r) s (.escape 0) s := by
   simpa only [dec, Op.effect, h, ↓reduceIte] using Executes.instruction (.decNZ r) s
@@ -60,54 +62,54 @@ theorem dec_zero (h : s r = 0) : Executes (dec r) s (.escape 0) s := by
 theorem dec_pos (h : s r ≠ 0) : Executes (dec r) s .normal (s.set r (s r - 1)) := by
   simpa only [dec, Op.effect, h, ↓reduceIte] using Executes.instruction (.decNZ r) s
 
-theorem run_inc (r : Register) (s : Store) : Executes (inc r) s .normal (s.set r (s r + 1)) :=
+theorem run_inc (r : Reg) (s : (Store Nat Reg)) : Executes (inc r) s .normal (s.set r (s r + 1)) :=
   .instruction _ _
 
-theorem run_break (n : Nat) (s : Store) :
+theorem run_break (n : Nat) (s : (Store Nat Reg)) :
     Executes (break_ (n + 1)) s (.escape n) s := .instruction _ _
 
-theorem run_continue (n : Nat) (s : Store) :
+theorem run_continue (n : Nat) (s : (Store Nat Reg)) :
     Executes (continue_ n) s (.repeatAt n) s := .instruction _ _
 
-theorem run_halt (s : Store) : Executes halt s .halt s := .instruction _ _
+theorem run_halt (s : (Store Nat Reg)) : Executes halt s .halt s := .instruction _ _
 
-theorem then_normal {p q : Program} (h : Executes p s .normal t) (k : Executes q t .normal after) :
+theorem then_normal {p q : (Program Reg)} (h : Executes p s .normal t) (k : Executes q t .normal after) :
     Executes (.seq p q) s .normal after := .rightExit h k rfl
 
-theorem then_halt {p q : Program} (h : Executes p s .normal t) (k : Executes q t .halt after) :
+theorem then_halt {p q : (Program Reg)} (h : Executes p s .normal t) (k : Executes q t .halt after) :
     Executes (.seq p q) s .halt after := .rightExit h k rfl
 
-theorem ifPositive_zero (h : s r = 0) : Executes (ifPositive r body) s .normal s :=
+theorem decrementIfPositive_zero (h : s r = 0) : Executes (decrementIfPositive r body) s .normal s :=
   .leftExit (dec_zero h) rfl
 
-theorem ifPositive_pos_normal (h : s r ≠ 0) (run : Executes body (s.set r (s r - 1)) .normal t) :
-    Executes (ifPositive r body) s .normal t :=
+theorem decrementIfPositive_pos_normal (h : s r ≠ 0) (run : Executes body (s.set r (s r - 1)) .normal t) :
+    Executes (decrementIfPositive r body) s .normal t :=
   then_normal (dec_pos h) run
 
-theorem ifPositive_pos_halt (h : s r ≠ 0) (run : Executes body (s.set r (s r - 1)) .halt t) :
-    Executes (ifPositive r body) s .halt t :=
+theorem decrementIfPositive_pos_halt (h : s r ≠ 0) (run : Executes body (s.set r (s r - 1)) .halt t) :
+    Executes (decrementIfPositive r body) s .halt t :=
   then_halt (dec_pos h) run
 
-theorem ifZero_pos (h : s r ≠ 0) : Executes (ifZero r body) s .normal (s.set r (s r - 1)) :=
+theorem ifZeroElseDecrement_pos (h : s r ≠ 0) : Executes (ifZeroElseDecrement r body) s .normal (s.set r (s r - 1)) :=
   .leftExit (.rightExit (dec_pos h) (run_break 0 _) rfl) rfl
 
-theorem ifZero_zero_normal (h : s r = 0) (run : Executes body s .normal t) :
-    Executes (ifZero r body) s .normal t :=
+theorem ifZeroElseDecrement_zero_normal (h : s r = 0) (run : Executes body s .normal t) :
+    Executes (ifZeroElseDecrement r body) s .normal t :=
   then_normal (.leftExit (dec_zero h) rfl) run
 
-theorem ifZero_zero_halt (h : s r = 0) (run : Executes body s .halt t) :
-    Executes (ifZero r body) s .halt t :=
+theorem ifZeroElseDecrement_zero_halt (h : s r = 0) (run : Executes body s .halt t) :
+    Executes (ifZeroElseDecrement r body) s .halt t :=
   then_halt (.leftExit (dec_zero h) rfl) run
 
-theorem whilePositive_zero (h : s r = 0) : Executes (whilePositive r body) s .normal s :=
+theorem whileDecrementing_zero (h : s r = 0) : Executes (whileDecrementing r body) s .normal s :=
   .leftExit (dec_zero h) rfl
 
-theorem whilePositive_pos (h : s r ≠ 0)
-    (first : Executes body (s.set r (s r - 1)) .normal t) (rest : Executes (whilePositive r body) t out after) :
-    Executes (whilePositive r body) s out after :=
+theorem whileDecrementing_pos (h : s r ≠ 0)
+    (first : Executes body (s.set r (s r - 1)) .normal t) (rest : Executes (whileDecrementing r body) t out after) :
+    Executes (whileDecrementing r body) s out after :=
   .reenter (dec_pos h) (.rightExit first (run_continue 1 _) rfl) rest
 
-theorem run_clear (r : Register) (s : Store) : Executes (clear r) s .normal (s.set r 0) := by
+theorem run_clear (r : Reg) (s : (Store Nat Reg)) : Executes (clear r) s .normal (s.set r 0) := by
   generalize h : s r = n
   induction n generalizing s with
   | zero =>
@@ -122,12 +124,12 @@ theorem run_clear (r : Register) (s : Store) : Executes (clear r) s .normal (s.s
 
 /-- A list of normal command steps, before choosing the compiler's
 binary association of the instructions. -/
-inductive LineRuns : List Program → Store → Store → Prop where
-  | nil {start : Store} : LineRuns [] start start
-  | cons {p : Program} {ps : List Program} {start middle finish : Store} :
+inductive LineRuns : List (Program Reg) → (Store Nat Reg) → (Store Nat Reg) → Prop where
+  | nil {start : (Store Nat Reg)} : LineRuns [] start start
+  | cons {p : (Program Reg)} {ps : List (Program Reg)} {start middle finish : (Store Nat Reg)} :
     Executes p start .normal middle → LineRuns ps middle finish → LineRuns (p :: ps) start finish
 
-theorem LineRuns.block {ps : List Program} (runs : LineRuns ps s t) :
+theorem LineRuns.block {ps : List (Program Reg)} (runs : LineRuns ps s t) :
     Executes (Source.block ps) s .normal t := by
   induction runs with
   | nil => exact .instruction _ _
@@ -136,7 +138,7 @@ theorem LineRuns.block {ps : List Program} (runs : LineRuns ps s t) :
     | nil => cases rest; exact first
     | cons q qs => exact then_normal first ih
 
-theorem LineRuns.append {xs ys : List Program} (h : LineRuns xs s t) (k : LineRuns ys t after) :
+theorem LineRuns.append {xs ys : List (Program Reg)} (h : LineRuns xs s t) (k : LineRuns ys t after) :
     LineRuns (xs ++ ys) s after := by
   induction h with
   | nil => exact k
@@ -145,8 +147,8 @@ theorem LineRuns.append {xs ys : List Program} (h : LineRuns xs s t) (k : LineRu
 end Source
 namespace Source
 
-theorem LineRuns.finish {ps : List Program} {s t : Store} (before : LineRuns ps s t)
-    {p : Program} {out : Flow} {finish : Store} (after : Executes p t out finish)
+theorem LineRuns.finish {ps : List (Program Reg)} {s t : (Store Nat Reg)} (before : LineRuns ps s t)
+    {p : (Program Reg)} {out : Flow} {finish : (Store Nat Reg)} (after : Executes p t out finish)
     (proper : out.fromRight = some out) : Executes (Source.block (ps ++ [p])) s out finish := by
   induction before with
   | nil => exact after
@@ -160,28 +162,9 @@ theorem LineRuns.finish {ps : List Program} {s t : Store} (before : LineRuns ps 
       rw [shape] at tail
       exact .rightExit h tail proper
 
-theorem store_ext {V : Type} (s t : Store V)
-    (h0 : s 0 = t 0) (h1 : s 1 = t 1) (h2 : s 2 = t 2) (h3 : s 3 = t 3)
-    (h4 : s 4 = t 4) (h5 : s 5 = t 5) (h6 : s 6 = t 6) (h7 : s 7 = t 7)
-    (h8 : s 8 = t 8) (h9 : s 9 = t 9) (h10 : s 10 = t 10) (h11 : s 11 = t 11) : s = t := by
-  funext i
-  have b := i.isLt
-  rcases (show i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 ∨
-      i.val = 4 ∨ i.val = 5 ∨ i.val = 6 ∨ i.val = 7 ∨ i.val = 8 ∨
-      i.val = 9 ∨ i.val = 10 ∨ i.val = 11 by omega) with
-    h | h | h | h | h | h | h | h | h | h | h | h
-  · exact (show (0 : Register) = i from (show i = (0 : Register) from Fin.ext h).symm) ▸ h0
-  · exact (show (1 : Register) = i from (show i = (1 : Register) from Fin.ext h).symm) ▸ h1
-  · exact (show (2 : Register) = i from (show i = (2 : Register) from Fin.ext h).symm) ▸ h2
-  · exact (show (3 : Register) = i from (show i = (3 : Register) from Fin.ext h).symm) ▸ h3
-  · exact (show (4 : Register) = i from (show i = (4 : Register) from Fin.ext h).symm) ▸ h4
-  · exact (show (5 : Register) = i from (show i = (5 : Register) from Fin.ext h).symm) ▸ h5
-  · exact (show (6 : Register) = i from (show i = (6 : Register) from Fin.ext h).symm) ▸ h6
-  · exact (show (7 : Register) = i from (show i = (7 : Register) from Fin.ext h).symm) ▸ h7
-  · exact (show (8 : Register) = i from (show i = (8 : Register) from Fin.ext h).symm) ▸ h8
-  · exact (show (9 : Register) = i from (show i = (9 : Register) from Fin.ext h).symm) ▸ h9
-  · exact (show (10 : Register) = i from (show i = (10 : Register) from Fin.ext h).symm) ▸ h10
-  · exact (show (11 : Register) = i from (show i = (11 : Register) from Fin.ext h).symm) ▸ h11
+omit [DecidableEq Reg] in
+theorem store_ext {V : Type} (s t : (Store V Reg)) (pointwise : ∀ r, s r = t r) : s = t :=
+  funext pointwise
 
 end Source
 

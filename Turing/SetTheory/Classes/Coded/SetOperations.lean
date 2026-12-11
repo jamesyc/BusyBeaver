@@ -6,7 +6,9 @@ public import Init.Ext
 public import Mathlib.Basic.Logic.Basic
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RelativeSetOperations
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeSetOperations
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment Turing.SetTheory.Coding.AssignmentCode
 open Turing.SetTheory.Coding.ZFModel (domainMem)
@@ -141,4 +143,4 @@ theorem preserves_sdiff {D : V} (transitive : IsTransitive D) {f : Point D → P
     (f out).val = (f A).val \ (f B).val :=
   preserves_combine transitive elementary true shape
 
-end Turing.Theory.I0.Iteration.RelativeSetOperations
+end Turing.SetTheory.RelativeSetOperations

@@ -3,6 +3,8 @@ public import I0_387.Source.LetterRun
 public import I0_387.Source.NumberWord
 public import I0_387.Source.WordBinding
 
+open Turing.RegisterMachine (write)
+
 @[expose] public section
 
 /-! Register semantics for complete operator calls. The stack is a Cantor-coded
@@ -11,14 +13,14 @@ namespace I0_387.Source.CounterMacros
 open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
 
 /-- The two scratch positions are zero at letter boundaries. -/
-def bank (base : Store) (top tail a b c : Nat) : Store
+def bank (base : (Store Nat)) (top tail a b c : Nat) : (Store Nat)
   | 1 => top | 2 => tail | 3 => c | 4 => a | 5 => b | 6 | 7 => 0 | i => base i
 
 def pack (bottom : Nat × Nat) : List Nat → Nat × Nat
   | [] => bottom
   | x :: more => let (t,k) := pack bottom more; (x, pair t k)
 
-def store (base : Store) (bottom : Nat × Nat) (s : Stack Nat) : Store :=
+def store (base : (Store Nat)) (bottom : Nat × Nat) (s : Stack Nat) : (Store Nat) :=
   bank base (pack bottom s.values).1 (pack bottom s.values).2 s.a s.b s.c
 
 local macro "by_register" : tactic =>
@@ -80,7 +82,7 @@ theorem labels_bank (base t k a b c) :
 
 
 /-- The sequence of complete local runs, including every micro-instruction. -/
-inductive Calls : List Char → Store → Store → Prop
+inductive Calls : List Char → (Store Nat) → (Store Nat) → Prop
   | nil (s) : Calls [] s s
   | cons {c word pc s t u} (atEntry : start c = some pc)
       (localRun : Runs (code c) pc s MacroProgram.exit t)

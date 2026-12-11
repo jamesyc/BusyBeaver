@@ -3,24 +3,27 @@ public import Turing.SetTheory.Forcing.NameEquality
 public import Turing.Theory.I0.Iteration.InverseReflection.Sentence
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono pair_components_in)
-open RankStage
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.RankStage
 open InverseReflection (edgeDef edge_defines tripleDef triple_defines)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem ordered_pair_rank (α : Ordinal V) {x y : V}
     (hx : x ∈ cumulativeLevel α.val) (hy : y ∈ cumulativeLevel α.val) :
     (⟨x,y⟩ₖ : V) ∈ cumulativeLevel α.succ.succ.val := by
-  rw [level_succ,mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
   intro z hz
   rcases mem_insert.mp hz with rfl | h
-  · rw [level_succ,mem_power_iff]
+  · rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact fun w hw => mem_singleton_iff.mp hw ▸ hx
   · obtain rfl := mem_singleton_iff.mp h
-    rw [level_succ,mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
     exact fun w hw => (mem_insert.mp hw).elim (fun eq => eq.symm ▸ hx) (fun eq => (mem_singleton_iff.mp eq).symm ▸ hy)
 
 /-- A comparison certificate uses two ordered pairs for each entry
@@ -28,7 +31,7 @@ and one power set to collect the entries. -/
 theorem certificate_rank {S Q R : V} (α : Ordinal V) (s : S ⊆ cumulativeLevel α.val)
     (q : Q ⊆ cumulativeLevel α.val) (sub : R ⊆ (S ×ˢ S) ×ˢ Q) :
     R ∈ cumulativeLevel α.succ.succ.succ.succ.succ.val := by
-  rw [level_succ,mem_power_iff]
+  rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
   intro p hp
   obtain ⟨xy,hxy,t,ht,rfl⟩ := mem_prod_iff.mp (sub p hp)
   obtain ⟨x,hx,y,hy,rfl⟩ := mem_prod_iff.mp hxy

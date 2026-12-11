@@ -1,12 +1,15 @@
 module
-public import Turing.SetTheory.Choice.CodedDependentChoice
+public import Turing.SetTheory.Choice.DependentChoice
 public import Turing.SetTheory.Rank.CarrierHistories
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory Turing.SetTheory.Choice
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel RelativeConstructible)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {base : V} [(ConstructiblePoint base)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -15,9 +18,9 @@ local notation "Point" => ConstructiblePoint base
 /-- Ordinary ambient DC supplies branches inside the relative constructible
 class for serial relations on the carrier. Coding the branch as a subset
 of the lower rank works also for externally nonstandard natural numbers. -/
-theorem carrier_pointed_choice (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem carrier_pointed_choice (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (carrier : RelativeConstructible base (cumulativeLevel (γ.succ : V)))
-    (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (dc : InternalChoice.PointedDC V)
+    (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (dc : Turing.SetTheory.Choice.PointedDC V)
     (Y r a : Point) (values : Y.val ⊆ cumulativeLevel (γ.succ : V))
     (bounded : r ⊆ Y ×ˢ Y) (start : a ∈ Y)
     (total : ∀ x ∈ Y, ∃ y ∈ Y, ⟨x, y⟩ₖ ∈ r) :
@@ -42,4 +45,4 @@ theorem carrier_pointed_choice (γ : Ordinal V) (closed : RankStatement.SuccClos
     apply step n.val natural x.val y.val ((class_entry_iff c n x).mp hx)
     simpa only [class_succ_val] using (class_entry_iff c (SetTheory.succ n) y).mp hy
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

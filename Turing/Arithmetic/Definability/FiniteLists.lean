@@ -3,13 +3,13 @@ Copyright (c) 2026 Google LLC. Released under Apache 2.0; see Turing/NOTICE.md.
 -/
 module
 
-public import Turing.Arithmetic.MathlibDefinability
+public import Turing.Arithmetic.Model.Definability
 
 /-! Definable predicates and relations are closed under quantification over a finite list. -/
 
 @[expose] public section
 
-namespace Turing.ModelMachine.Sigma1
+namespace Turing.Arithmetic.Model
 
 open FirstOrder FirstOrder.Language
 
@@ -54,4 +54,4 @@ theorem definable1_exists_mem {α : Type*} (xs : List α) {P : α → A → Prop
     refine Definable1.equiv (fun x => ?_) (ha.or has)
     simp
 
-end Turing.ModelMachine.Sigma1
+end Turing.Arithmetic.Model

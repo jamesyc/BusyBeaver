@@ -3,15 +3,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCritical
 public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph at_iff_mem_kpair)
-open RankStage RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -57,12 +60,12 @@ private theorem transferred_orbit_supremum {P Q : Type}
 
 private theorem package_rank_witness {M : Type}
     [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (γ κ : Ordinal M) (closed : RankStatement.SuccClosed γ) {code : M}
+    (γ κ : Ordinal M) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : M}
     (coded : CodedElementary (cumulativeLevel γ.succ.succ.val) code)
     (moved : ∃ a ∈ cumulativeLevel γ.succ.succ.val, ¬At (fun a b : M => a ∈ b) code a a)
     (below : κ < γ) (bad : ¬At (fun a b : M => a ∈ b) code κ.val κ.val)
     (before : ∀ z ∈ κ.val, At (fun a b : M => a ∈ b) code z z)
-    (dc : InternalChoice.PointedDC M)
+    (dc : Turing.SetTheory.Choice.PointedDC M)
     (supremum : ∀ v, CriticalOrbit γ.val κ.val code v → ⋃ˢ range v = γ.val) :
     let W := cumulativeLevel γ.val
     let X := cumulativeLevel γ.succ.val
@@ -72,7 +75,7 @@ private theorem package_rank_witness {M : Type}
         ∀ x : ConstructiblePoint X, x.val ∈ X → ∀ y,
           At (fun a b : M => a ∈ b) code x.val y ↔ y = (w.classMap x).val := by
   let w := proper_witness_at_rank γ κ closed coded moved below bad before dc
-  have numbers := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (ordinal_subset_level γ)
+  have numbers := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   obtain ⟨v,inside,trace⟩ := rank_critical_orbit γ κ closed numbers coded below bad before
   have onCarrier := (canonical_collapse_rank γ closed coded moved dc).2.2
   refine ⟨w,v,inside,trace,supremum v trace,fun x hx y => ?_⟩
@@ -84,7 +87,7 @@ structure DiagonalRankWitness {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒ
   height : Ordinal M
   critical : Ordinal M
   level : cumulativeLevel height.succ.val = carrier
-  closed : RankStatement.SuccClosed height
+  closed : Turing.SetTheory.Rank.SuccClosed height
   coded : CodedElementary (cumulativeLevel height.succ.succ.val) code
   moved : ∃ a ∈ cumulativeLevel height.succ.succ.val, ¬At (fun a b : M => a ∈ b) code a a
   proper :
@@ -106,7 +109,7 @@ private theorem package_diagonal_orbit {P Q : Type}
     (cf : IsFunction code)
     (atN : ∀ n : P, znth (e.toEmbedding s) (e.toEmbedding n) = e.toEmbedding (znth s n))
     (reads : ∀ a ∈ h, ∀ y, At (fun a b : Q => a ∈ b) code (e.toEmbedding a) y ↔ y = e.toEmbedding (j a))
-    (dc : InternalChoice.PointedDC Q) :
+    (dc : Turing.SetTheory.Choice.PointedDC Q) :
     Nonempty (DiagonalRankWitness carrier code) := by
   let f := e.toEmbedding
   let γ := (e.map_ordinal h o.heightOrdinal).toOrdinal
@@ -118,8 +121,8 @@ private theorem package_diagonal_orbit {P Q : Type}
   have before (z : Q) (hz : z ∈ κ.val) : At (fun x y : Q => x ∈ y) code z z := by
     obtain ⟨a,ha,rfl⟩ := (e.mem_image_iff z c).mp hz
     refine (reads a (o.heightOrdinal.toIsTransitive.transitive _ o.below _ ha) (f a)).mpr ?_
-    exact congrArg f (o.fixed a (ordinal_subset_level o.criticalOrdinal.toOrdinal a ha)).symm
-  have closed : RankStatement.SuccClosed γ := by
+    exact congrArg f (o.fixed a (Turing.SetTheory.Rank.ordinal_subset_level o.criticalOrdinal.toOrdinal a ha)).symm
+  have closed : Turing.SetTheory.Rank.SuccClosed γ := by
     intro t th
     obtain ⟨a,ah,eq⟩ := (e.mem_image_iff t.val h).mp th
     obtain ⟨n,hn,rise⟩ := o.cofinal a ah
@@ -135,7 +138,7 @@ private theorem package_diagonal_orbit {P Q : Type}
     exact (congrArg (fun z : Q => z ∈ f h) ((congrArg succ eq).trans (e.map_succ a).symm)).mpr ((e.mem_iff _ _).mpr inside)
   have below : κ < γ := (e.mem_iff c h).mpr o.below
   have moved : ∃ a ∈ cumulativeLevel γ.succ.succ.val, ¬At (fun x y : Q => x ∈ y) code a a :=
-    ⟨κ.val, ordinal_subset_level γ.succ.succ _ (below.trans (γ.lt_succ.trans γ.succ.lt_succ)), bad⟩
+    ⟨κ.val, Turing.SetTheory.Rank.ordinal_subset_level γ.succ.succ _ (below.trans (γ.lt_succ.trans γ.succ.lt_succ)), bad⟩
   have capture (v : Q) (trace : CriticalOrbit γ.val κ.val code v) : ⋃ˢ range v = γ.val :=
     transferred_orbit_supremum e o atN cf (fun n hn =>
       (reads _ (o.stages n hn) _).mpr (congrArg f (o.shift n hn)).symm) trace
@@ -171,7 +174,7 @@ theorem DiagonalGround.proper_witness [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[�
     rw [show C = cumulativeLevel (succ h) from rank]
     exact cumulativeLevel_mono (le_of_lt orbit.heightOrdinal.toOrdinal.lt_succ)
   have belowPow (a : A) (ha : a ∈ h) : a ∈ D := by
-    have inC := low a (ordinal_subset_level orbit.heightOrdinal.toOrdinal a ha)
+    have inC := low a (Turing.SetTheory.Rank.ordinal_subset_level orbit.heightOrdinal.toOrdinal a ha)
     exact mem_power_iff.mpr (((TransitiveClass.transitive_iff C).mpr d.transitive).transitive a inC)
   have acts (a : A) (ha : a ∈ D) (y : V) : At (fun x y : V => x ∈ y) k a.val y ↔ y = (j a).val := by
     letI := IsFunction.of_mem d.graph
@@ -187,13 +190,13 @@ theorem DiagonalGround.proper_witness [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[�
   have fixedD : j D = D := (SetTheoryMap.preservesFunction el power.defined ![C]).trans (congrArg (fun t : A => ℘ t) fixedC)
   have naturals := RankGround.omega_below_critical el orbit.criticalOrdinal.toOrdinal orbit.rises orbit.fixed
   have raw := coded_elementary_of_class_restriction el (fun n hn => orbit.fixed n
-    (ordinal_subset_level orbit.criticalOrdinal.toOrdinal n (orbit.criticalOrdinal.toIsTransitive.transitive _ naturals _ hn))) fixedD d.graph acts
+    (Turing.SetTheory.Rank.ordinal_subset_level orbit.criticalOrdinal.toOrdinal n (orbit.criticalOrdinal.toIsTransitive.transitive _ naturals _ hn))) fixedD d.graph acts
   have samePow : D.val = (℘ (f C)).val := (extension_power_agreement Y k).mpr agreement
   have coded : CodedElementary (cumulativeLevel γ.succ.succ.val) code := by
-    rw [level_succ γ.succ,level]
+    rw [Turing.SetTheory.Rank.level_succ γ.succ,level]
     exact class_codedElementary_of_ambient (samePow ▸ raw)
-  have dc := InternalChoice.models_iff_pointed.mp (d.model.models_set
-    (show InternalChoice.pointedSentence ∈ RankChoiceTheory.theory from .inr (.inl rfl)))
+  have dc := Turing.SetTheory.Choice.models_iff_pointed.mp (d.model.models_set
+    (show Turing.SetTheory.Choice.pointedSentence ∈ Turing.SetTheory.Rank.rankChoiceTheory from .inr (.inl rfl)))
   have cf := (class_function_iff code (℘ (f C)) (℘ (f C))).mpr (samePow ▸ d.graph)
   have atN (n : A) : znth (f s) (f n) = f (znth s n) := by
     apply Subtype.ext

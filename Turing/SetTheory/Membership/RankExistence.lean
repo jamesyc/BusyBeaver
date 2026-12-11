@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Membership.Hierarchy
 public import Turing.SetTheory.Membership.RankStep
 
+open Turing.Logic.Membership
+
 /-! Construction of the cumulative hierarchy on an internally well-founded ordinal.
 Replacement collects the already determined values below a stage. Separation is
 used only for pure membership predicates, including the least missing stage. -/
@@ -10,11 +12,11 @@ used only for pure membership predicates, including the least missing stage. -/
 namespace Turing.SetTheory.Membership
 
 open Turing.Logic.FirstOrder
-open SetFormula
+open UncheckedSetFormula
 
 variable {V : Type u} {E : V → V → Prop}
 
-private def stageFormula (i value : Nat) : SetFormula :=
+private def stageFormula (i value : Nat) : UncheckedSetFormula :=
   someSet fun dom => someSet fun graph =>
     both (transitive dom) (both (hierarchy graph dom) (both (mem i dom) (graphValue graph i value)))
 
@@ -37,7 +39,7 @@ private theorem missingStage_pure : PureBinary E (fun i _ => ¬∃ v, StageAt E 
   simp (disch := decide) only [body, holds_neg, holds_someSet, stage_holds, assign_earlier, assign_here]
 
 private theorem entry_pure (ambient : V) :
-    PureBinary E (fun i p => E i ambient ∧ ∃ v, StageAt E i v ∧ Internal.OrderedPair E i v p) := by
+    PureBinary E (fun i p => E i ambient ∧ ∃ v, StageAt E i v ∧ Turing.SetTheory.Arithmetic.OrderedPair E i v p) := by
   let body := both (mem 2 0) (someSet fun v => both (stageFormula 2 v) (orderedPair 2 v 1))
   have scope : Scoped 3 body := by
     simp (disch := decide) only [body, scope_both, scope_mem, scope_someSet, stage_scope,
@@ -46,7 +48,7 @@ private theorem entry_pure (ambient : V) :
   have parameter : s 2 = ambient := params 0 (by simp)
   simp (disch := decide) only [body, holds_both, holds_mem, holds_someSet, stage_holds,
     holds_orderedPair, assign_earlier, assign_here]
-  change (_ ∧ ∃ v, StageAt E (s 0) v ∧ Internal.OrderedPair E (s 0) v (s 1)) ↔ _
+  change (_ ∧ ∃ v, StageAt E (s 0) v ∧ Turing.SetTheory.Arithmetic.OrderedPair E (s 0) v (s 1)) ↔ _
   rw [← parameter]
 
 /-- Adjoin a single element using Pairing and Union. -/
@@ -67,13 +69,13 @@ private theorem insert_exists (ops : Operations E) (set value : V) :
 private theorem collect (ops : Operations E) (schemas : Schemas E (PureBinary E))
     {ambient dom : V} (trans : Internal.Transitive E ambient) (least : HasMinima E ambient)
     (sub : Subset E dom ambient) (existsAt : ∀ i, E i dom → ∃ v, StageAt E i v) :
-    ∃ f, Internal.FunctionOn E f dom ∧
-      ∀ i v, Internal.At E f i v ↔ E i dom ∧ StageAt E i v := by
+    ∃ f, Turing.SetTheory.Arithmetic.FunctionOn E f dom ∧
+      ∀ i v, Turing.SetTheory.Arithmetic.At E f i v ↔ E i dom ∧ StageAt E i v := by
   obtain ⟨f, members⟩ := schemas.replacement _ (entry_pure ambient) (by
     rintro i p q ⟨hi, v, hv, hp⟩ ⟨_, w, hw, hq⟩
     obtain rfl : v = w := stageAt_unique ops.extensional schemas.separation trans least hi hv hw
     exact Internal.orderedPair_unique ops.extensional hp hq) dom
-  have entry (i v : V) : Internal.At E f i v ↔ E i dom ∧ StageAt E i v := by
+  have entry (i v : V) : Turing.SetTheory.Arithmetic.At E f i v ↔ E i dom ∧ StageAt E i v := by
     constructor
     · rintro ⟨p, hp, pair⟩
       obtain ⟨j, hj, _, w, hw, q⟩ := (members p).mp hp
@@ -94,8 +96,8 @@ private theorem collect (ops : Operations E) (schemas : Schemas E (PureBinary E)
 private theorem collected_hierarchy (ops : Operations E) (sep : Separation E (PureBinary E))
     {ambient dom f : V} (trans : Internal.Transitive E ambient) (least : HasMinima E ambient)
     (sub : Subset E dom ambient) (closed : Internal.Transitive E dom)
-    (function : Internal.FunctionOn E f dom)
-    (entry : ∀ i v, Internal.At E f i v ↔ E i dom ∧ StageAt E i v) :
+    (function : Turing.SetTheory.Arithmetic.FunctionOn E f dom)
+    (entry : ∀ i v, Turing.SetTheory.Arithmetic.At E f i v ↔ E i dom ∧ StageAt E i v) :
     Internal.Hierarchy E f dom := by
   refine ⟨function, fun i hi v hv x => ?_⟩
   obtain ⟨d, g, td, hg, hid, hat⟩ := ((entry i v).mp hv).2
@@ -110,8 +112,8 @@ private theorem collected_hierarchy (ops : Operations E) (sep : Separation E (Pu
     exact ⟨j, hji, u, hu, eq ▸ hx⟩
 
 private theorem at_insert {f out p i v : V} (insert : ∀ x, E x out ↔ E x f ∨ x = p)
-    (pair : Internal.OrderedPair E i v p) (j w : V) :
-    Internal.At E out j w ↔ Internal.At E f j w ∨ j = i ∧ w = v := by
+    (pair : Turing.SetTheory.Arithmetic.OrderedPair E i v p) (j w : V) :
+    Turing.SetTheory.Arithmetic.At E out j w ↔ Turing.SetTheory.Arithmetic.At E f j w ∨ j = i ∧ w = v := by
   constructor
   · rintro ⟨q, hq, h⟩
     rcases (insert q).mp hq with hq | rfl
@@ -132,9 +134,9 @@ private theorem extend_stage (ops : Operations E) (schemas : Schemas E (PureBina
   obtain ⟨g, insert⟩ := insert_exists ops f p
   obtain ⟨d, succ⟩ := insert_exists ops i i
   have read := at_insert insert pair
-  have old {j : V} (hj : E j i) (w : V) : Internal.At E g j w ↔ Internal.At E f j w := by
+  have old {j : V} (hj : E j i) (w : V) : Turing.SetTheory.Arithmetic.At E g j w ↔ Turing.SetTheory.Arithmetic.At E f j w := by
     simpa [show j ≠ i from fun e => irr (e ▸ hj)] using read j w
-  have atTop (w : V) : Internal.At E g i w ↔ w = v := by
+  have atTop (w : V) : Turing.SetTheory.Arithmetic.At E g i w ↔ w = v := by
     simpa [entries, irr] using read i w
   have td : Internal.Transitive E d := by
     intro j hj k hk
@@ -187,7 +189,7 @@ theorem hierarchy_exists (ops : Operations E) (schemas : Schemas E (PureBinary E
   exact ⟨f, collected_hierarchy ops schemas.separation ord.1 least (fun _ h => h) ord.1 hf entries⟩
 
 theorem rank_exists_of_successor (ops : Operations E) (schemas : Schemas E (PureBinary E))
-    {height d : V} (ord : Internal.OrdinalLike E height) (succ : Internal.Succ E height d)
+    {height d : V} (ord : Internal.OrdinalLike E height) (succ : Turing.SetTheory.Arithmetic.Succ E height d)
     (least : HasMinima E d) : ∃ stage, Internal.RankLike E height stage := by
   have ordD : Internal.OrdinalLike E d := by
     constructor
@@ -203,7 +205,7 @@ theorem rank_exists_of_successor (ops : Operations E) (schemas : Schemas E (Pure
 /-- Rank existence when the chosen height has an internally well-founded successor. -/
 theorem rank_exists (ops : Operations E) (schemas : Schemas E (PureBinary E))
     {height : V} (ord : Internal.OrdinalLike E height)
-    (least : ∀ d, Internal.Succ E height d → HasMinima E d) :
+    (least : ∀ d, Turing.SetTheory.Arithmetic.Succ E height d → HasMinima E d) :
     ∃ stage, Internal.RankLike E height stage := by
   obtain ⟨d, succ⟩ := insert_exists ops height height
   exact rank_exists_of_successor ops schemas ord succ (least d succ)

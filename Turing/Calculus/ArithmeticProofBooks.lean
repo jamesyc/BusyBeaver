@@ -1,5 +1,5 @@
 module
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
 
 @[expose] public section

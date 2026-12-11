@@ -5,18 +5,21 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.CarrierAgreement
 public import Turing.Theory.I0.Iteration.Forcing.Rank.CheckedCarrier
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 
-open RelativeHierarchy RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration OrdinalChoice
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-theorem map_closed (e : MembershipEndEmbedding V W) (h : Ordinal V) (closed : RankStatement.SuccClosed h) :
-    RankStatement.SuccClosed (e.map_ordinal h.val h.ordinal).toOrdinal := by
+theorem map_closed (e : MembershipEndEmbedding V W) (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed h) :
+    Turing.SetTheory.Rank.SuccClosed (e.map_ordinal h.val h.ordinal).toOrdinal := by
   intro a ha
   obtain ⟨b,hb,eq⟩ := (e.mem_image_iff a.val h.val).mp ha
   have hit := (e.mem_iff (succ b) h.val).mpr (closed (h.ordinal.of_mem hb).toOrdinal hb)
@@ -35,14 +38,14 @@ private theorem ambient_square {P : V → Prop} [TransitiveClass P] [Nonempty (S
 attribute [local irreducible] Turing.SetTheory.Coding.ZFModel.RelativeConstructible
   cumulativeLevel extensionBase
 
-theorem power_rank_square (h : Ordinal V) (closed : RankStatement.SuccClosed h) (nat : (ω : V) ⊆ cumulativeLevel h.val) :
+theorem power_rank_square (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed h) (nat : (ω : V) ⊆ cumulativeLevel h.val) :
     let C := ℘ (cumulativeLevel h.val)
     ∃ q ∈ (C ×ˢ C) ^ C, range q = C ×ˢ C := by
   let Y := ℘ (cumulativeLevel h.val)
   letI := class_zf Y
   let C := carrierPoint Y
   exact ambient_square (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible Y) C
-    (class_carrier_square (X := Y) C h closed nat (level_succ h).symm)
+    (class_carrier_square (X := Y) C h closed nat (Turing.SetTheory.Rank.level_succ h).symm)
 
 private theorem maps_level_of_agreement {P Q : V → Prop} [TransitiveClass P] [TransitiveClass Q]
     [Nonempty (Subtype P)] [Nonempty (Subtype Q)]

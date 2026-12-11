@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Tarski.Definability
 namespace Turing.Arithmetic.NativePA
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V

@@ -2,6 +2,10 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.FusionRow
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)

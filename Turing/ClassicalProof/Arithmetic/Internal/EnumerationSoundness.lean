@@ -10,7 +10,7 @@ public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 
 @[expose] public section
 
-namespace Turing.ModelMachine.Sigma1
+namespace Turing.Arithmetic.Model
 
 open FirstOrder FirstOrder.Language
 
@@ -356,4 +356,4 @@ include hPA
 
 end StoreProofInv
 
-end Turing.ModelMachine.Sigma1
+end Turing.Arithmetic.Model

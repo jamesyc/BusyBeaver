@@ -3,13 +3,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankRestriction
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalHeight
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
-open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfactionDef preservesSatisfaction_defines at_iff_mem_kpair)
-open RankStage RankStatement Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
+open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfaction_defines at_iff_mem_kpair)
+open Turing.SetTheory.Classes (preservesSatisfactionDef)
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -24,12 +29,12 @@ condition as well as its indexing cardinal. -/
 def capturesRankDef : SetTheorySemisentence 4 :=
   “cut critical height A. ∃ b μ e a, !IsOrdinal.dfn b ∧ !IsOrdinal.dfn μ ∧ cut ∈ μ ∧ μ ∈ b ∧ b ∈ critical ∧
     ∃ B T K, !cumulativeLevelDef B b ∧ !cumulativeLevelDef T height ∧ !cumulativeLevelDef K μ ∧
-      !I0Theory.functionGraph e T B ∧ !preservesSatisfactionDef B T e ∧ !value.dfn critical e μ ∧
+      !Turing.SetTheory.Graphs.functionGraph e T B ∧ !preservesSatisfactionDef B T e ∧ !value.dfn critical e μ ∧
       (∀ y ∈ K, !value.dfn y e y) ∧ a ∈ B ∧ !value.dfn A e a”
 
 theorem capturesRank_defines : ℒₛₑₜ-relation₄[V] CapturesRank via capturesRankDef := by
   exact .mk fun v => by simp [capturesRankDef,CapturesRank,IsOrdinal.defined.iff,cumulativeLevel_defines.iff,
-    I0Theory.functionGraph_defines.iff,preservesSatisfaction_defines.iff,value.defined.iff,Matrix.comp_vecCons',
+    Turing.SetTheory.Graphs.functionGraph_defines.iff,preservesSatisfaction_defines.iff,value.defined.iff,Matrix.comp_vecCons',
     Function.comp_def,Matrix.vec_single_eq_const,eq_comm]
 
 private theorem compound_value {W f g : V} (ff : f ∈ W ^ W) (gf : g ∈ W ^ W) {x : V} (hx : x ∈ W) :
@@ -80,7 +85,7 @@ theorem rank_capture_of_critical_orbit (γ κ : Ordinal V) {W g s : V} (rank : W
   obtain ⟨F,d,zero,next,good⟩ := elementary_graph_powers gf coded
   have typed (n : V) (hn : n ∈ (ω : V)) := (good n hn).1
   let D := cumulativeLevel θ.val
-  have ordIn {i : V} (hi : i ∈ γ.val) : i ∈ W := rank.symm ▸ ordinal_subset_level γ i hi
+  have ordIn {i : V} (hi : i ∈ γ.val) : i ∈ W := rank.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level γ i hi
   have kIn := ordIn below
   have θIn := ordIn hi
   have cutIn := ordIn (γ.ordinal.toIsTransitive.transitive κ.val below cut low)
@@ -111,12 +116,12 @@ theorem rank_capture_of_critical_orbit (γ κ : Ordinal V) {W g s : V} (rank : W
   have atD : At (fun x y : V => x ∈ y) (F n) D (cumulativeLevel T) :=
     (at_iff_mem_kpair _ _ _).mpr (carries ▸ function_value_entry (typed n hn) dIn)
   have targetIn := (mem_of_mem_functions (typed n hn) ((at_iff_mem_kpair _ _ _).mp atD)).2
-  have narrowed := restriction_to_image (good n hn).2 (typed n hn) (rank.symm ▸ level_transitive γ)
-    (level_transitive θ) (level_transitive thetaOrd.toOrdinal) dIn targetIn atD
+  have narrowed := restriction_to_image (good n hn).2 (typed n hn) (rank.symm ▸ Turing.SetTheory.Rank.level_transitive γ)
+    (Turing.SetTheory.Rank.level_transitive θ) (Turing.SetTheory.Rank.level_transitive thetaOrd.toOrdinal) dIn targetIn atD
   let h := (F n) ↾ D
   have actual {x : V} (hx : x ∈ D) : value h x = value (F n) x := by
     letI := IsFunction.of_mem narrowed.1
-    have old := (rank.symm ▸ level_transitive γ : IsTransitive W).transitive D dIn x hx
+    have old := (rank.symm ▸ Turing.SetTheory.Rank.level_transitive γ : IsTransitive W).transitive D dIn x hx
     exact value_of_entry (kpair_mem_restrict_iff.mpr ⟨function_value_entry (typed n hn) old,hx⟩)
   by_contra fail
   let args : Fin 4 → V := ![cut,κ.val,θ.val,A]
@@ -134,8 +139,8 @@ theorem rank_capture_of_critical_orbit (γ κ : Ordinal V) {W g s : V} (rank : W
     intro found
     have positive := (capturesRank_defines.iff (fun i => value (F n) (args i))).mpr found
     exact (show ¬capturesRankDef.Evalb (fun i => value (F n) (args i)) by simpa using transferred) positive
-  have kSmall : κ.val ∈ D := ordinal_subset_level θ _ target
-  exact deny ⟨θ.val,κ.val,h,A,θ.ordinal,κ.ordinal,(fixed cut (ordinal_subset_level κ _ low) n hn).symm ▸ low,
+  have kSmall : κ.val ∈ D := Turing.SetTheory.Rank.ordinal_subset_level θ _ target
+  exact deny ⟨θ.val,κ.val,h,A,θ.ordinal,κ.ordinal,(fixed cut (Turing.SetTheory.Rank.ordinal_subset_level κ _ low) n hn).symm ▸ low,
     target,(critical n hn).symm ▸ larger,narrowed.1,narrowed.2,actual kSmall,
     fun x hx => (actual (cumulativeLevel_mono (le_of_lt target) x hx)).trans (fixed x hx n hn),inTarget,actual inTarget⟩
 

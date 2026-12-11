@@ -1,26 +1,29 @@
 module
 public import Turing.Calculus.CGB2.Certificates.Theory
-public import Turing.Theory.ZF.Independence.Theory.Refutation
+public import Turing.Arithmetic.Interpretation.MembershipLanguage
+public import Turing.Arithmetic.Interpretation.CodeFunction
+public import Turing.Arithmetic.Interpretation.Marker
+public import Turing.Arithmetic.Presentation.PaddingProof
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Certificates.Theory
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Arithmetic.Interpretation Turing.Halting
+open Turing.Arithmetic.Interpretation Turing.Arithmetic.Padding
 
-noncomputable abbrev setTheory (premises : List Nat) := theory ℒₛₑₜ premises idFn
+noncomputable abbrev setTheory (premises : List Nat) := theory ℒₛₑₜ premises Turing.Arithmetic.CodeFunction.identity
 noncomputable abbrev arithmeticTheory (premises : List Nat) (ι : Interp ℒₛₑₜ) :=
-  theory ℒₒᵣ premises (kaxFn ι)
+  theory ℒₒᵣ premises (Turing.Arithmetic.Interpretation.codeFunction ι)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable (premises : List Nat) (ι : Interp ℒₛₑₜ)
 
 theorem certificate_kax (s witness : V) :
-    (certificateFormula premises (kaxFn ι)).val.Evalb ![s,witness] ↔
-      (certificateFormula premises idFn).val.Evalb ![kax ι s,witness] := by
-  rw [(certificate_defined premises (kaxFn ι)).iff,
-    (certificate_defined premises idFn).iff]
+    (certificateFormula premises (Turing.Arithmetic.Interpretation.codeFunction ι)).val.Evalb ![s,witness] ↔
+      (certificateFormula premises Turing.Arithmetic.CodeFunction.identity).val.Evalb ![kax ι s,witness] := by
+  rw [(certificate_defined premises (Turing.Arithmetic.Interpretation.codeFunction ι)).iff,
+    (certificate_defined premises Turing.Arithmetic.CodeFunction.identity).iff]
   rfl
 
 /-- The same native certificate admits the interpreted arithmetic axiom
@@ -28,16 +31,16 @@ and its set-language translation, with the same Craig padding. -/
 theorem axiomStep : AxStep ι (arithmeticTheory premises ι) (setTheory premises) V := by
   intro p hp ε he
   obtain ⟨s, _, n, _, rfl, hs, hssh, _, checked⟩ :=
-    (Turing.CertifiedTheory.paddedAxiom_iff ℒₒᵣ (certificates premises (kaxFn ι)) p).mp hp
+    (Turing.Arithmetic.Craig.Language.paddedAxiom_iff ℒₒᵣ (certificates premises (Turing.Arithmetic.Interpretation.codeFunction ι)) p).mp hp
   have hK : IsFormula ℒₛₑₜ (kax ι s) := kax_formula ι hs
   have hv : IsFormula ℒₛₑₜ (qqVerums n : V) := IsSemiformula.qqVerums n
   have hKsh : shift ℒₛₑₜ (kax ι s) = kax ι s := kax_shift ι hs hssh
   have hq : kax ι s ^⋏ qqVerums n ∈ (setTheory premises).Δ₁Class (V := V) := by
-    refine (Turing.CertifiedTheory.paddedAxiom_iff ℒₛₑₜ (certificates premises idFn) _).mpr
+    refine (Turing.Arithmetic.Craig.Language.paddedAxiom_iff ℒₛₑₜ (certificates premises Turing.Arithmetic.CodeFunction.identity) _).mpr
       ⟨kax ι s, (lt_K!_left _ _).le, n,
         le_trans (le_qqVerums n) (lt_K!_right _ _).le, rfl, hK, hKsh, ?_,
         (certificate_kax premises ι s n).mp checked⟩
-    simp [hK.isUFormula, hv.isUFormula, hKsh, Turing.Halting.shift_verums]
+    simp [hK.isUFormula, hv.isUFormula, hKsh, Turing.Arithmetic.Padding.shift_verums]
   have hM : IsFormula ℒₛₑₜ (markAt ι ε) := markAt_semiformula ι he
   have hJ : IsFormula ℒₛₑₜ (J ι ε 0 s) := J_semiformula ι 0 s hs ε he
   have hS : IsFormulaSet ℒₛₑₜ
@@ -60,15 +63,11 @@ theorem axiomStep : AxStep ι (arithmeticTheory premises ι) (setTheory premises
     · simp at hy
 
 theorem refutation (facts : InterpFacts ι (setTheory premises))
-    (marker : setTheory premises ⊢ markAx ι)
+    (marker : setTheory premises ⊢ Turing.Arithmetic.Interpretation.markerSentence ι)
     (proof : Bootstrapping.Provable (arithmeticTheory premises ι) (^⊥ : V)) :
     Bootstrapping.Provable (setTheory premises) (^⊥ : V) := by
   obtain ⟨x, hx⟩ := stage_one (arithmeticTheory premises ι) facts (axiomStep premises ι) proof
-  have existsMarker : Derivable (setTheory premises)
-      (insert (^∃ (markAt ι (^#0 : V))) (0 : V)) := by
-    have h := tprovable_iff_provable.mp (internal_provable_of_outer_provable (V := V) marker)
-    have h' := internal_provable_iff_internal_derivable.mp h
-    simpa [markAt_bvar, markAx, Sentence.quote_def, emptyset_def, tmpl_val, tq_eq] using h'
-  exact refute_of_mark' ι existsMarker hx
+  have existsMarker := marker_sequent (V := V) ι marker
+  exact refute_of_marker_proof ι existsMarker hx
 
 end Turing.Calculus.CGB2.Certificates.Theory

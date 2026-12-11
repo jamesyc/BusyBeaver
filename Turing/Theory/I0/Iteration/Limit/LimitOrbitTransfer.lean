@@ -3,12 +3,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 public import Turing.Theory.I0.Iteration.Limit.DiagonalLowerGraph
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RankStage Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
-open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfactionDef preservesSatisfaction_defines at_iff_mem_kpair)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
+open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfaction_defines at_iff_mem_kpair)
+open Turing.SetTheory.Classes (preservesSatisfactionDef)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -22,7 +28,7 @@ private def OrbitGraph (h k s g : V) : Prop :=
 private def orbitGraphDef : SetTheorySemisentence 4 :=
   “h k s g. !IsOrdinal.dfn h ∧ !IsOrdinal.dfn k ∧ k ∈ h ∧ ∃ next D K z w,
     !value.dfn next g k ∧ k ∈ next ∧ !cumulativeLevelDef D h ∧ !cumulativeLevelDef K k ∧ !isEmpty z ∧ !isω w ∧
-    !I0Theory.functionGraph g D D ∧ !preservesSatisfactionDef D D g ∧ (∀ x ∈ K, !value.dfn x g x) ∧ !znth.dfn k s z ∧
+    !Turing.SetTheory.Graphs.functionGraph g D D ∧ !preservesSatisfactionDef D D g ∧ (∀ x ∈ K, !value.dfn x g x) ∧ !znth.dfn k s z ∧
     (∀ n ∈ w, ∃ a m b, !znth.dfn a s n ∧ !succ.dfn m n ∧ !znth.dfn b s m ∧ !value.dfn b g a) ∧
     (∀ n ∈ w, ∃ a ∈ h, !znth.dfn a s n) ∧ ∀ b ∈ h, ∃ n ∈ w, ∃ a, !znth.dfn a s n ∧ b ∈ a”
 
@@ -31,7 +37,7 @@ private theorem orbitGraph_defines : ℒₛₑₜ-relation₄[V] OrbitGraph via 
     .mk fun v => by simpa [isEmpty,SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := v 0))
   refine .mk fun v => ?_
   simp [orbitGraphDef,OrbitGraph,IsOrdinal.defined.iff,value.defined.iff,cumulativeLevel_defines.iff,
-    I0Theory.functionGraph_defines.iff,preservesSatisfaction_defines.iff,empty.iff,ω.defined.iff,znth.defined.iff,succ.defined.iff,
+    Turing.SetTheory.Graphs.functionGraph_defines.iff,preservesSatisfaction_defines.iff,empty.iff,ω.defined.iff,znth.defined.iff,succ.defined.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,zero_def,eq_comm]
 
 private theorem orbitGraph_iff {h k s g : V} {j : V → V} (rep : ∀ x ∈ cumulativeLevel h, value g x = j x)
@@ -39,13 +45,13 @@ private theorem orbitGraph_iff {h k s g : V} {j : V → V} (rep : ∀ x ∈ cumu
     OrbitGraph h k s g ↔ ClassOrbit h k s j := by
   constructor
   · rintro ⟨ord,kord,below,rise,fn,elem,fix,first,shift,stages,cover⟩
-    have low := ordinal_subset_level ord.toOrdinal
+    have low := Turing.SetTheory.Rank.ordinal_subset_level ord.toOrdinal
     have sub := cumulativeLevel_mono (show kord.toOrdinal ≤ ord.toOrdinal from le_of_lt below)
     exact ⟨ord,kord,below,rep k (low k below) ▸ rise,⟨g,fn,elem,rep⟩,
       fun x hx => (rep x (sub x hx)).symm.trans (fix x hx),fixed,first,
       fun n hn => (rep _ (low _ (stages n hn))).symm.trans (shift n hn),stages,cover⟩
   · intro data
-    have low := ordinal_subset_level data.heightOrdinal.toOrdinal
+    have low := Turing.SetTheory.Rank.ordinal_subset_level data.heightOrdinal.toOrdinal
     have sub := cumulativeLevel_mono (show data.criticalOrdinal.toOrdinal ≤ data.heightOrdinal.toOrdinal from le_of_lt data.below)
     obtain ⟨g',fn,el,read⟩ := data.lowerGraph
     have eq : g = g' := by
@@ -75,7 +81,7 @@ theorem ClassOrbit.transport {N : Type} [SetStructure N] [Nonempty N] [N↓[ℒ�
   exact (orbitGraph_iff reads fixed target.2.2.2.2.1).mp target
 
 variable {height κ W X U g s square Y : V}
-variable (w : Witness height κ W X U g) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U g) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (first : znth s 0 = (⟨U,g⟩ₖ : V))
 variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth s n) ∧ Advances X (znth s n) (znth s (succ n)))
@@ -137,8 +143,8 @@ private theorem transport_rank_parameters {N : Type} [SetStructure N] [Nonempty 
     exact (succ.defined.iff (f ∘ args)).mp ((firstOrder_across f elem succ.dfn args).mp ((succ.defined.iff args).mpr rfl))
   have typed : f seed ∈ (f low) ^ (f low) := by
     let args : Fin 3 → V := ![seed,low,low]
-    exact (I0Theory.functionGraph_defines.iff (f ∘ args)).mp
-      ((firstOrder_across f elem I0Theory.functionGraph args).mp ((I0Theory.functionGraph_defines.iff args).mpr atLow))
+    exact (Turing.SetTheory.Graphs.functionGraph_defines.iff (f ∘ args)).mp
+      ((firstOrder_across f elem Turing.SetTheory.Graphs.functionGraph args).mp ((Turing.SetTheory.Graphs.functionGraph_defines.iff args).mpr atLow))
   let args : Fin 1 → V := ![v]
   have targetSeq : Seq (f v) := (seq.defined.iff (f ∘ args)).mp
     ((firstOrder_across f elem seq.dfn args).mp ((seq.defined.iff args).mpr sq))

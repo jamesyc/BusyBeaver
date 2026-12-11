@@ -3,12 +3,14 @@ public import Turing.SetTheory.Classes.Coded.Sequences
 public import Turing.SetTheory.Rank.SuccessorClosure
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (DefinedSubset cumulativeLevel ofNat_injective)
-open RankStage (level_succ)
+open Turing.SetTheory.Coding.ZFModel (DefinedSubset ofNat_injective)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply mem_functionGraphOver functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -47,7 +49,7 @@ private theorem cleanedRecord_definable (w : V) : ℒₛₑₜ-function₁[V] (c
 
 /-- Every internally finite formula word has an equivalent word in the
 rank carrier. Clear unused operands before encoding the node records. -/
-theorem formula_word_in_carrier (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem formula_word_in_carrier (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {w : V} (formed : IsFormulaWord w) :
     ∃ u ∈ cumulativeLevel (γ.succ : V), IsFormulaWord u ∧ lh u = lh w ∧
       (∀ i ∈ lh w, nodeArity u i = nodeArity w i) ∧
@@ -141,7 +143,7 @@ theorem formula_word_in_carrier (γ : Ordinal V) (closed : RankStatement.SuccClo
     · simp [zeroWhen, existsTag, (ofNat_injective (V := V)).eq_iff]
     simp [zeroWhen, bottom, existsTag]
   have bounded : u ∈ cumulativeLevel (γ.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     intro p hp
     obtain ⟨i, iIn, rfl⟩ := (mem_functionGraphOver (lh w) F defined p).mp hp
     exact pair_at_limit γ closed (naturals _ ((show IsOrdinal (ω : V) from inferInstance).toIsTransitive.transitive
@@ -160,7 +162,7 @@ theorem formula_word_in_carrier (γ : Ordinal V) (closed : RankStatement.SuccClo
       exact interpretation.evaluates j inW query
     exact (Satisfies.iff_mem well interpreted).trans (Satisfies.iff_mem formed interpretation).symm
 
-theorem defined_subset_carrier_word (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem defined_subset_carrier_word (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {x d : V} (definition : DefinedSubset x d) :
     ∃ w ∈ cumulativeLevel (γ.succ : V), IsFormulaWord w ∧ ∃ i ∈ lh w, ∃ params,
       params ∈ tupleUniverse d ∧ nodeArity w i = SetTheory.succ (lh params) ∧
@@ -170,4 +172,4 @@ theorem defined_subset_carrier_word (γ : Ordinal V) (closed : RankStatement.Suc
   exact ⟨w, carrier, well, i, sameLength.symm ▸ iIn, params, tuple, (arity i iIn).trans length,
     fun a ha => (holds a ha).trans (evaluates d i (params ⁀' a)).symm⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

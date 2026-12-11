@@ -1,5 +1,5 @@
 module
-public import Turing.Arithmetic.FiniteTraces
+public import Turing.Arithmetic.InternalTrace
 @[expose] public section
 
 namespace Turing.Compiler.Source

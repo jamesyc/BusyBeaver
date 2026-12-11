@@ -7,26 +7,28 @@ public import Turing.Search.Arithmetic.ProgramEquivalence
 
 namespace Turing.Compiler.Lexical
 
+variable {count : Nat} {Target : Type}
+
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-structure CodeMachine (rows : Rows) (R : Nat → M → Prop) (H : Prop) : Prop where
+structure CodeMachine (allocate : Fin count → Target) (rows : Rows Target) (R : Nat → M → Prop) (H : Prop) : Prop where
   definable : ∀ i, 𝚺ᴬ₁-Predicate (R i)
-  inc {i j} (r : Register) (w : M) : rows i = some (.inc r.val j) → R i w →
+  inc {i j} (r : (Fin count)) (w : M) : rows i = some (.inc (allocate r) j) → R i w →
     R j (Store.writeCode r w (Store.ofCode w r+1))
-  decZero {i j z} (r : Register) (w : M) : rows i = some (.decNZ r.val z j) →
+  decZero {i j z} (r : (Fin count)) (w : M) : rows i = some (.decNZ (allocate r) z j) →
     Store.ofCode w r = 0 → R i w → R z w
-  decPos {i j z} (r : Register) (w : M) : rows i = some (.decNZ r.val z j) →
+  decPos {i j z} (r : (Fin count)) (w : M) : rows i = some (.decNZ (allocate r) z j) →
     Store.ofCode w r ≠ 0 → R i w → R j (Store.writeCode r w (Store.ofCode w r-1))
   stop {i} (w : M) : rows i = some .halt → R i w → H
 
 def End (R : Nat → M → Prop) (H : Prop) (k : Cont) (out : Flow) (w : M) : Prop :=
   if out = .halt then H else R (k out) w
 
-theorem placed_sound {rows : Rows} {R : Nat → M → Prop} {H : Prop}
-    (vm : CodeMachine rows R H) {p i k} (placed : Placed rows p i k)
+theorem placed_sound {allocate : Fin count → Target} {rows : Rows Target} {R : Nat → M → Prop} {H : Prop}
+    (vm : CodeMachine allocate rows R H) {p i k} (placed : Placed allocate rows p i k)
     {s t : M} {out} (run : p.Runs out s t) (seen : R i s) : End R H k out t := by
   induction placed generalizing s t out with
   | inc row =>

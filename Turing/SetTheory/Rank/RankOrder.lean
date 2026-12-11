@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Graphs.BinaryGraphs
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -14,7 +16,7 @@ namespace SquareContext
 variable (N : SquareContext M V)
 
 def RelationOn (graph domain : V) : Prop :=
-  ∀ p, N.mem p graph → ∃ x y, N.mem x domain ∧ N.mem y domain ∧ Internal.OrderedPair N.mem x y p
+  ∀ p, N.mem p graph → ∃ x y, N.mem x domain ∧ N.mem y domain ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem x y p
 
 theorem relationOn_def {n f d : Nat} (hf : f < n) (hd : d < n) :
     N.square.Definable n (fun env => N.RelationOn (env f) (env d)) := by
@@ -27,9 +29,9 @@ theorem relationOn_def {n f d : Nat} (hf : f < n) (hd : d < n) :
 /-- A condition names a wellorder of a set rank. Its code consists of the
 height and the graph. The domain is recovered uniquely from the height. -/
 structure RankOrder (code height stage graph : V) : Prop where
-  encoding : Internal.OrderedPair N.mem height graph code
+  encoding : Turing.SetTheory.Arithmetic.OrderedPair N.mem height graph code
   ranked : N.Rank height stage
-  order : N.WellOrderOn (Internal.At N.mem graph) stage
+  order : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem graph) stage
   shaped : N.RelationOn graph stage
 
 def OrderCondition (code : V) : Prop := ∃ a s r, N.RankOrder code a s r
@@ -38,7 +40,7 @@ theorem rankOrder_def {n p a s r : Nat} (hp : p < n) (ha : a < n) (hs : s < n) (
     N.square.Definable n (fun env => N.RankOrder (env p) (env a) (env s) (env r)) := by
   have key := Definable.orderedPair (N := N) ha hr hp
   have rank := Definable.rank (N := N) ha hs
-  have relation := Definable.wellOrder (N := N) (R := Internal.At N.mem)
+  have relation := Definable.wellOrder (N := N) (R := Turing.SetTheory.Arithmetic.At N.mem)
     (Definable.graph_relation (N := N)) hr hs
   have shape := N.relationOn_def hr hs
   exact (key.and (rank.and (relation.and shape))).congr fun _ =>
@@ -59,9 +61,9 @@ theorem rankOrder_unique {p a b s t r q : V} (first : N.RankOrder p a s r) (seco
 structure EndExtends (low dom previous high range next : V) : Prop where
   height : N.Subset low high
   agrees : ∀ x, N.mem x dom → ∀ y, N.mem y dom →
-    (Internal.At N.mem previous x y ↔ Internal.At N.mem next x y)
+    (Turing.SetTheory.Arithmetic.At N.mem previous x y ↔ Turing.SetTheory.Arithmetic.At N.mem next x y)
   initial : ∀ x, N.mem x dom → ∀ y, N.mem y range → ¬ N.mem y dom →
-    Internal.At N.mem next x y
+    Turing.SetTheory.Arithmetic.At N.mem next x y
 
 theorem extension_refl (height stage graph : V) : N.EndExtends height stage graph height stage graph :=
   ⟨N.subset_refl _,fun _ _ _ _ => Iff.rfl,fun _ _ _ hy no => (no hy).elim⟩

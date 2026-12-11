@@ -1,8 +1,11 @@
 module
 
 public import ZF171.Interpretation.Gate
+public import Turing.Logic.Membership.Foundation.Semantics.ToSource
 public import Turing.SetTheory.GateModel.ZFModel
 public import Turing.Theory.ZF.FoundationModels
+
+open Turing.Logic.Membership
 
 /-! A structured CGB2 model yields a full model of both Chang’s ordinary
 ZF and Foundation ZF through the definable pointed-hull interpretation. -/
@@ -10,7 +13,7 @@ ZF and Foundation ZF through the definable pointed-hull interpretation. -/
 namespace ZF171.HullInterpretation.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Theory.ZF
 
-open Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership.Foundation (toSource toSource_eval)
 
 variable {V : Type*} [SetStructure V]
 

@@ -3,13 +3,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankShortChoice
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WitnessGround
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
-open RankStage RelativeHierarchy Turing.Theory.I0.Iteration RankGround RankForcing OrdinalChoice
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration RankGround RankForcing Turing.SetTheory.OrdinalChoice
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -34,18 +38,18 @@ private theorem levels_injective (a b : Ordinal V) (eq : cumulativeLevel a.val =
 private theorem history_choice_on_rank_of_equiv {B S : Type}
     [SetStructure B] [Nonempty B] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     [SetStructure S] [Nonempty S] [S↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (γB : Ordinal B) (closedB : RankStatement.SuccClosed γB)
+    (γB : Ordinal B) (closedB : Turing.SetTheory.Rank.SuccClosed γB)
     (E : S ≃ Points γB) (edges : ∀ x y : S, x ∈ y ↔ E x ∈ E y)
     (fail : ¬ ∃ θ : Ordinal S, ¬ HistoryChoice θ.val) :
     ∀ α δ : Ordinal B, α < γB → δ < γB → HistoryChoiceOn α.val (℘ (cumulativeLevel δ.val)) := by
   letI : Nonempty (Points γB) := ⟨E (Classical.choice inferInstance)⟩
   letI : (Points γB)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := zf_of_membership_equiv E edges
   let P (x : B) := x ∈ cumulativeLevel γB.val
-  letI : TransitiveClass P := ⟨fun {_ _} hx hy => (level_transitive γB).transitive _ hx _ hy,by unfold P; definability⟩
+  letI : TransitiveClass P := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive γB).transitive _ hx _ hy,by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points γB))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points γB)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   intro α δ ha hd
-  let a : Points γB := ⟨α.val,ordinal_subset_level γB _ ha⟩
+  let a : Points γB := ⟨α.val,Turing.SetTheory.Rank.ordinal_subset_level γB _ ha⟩
   let ia := ((class_ordinal_iff (P := P) a).mpr α.ordinal).toOrdinal
   let x := E.symm a
   have xOrd : IsOrdinal x := by
@@ -67,7 +71,7 @@ private theorem history_choice_on_rank_of_level_values {P Q : V → Prop}
     (levelsA : (cumulativeLevel h.val).val = cumulativeLevel γ.val)
     (levelsB : (cumulativeLevel γB.val).val = cumulativeLevel γ.val)
     [Nonempty (Points h)] [(Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (closedB : RankStatement.SuccClosed γB) (fail : ¬ ∃ θ : Ordinal (Points h), ¬ HistoryChoice θ.val) :
+    (closedB : Turing.SetTheory.Rank.SuccClosed γB) (fail : ¬ ∃ θ : Ordinal (Points h), ¬ HistoryChoice θ.val) :
     ∀ α δ : Ordinal (Subtype Q), α < γB → δ < γB →
       HistoryChoiceOn α.val (℘ (cumulativeLevel δ.val)) := by
   let E := (rankPointsEquiv h γ levelsA).trans (rankPointsEquiv γB γ levelsB).symm
@@ -77,7 +81,7 @@ private theorem history_choice_on_rank_of_level_values {P Q : V → Prop}
 /-- The normalized rank either already supplies bounded carrier choice,
 or has an ordinal failure for the verified initial-width construction. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W X U graph s k : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (trace : InverseReflection.OrbitTrace height X U κ s)
     (d : DiagonalGround X k) :
     letI := class_zf X
@@ -89,7 +93,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
     ∃ zf : (Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙, letI := zf
       (∃ θ : Ordinal (Points h), ¬HistoryChoice θ.val) ∨
       ∃ (M : Type) (_ : Nonempty M) (structureM : SetStructure M), letI := structureM
-        M↓[ℒₛₑₜ] ⊧* I0Theory.zfcI0 ∧ ∀ φ : ArithmeticSentence,
+        M↓[ℒₛₑₜ] ⊧* Turing.Theory.I0.zfcI0 ∧ ∀ φ : ArithmeticSentence,
           (ExtendedPoint X k)↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
           M↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by
   letI := class_zf X
@@ -140,7 +144,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
     · exact (ne_of_lt (lt_of_le_of_lt (succLe high) b.lt_succ) eq.symm).elim
   apply target
   rw [same]
-  have closedB : RankStatement.SuccClosed γB := by
+  have closedB : Turing.SetTheory.Rank.SuccClosed γB := by
     intro t ht
     have base := (class_ordinal_iff t.val).mp t.ordinal
     change (succ t.val).val ∈ γ.val

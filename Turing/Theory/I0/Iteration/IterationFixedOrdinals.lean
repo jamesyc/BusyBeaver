@@ -4,19 +4,22 @@ public import Turing.Theory.I0.Iteration.FiniteIteration
 public import Turing.Theory.I0.Iteration.Rank.OrdinalClosure
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel_mono)
-open RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (definable_ordinal_selector)
+open Turing.SetTheory.Rank (cumulativeLevel_mono)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A clock long enough to bound all ranges indexed by the carrier.
 Only the ordinal and the indicated ground functions are involved. -/
 @[expose] def CarrierRangeClock (X : V) : Prop :=
-  ∃ θ : Ordinal V, θ.val ≠ ∅ ∧ RankStatement.SuccClosed θ ∧ ∀ f ∈ θ.val ^ X, ∃ a ∈ θ.val, range f ⊆ a
+  ∃ θ : Ordinal V, θ.val ≠ ∅ ∧ Turing.SetTheory.Rank.SuccClosed θ ∧ ∀ f ∈ θ.val ^ X, ∃ a ∈ θ.val, range f ⊆ a
 
 theorem range_clock_of_choice {X square a b : V} (choice : V↓[ℒₛₑₜ] ⊧ Axiom.choice)
     (ha : a ∈ X) (hb : b ∈ X) (ne : b ≠ a) (fn : square ∈ (X ×ˢ X) ^ X) (surj : range square = X ×ˢ X) :
@@ -28,7 +31,7 @@ theorem range_clock_of_choice {X square a b : V} (choice : V↓[ℒₛₑₜ] �
 /-- The finite class maps have cofinally many common fixed ordinals
 that are also closed under a given monotone definable operation. -/
 theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (largeClock : CarrierRangeClock X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (extra : V → V) (extraDef : ℒₛₑₜ-function₁[V] extra) (extraOrdinal : ∀ a : Ordinal V, IsOrdinal (extra a.val))
@@ -104,7 +107,7 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
   refine ⟨δ, large, ?_, extraClosed⟩
   intro n hn
   obtain ⟨_, state⟩ := (states n hn).2
-  have stateClosed : RankStatement.SuccClosed state.heightOrdinal.toOrdinal :=
+  have stateClosed : Turing.SetTheory.Rank.SuccClosed state.heightOrdinal.toOrdinal :=
     (show state.heightOrdinal.toOrdinal = w.heightOrdinal.toOrdinal from Ordinal.ext rfl).symm ▸ closed
   have stable (a : Point) (inside : a ∈ p) : state.classMap a ∈ p := by
     let α := (δ.ordinal.of_mem (show a.val ∈ δ.val from inside)).toOrdinal
@@ -131,7 +134,7 @@ theorem Witness.carrier_clock_of_choice {height κ W X U graph square : V}
     SetTheory.one_ne_zero pairs onto
 
 theorem Witness.common_fixed_ordinals_of_clock {height κ W X U graph history : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (start : Ordinal V) :
     ∃ δ : Ordinal V, start < δ ∧ ∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) δ.val δ.val := by

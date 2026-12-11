@@ -2,7 +2,11 @@ module
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
 
 public section
-namespace Turing.Theory.I0.Iteration
+
+open Turing.SetTheory.Classes (readsTupleDef satisfiesDef arityDef formulaWordDef tupleDef)
+
+open Turing.SetTheory
+namespace Turing.SetTheory
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
@@ -79,4 +83,4 @@ theorem formula_eval_of_coded_map {d e g : V} (preserves : PreservesSatisfaction
   exact formula_eval_of_coded_map_on (show PreservesSatisfactionOn d d e g from preserves)
     (subset_refl _) φ v values entries
 
-end Turing.Theory.I0.Iteration
+end Turing.SetTheory

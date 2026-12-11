@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleGrowth
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularFactor
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {seed w : V} {height : Ordinal V}
 variable (h : History (finalCuts w) (priorWidths w) (priorCutoffs w) height.val)
@@ -26,7 +28,7 @@ theorem History.schedule_limit_width_of_closed_tails (i : Ordinal V) (hi : i < h
     (seq : Seq w) (len : domain w = height.val)
     (rows : ∀ t ∈ height.val, value w t = scheduleStep seed (w ↾ t))
     (reads : ∀ t ∈ height.val, value width t = widthAt seed (priorCutoffs (w ↾ t)) t)
-    (pos : ⊥ < i) (limit : RankStatement.SuccClosed i)
+    (pos : ⊥ < i) (limit : Turing.SetTheory.Rank.SuccClosed i)
     (positive : ∀ k ∈ i.val, (∅ : V) ∈ value width k)
     (prior : ∀ k ∈ i.val, Admissible (P[k]) (R[k]) (topThread k) (value width k) (value cutoff k) ∧
       ForcesShort (P[k]) (R[k]) (topThread k) (value width k))

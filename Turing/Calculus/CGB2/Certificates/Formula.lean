@@ -6,6 +6,8 @@ public import Turing.Arithmetic.NativePA.Model
 public import Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
 public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 
+open Turing.Encoding.Pairing (modelCantor modelCantor_defined modelCantor_left_le modelCantor_right_le modelCantor_unique)
+
 @[expose] public section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 5000000
@@ -14,7 +16,6 @@ namespace Turing.Calculus.CGB2.Certificates.Formula
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Internal (cantorDef)
-open Turing.SetTheory.Representation.ArithmeticRepresentation
 
 def nodeGraph : 𝚺ᴬ₀.Semisentence 4 :=
   .mkSigma “z t a b. ∃ c <⁺ z, !cantorDef c a b ∧ z = 4 * c + t”

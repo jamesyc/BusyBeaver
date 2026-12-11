@@ -2,17 +2,19 @@ module
 public import Turing.Theory.I0.Iteration.Limit.BadHullLevels
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A bad value has a bad member at a common later time. The accompanying
 set trace gives the exact images of the original value up to that time. -/
 theorem Witness.bad_predecessor_at_later_time {height κ W X U graph history square n x : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ i ∈ (ω : V), IterationState height W X (znth history i))
     (hn : n ∈ (ω : V)) (known : RelativeConstructible X x) (bad : BadAt X history (⟨n,x⟩ₖ : V)) :

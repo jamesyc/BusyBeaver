@@ -4,13 +4,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleClosure
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleGrowth
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel pair_components_in)
-open RankGround RankStage RankStatement Turing.Theory.I0.Iteration
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.Theory.I0.Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -29,7 +32,7 @@ theorem orbit_direct_stages (height : Ordinal V) {critical sequence : V} {j : V 
   let inc := MembershipEndEmbedding.rankInclusion height
   have big := RankGround.orbit_inaccessible elem orbit n hn
   have inner := RankGround.inaccessible_in_rank height k.val ((congrArg Inaccessible kAt).mpr big)
-  have reg : RegularLength k.val := fun a ha _ fn => bound_on_small inner (ordinal_subset_level k _ ha) fn
+  have reg : RegularLength k.val := fun a ha _ fn => bound_on_small inner (Turing.SetTheory.Rank.ordinal_subset_level k _ ha) fn
   have one : (1 : Points height) ∈ k.val := k.ordinal.toIsTransitive.transitive _ inner.2.1 _ (by simp)
   apply direct_stage_of_cutoff_closure length k fits seq len rows valid _ inner (RankForcing.regular_length_succ_closed k one reg)
   intro i hi
@@ -43,12 +46,12 @@ theorem orbit_direct_stages (height : Ordinal V) {critical sequence : V} {j : V 
     (congrArg (fun r : Points height => r.val ∈ cumulativeLevel (znth sequence n)) (valRow.symm.trans shape)).mp raw
   change inc.toEmbedding (⟨stage,(⟨ν,(⟨μ,flag⟩ₖ : Points height)⟩ₖ : Points height)⟩ₖ : Points height) ∈ cumulativeLevel (znth sequence n) at pos
   rw [inc.map_kpair,inc.map_kpair] at pos
-  have tr := level_transitive big.1.toOrdinal
+  have tr := Turing.SetTheory.Rank.level_transitive big.1.toOrdinal
   have low := (pair_components_in tr (pair_components_in tr pos).2).1
   have cut : value (priorCutoffs w) i = ν := by
     rw [ranks_at (len.symm ▸ early),shape,stageRecord,kpair.π₂_kpair,kpair.π₁_kpair]
   have ord := inc.map_ordinal _ (cut ▸ (valid i early).1)
-  have less := (ordinal_mem_level_iff ord.toOrdinal big.1.toOrdinal).mp low
+  have less := (Turing.SetTheory.Rank.ordinal_mem_level_iff ord.toOrdinal big.1.toOrdinal).mp low
   change (value (priorCutoffs w) i).val ∈ k.val.val
   rw [cut,kAt]
   exact less

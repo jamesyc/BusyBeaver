@@ -3,9 +3,13 @@ public import Turing.Search.Compiler.Program
 public import Turing.Search.Compiler.ControlWords
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.DropRight
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Compiler
+
+variable {Reg : Type}
 
 open Turing.Machine.Packed
 
@@ -31,14 +35,14 @@ theorem trimPC_padding (p : List Bool) : ∃ n, p = trimPC p ++ zeros n := by
   exact split.symm
 
 /-- A path may stop at a sequence node, or exactly at an instruction. -/
-def locate (p : Program) : List Bool → Option Program
+def locate (p : (Program Reg)) : List Bool → Option (Program Reg)
   | [] => some p
   | b :: rest =>
     match p with
     | .op _ => none
     | .seq lhs rhs => locate (if b then rhs else lhs) rest
 
-theorem locate_append (root : Program) (p q : List Bool) :
+theorem locate_append (root : (Program Reg)) (p q : List Bool) :
     locate root (p ++ q) = (locate root p).bind (fun child => locate child q) := by
   induction p generalizing root with
   | nil => rfl
@@ -47,19 +51,19 @@ theorem locate_append (root : Program) (p q : List Bool) :
     | op _ => rfl
     | seq left right => exact ih _
 
-theorem locate_left {root l r : Program} {p : List Bool} (h : locate root p = some (.seq l r)) :
+theorem locate_left {root l r : (Program Reg)} {p : List Bool} (h : locate root p = some (.seq l r)) :
     locate root (p ++ [false]) = some l := by
   rw [locate_append, h]
   rfl
 
-theorem locate_right {root l r : Program} {p : List Bool} (h : locate root p = some (.seq l r)) :
+theorem locate_right {root l r : (Program Reg)} {p : List Bool} (h : locate root p = some (.seq l r)) :
     locate root (p ++ [true]) = some r := by
   rw [locate_append, h]
   rfl
 
 /-- Follow the decoder with implicit zero padding, recording precisely the
 bits it reads. -/
-def walk : Program → List Bool → Op × List Bool
+def walk : (Program Reg) → List Bool → (Op Reg) × List Bool
   | .op op, _ => (op, [])
   | .seq lhs rhs, path =>
     let bit := path.headD false
@@ -70,7 +74,7 @@ def walk : Program → List Bool → Op × List Bool
       let result := walk lhs path.tail
       (result.1, false :: result.2)
 
-theorem walk_zeros (p : Program) (pc : List Bool) (n : Nat) :
+theorem walk_zeros (p : (Program Reg)) (pc : List Bool) (n : Nat) :
     walk p (pc ++ zeros n) = walk p pc := by
   induction p generalizing pc n with
   | op _ => rfl
@@ -90,13 +94,13 @@ theorem walk_zeros (p : Program) (pc : List Bool) (n : Nat) :
           Bool.false_eq_true, ↓reduceIte, ihL]
       · simp only [List.cons_append, walk, List.headD_cons, List.tail_cons, ↓reduceIte, ihR]
 
-theorem walk_trim (p : Program) (path : List Bool) : walk p (trimPC path) = walk p path := by
+theorem walk_trim (p : (Program Reg)) (path : List Bool) : walk p (trimPC path) = walk p path := by
   obtain ⟨n, eq⟩ := trimPC_padding path
   have h := walk_zeros p (trimPC path) n
   rw [← eq] at h
   exact h.symm
 
-theorem walk_located {root subtree : Program} {path : List Bool} (h : locate root path = some subtree)
+theorem walk_located {root subtree : (Program Reg)} {path : List Bool} (h : locate root path = some subtree)
     (rest : List Bool) :
     walk root (path ++ rest) =
       ((walk subtree rest).1, path ++ (walk subtree rest).2) := by
@@ -187,21 +191,23 @@ theorem destination_right_loop (p : List Bool) :
   simp only [destination,List.reverse_append,List.reverse_singleton,List.singleton_append,
     stripMany,stripThrough,↓reduceIte,List.reverse_reverse]
 
-structure PathState (V : Type := Nat) where
+structure PathState (V Reg : Type) where
   pc : List Bool
-  registers : Store V
+  registers : (Store V Reg)
 
-def atPath {V : Type} (p : List Bool) (s : Store V) : PathState V := ⟨trimPC p, s⟩
+def atPath {V : Type} (p : List Bool) (s : (Store V Reg)) : (PathState V Reg) := ⟨trimPC p, s⟩
+
+variable [DecidableEq Reg]
 
 def step {V : Type} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
-    (root : Program) (s : PathState V) : Option (PathState V) :=
+    (root : (Program Reg)) (s : (PathState V Reg)) : Option ((PathState V Reg)) :=
   let (op, path) := walk root s.pc
   let (flow, registers) := op.effect s.registers
   if flow = .halt then none else some (atPath (destination path flow) registers)
 
 theorem step_at_op {V : Type} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
-    {root : Program} {p : List Bool} {op : Op}
-    (located : locate root p = some (.op op)) (s : Store V) :
+    {root : (Program Reg)} {p : List Bool} {op : (Op Reg)}
+    (located : locate root p = some (.op op)) (s : (Store V Reg)) :
     step root (atPath p s) =
       if (op.effect s).1 = .halt then none
       else some (atPath (destination p (op.effect s).1) (op.effect s).2) := by

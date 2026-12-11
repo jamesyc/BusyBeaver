@@ -1,17 +1,13 @@
 module
 public import Turing.Machine.Packed
+public import Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Engine
 
+open Turing.Encoding.Bits
+
 open Turing.Machine.Packed
-
-def bit (b : Bool) : Nat := if b then 1 else 0
-
-/-- Pack a zipper side, with the cell nearest the head first. -/
-def bits : List Bool → Nat
-  | [] => 0
-  | b :: rest => 2 * bits rest + bit b
 
 def atRight (q : Nat) (left right : List Bool) : Configuration :=
   ⟨q, bits left, bits right⟩
@@ -21,22 +17,6 @@ def atLeft (q : Nat) (left right : List Bool) : Configuration :=
 
 abbrev zeros (n : Nat) : List Bool := List.replicate n false
 abbrev ones (n : Nat) : List Bool := List.replicate n true
-
-@[simp] theorem bits_mod (b : Bool) (rest : List Bool) : bits (b :: rest) % 2 = bit b := by
-  cases b <;> simp only [bits, bit, Bool.false_eq_true, ↓reduceIte] <;> omega
-
-@[simp] theorem bits_div (b : Bool) (rest : List Bool) : bits (b :: rest) / 2 = bits rest := by
-  cases b <;> simp only [bits, bit, Bool.false_eq_true, ↓reduceIte] <;> omega
-
-@[simp] theorem bits_append_zeros (t : List Bool) (n : Nat) : bits (t ++ zeros n) = bits t := by
-  induction t with
-  | nil =>
-    simp only [List.nil_append, bits]
-    induction n with
-    | zero => rfl
-    | succ n ih => simp only [List.replicate_succ, bits, bit, Bool.false_eq_true,
-        ↓reduceIte, ih, Nat.mul_zero, Nat.add_zero]
-  | cons b t ih => simp only [List.cons_append, bits, ih]
 
 @[simp] theorem atRight_pad (q : Nat) (l r : List Bool) (n : Nat) :
     atRight q l (r ++ zeros n) = atRight q l r := by

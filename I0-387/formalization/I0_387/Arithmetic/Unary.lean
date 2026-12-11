@@ -24,10 +24,10 @@ theorem back_push (q : Nat) (b : Bool) (a p : V) :
     back q a (modelPush b p) = away q (modelPush b a) p := modelFromLeft_push q b p a
 
 private theorem transition_of_goes {q t : Nat} {b w d : Bool} (h : Goes q b w d t) :
-    row I0_387.machine q b = transition w d t := by
+    row I0_387.machine q b = transitionCode w d t := by
   unfold Goes at h
   rw [h]
-  unfold push transition
+  unfold push transitionCode
   omega
 
 theorem outward {q t : Nat} {b w : Bool} (h : Goes q b w true t) (a p : V) :

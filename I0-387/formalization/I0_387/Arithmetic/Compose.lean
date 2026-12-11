@@ -8,7 +8,7 @@ allowed; each actual increment and decrement must still be matched. -/
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program Instr successors)
 
-private theorem StepClosed.inc {p q : Program Nat} {r : Nat × Nat → Prop}
+private theorem StepClosed.inc {p q : Program Nat Nat} {r : Nat × Nat → Prop}
     (closed : StepClosed p q r) {a b i next} (member : r (a,b))
     (row : p a = some (.inc i next)) : ∃ target, q b = some (.inc i target) ∧ r (next,target) := by
   obtain ⟨ns,ok,related⟩ := closed (a,b) member _ row (by simp)
@@ -20,18 +20,18 @@ private theorem StepClosed.inc {p q : Program Nat} {r : Nat × Nat → Prop}
     rename_i target
     exact ⟨target,rfl,related _ (by simp)⟩
 
-private theorem StepClosed.dec {p q : Program Nat} {r : Nat × Nat → Prop}
+private theorem StepClosed.dec {p q : Program Nat Nat} {r : Nat × Nat → Prop}
     (closed : StepClosed p q r) {a b i yes no} (member : r (a,b))
-    (row : p a = some (.dec i yes no)) :
-    ∃ target other, q b = some (.dec i target other) ∧ r (yes,target) ∧ r (no,other) := by
+    (row : p a = some (.dec i no yes)) :
+    ∃ target other, q b = some (.dec i other target) ∧ r (yes,target) ∧ r (no,other) := by
   obtain ⟨ns,ok,related⟩ := closed (a,b) member _ row (by simp)
   cases otherRow : q b with
   | none => simp [successors,row,otherRow] at ok
   | some op =>
     cases op <;> simp [successors,row,otherRow] at ok
     obtain ⟨rfl,rfl⟩ := ok
-    rename_i target other
-    exact ⟨target,other,rfl,related _ (by simp),related _ (by simp)⟩
+    rename_i zeroTarget positiveTarget
+    exact ⟨positiveTarget,zeroTarget,rfl,related _ (by simp),related _ (by simp)⟩
 
 def compose (left right : List (Nat × Nat)) : List (Nat × Nat) :=
   left.flatMap fun x => (right.filter fun y => x.2 == y.1).map fun y => (x.1,y.2)
@@ -48,7 +48,7 @@ theorem mem_compose {left right : List (Nat × Nat)} {a c} :
   · rintro ⟨b,left,right⟩
     exact ⟨(a,b),left,(b,c),⟨right,rfl⟩,rfl⟩
 
-theorem compose_closed {p q r : Program Nat} {left right : List (Nat × Nat)}
+theorem compose_closed {p q r : Program Nat Nat} {left right : List (Nat × Nat)}
     (first : StepClosed p q (fun n => n ∈ left))
     (last : StepClosed q r (fun n => n ∈ right)) :
     StepClosed p r (fun n => n ∈ compose left right) := by
@@ -64,15 +64,15 @@ theorem compose_closed {p q r : Program Nat} {left right : List (Nat × Nat)}
     have eq : y = (next,target) := by simpa using hy
     subst y
     exact mem_compose.mpr ⟨middle,ar,cr⟩
-  | dec i yes no =>
+  | dec i no yes =>
     obtain ⟨my,mn,qr,ay,an⟩ := first.dec ab row
     obtain ⟨ty,tn,rr,cy,cn⟩ := last.dec bc qr
-    refine ⟨[(yes,ty),(no,tn)],by simp [successors,row,rr],?_⟩
+    refine ⟨[(no,tn),(yes,ty)],by simp [successors,row,rr],?_⟩
     intro y hy
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hy
     rcases hy with rfl | rfl
-    · exact mem_compose.mpr ⟨my,ay,cy⟩
     · exact mem_compose.mpr ⟨mn,an,cn⟩
+    · exact mem_compose.mpr ⟨my,ay,cy⟩
 
 def graph (domain : List Nat) (f : Nat → Nat) : List (Nat × Nat) := domain.map fun a => (a,f a)
 
@@ -80,10 +80,10 @@ theorem mem_graph {domain : List Nat} {f : Nat → Nat} {a b} :
     (a,b) ∈ graph domain f ↔ a ∈ domain ∧ b = f a := by
   simp [graph,Prod.mk.injEq,eq_comm]
 
-theorem graph_closed {p q : Program Nat} {domain : List Nat} {f : Nat → Nat}
+theorem graph_closed {p q : Program Nat Nat} {domain : List Nat} {f : Nat → Nat}
     (incs : ∀ a ∈ domain, ∀ i b, p a = some (.inc i b) → q (f a) = some (.inc i (f b)) ∧ b ∈ domain)
-    (decs : ∀ a ∈ domain, ∀ i b c, p a = some (.dec i b c) →
-      q (f a) = some (.dec i (f b) (f c)) ∧ b ∈ domain ∧ c ∈ domain) :
+    (decs : ∀ a ∈ domain, ∀ i b c, p a = some (.dec i c b) →
+      q (f a) = some (.dec i (f c) (f b)) ∧ b ∈ domain ∧ c ∈ domain) :
     StepClosed p q (fun n => n ∈ graph domain f) := by
   rintro ⟨a,x⟩ member op row live
   obtain ⟨ha,rfl⟩ := mem_graph.mp member
@@ -96,14 +96,14 @@ theorem graph_closed {p q : Program Nat} {domain : List Nat} {f : Nat → Nat}
     have eq : y = (b,f b) := by simpa using hy
     subst y
     exact mem_graph.mpr ⟨hb,rfl⟩
-  | dec i b c =>
+  | dec i c b =>
     obtain ⟨qr,hb,hc⟩ := decs a ha i b c row
-    refine ⟨[(b,f b),(c,f c)],by simp [successors,row,qr],?_⟩
+    refine ⟨[(c,f c),(b,f b)],by simp [successors,row,qr],?_⟩
     intro y hy
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hy
     rcases hy with rfl | rfl
-    · exact mem_graph.mpr ⟨hb,rfl⟩
     · exact mem_graph.mpr ⟨hc,rfl⟩
+    · exact mem_graph.mpr ⟨hb,rfl⟩
 
 open I0_387Native.Physical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

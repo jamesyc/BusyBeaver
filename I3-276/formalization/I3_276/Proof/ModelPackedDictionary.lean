@@ -2,6 +2,8 @@ module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
 public import Turing.Arithmetic.SchedulerMeasure
 public import Turing.Calculus.GuardedEquations.Search.Model.ModelScanConsume
+
+open Turing.Arithmetic.CodedVector (appendVector_cons appendVector_nil)
 @[expose] public section
 
 open Turing

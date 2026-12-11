@@ -2,14 +2,19 @@ module
 public import Turing.SetTheory.Classes.Subclass
 public import Turing.SetTheory.Choice.EndEmbedding
 public import Turing.SetTheory.Classes.Coded.BoundedPreimage
-public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRestricted
+public import Turing.SetTheory.Choice.DependentOnTuples
+public import Turing.SetTheory.Graphs.FiniteTupleSurjection
+public import Turing.SetTheory.Choice.DependentChoice
 public import Turing.SetTheory.Classes.Coded.Extension
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open InternalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Choice Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {X h : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -41,4 +46,4 @@ theorem extension_carrier_choice (transitive : IsTransitive X)
   change Turing.SetTheory.Choice.PointedOn (j.toEmbedding C)
   exact j.map_pointedOn pairSubsets oldDC
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

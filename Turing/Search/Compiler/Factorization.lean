@@ -6,11 +6,14 @@ open Turing
 
 namespace Turing.Compiler
 
-def nop : Program := .op (.break_ 0)
+variable {Reg : Type} [DecidableEq Reg]
 
-theorem nop_closed : nop.closed := rfl
+def nop : (Program Reg) := .op (.break_ 0)
 
-theorem executes_nop {s t : Store} {out : Flow} : Executes nop s out t ↔ out = .normal ∧ t = s := by
+omit [DecidableEq Reg] in
+theorem nop_closed : (nop (Reg := Reg)).closed := rfl
+
+theorem executes_nop {s t : (Store Nat Reg)} {out : Flow} : Executes nop s out t ↔ out = .normal ∧ t = s := by
   constructor
   · intro execution
     cases execution
@@ -18,12 +21,12 @@ theorem executes_nop {s t : Store} {out : Flow} : Executes nop s out t ↔ out =
   · rintro ⟨rfl, rfl⟩
     exact .instruction _ _
 
-theorem Equivalent.nop_left {p : Program} (hp : p.closed) : Equivalent (.seq nop p) p := by
+theorem Equivalent.nop_left {p : (Program Reg)} (hp : p.closed) : Equivalent (.seq nop p) p := by
   intro s out t
   rw [closed_sequence nop_closed hp]
   simp [executes_nop]
 
-theorem Equivalent.nop_right {p : Program} (hp : p.closed) : Equivalent (.seq p nop) p := by
+theorem Equivalent.nop_right {p : (Program Reg)} (hp : p.closed) : Equivalent (.seq p nop) p := by
   intro s out t
   rw [closed_sequence hp nop_closed]
   cases out with
@@ -44,7 +47,7 @@ theorem Equivalent.nop_right {p : Program} (hp : p.closed) : Equivalent (.seq p 
       simp at impossible
     simpa [executes_nop] using no
 
-theorem executes_inc {r : Register} {s t : Store} {out : Flow} :
+theorem executes_inc {r : Reg} {s t : (Store Nat Reg)} {out : Flow} :
     Executes (.op (.inc r)) s out t ↔ out = .normal ∧ t = s.set r (s r + 1) := by
   constructor
   · intro execution
@@ -53,7 +56,7 @@ theorem executes_inc {r : Register} {s t : Store} {out : Flow} :
   · rintro ⟨rfl, rfl⟩
     exact .instruction _ _
 
-theorem Equivalent.comm_inc (a b : Register) :
+theorem Equivalent.comm_inc (a b : Reg) :
     Equivalent (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a))) := by
   intro s out t
   rw [closed_sequence (p := .op (.inc a)) (q := .op (.inc b)) rfl rfl,
@@ -62,8 +65,8 @@ theorem Equivalent.comm_inc (a b : Register) :
 
 /-- The local program laws used by normalization, independently of
 whether executions have standard or model-valued lengths. -/
-structure NormalizationLaws where
-  equivalent : Program → Program → Prop
+structure NormalizationLaws (Reg : Type) where
+  equivalent : (Program Reg) → (Program Reg) → Prop
   reflexive : ∀ p, equivalent p p
   symmetric : ∀ {p q}, equivalent p q → equivalent q p
   transitive : ∀ {p q r}, equivalent p q → equivalent q r → equivalent p r
@@ -75,7 +78,7 @@ structure NormalizationLaws where
   commuteIncrements : ∀ a b,
     equivalent (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a)))
 
-def standardNormalizationLaws : NormalizationLaws where
+def standardNormalizationLaws : (NormalizationLaws Reg) where
   equivalent := Equivalent
   reflexive := Equivalent.refl
   symmetric := Equivalent.symm
@@ -86,19 +89,21 @@ def standardNormalizationLaws : NormalizationLaws where
   nopRight := Equivalent.nop_right
   commuteIncrements := Equivalent.comm_inc
 
-variable (laws : NormalizationLaws)
+variable (laws : (NormalizationLaws Reg))
 
-def sequence : List Program → Program
+def sequence : List (Program Reg) → (Program Reg)
   | [] => nop
   | p :: ps => .seq p (sequence ps)
 
-theorem sequence_closed {ps : List Program} (h : ∀ p ∈ ps, p.closed) : (sequence ps).closed := by
+omit [DecidableEq Reg] in
+theorem sequence_closed {ps : List (Program Reg)} (h : ∀ p ∈ ps, p.closed) : (sequence ps).closed := by
   induction ps with
   | nil => exact nop_closed
   | cons p ps ih =>
     exact Program.closed_seq (h p (by simp)) (ih fun q hq => h q (List.mem_cons_of_mem p hq))
 
-theorem sequence_append {as bs : List Program}
+omit [DecidableEq Reg] in
+theorem sequence_append {as bs : List (Program Reg)}
     (ha : ∀ a ∈ as, a.closed) (hb : ∀ b ∈ bs, b.closed) :
     laws.equivalent (.seq (sequence as) (sequence bs)) (sequence (as ++ bs)) := by
   induction as with
@@ -109,15 +114,18 @@ theorem sequence_append {as bs : List Program}
     exact laws.transitive (laws.associate head (sequence_closed tail) (sequence_closed hb))
       (laws.sequence (laws.reflexive a) (ih tail))
 
+variable [LE Reg] [DecidableLE Reg]
+
 /-- Order an increment within its current run. At a non-increment the
 run ends, even if this operation also has no outward control effect. -/
-def insertInc (r : Register) : List Program → List Program
+def insertInc (r : Reg) : List (Program Reg) → List (Program Reg)
   | .op (.inc q) :: ps =>
-    if r.val ≤ q.val then .op (.inc r) :: .op (.inc q) :: ps
+    if r ≤ q then .op (.inc r) :: .op (.inc q) :: ps
     else .op (.inc q) :: insertInc r ps
   | ps => .op (.inc r) :: ps
 
-theorem mem_insertInc {p : Program} {r : Register} {ps : List Program} :
+omit [DecidableEq Reg] in
+theorem mem_insertInc {p : (Program Reg)} {r : Reg} {ps : List (Program Reg)} :
     p ∈ insertInc r ps ↔ p = .op (.inc r) ∨ p ∈ ps := by
   induction ps with
   | nil => simp [insertInc]
@@ -130,7 +138,8 @@ theorem mem_insertInc {p : Program} {r : Register} {ps : List Program} :
       · simp only [List.mem_cons]
       · simp only [ih, List.mem_cons, or_left_comm]
 
-theorem insertInc_sound (r : Register) {ps : List Program} (h : ∀ p ∈ ps, p.closed) :
+omit [DecidableEq Reg] in
+theorem insertInc_sound (r : Reg) {ps : List (Program Reg)} (h : ∀ p ∈ ps, p.closed) :
     laws.equivalent (sequence (.op (.inc r) :: ps)) (sequence (insertInc r ps)) := by
   induction ps with
   | nil => exact laws.reflexive _
@@ -151,12 +160,13 @@ theorem insertInc_sound (r : Register) {ps : List Program} (h : ∀ p ∈ ps, p.
             (laws.transitive (laws.associate (p := .op (.inc q)) (q := .op (.inc r)) rfl rfl closed)
               (laws.sequence (laws.reflexive _) (ih tail))))
 
-def orderIncrements : List Program → List Program
+def orderIncrements : List (Program Reg) → List (Program Reg)
   | [] => []
   | .op (.inc r) :: ps => insertInc r (orderIncrements ps)
   | p :: ps => p :: orderIncrements ps
 
-theorem orderIncrements_sound {ps : List Program} (h : ∀ p ∈ ps, p.closed) :
+omit [DecidableEq Reg] in
+theorem orderIncrements_sound {ps : List (Program Reg)} (h : ∀ p ∈ ps, p.closed) :
     (∀ p ∈ orderIncrements ps, p.closed) ∧
       laws.equivalent (sequence ps) (sequence (orderIncrements ps)) := by
   induction ps with
@@ -178,15 +188,15 @@ theorem orderIncrements_sound {ps : List Program} (h : ∀ p ∈ ps, p.closed) :
       refine ⟨fun a ha => prepend.1 a (List.mem_cons.mpr (mem_insertInc.mp ha)), ?_⟩
       exact laws.transitive prepend.2 (insertInc_sound laws r closed)
 
-inductive Layout where
-  | atom (p : Program)
-  | block (parts : List Program)
+inductive Layout (Reg : Type) where
+  | atom (p : (Program Reg))
+  | block (parts : List (Program Reg))
 
-def Layout.render : Layout → Program
+def Layout.render : (Layout Reg) → (Program Reg)
   | .atom p => p
   | .block ps => sequence (orderIncrements ps)
 
-def Layout.parts : Layout → List Program
+def Layout.parts : (Layout Reg) → List (Program Reg)
   | .atom (.op (.break_ 0)) => []
   | .atom p => [p]
   | .block ps => ps
@@ -194,7 +204,7 @@ def Layout.parts : Layout → List Program
 def Layout.assemble (p q : Nat × Nat) : Nat × Nat :=
   (max (p.1 - 1) q.1, max p.2 (q.2 - 1))
 
-def layout : Program → (Nat × Nat) × Layout
+def layout : (Program Reg) → (Nat × Nat) × (Layout Reg)
   | .op op => ((Program.op op).needs, .atom (.op op))
   | .seq p q =>
     let (np, lp) := layout p
@@ -203,11 +213,12 @@ def layout : Program → (Nat × Nat) × Layout
       if np == (0, 0) && nq == (0, 0) then .block (lp.parts ++ lq.parts)
       else .atom (.seq lp.render lq.render))
 
-def Layout.Valid (p : Program) (l : Layout) : Prop :=
+def Layout.Valid (p : (Program Reg)) (l : (Layout Reg)) : Prop :=
   laws.equivalent p l.render ∧
     (p.closed → (∀ q ∈ l.parts, q.closed) ∧ laws.equivalent p (sequence l.parts))
 
-private theorem Layout.atom_valid {p q : Program} (needs : p.needs = q.needs) (h : laws.equivalent p q) :
+omit [DecidableEq Reg] in
+private theorem Layout.atom_valid {p q : (Program Reg)} (needs : p.needs = q.needs) (h : laws.equivalent p q) :
     Layout.Valid laws p (.atom q) := by
   refine ⟨h, fun hp => ?_⟩
   have closed : q.closed := needs.symm.trans hp
@@ -225,7 +236,7 @@ private theorem Layout.atom_valid {p q : Program} (needs : p.needs = q.needs) (h
       | succ n => exact single rfl
     | inc | decNZ | continue_ | halt => exact single rfl
 
-private theorem layout_sound (p : Program) :
+private theorem layout_sound (p : (Program Reg)) :
     (layout p).1 = p.needs ∧ (layout p).2.Valid laws p ∧ (layout p).2.render.needs = p.needs := by
   induction p with
   | op op => exact ⟨rfl, Layout.atom_valid laws rfl (laws.reflexive _), rfl⟩
@@ -257,28 +268,29 @@ private theorem layout_sound (p : Program) :
 
 /-- Normalize maximal closed sequences, leaving all unconsumed jump
 counts unchanged. Sorting occurs once per maximal block. -/
-def normalize (p : Program) : Program := (layout p).2.render
+def normalize (p : (Program Reg)) : (Program Reg) := (layout p).2.render
 
-theorem normalize_sound (p : Program) : laws.equivalent p (normalize p) :=
+theorem normalize_sound (p : (Program Reg)) : laws.equivalent p (normalize p) :=
   (layout_sound laws p).2.1.1
 
-theorem normalize_needs (p : Program) : (normalize p).needs = p.needs :=
+theorem normalize_needs (p : (Program Reg)) : (normalize p).needs = p.needs :=
   (layout_sound standardNormalizationLaws p).2.2
 
-theorem equivalent_under_laws {p q : Program} (h : normalize p = normalize q) : laws.equivalent p q :=
+theorem equivalent_under_laws {p q : (Program Reg)} (h : normalize p = normalize q) : laws.equivalent p q :=
   laws.transitive (normalize_sound laws p) (h ▸ laws.symmetric (normalize_sound laws q))
 
-theorem equivalent_of_normalized {p q : Program} (h : normalize p = normalize q) : Equivalent p q :=
+theorem equivalent_of_normalized {p q : (Program Reg)} (h : normalize p = normalize q) : Equivalent p q :=
   equivalent_under_laws standardNormalizationLaws h
 
 /-- Structural equality checks only constructors and the small operation
 payloads. This keeps the computation separate from the equality proof. -/
-def sameProgram : Program → Program → Bool
+def sameProgram : (Program Reg) → (Program Reg) → Bool
   | .op p, .op q => decide (p = q)
   | .seq a b, .seq c d => sameProgram a c && sameProgram b d
   | _, _ => false
 
-theorem sameProgram_sound {p q : Program} (h : sameProgram p q = true) : p = q := by
+omit [LE Reg] [DecidableLE Reg] in
+theorem sameProgram_sound {p q : (Program Reg)} (h : sameProgram p q = true) : p = q := by
   induction p generalizing q with
   | op p =>
     cases q with

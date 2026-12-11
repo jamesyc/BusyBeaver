@@ -1,6 +1,9 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Logic.SatisfactionSemantics
 public import Turing.Equations.EquationModel
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing Turing.Equations
@@ -10,9 +13,9 @@ namespace Turing.Logic.FirstOrder.Expanded.EquationModel
 open Turing.SquareRepresentation
 
 variable {V : Type} {E G : V → V → Prop}
-variable (L : ClassAxioms E G) (inhabited : Nonempty V)
+variable (L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)) (inhabited : Nonempty V)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.contextWithChoice inhabited)
 local notation "R" => ClassRelation E G
 local infixl:70 " ⋆ " => ClassRelation.product
 
@@ -27,7 +30,7 @@ private theorem image_law (minimum : ClassMinimum E G) (r : R) :
   let img := ClassRelation.member.converse ⋆ chosen
   change (∃ a, ((¬∃ z, img.holds x z ∧ ¬E z a) ∧
     (¬∃ z, ¬img.holds x z ∧ E z a)) ∧ True) ↔ True
-  obtain ⟨range,members⟩ := L.replacement chosen.holds chosen.definable
+  obtain ⟨range,members⟩ := L.schemas.replacement chosen.holds chosen.definable
     (fun _ _ _ => select_function L inhabited minimum r) x
   exact ⟨fun _ => trivial,fun _ => ⟨range,
     ⟨fun ⟨z,positive,negative⟩ => negative ((members z).mpr positive),
@@ -48,7 +51,7 @@ private theorem domain_law {stage j : V} (mapping : Internal.FunctionInto E j st
       ClassRelation.one.meet (embedding L inhabited j ⋆ ClassRelation.top) := by
   apply ClassRelation.ext
   intro x y
-  change (x = y ∧ E x stage) ↔ x = y ∧ ∃ z, Internal.At E j x z ∧ True
+  change (x = y ∧ E x stage) ↔ x = y ∧ ∃ z, Turing.SetTheory.Arithmetic.At E j x z ∧ True
   constructor
   · rintro ⟨same,inside⟩
     obtain ⟨z,edge,_⟩ := mapping.1.1 x inside
@@ -57,7 +60,7 @@ private theorem domain_law {stage j : V} (mapping : Internal.FunctionInto E j st
     exact ⟨same,SetRecursion.at_domain (N := (K).toSquareContext) mapping.1 edge⟩
 
 private theorem closed_law {height stage : V} (rank : (K).Rank height stage)
-    (limit : Internal.Inductive E height) :
+    (limit : Turing.SetTheory.Arithmetic.Inductive E height) :
     (ClassRelation.rankDiagonal stage : R) = ClassRelation.one.meet
       (ClassRelation.member ⋆ (stages L inhabited).meet (ClassRelation.rankDiagonal stage) ⋆ ClassRelation.top) := by
   apply ClassRelation.ext
@@ -68,16 +71,16 @@ private theorem closed_law {height stage : V} (rank : (K).Rank height stage)
   exact ⟨fun ⟨t,xt,ts,atRank⟩ => ⟨t,⟨t,xt,⟨rfl,atRank⟩,rfl,ts⟩,trivial⟩,
     fun ⟨_,⟨t,xt,⟨_,atRank⟩,_,ts⟩,_⟩ => ⟨t,xt,ts,atRank⟩⟩
 
-private theorem preserves_law {w height stage j : V} (omega : Internal.Omega E w)
+private theorem preserves_law {w height stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
     (rank : (K).Rank height stage) (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j) (t : LocalTree) :
+    (elementary : Internal.InternallyElementaryOn E w stage j) (t : LocalTree) :
     ((embedding L inhabited j).converse ⋆ LocalTree.relation stage t ⋆
       embedding L inhabited j).meet (LocalTree.relation stage t).complement =
         ClassRelation.top.complement := by
   apply ClassRelation.ext
   intro x y
-  change ((∃ b, (∃ a, Internal.At E j a x ∧ (LocalTree.relation (G := G) stage t).holds a b) ∧
-    Internal.At E j b y) ∧ ¬(LocalTree.relation (G := G) stage t).holds x y) ↔ ¬True
+  change ((∃ b, (∃ a, Turing.SetTheory.Arithmetic.At E j a x ∧ (LocalTree.relation (G := G) stage t).holds a b) ∧
+    Turing.SetTheory.Arithmetic.At E j b y) ∧ ¬(LocalTree.relation (G := G) stage t).holds x y) ↔ ¬True
   refine ⟨fun ⟨⟨_,⟨_,left,edge⟩,right⟩,bad⟩ _ => ?_,fun h => (h trivial).elim⟩
   exact bad (LocalTree.preserves L inhabited omega mapping elementary ((K).rank_transitive rank)
     t edge left right)
@@ -88,10 +91,10 @@ private theorem complement_nand (r s : R) : (r.nand s).complement = r.meet s := 
 
 open Manifest in
 set_option maxHeartbeats 1500000 in
-theorem models_preceding {w height stage j : V} (omega : Internal.Omega E w)
-    (rank : (K).Rank height stage) (limit : Internal.Inductive E height)
+theorem models_preceding {w height stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
+    (rank : (K).Rank height stage) (limit : Turing.SetTheory.Arithmetic.Inductive E height)
     (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j)
+    (elementary : Internal.InternallyElementaryOn E w stage j)
     (minimum : ClassMinimum E G) : (algebra L inhabited stage j).Models preceding := by
   intro e h v
   simp only [preceding,List.cons_append,List.nil_append,retained,List.mem_cons,List.not_mem_nil,or_false] at h
@@ -178,11 +181,11 @@ theorem models_preceding {w height stage j : V} (omega : Internal.Omega E w)
   · exact preserves_law L inhabited omega rank mapping elementary (LocalTree.decode (K) (v 0))
 
 include L inhabited in
-theorem underivability {w height stage j x y : V} (omega : Internal.Omega E w)
-    (rank : (K).Rank height stage) (limit : Internal.Inductive E height)
+theorem underivability {w height stage j x y : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
+    (rank : (K).Rank height stage) (limit : Turing.SetTheory.Arithmetic.Inductive E height)
     (mapping : Internal.FunctionInto E j stage stage)
-    (elementary : Internal.ElementaryOnRank E w stage j) (minimum : ClassMinimum E G)
-    (edge : Internal.At E j x y) (different : x ≠ y) :
+    (elementary : Internal.InternallyElementaryOn E w stage j) (minimum : ClassMinimum E G)
+    (edge : Turing.SetTheory.Arithmetic.At E j x y) (different : x ≠ y) :
     ¬ Derives Manifest.final (.const .D) (.const .J) := by
   let M := algebra L inhabited stage j
   have model := (M.models_final_of_preceding

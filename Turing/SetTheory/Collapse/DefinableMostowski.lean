@@ -2,7 +2,9 @@ module
 public import Turing.SetTheory.Collapse.DefinableRecursion
 
 public section
-namespace Turing.Theory.I0.Iteration.CollapseRecursion
+
+open Turing.SetTheory
+namespace Turing.SetTheory.CollapseRecursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -144,4 +146,4 @@ theorem MostowskiCollapse.source_wellFounded {W A f : V} {R : V → V → Prop}
   wellFounded_of_membership_ranking collapse.function fun a b x y left right =>
     (collapse.reflects a b x y left right).2.mp
 
-end Turing.Theory.I0.Iteration.CollapseRecursion
+end Turing.SetTheory.CollapseRecursion

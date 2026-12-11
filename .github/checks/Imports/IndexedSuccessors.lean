@@ -19,3 +19,7 @@ example : ∃ next, row 0 = some next ∧ ∀ y ∈ next, y ∈ nodes [0] 2 row 
     · exact ⟨0, by decide, by rw [h]⟩
     · exact ⟨1, by decide, by simp [row, h]⟩
   · simp [nodes]
+
+example : checkRow (fun side value : Nat => side == value) (some [0, 1, 2, 3]) = true := by decide
+example : checkRow (fun side value : Nat => side == value) (some [0, 1, 2, 9]) = false := by decide
+example : checkRow (fun _ (_ : Nat) => true) none = false := rfl

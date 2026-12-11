@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Recursion.RecursionAgreement
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SetRecursion
@@ -10,8 +12,8 @@ open Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
-theorem at_domain {f a x y : V} (hf : Internal.FunctionOn N.mem f a)
-    (h : Internal.At N.mem f x y) : N.mem x a := by
+theorem at_domain {f a x y : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f a)
+    (h : Turing.SetTheory.Arithmetic.At N.mem f x y) : N.mem x a := by
   obtain ⟨p, hp, pair⟩ := h
   obtain ⟨u, v, dom, code⟩ := hf.2 p hp
   exact (Internal.orderedPair_injective code pair).1 ▸ dom
@@ -24,9 +26,9 @@ theorem full_family (a : V) (initial : R.Initial a) :
   have shape (x f : V) :
       RelationFormula.eval N.square P (parameterEnv params x f) ↔ R.FullSolution x f := by
     refine (formula _).trans ?_
-    change (∃ b, R.IsThrough x b ∧ Internal.FunctionOn N.mem f b ∧
+    change (∃ b, R.IsThrough x b ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem f b ∧
       (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ N.Restricts f cut prior ∧
-        Internal.At N.mem f y value ∧ R.update R.updateKey y prior value)) ↔ _
+        Turing.SetTheory.Arithmetic.At N.mem f y value ∧ R.update R.updateKey y prior value)) ↔ _
     exact ⟨fun ⟨b, h, funOn, eq⟩ => ⟨b, h, ⟨funOn, eq⟩⟩, fun ⟨b, h, sol⟩ =>
       ⟨b, h, sol.functionOn, sol.agrees⟩⟩
   let onDomain := RelationFormula.and (.atom (M.constant .E) 0 2) P
@@ -55,7 +57,7 @@ theorem gather_solutions (a : V) (initial : R.Initial a)
   obtain ⟨family, parts⟩ := R.full_family a initial
   let graph := N.union family
   have value (x y : V) :
-      Internal.At N.mem graph x y ↔ ∃ f, N.mem f family ∧ Internal.At N.mem f x y := by
+      Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ ∃ f, N.mem f family ∧ Turing.SetTheory.Arithmetic.At N.mem f x y := by
     simp only [N.at_pair, graph, N.mem_union]
   have piece {f : V} (hf : N.mem f family) :
       ∃ b, R.Initial b ∧ N.Subset b a ∧ R.Solution b f := by
@@ -67,7 +69,7 @@ theorem gather_solutions (a : V) (initial : R.Initial a)
     exact ⟨f, b, (parts f).mpr ⟨x, hx, b, cut, sol⟩,
       (cut x).mpr ⟨initial.1 _ hx, Or.inr rfl⟩, R.through_initial (initial.1 _ hx) cut, sol⟩
   have agrees {f b x y : V} (hf : N.mem f family) (ib : R.Initial b) (sol : R.Solution b f)
-      (hx : N.mem x b) : Internal.At N.mem graph x y ↔ Internal.At N.mem f x y := by
+      (hx : N.mem x b) : Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ Turing.SetTheory.Arithmetic.At N.mem f x y := by
     constructor
     · intro h
       obtain ⟨g, hg, out⟩ := (value x y).mp h

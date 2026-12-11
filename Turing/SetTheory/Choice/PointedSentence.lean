@@ -13,11 +13,13 @@ public import Turing.SetTheory.Graphs.FoundationSyntax
 /-! A Foundation sentence for pointed dependent choice. -/
 @[expose] public section
 
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.SetTheory.Choice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Graphs
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 private theorem at_eval (g x y : V) : atDef.Eval ![g,x,y] Empty.elim ↔ ⟨x, y⟩ₖ ∈ g :=
   by simpa [← Semiformula.Evalb.eq_1] using (at_defines.iff ![g, x, y])
@@ -35,20 +37,13 @@ theorem models_iff_pointed : V↓[ℒₛₑₜ] ⊧ pointedSentence ↔ PointedD
   simp [pointedSentence, models_iff, PointedDC, PointedRelation, subset_def, mem_prod_iff, kpair.defined.iff,
     ω.defined.iff, function.defined.iff, IsEmpty.defined.iff, succ.defined.iff, at_eval, zero_def, function_def]
 
-/-- ZF with pointed dependent choice over its own ω. -/
-def zfPointedDC : SetTheory := 𝗭𝗙 ∪ {pointedSentence}
+/-- Add pointed dependent choice to a chosen Foundation membership theory. -/
+def withPointedDC (base : SetTheory) : SetTheory := base ∪ {pointedSentence}
 
-theorem models_zfPointedDC_iff {M : Type} [SetStructure M] [Nonempty M] :
-    M↓[ℒₛₑₜ] ⊧* zfPointedDC ↔
-      ∃ zf : M↓[ℒₛₑₜ] ⊧* 𝗭𝗙, letI := zf; PointedDC M := by
-  change M↓[ℒₛₑₜ] ⊧* (𝗭𝗙 ∪ {pointedSentence}) ↔ _
-  rw [Semantics.ModelsSet.union_iff, Semantics.ModelsSet.singleton_iff]
-  constructor
-  · rintro ⟨zf, choice⟩
-    letI := zf
-    exact ⟨zf, models_iff_pointed.mp choice⟩
-  · rintro ⟨zf, choice⟩
-    letI := zf
-    exact ⟨zf, models_iff_pointed.mpr choice⟩
+/-- Calibration uses Z only to interpret the internal function and natural-number objects. -/
+theorem models_withPointedDC_iff (base : SetTheory) :
+    V↓[ℒₛₑₜ] ⊧* withPointedDC base ↔ V↓[ℒₛₑₜ] ⊧* base ∧ PointedDC V := by
+  rw [withPointedDC, Semantics.ModelsSet.union_iff, Semantics.ModelsSet.singleton_iff,
+    models_iff_pointed]
 
 end Turing.SetTheory.Choice

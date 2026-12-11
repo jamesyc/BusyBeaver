@@ -1,11 +1,13 @@
 module
 import Turing.SetTheory.BinaryObservation
 
+open Turing.Logic.Membership
+
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.Axiom
+assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.NamedModels
 
 open Turing.SetTheory.Arithmetic Turing.Machine.Binary Turing.SetTheory.Standard
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.FirstOrder Turing.Logic.Membership.UncheckedSetFormula
 
 namespace ObservationCheck
 
@@ -22,7 +24,7 @@ private def start : Zipper Bool := ⟨false, 5, [true], true, []⟩
 private def observed : Zipper Bool := ⟨true, 6, [true, true], false, []⟩
 
 /-- Observe both a state and the new left stack after a transition from a nonblank tape. -/
-private def endpoint (c : Levels) : SetFormula :=
+private def endpoint (c : Levels) : UncheckedSetFormula :=
   both (observeState labels.code true c) (numeral 3 c.left)
 
 private theorem endpointScope {d c} (h : inScope d c) :
@@ -39,15 +41,15 @@ example (valuation : Nat → ZFSet.{0}) :
   have evalEndpoint {d c env default} (h : inScope d c) :
       holds memSet (endpoint c) d env default ↔
         StateObservation memSet labels.code true (levelValue env c) ∧
-          (levelValue env c).left = Turing.Theory.ZF.natSet 3 := by
+          (levelValue env c).left = Turing.SetTheory.Standard.natSet 3 := by
     rw [endpoint, holds_both, holds_observeState labels.code true h, holds_numeral _ h.2.1]
     exact and_congr_right fun _ => ⟨numeral_eq, by
       intro eq
-      change env c.left = Turing.Theory.ZF.natSet 3 at eq
+      change env c.left = Turing.SetTheory.Standard.natSet 3 at eq
       rw [eq]
       exact numeral_natSet _⟩
   rw [eval_binaryObservation_iff_execute labels table start endpoint endpointScope valuation
-    (fun c => StateObservation memSet labels.code true c ∧ c.left = Turing.Theory.ZF.natSet 3)
+    (fun c => StateObservation memSet labels.code true c ∧ c.left = Turing.SetTheory.Standard.natSet 3)
     evalEndpoint]
   simp only [stateObservation_iff]
   simp only [encodeConfiguration, natSet_injective.eq_iff]

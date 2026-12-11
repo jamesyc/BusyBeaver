@@ -1,5 +1,7 @@
 module
 public import Turing.Machine.Tape.ModelReplay
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model

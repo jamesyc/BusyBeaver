@@ -1,6 +1,8 @@
 module
 import Turing.Logic.Membership.ScopedFormula
-import Turing.Logic.SetFormulas
+import Turing.Logic.Membership.UncheckedSetFormula
+
+open Turing.Logic.Membership
 
 open Turing.Logic.Membership ScopedFormula
 
@@ -14,6 +16,6 @@ example : (Level.ofNat? 1 1).isNone := rfl
 -- The bounded construction emits the historical subset formula, binder for binder.
 example : (every fun a => every fun b => eachIn a.weaken fun x =>
     mem x b.weaken : ScopedFormula 0).formula =
-    (Turing.Logic.FirstOrder.SetFormula.every fun a =>
-      Turing.Logic.FirstOrder.SetFormula.every fun b =>
-        Turing.Logic.FirstOrder.SetFormula.subset a b) 0 := rfl
+    (Turing.Logic.Membership.UncheckedSetFormula.every fun a =>
+      Turing.Logic.Membership.UncheckedSetFormula.every fun b =>
+        Turing.Logic.Membership.UncheckedSetFormula.subset a b) 0 := rfl

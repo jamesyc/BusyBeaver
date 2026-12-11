@@ -3,8 +3,12 @@ public import Turing.SetTheory.Classes.EndEmbeddingStages
 public import Turing.SetTheory.Forcing.Rank.Intermediate
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.MembershipEndEmbedding
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

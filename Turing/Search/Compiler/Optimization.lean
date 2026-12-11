@@ -6,17 +6,19 @@ open Turing
 
 namespace Turing.Compiler
 
-def Equivalent (p q : Program) : Prop :=
+variable {Reg : Type} [DecidableEq Reg]
+
+def Equivalent (p q : (Program Reg)) : Prop :=
   ∀ s out t, Executes p s out t ↔ Executes q s out t
 
-theorem Equivalent.refl (p : Program) : Equivalent p p := fun _ _ _ => Iff.rfl
-theorem Equivalent.symm {p q : Program} (h : Equivalent p q) : Equivalent q p :=
+theorem Equivalent.refl (p : (Program Reg)) : Equivalent p p := fun _ _ _ => Iff.rfl
+theorem Equivalent.symm {p q : (Program Reg)} (h : Equivalent p q) : Equivalent q p :=
   fun s out t => (h s out t).symm
-theorem Equivalent.trans {p q r : Program} (h : Equivalent p q) (k : Equivalent q r) :
+theorem Equivalent.trans {p q r : (Program Reg)} (h : Equivalent p q) (k : Equivalent q r) :
     Equivalent p r := fun s out t => (h s out t).trans (k s out t)
 
-private theorem seq_transfer {p p' q q' : Program} (left : Equivalent p p') (right : Equivalent q q')
-    {tree : Program} {s t : Store} {out : Flow}
+private theorem seq_transfer {p p' q q' : (Program Reg)} (left : Equivalent p p') (right : Equivalent q q')
+    {tree : (Program Reg)} {s t : (Store Nat Reg)} {out : Flow}
     (execution : Executes tree s out t) (shape : tree = .seq p q) :
     Executes (.seq p' q') s out t := by
   induction execution with
@@ -31,13 +33,13 @@ private theorem seq_transfer {p p' q q' : Program} (left : Equivalent p p') (rig
     cases shape
     exact .reenter ((left _ _ _).mp e₁) ((right _ _ _).mp e₂) (ih rfl)
 
-theorem Equivalent.seq {p p' q q' : Program} (left : Equivalent p p') (right : Equivalent q q') :
+theorem Equivalent.seq {p p' q q' : (Program Reg)} (left : Equivalent p p') (right : Equivalent q q') :
     Equivalent (.seq p q) (.seq p' q') := fun _ _ _ =>
   ⟨fun execution => seq_transfer left right execution rfl,
    fun execution => seq_transfer left.symm right.symm execution rfl⟩
 
-theorem closed_sequence {p q : Program} (hp : p.closed) (hq : q.closed)
-    (s : Store) (out : Flow) (t : Store) :
+theorem closed_sequence {p q : (Program Reg)} (hp : p.closed) (hq : q.closed)
+    (s : (Store Nat Reg)) (out : Flow) (t : (Store Nat Reg)) :
     Executes (.seq p q) s out t ↔
       (out = .halt ∧ Executes p s .halt t) ∨
         ∃ middle, Executes p s .normal middle ∧ Executes q middle out t := by
@@ -65,7 +67,7 @@ theorem closed_sequence {p q : Program} (hp : p.closed) (hq : q.closed)
 
 /-- Reassociation does not move any break or continue across its owner
 when all three subprograms are closed. -/
-theorem reassociate {p q r : Program} (hp : p.closed) (hq : q.closed) (hr : r.closed) :
+theorem reassociate {p q r : (Program Reg)} (hp : p.closed) (hq : q.closed) (hr : r.closed) :
     Equivalent (.seq (.seq p q) r) (.seq p (.seq q r)) := by
   intro s out t
   rw [closed_sequence (Program.closed_seq hp hq) hr, closed_sequence hp (Program.closed_seq hq hr)]
@@ -84,7 +86,7 @@ theorem reassociate {p q r : Program} (hp : p.closed) (hq : q.closed) (hr : r.cl
       · exact Or.inl ⟨rfl, .rightExit first second rfl⟩
       · exact Or.inr ⟨afterBoth, .rightExit first second rfl, last⟩
 
-theorem increment_commute {V : Type} [OfNat V 1] [Add V] (s : Store V) (a b : Register) :
+theorem increment_commute {V : Type} [OfNat V 1] [Add V] (s : (Store V Reg)) (a b : Reg) :
     (s.set a (s a + 1)).set b ((s.set a (s a + 1)) b + 1) =
       (s.set b (s b + 1)).set a ((s.set b (s b + 1)) a + 1) := by
   by_cases same : a = b

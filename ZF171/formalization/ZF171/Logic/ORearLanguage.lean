@@ -4,6 +4,8 @@ public import ZF171.Logic.InterpretedRun
 public import ZF171.Internal.PAImplication
 import all Cryptids.Semantics.PA.Completeness
 
+open Turing.Logic.Membership
+
 /-! Translate O'Rear proof arithmetic with named variables into Mathlib's
 bounded arithmetic formulas and the ordinary membership-only set language. -/
 
@@ -166,7 +168,7 @@ namespace ZF171.Logic
 open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
 open Turing.Theory.ZF
 
-def orearRefutation : Turing.Theory.ZF.Formula :=
+def orearRefutation : Turing.Logic.Membership.Formula :=
   (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).body
 
 theorem orearRefutation_closed : Closed orearRefutation :=

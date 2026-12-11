@@ -1,13 +1,15 @@
 module
-import Turing.Theory.I3.Model
+import Turing.Theory.I3.NamedModels
+
+open Turing.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I0 Turing.SetTheory.ClassModel
+assert_not_imported Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.ClassModel
 
-open Turing.Logic.FirstOrder
+open Turing.Logic.FirstOrder Turing.Theory.I3
 
 example {V : Type} {E : V → V → Prop} (inhabited : Nonempty V)
-    (ordinary : ZFModel E) (embedding : Internal.HasI3 E) : ZFI3Model E :=
+    (ordinary : Turing.Theory.ZF.Model E) (embedding : Internal.HasI3 E) : ZFI3Model E :=
   (ZFI3Model.iff_zf_hasI3 inhabited).mpr ⟨ordinary, embedding⟩
 
 example {V : Type} {E : V → V → Prop} (h : ZFCI3Model E) : ZFI3Model E :=

@@ -128,14 +128,14 @@ theorem lift_boot_segments {Q : RMState registerCount registerProgramSize → Pr
 theorem recordBypass_valid (pc : Fin registerProgramSize) :
     isBypassStep physicalRegisterProgram inlineRegisterProgram pc = true :=
   TuringCryptids.RegisterMachine.encodeProgram_bypass_valid
-    (registerDAG.inline_bypasses physicalRegister) (pc.cast registerDAG_size.symm)
+    (registerDAG.inline_bypasses physicalRegister (fun _ => .halt) (by intros pc target impossible; cases impossible)) (pc.cast registerDAG_size.symm)
 
 theorem recordPermProg_eq (pc : Fin registerProgramSize) :
     physicalRegisterProgram pc = mapRMInstr physicalRegister (logicalRegisterProgram pc) := by
   let index := pc.cast registerDAG_size.symm
-  have mapped := registerDAG.program_map physicalRegister index
+  have mapped := registerDAG.program_map physicalRegister (fun _ => .halt) index
   exact (congrArg TuringCryptids.RegisterMachine.encodeInstruction mapped).trans
-    (TuringCryptids.RegisterMachine.encodeInstruction_map (registerDAG.program id index) physicalRegister)
+    (TuringCryptids.RegisterMachine.encodeInstruction_map (registerDAG.programWithFallback id (fun _ => .halt) index) physicalRegister)
 
 theorem halts_iff_canonical : candidate.Halts ↔ RMHalts logicalRegisterProgram canonicalState := by
   have h1 := TuringCryptids.RegisterMachine.halts_bypass_iff

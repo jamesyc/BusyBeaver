@@ -3,6 +3,8 @@ public import I3_276.Proof.PackedCalculus
 public import I3_276.Calculus.Relabel
 @[expose] public section
 
+open Turing.Theory.I3
+
 open Turing
 
 open Turing.Rewriting
@@ -36,7 +38,7 @@ theorem packed_derives_iff (s t : RawTerm) :
 
 /-- External consistency calibration for the optimized mathematical calculus. -/
 theorem packed_underivability_iff_consistency :
-    (¬ PackedDerives (.app 1 []) (.app 0 [])) ↔ Turing.Logic.FirstOrder.ZFCI3Consistent := by
+    (¬ PackedDerives (.app 1 []) (.app 0 [])) ↔ Turing.Theory.I3.ZFCI3Consistent := by
   rw [packed_derives_iff]
   simpa [Calculus.tag] using Turing.Equational.guarded_underivability_iff_consistency
 

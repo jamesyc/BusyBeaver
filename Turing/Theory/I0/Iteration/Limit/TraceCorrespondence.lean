@@ -2,11 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Limit.InnerLimitComparison
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
-open RelativeHierarchy MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -69,7 +72,7 @@ theorem traceCorresponds_iff {X history : V} [(ConstructiblePoint X)↓[ℒₛ�
 section Comparison
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
@@ -112,7 +115,7 @@ end Comparison
 /-- One constructible stage suffices for a set of ambient representatives,
 even if that set itself lies outside the constructible class. -/
 theorem Witness.bound_trace_representatives {height κ W X U graph history square A : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (start : znth history 0 = (⟨U,graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
@@ -122,7 +125,7 @@ theorem Witness.bound_trace_representatives {height κ W X U graph history squar
   let seed : ConstructiblePoint X := ⟨graph,w.proper⟩
   let representsCode (p c : V) := TraceCorresponds X history graph c p
   have rel : ℒₛₑₜ-relation[V] representsCode := (traceCorresponds_definable X history graph).retraction ![1,0]
-  obtain ⟨pool, collect⟩ := Turing.SetTheory.Coding.ZFModel.boundedCollection_of_zf representsCode rel A
+  obtain ⟨pool, collect⟩ := Turing.SetTheory.Rank.boundedCollection_of_zf representsCode rel A
   have present : ℒₛₑₜ-predicate[V] (RelativeConstructible X) :=
     letI := (relativeConstructible_defines (V := V)).to_definable
     DefinableRel.comp (P := RelativeConstructible) (DefinableFunction.const X) (DefinableFunction.projection 0)

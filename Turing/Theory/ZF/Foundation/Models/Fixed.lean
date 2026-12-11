@@ -1,8 +1,12 @@
 module
 public import Turing.Theory.ZF.Source.Models
 public import Foundation.FirstOrder.SetTheory.BST.BST
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.NDSemantics
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧]
 local notation "E" => (fun x y : V => x ∈ y)

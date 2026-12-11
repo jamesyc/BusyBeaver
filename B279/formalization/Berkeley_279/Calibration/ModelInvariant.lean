@@ -11,7 +11,7 @@ namespace Berkeley_279.Native.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.RegisterMachine.ModelReachability
-open Turing.ModelMachine.Sigma1 Turing.ModelMachine.VMCorrectness
+open Turing.Arithmetic.Model Turing.ModelMachine.VMCorrectness
 open Turing.Arithmetic.NativePA
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

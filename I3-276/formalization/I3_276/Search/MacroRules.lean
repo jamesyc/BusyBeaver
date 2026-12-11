@@ -9,19 +9,19 @@ namespace I3_276.Search
 open Turing.Compiler Turing.Equational Turing.Encoding.Words
 
 /-- Rules common to execution and placement of the scheduler's ordinary macros. -/
-structure MacroRules (Matches : Stmt → Program → Prop) : Prop where
+structure MacroRules (Matches : Stmt → (Program (Fin 12)) → Prop) : Prop where
   inc : ∀ r, Matches (.inc r) (Source.inc (reg r))
   clear : ∀ r, Matches (Search.clear r) (Source.clear (reg r))
   single : ∀ {p q}, Matches p q → Matches (.seq [p]) q
   cons : ∀ {p ps a b}, Matches p a → Matches (.seq ps) b → Matches (.seq (p :: ps)) (.seq a b)
   empty : Matches (.seq []) (Source.break_ 0)
-  loop : ∀ {r p a}, Matches p a → Matches (.loop r false p) (Source.whilePositive (reg r) a)
-  ifZero : ∀ {r p a}, Matches p a → Matches (.branch r (.seq []) p) (Source.ifZero (reg r) a)
-  ifPositive : ∀ {r p a}, Matches p a → Matches (.branch r p (.seq [])) (Source.ifPositive (reg r) a)
+  loop : ∀ {r p a}, Matches p a → Matches (.loop r false p) (Source.whileDecrementing (reg r) a)
+  ifZeroElseDecrement : ∀ {r p a}, Matches p a → Matches (.branch r (.seq []) p) (Source.ifZeroElseDecrement (reg r) a)
+  decrementIfPositive : ∀ {r p a}, Matches p a → Matches (.branch r p (.seq [])) (Source.decrementIfPositive (reg r) a)
 
 namespace MacroRules
 
-variable {Matches : Stmt → Program → Prop} (rules : MacroRules Matches)
+variable {Matches : Stmt → (Program (Fin 12)) → Prop} (rules : MacroRules Matches)
 include rules
 
 theorem pair {p q a b} (hp : Matches p a) (hq : Matches q b) :
@@ -48,7 +48,7 @@ theorem move (r t : Nat) : Matches (Search.move r t) (Source.move (reg r) (reg t
 
 theorem unpair (a b r : Nat) :
     Matches (Search.unpair a b r) (Source.unpair (reg a) (reg b) (reg r)) :=
-  rules.loop (rules.pair (rules.inc b) (rules.ifZero (rules.move b a)))
+  rules.loop (rules.pair (rules.inc b) (rules.ifZeroElseDecrement (rules.move b a)))
 
 theorem copy (r a : Nat) : Matches (Search.copy r a) (SearchProgram.copy (reg r) (reg a)) :=
   rules.pair (rules.loop (rules.pair (rules.inc a) (rules.inc Search.u))) (rules.move Search.u r)
@@ -60,8 +60,8 @@ theorem read (r : Nat) : Matches (Search.read r) (SearchProgram.read (reg r)) :=
   rules.pair (rules.pop Search.pl Search.tok) (rules.move Search.tok r)
 
 theorem compare : Matches Search.compareFields SearchProgram.compare :=
-  rules.pair (rules.loop (rules.single (rules.ifZero (rules.clear Search.guess))))
-    (rules.ifPositive (rules.pair (rules.clear Search.expct) (rules.clear Search.guess)))
+  rules.pair (rules.loop (rules.single (rules.ifZeroElseDecrement (rules.clear Search.guess))))
+    (rules.decrementIfPositive (rules.pair (rules.clear Search.expct) (rules.clear Search.guess)))
 
 theorem eat : Matches Search.eat SearchProgram.eat := rules.pair (rules.pop Search.fr Search.tok) rules.compare
 

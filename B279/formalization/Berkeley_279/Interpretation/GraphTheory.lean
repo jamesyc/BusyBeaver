@@ -3,6 +3,8 @@ public import Berkeley_279.Interpretation.ZFModel
 public import Turing.Calculus.CGB2.Semantics.Membership
 public import Turing.Theory.ZF.Extension
 public import Turing.Theory.ZF.FoundationModels
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Berkeley_279.GraphTheory
@@ -32,7 +34,7 @@ theorem model_of_consistency (consistent : Consistent) :
     Turing.Theory.ZF.extension_model_of_consistency sentence_closed consistent
   let : Nonempty V := ⟨listing.get 0⟩
   let : SetStructure V := ⟨fun y x => mem x y⟩
-  let : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := Turing.Theory.ZF.challenge_model_to_foundation zf
+  let : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := Turing.Theory.ZF.models_foundationZF_of_satisfiesZF zf
   exact ⟨V, mem, inferInstance,
     Interpretation.model_of_ZF_with_graph ((eval_sentence mem listing.get).mp (graph listing.get))⟩
 

@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.ExpandedSubstitution
 public import Turing.Logic.SetScope
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded
@@ -8,7 +10,7 @@ namespace Turing.Logic.FirstOrder.Expanded
 variable {V : Type} {E G : V → V → Prop}
 
 /-- Include a formula of the membership language in the named language. -/
-def Formula.membership : Turing.Logic.FirstOrder.Formula → Formula V
+def Formula.membership : Turing.Logic.Membership.Formula → Formula V
   | .bot => .bot
   | .mem i j => .mem (.variable i) (.variable j)
   | .eq i j => .eq (.variable i) (.variable j)
@@ -18,7 +20,7 @@ def Formula.membership : Turing.Logic.FirstOrder.Formula → Formula V
   | .all a => .all (membership a)
   | .ex a => .ex (membership a)
 
-theorem membership_scope (p : Turing.Logic.FirstOrder.Formula) {n : Nat} (h : Turing.Logic.FirstOrder.Bound p n) :
+theorem membership_scope (p : Turing.Logic.Membership.Formula) {n : Nat} (h : Turing.Logic.Membership.Bound p n) :
     Bound (Formula.membership (V := V) p) n := by
   induction p generalizing n with
   | bot => trivial
@@ -26,28 +28,28 @@ theorem membership_scope (p : Turing.Logic.FirstOrder.Formula) {n : Nat} (h : Tu
   | and p q ip iq | or p q ip iq | imp p q ip iq => exact ⟨ip h.1,iq h.2⟩
   | all p ih | ex p ih => exact ih h
 
-theorem membership_eval (p : Turing.Logic.FirstOrder.Formula) (s : Nat → V) :
-    eval E G (Formula.membership p) s ↔ Turing.Logic.FirstOrder.eval E p s := by
-  induction p generalizing s <;> simp only [Formula.membership,eval,Turing.Logic.FirstOrder.eval,Argument.value, *]
+theorem membership_eval (p : Turing.Logic.Membership.Formula) (s : Nat → V) :
+    eval E G (Formula.membership p) s ↔ Turing.Logic.Membership.eval E p s := by
+  induction p generalizing s <;> simp only [Formula.membership,eval,Turing.Logic.Membership.eval,Argument.value, *]
 
 /-- Instantiate a builder template at arbitrary named or bound arguments. -/
-def applyTemplate (body : SetFormula) (arity : Nat) (args : Nat → Argument V) : Formula V :=
+def applyTemplate (body : UncheckedSetFormula) (arity : Nat) (args : Nat → Argument V) : Formula V :=
   (Formula.membership (body arity)).substitute (fun i => args (arity - (i+1)))
 
-theorem applyTemplate_scope (body : SetFormula) {arity n : Nat}
-    (scope : SetFormula.Scoped arity body) (args : Nat → Argument V)
+theorem applyTemplate_scope (body : UncheckedSetFormula) {arity n : Nat}
+    (scope : UncheckedSetFormula.Scoped arity body) (args : Nat → Argument V)
     (bounded : ∀ i, i < arity → (args i).bound n) :
     Bound (applyTemplate body arity args) n :=
   substitute_bound _ (membership_scope _ scope) (fun i hi => bounded _ (by omega))
 
-theorem applyTemplate_eval (body : SetFormula) {arity : Nat}
-    (scope : SetFormula.Scoped arity body) (args : Nat → Argument V) (env : Nat → V) :
+theorem applyTemplate_eval (body : UncheckedSetFormula) {arity : Nat}
+    (scope : UncheckedSetFormula.Scoped arity body) (args : Nat → Argument V) (env : Nat → V) :
     eval E G (applyTemplate body arity args) env ↔
-      SetFormula.holds E body arity (fun i => (args i).value env) (env 0) := by
+      UncheckedSetFormula.holds E body arity (fun i => (args i).value env) (env 0) := by
   rw [applyTemplate,eval_substitute,membership_eval]
-  apply Turing.Logic.FirstOrder.eval_congr_bound _ scope
+  apply Turing.Logic.Membership.eval_congr_bound _ scope
   intro i hi
-  simp [SetFormula.assignment,hi]
+  simp [UncheckedSetFormula.assignment,hi]
 
 theorem Argument.bound_shift {a : Argument V} {n : Nat} (h : a.bound n) :
     (a.rename Nat.succ).bound (n+1) :=

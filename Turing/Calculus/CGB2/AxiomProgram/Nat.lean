@@ -14,7 +14,7 @@ Named block boundaries prevent repeated expansion of large formula codes. -/
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 namespace Turing.Calculus.CGB2.AxiomProgram
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open Turing.Calculus.CGB2
 
 abbrev AxSymNat := AxState Nat
@@ -29,7 +29,7 @@ abbrev axSymStepNormNat := stepNormal natAxOps
 abbrev axSymExecNat := execute natAxOps
 
 private theorem axSymExecNat_append_norm (xs ys : List AxAtom)
-    (live : xs.all (· != .gate) = true) (s mid : AxSymNat) (res : DAGTree.Exit × AxSymNat)
+    (live : xs.all (· != .gate) = true) (s mid : AxSymNat) (res : ProgramTree.Exit × AxSymNat)
     (hx : axSymExecNat xs s = some (.norm, mid)) (hy : axSymExecNat ys mid = some res) :
     axSymExecNat (xs ++ ys) s = some res := by
   unfold axSymExecNat at *

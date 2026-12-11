@@ -1,6 +1,8 @@
 module
 public import Turing.Logic.Expanded
 public import Turing.Encoding.Pairing.Cantor
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded

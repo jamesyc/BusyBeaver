@@ -2,14 +2,15 @@ module
 public import Turing.Calculus.CGB2.Certificates.Check
 public import Turing.Calculus.CGB2.Certificates.RawArithmetic
 
+open Turing.Encoding.Pairing (modelCantor modelCantor_injective)
+
 @[expose] public section
 set_option maxRecDepth 32768
 
 namespace Turing.Calculus.CGB2.Certificates.Formula
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ClassicalProof.Arithmetic (PAM PAStructure)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

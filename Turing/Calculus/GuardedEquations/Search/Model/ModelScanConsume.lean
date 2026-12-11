@@ -1,13 +1,15 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedWords
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (whilePositive continue_ dec coded_continue
-  coded_decrement_positive coded_decrement_zero)
-open Turing.Equations.Arithmetic (Chain)
+open Turing.Compiler.Source (whileDecrementing continue_ dec coded_continue coded_decrement_positive coded_decrement_zero)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -15,16 +17,16 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable def modelScanner (s : Store M) (waiting dictionary front : M) : Store M :=
+noncomputable def modelScanner (s : (Store M (Fin count))) (waiting dictionary front : M) : (Store M (Fin count)) :=
   ((s.set goal waiting).set tmp dictionary).set fr front
 
-theorem modelScanner_clean (s : Store M) (ready : Scratch s) (waiting dictionary front : M) :
+theorem modelScanner_clean (s : (Store M (Fin count))) (ready : Scratch s) (waiting dictionary front : M) :
     Scratch (modelScanner s waiting dictionary front) := by
   refine ⟨?_,?_,?_⟩ <;>
     simp [modelScanner,Store.set,goal,tmp,fr,expected,tok,u,
       ready.expectedEmpty,ready.tokenEmpty,ready.auxiliaryEmpty]
 
-theorem modelScanStep_shared (slot : Fin 4) (s : Store M) (a tag dictionary front : M)
+theorem modelScanStep_shared (slot : Fin 4) (s : (Store M (Fin count))) (a tag dictionary front : M)
     (safe : (bias slot : M) ≤ tag)
     (inDictionary : s tmp = rawCons a (tag-(bias slot : M)) dictionary)
     (atFront : s fr = cons a tag front) :
@@ -39,11 +41,11 @@ theorem modelScanStep_shared (slot : Fin 4) (s : Store M) (a tag dictionary fron
 
 /-- A guard-valid internal token vector is consumed by the native
 dictionary loop. This theorem places no external bound on its length. -/
-theorem coded_scan_consumes (slot : Fin 4) (s : Store M) (clean : Scratch s)
+theorem coded_scan_consumes (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s)
     (tokens dictionary front : M)
     (waiting : s goal = 1) (inDictionary : s tmp = emitRaw tokens dictionary (bias slot : M))
     (atFront : s fr = emitVector tokens front) (parsed : GuardedConsumes (bias slot : M) tokens 1 0) :
-    (whilePositive goal (scanBody slot)).Runs .normal s.code
+    (whileDecrementing goal (scanBody slot)).Runs .normal s.code
       (modelScanner s 0 dictionary front).code := by
   let state := fun z : M => modelScanner s (π₂ z) (emitRaw (π₁ z) dictionary (bias slot : M))
     (emitVector (π₁ z) front)

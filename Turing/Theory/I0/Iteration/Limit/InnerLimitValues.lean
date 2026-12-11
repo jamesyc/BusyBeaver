@@ -2,10 +2,13 @@ module
 public import Turing.Theory.I0.Iteration.Limit.FirstLimitModel
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy CollapseRecursion
-open Turing.SetTheory.Coding.SetAssignments (at_defines atDef at_iff_mem_kpair)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun a b : V => a ∈ b)
@@ -52,7 +55,7 @@ theorem innerLimitValue_unique {C seed c x y : V} (one : InnerLimitValue C seed 
   exact Attempt.agree (wf _) hf.1 hg.1 atX atY
 
 theorem Witness.inner_trace_set_wellFounded {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (start : znth history 0 = (⟨U,graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))

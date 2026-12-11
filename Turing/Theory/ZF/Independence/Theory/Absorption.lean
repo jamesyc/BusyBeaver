@@ -2,6 +2,7 @@ module
 public import Turing.Theory.ZF.Independence.Interpretation.Templates
 public import Turing.Theory.ZF.Independence.Gate.Hull
 public import Turing.SetTheory.Omega.ProofTransport
+
 @[expose] public section
 /-! # Absorb, base, the template facts and the marker axiom
 
@@ -11,6 +12,7 @@ proves:
 * `kaxS ψ` whenever ZF proves `ψ` in ω, so `T ⊢ ψ` (`absorb`), and `𝗣𝗔 ⪯ T` (`base`);
 * the template facts (`interpFacts`) and `∃e Mark e` (`markAx_U`). -/
 namespace Turing.Halting
+open Turing.Arithmetic.Interpretation Turing.Arithmetic.Padding
 open Turing.FirstOrder (DirectTranslation)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.Entailment
 open Turing.Independence Turing.GateModel Turing.OmegaInterpretation Turing.Arithmetic.Interpretation
@@ -287,11 +289,11 @@ theorem interpFacts : InterpFacts tmpl theoryU where
     · intro _ _; exact triv_mul he a b z
 
 /-- `U` proves `∃e Mark e`. -/
-theorem markAx_U : theoryU ⊢ markAx tmpl := by
+theorem markAx_U : theoryU ⊢ Turing.Arithmetic.Interpretation.markerSentence tmpl := by
   apply SetTheory.complete.{0}
   intro W _ _ _
   obtain ⟨e, he⟩ := empty_of_U (W := W)
-  simp only [models_iff, markAx, tmpl]
+  simp only [models_iff, Turing.Arithmetic.Interpretation.markerSentence, tmpl]
   simpa [emptyF] using ⟨e, he⟩
 
 end Turing.Halting

@@ -2,6 +2,8 @@ module
 public import I3_276.Calculus.Relabel
 public import Turing.Arithmetic.CodedVector
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
+
+open Turing.Arithmetic.CodedVector (appendVector)
 @[expose] public section
 
 open Turing
@@ -94,7 +96,7 @@ theorem closed_map {d x : M} (allowed : d=0 ∨ d=3) (hx : ClosedVector d x) :
     ClosedVector d (word x) := by
   let change := fun v : M => ⟪word (π₁ v),π₂ v⟫
   have defn : 𝚺ᴬ₁-Function₁ change := by unfold change; definability
-  have h := Arithmetic.Chain.map hx change defn (fun _ _ edge => guardedMap allowed edge)
+  have h := Turing.Arithmetic.InternalTrace.Chain.map hx change defn (fun _ _ edge => guardedMap allowed edge)
   simpa only [ClosedVector,GuardedConsumes,word_length,change,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,word_zero] using h
 
 private theorem word_join (xs : List M) :

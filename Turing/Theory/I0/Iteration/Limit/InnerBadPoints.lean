@@ -3,10 +3,13 @@ public import Turing.Theory.I0.Iteration.Limit.InnerTraceFoundation
 public import Turing.Theory.I0.Iteration.Limit.TraceCorrespondence
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -38,7 +41,7 @@ theorem innerBadPoint_defines : ℒₛₑₜ-relation₃[V] InnerBadPoint via in
 /-- A trace code is in the ill-founded part inside the constructible model
 exactly when its external representative is in the ambient ill-founded part. -/
 theorem Witness.inner_bad_point_iff {height κ W X U graph history square p : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (start : znth history 0 = (⟨U,graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))

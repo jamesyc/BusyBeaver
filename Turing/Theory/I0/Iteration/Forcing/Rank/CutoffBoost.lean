@@ -2,12 +2,14 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.Cutoffs
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The collapse's columns enumerate all ordinals below the target
@@ -47,7 +49,7 @@ theorem levy_short_of_width (γ ν : Ordinal V) (one : (1 : V) ∈ γ.val) (reg 
     rw [j.map_empty]
     exact dc.mono (bot_le : (⊥ : Ordinal (GenericExtension tr K re)) ≤ κ)
   · obtain ⟨s,fn,onto⟩ := generic_levy_column tr K re inside top (X := cumulativeLevel ν.val) rfl reads
-      (RankForcing.regular_length_succ_closed γ one reg) pos cardinal (RankStage.ordinal_subset_level ν α hα)
+      (RankForcing.regular_length_succ_closed γ one reg) pos cardinal (Turing.SetTheory.Rank.ordinal_subset_level ν α hα)
       (ne_empty_iff_isNonempty.mp empty)
     exact history_choice_of_length_surjection κ (j.map_ordinal α β.ordinal).toOrdinal fn onto dc
 

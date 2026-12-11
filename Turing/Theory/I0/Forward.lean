@@ -1,7 +1,8 @@
 module
-public import Turing.Theory.I0
+public import Turing.Theory.I0.ZFC
 public import Turing.Theory.I0.StageRestriction
 public import Turing.SetTheory.Rank.FoundationRankChoice
+public import Turing.SetTheory.Choice.FromChoice
 
 /-! The successor-height branch of the reduction to a rank embedding. -/
 @[expose] public section
@@ -42,7 +43,7 @@ theorem rankChoice_consistency_of_limit_models
   intro M _ _ m
   let : M↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := models_of_subtheory (U := zfcI0) m
   have choice := m.models_set (show Axiom.choice ∈ zfcI0 from .inl (.inr rfl))
-  have i0 := m.models_set (show i0SetAxiom ∈ zfcI0 from .inr rfl)
+  have i0 := m.models_set (show properUltrapowerSentence ∈ zfcI0 from .inr rfl)
   obtain ⟨_, _, _, _, _, _, witness⟩ := models_iff_witness.mp i0
   rcases witness.models_rankChoice_or_successor_closed choice with here | limit
   · exact models_of_provable here contradiction

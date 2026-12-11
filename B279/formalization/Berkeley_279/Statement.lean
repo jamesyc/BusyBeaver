@@ -3,6 +3,8 @@ public import Berkeley_279.Machine.Literal
 public import Berkeley_279.Theory.Soundness
 public import Turing.Logic.PackedHaltingFormula
 public import Turing.Machine.Packed.Simulation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Berkeley_279
@@ -10,10 +12,10 @@ open Turing.Logic.FirstOrder
 open Turing.Machine.Packed
 
 /-- The shared sentence generator applied to the exact supplied 279-state table. -/
-def haltingSentence : Formula := SetFormula.packedBlankHalting Machine.machine
+def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 
 theorem haltingSentence_closed : Closed haltingSentence :=
-  SetFormula.packedHalting_closed Machine.machine 0
+  UncheckedSetFormula.packedHalting_closed Machine.machine 0
 
 /-- Exact literal-machine consistency calibration required by the intended
 independence proof. This is a proposition to prove, not an assumed axiom. -/

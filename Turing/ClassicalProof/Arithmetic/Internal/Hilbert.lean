@@ -14,7 +14,7 @@ namespace Turing.ClassicalProof.Arithmetic.Internal
 
 open Turing.ClassicalProof.Arithmetic
 open Turing.ClassicalProof.Arithmetic.PAM
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 
 /-! ## 1. `toCGB2A`, `cFormDepthA`, and `CGB2AxA` -/
 

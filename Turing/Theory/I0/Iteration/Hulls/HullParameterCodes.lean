@@ -2,13 +2,17 @@ module
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullClass
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
-open Turing.SetTheory.Coding.SetAssignments (atDef at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
+open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
-open RelativeHierarchy RankStage
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
 open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_function functionGraphOver_apply mem_functionGraphOver tupleUniverse_eq_histories tupleMapGraph tupleMapGraphDef tupleMapGraph_defines tupleMapGraph_spec)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -69,7 +73,7 @@ theorem hullParameterChart_unique {C p g h : V} (left : HullParameterChart C p g
   exact mem_ext_iff.mpr fun e => (first e).trans (second e).symm
 
 theorem Witness.hull_parameter_chart {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     ∀ p : ConstructiblePoint X, ∃ g ∈ insert p (insert C C) ^ C,
@@ -86,7 +90,7 @@ theorem Witness.hull_parameter_chart {height κ W X U graph : V}
     have finite : a.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show a.val ∈ (ω : Point).val from ha)
     change a.val ∈ X
     have level : a.val ∈ cumulativeLevel (γ.succ : V) :=
-      Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (w.naturals_below_height _ finite)
+      Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (w.naturals_below_height _ finite)
     exact (congrArg (fun D : V => a.val ∈ D) w.carrier).mpr level
   have zeroIn : (0 : Point) ∈ C := naturals _ zero_mem_ω
   have oneIn : (1 : Point) ∈ C := naturals _ (ofNat_mem_ω 1)
@@ -162,7 +166,7 @@ theorem hullTupleRead_defines : Defined (fun v : Fin 5 → V =>
 /-- Every internal hull-parameter tuple has a unique reading from
 one carrier element and a natural number. -/
 theorem Witness.hull_tuple_descriptions {height κ W X U graph : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) :
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let C := carrierPoint X
     ∀ p args : ConstructiblePoint X, args ∈ tupleUniverse (insert p (insert C C)) →

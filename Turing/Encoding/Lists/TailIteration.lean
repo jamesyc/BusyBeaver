@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Lists.DecoderGraphs
+
+open Turing.Encoding.Lists (listTailGraph listTailGraph_eval modelListTail)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -27,9 +29,3 @@ lemma modelTailIter_zero (n : M) : modelTailIter 0 n=n := tailIterationConstruct
 lemma modelTailIter_succ (k n : M) : modelTailIter (k+1) n=modelListTail (modelTailIter k n) :=
  tailIterationConstruction.result_succ ![n] k
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (ruleTail_defined tailIterationBlueprint tailIterationConstruction modelTailIter
-   tailIterationGraph tailIterationGraph_defined modelTailIter_zero modelTailIter_succ)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -1,13 +1,17 @@
 module
 public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
 public import Turing.Theory.I0.Iteration.InverseReflection.Roots
-public import Turing.SetTheory.Choice.CodedDependentChoice
+public import Turing.SetTheory.Choice.DependentChoice
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementary_defines at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevelDef cumulativeLevel_defines)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
 
@@ -18,11 +22,11 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
     (∀ u ∈ c, value k u = u) ∧ ∀ x ∈ cumulativeLevel c, value k x = x
 
 def criticalFactorDef : SetTheorySemisentence 3 :=
-  “D c k. !IsOrdinal.dfn c ∧ !I0Theory.functionGraph k D D ∧ !Turing.SetTheory.Coding.SetAssignments.codedElementaryDef D k ∧
+  “D c k. !IsOrdinal.dfn c ∧ !Turing.SetTheory.Graphs.functionGraph k D D ∧ !Turing.SetTheory.Coding.SetAssignments.codedElementaryDef D k ∧
     ¬!value.dfn c k c ∧ (∀ u ∈ c, !value.dfn u k u) ∧ ∃ L, !cumulativeLevelDef L c ∧ ∀ x ∈ L, !value.dfn x k x”
 
 theorem criticalFactor_defines : ℒₛₑₜ-relation₃[V] CriticalFactor via criticalFactorDef := .mk fun v => by
-  simp [criticalFactorDef,CriticalFactor,IsOrdinal.defined.iff,I0Theory.functionGraph_defines.iff,codedElementary_defines.iff,
+  simp [criticalFactorDef,CriticalFactor,IsOrdinal.defined.iff,Turing.SetTheory.Graphs.functionGraph_defines.iff,codedElementary_defines.iff,
     cumulativeLevel_defines.iff,value.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,eq_comm]
 
 /-- A cutoff strictly below the critical point fixes all subsets of
@@ -32,7 +36,7 @@ theorem CriticalFactor.fixes_bounded_subsets {D c k a : V} (factor : CriticalFac
   let α := (factor.1.of_mem below).toOrdinal
   have cap : α.succ ≤ factor.1.toOrdinal := Ordinal.subset_succ_iff.mpr below
   have inNext : x ∈ cumulativeLevel α.succ.val := by
-    rw [RankStage.level_succ α]
+    rw [Turing.SetTheory.Rank.level_succ α]
     exact mem_power_iff.mpr bounded
   exact factor.2.2.2.2.2 x (cumulativeLevel_mono cap x inNext)
 

@@ -2,6 +2,8 @@ module
 public import Turing.RegisterMachine.Tape.DecoderFrame
 public import Turing.Machine.Tape.ModelReplay
 public import Turing.Machine.Tape.StandardReplay
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.RegisterMachine.DecoderFrame

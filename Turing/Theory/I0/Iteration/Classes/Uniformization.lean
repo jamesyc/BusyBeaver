@@ -7,13 +7,16 @@ public import Turing.Theory.I0.Iteration.Rank.RankCarrierCollapse
 public import Turing.Theory.I0.Iteration.Rank.RankGraphFunctions
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel relativeConstructibleStage)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Graphs.DefinableClosure (value_of_entry boundedRelationGraph boundedRelationGraph_reads)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
@@ -79,7 +82,7 @@ private theorem bounded_witness (filter : UltrafilterOn X U)
 
 /-- Once every constructible stage is enumerated by the carrier times
 an ordinal, the rank-based selection extends to every existential formula. -/
-theorem witnesses_of_stage_enumerations (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem witnesses_of_stage_enumerations (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
@@ -108,7 +111,7 @@ theorem witnesses_of_stage_enumerations (γ : Ordinal V) (limit : RankStatement.
 
 /-- The canonical rank measure has the full existential selection
 property for the constructible ultrapower. -/
-theorem derived_measure_has_witnesses (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem derived_measure_has_witnesses (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
@@ -116,29 +119,29 @@ theorem derived_measure_has_witnesses (γ : Ordinal V) (limit : RankStatement.Su
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
     ExistentialWitnesses (X := X) U := by
   have naturals : (ω : V) ⊆ cumulativeLevel (γ : V) :=
-    subset_trans (RankStatement.embedding_height_infinite γ coded moved) (RankStage.ordinal_subset_level γ)
+    subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   exact witnesses_of_stage_enumerations γ limit coded moved (all_stages_enumerable γ limit naturals rfl)
 
 /-- The rank-derived ultrapower has all local collapse values in an
 ambient model of Dependent Choice. -/
-theorem canonical_measure_has_values (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem canonical_measure_has_values (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
-    [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (dc : InternalChoice.PointedDC V) :
+    [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (dc : Turing.SetTheory.Choice.PointedDC V) :
     let X := cumulativeLevel (γ.succ : V)
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
     ∀ a, Admissible X a → ∃ y, ValueAt X U a y := by
   have naturals : (ω : V) ⊆ cumulativeLevel (γ : V) :=
-    subset_trans (RankStatement.embedding_height_infinite γ coded moved) (RankStage.ordinal_subset_level γ)
+    subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   exact derived_local_values γ limit naturals coded (derived_seed γ limit coded).2 dc
     (derived_measure_has_witnesses γ limit coded moved)
 
 /-- The canonical collapse fixes the rank carrier and its height and
 extends the prescribed rank graph on all members of the carrier. -/
-theorem canonical_collapse_rank (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem canonical_collapse_rank (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
-    (dc : InternalChoice.PointedDC V) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) :
     let X := cumulativeLevel (γ.succ : V)
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
     MapAt X U X X ∧ MapAt X U (γ : V) (γ : V) ∧
@@ -152,10 +155,10 @@ theorem canonical_collapse_rank (γ : Ordinal V) (limit : RankStatement.SuccClos
   obtain ⟨height, atHeight⟩ := rank_graph_fixes_height γ coded
   exact ⟨fixed.1, (graph (γ : V) height (γ : V)).mpr atHeight, graph⟩
 
-theorem canonical_collapse_identifies (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem canonical_collapse_identifies (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
-    (dc : InternalChoice.PointedDC V) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) :
     let X := cumulativeLevel (γ.succ : V)
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
     ∀ x : V, (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ Turing.SetTheory.Coding.ZFModel.RelativeConstructible X x := by
@@ -163,16 +166,16 @@ theorem canonical_collapse_identifies (γ : Ordinal V) (limit : RankStatement.Su
   let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
   letI := RelativeHierarchy.class_zf X
   have filter : UltrafilterOn X U := (ultrafilter_eval X U).mp (ultrafilter_from_rank_embedding γ limit coded)
-  exact identify_collapse_class (RankStage.level_transitive γ.succ) filter (derived_measure_has_witnesses γ limit coded moved)
+  exact identify_collapse_class (Turing.SetTheory.Rank.level_transitive γ.succ) filter (derived_measure_has_witnesses γ limit coded moved)
     (canonical_measure_has_values γ limit coded moved dc) (canonical_collapse_rank γ limit coded moved dc).1
 
-theorem canonical_realizes_ultrapower (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem canonical_realizes_ultrapower (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
-    (dc : InternalChoice.PointedDC V) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) :
     let X := cumulativeLevel (γ.succ : V)
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
-    I0Theory.realizesUltrapowerDef.Evalb ![X, U] := by
+    Turing.Theory.I0.realizesUltrapowerDef.Evalb ![X, U] := by
   let X := cumulativeLevel (γ.succ : V)
   let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
   letI := RelativeHierarchy.class_zf X
@@ -188,10 +191,10 @@ theorem canonical_realizes_ultrapower (γ : Ordinal V) (limit : RankStatement.Su
 
 /-- The restriction of the canonical collapse map to the lower rank is
 the original seed. Its graph belongs to the constructible class. -/
-theorem canonical_proper_restriction (γ : Ordinal V) (limit : RankStatement.SuccClosed γ) {code : V}
+theorem canonical_proper_restriction (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬ At (fun (a b : V) => a ∈ b) code x x)
-    (dc : InternalChoice.PointedDC V) :
+    (dc : Turing.SetTheory.Choice.PointedDC V) :
     let W := cumulativeLevel (γ : V)
     let X := cumulativeLevel (γ.succ : V)
     let seed := restrictedGraph code W
@@ -204,7 +207,7 @@ theorem canonical_proper_restriction (γ : Ordinal V) (limit : RankStatement.Suc
   obtain ⟨seedCode, inside⟩ := derived_seed γ limit coded
   obtain ⟨f, reads, _⟩ := seedCode.decoded_elementary
   have restricts := (canonical_collapse_rank γ limit coded moved dc).2.2
-  have memX : W ⊆ X := Turing.SetTheory.Coding.ZFModel.cumulativeLevel_mono (le_of_lt γ.lt_succ)
+  have memX : W ⊆ X := Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ)
   refine ⟨⟨?_, ?_⟩, class_mem (base_in_class X) inside⟩
   · exact restrict_graph_idempotent W code ▸ restricted_function seedCode
   · intro x hx y

@@ -8,7 +8,7 @@ open Turing.Rewriting Turing.Encoding.Words.Cantor in
 example (t : RawTerm) :
     readTreePrefix (encodeTokens t.tokens 1) = some (t, 1) ∧
       decodeTree (encodeTokens t.tokens 1) = none ∧ decodeTree t.encode = some t := by
-  have parsed :=  readTree_complete t 1
+  have parsed :=  readTreePrefix_complete t 1
   refine ⟨parsed, ?_, decodeTree_eq_some_iff.mpr rfl⟩
   change readTreePrefix _ = _ at parsed
   simp [decodeTree, parsed]

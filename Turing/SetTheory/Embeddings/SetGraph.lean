@@ -1,12 +1,15 @@
 module
 public import Turing.Logic.SatisfactionSemantics
 
+open Turing.Logic.Membership
+
 /-! Elementarity for graphs coded as sets in a membership model. -/
 @[expose] public section
 
 namespace Turing.SetTheory.Embeddings
 
 open Turing.Logic.FirstOrder.Internal
+open Turing.SetTheory.Arithmetic
 
 variable {V : Type u} (E : V → V → Prop)
 
@@ -28,7 +31,7 @@ structure SetGraphEmbedding (omega domain codomain graph : V) : Prop where
 variable {E} {omega domain codomain graph : V}
 
 theorem SetGraphEmbedding.of_self (mapping : FunctionInto E graph domain domain)
-    (elementary : ElementaryOnRank E omega domain graph) :
+    (elementary : InternallyElementaryOn E omega domain graph) :
     SetGraphEmbedding E omega domain domain graph :=
   ⟨mapping, fun arity count rows code => by
     obtain ⟨truth, laws, preserves⟩ := elementary arity count rows code

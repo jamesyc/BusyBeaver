@@ -1,12 +1,14 @@
 module
 public import Turing.SetTheory.Rank.LimitAssignments
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
 
@@ -15,12 +17,12 @@ namespace Definable
 theorem satisfiesAt {n a c r s i e : Nat}
     (ha : a < n) (hc : c < n) (hr : r < n) (hs : s < n) (hi : i < n) (he : e < n) :
     N.square.Definable n (fun v => Internal.SatisfiesAt N.mem (v a) (v c) (v r) (v s) (v i) (v e)) := by
-  have scope : SetFormula.Scoped 6 (SetFormula.satisfiesAt 5 4 3 2 1 0) :=
+  have scope : UncheckedSetFormula.Scoped 6 (UncheckedSetFormula.satisfiesAt 5 4 3 2 1 0) :=
     (checkBound_sound _ _).mp (by decide +kernel)
   have clause : N.square.Definable 6 (fun v => Internal.SatisfiesAt N.mem (v 0) (v 1) (v 2) (v 3) (v 4) (v 5)) :=
-    of_levels (S := N.square) (body := SetFormula.satisfiesAt 5 4 3 2 1 0) scope
+    of_levels (S := N.square) (body := UncheckedSetFormula.satisfiesAt 5 4 3 2 1 0) scope
       (p := fun v => Internal.SatisfiesAt N.mem (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))
-      (fun _ _ => SetFormula.holds_satisfiesAt (by decide) (by decide) (by decide)
+      (fun _ _ => UncheckedSetFormula.holds_satisfiesAt (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide))
   let map (k : Nat) := match k with
     | 0 => a
@@ -40,7 +42,7 @@ end Definable
 namespace NamedModel
 
 theorem satisfiesAt_rule (N : NamedModel M V) {w a c r stage j env t x y : V}
-    (omega : Internal.Omega N.mem w) (code : Internal.SyntaxCode N.mem w a c r)
+    (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (code : Internal.SyntaxCode N.mem w a c r)
     (index : N.mem j c) (typed : Internal.FunctionInto N.mem env a stage)
     (entry : Internal.RowAt N.mem r j t x y) (valid : Internal.ValidRow N.mem a j t x y) :
     Internal.SatisfiesAt N.mem a c r stage j env ↔
@@ -55,10 +57,10 @@ theorem satisfiesAt_rule (N : NamedModel M V) {w a c r stage j env t x y : V}
 /-- The internally indexed union of the elementary stages is elementary
 over each stage, for every internal code and every typed assignment. -/
 theorem CriticalRun.elementary_limit {w heights stages limit : V}
-    (run : N.CriticalRun w heights stages) (omega : Internal.Omega N.mem w)
-    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Internal.At N.mem stages n stage ∧ N.mem x stage) :
-    ∀ n s, Internal.At N.mem stages n s → Internal.ElementaryIncluded N.mem w s limit := by
-  have sub {n stage : V} (he : Internal.At N.mem stages n stage) : N.Subset stage limit :=
+    (run : N.CriticalRun w heights stages) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage) :
+    ∀ n s, Turing.SetTheory.Arithmetic.At N.mem stages n s → Internal.ElementaryIncluded N.mem w s limit := by
+  have sub {n stage : V} (he : Turing.SetTheory.Arithmetic.At N.mem stages n stage) : N.Subset stage limit :=
     fun x hx => (covers x).mpr ⟨n,stage,he,hx⟩
   intro n s onStage
   refine ⟨sub onStage, fun a c rows code => ?_⟩
@@ -74,7 +76,7 @@ theorem CriticalRun.elementary_limit {w heights stages limit : V}
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   have defn := Definable.all (Definable.all (Definable.all (graph.implies (typed.implies (holds.iff holdsAt)))))
   have agreement : ∀ i, N.mem i c → ∀ n s env,
-      Internal.At N.mem stages n s → Internal.FunctionInto N.mem env a s → (T s i env ↔ T limit i env) := by
+      Turing.SetTheory.Arithmetic.At N.mem stages n s → Internal.FunctionInto N.mem env a s → (T s i env ↔ T limit i env) := by
     apply N.order_induction rowOrd.ordered [a,c,rows,stages,limit] defn
     intro i index ih n s env hs ready
     obtain ⟨tag,x,y,entry,_,_,valid⟩ := code.2.2.2.2 i index
@@ -83,7 +85,7 @@ theorem CriticalRun.elementary_limit {w heights stages limit : V}
     have target := N.satisfiesAt_rule omega code index largeType entry valid
     refine source.trans (?_ : Internal.RowTruth N.mem (T s) a s env tag x y ↔
       Internal.RowTruth N.mem (T limit) a limit env tag x y) |>.trans target.symm
-    have earlier (child : V) (h : N.mem child i) (j u e : V) (atU : Internal.At N.mem stages j u)
+    have earlier (child : V) (h : N.mem child i) (j u e : V) (atU : Turing.SetTheory.Arithmetic.At N.mem stages j u)
         (context : Internal.FunctionInto N.mem e a u) : T u child e ↔ T limit child e :=
       ih child (rowOrd.transitive i index child h) h j u e atU context
     unfold Internal.RowTruth

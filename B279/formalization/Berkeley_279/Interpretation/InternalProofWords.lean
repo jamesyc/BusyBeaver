@@ -6,7 +6,7 @@ public import Turing.Calculus.CGB2.BeforeAX.Internal.Completeness
 @[expose] public section
 
 namespace Berkeley_279.Interpretation
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.BeforeAX.Internal
 open Turing.ClassicalProof.Named
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)

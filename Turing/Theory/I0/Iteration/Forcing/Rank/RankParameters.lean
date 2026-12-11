@@ -2,10 +2,12 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLanguage
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 
 open InverseReflection (pairDef pair_defines pair_bounded ball_bound bex_bound bounded_set_absolute)
@@ -17,7 +19,7 @@ local notation "Pt" => Domain (fun x y : V => x ∈ y)
 
 /-- The powerset used by all comparison certificates fits below every
 successor-closed level containing the name pool and forcing poset. -/
-theorem pool_in_limit {S Q : V} (θ : Ordinal V) (closed : RankStatement.SuccClosed θ)
+theorem pool_in_limit {S Q : V} (θ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed θ)
     (hs : S ∈ cumulativeLevel θ.val) (hq : Q ∈ cumulativeLevel θ.val) :
     certificatePool S Q ∈ cumulativeLevel θ.val := by
   obtain ⟨a,ha,ss⟩ := (mem_cumulativeLevel θ).mp hs

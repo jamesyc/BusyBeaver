@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.SetModel
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext

@@ -4,13 +4,15 @@ public import Turing.Theory.I0.Iteration.Rank.RankCarrierMap
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RelativeHierarchy RankStage CollapseRecursion
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.CollapseRecursion
 open Turing.SetTheory.Graphs.DefinableClosure (relation_graph_exists)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -37,7 +39,7 @@ set_option maxHeartbeats 800000 in
 /-- The rank-derived ultrapower fixes the carrier. Its members are the
 preimage representatives, whose comparison induces a collapse onto the
 original carrier inside the ambient model. -/
-theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
@@ -57,7 +59,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : RankStatement.Suc
   have core : Admissible X constant.graph.val := (representative_eval _ _).mpr ⟨constant, rfl⟩
   obtain ⟨Y, constantValue⟩ := values constant.graph.val core
   have maps : MapAt X U X Y := (embedding_at_eval C Y).mpr constantValue
-  have source : IsTransitive X := level_transitive γ.succ
+  have source : IsTransitive X := Turing.SetTheory.Rank.level_transitive γ.succ
   have target : IsTransitive Y := map_preserves_transitivity filter witnesses values (x := C) source maps
   let P (a y : V) := ∃ f, IsPreimageGraph X W.val a f ∧ ValueAt X U f y
   have defined : ℒₛₑₜ-relation[V] P := by
@@ -82,7 +84,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : RankStatement.Suc
     change ((preimageRepresentative W p).value t).val ∈ (constant.value t).val
     rw [preimageRepresentative_value W p t ht, Representative.constant_value C t ht]
     change boundedPreimage (cumulativeLevel (γ : V)) t.val a ∈ cumulativeLevel (γ.succ : V)
-    rw [level_succ γ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ γ, mem_power_iff]
     exact fun _ h => (mem_boundedPreimage.mp h).1
   obtain ⟨g, function, entry⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists X Y P defined total bounded
   have reflectsMem {a b y z : V} (ay : (⟨a, y⟩ₖ : V) ∈ g) (bz : (⟨b, z⟩ₖ : V) ∈ g) :
@@ -153,7 +155,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : RankStatement.Suc
   exact (read a a.val).mp ((entry a.val ha a.val).mp atA)
 
 /-- On members of the carrier, the collapse map agrees with the rank graph. -/
-theorem rank_collapse_carrier_map (γ : Ordinal V) (closed : RankStatement.SuccClosed γ) {code : V}
+theorem rank_collapse_carrier_map (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)
     (moved : ∃ x ∈ cumulativeLevel (γ.succ.succ : V), ¬At E code x x)
     [(ConstructiblePoint (cumulativeLevel (γ.succ : V)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :

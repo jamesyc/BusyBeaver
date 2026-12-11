@@ -1,9 +1,11 @@
 module
-public import Turing.Logic.Renaming
-public import Turing.Theory.ZF.Compatibility
+public import Turing.Logic.Membership.Renaming
+public import Turing.Theory.ZF.Axioms
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Theory.ZF
 
 theorem fixed_closed {p : Formula} (h : FixedAxiom p) : Closed p := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact (checkBound_sound _ _).mp rfl
@@ -24,4 +26,4 @@ theorem replacement_closed {n : Nat} {p : Formula} (h : Bound p (n+2)) :
     Nat.add_assoc,Nat.reduceAdd,first,second,third,true_and,and_true]
   omega
 
-end Turing.Logic.FirstOrder
+end Turing.Theory.ZF

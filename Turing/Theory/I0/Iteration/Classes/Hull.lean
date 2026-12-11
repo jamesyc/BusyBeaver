@@ -1,20 +1,26 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
-public import Turing.SetTheory.Classes.Coded.RankAbsoluteness
+public import Turing.SetTheory.Classes.TransitiveClassRanks
+public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Classes.Coded.HullWitnesses
 public import Turing.SetTheory.Classes.Coded.Replacement
 public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel cumulativeLevel_mono domainMem relativeConstructibleStage)
-open Turing.SetTheory.Graphs.DefinableClosure (compose_onto functionGraphOver functionGraphOver_apply functionGraphOver_function)
-open CollapseRecursion (InternallyExtensional InternallyWellFounded MostowskiCollapse mostowski_collapse)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible domainMem relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Choice (compose_onto)
+open Turing.SetTheory.CollapseRecursion (InternallyExtensional InternallyWellFounded MostowskiCollapse mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -184,7 +190,7 @@ local notation "E" => (fun (a b : V) => a ∈ b)
 /-- The coded witness property implies elementary inclusion for each
 formula. The parameter tuple supplied to the witness graph remains a
 tuple in the hull throughout the translation. -/
-theorem hull_inclusion_elementary {C S H : V} (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem hull_inclusion_elementary {C S H : V} (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : C = cumulativeLevel (γ.succ : V))
     (included : H ⊆ S)
     (witnesses : ∀ w ∈ C, ∀ i ∈ (ω : V), ∀ args ∈ tupleUniverse H,
@@ -241,7 +247,7 @@ theorem hull_inclusion_elementary {C S H : V} (γ : Ordinal V) (closed : RankSta
 
 /-- Construct the hull inside the relative constructible model, with
 the carrier and a given parameter included from the first chart. -/
-theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (baseIn : X ∈ relativeConstructibleStage X β.val) (paramIn : A ∈ relativeConstructibleStage X β.val) :
     letI := class_zf X
@@ -273,14 +279,14 @@ theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : RankS
     exact Eq.mpr (congrArg (fun Z : V => n.val ∈ Z) carrier) inRank
   have zero : (0 : Point) ∈ C := naturalIn _ zero_mem_ω
   have one : (1 : Point) ∈ C := naturalIn _ (ofNat_mem_ω 1)
-  obtain ⟨indices, indexFn, indexOnto⟩ := Turing.SetTheory.Graphs.DefinableClosure.subset_retraction naturalIn (show IsNonempty (ω : Point) from inferInstance)
+  obtain ⟨indices, indexFn, indexOnto⟩ := Turing.SetTheory.Choice.subset_retraction naturalIn (show IsNonempty (ω : Point) from inferInstance)
   obtain ⟨square, squareFn, squareOnto⟩ := RankStage.class_carrier_square C γ closed naturals carrier
   have rankIn : RelativeConstructible X (cumulativeLevel (γ.succ : V)) := carrier ▸ C.property
   obtain ⟨tuples, tupleFn, tupleOnto⟩ := carrier_enumerates_finite_sequences γ closed naturals rankIn
   have same : (⟨cumulativeLevel (γ.succ : V), rankIn⟩ : Point) = C := Subtype.ext carrier.symm
   obtain ⟨head, headFn, headOnto⟩ := head_chart_from_pairs zero naturalIn squareFn squareOnto
     (same ▸ tupleFn) (same ▸ tupleOnto)
-  have ambientTrans : IsTransitive X := carrier.symm ▸ RankStage.level_transitive γ.succ
+  have ambientTrans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have cTrans : IsTransitive C := (TransitiveClass.transitive_iff C).mpr ambientTrans
   have sTrans : IsTransitive S := (TransitiveClass.transitive_iff S).mpr (stages_transitive X β)
   obtain ⟨base, baseFn, baseOnto⟩ := initial_chart_from_pairs cTrans zero one SetTheory.one_ne_zero squareFn squareOnto
@@ -380,7 +386,7 @@ theorem collapse_elementary_hull {C H S p : V} (sub : H ⊆ S) (transitive : IsT
 
 /-- Collapse a constructible hull containing the carrier and a subset
 of it. Both parameters are fixed, and its ordinals are bounded by Θ. -/
-theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (subset : A ⊆ X) (baseIn : X ∈ relativeConstructibleStage X β.val)
     (paramIn : A ∈ relativeConstructibleStage X β.val) :
@@ -404,7 +410,7 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Rank
   let liftOrd (δ : Ordinal V) : Point := ⟨δ, class_ordinal X δ⟩
   let Γ := ((class_ordinal_iff (liftOrd γ)).mpr γ.ordinal).toOrdinal
   have succName : Γ.succ.val = liftOrd γ.succ := Subtype.ext (TransitiveClass.succ_val (liftOrd γ))
-  have classClosed : RankStatement.SuccClosed Γ := by
+  have classClosed : Turing.SetTheory.Rank.SuccClosed Γ := by
     intro i below
     let actual := ((class_ordinal_iff i.val).mp i.ordinal).toOrdinal
     have moved := closed actual (show actual < γ from below)
@@ -433,7 +439,7 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Rank
     collapse_elementary_hull sub transitive fn onto
       (fun φ v => hull_inclusion_elementary Γ classClosed classNaturals classCarrier sub witnesses φ v)
   let base : Point := insert a (insert C C)
-  have ambientTrans : IsTransitive X := carrier.symm ▸ RankStage.level_transitive γ.succ
+  have ambientTrans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have cTrans : IsTransitive C := (TransitiveClass.transitive_iff C).mpr ambientTrans
   have baseTrans : IsTransitive base := by
     constructor
@@ -479,4 +485,4 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Rank
     rw [left, right] at comparison
     exact comparison
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

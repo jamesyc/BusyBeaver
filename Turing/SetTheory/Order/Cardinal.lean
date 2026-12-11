@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Order.WellOrdering
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -55,7 +57,7 @@ theorem injects_trans {a b c : V} (ab : N.Injects a b) (bc : N.Injects b c) : N.
       (by decide) (by decide) (by decide)).and
     (Definable.graphValue (N := N) (n := 5) (i := 4) (j := 0) (k := 2)
       (by decide) (by decide) (by decide)))
-  let property := fun x z => ∃ y, Internal.At N.mem f x y ∧ Internal.At N.mem g y z
+  let property := fun x z => ∃ y, Turing.SetTheory.Arithmetic.At N.mem f x y ∧ Turing.SetTheory.Arithmetic.At N.mem g y z
   have determinate (x y z : V) (hx : property x y) (hy : property x z) : y = z := by
     obtain ⟨i, fi, gi⟩ := hx
     obtain ⟨j, fj, gj⟩ := hy
@@ -80,14 +82,14 @@ theorem injects_trans {a b c : V} (ab : N.Injects a b) (bc : N.Injects b c) : N.
     cases same
     exact hf.unique x y i ix jy
 
-/-- Historical name for mutual internal embeddability, witnessed by two injection graphs. -/
-abbrev Equinumerous (a b : V) := Turing.SetTheory.Membership.MutuallyEmbeddable N.mem a b
+/-- Mutual embeddability in this context, witnessed by two internal injection graphs. -/
+abbrev MutuallyEmbeddable (a b : V) := Turing.SetTheory.Membership.MutuallyEmbeddable N.mem a b
 
 theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : N.WellOrderOn r a)
-    (type : N.OrderType r a height) : N.Equinumerous a height := by
+    (type : N.OrderType r a height) : N.MutuallyEmbeddable a height := by
   obtain ⟨f, hf⟩ := type
-  have into (x y : V) (h : Internal.At N.mem f x y) : N.mem y height := (hf.onto y).mpr ⟨x, h⟩
-  have injection (x y z : V) (hx : Internal.At N.mem f x z) (hy : Internal.At N.mem f y z) : x = y := by
+  have into (x y : V) (h : Turing.SetTheory.Arithmetic.At N.mem f x y) : N.mem y height := (hf.onto y).mpr ⟨x, h⟩
+  have injection (x y z : V) (hx : Turing.SetTheory.Arithmetic.At N.mem f x z) (hy : Turing.SetTheory.Arithmetic.At N.mem f y z) : x = y := by
     have no := (hf.ordinal.of_mem N (into x z hx)).not_mem_self N
     rcases wellOrder.compare x y (SetRecursion.at_domain hf.functionOn hx)
       (SetRecursion.at_domain hf.functionOn hy) with left | same | right
@@ -110,8 +112,8 @@ theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : N.
 directions of comparison are needed, so no bijection choice is stored. -/
 structure Cardinal (a height : V) : Prop where
   ordinal : N.Ordinal height
-  equinumerous : N.Equinumerous a height
-  minimal : ∀ x, N.mem x height → ¬N.Equinumerous a x
+  mutuallyEmbeddable : N.MutuallyEmbeddable a height
+  minimal : ∀ x, N.mem x height → ¬N.MutuallyEmbeddable a x
 
 end SquareContext
 
@@ -119,16 +121,16 @@ namespace Definable
 
 variable {N : SquareContext M V} {n i j : Nat}
 
-theorem equinumerous (hi : i < n) (hj : j < n) :
-    N.square.Definable n (fun s => N.Equinumerous (s i) (s j)) :=
+theorem mutuallyEmbeddable (hi : i < n) (hj : j < n) :
+    N.square.Definable n (fun s => N.MutuallyEmbeddable (s i) (s j)) :=
   (injects hi hj).and (injects hj hi)
 
 theorem cardinal (hi : i < n) (hj : j < n) :
     N.square.Definable n (fun s => N.Cardinal (s i) (s j)) := by
-  have least := boundedAll hj _ (not (equinumerous (N := N) (n := n + 1) (i := i + 1) (j := 0)
+  have least := boundedAll hj _ (not (mutuallyEmbeddable (N := N) (n := n + 1) (i := i + 1) (j := 0)
     (by omega) (by omega)))
-  refine ((ordinal hj).and ((equinumerous hi hj).and least)).congr fun s => ?_
-  exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.ordinal, h.equinumerous, h.minimal⟩⟩
+  refine ((ordinal hj).and ((mutuallyEmbeddable hi hj).and least)).congr fun s => ?_
+  exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.ordinal, h.mutuallyEmbeddable, h.minimal⟩⟩
 
 end Definable
 
@@ -136,7 +138,7 @@ namespace SquareContext
 
 variable (N : SquareContext M V)
 
-theorem cardinal_exists_of_wellOrder (a relation : V) (ordered : N.WellOrderOn (Internal.At N.mem relation) a) :
+theorem cardinal_exists_of_wellOrder (a relation : V) (ordered : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem relation) a) :
     ∃ height, N.Cardinal a height := by
   obtain ⟨o, ht⟩ := N.orderType_exists a relation (Definable.graph_relation (N := N)) ordered
   obtain ⟨_, info⟩ := ht
@@ -153,16 +155,16 @@ theorem cardinal_exists (choice : Turing.SetTheory.Membership.ChoiceFunctions N.
 
 theorem cardinal_unique {a x y : V} (hx : N.Cardinal a x) (hy : N.Cardinal a y) : x = y := by
   rcases N.ordinal_compare hx.ordinal hy.ordinal with less | eq | greater
-  · exact (hy.minimal x less hx.equinumerous).elim
+  · exact (hy.minimal x less hx.mutuallyEmbeddable).elim
   · exact eq
-  · exact (hx.minimal y greater hy.equinumerous).elim
+  · exact (hx.minimal y greater hy.mutuallyEmbeddable).elim
 
 
 end SquareContext
-namespace SetContext
+namespace SetContextWithChoice
 
-theorem cardinal_exists (N : SetContext M V) (a : V) : ∃ height, N.Cardinal a height :=
+theorem cardinal_exists (N : SetContextWithChoice M V) (a : V) : ∃ height, N.Cardinal a height :=
   N.toSquareContext.cardinal_exists N.choiceSet a
 
-end SetContext
+end SetContextWithChoice
 end Turing.SquareRepresentation

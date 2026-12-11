@@ -1,32 +1,34 @@
 module
 public import Turing.Logic.SetScope
 public import Turing.Logic.History
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Logic.Membership
 
-namespace SetFormula
+namespace UncheckedSetFormula
 
-abbrev Levels := Internal.Configuration Nat
+abbrev Levels := Turing.Logic.FirstOrder.Internal.Configuration Nat
 
 def inScope (d : Nat) (c : Levels) : Prop := c.state < d ∧ c.left < d ∧ c.right < d
 
-def someConfig (body : Levels → SetFormula) : SetFormula :=
+def someConfig (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun q => someSet fun l => someSet fun r => body ⟨q, l, r⟩
 
-def levelValue {V : Type u} (env : Nat → V) (c : Levels) : Internal.Configuration V :=
+def levelValue {V : Type u} (env : Nat → V) (c : Levels) : Turing.Logic.FirstOrder.Internal.Configuration V :=
   ⟨env c.state, env c.left, env c.right⟩
 
-def configCode (c : Levels) (code : Nat) : SetFormula :=
+def configCode (c : Levels) (code : Nat) : UncheckedSetFormula :=
   allOf [natObject c.state, natObject c.left, natObject c.right,
     someSet fun tapes => both (orderedPair c.left c.right tapes) (orderedPair c.state tapes code)]
 
-def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : SetFormula :=
+def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : UncheckedSetFormula :=
   someSet fun left => someSet fun middle =>
     allOf [bitCons head left s.left, eq t.left left,
       bitCons write tail middle, bitCons head middle t.right]
 
-def move (read write right : Bool) (next : Nat) (s t : Levels) : SetFormula :=
+def move (read write right : Bool) (next : Nat) (s t : Levels) : UncheckedSetFormula :=
   someSet fun tail =>
     allOf [bitCons read tail s.right, numeral next t.state,
       if right then both (bitCons write s.left t.left) (eq t.right tail)
@@ -35,17 +37,17 @@ def move (read write right : Bool) (next : Nat) (s t : Levels) : SetFormula :=
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_configCode {c : Levels} {code : Nat} (hc : inScope d c) (hp : code < d) :
-    holds E (configCode c code) d env default ↔ Internal.ConfigurationCode E (levelValue env c) (env code) := by
+    holds E (configCode c code) d env default ↔ Turing.Logic.FirstOrder.Internal.ConfigurationCode E (levelValue env c) (env code) := by
   obtain ⟨hq, hl, hr⟩ := hc
-  simp (disch := omega) only [configCode, Internal.ConfigurationCode, levelValue, allOf, holds_both,
+  simp (disch := omega) only [configCode, Turing.Logic.FirstOrder.Internal.ConfigurationCode, levelValue, allOf, holds_both,
     holds_natObject, holds_someSet, holds_orderedPair, holds_neg, holds_falsity,
     not_false_eq_true, and_true, assign_here, assign_earlier]
 
 private theorem holds_leftMove (write head : Bool) {s t : Levels} {tail : Nat}
     (hs : inScope d s) (ht : inScope d t) (ha : tail < d) :
     holds E (leftMove write head s t tail) d env default ↔
-      ∃ left middle, Internal.BitCons E head left (env s.left) ∧ env t.left = left ∧
-        Internal.BitCons E write (env tail) middle ∧ Internal.BitCons E head middle (env t.right) := by
+      ∃ left middle, Turing.SetTheory.Arithmetic.BitCons E head left (env s.left) ∧ env t.left = left ∧
+        Turing.SetTheory.Arithmetic.BitCons E write (env tail) middle ∧ Turing.SetTheory.Arithmetic.BitCons E head middle (env t.right) := by
   obtain ⟨_, hl, _⟩ := hs
   obtain ⟨_, hm, hn⟩ := ht
   simp (disch := omega) only [leftMove, allOf, holds_someSet, holds_both, holds_bitCons, holds_eq,
@@ -54,18 +56,18 @@ private theorem holds_leftMove (write head : Bool) {s t : Levels} {tail : Nat}
 theorem holds_move (read write right : Bool) (next : Nat) {s t : Levels}
     (hs : inScope d s) (ht : inScope d t) :
     holds E (move read write right next s t) d env default ↔
-      Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
+      Turing.Logic.FirstOrder.Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
   obtain ⟨hsq, hsl, hsr⟩ := hs
   obtain ⟨htq, htl, htr⟩ := ht
   cases right with
   | true =>
-    simp (disch := omega) only [move, Internal.Move, levelValue, allOf, ↓reduceIte,
+    simp (disch := omega) only [move, Turing.Logic.FirstOrder.Internal.Move, levelValue, allOf, ↓reduceIte,
       holds_someSet, holds_both, holds_bitCons, holds_numeral, holds_eq, holds_neg, holds_falsity,
       not_false_eq_true, and_true, assign_here, assign_earlier]
   | false =>
     have hs' : inScope (d + 1) s := by unfold inScope; omega
     have ht' : inScope (d + 1) t := by unfold inScope; omega
-    simp (disch := omega) only [move, Internal.Move, levelValue, allOf, Bool.false_eq_true, ↓reduceIte,
+    simp (disch := omega) only [move, Turing.Logic.FirstOrder.Internal.Move, levelValue, allOf, Bool.false_eq_true, ↓reduceIte,
       holds_someSet, holds_both, holds_bitCons, holds_numeral, holds_either, holds_leftMove _ _ hs' ht',
       holds_neg, holds_falsity, not_false_eq_true, and_true, assign_here, assign_earlier]
     constructor
@@ -102,5 +104,5 @@ theorem scope_move (read write right : Bool) (next : Nat) {d : Nat} {s t : Level
       scope_bitCons, scope_numeral, scope_eq, scope_neg, scope_falsity, scope_leftMove _ _ hs' ht',
       Bool.false_eq_true, ↓reduceIte, and_self]
 
-end SetFormula
-end Turing.Logic.FirstOrder
+end UncheckedSetFormula
+end Turing.Logic.Membership

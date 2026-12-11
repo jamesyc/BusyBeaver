@@ -8,6 +8,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 /-! Transport carrier-bounded selection through an ordinal cover. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (boundedCollection_of_zf)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

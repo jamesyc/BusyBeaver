@@ -1,7 +1,9 @@
 module
 
 public import Turing.Theory.ZF.Basic
-public import Turing.Logic.SecondIncompleteness
+public import Turing.Logic.Membership.SecondIncompleteness
+
+open Turing.Logic.Membership
 
 /-! Gödel's second-incompleteness deduction in ordinary first-order ZF,
 parameterized by explicit derivability conditions and a fixed point for the

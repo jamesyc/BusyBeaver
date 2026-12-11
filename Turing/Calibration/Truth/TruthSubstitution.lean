@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Truth.TruthShift
 public import Turing.Calibration.Interpretation.GraphSubstitution
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

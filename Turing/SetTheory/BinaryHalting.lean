@@ -2,6 +2,8 @@ module
 
 public import Turing.SetTheory.BinaryObservation
 
+open Turing.Logic.Membership
+
 /-! The generated blank-tape sentence agrees with binary execution in the
 cumulative set hierarchy. -/
 
@@ -10,7 +12,7 @@ cumulative set hierarchy. -/
 namespace Turing.SetTheory.Standard
 
 open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Binary
 open Turing.SetTheory.Arithmetic
 
@@ -74,10 +76,3 @@ theorem eval_finBinaryHalting_iff_execute {n : Nat} (table : Transition (Fin n))
   eval_binaryHalting_iff_execute (.fin n) table start valuation
 
 end Turing.SetTheory.Standard
-
-namespace Turing.Theory.ZF.Standard
-export Turing.SetTheory.Standard (
-  blankHaltingHistory_iff_run eval_binaryHalting_iff_run eval_binaryHalting_iff_halts
-  eval_finBinaryHalting_iff_halts eval_binaryHalting_iff_execute
-  eval_finBinaryHalting_iff_execute)
-end Turing.Theory.ZF.Standard

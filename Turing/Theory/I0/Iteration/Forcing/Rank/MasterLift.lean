@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingGlobalRankLift
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterFamily
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)

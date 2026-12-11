@@ -1,8 +1,11 @@
 module
-public import Turing.Theory.ZF.Independence.Interpretation.ArithmeticSemantics
+public import Turing.Arithmetic.Interpretation.StandardSemantics
+public import Turing.Arithmetic.Interpretation.StandardAxioms
+public import Turing.Arithmetic.Interpretation.MembershipLanguage
 public import Turing.Theory.ZF.Independence.Interpretation.MarkedQuotient
 public import Turing.SetTheory.Omega.Translation
 public import Turing.SetTheory.Omega.ModelStructure
+
 @[expose] public section
 /-! # The templates
 
@@ -11,6 +14,7 @@ model `WFPart (Q e)`: `x` itself when it lies in the three layers and denotes an
 zero otherwise. The templates relate projections through the relativized formulas of the
 ω-translation. At other markers every template holds. The domain template is `⊤`. -/
 namespace Turing.Halting
+open Turing.Arithmetic.Interpretation
 open Turing.FirstOrder (DirectTranslation)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Independence Turing.GateModel Turing.OmegaInterpretation

@@ -6,7 +6,7 @@ public import Turing.SetTheory.Definable
 namespace Turing.Calibration
 
 open FFL FFL.FirstOrder
-open Turing.SquareRepresentation Turing.SquareRepresentation.SetContext
+open Turing.SquareRepresentation Turing.SquareRepresentation.SetContextWithChoice
 
 /-- Recover the named set model carried by the filtered relation algebra. -/
 theorem named_model_of_filterTheory {A : Type} [Nonempty A]

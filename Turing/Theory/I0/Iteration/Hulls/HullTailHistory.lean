@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Limit.CarrierLimitWellFounded
 public import Turing.Theory.I0.Iteration.Hulls.HullDiagram
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (sequenceFromRelation)
+open Turing.SetTheory.Recursion (sequenceFromRelation)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

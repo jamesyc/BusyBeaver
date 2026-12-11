@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Classes.FoundationElementarity
-public import Turing.SetTheory.Choice.FoundationDependent
+public import Turing.SetTheory.Choice.FromChoice
 
 @[expose] public section
 

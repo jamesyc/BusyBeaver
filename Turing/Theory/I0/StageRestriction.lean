@@ -6,6 +6,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 /-! Restrict the proper ultrapower map to a fixed transitive set. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -35,7 +37,7 @@ theorem Witness.restricts_fixed_transitive {height κ lower X U graph M : V}
 /-- The internally elementary carrier map moves the witness's critical point. -/
 theorem Witness.restricts_carrier {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
     ∃ h ∈ X ^ X, PreservesSatisfaction X X h ∧ κ ∈ X ∧ ⟨κ, κ⟩ₖ ∉ h := by
-  have transitive : IsTransitive X := w.carrier.symm ▸ level_transitive w.heightOrdinal.toOrdinal.succ
+  have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   obtain ⟨h, restriction, elementary⟩ :=
     w.restricts_fixed_transitive (base_in_class X) transitive w.fixesCarrier
   have inside : κ ∈ X := by

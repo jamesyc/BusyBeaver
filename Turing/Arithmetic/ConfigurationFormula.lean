@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.InternalConfiguration
 public import Turing.Logic.TapeFormulas
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -26,12 +28,12 @@ def configurationArguments (q l r z : Argument V) : Nat → Argument V
   | _ => z
 
 def configurationAt (q l r z : Argument V) : Formula V :=
-  applyTemplate (SetFormula.configCode ⟨0,1,2⟩ 3) 4 (configurationArguments q l r z)
+  applyTemplate (UncheckedSetFormula.configCode ⟨0,1,2⟩ 3) 4 (configurationArguments q l r z)
 
 theorem configurationAt_scope {n : Nat} {q l r z : Argument V}
     (hq : q.bound n) (hl : l.bound n) (hr : r.bound n) (hz : z.bound n) :
     Bound (configurationAt q l r z) n := by
-  apply applyTemplate_scope _ (SetFormula.scope_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [SetFormula.inScope]) (by decide))
+  apply applyTemplate_scope _ (UncheckedSetFormula.scope_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [UncheckedSetFormula.inScope]) (by decide))
   intro i _
   cases i with
   | zero => exact hq
@@ -46,7 +48,7 @@ theorem configurationAt_scope {n : Nat} {q l r z : Argument V}
 theorem configurationAt_eval (q l r z : Argument V) (env : Nat → V) :
     eval E G (configurationAt q l r z) env ↔
       Internal.ConfigurationCode E ⟨q.value env,l.value env,r.value env⟩ (z.value env) := by
-  exact (applyTemplate_eval _ (SetFormula.scope_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [SetFormula.inScope]) (by decide)) _ env).trans
-    (SetFormula.holds_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [SetFormula.inScope]) (by decide))
+  exact (applyTemplate_eval _ (UncheckedSetFormula.scope_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [UncheckedSetFormula.inScope]) (by decide)) _ env).trans
+    (UncheckedSetFormula.holds_configCode (d := 4) (c := ⟨0,1,2⟩) (code := 3) (by simp [UncheckedSetFormula.inScope]) (by decide))
 
 end Turing.Logic.FirstOrder.Expanded.OmegaDomain

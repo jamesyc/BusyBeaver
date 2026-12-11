@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Membership.ZF
 public import Turing.SetTheory.Membership.RankExistence
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.ZFModel

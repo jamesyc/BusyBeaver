@@ -4,6 +4,10 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankGraphTransfer
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryNames
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 
 open Turing.Theory.I0.Iteration
@@ -11,9 +15,9 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open InverseReflection (edgeDef edge_bounded edge_defines bex_bound ball_bound imp_bound)
-open RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Domain (fun a b : V => a ∈ b)
@@ -34,7 +38,7 @@ private theorem boundedRange_eval (v : Fin 3 → V) : boundedRange.Evalb v ↔
 /-- A short ground function into the critical ordinal is bounded.
 In the target, its image is bounded by the old critical ordinal,
 since the map fixes all indices and all original values. -/
-theorem reflected_critical_regular (b θ μ : Ordinal V) (closed : RankStatement.SuccClosed b)
+theorem reflected_critical_regular (b θ μ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed b)
     (mb : μ < b) {e : V}
     (fn : e ∈ cumulativeLevel θ.val ^ cumulativeLevel b.val)
     (pres : PreservesSatisfaction (cumulativeLevel b.val) (cumulativeLevel θ.val) e)
@@ -44,15 +48,15 @@ theorem reflected_critical_regular (b θ μ : Ordinal V) (closed : RankStatement
   let T := cumulativeLevel θ.val
   let j (x : Point B) : Point T := ⟨value e x.val,(mem_of_mem_functions fn (function_value_entry fn x.property)).2⟩
   have elem {n : Nat} (φ : Formula n) (v : Fin n → Point B) :=
-    Turing.Theory.I0.Iteration.formula_eval_of_coded_map pres φ v (j ∘ v) (fun i => (at_iff_mem_kpair _ _ _).mpr (function_value_entry fn (v i).property))
+    Turing.SetTheory.formula_eval_of_coded_map pres φ v (j ∘ v) (fun i => (at_iff_mem_kpair _ _ _).mpr (function_value_entry fn (v i).property))
   intro α hα f ff
-  let m : Point B := ⟨μ.val,ordinal_subset_level b _ mb⟩
-  let a : Point B := ⟨α,(level_transitive b).transitive m.val m.property _ hα⟩
+  let m : Point B := ⟨μ.val,Turing.SetTheory.Rank.ordinal_subset_level b _ mb⟩
+  let a : Point B := ⟨α,(Turing.SetTheory.Rank.level_transitive b).transitive m.val m.property _ hα⟩
   obtain ⟨δ,hδ,sub⟩ := (mem_cumulativeLevel b).mp (product_in_limit b closed a.property m.property)
   let g : Point B := ⟨f,(mem_cumulativeLevel b).mpr ⟨δ,hδ,subset_trans (subset_prod_of_mem_function ff) sub⟩⟩
-  have read := elementarity_bounded (level_transitive b) (level_transitive θ) j elem boundedRange boundedRange_bounded ![m,a,g]
-  have fixedOrd (i : V) (hi : i ∈ μ.val) := fixed i (ordinal_subset_level μ _ hi)
-  have target := elementarity_functions (level_transitive b) (level_transitive θ) j elem g a m ff
+  have read := elementarity_bounded (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive θ) j elem boundedRange boundedRange_bounded ![m,a,g]
+  have fixedOrd (i : V) (hi : i ∈ μ.val) := fixed i (Turing.SetTheory.Rank.ordinal_subset_level μ _ hi)
+  have target := elementarity_functions (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive θ) j elem g a m ff
   letI := IsFunction.of_mem target
   have bounded : ∃ β ∈ (j m).val, ∀ i ∈ (j a).val, ∀ y ∈ (j m).val, (⟨i,y⟩ₖ : V) ∈ (j g).val → y ∈ β := by
     refine ⟨μ.val,move,?_⟩
@@ -62,9 +66,9 @@ theorem reflected_critical_regular (b θ μ : Ordinal V) (closed : RankStatement
     have im := μ.ordinal.toIsTransitive.transitive _ hα _ hi
     have z := function_value_entry ff hi
     have hz := (mem_of_mem_functions ff z).2
-    let u : Point B := ⟨i,(level_transitive b).transitive a.val a.property _ hi⟩
-    let v : Point B := ⟨value f i,(level_transitive b).transitive m.val m.property _ hz⟩
-    have old := elementarity_edge (level_transitive b) (level_transitive θ) j elem g u v z
+    let u : Point B := ⟨i,(Turing.SetTheory.Rank.level_transitive b).transitive a.val a.property _ hi⟩
+    let v : Point B := ⟨value f i,(Turing.SetTheory.Rank.level_transitive b).transitive m.val m.property _ hz⟩
+    have old := elementarity_edge (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive θ) j elem g u v z
     change (⟨value e i,value e (value f i)⟩ₖ : V) ∈ (j g).val at old
     rw [fixedOrd _ im,fixedOrd _ hz] at old
     exact ((value_of_entry old).symm.trans (value_of_entry edge)) ▸ hz
@@ -77,7 +81,7 @@ theorem reflected_critical_regular (b θ μ : Ordinal V) (closed : RankStatement
 /-- A regular critical ordinal above one is successor closed. A
 one-term chart at any member produces a strictly larger bound. -/
 theorem regular_length_succ_closed (μ : Ordinal V) (one : (1 : V) ∈ μ.val)
-    (reg : RegularLength μ.val) : RankStatement.SuccClosed μ := by
+    (reg : RegularLength μ.val) : Turing.SetTheory.Rank.SuccClosed μ := by
   intro β hb
   let f := functionGraphOver (1 : V) (fun _ => β.val) (by definability)
   have ff : f ∈ μ.val ^ (1 : V) := functionGraphOver_function _ _ _ _ (fun _ _ => hb)

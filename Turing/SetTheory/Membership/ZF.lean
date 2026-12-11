@@ -1,9 +1,12 @@
 module
-public import Turing.Theory.ZF.Compatibility
+public import Turing.Theory.ZF.Axioms
 public import Turing.Theory.ZF.SchemaSemantics
 public import Turing.Logic.NamedParameters
 public import Turing.SetTheory.Membership.Formulas
 public import Turing.Logic.SetGraphs
+
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 @[expose] public section
 
 open Turing
@@ -37,10 +40,10 @@ theorem extensional (env : Nat → V) : Internal.Extensional E := by
   have ax := h fixedExt (Or.inl (by simp [FixedAxiom])) env
   exact fun x y eq => ax x y (fun p => (eq p).mp) (fun p => (eq p).mpr)
 
-theorem empty (env : Nat → V) : ∃ a, Internal.Empty E a :=
+theorem empty (env : Nat → V) : ∃ a, Turing.SetTheory.Arithmetic.Empty E a :=
   h fixedEmpty (Or.inl (by simp [FixedAxiom])) env
 
-theorem pairing (env : Nat → V) (a b : V) : ∃ p, Internal.Pair E a b p := by
+theorem pairing (env : Nat → V) (a b : V) : ∃ p, Turing.SetTheory.Arithmetic.Pair E a b p := by
   obtain ⟨p, hp⟩ := h fixedPair (Or.inl (by simp [FixedAxiom])) env a b
   exact ⟨p, fun x => ⟨(hp x).1,(hp x).2⟩⟩
 
@@ -54,10 +57,10 @@ theorem power (env : Nat → V) (a : V) :
   obtain ⟨p, hp⟩ := h fixedPower (Or.inl (by simp [FixedAxiom])) env a
   exact ⟨p,fun x => ⟨(hp x).1,(hp x).2⟩⟩
 
-theorem omega (env : Nat → V) : ∃ w, Internal.Omega E w := by
+theorem omega (env : Nat → V) : ∃ w, Turing.SetTheory.Arithmetic.Omega E w := by
   obtain ⟨w, data⟩ := h fixedOmega (Or.inl (by simp [FixedAxiom])) env
   refine ⟨w, ?_⟩
-  simpa only [Internal.Omega, Internal.Inductive, Internal.Empty, Internal.Succ, iff_def, eval, pushValue] using data
+  simpa only [Turing.SetTheory.Arithmetic.Omega, Turing.SetTheory.Arithmetic.Inductive, Turing.SetTheory.Arithmetic.Empty, Turing.SetTheory.Arithmetic.Succ, iff_def, eval, pushValue] using data
 
 theorem foundation (env : Nat → V) (a : V) (hasMember : ∃ x, E x a) :
     ∃ x, E x a ∧ ∀ y, E y x → ¬E y a :=

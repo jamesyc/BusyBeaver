@@ -3,7 +3,9 @@ public import Turing.SetTheory.Collapse.DefinableMostowski
 public import Init.Data.Function
 
 public section
-namespace Turing.Theory.I0.Iteration.CollapseRecursion
+
+open Turing.SetTheory
+namespace Turing.SetTheory.CollapseRecursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
@@ -116,4 +118,4 @@ theorem class_collapse_equiv : ∃ f : Subtype P ≃ {x : V // ∃ p, LocalColla
     (local_collapse_at_reflects wellFounded localCover (atValue a) (atValue b)).2⟩
 
 end ClassCollapse
-end Turing.Theory.I0.Iteration.CollapseRecursion
+end Turing.SetTheory.CollapseRecursion

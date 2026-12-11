@@ -3,6 +3,11 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularLimit
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterCoordinates
 
 public section
+
+open Turing.SetTheory.Choice (compose_onto subset_retraction)
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -80,7 +85,7 @@ end Turing.SetTheory.Forcing
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -221,10 +226,10 @@ theorem masterFamily_chart (inside : one ∈ P) (top : ∀ p ∈ P, Refines orde
   · let A := ({(∅ : V)} : V)
     have pin : (∅ : V) ∈ A := mem_singleton_iff.mpr rfl
     have rank : A ∈ cumulativeLevel κ.val := by
-      apply (Turing.SetTheory.Coding.ZFModel.mem_cumulativeLevel κ).mpr
+      apply (Turing.SetTheory.Rank.mem_cumulativeLevel κ).mpr
       refine ⟨(1 : V),oneIn,fun z hz => ?_⟩
       obtain rfl := mem_singleton_iff.mp hz
-      exact RankStage.ordinal_subset_level (⊥ : Ordinal V).succ _ (mem_succ_self _)
+      exact Turing.SetTheory.Rank.ordinal_subset_level (⊥ : Ordinal V).succ _ (mem_succ_self _)
     obtain ⟨α,hα,chart⟩ := charts A rank ⟨∅,pin⟩
     letI := IsFunction.of_mem (identity_mem_function A)
     have reads : value (identity A) (∅ : V) = ∅ :=

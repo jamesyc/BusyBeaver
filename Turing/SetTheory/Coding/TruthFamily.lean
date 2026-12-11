@@ -6,6 +6,8 @@ public import Init.Data.Fin.Lemmas
 The construction uses Separation on the power set of the assignment
 universe. Each operation has a unique trace on that universe. -/
 @[expose] public section
+
+open Turing.SetTheory.Graphs (atDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

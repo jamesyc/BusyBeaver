@@ -1,15 +1,20 @@
 module
-public import Turing.SetTheory.Choice.CarrierLabels
+public import Turing.SetTheory.Choice.CodedOrdinalCover
+public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.OrdinalHistories
 public import Turing.SetTheory.Rank.CarrierHistories
 import all Turing.SetTheory.Rank.CarrierHistories
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def PrefixAgreement (W i u v : V) : Prop :=
@@ -93,14 +98,14 @@ private theorem history_restrict {W u i t : V} (ti : t ⊆ i) : (SetTheory.restr
     obtain ⟨n,hn,rfl⟩ := (mem_functionGraphOver _ _ _ _).mp hp
     exact kpair_mem_restrict_iff.mpr ⟨(functionGraphOver_apply _ _ _ _ _).mpr ⟨ti n hn,rfl⟩,hn⟩
 
-private theorem encode_history (height : Ordinal V) (closed : RankStatement.SuccClosed height) {i f : V}
+private theorem encode_history (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height) {i f : V}
     (fits : i ⊆ cumulativeLevel height.val) (fn : f ∈ (℘ (cumulativeLevel height.val)) ^ i) :
     ∃ u ∈ ℘ (cumulativeLevel height.val), history (cumulativeLevel height.val) u i = f := by
   let W := cumulativeLevel height.val
   let u := membershipTable W f
   refine ⟨u,mem_power_iff.mpr (membershipTable_subset W f),graph_ext (history_fn W u i) fn (fun t ht => ?_)⟩
   rw [history_read W u ht]
-  exact decode_row height closed fits ((RankStage.level_succ height).symm ▸ fn) (function_value_entry fn ht)
+  exact decode_row height closed fits ((Turing.SetTheory.Rank.level_succ height).symm ▸ fn) (function_value_entry fn ht)
 
 private theorem history_definable (W : V) : ℒₛₑₜ-function₂[V] (history W) := by
   let F := fun c i : V => row W c i
@@ -115,7 +120,7 @@ private theorem history_definable (W : V) : ℒₛₑₜ-function₂[V] (history
   rw [← eq]
   exact swap
 
-theorem solves_table_of_history_choice (height γ : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem solves_table_of_history_choice (height γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (fits : γ.val ⊆ cumulativeLevel height.val) (dc : OrdinalChoice.HistoryChoiceOn γ.val (℘ (cumulativeLevel height.val)))
     (r : V) : SolvesTable (cumulativeLevel height.val) (℘ (cumulativeLevel height.val)) γ.val r := by
   let W := cumulativeLevel height.val
@@ -148,7 +153,7 @@ theorem solves_table_of_history_choice (height γ : Ordinal V) (closed : RankSta
 /-- A carrier history rule fails precisely when an internally coded rule
 on membership tables fails. All quantifiers testing seriality or testing
 a completed branch are bounded by γ, the carrier, or the lower rank. -/
-theorem history_choice_iff_bounded_tables (height γ : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem history_choice_iff_bounded_tables (height γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (fits : γ.val ⊆ cumulativeLevel height.val) :
     let W := cumulativeLevel height.val
     OrdinalChoice.HistoryChoiceOn γ.val (℘ W) ↔ ∀ r ⊆ (γ.val ×ˢ ℘ W) ×ˢ ℘ W, SolvesTable W (℘ W) γ.val r := by

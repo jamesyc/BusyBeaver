@@ -2,11 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Limit.FiniteTails
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
+open Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 open Turing.OmegaInterpretation (add_zero add_mem_omega)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -32,7 +36,7 @@ theorem hullBad_defines : Defined (fun v : Fin 5 → V => HullBad (v 0) (v 1) (v
 
 def badHullLevelDef : SetTheorySemisentence 4 :=
   “C seed supports a. ∃ level, !cumulativeLevelDef level a ∧ ∃ i p key, !kpair.dfn key i p ∧ key ∈ supports ∧
-    ∃ base D S H, !insert.dfn base C C ∧ !insert.dfn D p base ∧ !Turing.SetTheory.Coding.ZFModel.relativeConstructibleStageDef S C i ∧
+    ∃ base D S H, !insert.dfn base C C ∧ !insert.dfn D p base ∧ !Turing.SetTheory.Classes.relativeConstructibleStageDef S C i ∧
     !definableHullDef H D S ∧ ∃ x ∈ level, x ∈ H ∧ !hullBadDef C seed i p x”
 
 theorem badHullLevel_defines : ℒₛₑₜ-relation₄[V] BadHullLevel via badHullLevelDef :=
@@ -60,7 +64,7 @@ theorem least_bad_hull_level_moves {C seed supports a : V} {j : V → V}
   rwa [carrier,params] at moved
 
 theorem Witness.hull_bad_at_time {height κ W X U graph history square n crit : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
     (hn : n ∈ (ω : V)) (j : Witness height crit W X (kpair.π₁ (znth history n)) (kpair.π₂ (znth history n)))
@@ -78,7 +82,7 @@ theorem Witness.hull_bad_at_time {height κ W X U graph history square n crit : 
   let tail := finiteTail history n
   dsimp only
   intro ordinal support fa fs hx
-  let jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal :=
+  let jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=
     (show w.heightOrdinal.toOrdinal = j.heightOrdinal.toOrdinal from Ordinal.ext rfl) ▸ closed
   have steps := finiteTail_steps hn each
   have first : znth tail 0 = (⟨kpair.π₁ (znth history n),kpair.π₂ (znth history n)⟩ₖ : V) := by

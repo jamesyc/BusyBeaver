@@ -8,7 +8,7 @@ namespace Berkeley_279.ArithmeticCalibration
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.OmegaInterpretation.Total
 
 /-- The certified theory transports internal refutations through the same

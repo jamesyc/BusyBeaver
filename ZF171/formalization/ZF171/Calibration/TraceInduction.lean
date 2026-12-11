@@ -2,6 +2,9 @@ module
 public import Turing.Calculus.SevenHead.Internal.DeltaOne
 public import ZF171.Internal.FFLArithmetic
 
+open Turing.Encoding.Histories (modelTrace modelTrace_cons traceFormula)
+open Turing.Encoding.Lists (memberFormula memberFormula_defined modelListTail_lt modelList_reconstruct modelMember modelMemberCode_zero modelMember_cons)
+
 /-! Induction on the original compact verifier's arithmetized proof objects.
 The code of the entire proof is available as a bound for every line and
 every tail. All recursion is induction in the model, so the conclusion also
@@ -10,7 +13,7 @@ applies to its nonstandard proof lists. -/
 namespace ZF171.CompactProof
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.SetTheory.Representation.ArithmeticRepresentation Turing.Halting
+open Turing.Halting
 open Turing.Internal (imp all)
 variable {A : Type} [ORingStructure A] [A↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 

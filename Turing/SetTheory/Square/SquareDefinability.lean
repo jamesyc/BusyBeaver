@@ -1,12 +1,14 @@
 module
 public import Turing.SetTheory.Square.SquareTuples
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder (pushValue)
+open Turing.Logic.Membership (pushValue)
 
 /-- First-order syntax with equality and any fixed represented binary
 relations as extra predicates. -/
@@ -40,7 +42,7 @@ def eval (S : SquareRepresentation M Point) : RelationFormula A → (Nat → Poi
   | .all p, env => ∀ x, eval S p (pushValue env x)
   | .ex p, env => ∃ x, eval S p (pushValue env x)
 
-def liftMembership (member : A) : Turing.Logic.FirstOrder.Formula → RelationFormula A
+def liftMembership (member : A) : Turing.Logic.Membership.Formula → RelationFormula A
   | .bot => .bot
   | .eq i j => .eq i j
   | .mem i j => .atom member i j
@@ -50,13 +52,13 @@ def liftMembership (member : A) : Turing.Logic.FirstOrder.Formula → RelationFo
   | .all p => .all (liftMembership member p)
   | .ex p => .ex (liftMembership member p)
 
-theorem liftMembership_bound (member : A) (p : Turing.Logic.FirstOrder.Formula) (n : Nat) :
-    (liftMembership member p).Bound n ↔ Turing.Logic.FirstOrder.Bound p n := by
-  induction p generalizing n <;> simp only [liftMembership, Bound, Turing.Logic.FirstOrder.Bound, *]
+theorem liftMembership_bound (member : A) (p : Turing.Logic.Membership.Formula) (n : Nat) :
+    (liftMembership member p).Bound n ↔ Turing.Logic.Membership.Bound p n := by
+  induction p generalizing n <;> simp only [liftMembership, Bound, Turing.Logic.Membership.Bound, *]
 
-theorem liftMembership_eval (member : A) (p : Turing.Logic.FirstOrder.Formula) (env : Nat → Point) :
-    eval S (liftMembership member p) env ↔ Turing.Logic.FirstOrder.eval (S.rel member) p env := by
-  induction p generalizing env <;> simp only [liftMembership, eval, Turing.Logic.FirstOrder.eval, *]
+theorem liftMembership_eval (member : A) (p : Turing.Logic.Membership.Formula) (env : Nat → Point) :
+    eval S (liftMembership member p) env ↔ Turing.Logic.Membership.eval (S.rel member) p env := by
+  induction p generalizing env <;> simp only [liftMembership, eval, Turing.Logic.Membership.eval, *]
 
 private theorem push_agreement {n : Nat} {env other : Nat → Point}
     (same : ∀ i, i < n → env i = other i) (x : Point) (i : Nat) (hi : i < n + 1) :

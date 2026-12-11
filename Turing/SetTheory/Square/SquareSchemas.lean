@@ -1,9 +1,12 @@
 module
-public import Turing.Theory.ZF.Compatibility
+public import Turing.Theory.ZF.Axioms
 public import Turing.Theory.ZF.SchemaSemantics
 public import Turing.SetTheory.Square.SquareChoice
 public import Turing.Logic.SetSemantics
-public import Turing.Logic.Renaming
+public import Turing.Logic.Membership.Renaming
+
+open Turing.Logic.Membership
+open Turing.Theory.ZF
 @[expose] public section
 
 namespace Turing.SquareRepresentation

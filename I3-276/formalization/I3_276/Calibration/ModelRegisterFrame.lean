@@ -4,6 +4,8 @@ public import I3_276.Machine.GraphExecution
 public import I3_276.Machine.Startup
 public import Turing.Machine.Tape.StandardReplay
 public import Turing.Search.Arithmetic.PackedFrame
+
+open Turing.ArithmeticMachine (replay_of_run)
 @[expose] public section
 
 open I3_276.Shared
@@ -110,7 +112,7 @@ private theorem word_definable (xs : List Atom) (vals : Nat → (Fin 2 → M) �
 
 /-- The reached-frame invariant is Sigma-one definable in the model's
 arithmetic, for every fixed program address and register assignment. -/
-theorem at_definable (pc : String) (mapping : Nat → Register) :
+theorem at_definable (pc : String) (mapping : Nat → (Fin 12)) :
     𝚺ᴬ₁-Predicate (fun w : M => At pc (fun i => Store.ofCode w (mapping i))) := by
   let vals (i : Nat) (v : Fin 2 → M) := value (fun j => Store.ofCode (v 1) (mapping j)) (v 0) i
   have hv (i : Nat) : 𝚺ᴬ₁.DefinableFunction (vals i) := by

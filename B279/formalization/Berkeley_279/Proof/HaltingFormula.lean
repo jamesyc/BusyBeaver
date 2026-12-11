@@ -1,11 +1,13 @@
 module
 public import Berkeley_279.Statement
 public import Turing.SetTheory.PackedHalting
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Berkeley_279
 open Turing.Logic.FirstOrder
-open Turing.Logic.FirstOrder.SetFormula
+open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Packed
 open Turing.SetTheory.Arithmetic
 
@@ -28,8 +30,8 @@ theorem haltingSentence_represents {V : Type} (mem : V → V → Prop) (env : Na
 /-- In the standard set universe, the same sentence agrees with actual finite
 execution of the supplied table from blank tape. -/
 theorem standard_halting_iff (env : Nat → ZFSet.{0}) :
-    eval Turing.Theory.ZF.Standard.memSet haltingSentence env ↔
+    eval Turing.SetTheory.Standard.memSet haltingSentence env ↔
       HaltsFrom Machine.machine blank :=
-  Turing.Theory.ZF.Standard.eval_packedHalting_iff_halts Machine.machine 0 env
+  Turing.SetTheory.Standard.eval_packedHalting_iff_halts Machine.machine 0 env
 
 end Berkeley_279

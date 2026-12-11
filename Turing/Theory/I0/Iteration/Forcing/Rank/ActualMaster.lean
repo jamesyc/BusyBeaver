@@ -3,10 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterMaster
 public import Turing.Theory.I0.Iteration.Forcing.Rank.OuterPrefixReflection
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open Turing.Theory.I0.Iteration RelativeHierarchy RankGround Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice InverseReflection
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy RankGround Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice InverseReflection
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -15,7 +18,7 @@ width and the complete fixed schedule in L(X). The reflected prefix
 choice supplies the master for its full inverse-limit forcing. -/
 theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
     {height κ W X U graph s : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
@@ -29,7 +32,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
         seed.val.val ∈ cumulativeLevel K ∧
         ∃ schedule ∈ cumulativeLevel h.val ^ h.val,
           (∀ (i : A) (hi : i ∈ h.val),
-            value schedule i = (scheduleRow seed.val ⟨i,RankStage.ordinal_subset_level h i hi⟩).val) ∧
+            value schedule i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level h i hi⟩).val) ∧
           w.classMap schedule = schedule ∧
           ∃ table : History (finalCuts schedule) (priorWidths schedule) (priorCutoffs schedule) h.val,
             table.graph = posets schedule ∧ (∀ k ∈ h.val,
@@ -48,7 +51,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
   let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   dsimp only
   intro _ _ fails
-  have hclosed : RankStatement.SuccClosed h := by
+  have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro i ih
     change (SetTheory.succ i.val).val ∈ height
     rw [TransitiveClass.succ_val]
@@ -60,10 +63,10 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
     exact h.ordinal.toIsTransitive.transitive _ orbit.below _ small
   have ambientNat : (ω : V) ⊆ cumulativeLevel height := by
     have small : (ω : V) ∈ height := class_omega_val (X := X) ▸ (show (ω : A).val ∈ height from hω)
-    exact subset_trans (w.heightOrdinal.toIsTransitive.transitive _ small) (RankStage.ordinal_subset_level w.heightOrdinal.toOrdinal)
-  have oldDC : InternalChoice.PointedDC A :=
+    exact subset_trans (w.heightOrdinal.toIsTransitive.transitive _ small) (Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal)
+  have oldDC : Turing.SetTheory.Choice.PointedDC A :=
     rank_constructible_pointed w.heightOrdinal.toOrdinal closed ambientNat w.carrier dc
-  have rankDC := rank_dc h (RankStage.ordinal_subset_level h (ω : A) hω) oldDC
+  have rankDC := rank_dc h (Turing.SetTheory.Rank.ordinal_subset_level h (ω : A) hω) oldDC
   have historyDef : ℒₛₑₜ-predicate[Points h] HistoryChoice via OrdinalChoice.formula := by
     refine .mk fun v => ?_
     have eq : v = ![v 0] := by funext i; exact Fin.cases rfl (fun z => z.elim0) i

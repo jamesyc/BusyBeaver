@@ -1,10 +1,16 @@
 module
-public import Turing.Theory.ZF.Foundation.Syntax.Rewriting
-public import Turing.Theory.ZF.Foundation.Syntax.Bounds
-public import Turing.Theory.ZF.Source.Provability
+public import Turing.Logic.Membership.Foundation.Syntax.Rewriting
+public import Turing.Logic.Membership.Foundation.Syntax.Bounds
+public import Turing.Theory.ZF.Source.Axioms
+public import Turing.Logic.Membership.Deduction
 public import Turing.Theory.ZF.Source.Schemas.Specialization
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder
 
 theorem agrees_fixitr (n : Nat) : RewAgrees (Rew.fixitr (L := Language.set) 0 n) id := by
@@ -21,9 +27,9 @@ theorem agrees_fixitr (n : Nat) : RewAgrees (Rew.fixitr (L := Language.set) 0 n)
 
 theorem toSource_fixitr (n : Nat) (p : Proposition Language.set) :
  toSource (Semiformula.rewAux (Rew.fixitr 0 n) p) = toSource p := by
- rw [toSource_rew p (Rew.fixitr 0 n) id (agrees_fixitr n),Turing.SetTheory.Representation.rename_id]
+ rw [toSource_rew p (Rew.fixitr 0 n) id (agrees_fixitr n),Turing.Logic.Membership.rename_identity]
 
-theorem allPrefix_all (n : Nat) (p : Turing.SetTheory.Representation.Formula) :
+theorem allPrefix_all (n : Nat) (p : Turing.Logic.Membership.Formula) :
  allPrefix n (.all p) = allPrefix (n+1) p := by
  induction n with
  | zero => rfl
@@ -46,8 +52,8 @@ theorem toSource_univCl (p : Proposition Language.set) :
  change allPrefix p.fvSup (toSource (Semiformula.rewAux (Rew.fixitr 0 p.fvSup) p)) = _
  rw [toSource_fixitr]
 
-theorem sourceTheorem_allPrefix (n : Nat) (p : Turing.SetTheory.Representation.Formula) (h : SourceTheorem p) :
- SourceTheorem (allPrefix n p) := by
+theorem sourceTheorem_allPrefix (n : Nat) (p : Turing.Logic.Membership.Formula) (h : Turing.Theory.ZF.Provable p) :
+ Turing.Theory.ZF.Provable (allPrefix n p) := by
  obtain ⟨Γ,hΓ,hp⟩ := h
  have hc : ClosedContext Γ := by
    intro a ha
@@ -60,17 +66,16 @@ theorem sourceTheorem_allPrefix (n : Nat) (p : Turing.SetTheory.Representation.F
    simpa only [shiftContext_closed hc] using ih
 
 theorem foundation_source_univCl (p : Proposition Language.set)
- (h : SourceTheorem (toSource p)) :
- SourceTheorem (toSource (p.univCl : Proposition Language.set)) := by
+ (h : Turing.Theory.ZF.Provable (toSource p)) :
+ Turing.Theory.ZF.Provable (toSource (p.univCl : Proposition Language.set)) := by
  rw [toSource_univCl]
  exact sourceTheorem_allPrefix _ _ h
 
 theorem foundation_source_declose (p : Proposition Language.set)
- (h : SourceTheorem (toSource (p.univCl : Proposition Language.set))) :
- SourceTheorem (toSource p) := by
+ (h : Turing.Theory.ZF.Provable (toSource (p.univCl : Proposition Language.set))) :
+ Turing.Theory.ZF.Provable (toSource p) := by
  obtain ⟨Γ,hΓ,hp⟩ := h
  rw [toSource_univCl] at hp
  exact ⟨Γ,hΓ,nd_declose p.fvSup (toSource p) (toSource_bound_fvSup p) hp⟩
 
 end Turing.SetTheory.Representation.FoundationBridge
-

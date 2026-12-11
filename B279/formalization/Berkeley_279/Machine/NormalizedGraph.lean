@@ -7,7 +7,7 @@ namespace Berkeley_279.Native.Decoder
 
 open Turing.RegisterMachine
 
-def normalizedGraph : DAGTree 9 := graph.normalizeNop
+def normalizedGraph : ProgramTree 9 := graph.normalizeNop
 
 theorem normalizedGraph_size : normalizedGraph.size = count := graph_size
 

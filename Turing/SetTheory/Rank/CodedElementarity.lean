@@ -13,7 +13,9 @@ public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments
 
@@ -45,4 +47,4 @@ theorem truth_family_of_coded {D j : V} (elementary : CodedElementary D j) :
       exact fixed x hx
   exact compare R hR ((generated_respects_values hR eU (identity_mem_universe D) values).mp hE)
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

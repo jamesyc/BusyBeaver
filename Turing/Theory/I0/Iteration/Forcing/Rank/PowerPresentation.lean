@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.RootChoice
 public import Turing.SetTheory.Forcing.Rank.ValueMaps
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -21,7 +25,7 @@ theorem _root_.Turing.SetTheory.MembershipEndEmbedding.power_presentation (e : M
     (h : Ordinal M) (clock F : M)
     (indices : clock ∈ h.val ^ (ω : M)) (past : ∀ b ∈ h.val, ∃ n ∈ (ω : M), b ∈ value clock n)
     (typed : F ∈ cumulativeLevel h.val ^ e.toEmbedding T) (onto : range F = cumulativeLevel h.val)
-    (dc : InternalChoice.PointedDC M)
+    (dc : Turing.SetTheory.Choice.PointedDC M)
     (countableSequences : ∀ s ∈ (e.toEmbedding T) ^ (e.toEmbedding (ω : V)), ∃ a ∈ T ^ (ω : V), e.toEmbedding a = s) :
     let f := e.toEmbedding
     let A := T ^ (ω : V)
@@ -44,7 +48,7 @@ theorem _root_.Turing.SetTheory.MembershipEndEmbedding.power_presentation (e : M
     apply mem_power_iff.mpr
     intro z hz
     obtain ⟨x,hx,zx⟩ := mem_sUnion_iff.mp hz
-    exact (RankStage.level_transitive h).transitive x (range_subset_of_mem_function fn x hx) z zx
+    exact (Turing.SetTheory.Rank.level_transitive h).transitive x (range_subset_of_mem_function fn x hx) z zx
   have ef : E ∈ K ^ (f A) := functionGraphOver_function _ _ _ _ evalTyped
   letI := IsFunction.of_mem ef
   have read (s : M) (hs : s ∈ f A) : value E s = eval s :=

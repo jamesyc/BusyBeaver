@@ -1,6 +1,8 @@
 module
 public import Berkeley_279.Proof.ArithmeticAdmission
 public import Berkeley_279.Proof.ArithmeticForcing
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Berkeley_279
@@ -17,7 +19,7 @@ theorem exactClaim : IndependenceChallenge :=
     ArithmeticCalibration.absorb ArithmeticCalibration.forces
 
 theorem nonhalting_unprovable (consistent : Theory.Consistent) :
-    ¬Theory.Provable (Turing.Logic.FirstOrder.Neg haltingSentence) :=
+    ¬Theory.Provable (Turing.Logic.Membership.Neg haltingSentence) :=
   (exactClaim.1 consistent).2
 
 end Berkeley_279

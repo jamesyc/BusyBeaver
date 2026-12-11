@@ -1,19 +1,23 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.LimitStability
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets RelativeConstructible)
 open Turing.SetTheory.Coding.SetFormulaPrograms (Satisfies satisfies_defines mem_tupleUniverse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def subsetReadDef : SetTheorySemisentence 5 :=
-  “x D w i args. ∀ z, z ∈ x ↔ z ∈ D ∧ ∃ v, !seqCons.dfn v args z ∧ !Turing.SetTheory.Coding.SetFormulaPrograms.satisfiesDef D w i v”
+  “x D w i args. ∀ z, z ∈ x ↔ z ∈ D ∧ ∃ v, !seqCons.dfn v args z ∧ !Turing.SetTheory.Classes.satisfiesDef D w i v”
 
 private theorem subsetRead_eval (x D w i args : V) : subsetReadDef.Evalb ![x,D,w,i,args] ↔
     ∀ z, z ∈ x ↔ z ∈ D ∧ Satisfies D w i (args ⁀' z) := by
@@ -32,7 +36,7 @@ private theorem stable_image_iff {height κ W X U graph p : V} (j : Witness heig
 
 section Iteration
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
@@ -110,7 +114,7 @@ theorem Witness.stable_relative_hierarchy (B : ConstructiblePoint X) (tr : IsTra
       let idx : Point := ⟨b,class_ordinal X b⟩
       let D := relativeConstructibleStage B idx
       have evalD : D.val = relativeConstructibleStage B.val b.val :=
-        TransitiveClass.stage_val B tr (class_ordinal X) (definableSubsets_val (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible X)) b
+        TransitiveClass.coded_stage_val_at_ambient_ordinal B tr (class_ordinal X) b
       have idxStable : EventuallyFixed X history b.val := by
         obtain ⟨t,ht,after⟩ := w.iteration_ordinals_eventually_fixed closed clock pairs onto start each b
         exact ⟨SetTheory.succ t,ω_succ_closed ht,fun k hk later => after k hk (later _ (mem_succ_self t))⟩

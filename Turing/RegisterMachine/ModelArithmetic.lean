@@ -4,14 +4,14 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
-public import Turing.Arithmetic.MathlibCoding
+public import Turing.Arithmetic.Model.PA.Coding
 public import Turing.RegisterMachine.UnarySemantics
 
 /-! Internal register states, steps, and traces in a first-order PA model. -/
 
 @[expose] public section
 
-namespace Turing.ModelMachine.Sigma1
+namespace Turing.Arithmetic.Model
 
 open FirstOrder FirstOrder.Language
 
@@ -237,4 +237,4 @@ theorem arithRMReaches_trans {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {
 
 end RMArith
 
-end Turing.ModelMachine.Sigma1
+end Turing.Arithmetic.Model

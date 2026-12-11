@@ -4,7 +4,10 @@ public import Turing.SetTheory.Classes.Coded.Satisfaction
 public import Init.Data.Subtype.Basic
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel
@@ -120,4 +123,4 @@ theorem class_basic (X : V) : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗕�
     obtain ⟨y, inside, least⟩ := SetTheory.foundation a.val
     exact ⟨⟨y, class_mem a.property inside⟩, inside, fun z member => least z.val member⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

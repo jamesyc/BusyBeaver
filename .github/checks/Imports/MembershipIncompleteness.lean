@@ -1,0 +1,19 @@
+module
+import Turing.Logic.Membership.SecondIncompleteness
+
+open Turing.Logic.Membership
+
+set_option warningAsError true in
+assert_not_imported Turing.Theory.ZF.Axioms
+
+open Turing.Logic
+
+example (T : Membership.Theory) (B : DerivabilityData T.deduction)
+    (consistent : T.Consistent) :
+    ¬ T.Derives (.imp (B.box .bot) .bot) :=
+  B.no_proof_of_internal_consistency consistent
+
+example (T : Membership.Theory) (B : DerivabilityData T.closedDeduction)
+    (consistent : T.Consistent) :
+    ¬ T.closedDeduction.proves (T.closedDeduction.imp (B.box T.closedDeduction.falsum) T.closedDeduction.falsum) :=
+  B.no_proof_of_internal_consistency consistent

@@ -4,7 +4,9 @@ import Turing.Logic.GroupedBinaryStep
 meta import Turing.Logic.FormulaSize
 meta import Turing.Logic.GroupedBinaryStep
 
-open Turing.Logic.Membership Turing.Logic.FirstOrder.SetFormula Turing.Machine.Binary
+open Turing.Logic.Membership
+
+open Turing.Logic.Membership Turing.Logic.Membership.UncheckedSetFormula Turing.Machine.Binary
 
 -- Intern a constructor after its children. Equal subformulas receive the same ID.
 private abbrev Key := Nat × Nat × Nat

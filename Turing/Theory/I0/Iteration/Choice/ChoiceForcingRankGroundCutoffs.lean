@@ -3,11 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGround
 public import Turing.Theory.I0.Iteration.Forcing.Rank.Cutoffs
 
 @[expose] public section
+
+open Turing.SetTheory.Choice (compose_onto subset_retraction)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing.Iteration Turing.Theory.I0.Iteration RelativeHierarchy
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing.Iteration Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -40,7 +45,7 @@ inaccessible uses that rank's own power sets and function graphs. -/
 theorem inaccessible_in_rank (γ : Ordinal V) [Nonempty (Points γ)] [(Points γ)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (k : Points γ) (big : Inaccessible k.val) : Inaccessible k := by
   let P (x : V) := x ∈ cumulativeLevel γ.val
-  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (RankStage.level_transitive γ).transitive _ ha _ hb,
+  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive γ).transitive _ ha _ hb,
     by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points γ))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points γ)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)

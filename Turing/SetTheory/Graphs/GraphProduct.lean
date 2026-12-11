@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Graphs.GraphUpdates
 public import Turing.Logic.History
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -21,13 +23,13 @@ theorem configurationCode_injective {a b : Internal.Configuration V}
 /-- The pointwise product of two internal function graphs. The construction
 uses Replacement and the model's ordered pairs, with no selection function. -/
 theorem pair_functions {f g domain : V}
-    (hf : Internal.FunctionOn N.mem f domain) (hg : Internal.FunctionOn N.mem g domain) :
-    ∃ k, Internal.FunctionOn N.mem k domain ∧ ∀ i z,
-      Internal.At N.mem k i z ↔ ∃ x y,
-        Internal.At N.mem f i x ∧ Internal.At N.mem g i y ∧ z = N.orderedPair x y := by
+    (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain) (hg : Turing.SetTheory.Arithmetic.FunctionOn N.mem g domain) :
+    ∃ k, Turing.SetTheory.Arithmetic.FunctionOn N.mem k domain ∧ ∀ i z,
+      Turing.SetTheory.Arithmetic.At N.mem k i z ↔ ∃ x y,
+        Turing.SetTheory.Arithmetic.At N.mem f i x ∧ Turing.SetTheory.Arithmetic.At N.mem g i y ∧ z = N.orderedPair x y := by
   let R := fun s : Nat → V => ∃ x y,
-    Internal.At N.mem (s 2) (s 0) x ∧ Internal.At N.mem (s 3) (s 0) y ∧
-      Internal.OrderedPair N.mem x y (s 1)
+    Turing.SetTheory.Arithmetic.At N.mem (s 2) (s 0) x ∧ Turing.SetTheory.Arithmetic.At N.mem (s 3) (s 0) y ∧
+      Turing.SetTheory.Arithmetic.OrderedPair N.mem x y (s 1)
   have described : N.square.Definable 4 R :=
     Definable.ex (Definable.ex
       ((Definable.graphValue (N := N) (n := 6) (i := 4) (j := 2) (k := 1)
@@ -57,11 +59,11 @@ theorem pair_functions {f g domain : V}
 
 /-- Pack three coordinate graphs into one graph of nested ordered pairs. -/
 theorem triple_functions {f g h domain : V}
-    (hf : Internal.FunctionOn N.mem f domain) (hg : Internal.FunctionOn N.mem g domain)
-    (hh : Internal.FunctionOn N.mem h domain) :
-    ∃ k, Internal.FunctionOn N.mem k domain ∧ ∀ i z,
-      Internal.At N.mem k i z ↔ ∃ x y w,
-        Internal.At N.mem f i x ∧ Internal.At N.mem g i y ∧ Internal.At N.mem h i w ∧
+    (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain) (hg : Turing.SetTheory.Arithmetic.FunctionOn N.mem g domain)
+    (hh : Turing.SetTheory.Arithmetic.FunctionOn N.mem h domain) :
+    ∃ k, Turing.SetTheory.Arithmetic.FunctionOn N.mem k domain ∧ ∀ i z,
+      Turing.SetTheory.Arithmetic.At N.mem k i z ↔ ∃ x y w,
+        Turing.SetTheory.Arithmetic.At N.mem f i x ∧ Turing.SetTheory.Arithmetic.At N.mem g i y ∧ Turing.SetTheory.Arithmetic.At N.mem h i w ∧
           z = N.orderedPair x (N.orderedPair y w) := by
   obtain ⟨gh,hgh,inner⟩ := N.pair_functions hg hh
   obtain ⟨k,hk,outer⟩ := N.pair_functions hf hgh

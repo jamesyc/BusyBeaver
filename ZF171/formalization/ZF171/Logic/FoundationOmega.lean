@@ -5,6 +5,8 @@ public import ZF171.Logic.OmegaInduction
 public import Turing.SetTheory.Arithmetic.Interpretation
 public import Turing.SetTheory.Omega.OrderArithmetic
 
+open Turing.Logic.Membership
+
 /-! Instantiate the PA carrier with the von Neumann natural numbers of an
 arbitrary first-order ZF model. The carrier may contain nonstandard numbers. -/
 

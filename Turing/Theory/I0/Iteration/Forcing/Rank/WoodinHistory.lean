@@ -3,6 +3,10 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularBounds
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinSchedule
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -237,7 +241,7 @@ cofinal. An index may be chosen with its own successor still below the
 limit, so the successor extension is available as an initial segment. -/
 theorem schedule_limit_cutoff_supply {w : V} (height i : Ordinal V)
     (seq : Seq w) (len : domain w = height.val) (fits : i ≤ height)
-    (nonzero : ⊥ < i) (limit : RankStatement.SuccClosed i)
+    (nonzero : ⊥ < i) (limit : Turing.SetTheory.Rank.SuccClosed i)
     (big : ∀ k ∈ i.val, Inaccessible (value (priorCutoffs w) k))
     (grows : ∀ t ∈ i.val, ∀ k ∈ t, value (priorCutoffs w) k ∈ value (priorCutoffs w) t) :
     ∃ γ : Ordinal V, γ.val = ⋃ˢ range (priorCutoffs (w ↾ i.val)) ∧ ⊥ < γ ∧
@@ -287,7 +291,7 @@ theorem finalCuts_inaccessible {seed w : V} (height c : Ordinal V) (seq : Seq w)
       change directFlag c.val (⋃ˢ range (priorCutoffs (w ↾ c.val))) ≠ ∅
       rw [self,last]
       exact flag
-  have limit : RankStatement.SuccClosed c := by
+  have limit : Turing.SetTheory.Rank.SuccClosed c := by
     intro j jc
     have le : j.succ ≤ c := fun x hx => by
       rcases mem_succ_iff.mp hx with rfl | xj

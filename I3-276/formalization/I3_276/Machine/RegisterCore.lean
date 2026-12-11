@@ -37,7 +37,7 @@ def exit (m : Mode) (r : Nat) : WordConfig :=
   ⟨endQ m,false,List.replicate (growth m) (.bit true) ++ file (output m r),[]⟩
 
 def checkCase (m : Mode) (r : Nat) : Bool :=
-  match runLocal (fun s => s.front.isEmpty && !s.right) 120 (enter m r) with
+  match searchLocal (fun s => s.front.isEmpty && !s.right) 119 (enter m r) with
   | none => false
   | some s => !s.right && s.front.isEmpty && samePose s (exit m r)
 
@@ -50,10 +50,10 @@ private theorem all_cases : ∀ (m : Mode) (r : Fin 11), checkCase m r = true :=
 theorem apply_core (m : Mode) {r : Nat} (valid : r < 11) (left) :
     Trace (extend (enter m r) left []) (extend (exit m r) left []) := by
   have checked := all_cases m ⟨r,valid⟩
-  cases e : runLocal (fun s => s.front.isEmpty && !s.right) 120 (enter m r) with
+  cases e : searchLocal (fun s => s.front.isEmpty && !s.right) 119 (enter m r) with
   | none => simp [checkCase,e] at checked
   | some s =>
-    refine .trans (runLocal_trace e left []) (.same ?_)
+    refine .trans (searchLocal_trace e left []) (.same ?_)
     rcases s with ⟨q,d,back,front⟩
     cases d <;> simp [checkCase,e] at checked
     obtain ⟨rfl,ok⟩ := checked

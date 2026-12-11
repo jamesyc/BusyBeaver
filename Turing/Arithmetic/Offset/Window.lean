@@ -19,7 +19,7 @@ namespace Turing.ArithmeticMachine.Offset
 open Turing.Machine.Offset
 
 private theorem transition_decode (code : Nat) :
-    transition (bit code) (bit (code / 2)) (code / 4) = code + 1 := by
+    transitionCode (bit code) (bit (code / 2)) (code / 4) = code + 1 := by
   have to_nat (n : Nat) : (bit n).toNat = n % 2 := by
     unfold bit
     by_cases odd : n % 2 = 1
@@ -27,7 +27,7 @@ private theorem transition_decode (code : Nat) :
     · rw [beq_false_of_ne odd]
       simp only [Bool.toNat_false]
       omega
-  simp only [transition, to_nat]
+  simp only [transitionCode, to_nat]
   omega
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -66,13 +66,13 @@ theorem model_two_mul_two : (2 : V) * 2 = 4 := by
 
 private theorem move_code_fields (q : Nat) (w d : Bool) :
     let code := modelPush (V := V) w (modelPush d (q : V))
-    code + 1 = (transition w d q : V) ∧
+    code + 1 = (transitionCode w d q : V) ∧
     code / 4 = (q : V) ∧ code % 2 = (w.toNat : V) ∧
     (code / 2) % 2 = (d.toNat : V) := by
   dsimp only
   have castCode :
-      modelPush w (modelPush d (q : V)) + 1 = (transition w d q : V) := by
-    unfold modelPush transition
+      modelPush w (modelPush d (q : V)) + 1 = (transitionCode w d q : V) := by
+    unfold modelPush transitionCode
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
     rw [mul_add, ← mul_assoc, model_two_mul_two]
   have div_w : modelPush w (modelPush d (q : V)) / 2 = modelPush d (q : V) :=
@@ -84,7 +84,7 @@ private theorem move_code_fields (q : Nat) (w d : Bool) :
     exact modelRem_push _ _
 
 private theorem apply_move {table : Table} {q t : Nat} {read write dir : Bool}
-    (edge : row table q read = transition write dir t) (l r : V) :
+    (edge : row table q read = transitionCode write dir t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       if dir then modelConfig t (modelPush write l) r
       else modelConfig t (modelDiv l 2) (4 * r + 2 * (write.toNat : V) + modelRem l 2) := by
@@ -109,13 +109,13 @@ private theorem apply_move {table : Table} {q t : Nat} {read write dir : Bool}
     rfl
 
 theorem model_step_right {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write true t) (l r : V) :
+    (edge : row table q read = transitionCode write true t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       modelConfig t (modelPush write l) r := by
   simpa only [ite_true] using apply_move edge l r
 
 theorem model_step_left {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (a : Bool) (l r : V) :
+    (edge : row table q read = transitionCode write false t) (a : Bool) (l r : V) :
     modelTick table (modelConfig q (modelPush a l) (modelPush read r)) =
       modelConfig t l (modelPush a (modelPush write r)) := by
   rw [apply_move edge]
@@ -136,7 +136,7 @@ theorem model_window_step {table : Table} {first last : Window}
     cases row_eq : row table q read with
     | zero => simp [Window.step, Window.stepBy, row_eq] at step
     | succ code =>
-      have edge : row table q read = transition (bit code) (bit (code / 2)) (code / 4) := by
+      have edge : row table q read = transitionCode (bit code) (bit (code / 2)) (code / 4) := by
         rw [transition_decode, row_eq]
       cases dir : bit (code / 2) with
       | false =>

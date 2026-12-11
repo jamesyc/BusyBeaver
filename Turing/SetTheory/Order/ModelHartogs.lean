@@ -3,6 +3,8 @@ public import Turing.SetTheory.ZFContext
 public import Turing.SetTheory.Order.Hartogs
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.FunctionSet
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory
@@ -11,7 +13,7 @@ open Turing.Logic.FirstOrder
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem internal_pair_iff (a b p : V) :
-    Internal.Pair (fun x y : V => x ∈ y) a b p ↔ p = {a,b} := by
+    Turing.SetTheory.Arithmetic.Pair (fun x y : V => x ∈ y) a b p ↔ p = {a,b} := by
   constructor
   · intro h
     apply mem_ext
@@ -22,13 +24,13 @@ theorem internal_pair_iff (a b p : V) :
     simp
 
 theorem internal_orderedPair_iff (a b p : V) :
-    Internal.OrderedPair (fun x y : V => x ∈ y) a b p ↔ p = ⟨a,b⟩ₖ := by
-  simp only [Internal.OrderedPair, internal_pair_iff]
+    Turing.SetTheory.Arithmetic.OrderedPair (fun x y : V => x ∈ y) a b p ↔ p = ⟨a,b⟩ₖ := by
+  simp only [Turing.SetTheory.Arithmetic.OrderedPair, internal_pair_iff]
   simp [kpair]
 
 theorem internal_at_iff (f x y : V) :
-    Internal.At (fun x y : V => x ∈ y) f x y ↔ ⟨x,y⟩ₖ ∈ f := by
-  simp only [Internal.At, internal_orderedPair_iff]
+    Turing.SetTheory.Arithmetic.At (fun x y : V => x ∈ y) f x y ↔ ⟨x,y⟩ₖ ∈ f := by
+  simp only [Turing.SetTheory.Arithmetic.At, internal_orderedPair_iff]
   simp
 
 theorem context_injection_of_function {f a b : V}

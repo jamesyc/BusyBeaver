@@ -4,8 +4,8 @@ public import Std
 
 namespace Turing.Compiler
 
-abbrev Register := Fin 12
-abbrev Store (V : Type := Nat) (Reg : Type := Register) := Reg → V
+/-- A register file over an explicit register domain and value type. -/
+abbrev Store (V Reg : Type) := Reg → V
 
 def Store.set {V Reg : Type} [DecidableEq Reg] (s : Store V Reg) (r : Reg) (v : V) : Store V Reg :=
   fun i => if i = r then v else s i
@@ -34,7 +34,7 @@ theorem set_same {V Reg : Type} [DecidableEq Reg] (s : Store V Reg) (r : Reg) : 
 
 end Store
 
-inductive Op (Reg : Type := Register) where
+inductive Op (Reg : Type) where
   | inc (r : Reg)
   | decNZ (r : Reg)
   | break_ (zeros : Nat)
@@ -42,7 +42,7 @@ inductive Op (Reg : Type := Register) where
   | halt
   deriving DecidableEq, Repr
 
-inductive Program (Reg : Type := Register) where
+inductive Program (Reg : Type) where
   | op (instruction : Op Reg)
   | seq (left right : Program Reg)
   deriving DecidableEq, Repr

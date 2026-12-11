@@ -3,11 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingFullBoost
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrbitSupply
 
 public section
+
+open Turing.SetTheory.Rank (SuccClosed)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel mem_cumulativeLevel)
-open Turing.Theory.I0.Iteration RankGround RankStatement RankStage
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
+open Turing.Theory.I0.Iteration RankGround Turing.SetTheory.RankStatement Turing.SetTheory.RankStage
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -24,11 +29,11 @@ theorem cofinal_generic_cutoff (height : Ordinal V) {κ s : V} {j : V → V}
         letI := generic_extension_zf laws.2.1 H laws.1 laws.2.2.1 laws.2.2.2
         ReflectsAllRanks (check laws.2.1 H laws.1 one δ.val) := by
   let P (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
+  letI : TransitiveClass P := ⟨fun {_ _} ha hb => (Turing.SetTheory.Rank.level_transitive height).transitive _ ha _ hb,by unfold P; definability⟩
   letI : Nonempty (Subtype P) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let width := ((TransitiveClass.ordinal_iff (P := P) γ.val).mp γ.ordinal).toOrdinal
-  have wh : width < height := (ordinal_mem_level_iff width height).mp γ.val.property
+  have wh : width < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff width height).mp γ.val.property
   obtain ⟨a,ha,qs⟩ := (mem_cumulativeLevel height).mp Q.property
   obtain ⟨b,hb,os⟩ := (mem_cumulativeLevel height).mp o.property
   let α := (height.ordinal.of_mem ha).toOrdinal
@@ -41,7 +46,7 @@ theorem cofinal_generic_cutoff (height : Ordinal V) {κ s : V} {j : V → V}
   let old := big.1.toOrdinal
   have above' : bound < old := above
   have greater : α < old ∧ β < old ∧ width < old := by simpa only [bound,max_lt_iff,and_assoc] using above'
-  let d : Points height := ⟨old.val,ordinal_subset_level height _ (orbit.stages n hn)⟩
+  let d : Points height := ⟨old.val,Turing.SetTheory.Rank.ordinal_subset_level height _ (orbit.stages n hn)⟩
   have actual := inaccessible_in_rank height d big
   refine ⟨actual.1.toOrdinal,greater.2.2,actual,fun H => ?_⟩
   have q : Q.val ∈ cumulativeLevel old.val := (mem_cumulativeLevel old).mpr ⟨a,greater.1,qs⟩
@@ -55,7 +60,7 @@ theorem cofinal_generic_cutoff (height : Ordinal V) {κ s : V} {j : V → V}
   have big' := cutoffs m hm
   let μ := big'.1.toOrdinal
   have bounds := max_lt_iff.mp (show max ξ α < μ from high)
-  have reg : RegularLength μ.val := fun i hi _ fn => bound_on_small big' (ordinal_subset_level μ i hi) fn
+  have reg : RegularLength μ.val := fun i hi _ fn => bound_on_small big' (Turing.SetTheory.Rank.ordinal_subset_level μ i hi) fn
   have oneIn : (1 : V) ∈ μ.val := big'.1.toIsTransitive.transitive _ big'.2.1 _ (by simp)
   exact ⟨μ,bounds.1,orbit.stages m hm,regular_length_succ_closed μ oneIn reg,reg,
     (mem_cumulativeLevel μ).mpr ⟨a,bounds.2,qs⟩⟩

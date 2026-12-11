@@ -4,11 +4,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrbitEnumeration
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingTheta
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
-open RelativeHierarchy RankStage OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -17,7 +19,7 @@ length with dense simultaneous deciders for every name for a subset of
 that witness's lower rank. The set to be enumerated may be chosen later. -/
 theorem strong_rank_prepares_collapse (strong : V↓[ℒₛₑₜ] ⊧ strengthenedRank) :
     ∃ γ κ θ : Ordinal V, ∃ W X U g : V, Witness (γ : V) (κ : V) W X U g ∧
-      RankStatement.SuccClosed γ ∧ RankStatement.SuccClosed θ ∧ (0 : V) ∈ (θ : V) ∧
+      Turing.SetTheory.Rank.SuccClosed γ ∧ Turing.SetTheory.Rank.SuccClosed θ ∧ (0 : V) ∈ (θ : V) ∧
       ∀ C r : V, let Q := historySpace (θ : V) C
         ∃ B ⊆ Q, (∀ p ∈ Q, ∃ q ∈ B, p ⊆ q) ∧
           ∀ q ∈ B, ∀ x ∈ W, Supports Q r x q ∨ ∀ t ∈ Q, q ⊆ t → ¬Supports Q r x t := by
@@ -32,14 +34,14 @@ theorem strong_rank_prepares_collapse (strong : V↓[ℒₛₑₜ] ⊧ strengthe
   let W := cumulativeLevel (γ : V)
   let X := cumulativeLevel (γ.succ : V)
   letI := class_zf X
-  have naturals : (ω : V) ⊆ W := subset_trans infinite (ordinal_subset_level γ)
+  have naturals : (ω : V) ⊆ W := subset_trans infinite (Turing.SetTheory.Rank.ordinal_subset_level γ)
   have widen : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   obtain ⟨κ,below,changes,before⟩ := rank_graph_has_critical γ closed coded moved
   obtain ⟨s,sIn,orbit,supremum,w,agrees⟩ := minimal_rank_iteration γ κ closed coded moved least below changes before pointed
   have stages := enumerate_along_critical_orbit γ κ closed below (X := X) rfl coded before orbit w.classMap_elementary agrees (dc.mono (le_of_lt below))
   let stage (n : V) := cumulativeLevel (znth s n)
   have defStage : ℒₛₑₜ-function₁[V] stage := by
-    have level := Turing.SetTheory.Coding.ZFModel.cumulativeLevel_defined (V := V)
+    have level := Turing.SetTheory.Rank.cumulativeLevel_defined (V := V)
     unfold stage
     definability
   have seq : Seq s := ⟨IsFunction.of_mem orbit.indexed,ω,domain_eq_of_mem_function orbit.indexed,inferInstance⟩
@@ -73,7 +75,7 @@ theorem strong_rank_prepares_collapse (strong : V↓[ℒₛₑₜ] ⊧ strengthe
   have other := small (1 : V) (ofNat_mem_ω 1)
   have ne : (1 : V) ≠ 0 := Ne.symm SetTheory.zero_ne_one
   obtain ⟨nonzero,succ⟩ := carrierTheta_succClosed theta origin other ne graph onto
-  have bound := theta_bounds_lengths theta origin other ne graph onto γ (subset_trans (ordinal_subset_level γ) widen) dc
+  have bound := theta_bounds_lengths theta origin other ne graph onto γ (subset_trans (Turing.SetTheory.Rank.ordinal_subset_level γ) widen) dc
   letI : IsOrdinal θ := theta.1
   have positive : (0 : V) ∈ θ := IsOrdinal.empty_mem_iff_nonempty.mpr (ne_empty_iff_isNonempty.mp nonzero)
   exact ⟨γ,κ,limit,W,X,_,_,w,closed,succ,positive,fun C r =>

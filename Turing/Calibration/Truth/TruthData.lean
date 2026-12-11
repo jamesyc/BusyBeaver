@@ -1,6 +1,8 @@
 module
 public import Turing.Calibration.Truth.TruthLayerFormulas
 public import Turing.Calibration.Filters.AtomTables
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration.CodedGraph

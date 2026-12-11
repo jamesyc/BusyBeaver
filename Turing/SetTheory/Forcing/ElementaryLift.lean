@@ -5,9 +5,11 @@ public import Turing.SetTheory.Forcing.CheckNames
 
 /-! Elementary lifts of self-embeddings through ground-model generics. -/
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration
+open Turing.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

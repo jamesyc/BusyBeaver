@@ -3,11 +3,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCofinalCutoff
 public import Turing.Theory.I0.Iteration.Forcing.Rank.CutoffBoost
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.Theory.I0.Iteration RankGround RankForcing OrdinalChoice
+open Turing.Theory.I0.Iteration RankGround RankForcing Turing.SetTheory.OrdinalChoice
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -15,7 +17,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 an admissible inaccessible cutoff exists in the actual rank ground. -/
 theorem admissible_rank_cutoff (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (γ : Ordinal (Points height)) {Q o one : Points height} (laws : OrderLaws Q o one)
     (naturals : (ω : Points height) ⊆ γ.val)

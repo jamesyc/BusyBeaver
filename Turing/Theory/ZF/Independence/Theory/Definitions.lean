@@ -1,6 +1,9 @@
 module
 public import Turing.Theory.ZF.Independence.Theory.Craig
-public import Turing.Theory.ZF.Independence.Arithmetization
+public import Turing.Arithmetic.Interpretation.MembershipLanguage
+public import Turing.Arithmetic.Interpretation.CodeFunction
+public import Turing.Arithmetic.Interpretation.Marker
+
 @[expose] public section
 /-! # The theories `T` and `U`
 
@@ -16,36 +19,16 @@ open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Arithmetic.Interpretation
 
-/-- The identity code function. -/
-def idFn : CodeFn where
-  graph := .mkSigma “y x. y = x”
-  f _ _ _ := id
-  defined _ _ _ := .mk fun v => by simp
-
-noncomputable def kaxDef (ι : Interp ℒₛₑₜ) : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “y σ. ∃ b, !qqBvarDef b 0 ∧ ∃ m, !(markAtDef ι) m b ∧ ∃ j, !(JDef ι) j b 1 σ ∧
-    ∃ i, !(impGraph ℒₛₑₜ) i m j ∧ !qqAllDef y i”
-
-/-- The code function `σ ↦ ⌜∀e (Mark e → Ĵσ)⌝`. -/
-noncomputable def kaxFn (ι : Interp ℒₛₑₜ) : CodeFn where
-  graph := kaxDef ι
-  f _ _ _ := kax ι
-  defined _ _ _ := .mk fun v => by
-    simp [kaxDef, kax, jhat, (markAt_defined ι).iff, (J_defined ι).iff, imp.defined.iff]
-
 variable (ι : Interp ℒₛₑₜ)
 
 /-- The arithmetic theory: Craig-padded sentences whose marker translation C proves. -/
-noncomputable def theoryT : ArithmeticTheory := craigTheory ℒₒᵣ (kaxFn ι)
+noncomputable def theoryT : ArithmeticTheory := craigTheory ℒₒᵣ (Turing.Arithmetic.Interpretation.codeFunction ι)
 
-noncomputable instance theoryT_delta1 : (theoryT ι).Δ₁ := craigTheory_delta1 ℒₒᵣ (kaxFn ι)
-
-/-- The marker axiom `∃e Mark e`. -/
-def markAx : Sentence ℒₛₑₜ := ∃¹ ι.mark
+noncomputable instance theoryT_delta1 : (theoryT ι).Δ₁ := craigTheory_delta1 ℒₒᵣ (Turing.Arithmetic.Interpretation.codeFunction ι)
 
 /-- The set-language theory: Craig-padded C-theorems. -/
-noncomputable def theoryU : Theory ℒₛₑₜ := craigTheory ℒₛₑₜ idFn
+noncomputable def theoryU : Theory ℒₛₑₜ := craigTheory ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity
 
-noncomputable instance theoryU_delta1 : theoryU.Δ₁ := craigTheory_delta1 ℒₛₑₜ idFn
+noncomputable instance theoryU_delta1 : theoryU.Δ₁ := craigTheory_delta1 ℒₛₑₜ Turing.Arithmetic.CodeFunction.identity
 
 end Turing.Halting

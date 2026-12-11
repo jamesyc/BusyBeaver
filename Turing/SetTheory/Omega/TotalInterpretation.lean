@@ -4,7 +4,7 @@ public import Turing.SetTheory.Omega.ModelStructure
 public import Turing.Arithmetic.Interpretation.StandardSemantics
 public import Turing.Arithmetic.Interpretation.StandardAxioms
 public import Turing.Arithmetic.Interpretation.Facts
-public import Turing.Calculus.SevenHead.Internal.SetLanguage
+public import Turing.FirstOrder.MembershipLanguage
 
 @[expose] public section
 

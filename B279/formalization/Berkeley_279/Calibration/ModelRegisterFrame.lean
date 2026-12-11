@@ -5,6 +5,8 @@ public import Berkeley_279.Calibration.ModelReplay
 public import Berkeley_279.Machine.GraphHalting
 public import Turing.Machine.Tape.StandardReplay
 public import Turing.Search.Arithmetic.PackedFrame
+
+open Turing.ArithmeticMachine (replay_of_run)
 @[expose] public section
 
 open Berkeley_279.Machine

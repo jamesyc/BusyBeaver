@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Graphs.SetGraphs
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -21,7 +23,7 @@ def Relation3 (N : SquareContext M V) (R : V → V → V → Prop) : Prop :=
 theorem membership_relation : Relation3 N (fun (_ : V) x y => N.mem x y) :=
   fun _ h₁ h₂ => mem h₁ h₂
 
-theorem graph_relation : Relation3 N (Internal.At N.mem) :=
+theorem graph_relation : Relation3 N (Turing.SetTheory.Arithmetic.At N.mem) :=
   fun h₁ h₂ h₃ => graphValue h₁ h₂ h₃
 
 variable {R : V → V → V → Prop} {n i j k : Nat}
@@ -72,19 +74,19 @@ theorem ordinal (hi : i < n) :
   exact ⟨fun ⟨h, h', h''⟩ => ⟨h, h', h''⟩, fun h => ⟨h.transitive, h.members_transitive, h.ordered⟩⟩
 
 theorem functionOn (hi : i < n) (hj : j < n) :
-    N.square.Definable n (fun env => Internal.FunctionOn N.mem (env i) (env j)) := by
-  let body := SetFormula.functionOn (n - (i + 1)) (n - (j + 1))
+    N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.FunctionOn N.mem (env i) (env j)) := by
+  let body := UncheckedSetFormula.functionOn (n - (i + 1)) (n - (j + 1))
   have h₁ : n - (i + 1) < n := by omega
   have h₂ : n - (j + 1) < n := by omega
-  have result := of_levels (S := N.square) (body := body) (SetFormula.scope_functionOn h₁ h₂)
-    (p := fun env => Internal.FunctionOn N.mem (env (n - (i + 1))) (env (n - (j + 1))))
-    (fun env default => SetFormula.holds_functionOn h₁ h₂)
+  have result := of_levels (S := N.square) (body := body) (UncheckedSetFormula.scope_functionOn h₁ h₂)
+    (p := fun env => Turing.SetTheory.Arithmetic.FunctionOn N.mem (env (n - (i + 1))) (env (n - (j + 1))))
+    (fun env default => UncheckedSetFormula.holds_functionOn h₁ h₂)
   simpa only [show n - (n - (i + 1) + 1) = i by omega, show n - (n - (j + 1) + 1) = j by omega]
     using result
 
 theorem functionInto (hi : i < n) (hj : j < n) (hk : k < n) :
-    N.square.Definable n (fun env => Internal.FunctionOn N.mem (env i) (env j) ∧
-      ∀ x, N.mem x (env j) → ∀ y, Internal.At N.mem (env i) x y → N.mem y (env k)) :=
+    N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.FunctionOn N.mem (env i) (env j) ∧
+      ∀ x, N.mem x (env j) → ∀ y, Turing.SetTheory.Arithmetic.At N.mem (env i) x y → N.mem y (env k)) :=
   (functionOn hi hj).and (boundedAll hj _ (all
     ((graphValue (i := i + 2) (j := 1) (k := 0) (by omega) (by omega) (by omega)).implies
       (mem (i := 0) (j := k + 2) (by omega) (by omega)))))

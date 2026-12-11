@@ -1,23 +1,24 @@
 module
-public import Turing.Logic.SetFormulas
+public import Turing.Logic.Membership.UncheckedSetFormula
+
+open Turing.Logic.Membership
 
 /-! Formula codes and truth sets for the internal syntax of membership structures. -/
 
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
-open SetFormula
 
 /-- A postorder syntax row is a tagged pair of operands. The five tags
 denote equality, membership, negation, conjunction and existential binding. -/
-def syntaxRow (rows i : Nat) (body : Nat → Nat → Nat → SetFormula) : SetFormula :=
+def syntaxRow (rows i : Nat) (body : Nat → Nat → Nat → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun row => someSet fun tag => someSet fun operands =>
     someSet fun first => someSet fun second =>
       allOf [graphValue rows i row, orderedPair tag operands row,
         orderedPair first second operands, body tag first second]
 
-def validRow (arity i tag first second : Nat) : SetFormula :=
+def validRow (arity i tag first second : Nat) : UncheckedSetFormula :=
   anyOf [
     allOf [numeral 0 tag, mem first arity, mem second arity],
     allOf [numeral 1 tag, mem first arity, mem second arity],
@@ -26,20 +27,20 @@ def validRow (arity i tag first second : Nat) : SetFormula :=
     allOf [numeral 4 tag, mem first arity, mem second i]
   ]
 
-def syntaxCode (w arity count rows : Nat) : SetFormula :=
+def syntaxCode (w arity count rows : Nat) : UncheckedSetFormula :=
   allOf [mem arity w, mem count w, neg (empty count), functionOn rows count,
     eachIn count fun i => syntaxRow rows i fun tag first second =>
       allOf [mem first w, mem second w, validRow arity i tag first second]]
 
-def agreesAway (arity old new index : Nat) : SetFormula :=
+def agreesAway (arity old new index : Nat) : UncheckedSetFormula :=
   eachIn arity fun i => implies (neg (eq i index))
     (every fun x => iff (graphValue old i x) (graphValue new i x))
 
-def atomicTruth (relation : Nat → Nat → SetFormula) (env first second : Nat) : SetFormula :=
+def atomicTruth (relation : Nat → Nat → UncheckedSetFormula) (env first second : Nat) : UncheckedSetFormula :=
   someSet fun x => someSet fun y =>
     allOf [graphValue env first x, graphValue env second y, relation x y]
 
-def rowTruth (arity stage sat env tag first second : Nat) : SetFormula :=
+def rowTruth (arity stage sat env tag first second : Nat) : UncheckedSetFormula :=
   anyOf [
     both (numeral 0 tag) (atomicTruth eq env first second),
     both (numeral 1 tag) (atomicTruth mem env first second),
@@ -54,16 +55,16 @@ def rowTruth (arity stage sat env tag first second : Nat) : SetFormula :=
 /-- A truth set contains the pairs (syntax node, assignment) at which
 the finite formula is true. The recursion ranges over the model's own
 natural numbers and function graphs. -/
-def truthSet (arity count rows stage sat : Nat) : SetFormula :=
+def truthSet (arity count rows stage sat : Nat) : UncheckedSetFormula :=
   eachIn count fun i => every fun env => implies (functionInto env arity stage)
     (syntaxRow rows i fun tag first second =>
       iff (graphValue sat i env) (rowTruth arity stage sat env tag first second))
 
-def mappedAssignment (arity embedding source target : Nat) : SetFormula :=
+def mappedAssignment (arity embedding source target : Nat) : UncheckedSetFormula :=
   eachIn arity fun i => every fun x => every fun y =>
     implies (both (graphValue source i x) (graphValue embedding x y)) (graphValue target i y)
 
-def elementaryOnRank (w stage embedding : Nat) : SetFormula :=
+def internallyElementaryOn (w stage embedding : Nat) : UncheckedSetFormula :=
   every fun arity => every fun count => every fun rows =>
     implies (syntaxCode w arity count rows)
       (someSet fun sat =>
@@ -73,4 +74,4 @@ def elementaryOnRank (w stage embedding : Nat) : SetFormula :=
                 mappedAssignment arity embedding source target])
               (iff (graphValue sat i source) (graphValue sat i target))))
 
-end Turing.Logic.FirstOrder
+end Turing.Logic.Membership.UncheckedSetFormula

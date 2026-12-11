@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.LocalFormulas
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Equational.Disjoint

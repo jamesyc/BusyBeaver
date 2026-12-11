@@ -18,7 +18,7 @@ public import ZF171.Interop.RegisterMachine.DAG.ArithExecution
 namespace ZfcIndependentTm.Sigma1
 open Turing.Calculus.CGB2
 
-open Turing.RegisterMachine (DAGTree)
+open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 open ZF171.Interop.RegisterMachine (treeProgram)
 

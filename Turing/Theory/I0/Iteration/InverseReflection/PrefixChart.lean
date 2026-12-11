@@ -6,13 +6,18 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Interpolation
 public import Turing.Theory.I0.Iteration.Limit.TailCollapse
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
 open Turing.OmegaInterpretation (add add_succ add_mem_omega)
 attribute [local instance] stageSetStructure
 
@@ -266,7 +271,7 @@ theorem prefix_chart {S C D maps charts q n : V} (trS : IsTransitive S) (trD : I
   have jd : j d = d := Subtype.ext ((reads d).trans gD)
   have jc : j c = c := Subtype.ext ((reads c).trans gC)
   have jq : j p = z := Subtype.ext ((reads p).trans chartImage)
-  have law := SetTheoryMap.relation elem I0Theory.functionGraph_defines ![p,d,c]
+  have law := SetTheoryMap.relation elem Turing.SetTheory.Graphs.functionGraph_defines ![p,d,c]
   change p ∈ d ^ c ↔ j p ∈ j d ^ j c at law
   rw [jd,jc,jq] at law
   have zf := (class_function_iff z c d).mpr chartFn

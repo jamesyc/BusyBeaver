@@ -2,9 +2,11 @@ module
 public import Turing.Theory.I0.Iteration.Limit.AmbientWellFounded
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy CollapseRecursion
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
 open Turing.FirstOrder.MembershipFragment (Formula)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -28,7 +30,7 @@ theorem limitValueAt_definable (X history n : V) : ℒₛₑₜ-relation[V] (Lim
 
 section Iteration
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each

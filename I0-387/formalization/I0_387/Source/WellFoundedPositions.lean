@@ -10,23 +10,23 @@ position is outside the well-founded part. -/
 namespace I0_387.Source.WellFoundedPositions
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel
 open I0_387Native.NativeTokens
-variable {V : Type} [SetStructure V] [ZFMinus V]
+variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V
 local notation "E" => (fun x y : V => x ∈ y)
 local notation "EW" => (fun x y : W => x ∈ y)
 
-noncomputable def pairSet (x y : V) := (ZFMinus.pair x y).choose
+noncomputable def pairSet (x y : V) := (ZFWithoutFoundationWithTransitiveSupersets.pair x y).choose
 
 theorem mem_pairSet (x y z : V) : z ∈ pairSet x y ↔ z = x ∨ z = y :=
-  (ZFMinus.pair x y).choose_spec z
+  (ZFWithoutFoundationWithTransitiveSupersets.pair x y).choose_spec z
 
 instance pairSet_definable : ℒₛₑₜ-function₂[V] pairSet := by
   have spec : ℒₛₑₜ-relation₃[V] (fun p x y : V => ∀ z, z ∈ p ↔ z = x ∨ z = y) := by definability
   exact Language.Definable.of_iff spec fun v => ⟨fun h z => h.symm ▸ mem_pairSet _ _ z,
-    fun h => ZFMinus.ext _ _ fun z => (h z).trans (mem_pairSet _ _ z).symm⟩
+    fun h => ZFWithoutFoundationWithTransitiveSupersets.ext _ _ fun z => (h z).trans (mem_pairSet _ _ z).symm⟩
 
 theorem pairSet_eq_doubleton (x y : W) : pairSet x.val y.val = (doubleton x y).val := by
-  apply ZFMinus.ext
+  apply ZFWithoutFoundationWithTransitiveSupersets.ext
   intro z
   rw [mem_pairSet]
   constructor

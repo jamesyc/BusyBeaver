@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularLimit
 public import Turing.Theory.I0.Iteration.Forcing.Rank.PowerCodes
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

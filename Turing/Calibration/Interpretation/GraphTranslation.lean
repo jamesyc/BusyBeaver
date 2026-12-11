@@ -15,10 +15,10 @@ abbrev translation_closed := Companion.translation_closed filterInterpretation
 noncomputable abbrev translatedSentence := Companion.translatedSentence filterInterpretation
 abbrev translatedSentence_spec := Companion.translatedSentence_spec filterInterpretation
 abbrev translatedSentence_quote := Companion.translatedSentence_quote filterInterpretation
-noncomputable abbrev translationGraph := Companion.translationGraph filterInterpretation
+noncomputable abbrev translationGraph := Turing.Arithmetic.Interpretation.translationGraph filterInterpretation
 
 theorem translation_defined {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
     𝚺ᴬ₁-Function₁ (kax (V := M) filterInterpretation) via translationGraph :=
-  Companion.translation_defined filterInterpretation
+  Turing.Arithmetic.Interpretation.translation_defined filterInterpretation
 
 end Turing.Calibration

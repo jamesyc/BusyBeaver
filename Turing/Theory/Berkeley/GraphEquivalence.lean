@@ -1,10 +1,13 @@
 module
 public import Turing.Theory.ZF.Extension
+public import Turing.Theory.Berkeley.ZF
 public import Turing.Theory.ZF.FoundationModels
 public import Turing.Theory.Berkeley.CriticalBound
 public import Turing.Theory.Berkeley.GraphFromEmbedding
 public import Turing.SetTheory.Graphs.RelationalMovement
 public import Turing.SetTheory.Graphs.TruthMapExtraction
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Theory.Berkeley
@@ -42,7 +45,7 @@ theorem extensionConsistent_iff_of_graph {p : Formula} (closed : Closed p)
     (reads : ∀ {U : Type} (mem : U → U → Prop), Nonempty U → Turing.Theory.ZF.Model mem →
       ∀ s : Nat → U,
       eval mem p s ↔ GraphSentenceMeaning mem) :
-    Turing.Theory.ZF.ExtensionConsistent p ↔ Consistent := by
+    Turing.Theory.ZF.ExtensionConsistent p ↔ zfBerkeley.Consistent := by
   apply Turing.Theory.ZF.extensionConsistent_iff_of_eval_iff closed berkeleyAxiom_closed
   intro U mem inhabited zf s
   letI : Nonempty U := inhabited

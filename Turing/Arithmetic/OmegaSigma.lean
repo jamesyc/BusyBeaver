@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.OmegaDomain
-public import Turing.Arithmetic.SigmaSyntax
+public import Turing.SetTheory.Arithmetic.SigmaEvaluation
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing

@@ -3,14 +3,18 @@ public import Turing.Theory.I0.Iteration.Limit.StageMaps
 public import Turing.Theory.I0.Iteration.Limit.TailCollapseRank
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair ReadsTuple mem_universe)
 open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Y : V}
@@ -56,7 +60,7 @@ theorem coded_elementary_of_class_restriction {D : (ConstructiblePoint Y)} {g : 
   intro word wf i hi args tuple images reads
   let ωrank := Ordinal.ω (V := V)
   obtain ⟨u,_,formed,len,_,numeric,truth⟩ := formula_word_in_carrier ωrank
-    (fun _ smaller => ω_succ_closed smaller) (RankStage.ordinal_subset_level ωrank) wf
+    (fun _ smaller => ω_succ_closed smaller) (Turing.SetTheory.Rank.ordinal_subset_level ωrank) wf
   let code : (ConstructiblePoint Y) := ⟨u,numeric_word_in_class formed numeric⟩
   have codeFixed := Turing.Theory.I0.Iteration.fixes_numeric_word elementary fixed code formed numeric
   have nat : i ∈ (ω : V) := (show IsTransitive (ω : V) from inferInstance).transitive _ wf.2.1 _ hi
@@ -121,8 +125,8 @@ theorem rank_extension_of_class_map (γ : Ordinal V)
   obtain ⟨x,hx,moved⟩ := moves
   let idx : ConstructiblePoint Y := ⟨γ.succ,class_ordinal Y γ.succ⟩
   have trans : IsTransitive Y := rank ▸ (TransitiveClass.transitive_iff (cumulativeLevel idx)).mp
-    (RankStage.level_transitive ((class_ordinal_iff idx).mpr γ.succ.ordinal).toOrdinal)
+    (Turing.SetTheory.Rank.level_transitive ((class_ordinal_iff idx).mpr γ.succ.ordinal).toOrdinal)
   have inD : x.val ∈ D.val := (TransitiveClass.mem_class_power C x.val).mpr ⟨trans.transitive _ hx,x.property⟩
   exact ⟨x.val,hx,fun h => moved (Subtype.ext ((graph x _).mp ((edge x.val inD _).mp h)).symm)⟩
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

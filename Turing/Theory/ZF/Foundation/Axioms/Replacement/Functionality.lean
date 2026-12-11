@@ -1,7 +1,12 @@
 module
 public import Turing.Theory.ZF.Foundation.Axioms.Replacement.Syntax
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Theory.ZF
+open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 theorem totalUnique_functional {Γ : Context} (ctx : EqualityContext Γ) (phi : Formula)
  (ht : ND (.seq Γ (totalUnique phi))) :
@@ -11,7 +16,7 @@ theorem totalUnique_functional {Γ : Context} (ctx : EqualityContext Γ) (phi : 
  let A := rename repAIndex phi
  let B := rename repBIndex phi
  let D := B :: A :: G
- have he := ND.allE 2 (nd_weaken_head (b := B) (nd_weaken_head (b := A) (nd_shift (nd_shift (nd_shift ht)))))
+ have he := ND.allE 2 (ND.weaken_cons (q := B) (ND.weaken_cons (q := A) (nd_shift (nd_shift (nd_shift ht)))))
  change ND (.seq D _) at he
  simp only [subst,shift,rename,rename_comp] at he
  let m := lift (substMap 2) ∘ lift (lift Nat.succ) ∘ lift (lift Nat.succ) ∘ lift (lift Nat.succ) ∘ swapBinary

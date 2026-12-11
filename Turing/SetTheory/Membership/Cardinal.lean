@@ -1,6 +1,8 @@
 module
 public import Turing.SetTheory.Membership.Formulas
 public import Turing.Logic.RankSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SetTheory.Membership
@@ -10,43 +12,43 @@ open Turing.Logic.FirstOrder
 variable {V : Type u} {E : V → V → Prop}
 
 structure Injection (E : V → V → Prop) (source target graph : V) : Prop where
-  functionOn : Internal.FunctionOn E graph source
-  into : ∀ x y, Internal.At E graph x y → E y target
-  unique : ∀ x y z, Internal.At E graph x z → Internal.At E graph y z → x = y
+  functionOn : Turing.SetTheory.Arithmetic.FunctionOn E graph source
+  into : ∀ x y, Turing.SetTheory.Arithmetic.At E graph x y → E y target
+  unique : ∀ x y z, Turing.SetTheory.Arithmetic.At E graph x z → Turing.SetTheory.Arithmetic.At E graph y z → x = y
 
 def Injects (E : V → V → Prop) (a b : V) : Prop := ∃ graph, Injection E a b graph
 
 /-- Size comparison by an internal injection in each direction. -/
 def MutuallyEmbeddable (E : V → V → Prop) (a b : V) : Prop := Injects E a b ∧ Injects E b a
 
-private def injectionFormula (a b : Nat) : SetFormula := open SetFormula in
+private def injectionFormula (a b : Nat) : UncheckedSetFormula := open UncheckedSetFormula in
   someSet fun f => both (functionOn f a) (both
     (every fun x => every fun y => implies (graphValue f x y) (mem y b))
     (every fun x => every fun y => every fun z =>
       implies (graphValue f x z) (implies (graphValue f y z) (eq x y))))
 
 private theorem injection_scope {d a b : Nat} (ha : a < d) (hb : b < d) :
-    SetFormula.Scoped d (injectionFormula a b) := by
-  simp (disch := omega) only [injectionFormula, SetFormula.scope_someSet, SetFormula.scope_both,
-    SetFormula.scope_functionOn, SetFormula.scope_every, SetFormula.scope_impl,
-    SetFormula.scope_graphValue, SetFormula.scope_mem, SetFormula.scope_eq, and_self]
+    UncheckedSetFormula.Scoped d (injectionFormula a b) := by
+  simp (disch := omega) only [injectionFormula, UncheckedSetFormula.scope_someSet, UncheckedSetFormula.scope_both,
+    UncheckedSetFormula.scope_functionOn, UncheckedSetFormula.scope_every, UncheckedSetFormula.scope_impl,
+    UncheckedSetFormula.scope_graphValue, UncheckedSetFormula.scope_mem, UncheckedSetFormula.scope_eq, and_self]
 
 private theorem injection_holds {s : Nat → V} {v : V} {d a b : Nat} (ha : a < d) (hb : b < d) :
-    SetFormula.holds E (injectionFormula a b) d s v ↔ Injects E (s a) (s b) := by
-  simp (disch := omega) only [injectionFormula, SetFormula.holds_someSet, SetFormula.holds_both,
-    SetFormula.holds_functionOn, SetFormula.holds_every, SetFormula.holds_implies,
-    SetFormula.holds_graphValue, SetFormula.holds_mem, SetFormula.holds_eq,
-    SetFormula.assign_here, SetFormula.assign_earlier]
+    UncheckedSetFormula.holds E (injectionFormula a b) d s v ↔ Injects E (s a) (s b) := by
+  simp (disch := omega) only [injectionFormula, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
+    UncheckedSetFormula.holds_functionOn, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_implies,
+    UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_eq,
+    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
   exact exists_congr fun _ => ⟨fun ⟨hf, into, inj⟩ => ⟨hf, into, inj⟩,
     fun h => ⟨h.functionOn, h.into, h.unique⟩⟩
 
 theorem mutuallyEmbeddable_pure : PureBinary E (MutuallyEmbeddable E) := by
-  let body := SetFormula.both (injectionFormula 1 0) (injectionFormula 0 1)
-  have scope : SetFormula.Scoped 2 body :=
+  let body := UncheckedSetFormula.both (injectionFormula 1 0) (injectionFormula 0 1)
+  have scope : UncheckedSetFormula.Scoped 2 body :=
     ⟨injection_scope (by decide) (by decide), injection_scope (by decide) (by decide)⟩
   refine PureBinary.of_formula (body 2) scope fun s =>
-    (SetFormula.eval_levels (default := s 0) body scope).trans ?_
-  exact (SetFormula.holds_both ..).trans (and_congr (injection_holds (by decide) (by decide))
+    (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_
+  exact (UncheckedSetFormula.holds_both ..).trans (and_congr (injection_holds (by decide) (by decide))
     (injection_holds (by decide) (by decide)))
 
 /-- An ordinal representative is one way of supplying a set's well-orderability. -/

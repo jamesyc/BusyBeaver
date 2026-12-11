@@ -6,6 +6,8 @@ public import Turing.SetTheory.Recursion.FoundationGraphIteration
 /-! The internal critical sequence of the ultrapower map. -/
 @[expose] public section
 
+open Turing.SetTheory.Recursion (sequenceFromFunction)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -29,7 +31,7 @@ theorem Witness.critical_orbit {height κ lower X U graph : V} (w : Witness heig
   have follows (n : V) (natural : n ∈ (ω : V)) (inside : f n ∈ height) :
       MapAt X U (f n) (f (SetTheory.succ n)) := by
     have lowerMem : f n ∈ lower :=
-      w.lowerLevel.symm ▸ ordinal_subset_level w.heightOrdinal.toOrdinal (f n) inside
+      w.lowerLevel.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal (f n) inside
     rw [step n natural]
     exact (w.restriction.map_iff lowerMem).mpr (value_edge w.restriction.1 lowerMem)
   have bounded : ∀ n ∈ (ω : V), f n ∈ height := by

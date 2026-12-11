@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.ModelSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.Definable
@@ -11,12 +13,12 @@ open Turing.Logic.FirstOrder SquareContext
 variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
 
 theorem numeral (value : Nat) {n i : Nat} (hi : i < n) :
-    N.square.Definable n (fun env => Internal.Numeral N.mem value (env i)) := by
+    N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.Numeral N.mem value (env i)) := by
   let level := n - (i + 1)
   have hl : level < n := by dsimp [level]; omega
-  have result := of_levels (S := N.square) (body := SetFormula.numeral value level)
-    (SetFormula.scope_numeral value hl) (p := fun env => Internal.Numeral N.mem value (env level))
-    (fun _ _ => SetFormula.holds_numeral value hl)
+  have result := of_levels (S := N.square) (body := UncheckedSetFormula.numeral value level)
+    (UncheckedSetFormula.scope_numeral value hl) (p := fun env => Turing.SetTheory.Arithmetic.Numeral N.mem value (env level))
+    (fun _ _ => UncheckedSetFormula.holds_numeral value hl)
   have index : n - (level + 1) = i := by dsimp [level]; omega
   simpa only [index] using result
 

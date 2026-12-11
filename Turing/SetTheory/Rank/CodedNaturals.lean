@@ -3,7 +3,7 @@ public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.Basic.Model
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Z.Z
-public import Turing.SetTheory.Coding.RankCollection
+public import Turing.SetTheory.Rank.FoundationCollection
 public import Turing.SetTheory.Coding.ZFModel
 public import Turing.SetTheory.Rank.CodedFiniteTraces
 public import Turing.SetTheory.Rank.CodedFiniteFixes
@@ -17,10 +17,12 @@ public import Mathlib.Tactic.FinCases
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
-namespace Turing.Theory.I0.Iteration.RankStatement
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -32,12 +34,12 @@ private theorem mem_one_iff {z : V} : z ∈ (1 : V) ↔ z = 0 := by
 
 private theorem level_one : cumulativeLevel (1 : V) = (1 : V) := by
   calc
-    cumulativeLevel (1 : V) = ℘ (cumulativeLevel (0 : V)) := RankStage.level_succ (⊥ : Ordinal V)
+    cumulativeLevel (1 : V) = ℘ (cumulativeLevel (0 : V)) := Turing.SetTheory.Rank.level_succ (⊥ : Ordinal V)
     _ = 1 := by rw [level_zero, power_empty, one_def']
 
 private theorem level_two : cumulativeLevel (2 : V) = (2 : V) := by
   calc
-    cumulativeLevel (2 : V) = ℘ (cumulativeLevel (1 : V)) := RankStage.level_succ (⊥ : Ordinal V).succ
+    cumulativeLevel (2 : V) = ℘ (cumulativeLevel (1 : V)) := Turing.SetTheory.Rank.level_succ (⊥ : Ordinal V).succ
     _ = 2 := by
       rw [level_one]
       apply mem_ext_iff.mpr
@@ -84,7 +86,7 @@ private theorem starterPoints_injective : Function.Injective (starterPoints (V :
 
 private theorem starterPoints_mem (i : Fin 4) :
     starterPoints (V := V) i ∈ cumulativeLevel ((⊥ : Ordinal V).succ.succ.succ : V) := by
-  rw [RankStage.level_succ, show cumulativeLevel ((⊥ : Ordinal V).succ.succ : V) = (2 : V) from level_two,
+  rw [Turing.SetTheory.Rank.level_succ, show cumulativeLevel ((⊥ : Ordinal V).succ.succ : V) = (2 : V) from level_two,
     mem_power_iff]
   fin_cases i <;> simp [starterPoints, zero_def, one_def, mem_two_iff, subset_def]
 
@@ -131,4 +133,4 @@ theorem Witness.rank_not_finite {D j U C : V} (w : Witness D j U C) (α : Ordina
     have only (p : Point D) : p.val = 0 := mem_one_iff.mp (singleton ▸ p.property)
     exact (moved (Subtype.ext ((only (f x)).trans (only x).symm))).elim
 
-end Turing.Theory.I0.Iteration.RankStatement
+end Turing.SetTheory.RankStatement

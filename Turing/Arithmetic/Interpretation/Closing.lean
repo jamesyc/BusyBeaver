@@ -141,7 +141,6 @@ theorem refutation_of_interpretation {U : Theory Target} [U.Δ₁] (T : Arithmet
   obtain ⟨x, hx⟩ := stage_one T hF hT h
   exact refute_of_mark ι hM hx
 
-alias stage_one_bot := refutation_of_interpretation
 
 end
 

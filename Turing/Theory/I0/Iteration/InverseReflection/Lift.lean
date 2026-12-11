@@ -4,9 +4,13 @@ import all Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 public import Turing.Theory.I0.Iteration.InverseReflection.Core
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (elementary_preserves_subset)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair at_defines)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)

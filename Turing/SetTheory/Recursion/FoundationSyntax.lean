@@ -1,5 +1,5 @@
 module
-public import Foundation.FirstOrder.SetTheory.Recursion
+public import Foundation.FirstOrder.SetTheory.Recursion.Seq
 
 /- The recursion formulas are adapted from Foundation's
    FirstOrder/SetTheory/Recursion/Blueprint.lean, under the Apache License,

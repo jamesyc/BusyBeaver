@@ -3,7 +3,7 @@ public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof
-open FirstOrder FirstOrder.Language Turing.ModelMachine.Sigma1
+open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 
 /-- An interpretation of the actual internal Hilbert rules. The relation is
 kept separate from the bounded arithmetic proof-certificate predicate. -/

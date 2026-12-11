@@ -19,11 +19,11 @@ theorem normalized_instruction_eq (i : Nat) :
   eq_of_heq (graph.normalizeNop_instruction? graph_safeNop id i)
 
 /-- The normalized tree has exactly the original logical program. -/
-theorem normalized_program_eq : normalizedGraph.program id = logicalProgram :=
-  eq_of_heq (graph.normalizeNop_program graph_safeNop id)
+theorem normalized_program_eq : normalizedGraph.programWithFallback id (fun _ => .halt) = logicalProgram :=
+  eq_of_heq (graph.normalizeNop_program graph_safeNop id (fun _ => .halt))
 
 theorem normalized_halting_iff_native :
-    Halts (normalizedGraph.program id) logicalStart ↔
+    Halts (normalizedGraph.programWithFallback id (fun _ => .halt)) logicalStart ↔
       Turing.Machine.Simulation.Terminates step start := by
   rw [normalized_program_eq]
   exact logical_halting_iff_native

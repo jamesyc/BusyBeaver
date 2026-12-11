@@ -1,20 +1,26 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.CarrierLimit
 public import Turing.Theory.I0.Iteration.IterationFixedOrdinals
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStageDef relativeConstructibleStage_defines sequenceFromRelation)
-open RelativeHierarchy
+open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Recursion (sequenceFromRelation)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem restriction_defines :
-    Defined (fun v : Fin 5 → V => Restricts (v 0) (v 1) (v 2) (v 3) (v 4)) I0Theory.ultrapowerRestrictionDef := by
+    Defined (fun v : Fin 5 → V => Restricts (v 0) (v 1) (v 2) (v 3) (v 4)) Turing.Theory.I0.ultrapowerRestrictionDef := by
   refine .mk fun v => ?_
   have shape : (![v 0,v 1,v 2,v 3,v 4] : Fin 5 → V) = v := by
     funext i
@@ -106,7 +112,7 @@ theorem ambient_diagram_compare {X history S T maps larger p q : V} {R : V → V
 /-- The exact ambient diagrams on constructible stages cover every
 ordinal bound in the original model of Choice. -/
 theorem Witness.ambient_stage_diagram_above {height κ W X U graph history square : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X)
     (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (α : Ordinal V) :
@@ -124,10 +130,9 @@ theorem Witness.ambient_stage_diagram_above {height κ W X U graph history squar
   have transitive : IsTransitive C.val := by
     change IsTransitive X
     rw [w.carrier]
-    exact RankStage.level_transitive γ.succ
+    exact Turing.SetTheory.Rank.level_transitive γ.succ
   have actual : stage.val = relativeConstructibleStage X β.val :=
-    TransitiveClass.stage_val C transitive (class_ordinal X)
-      (definableSubsets_val (P := RelativeConstructible X)) β
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) β
   have stagesFixed : ∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n))
       (relativeConstructibleStage X β.val) (relativeConstructibleStage X β.val) := by
     intro n hn
@@ -146,7 +151,7 @@ theorem Witness.ambient_stage_diagram_above {height κ W X U graph history squar
 /-- Any set of representatives is covered by one of the exact ambient
 stage diagrams. -/
 theorem Witness.ambient_stage_diagram_covers {height κ W X U graph history square A : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X)
     (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
@@ -181,7 +186,7 @@ The set stage bounds the calculation of their trajectories. -/
 def ambientCompareDef (relation : SetTheorySemisentence 2) : SetTheorySemisentence 4 :=
   “X history p q. ∃ a S maps N pairs, !IsOrdinal.dfn a ∧ !relativeConstructibleStageDef S X a ∧ !isω N ∧
     !prod.dfn pairs N S ∧ (∀ n ∈ N, ∃ state U g, !znth.dfn state history n ∧ !kpair.π₁.dfn U state ∧
-      !znth.dfn g maps n ∧ !I0Theory.ultrapowerRestrictionDef X U S S g) ∧
+      !znth.dfn g maps n ∧ !Turing.Theory.I0.ultrapowerRestrictionDef X U S S g) ∧
     p ∈ pairs ∧ q ∈ pairs ∧ !(carrierCompareDef relation) S maps p q”
 
 theorem ambientCompare_defines {R : V → V → Prop} {relation : SetTheorySemisentence 2}
@@ -193,7 +198,7 @@ theorem ambientCompare_defines {R : V → V → Prop} {relation : SetTheorySemis
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 theorem Witness.ambient_compare_iff_stage {height κ W X U graph history square maps p q : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X)
     (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))

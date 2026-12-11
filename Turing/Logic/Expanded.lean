@@ -1,5 +1,7 @@
 module
-public import Turing.Logic.Membership.FirstOrder
+public import Turing.Logic.Membership
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded
@@ -47,8 +49,8 @@ def rename (σ : Nat → Nat) : Formula V → Formula V
   | .and p q => .and (rename σ p) (rename σ q)
   | .or p q => .or (rename σ p) (rename σ q)
   | .imp p q => .imp (rename σ p) (rename σ q)
-  | .all p => .all (rename (Turing.Logic.FirstOrder.lift σ) p)
-  | .ex p => .ex (rename (Turing.Logic.FirstOrder.lift σ) p)
+  | .all p => .all (rename (Turing.Logic.Membership.lift σ) p)
+  | .ex p => .ex (rename (Turing.Logic.Membership.lift σ) p)
 
 def eval (E G : V → V → Prop) : Formula V → (Nat → V) → Prop
   | .bot, _ => False
@@ -101,7 +103,7 @@ theorem eval_argument_rename (i : Argument V) (σ : Nat → Nat) (s : Nat → V)
 theorem eval_rename (E G : V → V → Prop) (p : Formula V) (σ : Nat → Nat) (env : Nat → V) :
     eval E G (rename σ p) env ↔ eval E G p (env ∘ σ) := by
   have under (env : Nat → V) (x : V) (σ : Nat → Nat) :
-      pushValue env x ∘ Turing.Logic.FirstOrder.lift σ = pushValue (env ∘ σ) x := by
+      pushValue env x ∘ Turing.Logic.Membership.lift σ = pushValue (env ∘ σ) x := by
     funext n
     cases n <;> rfl
   induction p generalizing env σ <;> simp only [rename, eval, eval_argument_rename, *]

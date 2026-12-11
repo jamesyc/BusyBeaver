@@ -3,9 +3,11 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.LimitDescent
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -73,7 +75,7 @@ private theorem pullback_inside {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ]
 /-- If one formula defines all the pullbacks and its parameter advances
 with the iteration, the resulting subset is already in the first limit. -/
 theorem Witness.subset_from_uniform_definition {height κ W X U graph history square n Y S : V}
-    (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+    (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
     (hn : n ∈ (ω : V)) (carrier : LimitValueAt X history n X Y) (subset : S ⊆ Y)

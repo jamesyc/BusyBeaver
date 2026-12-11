@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.SevenHead.Internal.SetLanguage
+public import Turing.FirstOrder.MembershipLanguage
 public import Turing.Calculus.SevenHead.Internal.Connectives
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 @[expose] public section

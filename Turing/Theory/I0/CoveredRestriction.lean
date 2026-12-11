@@ -5,6 +5,10 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! Restrictions to sets enumerated by the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Recursion (functionFromRelation)
+
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

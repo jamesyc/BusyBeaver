@@ -2,12 +2,16 @@ module
 public import Turing.SetTheory.Classes.Coded.StageEnumeration
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets cumulativeLevel)
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse IsFormulaWord nodeArity Satisfies)
-open Turing.SetTheory.Graphs.DefinableClosure (CoverCode coverCode_definable indexedSet indexedLength indexedGraph indexedUnion indexedUnionDef indexedUnion_defines mem_indexedUnion unionCoverCode unionCoverCodeDef unionCoverCode_defines unionCoverCode_spec value_of_entry tupleUniverse_eq_histories OrdinalCover)
+open Turing.SetTheory.Graphs.DefinableClosure (indexedSet indexedLength indexedGraph indexedUnion indexedUnionDef indexedUnion_defines mem_indexedUnion unionCoverCode unionCoverCodeDef unionCoverCode_defines unionCoverCode_spec value_of_entry tupleUniverse_eq_histories)
+open Turing.SetTheory.Choice (CoverCode coverCode_definable OrdinalCover)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -86,7 +90,7 @@ variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
 
-private theorem descriptor_bounds (C : Point) (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+private theorem descriptor_bounds (C : Point) (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : C.val = cumulativeLevel (γ.succ : V)) {S y : Point}
     (hy : y ∈ definableSubsets S) : ∃ w ∈ C, IsFormulaWord w ∧ ∃ i ∈ lh w, ∃ args ∈ tupleUniverse S,
       nodeArity w i = SetTheory.succ (lh args) ∧ ∀ a ∈ S, a ∈ y ↔ Satisfies S w i (args ⁀' a) := by
@@ -275,7 +279,7 @@ theorem stage_cover_from_charts (C : Point)
   exact ⟨rfl, cover⟩
 
 /-- A full ambient rank supplies the formula descriptors for the stage charts. -/
-theorem stage_cover_from_data (C : Point) (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem stage_cover_from_data (C : Point) (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : C.val = cumulativeLevel (γ.succ : V))
     {pairs ct cc cw base : Point} (populated : IsNonempty C)
     (pairGraph : pairs ∈ (C ×ˢ C) ^ C) (pairOnto : range pairs = C ×ˢ C)
@@ -290,14 +294,14 @@ theorem stage_cover_from_data (C : Point) (γ : Ordinal V) (closed : RankStateme
     cTuples cSelf cOmega baseCover β
 
 /-- A cover of the initial stage propagates to every later stage by ordinal recursion. -/
-theorem all_stages_covered (C : Point) (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem all_stages_covered (C : Point) (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : C.val = cumulativeLevel (γ.succ : V))
     (initial : OrdinalCover C (⟨relativeConstructibleStage X ((⊥ : Ordinal V) : V), stage_in_class X ⊥⟩ : Point))
     (β : Ordinal V) :
     OrdinalCover C (⟨relativeConstructibleStage X (β : V), stage_in_class X β⟩ : Point) := by
   obtain ⟨_, baseCover⟩ := initial.exists_code
   have emptyC : (∅ : V) ∈ C.val := by
-    rw [carrier, RankStage.level_succ, mem_power_iff]
+    rw [carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact empty_subset _
   have populated : IsNonempty C := ⟨⟨∅, class_mem C.property emptyC⟩, emptyC⟩
   obtain ⟨pairs, pairGraph, pairOnto⟩ := RankStage.class_carrier_square C γ closed naturals carrier
@@ -316,14 +320,14 @@ theorem all_stages_covered (C : Point) (γ : Ordinal V) (closed : RankStatement.
 
 /-- The rank carrier itself covers every stage of its relative
 constructible class. -/
-theorem all_stages_enumerable (γ : Ordinal V) (closed : RankStatement.SuccClosed γ)
+theorem all_stages_enumerable (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (β : Ordinal V) : StageEnumerable X β := by
   have emptyX : (∅ : V) ∈ X := by
-    rw [carrier, RankStage.level_succ, mem_power_iff]
+    rw [carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact empty_subset _
-  have transitive : IsTransitive X := carrier.symm ▸ RankStage.level_transitive γ.succ
+  have transitive : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   exact all_stages_covered (carrierPoint X) γ closed naturals carrier
     (base_stage_enumerable transitive ⟨∅, emptyX⟩) β
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

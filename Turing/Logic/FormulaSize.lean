@@ -1,5 +1,7 @@
 module
-public import Turing.Logic.SetFormulas
+public import Turing.Logic.Membership.UncheckedSetFormula
+
+open Turing.Logic.Membership
 
 /-! Syntax-tree size counts one node per constructor, independently of index
 sizes, host object sharing, and the serialization chosen by a caller. -/
@@ -13,7 +15,7 @@ def nodes : Formula → Nat
 
 end Turing.Logic.Membership.Formula
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Logic.Membership.Formula (nodes)
 
 theorem nodes_numeral (n a d : Nat) : nodes (numeral n a d) = 14 * n + 4 := by
@@ -35,4 +37,4 @@ theorem dense_numeral_nodes (n a d : Nat) :
       nodes_numeral, Nat.add_one_sub_one]
     cases n <;> simp [Nat.mul_succ, Nat.succ_mul] <;> omega
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

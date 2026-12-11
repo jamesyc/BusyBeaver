@@ -6,6 +6,8 @@ public import Turing.SetTheory.Coding.TruthFamily
 variable labels. This is an internal bound in the set model's omega.
 It supplies fresh labels for implication and quantification. -/
 @[expose] public section
+
+open Turing.SetTheory.Graphs (atDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

@@ -1,14 +1,14 @@
 module
 public import Turing.SetTheory.Classes.FoundationFormulaAppend
 
-/-! Encode ordinary first-order formulas as words in Foundation models of ZF. -/
+/-! Encode ordinary first-order formulas as words in Foundation models of Zermelo set theory. -/
 @[expose] public section
 
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 /-- A semantic relation between an internal code and an external predicate on stage points. -/
 structure EncodedPredicate {n : Nat} (P : ∀ d : V, (Fin n → StagePoint d) → Prop)
@@ -120,7 +120,7 @@ private def termIndex {n : Nat} : SetTheorySemiterm Empty n → Fin n
   | .fvar i => nomatch i
   | .func f _ => nomatch f
 
-omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] in
 private theorem termIndex_eval {n : Nat} {d : V} (v : Fin n → StagePoint d)
     (t : SetTheorySemiterm Empty n) : t.val v Empty.elim = v (termIndex t) := by
   cases t with

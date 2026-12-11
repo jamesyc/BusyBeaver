@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Square.SquareSets
 public import Turing.Logic.SetPairs
 public import Turing.Logic.SetScope
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -21,24 +23,24 @@ theorem internal_extensional (S : SquareRepresentation M Point) (hM : M.Models p
 by exact image. The graph is a set of actual Kuratowski codes. -/
 theorem choice_function (P : QuasiProjections S) (hM : M.Models preceding)
     (names : ∀ x, S.Named x)
-    (pairs : ∀ a b, ∃ p, Internal.Pair (S.rel (M.constant .E)) a b p) (family : Point)
+    (pairs : ∀ a b, ∃ p, Turing.SetTheory.Arithmetic.Pair (S.rel (M.constant .E)) a b p) (family : Point)
     (nonempty : ∀ x, S.rel (M.constant .E) x family → ∃ y, S.rel (M.constant .E) y x) :
-    ∃ f, Internal.FunctionOn (S.rel (M.constant .E)) f family ∧
+    ∃ f, Turing.SetTheory.Arithmetic.FunctionOn (S.rel (M.constant .E)) f family ∧
       ∀ x y, S.rel (M.constant .E) x family →
-        Internal.At (S.rel (M.constant .E)) f x y → S.rel (M.constant .E) y x := by
+        Turing.SetTheory.Arithmetic.At (S.rel (M.constant .E)) f x y → S.rel (M.constant .E) y x := by
   let e := M.constant .E
   let select := M.choice (M.converse e)
-  let pairFormula := SetFormula.orderedPair 1 2 0 3
+  let pairFormula := UncheckedSetFormula.orderedPair 1 2 0 3
   let formula : RelationFormula A :=
     .ex (.and (.atom select 1 0) (RelationFormula.liftMembership e pairFormula))
   have pairBound : Bound pairFormula 3 :=
-    SetFormula.scope_orderedPair (a := 1) (b := 2) (p := 0) (by decide) (by decide) (by decide)
+    UncheckedSetFormula.scope_orderedPair (a := 1) (b := 2) (p := 0) (by decide) (by decide) (by decide)
   have formulaBound : formula.Bound (2 : Nat) := by
     change (1 < 3 ∧ 0 < 3) ∧ (RelationFormula.liftMembership e pairFormula).Bound 3
     exact ⟨by decide, (RelationFormula.liftMembership_bound e pairFormula 3).mpr pairBound⟩
   have input (x code : Point) :
       RelationFormula.eval S formula (parameterEnv [] x code) ↔
-        ∃ y, S.rel select x y ∧ Internal.OrderedPair (S.rel e) x y code := by
+        ∃ y, S.rel select x y ∧ Turing.SetTheory.Arithmetic.OrderedPair (S.rel e) x y code := by
     change (∃ y, S.rel select x y ∧ RelationFormula.eval S
       (RelationFormula.liftMembership e pairFormula) (pushValue (parameterEnv [] x code) y)) ↔ _
     apply exists_congr
@@ -46,8 +48,8 @@ theorem choice_function (P : QuasiProjections S) (hM : M.Models preceding)
     apply and_congr_right
     intro _
     rw [RelationFormula.liftMembership_eval]
-    refine (SetFormula.eval_levels (d := 3) (default := x) (SetFormula.orderedPair 1 2 0) pairBound).trans ?_
-    exact SetFormula.holds_orderedPair (E := S.rel e) (a := 1) (b := 2) (p := 0) (d := 3)
+    refine (UncheckedSetFormula.eval_levels (d := 3) (default := x) (UncheckedSetFormula.orderedPair 1 2 0) pairBound).trans ?_
+    exact UncheckedSetFormula.holds_orderedPair (E := S.rel e) (a := 1) (b := 2) (p := 0) (d := 3)
       (env := fun i => pushValue (parameterEnv [] x code) y (3 - (i + 1)))
       (default := x) (by decide) (by decide) (by decide)
   have functionality (x p q : Point) (hp : RelationFormula.eval S formula (parameterEnv [] x p))
@@ -58,7 +60,7 @@ theorem choice_function (P : QuasiProjections S) (hM : M.Models preceding)
     exact Internal.orderedPair_unique (S.internal_extensional hM) hpair hpair'
   obtain ⟨f, hf⟩ := definable_image P hM names [] formula formulaBound functionality family
   have graph (code : Point) : S.rel e code f ↔ ∃ x y, S.rel e x family ∧
-      S.rel select x y ∧ Internal.OrderedPair (S.rel e) x y code := by
+      S.rel select x y ∧ Turing.SetTheory.Arithmetic.OrderedPair (S.rel e) x y code := by
     refine (hf code).trans ?_
     constructor
     · rintro ⟨x, hx, h⟩
@@ -66,7 +68,7 @@ theorem choice_function (P : QuasiProjections S) (hM : M.Models preceding)
       exact ⟨x, y, hx, hy, hp⟩
     · rintro ⟨x, y, hx, hy, hp⟩
       exact ⟨x, hx, (input x code).mpr ⟨y, hy, hp⟩⟩
-  have value (x y : Point) : Internal.At (S.rel e) f x y ↔ S.rel e x family ∧ S.rel select x y := by
+  have value (x y : Point) : Turing.SetTheory.Arithmetic.At (S.rel e) f x y ↔ S.rel e x family ∧ S.rel select x y := by
     constructor
     · rintro ⟨p, hp, code⟩
       obtain ⟨x', y', hx', hy', code'⟩ := (graph p).mp hp

@@ -23,8 +23,9 @@ theorem registerDAG_checked : registerDAG.resolutionError? = none :=
 
 theorem registerDAG_instruction (mapReg : Fin registerCount → Fin registerCount)
     (pc : Fin registerDAG.size) :
-    registerDAG.instruction? mapReg pc.val = some (registerDAG.program mapReg pc) :=
-  (show registerDAG.Checked from ⟨registerDAG_checked⟩).instruction_resolves mapReg ⟨pc, rfl⟩
+    registerDAG.instruction? mapReg pc.val = some (registerDAG.programWithFallback mapReg (fun _ => .halt) pc) :=
+  Turing.RegisterMachine.ProgramTree.instruction?_of_checked
+    registerDAG_checked mapReg pc rfl (fun _ => .halt)
 
 end
 

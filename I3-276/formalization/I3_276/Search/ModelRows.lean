@@ -66,18 +66,18 @@ theorem fitRow (f : Fin 4 → M) (c : Enumeration.Choice) (tail : M) :
   simp only [List.append_nil] at right
   exact fitSide f _ (Enumeration.one_exchange c).1 (.reverse right)
 
-inductive EventRun : Event → Store M → Store M → Prop
+inductive EventRun : Event → (Store M (Fin 12)) → (Store M (Fin 12)) → Prop
   | emit : (ModelSearch.instruction i).Runs .normal s.code t.code → EventRun (.emit i) s t
   | read : (read goal).Runs .normal s.code t.code → EventRun .read s t
   | positive : s (if b then tmp else goal) ≠ 0 →
       EventRun (.test b true) s (s.set (if b then tmp else goal) (s (if b then tmp else goal)-1))
   | zero : s (if b then tmp else goal) = 0 → EventRun (.test b false) s s
 
-inductive LineRun : List Event → Store M → Store M → Prop
+inductive LineRun : List Event → (Store M (Fin 12)) → (Store M (Fin 12)) → Prop
   | nil : LineRun [] s s
   | cons : EventRun e s t → LineRun es t last → LineRun (e::es) s last
 
-theorem realizeTree {p : Tree} {ds es} {s t : Store M}
+theorem realizeTree {p : Tree} {ds es} {s t : (Store M (Fin 12))}
     (w : p.walk ds = some es) (run : LineRun es s t) : (code p).Runs .normal s.code t.code := by
   induction p generalizing ds es s t with
   | done =>
@@ -109,7 +109,7 @@ theorem realizeTree {p : Tree} {ds es} {s t : Store M}
         cases run with
         | cons first tail => cases first with | positive hp => exact test_pos hp (xh h tail)
 
-structure Abstract (rs : Fin 4 → M) (stream init dict mark index unused : M) (a : Registers) (s : Store M) : Prop where
+structure Abstract (rs : Fin 4 → M) (stream init dict mark index unused : M) (a : Registers) (s : (Store M (Fin 12))) : Prop where
   clean : Scratch s
   dictionary : s dc = dict
   queue : s pl = suffix a.level stream
@@ -126,7 +126,7 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
     (reading : Reading dict f rs) (state : Abstract rs stream init dict mark index unused a s)
     (test : update e a = some (pre,b)) (valid : ∀ g ∈ pre, holds rs stream init g)
     (fit : FrontFit f (literals (e::more)) (s fr,s lv) ends) :
-    ∃ t : Store M, EventRun e s t ∧ Abstract rs stream init dict mark index unused b t ∧
+    ∃ t : (Store M (Fin 12)), EventRun e s t ∧ Abstract rs stream init dict mark index unused b t ∧
       FrontFit f (literals more) (t fr,t lv) ends := by
   obtain ⟨clean,hd,hp,hg,ht,hm,hi,hu⟩ := state
   have he := clean.expectedEmpty
@@ -171,6 +171,8 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
       cases fit with
       | reverse tail =>
         obtain ⟨l,r⟩ := Prod.mk.inj eq
+        change s 3 = _ at l
+        change s 5 = _ at r
         refine ⟨_,.emit (coded_exchange s haux),?_,?_⟩
         · constructor <;> (try regs) <;> rfl
         · simpa [Store.set,fr,lv,l,r] using tail
@@ -180,6 +182,7 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
       cases fit with
       | @literal _ l r _ _ tail =>
         rcases Prod.mk.inj eq with ⟨left,right⟩
+        change s 5 = _ at right
         have exactFront : modelLiteralEffect token s = (s.set fr l).set gues (s gues) := by
           simp only [modelLiteralEffect,left,ArithmeticMachine.SourceWords.tail_cons,emitVector_arity,
             ArithmeticMachine.SourceWords.decodeLeft_cons,ArithmeticMachine.SourceWords.decodeRight_cons,
@@ -197,6 +200,7 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
       cases fit with
       | @capture _ l r _ _ tail =>
         obtain ⟨left,right⟩ := Prod.mk.inj eq
+        change s 5 = _ at right
         have both (hc : i = 2) : a.t = .after 1 ∧ a.g = .zero :=
           ⟨Classical.byContradiction fun h => bad ⟨hc,Or.inl h⟩,Classical.byContradiction fun h => bad ⟨hc,Or.inr h⟩⟩
         have pending (hc : i=2) : s goal = 0 := by rw [(both hc).2] at hg; exact hg
@@ -204,7 +208,8 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
           by_cases hc : i = 2
           · subst i
             simpa [startWord,coordinate,value,(both rfl).1] using ht
-          · simp [startWord,coordinate,hc,hd]
+          · have dictionary : s 6 = dict := hd
+            simp [startWord,coordinate,hc,dictionary]
         have h := reading i
         rw [←eq] at h
         have run := scan_exact s i clean pending (f i) (rs i) l h left
@@ -216,7 +221,7 @@ theorem all {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
     (reading : Reading dict f rs) (al : Abstract rs stream init dict mark index unused a s)
     (checked : check es a = some (gs,b)) (valid : ∀ z ∈ gs, holds rs stream init z)
     (fit : FrontFit f (literals es) (s fr,s lv) ends) :
-    ∃ t : Store M, LineRun es s t ∧ Abstract rs stream init dict mark index unused b t ∧ (t fr,t lv) = ends := by
+    ∃ t : (Store M (Fin 12)), LineRun es s t ∧ Abstract rs stream init dict mark index unused b t ∧ (t fr,t lv) = ends := by
   induction es generalizing a s gs with
   | nil =>
     simp [check] at checked
@@ -238,12 +243,12 @@ theorem all {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
         obtain ⟨t,tail,alt,ends⟩ := ih alm k (fun z hz => valid z (List.mem_append_right _ hz)) rest
         exact ⟨_,.cons first tail,alt,ends⟩
 
-theorem run_selected (s : Store M) (clean : Scratch s) (pending : s goal = 0) (f : Fin 4 → M)
+theorem run_selected (s : (Store M (Fin 12))) (clean : Scratch s) (pending : s goal = 0) (f : Fin 4 → M)
     (afterA residual suffixWord : M) (c : Enumeration.Choice) (dict : InternalDictionary.Choice (s dc) f afterA)
     (select : Physical.select afterA (s pl) = (c,residual))
     (left : s fr = emitVector (Physical.readWord f c.sides.1) suffixWord)
     (right : s lv = emitVector (Physical.readWord f c.sides.2) suffixWord) :
-    ∃ t : Store M, (code tree).Runs .normal s.code t.code ∧ Scratch t ∧ t pl = residual ∧
+    ∃ t : (Store M (Fin 12)), (code tree).Runs .normal s.code t.code ∧ Scratch t ∧ t pl = residual ∧
       t fr = suffixWord ∧ t lv = suffixWord ∧ t gues = s gues ∧ t np = s np ∧ t 11 = s 11 := by
   obtain ⟨rs,reading,ha⟩ := dictionaryExists _ _ _ dict
   have gates := select_gates rs (s pl) (s tmp)

@@ -1,14 +1,17 @@
 module
 public import Turing.SetTheory.Coding.SetSatisfaction
 public import Turing.SetTheory.Graphs.FiniteTupleSurjection
-public import Turing.SetTheory.Choice.DefinableOrdinalSelection
+public import Turing.SetTheory.Choice.OrdinalSelector
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse Satisfies satisfies_defines)
-open Turing.SetTheory.Graphs.DefinableClosure (tupleMapGraph tupleMapGraph_definable tupleMapGraph_spec value_of_entry definable_ordinal_selector functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs.DefinableClosure (tupleMapGraph tupleMapGraph_definable tupleMapGraph_spec value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -207,4 +210,4 @@ theorem hullStep_covers {C S square head witnesses sentinel other previous : V}
     obtain ⟨x, tag⟩ := mem_range_iff.mp (squareOnto.symm ▸ pairIn otherIn (mem_of_mem_functions squareFn index).1)
     exact output (mem_of_mem_functions squareFn tag).1 (fresh distinct tag index named hit)
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

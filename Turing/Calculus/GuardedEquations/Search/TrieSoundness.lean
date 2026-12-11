@@ -4,13 +4,15 @@ public import Turing.Calculus.GuardedEquations.Search.TrieSelection
 
 namespace Turing.Equational.SearchProgram
 
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
+
 open Turing.Equations Turing.Compiler
 open Turing.Compiler.Source (LineRuns)
 open Turing.Equations.Guarded.Templates (Instruction)
 
-structure TrieResult (fuel : Nat) (table : List (List Instruction)) (s : Store) where
+structure TrieResult (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat Reg)) where
   row : List Instruction
-  finish : Store
+  finish : (Store Nat Reg)
   listed : row ∈ table
   executed : LineRuns (trie fuel table) s finish
   scratch : Scratch finish
@@ -39,7 +41,7 @@ theorem branch_tail {table : List (List Instruction)} {i : Instruction} {row : L
 its declared templates. An out-of-range selector can only saturate at
 a declared branch, and the selected scratch counters cannot change the
 proof fronts. -/
-theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : Store)
+theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat Reg))
     (ready : Scratch s) (nonempty : table ≠ [])
     (covers : ∀ row ∈ table, row.length ≤ fuel) :
     Nonempty (TrieResult fuel table s) := by

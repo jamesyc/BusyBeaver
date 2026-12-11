@@ -1,6 +1,8 @@
 module
 public import Turing.Machine.Tape.SymbolicTrace
 public import Turing.Machine.Tape.ModelWords
+
+open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model

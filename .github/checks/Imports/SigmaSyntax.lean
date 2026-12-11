@@ -1,6 +1,11 @@
 module
 import Turing.Arithmetic.SigmaSyntax
 
+
+set_option warningAsError true in
+assert_not_imported Turing.Logic.Membership Turing.Logic.History
+  Turing.SetTheory.Arithmetic.Internal Turing.Theory.ZF.Axioms
+
 open Turing.Logic.FirstOrder
 
 private def term : ArithTerm := .add .one (.var 4)

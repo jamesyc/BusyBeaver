@@ -7,6 +7,8 @@ public import Turing.Theory.I0.UltrapowerRealization
 proper lower restriction. -/
 @[expose] public section
 
+open Turing.SetTheory.Graphs (atDef)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

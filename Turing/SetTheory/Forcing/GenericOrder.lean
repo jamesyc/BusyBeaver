@@ -1,14 +1,16 @@
 module
 public import Turing.SetTheory.Forcing.ForcingTranslation
 public import Turing.Logic.FormulaListing
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations
 
 open Turing.Logic.FirstOrder Expanded
-variable {A V : Type} {M : Algebra A} (N : SetContext M V)
+variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 
 def Dense (class_ : V → Prop) : Prop :=
   ∀ p, N.OrderCondition p → ∃ q, N.Refines q p ∧ class_ q
@@ -17,7 +19,7 @@ def GroundUnary (class_ : V → Prop) : Prop :=
   ∃ formula : Expanded.Formula V, Expanded.Bound formula 1 ∧
     ∀ env, Expanded.eval N.mem (fun _ _ => False) formula env ↔ class_ (env 0)
 
-structure GenericOrder (N : SetContext M V) where
+structure GenericOrder (N : SetContextWithChoice M V) where
   filter : V → Prop
   inhabited : ∃ p, filter p
   conditions : ∀ p, filter p → N.OrderCondition p
@@ -101,11 +103,11 @@ theorem generic_exists (listing : Listing V) : Nonempty (GenericOrder N) := by
 
 namespace GenericOrder
 
-variable {N : SetContext M V} (G : GenericOrder N)
+variable {N : SetContextWithChoice M V} (G : GenericOrder N)
 
 def order (x y : V) : Prop := ∃ p, G.filter p ∧ N.OrderEdge p x y
 
-theorem covers (L : N.OrderForcingLanguage) {w : V} (omega : Internal.Omega N.mem w)
+theorem covers (L : N.OrderForcingLanguage) {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (regular : N.Regular) (x : V) : ∃ p, G.filter p ∧ N.Covers p x :=
   G.meets (fun _p => N.Covers _p x)
     ⟨L.coverTest (.variable 0) (.named x), L.coverTest_scope (Nat.zero_lt_succ 0) trivial,
@@ -114,7 +116,7 @@ theorem covers (L : N.OrderForcingLanguage) {w : V} (omega : Internal.Omega N.me
 
 theorem order_agrees {p a s r x y : V} (onPath : G.filter p)
     (condition : N.RankOrder p a s r) (hx : N.mem x s) (hy : N.mem y s) :
-    G.order x y ↔ Internal.At N.mem r x y := by
+    G.order x y ↔ Turing.SetTheory.Arithmetic.At N.mem r x y := by
   constructor
   · rintro ⟨q,qIn,edge⟩
     obtain ⟨u,uIn,up,uq⟩ := G.directed p q onPath qIn
@@ -126,4 +128,4 @@ theorem order_agrees {p a s r x y : V} (onPath : G.filter p)
   · exact fun h => ⟨p,onPath,(N.orderEdge_at condition hx hy).mpr h⟩
 
 end GenericOrder
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

@@ -2,22 +2,23 @@ module
 public import Turing.Search.Compiler.Paths
 public import Turing.Machine.Reach
 public import Turing.Machine.Packed.Simulation
+
+open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 namespace Turing.Compiler
+
+variable {Reg : Type} [DecidableEq Reg]
 
 open Turing.Machine.Packed
 
 open Turing.Compiler.ControlWords (stripThrough)
 
-abbrev Moves (root : Program) := Turing.PartialRun.Moves (step root)
-abbrev Positive (root : Program) := Turing.PartialRun.Positive (step root)
+abbrev Moves (root : (Program Reg)) := Turing.PartialRun.Moves (step root)
+abbrev Positive (root : (Program Reg)) := Turing.PartialRun.Positive (step root)
 
-namespace Moves
-export Turing.PartialRun.Moves (refl edge trans prepend_halt)
-end Moves
 
-theorem Positive.trans {root : Program} {s t u : PathState} (h : Positive root s t)
+theorem Positive.trans {root : (Program Reg)} {s t u : (PathState Nat Reg)} (h : Positive root s t)
     (rest : Positive root t u) : Positive root s u :=
   Turing.PartialRun.Positive.trans h rest
 
@@ -25,12 +26,12 @@ private theorem normal_ne_halt : Flow.normal ≠ .halt := by decide
 private theorem escape_ne_halt (n : Nat) : Flow.escape n ≠ .halt := by intro h; cases h
 private theorem repeatAt_ne_halt (n : Nat) : Flow.repeatAt n ≠ .halt := by intro h; cases h
 
-def LeavesAt (root : Program) (start : PathState) (boundary : List Bool) (flow : Flow) (final : Store) : Prop :=
+def LeavesAt (root : (Program Reg)) (start : (PathState Nat Reg)) (boundary : List Bool) (flow : Flow) (final : (Store Nat Reg)) : Prop :=
   if flow = .halt then Terminates (step root) start
   else Positive root start (atPath (destination boundary flow) final)
 
-theorem LeavesAt.prepend {root : Program} {start next : PathState} {boundary : List Bool}
-    {flow : Flow} {final : Store} (first : Positive root start next)
+theorem LeavesAt.prepend {root : (Program Reg)} {start next : (PathState Nat Reg)} {boundary : List Bool}
+    {flow : Flow} {final : (Store Nat Reg)} (first : Positive root start next)
     (rest : LeavesAt root next boundary flow final) : LeavesAt root start boundary flow final := by
   cases flow <;> simp only [LeavesAt, normal_ne_halt, escape_ne_halt, repeatAt_ne_halt,
     ↓reduceIte] at rest ⊢
@@ -38,9 +39,9 @@ theorem LeavesAt.prepend {root : Program} {start next : PathState} {boundary : L
   · exact first.trans rest
   · exact first.trans rest
   · obtain ⟨u, eq, path⟩ := first
-    exact (Moves.edge eq path).prepend_halt rest
+    exact (Turing.PartialRun.Moves.edge eq path).prepend_halt rest
 
-private theorem leave_left {root : Program} {start : PathState} {flow out : Flow} {t : Store}
+private theorem leave_left {root : (Program Reg)} {start : (PathState Nat Reg)} {flow out : Flow} {t : (Store Nat Reg)}
     (p : List Bool) (hOut : flow.fromLeft = some out)
     (h : LeavesAt root start (p ++ [false]) flow t) : LeavesAt root start p out t := by
   cases flow with
@@ -63,7 +64,7 @@ private theorem leave_left {root : Program} {start : PathState} {flow out : Flow
       simpa only [LeavesAt, escape_ne_halt, ↓reduceIte, destination, List.reverse_append,
         List.reverse_singleton, List.reverse_nil, List.nil_append, List.singleton_append, stripMany_hit] using h
 
-private theorem leave_right {root : Program} {start : PathState} {flow out : Flow} {t : Store}
+private theorem leave_right {root : (Program Reg)} {start : (PathState Nat Reg)} {flow out : Flow} {t : (Store Nat Reg)}
     (p : List Bool) (hOut : flow.fromRight = some out)
     (h : LeavesAt root start (p ++ [true]) flow t) : LeavesAt root start p out t := by
   cases flow with
@@ -85,13 +86,13 @@ private theorem leave_right {root : Program} {start : PathState} {flow out : Flo
       List.reverse_singleton, List.reverse_nil, List.nil_append, List.singleton_append, stripMany_miss (by decide : true ≠ false)]
       using h
 
-private theorem left_normal {root : Program} {p : List Bool} {s t : Store}
+private theorem left_normal {root : (Program Reg)} {p : List Bool} {s t : (Store Nat Reg)}
     (h : LeavesAt root (atPath (p ++ [false]) s) (p ++ [false]) .normal t) :
     Positive root (atPath p s) (atPath (p ++ [true]) t) := by
   simpa only [LeavesAt, normal_ne_halt, ↓reduceIte, destination, increment_left, atPath,
     trimPC_append_zero] using h
 
-private theorem return_to_sequence {root : Program} {p : List Bool} {s t : Store}
+private theorem return_to_sequence {root : (Program Reg)} {p : List Bool} {s t : (Store Nat Reg)}
     (h : LeavesAt root (atPath (p ++ [true]) s) (p ++ [true]) (.repeatAt 0) t) :
     Positive root (atPath (p ++ [true]) s) (atPath p t) := by
   simpa only [LeavesAt, repeatAt_ne_halt, ↓reduceIte, destination, List.reverse_append,
@@ -99,7 +100,7 @@ private theorem return_to_sequence {root : Program} {p : List Bool} {s t : Store
 
 /-- A structured execution is realized by the literal path operations.
 Normal continuations take at least one register-program step. -/
-theorem Executes.realizes {root subtree : Program} {s t : Store} {out : Flow}
+theorem Executes.realizes {root subtree : (Program Reg)} {s t : (Store Nat Reg)} {out : Flow}
     (structured : Executes subtree s out t) (p : List Bool) (located : locate root p = some subtree) :
     LeavesAt root (atPath p s) p out t := by
   induction structured generalizing p with

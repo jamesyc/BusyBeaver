@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Classes.TruthRecursion
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -13,7 +15,7 @@ variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 /-- A row of a set-valued recursion is formed by separation from an
 assignment space. The key supplies that space and the layer's parameters. -/
 def LayerUpdate (layer : V → V → V → V → Prop) (key i prior result : V) : Prop :=
-  ∃ space data, Internal.OrderedPair N.mem space data key ∧
+  ∃ space data, Turing.SetTheory.Arithmetic.OrderedPair N.mem space data key ∧
     ∀ x, N.mem x result ↔ N.mem x space ∧ layer data i prior x
 
 theorem layerUpdate_definable {layer : V → V → V → V → Prop}

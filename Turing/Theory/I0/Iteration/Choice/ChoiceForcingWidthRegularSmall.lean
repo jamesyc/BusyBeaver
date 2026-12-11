@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularCover
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularLimit
 
 public section
+
+open Turing.SetTheory.Choice (compose_onto subset_retraction)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure OrdinalChoice Turing.Theory.I0.Iteration
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice Turing.Theory.I0.Iteration
+open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}
 variable (tr : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)

@@ -4,6 +4,8 @@ public import Turing.Theory.I0.ReverseSelection
 /-! Measured comparisons of preimages on the rank carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -38,10 +40,10 @@ theorem rankDerivedMeasure_test (γ : Ordinal V) {g seed a : V}
     (sub : a ⊆ cumulativeLevel γ.succ.val)
     (known : RelativeConstructible (cumulativeLevel γ.succ.val) a) :
     a ∈ rankDerivedMeasure (cumulativeLevel γ.succ.val) g seed ↔
-      seed ∈ (graphMap fn ⟨a,(level_succ γ.succ).symm ▸ mem_power_iff.mpr sub⟩).val := by
+      seed ∈ (graphMap fn ⟨a,(Turing.SetTheory.Rank.level_succ γ.succ).symm ▸ mem_power_iff.mpr sub⟩).val := by
   rw [mem_rankDerivedMeasure]
   let p : StagePoint (cumulativeLevel γ.succ.succ.val) :=
-    ⟨a,(level_succ γ.succ).symm ▸ mem_power_iff.mpr sub⟩
+    ⟨a,(Turing.SetTheory.Rank.level_succ γ.succ).symm ▸ mem_power_iff.mpr sub⟩
   constructor
   · rintro ⟨_,_,b,entry,hit⟩
     have eq := (exists_unique_of_mem_function fn a p.property).unique (graphMap_entry fn p) entry
@@ -69,9 +71,9 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
   let j := graphMap fn
-  have tr : IsTransitive D := level_transitive γ.succ.succ
-  have xShape : X = ℘ W := level_succ γ
-  have dShape : D = ℘ X := level_succ γ.succ
+  have tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
+  have xShape : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have dShape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have lowerIn : W ∈ X := xShape.symm ▸ mem_power_iff.mpr (subset_refl W)
   let lowerClass := rankLowerPoint γ
@@ -140,9 +142,9 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
   let j := graphMap fn
-  have tr : IsTransitive D := level_transitive γ.succ.succ
-  have xShape : X = ℘ W := level_succ γ
-  have dShape : D = ℘ X := level_succ γ.succ
+  have tr : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
+  have xShape : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have dShape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have lowerIn : W ∈ X := xShape.symm ▸ mem_power_iff.mpr (subset_refl W)
   let lowerClass := rankLowerPoint γ

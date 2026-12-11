@@ -3,6 +3,8 @@ public import Turing.SetTheory.Classes.SequenceInsert
 public import Turing.SetTheory.Classes.FoundationFormulaAppend
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion (sequenceFromFunction)
 namespace Turing.SetTheory.Classes.WordInsert
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Recursion

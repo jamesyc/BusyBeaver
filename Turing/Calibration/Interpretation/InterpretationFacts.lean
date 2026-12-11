@@ -1,7 +1,10 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.Calibration.Filters.ModelRecovery
 public import Turing.SetTheory.Classes.ActiveSets
 public import Turing.Calibration.Interpretation.ReadFilterArithmetic
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Calibration
@@ -27,7 +30,7 @@ theorem graphTheory_reads {A : Type} [Nonempty A] [structure' : Tarski.Structure
   let env := fun _ : Nat => Classical.choice inhabited
   have zfc : Turing.Logic.FirstOrder.ZFCModel C.mem := membership ▸ N.recovered_zfc
   obtain ⟨w,omega⟩ := zfc.omega env
-  let domain : OmegaDomain (ClassAxioms.from_ordinary zfc) inhabited := ⟨w,omega⟩
+  let domain : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inhabited := ⟨w,omega⟩
   obtain ⟨default,_⟩ := C.asPoint_onto (env 0)
   refine ⟨domain.Points,inferInstance,readValue C domain,fun e => ?_⟩
   have semantics := reads_filter_arithmetic C domain e default

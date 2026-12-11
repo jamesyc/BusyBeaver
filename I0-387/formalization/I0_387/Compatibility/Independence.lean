@@ -1,4 +1,5 @@
 module
+public import Turing.Theory.I0.ZFC
 public import I0_387.Statement
 public import I0_387.Compatibility.Model
 public import Turing.SetTheory.Omega.ProofTransport
@@ -8,12 +9,12 @@ public import Turing.SetTheory.Omega.ProofTransport
 namespace I0_387.Standalone
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.Theory.I0 (zfcI0 i0SetAxiom)
+open Turing.Theory.I0 (zfcI0 properUltrapowerSentence)
 open I0451.Logic (NamedFormula)
 open I0451.Standalone
 open Turing.OmegaInterpretation
 
-attribute [local irreducible] i0SetAxiom
+attribute [local irreducible] properUltrapowerSentence
 
 theorem models_iff {V : Type} [SetStructure V] [Nonempty V] :
     Models (fun (x y : V) => x ∈ y) ↔ V↓[ℒₛₑₜ] ⊧* zfcI0 := by
@@ -25,7 +26,7 @@ theorem models_iff {V : Type} [SetStructure V] [Nonempty V] :
     · change σ = Axiom.choice at choice
       subst σ
       exact choice_iff.mp ac
-    · change σ = i0SetAxiom at rank
+    · change σ = properUltrapowerSentence at rank
       subst σ
       let env : Nat → V := fun _ => Classical.arbitrary V
       exact (ofFoundationSentence_eval _ env).mp (i0 env)

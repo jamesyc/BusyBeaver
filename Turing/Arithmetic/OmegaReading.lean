@@ -1,6 +1,8 @@
 module
 public import Turing.Arithmetic.TranslateFormula
 public import Turing.Logic.NameMap
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -86,17 +88,17 @@ open Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 def expandedArithmeticReading {V : Type} (φ : ArithmeticSentence) : Expanded.Formula V :=
-  .ex (.and (applyTemplate (SetFormula.omegaSet 0) 1 (fun _ => .variable 0))
+  .ex (.and (applyTemplate (UncheckedSetFormula.omegaSet 0) 1 (fun _ => .variable 0))
     (translateFormula φ (.variable 0) Fin.elim0 Empty.elim))
 
 /-- Relativize an arithmetic sentence to the natural numbers of a
 membership structure. The resulting source formula is parameter-free. -/
-def readArithmetic (φ : ArithmeticSentence) : Turing.Logic.FirstOrder.Formula :=
+def readArithmetic (φ : ArithmeticSentence) : Turing.Logic.Membership.Formula :=
   (expandedArithmeticReading (V := Empty) φ).lower Empty.elim 0
 
 theorem expandedArithmeticReading_scope {V : Type} (φ : ArithmeticSentence) :
     Expanded.Bound (expandedArithmeticReading (V := V) φ) 0 :=
-  ⟨applyTemplate_scope _ (SetFormula.scope_omega (Nat.zero_lt_succ 0)) _
+  ⟨applyTemplate_scope _ (UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)) _
       (fun _ _ => Nat.zero_lt_succ _),
     translateFormula_scope φ (Nat.zero_lt_succ _) (fun i => i.elim0) (fun i => i.elim)⟩
 
@@ -119,7 +121,7 @@ theorem readArithmetic_eval {V : Type} {E : V → V → Prop}
     {base : Prop} [GuardedArithmeticBase E base]
     {h : GuardedArithmeticModel E (fun _ _ => False) base} {inhabited : Nonempty V} (D : OmegaDomain h inhabited)
     (φ : ArithmeticSentence) (env : Nat → V) :
-    Turing.Logic.FirstOrder.eval E (readArithmetic φ) env ↔ φ.Evalb (![] : Fin 0 → D.Points) := by
+    Turing.Logic.Membership.eval E (readArithmetic φ) env ↔ φ.Evalb (![] : Fin 0 → D.Points) := by
   let syntax' : Expanded.Formula V := expandedArithmeticReading φ
   have expanded := expandedArithmeticReading_map (V := V) φ
   have pure : syntax'.names = [] := by
@@ -137,10 +139,10 @@ theorem readArithmetic_eval {V : Type} {E : V → V → Prop}
   refine (Expanded.lower_eval E (fun _ => 0) syntax' (expandedArithmeticReading_scope φ)
     env env (fun _ h => by omega) (fun v hm => by rw [pure] at hm; exact (List.not_mem_nil hm).elim)).trans ?_
   have meaning (w : V) : Expanded.eval E (fun _ _ => False)
-      (applyTemplate (SetFormula.omegaSet 0) 1 (fun _ => .variable 0)) (pushValue env w) ↔
-      Internal.Omega E w :=
-    (applyTemplate_eval _ (SetFormula.scope_omega (Nat.zero_lt_succ 0)) _ _).trans
-      (SetFormula.holds_omegaSet (Nat.zero_lt_succ 0))
+      (applyTemplate (UncheckedSetFormula.omegaSet 0) 1 (fun _ => .variable 0)) (pushValue env w) ↔
+      Turing.SetTheory.Arithmetic.Omega E w :=
+    (applyTemplate_eval _ (UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)) _ _).trans
+      (UncheckedSetFormula.holds_omegaSet (Nat.zero_lt_succ 0))
   have arithmetic : Expanded.eval E (fun _ _ => False)
       (translateFormula φ (.variable 0) Fin.elim0 Empty.elim) (pushValue env D.omega) ↔
       φ.Evalb (![] : Fin 0 → D.Points) :=

@@ -1,12 +1,17 @@
 module
 public import Turing.SetTheory.Embeddings.SetGraph
-public import Turing.Theory.I3.Model
+public import Turing.Theory.I3.NamedModels
+
+open Turing.Logic.Membership
 
 @[expose] public section
+
+open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder.Internal
+open Turing.SetTheory.Arithmetic
 open Turing.SetTheory.Embeddings
 
 variable {V : Type u} {E : V → V → Prop}
@@ -17,7 +22,7 @@ structure Witness (E : V → V → Prop) (w height stage graph : V) : Prop where
   limit : Inductive E height
   mapping : FunctionInto E graph stage stage
   moved : ∃ x y, E x stage ∧ E y stage ∧ At E graph x y ∧ x ≠ y
-  elementary : ElementaryOnRank E w stage graph
+  elementary : InternallyElementaryOn E w stage graph
 
 variable {w height stage graph : V}
 

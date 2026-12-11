@@ -6,7 +6,7 @@ public import Turing.ClassicalProof.Arithmetic.Internal.Hilbert
 namespace Turing.Calculus.CGB2.Proof.Logic
 open Turing.ClassicalProof.Arithmetic
 open Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.Calculus.SevenHead.Generic
 
 variable {M : Type} [PAStructure M] [PAModel M]

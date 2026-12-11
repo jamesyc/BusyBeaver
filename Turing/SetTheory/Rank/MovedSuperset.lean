@@ -101,7 +101,7 @@ private theorem complement_at_limit (γ : Ordinal V) (closed : SuccClosed γ)
   let high := max α β
   have below : high < γ := max_lt_iff.mpr ⟨aBelow, bBelow⟩
   have xIn : x ∈ cumulativeLevel (high.succ : V) := by
-    rw [level_succ, mem_power_iff]
+    rw [Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact subset_trans atA (cumulativeLevel_mono (le_max_left α β))
   have covers : cumulativeLevel (γ : V) ⊆ cumulativeLevel (high.succ : V) := by
     intro w hw
@@ -126,9 +126,9 @@ theorem exists_moved_superset_of_rank_embedding (γ : Ordinal V) {g : V}
   let D := cumulativeLevel (γ.succ.succ : V)
   let R := cumulativeLevel (γ.succ : V)
   let W := cumulativeLevel (γ : V)
-  have DPower : D = ℘ R := level_succ γ.succ
-  have RPower : R = ℘ W := level_succ γ
-  have transitive : IsTransitive D := level_transitive γ.succ.succ
+  have DPower : D = ℘ R := Turing.SetTheory.Rank.level_succ γ.succ
+  have RPower : R = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   let f := graphMap fn
   let Rpoint : StagePoint D := ⟨R, DPower.symm ▸ self_mem_power R⟩
   have Rfixed : f Rpoint = Rpoint := graphMap_fixes_previous_level γ fn preserves Rpoint.property
@@ -147,7 +147,7 @@ theorem exists_moved_superset_of_rank_embedding (γ : Ordinal V) {g : V}
       have outside : deleted ∉ W := by
         rcases succ_or_closed γ with ⟨η, top⟩ | closed
         · let F := cumulativeLevel (η : V)
-          have power : W = ℘ F := by simpa only [W, top] using level_succ η
+          have power : W = ℘ F := by simpa only [W, top] using Turing.SetTheory.Rank.level_succ η
           have FIn : F ∈ W := power.symm ▸ self_mem_power F
           let marker : StagePoint D := ⟨F, transitive.transitive _ Wpoint.property _ FIn⟩
           have markerUnion : F = ⋃ˢ W := by rw [power, union_powerset]

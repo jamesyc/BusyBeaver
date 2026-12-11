@@ -17,12 +17,12 @@ set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
 open TreeData Turing
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.Calculus.CGB2
 
 /-- A counted loop is proved from its zero exit and the two phases of one
 iteration. The arithmetic induction is shared independently of register layout. -/
-private theorem subExecNat_countdown {n : Nat} {l r : DAGTree registerCount}
+private theorem subExecNat_countdown {n : Nat} {l r : ProgramTree registerCount}
     (state : Nat → Nat → (Fin registerCount → Nat)) (fuel acc : Nat)
     (zero : ∀ a, SubExecNat l (state 0 a) (.brk 1) (state 0 a))
     (left : ∀ n a, SubExecNat l (state (n + 1) a) .norm (state n a))

@@ -5,6 +5,8 @@ public import Turing.SetTheory.Coding.FormulaWordConstructors
 public import Turing.SetTheory.Coding.SetSequenceConcat
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion (functionFromRelation)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

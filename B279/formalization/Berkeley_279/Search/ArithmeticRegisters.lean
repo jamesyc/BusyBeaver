@@ -13,11 +13,11 @@ set_option maxHeartbeats 4000000
 namespace Berkeley_279.Search.ArithmeticTree
 open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (DAGTree DAGPrim)
-open Turing.ModelMachine.Sigma1
+open Turing.RegisterMachine (ProgramTree DAGPrim)
+open Turing.Arithmetic.Model
 open Turing.ModelMachine.VMCorrectness (RMProg)
 open Berkeley_279.Search.TreeData
 
-abbrev arithmeticProgram : RMProg registerCount registerDAG.size := registerDAG.program id
+abbrev arithmeticProgram : RMProg registerCount registerDAG.size := registerDAG.programWithFallback id (fun _ => .halt)
 
 end Berkeley_279.Search.ArithmeticTree

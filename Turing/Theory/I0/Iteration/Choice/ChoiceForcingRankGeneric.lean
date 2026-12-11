@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundClosure
 public import Turing.SetTheory.Forcing.Rank.ValueMapsGeneric
 
 public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.MembershipEndEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory.Forcing
@@ -119,7 +121,7 @@ of an element of that rank is itself in the rank. -/
 @[expose] def rankInclusion (height : Ordinal V) : MembershipEndEmbedding (RankGround.Points height) V := by
   exact { toFun := Subtype.val
           inj' := Subtype.val_injective
-          mem_image := fun y x => ⟨fun h => ⟨⟨y,(RankStage.level_transitive height).transitive _ x.property _ h⟩,h,rfl⟩,
+          mem_image := fun y x => ⟨fun h => ⟨⟨y,(Turing.SetTheory.Rank.level_transitive height).transitive _ x.property _ h⟩,h,rfl⟩,
             fun ⟨_,h,eq⟩ => eq.symm ▸ h⟩ }
 
 theorem rankInclusion_subsets (height : Ordinal V) (Q : RankGround.Points height) :

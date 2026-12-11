@@ -2,6 +2,8 @@ module
 public import Turing.Arithmetic.OmegaOperations
 public import Turing.Arithmetic.OmegaContext
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing
@@ -16,14 +18,14 @@ variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBas
 /-- The natural numbers of an ordinary or expanded membership model. -/
 structure OmegaDomain (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) where
   omega : V
-  specification : Internal.Omega E omega
+  specification : Turing.SetTheory.Arithmetic.Omega E omega
 
 namespace OmegaDomain
 
-/-- Construct the natural-number domain using the model's ZF infinity axiom. -/
+/-- Construct the natural-number domain from the base's supplied existence capability. -/
 noncomputable def ofModel (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
     OmegaDomain L inhabited :=
-  let omega := L.zf.omega (fun _ => Classical.choice inhabited)
+  let omega := GuardedArithmeticBase.omega_exists L.ordinary inhabited
   ⟨Classical.choose omega, Classical.choose_spec omega⟩
 
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
@@ -58,19 +60,19 @@ noncomputable def numeral (n : Nat) : D.Points :=
 
 theorem zero_value : (0 : D.Points).val = (K).empty := rfl
 
-theorem add_value (a b : D.Points) : Internal.Add E a.val b.val (a+b).val :=
+theorem add_value (a b : D.Points) : Turing.SetTheory.Arithmetic.Add E a.val b.val (a+b).val :=
   Classical.choose_spec ((K).add_total D.specification a.property b.property)
 
-theorem mul_value (a b : D.Points) : Internal.Mul E a.val b.val (a*b).val :=
+theorem mul_value (a b : D.Points) : Turing.SetTheory.Arithmetic.Mul E a.val b.val (a*b).val :=
   Classical.choose_spec ((K).mul_total D.specification a.property b.property)
 
 theorem add_result (a b : D.Points) (c : V) :
-    Internal.Add E a.val b.val c ↔ c = (a+b).val :=
+    Turing.SetTheory.Arithmetic.Add E a.val b.val c ↔ c = (a+b).val :=
   ⟨fun h => (K).add_unique D.specification h (D.add_value a b),
     fun h => h.symm ▸ D.add_value a b⟩
 
 theorem mul_result (a b : D.Points) (c : V) :
-    Internal.Mul E a.val b.val c ↔ c = (a*b).val :=
+    Turing.SetTheory.Arithmetic.Mul E a.val b.val c ↔ c = (a*b).val :=
   ⟨fun h => (K).mul_unique D.specification h (D.mul_value a b),
     fun h => h.symm ▸ D.mul_value a b⟩
 

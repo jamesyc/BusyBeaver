@@ -1,12 +1,16 @@
 module
-public import Turing.Theory.ZF.Foundation.Syntax.ToSource
-public import Turing.Theory.ZF.Source.Derived.Conjunction
+public import Turing.Logic.Membership.Foundation.Syntax.ToSource
+public import Turing.Logic.Membership.Derived.Conjunction
+
+open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge
+open Turing.Logic.Membership
+open Turing.Logic.Membership.Foundation
 open FFL.FirstOrder
 
 /-- All helpers are derivations in the actual source ND, not semantic lemmas. -/
-theorem nd_or_monotone {Γ : Context} {p p' q q' : Turing.SetTheory.Representation.Formula}
+theorem nd_or_monotone {Γ : Context} {p p' q q' : Turing.Logic.Membership.Formula}
  (hp : ND (.seq Γ (.imp p p'))) (hq : ND (.seq Γ (.imp q q'))) :
  ND (.seq Γ (.imp (.or p q) (.or p' q'))) := by
  apply ND.ii
@@ -15,18 +19,18 @@ theorem nd_or_monotone {Γ : Context} {p p' q q' : Turing.SetTheory.Representati
  · exact ND.di1 (ND.ie hp.weaken_cons.weaken_cons (ND.ctx (by simp)))
  · exact ND.di2 (ND.ie hq.weaken_cons.weaken_cons (ND.ctx (by simp)))
 
-theorem or_equiv {Γ : Context} {p p' q q' : Turing.SetTheory.Representation.Formula}
+theorem or_equiv {Γ : Context} {p p' q q' : Turing.Logic.Membership.Formula}
  (hp : NDEquiv Γ p p') (hq : NDEquiv Γ q q') : NDEquiv Γ (.or p q) (.or p' q') :=
  ⟨nd_or_monotone hp.1 hq.1,nd_or_monotone hp.2 hq.2⟩
 
-theorem double_neg_equiv (Γ : Context) (p : Turing.SetTheory.Representation.Formula) :
+theorem double_neg_equiv (Γ : Context) (p : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.imp (.imp p .bot) .bot) p := by
  constructor
  · exact nd_double_negation Γ p
  · apply ND.ii; apply ND.ii
    exact ND.ie (a := p) (ND.ctx (by simp)) (ND.ctx (by simp))
 
-theorem neg_and_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Formula) :
+theorem neg_and_equiv (Γ : Context) (p q : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.or (.imp p .bot) (.imp q .bot)) (.imp (.and p q) .bot) := by
  constructor
  · apply ND.ii; apply ND.ii
@@ -47,7 +51,7 @@ theorem neg_and_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Form
      apply ND.ii
      exact ND.ie (a := .or (.imp p .bot) (.imp q .bot)) (ND.ctx (by simp)) (ND.di2 (ND.ctx (by simp)))
 
-theorem neg_or_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Formula) :
+theorem neg_or_equiv (Γ : Context) (p q : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.and (.imp p .bot) (.imp q .bot)) (.imp (.or p q) .bot) := by
  constructor
  · apply ND.ii; apply ND.ii
@@ -62,12 +66,12 @@ theorem neg_or_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Formu
    · apply ND.ii
      exact ND.ie (a := .or p q) (ND.ctx (by simp)) (ND.di2 (ND.ctx (by simp)))
 
-theorem neg_all_equiv (Γ : Context) (p : Turing.SetTheory.Representation.Formula) :
+theorem neg_all_equiv (Γ : Context) (p : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.ex (.imp p .bot)) (.imp (.all p) .bot) :=
  (NDEquiv.ex_encoding Γ (.imp p .bot)).trans
    ((NDEquiv.all (double_neg_equiv (shiftContext Γ) p)).imp (NDEquiv.refl Γ .bot))
 
-theorem neg_ex_equiv (Γ : Context) (p : Turing.SetTheory.Representation.Formula) :
+theorem neg_ex_equiv (Γ : Context) (p : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.all (.imp p .bot)) (.imp (.ex p) .bot) :=
  (((NDEquiv.ex_encoding Γ p).imp (NDEquiv.refl Γ .bot)).trans
    (double_neg_equiv Γ (.all (.imp p .bot)))).symm
@@ -77,7 +81,7 @@ theorem neg_truth_equiv (Γ : Context) :
  constructor
  · apply ND.ii; exact ND.exp (ND.ctx (by simp))
  · apply ND.ii
-   exact ND.ie (ND.ctx (by simp)) (nd_truth _)
+   exact ND.ie (ND.ctx (by simp)) (ND.truth _)
 
 /-- Foundation's actual NNF negation translates to source implication-to-bot.
 The recursion is on the real pinned Semiformula type, with quantifier cases
@@ -102,7 +106,7 @@ theorem toSource_neg_equiv (Γ : Context) {n : Nat}
 
 /-- Foundation's implication is NNF disjunction, not the source implication
 constructor. This is the actual proof-level connection needed by imported axioms. -/
-theorem arrow_equiv (Γ : Context) (p q : Turing.SetTheory.Representation.Formula) :
+theorem arrow_equiv (Γ : Context) (p q : Turing.Logic.Membership.Formula) :
  NDEquiv Γ (.or (.imp p .bot) q) (.imp p q) := by
  constructor
  · apply ND.ii; apply ND.ii

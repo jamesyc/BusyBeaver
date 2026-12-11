@@ -1,12 +1,13 @@
 module
 public import Turing.Search.Arithmetic.TokenConsumption
 public import Turing.Calculus.GuardedEquations.Search.Model.ModelScanTotal
+
+open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
 open Turing.Equations Turing.Compiler
-open Turing.Equations.Arithmetic (Chain)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

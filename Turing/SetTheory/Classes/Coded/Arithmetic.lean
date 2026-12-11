@@ -3,7 +3,9 @@ public import Turing.SetTheory.Classes.Coded.Basic
 public import Turing.SetTheory.Omega.TransitiveSubtype
 
 public section
-namespace Turing.Theory.I0.Iteration.RelativeHierarchy
+
+open Turing.SetTheory
+namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.ZFModel
 open Turing.OmegaInterpretation (arithmeticTranslation)
@@ -16,4 +18,4 @@ theorem arithmetic_iff (φ : ArithmeticSentence) :
   Turing.OmegaInterpretation.subtype_arithmetic_iff (P := RelativeConstructible X)
     (fun {_ _} ha hb => class_mem ha hb) (fun _ _ => Iff.rfl) φ
 
-end Turing.Theory.I0.Iteration.RelativeHierarchy
+end Turing.SetTheory.RelativeHierarchy

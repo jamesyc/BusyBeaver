@@ -1,6 +1,5 @@
 module
 public import Foundation.FirstOrder.SetTheory.FunctionSet
-public import Foundation.FirstOrder.SetTheory.ZF.ZF
 
 /-! First-order formulas for ordered-pair lookup and function-set membership. -/
 @[expose] public section
@@ -21,7 +20,7 @@ def composeDef : SetTheorySemisentence 3 :=
 
 section
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 theorem at_defines :
     Defined (fun v : Fin 3 → V => ⟨v 1, v 2⟩ₖ ∈ v 0) atDef :=

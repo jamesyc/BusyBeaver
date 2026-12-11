@@ -3,12 +3,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterCuts
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankQuotient
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (height : Ordinal V) [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -18,7 +23,7 @@ private theorem rank_graph_reads (p i : Points height) :
     (p ∈ range p ^ i → ∀ k ∈ i, (value p k).val = value p.val k.val ∧
       (coordinate p k).val = coordinate p.val k.val) := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   have function : p ∈ range p ^ i ↔ p.val ∈ range p.val ^ i.val := by
@@ -46,7 +51,7 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
     (p : Points height) :
     Thread S C i.val p ↔ Thread T D i.val.val p.val := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := MembershipEndEmbedding.rankInclusion height
@@ -57,7 +62,7 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
     have bigFn := read.1.mp smallFn
     refine ⟨IsFunction.of_mem bigFn,domain_eq_of_mem_function bigFn,?_,?_⟩
     · intro k hk
-      let idx : Points height := ⟨k,(level_transitive height).transitive _ i.val.property _ hk⟩
+      let idx : Points height := ⟨k,(Turing.SetTheory.Rank.level_transitive height).transitive _ i.val.property _ hk⟩
       have same := (read.2 smallFn idx hk).2
       change coordinate p.val idx.val ∈ value T idx.val
       rw [← same,← steps idx hk]
@@ -68,7 +73,7 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
       have le : dc ≤ i := (class_subset_iff (P := U) d i.val).mpr fits
       obtain ⟨β,hβ,quiet⟩ := h.support d ((cuts dc le).mp hc) dc.ordinal le
       refine ⟨β.val,hβ,fun k hk late => ?_⟩
-      let idx : Points height := ⟨k,(level_transitive height).transitive _ d.property _ hk⟩
+      let idx : Points height := ⟨k,(Turing.SetTheory.Rank.level_transitive height).transitive _ d.property _ hk⟩
       rw [← (read.2 smallFn idx (le idx hk)).1]
       exact (congrArg e.toEmbedding (quiet idx hk late)).trans e.map_empty
   · intro h
@@ -85,7 +90,7 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
       let dc := oc.toOrdinal
       have bound := (class_subset_iff (P := U) c i.val).mp fit
       obtain ⟨β,hβ,quiet⟩ := h.support c.val ((cuts dc fit).mpr hc) (e.map_ordinal c oc) bound
-      let d : Points height := ⟨β,(level_transitive height).transitive _ c.property _ hβ⟩
+      let d : Points height := ⟨β,(Turing.SetTheory.Rank.level_transitive height).transitive _ c.property _ hβ⟩
       refine ⟨d,hβ,fun k hk late => e.toEmbedding.injective ?_⟩
       change (value p k).val = e.toEmbedding ∅
       rw [(read.2 smallFn k (fit k hk)).1,e.map_empty]
@@ -109,7 +114,7 @@ theorem rank_limit_order_agreement (i : Ordinal (Points height)) {S O C : Points
     intro p
     constructor
     · intro hp
-      let q : Points height := ⟨p,(level_transitive height).transitive _ (limitPoset S C i.val).property _ hp⟩
+      let q : Points height := ⟨p,(Turing.SetTheory.Rank.level_transitive height).transitive _ (limitPoset S C i.val).property _ hp⟩
       exact (cond q).mp hp
     · intro hp
       let q : Points height := ⟨p,small p hp⟩
@@ -135,7 +140,7 @@ theorem rank_limit_order_agreement (i : Ordinal (Points height)) {S O C : Points
       obtain ⟨p,hp,q,hq,rfl,valid⟩ := mem_limitOrder.mp hy
       rw [e.map_kpair]
       exact mem_limitOrder.mpr ⟨p.val,(cond p).mp hp,q.val,(cond q).mp hq,rfl,fun k hk => by
-        let t : Points height := ⟨k,(level_transitive height).transitive _ i.val.property _ hk⟩
+        let t : Points height := ⟨k,(Turing.SetTheory.Rank.level_transitive height).transitive _ i.val.property _ hk⟩
         exact (edge p q hp hq t hk).mp (valid t hk)⟩
     · intro hz
       obtain ⟨p,hp,q,hq,rfl,valid⟩ := mem_limitOrder.mp hz
@@ -150,7 +155,7 @@ theorem rank_limit_order_agreement (i : Ordinal (Points height)) {S O C : Points
 
 theorem outer_successor_columns_agreement (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {w : Points height} (seq : Seq w) (len : Ordinal (Points height)) (dom : domain w = len.val)
     (rows : ∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i))
     (k : Points height) (hk : k ∈ len.val) :
@@ -171,7 +176,7 @@ theorem outer_successor_columns_agreement (seed : Points height)
 order, top, and ordinal labels of its computed bounded rank history. -/
 theorem outer_prefix_agreement (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
-    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,ordinal_subset_level height _ hi⟩).val)
+    (atW : ∀ (i : V) (hi : i ∈ height.val), value W i = (scheduleRow seed ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val)
     {w : Points height} (seq : Seq w) (len : Ordinal (Points height)) (dom : domain w = len.val)
     (rows : ∀ i ∈ len.val, value w i = scheduleStep seed (w ↾ i))
     (i : Ordinal (Points height)) (hi : i < len)

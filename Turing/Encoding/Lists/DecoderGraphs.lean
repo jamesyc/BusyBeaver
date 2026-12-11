@@ -1,6 +1,11 @@
 module
 public import Turing.Encoding.Pairing.UnpairGraph
 public import Turing.Encoding.Arithmetic.UnaryGraphComposition
+
+open Turing.Arithmetic.Definability (compositionGraph unaryCompositionGraph_eval)
+
+open Turing.Arithmetic.Definability (compositionGraph graphValue graphValue_spec unaryCompositionGraph_eval)
+open Turing.Encoding.Pairing (exactCantorGraph modelCantor modelCantor_defined modelCantor_left_le modelCantor_right_le modelUnpairLeft modelUnpairLeft_nat modelUnpairLeft_pair modelUnpairRight modelUnpairRight_nat modelUnpairRight_pair modelUnpair_reconstruct unpairLeftGraph unpairLeftGraph_total unpairRightGraph unpairRightGraph_total)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -101,13 +106,3 @@ lemma ruleCons_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelListCons (M:=M)) li
  intro v; simp [listConsGraph,modelCantor_defined.iff,modelListCons])
 
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (predecessorGraph listHeadGraph listTailGraph listConsGraph predecessorGraph_eval
-   predecessorGraph_total modelListCons modelPredecessor modelListHead modelListTail
-   predecessorGraph_value modelPredecessor_succ modelPredecessor_of_pos listConsGraph_eval
-   modelListHead_cons modelListTail_cons modelList_reconstruct modelListHead_lt modelListTail_lt
-   predecessorGraph_nat listHeadGraph_eval listTailGraph_eval modelPredecessor_nat
-   modelListHead_nat modelListTail_nat ruleCons_defined)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

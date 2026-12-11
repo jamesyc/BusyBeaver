@@ -72,7 +72,7 @@ theorem verifyCandidate_complete (e : Equation) (reverse : Bool) (ctx : RawConte
     verifyCandidate e reverse ctx.parts.1.length (fun i => (σ i).encode)
       (ctx.fill (selected.1.toRaw σ)).encode (ctx.fill (selected.2.toRaw σ)).encode = true := by
   have hRead (i : Fin 3) : readTreePrefix (σ i).encode = some (σ i, 0) :=
-    readTree_complete (σ i) 0
+    readTreePrefix_complete (σ i) 0
   have valid : dictionaryValid e (fun i => (σ i).encode) = true := by
     unfold dictionaryValid
     apply List.all_eq_true.mpr
@@ -169,8 +169,8 @@ theorem numeric_acceptance_iff :
     obtain ⟨t, code, value⟩ := h.sound
     have eq : t = singleConstant .J := by
       have hCode : t.encode = (singleConstant .J).encode := code.trans rawCode_J.symm
-      have hRead := congrArg readTree hCode
-      simp only [RawTerm.encode, readTree_complete, Option.some.injEq, Prod.mk.injEq] at hRead
+      have hRead := congrArg readTreePrefix hCode
+      simp only [RawTerm.encode, readTreePrefix_complete, Option.some.injEq, Prod.mk.injEq] at hRead
       exact hRead.1
     apply Derives.complete
     intro A M models

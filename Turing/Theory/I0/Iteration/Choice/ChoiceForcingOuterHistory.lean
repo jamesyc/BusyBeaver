@@ -3,13 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankCanonicalAgreem
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleStages
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel cumulativeLevel_mono)
-open RankGround RankStage RankForcing RelativeHierarchy Turing.Theory.I0.Iteration OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -30,21 +33,21 @@ structure BoundedOuterPrefix (height : Ordinal V) [Nonempty (Points height)]
   width_eq : width.val.val = value (priorWidths W) k
   cutoff_eq : cutoff.val.val = value (priorCutoffs W) k
   supply : ∀ b ∈ height.val, ∃ μ : Ordinal V, b ∈ μ.val ∧ μ < height ∧
-    RankStatement.SuccClosed μ ∧ RegularLength μ.val ∧ conditions.val ∈ cumulativeLevel μ.val
+    Turing.SetTheory.Rank.SuccClosed μ ∧ RegularLength μ.val ∧ conditions.val ∈ cumulativeLevel μ.val
 
 /-- The single outer table is an actual History over the outer universe.
 Every row uses precisely the same canonical name as its rank-ground
 calculation. Widths remain positive on the entire outer domain. -/
 theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val)
     (seedRegular : RegularLength seed.val) (seedShort : ∀ t ∈ seed.val, HistoryChoice t)
     (seedIn : seed.val.val ∈ cumulativeLevel κ)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow seed.val ⟨i,ordinal_subset_level height _ hi⟩).val) :
+      value W i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val) :
     ∃ h : History (finalCuts W) (priorWidths W) (priorCutoffs W) height.val,
       h.graph = posets W ∧ ∀ k ∈ height.val,
         IsOrdinal (value (priorWidths W) k) ∧ (∅ : V) ∈ value (priorWidths W) k ∧
@@ -52,7 +55,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
           (limitOrder (posets h.graph) (orders h.graph) (finalCuts W) k) (topThread k)
           (value (priorWidths W) k) ∧ Nonempty (BoundedOuterPrefix height W k) := by
   let U (x : V) := x ∈ cumulativeLevel height.val
-  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
+  letI : TransitiveClass U := ⟨fun {_ _} hx hy => (Turing.SetTheory.Rank.level_transitive height).transitive _ hx _ hy,by unfold U; definability⟩
   letI : Nonempty (Subtype U) := inferInstanceAs (Nonempty (Points height))
   letI : (Subtype U)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   let e := MembershipEndEmbedding.rankInclusion height
@@ -66,7 +69,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
         IsOrdinal (value (priorWidths W) k) ∧ (∅ : V) ∈ value (priorWidths W) k ∧
         ForcesRegular (limitPoset S C k) (limitOrder S O C k) (topThread k) (value (priorWidths W) k) ∧
           Nonempty (BoundedOuterPrefix height W k) := by
-    let pt : Points height := ⟨k,ordinal_subset_level height _ hk⟩
+    let pt : Points height := ⟨k,Turing.SetTheory.Rank.ordinal_subset_level height _ hk⟩
     let i := ((class_ordinal_iff (P := U) pt).mpr (height.ordinal.of_mem hk)).toOrdinal
     let len := i.succ
     obtain ⟨w,sw,dom,rows,h,graph,valid⟩ := rank_schedule_total height elem orbit seq closed seed nat seedRegular seedShort len
@@ -95,7 +98,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
     have qInside : limitPoset S C k ∈ cumulativeLevel height.val :=
       cumulativeLevel_mono (le_of_lt (show μ < height from orbit.stages n hn)) _ qSmall
     obtain ⟨pEq,oEq,oneEq,γEq,δEq⟩ := outer_prefix_agreement height seed.val fn atW sw len dom rows i i.lt_succ
-      (fun p hp => (level_transitive height).transitive _ qInside _ hp)
+      (fun p hp => (Turing.SetTheory.Rank.level_transitive height).transitive _ qInside _ hp)
     let Q := limitPoset (posets (posets w)) (finalCuts w) i.val
     let o := limitOrder (posets (posets w)) (orders (posets w)) (finalCuts w) i.val
     let γ := value (priorWidths w) i.val
@@ -107,7 +110,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
     have qEq : Q.val = limitPoset S C k := pEq
     have rEq : o.val = limitOrder S O C k := oEq
     have supply (b : V) (bh : b ∈ height.val) : ∃ ν : Ordinal V, b ∈ ν.val ∧ ν < height ∧
-        RankStatement.SuccClosed ν ∧ RegularLength ν.val ∧ Q.val ∈ cumulativeLevel ν.val := by
+        Turing.SetTheory.Rank.SuccClosed ν ∧ RegularLength ν.val ∧ Q.val ∈ cumulativeLevel ν.val := by
       let b' := (height.ordinal.of_mem bh).toOrdinal
       let bound := max b' μ
       have low : bound < height := max_lt_iff.mpr ⟨bh,orbit.stages n hn⟩
@@ -193,14 +196,14 @@ Every row uses precisely the same canonical name as its rank-ground
 calculation. Widths remain positive on the entire outer domain. -/
 theorem outer_history (height : Ordinal V) {κ s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height.val κ s j) (seq : Seq s)
-    (closed : RankStatement.SuccClosed height)
+    (closed : Turing.SetTheory.Rank.SuccClosed height)
     [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed : Ordinal (Points height)) (nat : (ω : Points height) ⊆ seed.val)
     (seedRegular : RegularLength seed.val) (seedShort : ∀ t ∈ seed.val, HistoryChoice t)
     (seedIn : seed.val.val ∈ cumulativeLevel κ)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)
     (atW : ∀ (i : V) (hi : i ∈ height.val),
-      value W i = (scheduleRow seed.val ⟨i,ordinal_subset_level height _ hi⟩).val) :
+      value W i = (scheduleRow seed.val ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩).val) :
     ∃ h : History (finalCuts W) (priorWidths W) (priorCutoffs W) height.val,
       h.graph = posets W ∧ ∀ k ∈ height.val,
         IsOrdinal (value (priorWidths W) k) ∧ (∅ : V) ∈ value (priorWidths W) k ∧

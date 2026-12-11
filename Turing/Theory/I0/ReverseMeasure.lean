@@ -5,6 +5,8 @@ public import Turing.Theory.I0.ReverseRank
 /-! The measure on constructible subsets derived from a coded rank map. -/
 @[expose] public section
 
+open Turing.SetTheory.Rank (cumulativeLevel)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -35,8 +37,8 @@ theorem rank_derived_ultrafilter (γ : Ordinal V) {g seed : V}
   let X := cumulativeLevel γ.succ.val
   let D := cumulativeLevel γ.succ.succ.val
   let μ := rankDerivedMeasure X g seed
-  have shape : D = ℘ X := level_succ γ.succ
-  have trans := level_transitive γ.succ.succ
+  have shape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have trans := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   let P (a : V) (sub : a ⊆ X) : StagePoint D := ⟨a, shape.symm ▸ mem_power_iff.mpr sub⟩
   let C := P X (subset_refl X)
   let f := graphMap fn

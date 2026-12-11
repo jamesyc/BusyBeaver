@@ -12,7 +12,7 @@ universe u v w
 
 inductive Instruction (Reg : Type u) (Label : Type v) where
   | inc (reg : Reg) (next : Label)
-  | decNZ (reg : Reg) (ifZero ifPositive : Label)
+  | decNZ (reg : Reg) (zeroTarget positiveTarget : Label)
   | jmp (next : Label)
   | halt
   deriving DecidableEq, Repr

@@ -1,19 +1,21 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
-public import Turing.SetTheory.Classes.Coded.CofinalElementarity
+public import Turing.SetTheory.Classes.CofinalElementarity
 public import Turing.SetTheory.Classes.Coded.MapOperations
 public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open MembershipFormula (lower lower_eval toFormula toFormula_eval)
-open RelativeHierarchy
+open Turing.SetTheory.MembershipFormula (lower lower_eval toFormula toFormula_eval)
+open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -139,7 +141,7 @@ theorem Witness.classMap_graph {f a b : ConstructiblePoint X} (w : Witness heigh
 
 theorem Witness.classMap_function {f A B : ConstructiblePoint X} (w : Witness height κ W X U graph)
     (function : f ∈ B ^ A) : w.classMap f ∈ w.classMap B ^ w.classMap A :=
-  (SetTheoryMap.relation w.classMap_elementary I0Theory.functionGraph_defines ![f, B, A]).mp function
+  (SetTheoryMap.relation w.classMap_elementary Turing.SetTheory.Graphs.functionGraph_defines ![f, B, A]).mp function
 
 theorem Witness.classMap_subset {a b : ConstructiblePoint X} (w : Witness height κ W X U graph)
     (included : a ⊆ b) : w.classMap a ⊆ w.classMap b := by

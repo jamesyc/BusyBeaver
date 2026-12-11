@@ -1,6 +1,8 @@
 module
 public import I3_276.Compatibility.Statement
 public import I3_276.Statement
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace I3_276.Compatibility
@@ -55,11 +57,11 @@ theorem halts_iff :
       exact ⟨n, c, h, Option.map_eq_none_iff.mp ((step_toPacked c).trans stop)⟩
 
 private theorem numeral_iff {V : Type} (E : V → V → Prop) (n : Nat) (x : V) :
-    PalomarI3380.Logic.Internal.Numeral E n x ↔ Turing.Logic.FirstOrder.Internal.Numeral E n x := by
+    PalomarI3380.Logic.Internal.Numeral E n x ↔ Turing.SetTheory.Arithmetic.Numeral E n x := by
   induction n generalizing x with
   | zero => rfl
   | succ n ih =>
-    simp only [PalomarI3380.Logic.Internal.Numeral, Turing.Logic.FirstOrder.Internal.Numeral, ih]
+    simp only [PalomarI3380.Logic.Internal.Numeral, Turing.SetTheory.Arithmetic.Numeral, ih]
     rfl
 
 private theorem literalStep_iff {V : Type} (E : V → V → Prop) (q l r q' l' r' : V) :
@@ -68,7 +70,7 @@ private theorem literalStep_iff {V : Type} (E : V → V → Prop) (q l r q' l' r
   unfold I3_276.Internal.LiteralStep Shared.Internal.LiteralStep
   rw [show I3_276.literal = Shared.literal from rfl]
   simp only [PalomarI3380.Logic.Internal.Move, Turing.Logic.FirstOrder.Internal.Move,
-    PalomarI3380.Logic.Internal.BitCons, Turing.Logic.FirstOrder.Internal.BitCons, numeral_iff]
+    PalomarI3380.Logic.Internal.BitCons, Turing.SetTheory.Arithmetic.BitCons, numeral_iff]
   rfl
 
 set_option maxRecDepth 4096 in

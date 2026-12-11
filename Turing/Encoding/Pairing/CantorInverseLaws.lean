@@ -1,6 +1,8 @@
 module
 public import Turing.Encoding.Pairing.CantorGraph
 public import Mathlib.Tactic.Ring
+
+open Turing.Encoding.Pairing (exactCantorGraph exactCantorGraph_total modelCantor modelCantor_equation modelCantor_unique)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -79,10 +81,3 @@ lemma modelCantor_injective {a b c d : M} (h : modelCantor a b=modelCantor c d) 
  exact ⟨add_right_cancel hs,rfl⟩
 
 end Turing.Encoding.Pairing
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Pairing
-  (modelCantor_defined modelCantor_definable modelCantor_zero modelCantor_next_diagonal
-   modelCantor_next_axis modelCantor_surjective triangular_next modelCantor_sum_lt
-   modelCantor_injective)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

@@ -4,10 +4,12 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Reduction
 public import Turing.SetTheory.Forcing.CheckEmbedding
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Forcing MembershipFormula
+open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage domainMem)
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -54,7 +56,7 @@ theorem descend_reflected_bad_stage (j : MembershipEndEmbedding V M)
     ∃ α : Ordinal V, StageHasBadRule W C γ (relativeConstructibleStage C α.val) := by
   obtain ⟨ξ,bad⟩ := found
   obtain ⟨α,idx⟩ := ordinals ξ
-  rw [← idx,← Turing.Theory.I0.Iteration.RelativeHierarchy.map_codedStage j C transitive α] at bad
+  rw [← idx,← Turing.SetTheory.RelativeHierarchy.map_codedStage j C transitive α] at bad
   exact ⟨α,(check_bad_stage_iff j _ _ _ _).mp bad⟩
 
 end Turing.Theory.I0.Iteration.InverseReflection

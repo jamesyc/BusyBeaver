@@ -58,45 +58,45 @@ theorem step {table : Table} {start finish : V}
   ⟨1, by simpa only [zero_add, trace_zero, moved] using trace_succ table (0 : V) start⟩
 
 theorem right {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write true t) (l r : V) :
+    (edge : row table q read = transitionCode write true t) (l r : V) :
     ModelReaches table (modelConfig q l (modelPush read r))
       (modelConfig t (modelPush write l) r) :=
   .step (model_step_right edge l r)
 
 theorem left {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (a : Bool) (l r : V) :
+    (edge : row table q read = transitionCode write false t) (a : Bool) (l r : V) :
     ModelReaches table (modelConfig q (modelPush a l) (modelPush read r))
       (modelConfig t l (modelPush a (modelPush write r))) :=
   .step (model_step_left edge a l r)
 
 theorem enterLeft {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (l r : V) :
+    (edge : row table q read = transitionCode write false t) (l r : V) :
     ModelReaches table (modelConfig q l (modelPush read r))
       (modelFromLeft t l (modelPush write r)) :=
   .step (model_move_left edge l r)
 
 theorem moveLeft {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write false t) (l r : V) :
+    (edge : row table q read = transitionCode write false t) (l r : V) :
     ModelReaches table (modelFromLeft q (modelPush read l) r)
       (modelFromLeft t l (modelPush write r)) := by
   rw [modelFromLeft_push]
   exact enterLeft edge l r
 
 theorem leaveLeft {table : Table} {q t : Nat} {read write : Bool}
-    (edge : row table q read = transition write true t) (l r : V) :
+    (edge : row table q read = transitionCode write true t) (l r : V) :
     ModelReaches table (modelFromLeft q (modelPush read l) r)
       (modelConfig t (modelPush write l) r) := by
   rw [modelFromLeft_push]
   exact right edge l r
 
 theorem scanRight {table : Table} {q : Nat} {read write : Bool}
-    (edge : row table q read = transition write true q) (n l r : V) :
+    (edge : row table q read = transitionCode write true q) (n l r : V) :
     ModelReaches table (modelConfig q l (modelRepeat read n r))
       (modelConfig q (modelRepeat write n l) r) :=
   ⟨n, model_scan_right edge n l r⟩
 
 theorem scanLeft {table : Table} {q : Nat} {read write : Bool}
-    (edge : row table q read = transition write false q) (n l r : V) :
+    (edge : row table q read = transitionCode write false q) (n l r : V) :
     ModelReaches table (modelFromLeft q (modelRepeat read n l) r)
       (modelFromLeft q l (modelRepeat write n r)) :=
   ⟨n, model_scan_left edge n l r⟩

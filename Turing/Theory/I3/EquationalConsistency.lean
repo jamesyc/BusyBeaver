@@ -3,13 +3,17 @@ public import Turing.Equations.EquationModelLaws
 public import Turing.Theory.I3.RecoveredModel
 public import Turing.Theory.I3.Completeness
 public import Turing.Theory.I3.ChoiceSetup
+
+open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.Theory.I3
 
 open Turing
 
 namespace Turing.Equations
 
-open Turing.Theory.I3 Turing.Logic.FirstOrder Expanded Turing.SquareRepresentation.SetContext
+open Turing.Theory.I3 Turing.Logic.FirstOrder Expanded Turing.SquareRepresentation.SetContextWithChoice
 
 /-- A countable model of ZFC + I3 yields the class algebra in which the
 native equations hold and the domain differs from the embedding. -/

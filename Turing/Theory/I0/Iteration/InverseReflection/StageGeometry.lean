@@ -3,11 +3,16 @@ public import Turing.Theory.I0.Iteration.InverseReflection.LocalRoot
 public import Turing.Theory.I0.Iteration.InverseReflection.Sequence
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary mem_universe at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Pt" => Subtype P
@@ -21,7 +26,7 @@ theorem reserve_rank_geometry (height : Ordinal V) (w c : Pt)
   have has (a : Ordinal V) (le : a ≤ height) : P a.val := by
     apply TransitiveClass.mem c.property
     rw [power,mem_power_iff,lower]
-    exact subset_trans le (RankStage.ordinal_subset_level height)
+    exact subset_trans le (Turing.SetTheory.Rank.ordinal_subset_level height)
   constructor
   · apply Subtype.ext
     apply mem_ext_iff.mpr

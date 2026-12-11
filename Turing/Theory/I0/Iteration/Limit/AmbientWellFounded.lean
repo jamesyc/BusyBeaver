@@ -4,11 +4,14 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientModel
 public import Turing.Theory.I0.Iteration.Limit.BadLevelTransport
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy CollapseRecursion
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage cumulativeLevel mem_cumulativeLevel)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def FixedOrdinalHull (X history : V) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (a s : ConstructiblePoint X) : Prop :=
@@ -16,7 +19,7 @@ private def FixedOrdinalHull (X history : V) [(ConstructiblePoint X)↓[ℒₛ�
 
 section Iteration
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each

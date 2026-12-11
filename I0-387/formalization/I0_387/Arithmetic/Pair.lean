@@ -2,6 +2,8 @@ module
 public import I0_387.Arithmetic.Loops
 public import Turing.Encoding.Pairing.ModelDecode
 
+open Turing.RegisterMachine (write)
+
 /-! The seven-row Cantor pairing loop. The conservation argument is the
 model-valued invariant used in upstream ArithmeticPair, with the literal
 387 trace interpreter and no dependence on the 469 register layout. -/
@@ -13,18 +15,18 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-structure PairRows (p : Program Nat) (entry exit a b out : Nat) where
+structure PairRows (p : Program Nat Nat) (entry exit a b out : Nat) where
   first : Nat
   second : Nat
   test : Nat
   move : Nat
   credit : Nat
   finish : Nat
-  debit : p entry = some (.dec b first test)
+  debit : p entry = some (.dec b test first)
   incA : p first = some (.inc a second)
   incOut : p second = some (.inc out entry)
-  guard : p test = some (.dec a move exit)
-  transfer : p move = some (.dec a credit finish)
+  guard : p test = some (.dec a exit move)
+  transfer : p move = some (.dec a finish credit)
   back : p credit = some (.inc b move)
   bump : p finish = some (.inc out entry)
 
@@ -43,7 +45,7 @@ private theorem zero_case_defined (x : V) (f : V → V) (defined : 𝚺ᴬ₁-Fu
   definability
 
 set_option maxHeartbeats 600000 in
-theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat}
+theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
     {start : V} {s : Store V} {entry exit a b out : Nat}
     (h : At nodes start entry s) (rows : PairRows p entry exit a b out)

@@ -3,10 +3,15 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectedLevels
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleGrowth
 
 public section
+
+open Turing.SetTheory.Graphs (function_value_entry)
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel pair_components_in)
+open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,8 +23,8 @@ theorem direct_thread_prefix {steps cuts p : V} (κ : Ordinal V) (direct : κ.va
   classical
   have t := mem_limit.mp legal
   obtain ⟨b,hb,empty⟩ := t.support κ.val direct κ.ordinal (subset_refl _)
-  have coord := (RankStage.level_transitive κ).transitive _ (rows b hb) _ (t.legal b hb)
-  have small := (pair_components_in (RankStage.level_transitive κ) (show (⟨p ↾ b,value p b⟩ₖ : V) ∈ cumulativeLevel κ.val from coord)).1
+  have coord := (Turing.SetTheory.Rank.level_transitive κ).transitive _ (rows b hb) _ (t.legal b hb)
+  have small := (pair_components_in (Turing.SetTheory.Rank.level_transitive κ) (show (⟨p ↾ b,value p b⟩ₖ : V) ∈ cumulativeLevel κ.val from coord)).1
   refine ⟨b,hb,small,mem_ext_iff.mpr fun z => ?_⟩
   letI := t.fn
   constructor

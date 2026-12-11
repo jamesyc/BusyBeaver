@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Order.Hartogs
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
@@ -11,7 +13,7 @@ open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 def Unused (a graph remaining : V) : Prop :=
-  ∀ x, N.mem x remaining ↔ N.mem x a ∧ ¬∃ i, Internal.At N.mem graph i x
+  ∀ x, N.mem x remaining ↔ N.mem x a ∧ ¬∃ i, Turing.SetTheory.Arithmetic.At N.mem graph i x
 
 theorem unused_exists (a graph : V) : ∃ remaining, N.Unused a graph remaining :=
   ⟨N.difference a (N.range graph), fun _ =>
@@ -21,10 +23,10 @@ theorem unused_unique {a graph b c : V} (hb : N.Unused a graph b) (hc : N.Unused
   N.ext b c fun x => (hb x).trans (hc x).symm
 
 def SelectStep (key : V) (_ : V) (graph value : V) : Prop :=
-  ∃ a chooser remaining, Internal.OrderedPair N.mem a chooser key ∧
+  ∃ a chooser remaining, Turing.SetTheory.Arithmetic.OrderedPair N.mem a chooser key ∧
     N.Unused a graph remaining ∧
-    ((N.NonemptySet remaining ∧ Internal.At N.mem chooser remaining value) ∨
-      (Internal.Empty N.mem remaining ∧ Internal.Empty N.mem value))
+    ((N.NonemptySet remaining ∧ Turing.SetTheory.Arithmetic.At N.mem chooser remaining value) ∨
+      (Turing.SetTheory.Arithmetic.Empty N.mem remaining ∧ Turing.SetTheory.Arithmetic.Empty N.mem value))
 
 private theorem selection_definable : Definable.Relation4 N (N.SelectStep) := by
   intro n i _ k l hi _ hk hl
@@ -45,13 +47,13 @@ private theorem selection_definable : Definable.Relation4 N (N.SelectStep) := by
 
 private theorem chooser_exists (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) :
     ∃ chooser, ∀ a, N.Subset a X → N.NonemptySet a →
-      ∃ y, Internal.At N.mem chooser a y ∧ N.mem y a ∧
-        ∀ z, Internal.At N.mem chooser a z → z = y := by
+      ∃ y, Turing.SetTheory.Arithmetic.At N.mem chooser a y ∧ N.mem y a ∧
+        ∀ z, Turing.SetTheory.Arithmetic.At N.mem chooser a z → z = y := by
   let family := N.difference (N.power X) (N.singleton N.empty)
   have inhabited (a : V) (h : N.mem a family) : N.NonemptySet a := by
     apply Classical.byContradiction
     intro no
-    have empty : Internal.Empty N.mem a := fun x hx => no ⟨x, hx⟩
+    have empty : Turing.SetTheory.Arithmetic.Empty N.mem a := fun x hx => no ⟨x, hx⟩
     exact ((N.mem_difference _ _ _).mp h).2
       ((N.mem_singleton _ _).mpr ((N.empty_unique a).mp empty))
   obtain ⟨f, hf, picks⟩ := choice family inhabited
@@ -62,7 +64,7 @@ private theorem chooser_exists (choice : Turing.SetTheory.Membership.ChoiceFunct
   exact ⟨b, hb, picks a b inFamily hb, one⟩
 
 private def Saturated (X graph cut : V) : Prop :=
-  ∀ y, N.mem y X → ∃ x, N.mem x cut ∧ Internal.At N.mem graph x y
+  ∀ y, N.mem y X → ∃ x, N.mem x cut ∧ Turing.SetTheory.Arithmetic.At N.mem graph x y
 
 private theorem saturation_definable {n i j k : Nat} (hi : i < n) (hj : j < n) (hk : k < n) :
     N.square.Definable n (fun s => N.Saturated (s i) (s j) (s k)) :=
@@ -71,12 +73,12 @@ private theorem saturation_definable {n i j k : Nat} (hi : i < n) (hj : j < n) (
 
 /-- Internal Choice wellorders any set. Hartogs bounds the length of the
 recursion that repeatedly takes a selected unused element. -/
-theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) : ∃ r, N.WellOrderOn (Internal.At N.mem r) X := by
+theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) : ∃ r, N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) X := by
   classical
   obtain ⟨height, ordinal, noInjection⟩ := N.hartogs X
   obtain ⟨chooser, select⟩ := N.chooser_exists choice X
   let key := N.orderedPair X chooser
-  have unpack {x f : V} (h : Internal.OrderedPair N.mem x f key) : x = X ∧ f = chooser :=
+  have unpack {x f : V} (h : Turing.SetTheory.Arithmetic.OrderedPair N.mem x f key) : x = X ∧ f = chooser :=
     Internal.orderedPair_injective h (N.orderedPair_intro X chooser)
   have updateExists (x graph : V) : ∃ y, N.SelectStep key x graph y := by
     obtain ⟨remain, contents⟩ := N.unused_exists X graph
@@ -106,9 +108,9 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
       N.SelectStep, N.selection_definable, updateExists, updateUnique⟩
   obtain ⟨graph, sol⟩ := recursion.solution_exists
   let onGraph := sol.functionOn
-  have selection {x y : V} (hx : N.mem x height) (hy : Internal.At N.mem graph x y)
+  have selection {x y : V} (hx : N.mem x height) (hy : Turing.SetTheory.Arithmetic.At N.mem graph x y)
       (notDone : ¬N.Saturated X graph x) :
-      N.mem y X ∧ ∀ z, N.mem z x → ¬Internal.At N.mem graph z y := by
+      N.mem y X ∧ ∀ z, N.mem z x → ¬Turing.SetTheory.Arithmetic.At N.mem graph z y := by
     obtain ⟨cut, prior, item, hc, pres, atItem, update⟩ := sol.agrees x hx
     obtain ⟨w, _, unique⟩ := onGraph.1 x hx
     have same := (unique item atItem).trans (unique y hy).symm
@@ -131,7 +133,7 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
       intro z hz
       apply Classical.byContradiction
       intro missing
-      have absent : ¬∃ j, Internal.At N.mem prior j z := by
+      have absent : ¬∃ j, Turing.SetTheory.Arithmetic.At N.mem prior j z := by
         rintro ⟨j, hj⟩
         have hx := (N.restricts_value pres).mp hj
         exact missing ⟨j, hx.1, hx.2⟩
@@ -182,12 +184,12 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
 
 end Turing.SquareRepresentation.SquareContext
 
-namespace Turing.SquareRepresentation.SetContext
+namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Equations Turing.Logic.FirstOrder
 
-theorem wellOrdering {A V : Type} {M : Algebra A} (N : SetContext M V) (X : V) :
-    ∃ r, N.WellOrderOn (Internal.At N.mem r) X :=
+theorem wellOrdering {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V) (X : V) :
+    ∃ r, N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) X :=
   N.toSquareContext.wellOrdering N.choiceSet X
 
-end Turing.SquareRepresentation.SetContext
+end Turing.SquareRepresentation.SetContextWithChoice

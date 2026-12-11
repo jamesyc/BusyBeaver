@@ -78,7 +78,14 @@ theorem formula_eval {n : Nat} (p : PAFormula) (terms : Nat → ArithmeticSemite
 /-- Every Foundation PA model supplies the Cryptids Peano axioms, including
 the entire named-formula induction scheme. -/
 theorem model [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel V := by
-  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
+  refine {
+    zero_ne_succ := ?_
+    succ_inj := ?_
+    add_zero := ?_
+    add_succ := ?_
+    mul_zero := ?_
+    mul_succ := ?_
+    ind := ?_ }
   · intro a
     change a + 1 ≠ 0
     exact ne_of_gt (lt_of_le_of_lt (Arithmetic.zero_le a) (lt_add_of_pos_right a Arithmetic.zero_lt_one))
@@ -94,7 +101,7 @@ theorem model [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel V := by
   · intro a b
     change a * (b + 1) = a * b + a
     rw [mul_add,mul_one]
-  · intro x p v zero step
+  · intro x p _ v zero step
     let env (i : Nat) : ArithmeticSemiterm Nat 1 := if i = x then #0 else &i
     have read (a : V) :
         (translateFormula env p).Eval ![a] v ↔ PAFormula.HoldsIn (Function.update v x a) p := by

@@ -1,2 +1,0 @@
-module
-public import Turing.Arithmetic.Interpretation.MembershipLanguage

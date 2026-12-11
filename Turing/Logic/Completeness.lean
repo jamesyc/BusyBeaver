@@ -1,9 +1,11 @@
 module
 public import Turing.Logic.HenkinModel
 
+open Turing.Logic.Membership
+
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder.Theory
+namespace Turing.Logic.Membership.Theory
 
 /-- A closed sentence valid in every relation model of a theory is derivable
 from its axioms when they are closed and include the equality axioms. -/
@@ -28,4 +30,4 @@ theorem complete (T : Theory) (closedAxioms : ∀ q, T q → Closed q)
       (valid V E ⟨env 0⟩ (fun q ax => model q (Or.inr ax)) env)
   · exact (Classical.byContradiction (fun hn => consistent hn) : Theory.Derives T .bot).explode
 
-end Turing.Logic.FirstOrder.Theory
+end Turing.Logic.Membership.Theory

@@ -5,19 +5,21 @@ public import Turing.Calculus.GuardedEquations.Search.SearchScan
 
 namespace Turing.Equational.SearchProgram
 
+variable {count : Nat} [RegisterLayout (Fin count)]
+
 open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (CodedLines inc coded_increment)
+open Turing.Compiler.Source (coded_increments CodedLines inc coded_increment)
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable def modelConsume (s : Store M) : Store M :=
+noncomputable def modelConsume (s : (Store M (Fin count))) : (Store M (Fin count)) :=
   ((s.set fr (decodeRight (s fr))).set expected 0).set gues
     (if s expected = decodeLeft (s fr) then s gues else 0)
 
-noncomputable def modelScanStep (slot : Fin 4) (s : Store M) : Store M :=
+noncomputable def modelScanStep (slot : Fin 4) (s : (Store M (Fin count))) : (Store M (Fin count)) :=
   let a := decodeLeft (s tmp)
   let tag := decodeLeft (decodeRight (s tmp))
   let dict := decodeRight (decodeRight (s tmp))
@@ -29,7 +31,7 @@ noncomputable def modelScanStep (slot : Fin 4) (s : Store M) : Store M :=
 
 /-- A coded pass uses the exact same reversed-dictionary fields and the
 same offset as the literal scan. -/
-theorem coded_scanBody (slot : Fin 4) (s : Store M) (clean : Scratch s) :
+theorem coded_scanBody (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s) :
     (scanBody slot).Runs .normal s.code (modelScanStep slot s).code := by
   let a := decodeLeft (s tmp)
   let rest := decodeRight (s tmp)
@@ -42,9 +44,9 @@ theorem coded_scanBody (slot : Fin 4) (s : Store M) (clean : Scratch s) :
   let fifth := (fourth.set tmp dictionary).set expected tag
   let sixth := fifth.set expected (fifth expected + (bias slot : M))
   have r₁ : (pop tmp expected).Runs .normal s.code first.code :=
-    coded_pop (by decide) (by decide) (by decide) s clean.expectedEmpty clean.auxiliaryEmpty
+    coded_pop (by simp) (by simp) (by simp) s clean.expectedEmpty clean.auxiliaryEmpty
   have r₂ : (copy expected goal).Runs .normal first.code second.code :=
-    coded_copy (by decide) (by decide) (by decide) first
+    coded_copy (by simp) (by simp) (by simp) first
       (by simpa [first,Store.set,tmp,expected,u] using clean.auxiliaryEmpty)
   have r₃ : (inc expected).Runs .normal second.code third.code := coded_increment _ _
   have r₄ : eat.Runs .normal third.code fourth.code :=
@@ -54,7 +56,7 @@ theorem coded_scanBody (slot : Fin 4) (s : Store M) (clean : Scratch s) :
   have remaining : fourth tmp = rest := by
     simp [fourth,modelConsume,third,second,first,Store.set,tmp,expected,goal,fr,gues]
   have r₅ : (pop tmp expected).Runs .normal fourth.code fifth.code := by
-    have run := coded_pop (src := tmp) (dst := expected) (by decide) (by decide) (by decide) fourth
+    have run := coded_pop (src := tmp) (dst := expected) (by simp) (by simp) (by simp) fourth
       (by simp [fourth,modelConsume,Store.set,expected,gues])
       (by simpa [fourth,modelConsume,third,second,first,Store.set,goal,expected,tmp,u,fr,gues]
         using clean.auxiliaryEmpty)
@@ -84,25 +86,25 @@ theorem coded_scanBody (slot : Fin 4) (s : Store M) (clean : Scratch s) :
   rw [result] at lines
   exact lines.block
 
-theorem modelScanStep_scratch (slot : Fin 4) (s : Store M) (clean : Scratch s) :
+theorem modelScanStep_scratch (slot : Fin 4) (s : (Store M (Fin count))) (clean : Scratch s) :
     Scratch (modelScanStep slot s) := by
   refine ⟨?_,?_,?_⟩ <;>
     simp [modelScanStep,Store.set,goal,tmp,fr,gues,expected,tok,u,
       clean.expectedEmpty,clean.tokenEmpty,clean.auxiliaryEmpty]
 
-theorem modelScanStep_goal (slot : Fin 4) (s : Store M) :
+theorem modelScanStep_goal (slot : Fin 4) (s : (Store M (Fin count))) :
     modelScanStep slot s goal = s goal+decodeLeft (s tmp) := by
   simp [modelScanStep,Store.set,goal,fr,tmp,gues]
 
-theorem modelScanStep_tmp (slot : Fin 4) (s : Store M) :
+theorem modelScanStep_tmp (slot : Fin 4) (s : (Store M (Fin count))) :
     modelScanStep slot s tmp = decodeRight (decodeRight (s tmp)) := by
   simp [modelScanStep,Store.set,goal,fr,tmp,gues]
 
-theorem modelScanStep_fr (slot : Fin 4) (s : Store M) :
+theorem modelScanStep_fr (slot : Fin 4) (s : (Store M (Fin count))) :
     modelScanStep slot s fr = decodeRight (decodeRight (s fr)) := by
   simp [modelScanStep,Store.set,goal,fr,tmp,gues]
 
-theorem modelScanStep_preserves (slot : Fin 4) (s : Store M) (i : Register)
+theorem modelScanStep_preserves (slot : Fin 4) (s : (Store M (Fin count))) (i : (Fin count))
     (immutable : i ∉ [goal,tmp,fr,gues]) : modelScanStep slot s i = s i := by
   simp only [List.mem_cons,List.not_mem_nil,or_false,not_or] at immutable
   simp [modelScanStep,Store.set,immutable.1,immutable.2.1,immutable.2.2.1,immutable.2.2.2]

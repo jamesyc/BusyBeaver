@@ -1,10 +1,12 @@
 module
 public import Turing.Logic.Arithmetic
+
+open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder.SetFormula
+namespace Turing.Logic.Membership.UncheckedSetFormula
 
-def Scoped (depth : Nat) (p : SetFormula) : Prop := Bound (p depth) depth
+def Scoped (depth : Nat) (p : UncheckedSetFormula) : Prop := Bound (p depth) depth
 
 theorem scope_falsity (d : Nat) : Scoped d falsity := trivial
 theorem scope_eq {d x y : Nat} (hx : x < d) (hy : y < d) : Scoped d (eq x y) := by
@@ -14,38 +16,38 @@ theorem scope_mem {d x y : Nat} (hx : x < d) (hy : y < d) : Scoped d (mem x y) :
   change d - (x + 1) < d ∧ d - (y + 1) < d
   omega
 
-theorem scope_both (d : Nat) (p q : SetFormula) :
+theorem scope_both (d : Nat) (p q : UncheckedSetFormula) :
     Scoped d (both p q) ↔ Scoped d p ∧ Scoped d q := Iff.rfl
-theorem scope_either (d : Nat) (p q : SetFormula) :
+theorem scope_either (d : Nat) (p q : UncheckedSetFormula) :
     Scoped d (either p q) ↔ Scoped d p ∧ Scoped d q := Iff.rfl
-theorem scope_impl (d : Nat) (p q : SetFormula) :
+theorem scope_impl (d : Nat) (p q : UncheckedSetFormula) :
     Scoped d (implies p q) ↔ Scoped d p ∧ Scoped d q := Iff.rfl
-theorem scope_neg (d : Nat) (p : SetFormula) : Scoped d (neg p) ↔ Scoped d p :=
+theorem scope_neg (d : Nat) (p : UncheckedSetFormula) : Scoped d (neg p) ↔ Scoped d p :=
   ⟨And.left, fun hp => ⟨hp, trivial⟩⟩
-theorem scope_iff (d : Nat) (p q : SetFormula) :
+theorem scope_iff (d : Nat) (p q : UncheckedSetFormula) :
     Scoped d (iff p q) ↔ Scoped d p ∧ Scoped d q :=
   ⟨fun h => h.1, fun h => ⟨h, h.symm⟩⟩
 
-theorem scope_every (d : Nat) (p : Nat → SetFormula) :
+theorem scope_every (d : Nat) (p : Nat → UncheckedSetFormula) :
     Scoped d (every p) ↔ Scoped (d + 1) (p d) := Iff.rfl
-theorem scope_someSet (d : Nat) (p : Nat → SetFormula) :
+theorem scope_someSet (d : Nat) (p : Nat → UncheckedSetFormula) :
     Scoped d (someSet p) ↔ Scoped (d + 1) (p d) := Iff.rfl
 
-theorem scope_eachIn {d a : Nat} (ha : a < d) (p : Nat → SetFormula) :
+theorem scope_eachIn {d a : Nat} (ha : a < d) (p : Nat → UncheckedSetFormula) :
     Scoped d (eachIn a p) ↔ Scoped (d + 1) (p d) := by
   simp (disch := omega) only [eachIn, scope_every, scope_impl, scope_mem, true_and]
 
-theorem scope_someIn {d a : Nat} (ha : a < d) (p : Nat → SetFormula) :
+theorem scope_someIn {d a : Nat} (ha : a < d) (p : Nat → UncheckedSetFormula) :
     Scoped d (someIn a p) ↔ Scoped (d + 1) (p d) := by
   simp (disch := omega) only [someIn, scope_someSet, scope_both, scope_mem, true_and]
 
-theorem scope_allOf (d : Nat) (ps : List SetFormula) :
+theorem scope_allOf (d : Nat) (ps : List UncheckedSetFormula) :
     Scoped d (allOf ps) ↔ ∀ p ∈ ps, Scoped d p := by
   induction ps with
   | nil => simp [allOf, scope_neg, scope_falsity]
   | cons p ps ih => simp [allOf, scope_both, ih]
 
-theorem scope_anyOf (d : Nat) (ps : List SetFormula) :
+theorem scope_anyOf (d : Nat) (ps : List UncheckedSetFormula) :
     Scoped d (anyOf ps) ↔ ∀ p ∈ ps, Scoped d p := by
   induction ps with
   | nil => simp [anyOf, scope_falsity]
@@ -113,4 +115,4 @@ theorem scope_bitCons (bit : Bool) {d x y : Nat} (hx : x < d) (hy : y < d) :
   simp (disch := omega) only [bitCons, allOf, scope_both, scope_someSet, scope_numeral,
     scope_addition, scope_multiplication, scope_neg, scope_falsity, and_self]
 
-end Turing.Logic.FirstOrder.SetFormula
+end Turing.Logic.Membership.UncheckedSetFormula

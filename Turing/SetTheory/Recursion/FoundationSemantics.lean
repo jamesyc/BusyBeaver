@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Recursion.FoundationSyntax
+public import Foundation.FirstOrder.SetTheory.Recursion
 
 /- The graph interpretation is adapted from Foundation's
    FirstOrder/SetTheory/Recursion/Blueprint.lean, under the Apache License,
@@ -119,6 +120,25 @@ lemma result_eq_of_mem {f y : V} (α : V) (attempt : SetTheory.IsAttempt (c.map 
   let : IsOrdinal α := attempt.1.isOrdinal_of_mem_domain (mem_domain_of_kpair_mem entry)
   obtain ⟨g, other, _, value⟩ := c.result_spec_of_isOrdinal v α
   exact SetTheory.IsAttempt.eq_of_isAttempt attempt other (γ := IsOrdinal.toOrdinal α) entry value
+
+/-- The history strictly before an ordinal computes its value by the update map. -/
+lemma result_history (α : Ordinal V) :
+    ∃ f : V, Seq f ∧ lh f = (α : V) ∧
+      (∀ β ∈ (α : V), znth f β = c.result v β) ∧
+      c.result v (α : V) = c.map v f := by
+  obtain ⟨g, attempt, length, here⟩ := c.result_spec_of_isOrdinal v (α : V)
+  have bound : (α : V) ⊆ lh g := by
+    rw [length]
+    exact fun x hx => mem_succ_iff.mpr (.inr hx)
+  let f := g ↾ (α : V)
+  have seq : Seq f := attempt.1.restrict bound
+  have size : lh f = (α : V) := attempt.1.lh_restrict bound
+  refine ⟨f, seq, size, ?_, ?_⟩
+  · intro β earlier
+    have entry := seq.znth (size.symm ▸ earlier)
+    have onG := SetTheory.restrict_subset g (α : V) _ entry
+    exact c.result_eq_of_mem v β attempt onG
+  · exact (attempt.2 (α : V) (length.symm ▸ mem_succ_self _) _).mp here
 
 set_option linter.flexible false in
 lemma result_defined : DefinedFunction (fun v ↦ c.result (v ·.succ) (v 0) : (Fin (k + 1) → V) → V)

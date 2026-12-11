@@ -14,4 +14,6 @@ public def main : IO Unit := do
     match op with
     | .halt => IO.println s!"{line}\th-1"
     | .inc r p => IO.println s!"{line}\t+{r}\t{p}\t{child i 0}"
-    | .dec r p z => IO.println s!"{line}\t-{r}\t{p}\t{child i 0}\t{z}\t{child i 1}"
+    | .dec r z p =>
+      -- The independent literal decoder emits the positive branch first.
+      IO.println s!"{line}\t-{r}\t{p}\t{child i 1}\t{z}\t{child i 0}"

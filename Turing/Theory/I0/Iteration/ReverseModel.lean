@@ -8,6 +8,9 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.FullPowerChart
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterTarget
 
 public section
+
+open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
 namespace Turing.SetTheory.Forcing
@@ -15,8 +18,8 @@ open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel)
-open RankGround RankStage RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection OrdinalChoice Iteration
+open Turing.SetTheory.Rank (cumulativeLevel)
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection Turing.SetTheory.OrdinalChoice Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -24,7 +27,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 through the master condition. The bounded stages give choice and the
 rank-name chart needed by the two-model lift. -/
 private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height κ W X U graph)
-    (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal) (dc : InternalChoice.PointedDC V)
+    (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (dc : Turing.SetTheory.Choice.PointedDC V)
     (trace : OrbitTrace height X U κ s) (d : DiagonalGround X k) :
     letI := class_zf X
     letI := class_zf (extensionBase X k)
@@ -35,7 +38,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
       (∀ x ∈ ℘ (carrierPoint X), At (fun a b : V => a ∈ b) k x.val (w.classMap x).val) →
       (∃ θ : Ordinal (Points h), ¬HistoryChoice θ.val) →
         ∃ (M : Type) (_ : Nonempty M) (structureM : SetStructure M), letI := structureM
-          M↓[ℒₛₑₜ] ⊧* I0Theory.zfcI0 ∧ ∀ φ : ArithmeticSentence,
+          M↓[ℒₛₑₜ] ⊧* Turing.Theory.I0.zfcI0 ∧ ∀ φ : ArithmeticSentence,
             (ExtendedPoint X k)↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
             M↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by
   letI := class_zf X
@@ -50,7 +53,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
   intro _ _ reads failure
   obtain ⟨seq,_,orbit⟩ := class_orbit_of_trace w trace
   obtain ⟨ωh,clock,past,groundDC⟩ := class_orbit_ground_clock w closed dc trace
-  have hclosed : RankStatement.SuccClosed h := by
+  have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro a ah
     let b : Ordinal V := ⟨a.val.val,(class_ordinal_iff a.val).mp a.ordinal⟩
     have small : a.val.val ∈ height := Ordinal.lt_def.mp ah
@@ -62,7 +65,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
   obtain ⟨sup,valid,cuts⟩ := outer_cutoff_validity h elem orbit seq hclosed seed nat seedReg seedShort fn atW
   have big (i : A) (hi : i ∈ h.val) := (valid i hi).1
   have later (i : A) (hi : i ∈ h.val) := (valid i hi).2.2.2.2
-  obtain ⟨labels,next⟩ := outer_capture_labels h (ordinal_subset_level h _ ωh) seed.val nat fn atW big later
+  obtain ⟨labels,next⟩ := outer_capture_labels h (Turing.SetTheory.Rank.ordinal_subset_level h _ ωh) seed.val nat fn atW big later
   have nonzero : (∅ : A) ∉ finalCuts schedule := fun hz => not_mem_empty (cuts ∅ hz).2.1.2.1
   have ord (i : A) (hi : i ∈ h.val) := (rows i hi).1
   have pos (i : A) (hi : i ∈ h.val) := (rows i hi).2.1
@@ -93,10 +96,10 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
 
 /-- The reverse construction preserves every arithmetic sentence, including
 sentences evaluated on nonstandard naturals in the source model. -/
-theorem models_i0_preserving_arithmetic (model : V↓[ℒₛₑₜ] ⊧* RankChoiceTheory.theory) :
+theorem models_i0_preserving_arithmetic (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory) :
     ∃ (M : Type) (_ : Nonempty M) (s : SetStructure M),
       letI := s
-      M↓[ℒₛₑₜ] ⊧* I0Theory.zfcI0 ∧ ∀ φ : ArithmeticSentence,
+      M↓[ℒₛₑₜ] ⊧* Turing.Theory.I0.zfcI0 ∧ ∀ φ : ArithmeticSentence,
         V↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
         M↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by
   letI : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := ⟨fun σ ax => model.models_set (Or.inl ax)⟩

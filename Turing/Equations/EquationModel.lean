@@ -1,8 +1,11 @@
 module
+public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.Classes.DefinableMinima
 public import Turing.Equations.LocalRelationAlgebra
 public import Turing.SetTheory.Rank.StageSelector
 public import Turing.Equations.Ground
+
+open Turing.Logic.Membership
 @[expose] public section
 
 open Turing Turing.Equations
@@ -28,9 +31,9 @@ end ClassRelation
 
 namespace EquationModel
 
-variable (L : ClassAxioms E G) (inhabited : Nonempty V)
+variable (L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)) (inhabited : Nonempty V)
 
-local notation "K" => (L.context inhabited)
+local notation "K" => (L.contextWithChoice inhabited)
 local notation "R" => ClassRelation E G
 
 noncomputable def stageSelector : R :=
@@ -74,7 +77,7 @@ theorem select_function (minimum : ClassMinimum E G) (r : R) {x y z : V}
   · rw [ite_eq_right which] at hz
     exact Binary.least_functional minimum hy hz
 
-theorem select_exists (minimum : ClassMinimum E G) {w : V} (omega : Internal.Omega E w)
+theorem select_exists (minimum : ClassMinimum E G) {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
     (r : R) (x : V) (h : ∃ y, r.holds x y) : ∃ y, (select L inhabited r).holds x y := by
   classical
   unfold select

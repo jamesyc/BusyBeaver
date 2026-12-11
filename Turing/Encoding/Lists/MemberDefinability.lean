@@ -1,5 +1,7 @@
 module
 public import Turing.Encoding.Lists.MemberPredicate
+
+open Turing.Encoding.Lists (memberCodeGraph memberCodeGraph_eval memberFormula memberFormula_eval modelMember modelMemberCode)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -21,8 +23,3 @@ instance modelMember_definable : 𝚺ᴬ₁-Relation (modelMember (M := M)) :=
  memberFormula_defined.to_definable
 
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (memberCodeGraph_defined memberFormula_defined modelMember_definable)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

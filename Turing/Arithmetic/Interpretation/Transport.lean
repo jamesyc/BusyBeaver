@@ -215,8 +215,6 @@ lemma jset_defined : 𝚺ᴬ₁-Function₂ (jset ι : V → V → V) := by
 instance jset_definable (Γ m) : Γᴬ_[m + 1]-Function₂ (jset ι : V → V → V) :=
   .of_sigmaOne (jset_defined ι)
 
-export Turing.Logic.ProofTransfer (derivation_induction)
-
 /-! ## The transport -/
 
 section

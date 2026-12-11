@@ -1,6 +1,11 @@
 module
 public import Turing.Encoding.Lists.DecoderGraphs
 public import Turing.Encoding.Arithmetic.CourseOfValuesSentences
+
+open Turing.Arithmetic.Definability (historyBlueprint historyConstruction history_last history_stable)
+
+open Turing.Arithmetic.Definability (graphValue_spec historyBlueprint historyConstruction history_last history_stable)
+open Turing.Encoding.Lists (listHeadGraph listHeadGraph_eval listTailGraph listTailGraph_eval modelListCons modelListHead modelListHead_cons modelListTail modelListTail_cons modelListTail_lt)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -67,9 +72,3 @@ lemma modelMember_cons (x a b : M) : modelMember x (modelListCons a b) ↔ a=x �
  · simp [hz,hp.1,hp.2]
 
 end Turing.Encoding.Lists
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Encoding.Lists
-  (memberStepGraph memberStepGraph_eval memberStepGraph_total memberHistory modelMemberCode
-   modelMember modelMember_step modelMember_lookup modelMemberCode_zero modelMember_cons)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

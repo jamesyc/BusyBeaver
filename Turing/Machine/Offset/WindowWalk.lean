@@ -6,7 +6,7 @@ namespace Turing.Machine.Offset.Window
 
 /-- Walk until a designated state or the right edge of the known tape. Keeping
 the tape halves as arguments lets the kernel reduce long walks without building
-an intermediate window and an option at every transition. -/
+an intermediate window and an option at every transitionCode. -/
 def runUntil (table : Table) (stopState : Nat → Bool) (fuel : Nat) (w : Window) : Option Window :=
   loop fuel w.state w.left w.right
 where

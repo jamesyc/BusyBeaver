@@ -11,7 +11,7 @@ namespace Berkeley_279.Native.Model
 open Turing.RegisterMachine Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ModelMachine.Sigma1
+open Turing.Arithmetic.Model
 open Turing.ClassicalProof.Arithmetic (PAM PAStructure)
 
 section

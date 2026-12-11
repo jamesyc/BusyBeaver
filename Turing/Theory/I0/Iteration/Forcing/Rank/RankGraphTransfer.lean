@@ -2,13 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLift
 
 @[expose] public section
+
+open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.ZFModel (domainMem)
-open MembershipFormula (lower lower_eval)
+open Turing.SetTheory.MembershipFormula (lower lower_eval)
 open InverseReflection (pairDef edgeDef pair_bounded edge_bounded pair_defines edge_defines ball_bound bex_bound imp_bound bounded_set_absolute)
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 

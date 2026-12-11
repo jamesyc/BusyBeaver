@@ -21,8 +21,8 @@ theorem placementRules : Search.MacroRules Lowers where
   cons := cons
   empty := nil
   loop := loop
-  ifZero := ifZero
-  ifPositive := ifPositive
+  ifZeroElseDecrement := ifZeroElseDecrement
+  decrementIfPositive := decrementIfPositive
 
 theorem capture (i : Fin 4) : Lowers (Search.capture i) (ModelSearch.scan i) := by
   have base : Lowers (.loop Search.goal true (Search.scanBody i)) _ := post (placementRules.scanBody i)

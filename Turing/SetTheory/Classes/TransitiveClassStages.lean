@@ -16,6 +16,13 @@ theorem stage_val (X : Point) (transitive : IsTransitive X.val) (a : Point) (ord
     (relativeConstructibleStage X a).val = relativeConstructibleStage X.val a.val :=
   inclusion.map_relative_stage X ((transitive_iff X).mpr transitive) ordinal.toOrdinal
 
+/-- Read a stage at an ambient ordinal represented in the transitive class. -/
+theorem stage_val_at_ambient_ordinal (X : Point) (transitive : IsTransitive X.val)
+    (ordinals : ∀ a : Ordinal V, P a.val) (a : Ordinal V) :
+    (relativeConstructibleStage X (⟨a, ordinals a⟩ : Point)).val =
+      relativeConstructibleStage X.val a.val :=
+  stage_val X transitive ⟨a, ordinals a⟩ ((ordinal_iff _).mpr a.ordinal)
+
 theorem constructible_image (X : Point) (transitive : IsTransitive X.val)
     (ordinals : ∀ a : Ordinal V, P a.val) (z : V) :
     RelativeConstructible X.val z ↔ ∃ a : Point, RelativeConstructible X a ∧ z = a.val :=

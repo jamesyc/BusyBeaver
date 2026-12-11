@@ -9,7 +9,6 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-export Turing.SetTheory.Rank (BoundedCollection collection_global)
 
 theorem setOperations : AssignmentCode.SetOperations (fun x y : V => x ∈ y) where
   extensionality := fun _ _ h => mem_ext_iff.mpr h

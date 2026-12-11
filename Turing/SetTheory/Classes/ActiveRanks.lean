@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Classes.ActiveGraphs
 public import Turing.Logic.RankSemantics
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -37,7 +39,7 @@ theorem active_rank_value {a stage : V} (ha : N.square.activePoint a) (h : N.Ran
   exact active_transitive N.laws active (N.rank_member h hr rankBound)
 
 theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
-    (graph : N.Hierarchy a f) (target : Internal.At N.mem f a stage)
+    (graph : N.Hierarchy a f) (target : Turing.SetTheory.Arithmetic.At N.mem f a stage)
     (active : N.square.activePoint a) : N.square.activePoint f := by
   let cover := N.union₂ (N.succ a) (N.succ stage)
   have both := N.active_union₂ (N.active_succ active) (N.active_succ (N.active_rank_value active h))
@@ -46,7 +48,7 @@ theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
     obtain ⟨k, v, hk, pair⟩ := graph.functionOn.2 p hp
     have code := (N.orderedPair_iff k v p).mp pair
     subst p
-    have atV : Internal.At N.mem f k v := ⟨_, hp, pair⟩
+    have atV : Turing.SetTheory.Arithmetic.At N.mem f k v := ⟨_, hp, pair⟩
     have contents : N.mem v (N.succ stage) := by
       apply (N.mem_succ _ _).mpr
       rcases (N.mem_succ _ _).mp hk with earlier | same
@@ -62,9 +64,9 @@ theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
 
 private theorem absolute_stage_members (f b stage : N.Active) :
     (∀ x, N.localMem x stage ↔ ∃ a, N.localMem a b ∧ ∃ earlier,
-      Internal.At N.localMem f a earlier ∧ ∀ z, N.localMem z x → N.localMem z earlier) ↔
+      Turing.SetTheory.Arithmetic.At N.localMem f a earlier ∧ ∀ z, N.localMem z x → N.localMem z earlier) ↔
     (∀ x, N.mem x stage.val ↔ ∃ a, N.mem a b.val ∧ ∃ earlier,
-      Internal.At N.mem f.val a earlier ∧ N.Subset x earlier) := by
+      Turing.SetTheory.Arithmetic.At N.mem f.val a earlier ∧ N.Subset x earlier) := by
   constructor
   · intro rel x
     constructor
@@ -114,22 +116,22 @@ theorem absolute_rank (a stage : N.Active) :
 
 theorem preserves_rank (a stage : N.Active) :
     N.Rank a.val stage.val ↔ N.Rank (N.embedding a).val (N.embedding stage).val := by
-  let p := SetFormula.rank 0 1
+  let p := UncheckedSetFormula.rank 0 1
   have meaning (x y : N.Active) :
-      SetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ N.Rank x.val y.val := by
+      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ N.Rank x.val y.val := by
     refine Iff.trans ?_ (N.absolute_rank x y)
-    simpa [p, twoValues] using (SetFormula.holds_rank (E := N.localMem)
+    simpa [p, twoValues] using (UncheckedSetFormula.holds_rank (E := N.localMem)
       (env := N.twoValues x y) (default := x) (a := 0) (b := 1) (d := 2) (by decide) (by decide))
-  have preserv := N.preserves_builder p 2 (SetFormula.scope_rank (by decide) (by decide)) (N.twoValues a stage) a
+  have preserv := N.preserves_builder p 2 (UncheckedSetFormula.scope_rank (by decide) (by decide)) (N.twoValues a stage) a
   rw [N.map_twoValues] at preserv
   exact (meaning a stage).symm.trans (preserv.trans (meaning _ _))
 
 theorem preserves_ordinal (a : N.Active) : N.Ordinal a.val ↔ N.Ordinal (N.embedding a).val := by
   have meaning (x : N.Active) :
-      SetFormula.holds N.localMem (SetFormula.ordinal 0) 1 (fun _ => x) x ↔ N.Ordinal x.val :=
-    (SetFormula.holds_ordinal (E := N.localMem) (env := fun _ => x) (default := x) (d := 1)
+      UncheckedSetFormula.holds N.localMem (UncheckedSetFormula.ordinal 0) 1 (fun _ => x) x ↔ N.Ordinal x.val :=
+    (UncheckedSetFormula.holds_ordinal (E := N.localMem) (env := fun _ => x) (default := x) (d := 1)
       (by decide)).trans (N.absolute_ordinal x)
-  have h := N.preserves_builder (SetFormula.ordinal 0) 1 (SetFormula.scope_ordinal (by decide)) (fun _ => a) a
+  have h := N.preserves_builder (UncheckedSetFormula.ordinal 0) 1 (UncheckedSetFormula.scope_ordinal (by decide)) (fun _ => a) a
   exact (meaning a).symm.trans (h.trans (meaning _))
 
 end Turing.SquareRepresentation.NamedModel

@@ -4,9 +4,11 @@ public import Turing.Theory.I0.Iteration.Limit.LimitDescent
 public import Turing.Theory.I0.Iteration.Limit.TailCollapse
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -17,10 +19,10 @@ both its input and its output at that same component of the direct limit. -/
 
 def diagonalAtDef : SetTheorySemisentence 4 :=
   “X h x y. ∃ N, !isω N ∧ ∃ n ∈ N, ∃ a b state U, !znth.dfn state h n ∧ !kpair.π₁.dfn U state ∧
-    !limitValueAtDef X h n a x ∧ !I0Theory.ultrapowerEmbeddingDef X U a b ∧ !limitValueAtDef X h n b y”
+    !limitValueAtDef X h n a x ∧ !Turing.Theory.I0.ultrapowerEmbeddingDef X U a b ∧ !limitValueAtDef X h n b y”
 
 theorem diagonalAt_defines : ℒₛₑₜ-relation₄[V] DiagonalAt via diagonalAtDef := by
-  have edge : Defined (fun v : Fin 4 → V => MapAt (v 0) (v 1) (v 2) (v 3)) I0Theory.ultrapowerEmbeddingDef := by
+  have edge : Defined (fun v : Fin 4 → V => MapAt (v 0) (v 1) (v 2) (v 3)) Turing.Theory.I0.ultrapowerEmbeddingDef := by
     refine .mk fun v => ?_
     have env : (![v 0,v 1,v 2,v 3] : Fin 4 → V) = v := by funext i; fin_cases i <;> rfl
     simp only [MapAt,env]
@@ -29,7 +31,7 @@ theorem diagonalAt_defines : ℒₛₑₜ-relation₄[V] DiagonalAt via diagonal
 
 private def componentEdgeDef : SetTheorySemisentence 5 :=
   “X h n x y. ∃ a b state U, !znth.dfn state h n ∧ !kpair.π₁.dfn U state ∧
-    !limitValueAtDef X h n a x ∧ !I0Theory.ultrapowerEmbeddingDef X U a b ∧ !limitValueAtDef X h n b y”
+    !limitValueAtDef X h n a x ∧ !Turing.Theory.I0.ultrapowerEmbeddingDef X U a b ∧ !limitValueAtDef X h n b y”
 
 private theorem componentEdge_eval (X h n x y : V) : componentEdgeDef.Evalb ![X,h,n,x,y] ↔
     ∃ a b, LimitValueAt X h n a x ∧ MapAt X (kpair.π₁ (znth h n)) a b ∧ LimitValueAt X h n b y := by
@@ -37,7 +39,7 @@ private theorem componentEdge_eval (X h n x y : V) : componentEdgeDef.Evalb ![X,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
 include w closed clock pairs onto each
@@ -78,7 +80,7 @@ theorem Witness.diagonal_at_later {n a b x y : V} (hn : n ∈ (ω : V))
       simpa only [kpair.π₂_kpair] using h.2.nodes.1.2.2
     let j := (states i hi).2.choose_spec
     let v' : ConstructiblePoint X := ⟨v,inside aq⟩
-    have jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal :=
+    have jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=
       (show w.heightOrdinal.toOrdinal = j.heightOrdinal.toOrdinal from Ordinal.ext rfl) ▸ closed
     have adv := (each i hi).2
     have pairAdv : Advances X (⟨kpair.π₁ (znth history i),kpair.π₂ (znth history i)⟩ₖ : V) (znth history (SetTheory.succ i)) :=

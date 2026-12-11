@@ -1,11 +1,15 @@
 module
+public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.LimitDescent
 public import Turing.Theory.I0.Iteration.Limit.TailCollapse
 
 public section
+
+open Turing.SetTheory
+open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open RelativeHierarchy
+open Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -24,7 +28,7 @@ theorem hullLimitValue_defines : Defined (fun v : Fin 7 → V => HullLimitValue 
 
 section Iteration
 variable {height κ W X U graph history square : V}
-variable (w : Witness height κ W X U graph) (closed : RankStatement.SuccClosed w.heightOrdinal.toOrdinal)
+variable (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (start : znth history 0 = (⟨U,graph⟩ₖ : V))
 variable (each : ∀ i ∈ (ω : V), IterationState height W X (znth history i) ∧ Advances X (znth history i) (znth history (SetTheory.succ i)))
@@ -67,9 +71,9 @@ theorem Witness.fixed_carrier_hull :
   obtain ⟨α, bound⟩ := members_in_stage inClass
   obtain ⟨β,lt,fa⟩ := w.common_fixed_ordinals_of_clock closed clock states α
   let a : Point := ⟨β,class_ordinal X β⟩
-  have tr : IsTransitive X := w.carrier.symm ▸ RankStage.level_transitive w.heightOrdinal.toOrdinal.succ
+  have tr : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have stage : (relativeConstructibleStage C a).val = relativeConstructibleStage X β.val :=
-    TransitiveClass.stage_val C tr (class_ordinal X) (definableSubsets_val (P := RelativeConstructible X)) β
+    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) β
   have sub : D ⊆ relativeConstructibleStage C a := by
     apply (class_subset_iff D _).mpr
     rw [stage]
@@ -89,7 +93,7 @@ theorem Witness.hull_limit_value_at_time {t : V} (ht : t ∈ (ω : V)) (a s x y 
   dsimp only
   intro fa support fs hx
   let j := (each t ht).1.2.choose_spec
-  have jClosed : RankStatement.SuccClosed j.heightOrdinal.toOrdinal :=
+  have jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=
     (show w.heightOrdinal.toOrdinal = j.heightOrdinal.toOrdinal from Ordinal.ext rfl) ▸ closed
   let tail := finiteTail history t
   have begins : znth tail 0 = (⟨kpair.π₁ (znth history t),kpair.π₂ (znth history t)⟩ₖ : V) := by

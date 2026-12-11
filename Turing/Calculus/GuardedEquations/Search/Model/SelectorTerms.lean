@@ -2,6 +2,8 @@ module
 public import Turing.Calculus.GuardedEquations.Search.Model.SelectorSemantics
 public import Turing.Calculus.GuardedEquations.Search.Model.SelectorStack
 public import Turing.Arithmetic.SchedulerMeasure
+
+open Turing.Arithmetic.CodedVector (appendVector appendVector_cons appendVector_length)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram

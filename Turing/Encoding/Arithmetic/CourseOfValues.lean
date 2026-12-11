@@ -1,5 +1,7 @@
 module
-public import Turing.Encoding.Arithmetic.GraphPrimitiveRecursion
+public import Turing.Arithmetic.Definability.FunctionalGraph
+
+open Turing.Arithmetic.Definability (graphValue graphValue_spec)
 @[expose] public section
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -81,9 +83,3 @@ lemma history_old {k} (step : 𝚺ᴬ₁.Semisentence (k+3))
  exact Seq.subset_seqCons _ _ hm
 
 end Turing.Arithmetic.Definability
-
-namespace Turing.SetTheory.Representation.ArithmeticRepresentation
-export Turing.Arithmetic.Definability
-  (historyBlueprint historyConstruction history_result_definable history_seq_length history_last
-   history_old)
-end Turing.SetTheory.Representation.ArithmeticRepresentation

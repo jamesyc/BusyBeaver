@@ -2,6 +2,8 @@ module
 public import Turing.Theory.ZF.Axioms
 public import Turing.Logic.Membership.Soundness
 
+open Turing.Logic.Membership
+
 @[expose] public section
 
 namespace Turing.Theory.ZF

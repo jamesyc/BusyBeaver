@@ -5,20 +5,19 @@ public import Turing.Search.Compiler.RegisterArithmetic
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations Turing.Compiler
-open Turing.Compiler.Source (inc dec break_ continue_ halt block ifPositive ifZero
-  whilePositive clear move unpair LineRuns then_normal run_clear run_move run_inc
-  whilePositive_zero whilePositive_pos ifZero_pos ifZero_zero_normal
-  ifPositive_zero ifPositive_pos_normal run_unpair run_copy_with)
+variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-theorem run_copy {a b : Register} (different : a ≠ b) (source : a ≠ u) (target : b ≠ u)
-    (s : Store) (free : s u = 0) :
+open Turing.Equations Turing.Compiler
+open Turing.Compiler.Source (inc dec break_ continue_ halt block decrementIfPositive ifZeroElseDecrement whileDecrementing clear move unpair LineRuns then_normal run_clear run_move run_inc whileDecrementing_zero whileDecrementing_pos ifZeroElseDecrement_pos ifZeroElseDecrement_zero_normal decrementIfPositive_zero decrementIfPositive_pos_normal run_unpair run_copy_with)
+
+theorem run_copy {a b : Reg} (different : a ≠ b) (source : a ≠ u) (target : b ≠ u)
+    (s : (Store Nat Reg)) (free : s u = 0) :
     Executes (copy a b) s .normal (s.set b (s b + s a)) :=
   run_copy_with different source target s free
 
-theorem run_pop {source target : Register} (different : source ≠ target)
+theorem run_pop {source target : Reg} (different : source ≠ target)
     (sourceAux : source ≠ u) (targetAux : target ≠ u)
-    (s : Store) (clearTarget : s target = 0) (clearAux : s u = 0) :
+    (s : (Store Nat Reg)) (clearTarget : s target = 0) (clearAux : s u = 0) :
     Executes (pop source target) s .normal
       ((s.set source (Turing.Encoding.Pairing.Cantor.unpair (s source)).2).set target (Turing.Encoding.Pairing.Cantor.unpair (s source)).1) := by
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s source)
@@ -37,8 +36,8 @@ theorem run_pop {source target : Register} (different : source ≠ target)
 
 /-- Consume the unary token and the common portion of the expected
 field. Only a shortage can clear the candidate marker in this loop. -/
-theorem run_compare_prefix (s : Store) :
-    Executes (whilePositive tok (ifZero expected (clear gues))) s .normal
+theorem run_compare_prefix (s : (Store Nat Reg)) :
+    Executes (whileDecrementing tok (ifZeroElseDecrement expected (clear gues))) s .normal
       (((s.set tok 0).set expected (s expected - s tok)).set gues
         (if s expected < s tok then 0 else s gues)) := by
   generalize code : s tok = n
@@ -46,7 +45,7 @@ theorem run_compare_prefix (s : Store) :
   | zero =>
     simp only [Nat.sub_zero, Nat.not_lt_zero, ↓reduceIte]
     rw [← code, Store.set_same, Store.set_same, Store.set_same]
-    exact whilePositive_zero code
+    exact whileDecrementing_zero code
   | succ n ih =>
     let decTok := s.set tok n
     have decrease : s.set tok (s tok-1) = decTok := by simp [decTok,code]
@@ -54,9 +53,9 @@ theorem run_compare_prefix (s : Store) :
     have sameGues : decTok gues = s gues := by simp [decTok,Store.set,tok,gues]
     by_cases empty : s expected = 0
     · let mid := decTok.set gues 0
-      have first : Executes (ifZero expected (clear gues)) (s.set tok (s tok-1)) .normal mid := by
+      have first : Executes (ifZeroElseDecrement expected (clear gues)) (s.set tok (s tok-1)) .normal mid := by
         rw [decrease]
-        exact ifZero_zero_normal (sameExpected.trans empty) (run_clear gues decTok)
+        exact ifZeroElseDecrement_zero_normal (sameExpected.trans empty) (run_clear gues decTok)
       have remains : mid tok = n := by simp [mid,decTok,Store.set,tok,gues]
       have rest := ih mid remains
       have norm :
@@ -68,12 +67,12 @@ theorem run_compare_prefix (s : Store) :
         by_cases a : i = tok <;> by_cases b : i = expected <;> by_cases c : i = gues <;>
           simp [mid,decTok,Store.set,a,b,c,tok,expected,gues,empty]
       rw [norm] at rest
-      exact whilePositive_pos (by omega) first rest
+      exact whileDecrementing_pos (by omega) first rest
     · let mid := decTok.set expected (s expected - 1)
-      have first : Executes (ifZero expected (clear gues)) (s.set tok (s tok-1)) .normal mid := by
+      have first : Executes (ifZeroElseDecrement expected (clear gues)) (s.set tok (s tok-1)) .normal mid := by
         rw [decrease]
         simpa only [mid,sameExpected] using
-          ifZero_pos (body := clear gues) (s := decTok) (r := expected) (by rwa [sameExpected])
+          ifZeroElseDecrement_pos (body := clear gues) (s := decTok) (r := expected) (by rwa [sameExpected])
       have remains : mid tok = n := by simp [mid,decTok,Store.set,tok,expected]
       have rest := ih mid remains
       have value : mid expected = s expected - 1 := Store.get_set _ _ _
@@ -90,9 +89,9 @@ theorem run_compare_prefix (s : Store) :
         by_cases a : i = tok <;> by_cases b : i = expected <;> by_cases c : i = gues <;>
           simp [mid,decTok,Store.set,a,b,c]
       rw [same] at rest
-      exact whilePositive_pos (by omega) first rest
+      exact whileDecrementing_pos (by omega) first rest
 
-theorem run_compare (s : Store) :
+theorem run_compare (s : (Store Nat Reg)) :
     Executes compare s .normal
       (((s.set tok 0).set expected 0).set gues (if s expected = s tok then s gues else 0)) := by
   let mid := (((s.set tok 0).set expected (s expected-s tok)).set gues
@@ -101,7 +100,7 @@ theorem run_compare (s : Store) :
   have expectedValue : mid expected = s expected-s tok := by simp [mid, Store.set, expected, gues]
   by_cases short : s expected ≤ s tok
   · have stop : mid expected = 0 := by rw [expectedValue, Nat.sub_eq_zero_of_le short]
-    have last := ifPositive_zero (body := .seq (clear expected) (clear gues)) stop
+    have last := decrementIfPositive_zero (body := .seq (clear expected) (clear gues)) stop
     have result : mid =
         (((s.set tok 0).set expected 0).set gues (if s expected = s tok then s gues else 0)) := by
       unfold mid
@@ -114,7 +113,7 @@ theorem run_compare (s : Store) :
   · have nonzero : mid expected ≠ 0 := by rw [expectedValue]; omega
     let shifted := mid.set expected (mid expected - 1)
     have clears := then_normal (run_clear expected shifted) (run_clear gues (shifted.set expected 0))
-    have last := ifPositive_pos_normal nonzero clears
+    have last := decrementIfPositive_pos_normal nonzero clears
     have result : ((shifted.set expected 0).set gues 0) =
         (((s.set tok 0).set expected 0).set gues (if s expected = s tok then s gues else 0)) := by
       have different : s expected ≠ s tok := by omega
@@ -127,14 +126,14 @@ theorem run_compare (s : Store) :
 
 /-- Read one outer proof field, preserving the unused suffix and
 clearing the temporary token after transfer. -/
-theorem run_read {target : Register} (diffPl : target ≠ pl) (diffTok : target ≠ tok)
-    (s : Store) (freeTok : s tok = 0) (freeAux : s u = 0) :
+theorem run_read {target : Reg} (diffPl : target ≠ pl) (diffTok : target ≠ tok)
+    (s : (Store Nat Reg)) (freeTok : s tok = 0) (freeAux : s u = 0) :
     Executes (read target) s .normal
       ((s.set pl (Turing.Encoding.Pairing.Cantor.unpair (s pl)).2).set target (s target + (Turing.Encoding.Pairing.Cantor.unpair (s pl)).1)) := by
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s pl)
   let mid := (s.set pl fields.2).set tok fields.1
   have first : Executes (pop pl tok) s .normal mid :=
-    run_pop (by decide) (by decide) (by decide) s freeTok freeAux
+    run_pop (by simp) (by simp) (by simp) s freeTok freeAux
   have last := run_move diffTok.symm mid
   have result : (mid.set tok 0).set target (mid target + mid tok) =
       (s.set pl fields.2).set target (s target + fields.1) := by
@@ -144,14 +143,14 @@ theorem run_read {target : Register} (diffPl : target ≠ pl) (diffTok : target 
   rw [result] at last
   exact then_normal first last
 
-theorem run_eat (s : Store) (freeTok : s tok = 0) (freeAux : s u = 0) :
+theorem run_eat (s : (Store Nat Reg)) (freeTok : s tok = 0) (freeAux : s u = 0) :
     Executes eat s .normal
       (((s.set fr (Turing.Encoding.Pairing.Cantor.unpair (s fr)).2).set expected 0).set gues
         (if s expected = (Turing.Encoding.Pairing.Cantor.unpair (s fr)).1 then s gues else 0)) := by
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s fr)
   let mid := (s.set fr fields.2).set tok fields.1
   have first : Executes (pop fr tok) s .normal mid :=
-    run_pop (by decide) (by decide) (by decide) s freeTok freeAux
+    run_pop (by simp) (by simp) (by simp) s freeTok freeAux
   have last := run_compare mid
   have result : (((mid.set tok 0).set expected 0).set gues
         (if mid expected = mid tok then mid gues else 0)) =
@@ -166,15 +165,15 @@ theorem run_eat (s : Store) (freeTok : s tok = 0) (freeAux : s u = 0) :
 
 /-- The auxiliary register returns to zero after the two proof fronts
 exchange places. -/
-theorem run_exchange (s : Store) (free : s u = 0) :
+theorem run_exchange (s : (Store Nat Reg)) (free : s u = 0) :
     Executes exchange s .normal ((s.set fr (s lv)).set lv (s fr)) := by
   let first := (s.set fr 0).set u (s fr)
   let second := (first.set lv 0).set fr (s lv)
   have a : Executes (move fr u) s .normal first := by
-    simpa only [free,Nat.zero_add] using run_move (a := fr) (b := u) (by decide) s
+    simpa only [free,Nat.zero_add] using run_move (a := fr) (b := u) (by simp) s
   have b : Executes (move lv fr) first .normal second := by
-    simpa [first,second,Store.set,fr,lv,u] using run_move (a := lv) (b := fr) (by decide) first
-  have c := run_move (a := u) (b := lv) (by decide) second
+    simpa [first,second,Store.set,fr,lv,u] using run_move (a := lv) (b := fr) (by simp) first
+  have c := run_move (a := u) (b := lv) (by simp) second
   have balanced : (second.set u 0).set lv (second lv + second u) =
       (s.set fr (s lv)).set lv (s fr) := by
     funext r
@@ -183,17 +182,17 @@ theorem run_exchange (s : Store) (free : s u = 0) :
   rw [balanced] at c
   exact then_normal a (then_normal b c)
 
-theorem run_dictionaryPart (takeLeft : Bool) (s : Store)
+theorem run_dictionaryPart (takeLeft : Bool) (s : (Store Nat Reg))
     (freeExpected : s expected = 0) (freeAux : s u = 0) :
     Executes (dictionaryPart takeLeft) s .normal
       (s.set tmp (if takeLeft then (Turing.Encoding.Pairing.Cantor.unpair (s tmp)).1 else (Turing.Encoding.Pairing.Cantor.unpair (s tmp)).2)) := by
   let fields := Turing.Encoding.Pairing.Cantor.unpair (s tmp)
   let split := (((s.set tmp 0).set expected fields.1).set u fields.2)
   have first : Executes (unpair expected u tmp) s .normal split :=
-    run_unpair (by decide) (by decide) (by decide) s freeExpected freeAux
+    run_unpair (by simp) (by simp) (by simp) s freeExpected freeAux
   cases takeLeft
   · let mid := (split.set u 0).set tmp (split tmp + split u)
-    have shifted : Executes (move u tmp) split .normal mid := run_move (by decide) split
+    have shifted : Executes (move u tmp) split .normal mid := run_move (by simp) split
     have cleaned := run_clear expected mid
     have restored : mid.set expected 0 = s.set tmp fields.2 := by
       funext r
@@ -202,7 +201,7 @@ theorem run_dictionaryPart (takeLeft : Bool) (s : Store)
     rw [restored] at cleaned
     exact then_normal first (then_normal shifted cleaned)
   · let mid := (split.set expected 0).set tmp (split tmp + split expected)
-    have shifted : Executes (move expected tmp) split .normal mid := run_move (by decide) split
+    have shifted : Executes (move expected tmp) split .normal mid := run_move (by simp) split
     have cleaned := run_clear u mid
     have restored : mid.set u 0 = s.set tmp fields.1 := by
       funext r

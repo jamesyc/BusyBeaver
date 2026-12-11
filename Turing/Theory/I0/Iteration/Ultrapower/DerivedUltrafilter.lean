@@ -1,16 +1,19 @@
 module
 public import Turing.SetTheory.Coding.CodedRestrictions
 public import Turing.SetTheory.Coding.ElementaryOrdinals
-public import Turing.SetTheory.Coding.UltrapowerSyntax
+public import Turing.SetTheory.Classes.UltrapowerSyntax
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Rank.FoundationCollection
+public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Rank.FoundationSyntax
 public import Turing.SetTheory.Classes.Coded.BoundedPreimage
 public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Classes.Coded.SetOperations
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Turing.SetTheory.Coding.AssignmentCode
-public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Coding.ElementarySets
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
-public import Turing.SetTheory.Coding.RankCollection
 public import Turing.SetTheory.Coding.Relativize
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Classes.Coded.Sequences
@@ -18,12 +21,18 @@ public import Turing.SetTheory.Rank.CodedLevels
 public import Mathlib.Order.Defs.PartialOrder
 
 public section
+
+open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+
+open Turing.SetTheory.Classes Turing.SetTheory.Rank
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.ZFModel
-open Turing.SetTheory.Coding (constructibleUltrafilterDef)
-open RelativeHierarchy RelativeSetOperations
+open Turing.SetTheory.Classes (constructibleUltrafilterDef)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -148,8 +157,8 @@ theorem derived_ultrafilter (γ : Ordinal V) {code seed : V}
     constructibleUltrafilterDef.Evalb ![X, derivedMeasure X code seed] := by
   let X := cumulativeLevel (γ.succ : V)
   let D := cumulativeLevel (γ.succ.succ : V)
-  have shape : D = ℘ X := RankStage.level_succ γ.succ
-  have transitive : IsTransitive D := RankStage.level_transitive γ.succ.succ
+  have shape : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   let carrier : Domain E D := ⟨X, shape.symm ▸ self_mem_power X⟩
   have fixed : f carrier = carrier := RankStatement.largest_fixed transitive elementary carrier fun A h =>
@@ -167,10 +176,10 @@ theorem derived_seed (γ : Ordinal V) (closed : ∀ β < γ, β.succ < γ) {code
   let W := cumulativeLevel (γ : V)
   let X := cumulativeLevel (γ.succ : V)
   let D := cumulativeLevel (γ.succ.succ : V)
-  have powW : X = ℘ W := RankStage.level_succ γ
-  have powX : D = ℘ X := RankStage.level_succ γ.succ
-  have transitive : IsTransitive D := RankStage.level_transitive γ.succ.succ
-  have transW : IsTransitive W := RankStage.level_transitive γ
+  have powW : X = ℘ W := Turing.SetTheory.Rank.level_succ γ
+  have powX : D = ℘ X := Turing.SetTheory.Rank.level_succ γ.succ
+  have transitive : IsTransitive D := Turing.SetTheory.Rank.level_transitive γ.succ.succ
+  have transW : IsTransitive W := Turing.SetTheory.Rank.level_transitive γ
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   have xIn : X ∈ D := by rw [powX]; exact self_mem_power X
   have wIn : W ∈ X := by rw [powW]; exact self_mem_power W
@@ -217,7 +226,7 @@ theorem canonical_seed_recovers (γ : Ordinal V) (closed : ∀ β < γ, β.succ 
   let k := restrictedGraph code W
   have wx : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
-  have sub : A ⊆ W := mem_power_iff.mp (RankStage.level_succ γ ▸ aIn)
+  have sub : A ⊆ W := mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ ▸ aIn)
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   obtain ⟨f₀, lowerReads, _⟩ := (derived_seed γ closed coded).1.decoded_elementary
   let a : Domain E D := ⟨A, xd A aIn⟩

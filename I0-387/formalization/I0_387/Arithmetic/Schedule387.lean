@@ -3,6 +3,8 @@ public import I0_387.Arithmetic.Reader387
 public import Turing.Calculus.CommandPackets
 public import Turing.Search.PendingInput
 
+open Turing.RegisterMachine (write)
+
 /-! Exact candidate seeding, two additive input readers, and dispatch for
 the literal 387 source controller. All counters range over the PA model. -/
 @[expose] public section
@@ -29,7 +31,7 @@ theorem Seen.seed {nodes start s}
     (here : Seen sourceStep nodes start fresh (s : Store V))
     (closed : StepClosed sourceStep I0_387.physicalStep (fun n => n ∈ nodes))
     (scratch : s 7 = 0) : Seen sourceStep nodes start (Reader.selector.site 0) (seeded s) := by
-  have test : sourceStep fresh = some (.dec 8 17 9) := by decide +kernel
+  have test : sourceStep fresh = some (.dec 8 9 17) := by decide +kernel
   by_cases empty : s 8 = 0
   · have first : Seen sourceStep nodes start 36 s :=
       Seen.congr (by decide +kernel : sourceStep 9 = sourceStep 36)
@@ -54,9 +56,9 @@ theorem Seen.seed {nodes start s}
     rw [seeded,ite_eq_right empty]
     simpa only [positive,add_tsub_cancel_right] using out
 
-inductive Switch (p : Program Nat) (r : Nat) : Nat → List Nat → Nat → Prop
+inductive Switch (p : Program Nat Nat) (r : Nat) : Nat → List Nat → Nat → Prop
   | done (a) : Switch p r a [] a
-  | branch {a b c rest finish} (row : p a = some (.dec r b c))
+  | branch {a b c rest finish} (row : p a = some (.dec r c b))
       (next : Switch p r b rest finish) : Switch p r a (c::rest) finish
 
 noncomputable def selectSite (fallback : Nat) : List Nat → V → Nat
@@ -89,11 +91,11 @@ def Handler.site : Handler → Nat
   | .mp => 352 | .drop => 1384 | .nip => 11048 | .extra => 88360 | .ax => 11309568
 
 def dispatchSites : Nat → Nat := sites [42,344,2760,22088,11309568,352,1384,11048,88360]
-def dispatchCode : Program Nat
-  | 0 => some (.dec 3 1 5)
-  | 1 => some (.dec 3 2 6)
-  | 2 => some (.dec 3 3 7)
-  | 3 => some (.dec 3 4 8)
+def dispatchCode : Program Nat Nat
+  | 0 => some (.dec 3 5 1)
+  | 1 => some (.dec 3 6 2)
+  | 2 => some (.dec 3 7 3)
+  | 3 => some (.dec 3 8 4)
   | _ => none
 
 def alternatives : List Nat := [Handler.mp.site,Handler.drop.site,Handler.nip.site,Handler.extra.site]

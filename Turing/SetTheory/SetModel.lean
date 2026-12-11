@@ -1,5 +1,7 @@
 module
 public import Turing.SetTheory.Definable
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
@@ -32,20 +34,20 @@ theorem subset_antisymm {x y : V} (h : N.Subset x y) (j : N.Subset y x) : x = y 
 include N in
 theorem exists_point : Nonempty V := N.inhabited
 
-theorem empty_exists : ∃ u, Internal.Empty N.mem u := N.emptySet
+theorem empty_exists : ∃ u, Turing.SetTheory.Arithmetic.Empty N.mem u := N.emptySet
 
 noncomputable def empty : V := Classical.choose N.empty_exists
 
 theorem empty_mem (x : V) : ¬N.mem x N.empty := Classical.choose_spec N.empty_exists x
 
-theorem empty_unique (a : V) : Internal.Empty N.mem a ↔ a = N.empty := by
+theorem empty_unique (a : V) : Turing.SetTheory.Arithmetic.Empty N.mem a ↔ a = N.empty := by
   constructor
   · intro h
     exact N.ext a N.empty fun x => ⟨fun hx => (h x hx).elim, fun hx => (N.empty_mem x hx).elim⟩
   · rintro rfl
     exact N.empty_mem
 
-theorem exists_pair (a b : V) : ∃ p, Internal.Pair N.mem a b p := N.pairs a b
+theorem exists_pair (a b : V) : ∃ p, Turing.SetTheory.Arithmetic.Pair N.mem a b p := N.pairs a b
 
 noncomputable def pair (a b : V) : V := N.operations.pair a b
 
@@ -109,10 +111,10 @@ theorem mem_inter (a b x : V) : N.mem x (N.inter a b) ↔ N.mem x a ∧ N.mem x 
 
 noncomputable def orderedPair (a b : V) : V := N.pair (N.singleton a) (N.pair a b)
 
-theorem orderedPair_intro (a b : V) : Internal.OrderedPair N.mem a b (N.orderedPair a b) :=
+theorem orderedPair_intro (a b : V) : Turing.SetTheory.Arithmetic.OrderedPair N.mem a b (N.orderedPair a b) :=
   ⟨N.singleton a, N.pair a b, N.mem_pair _ _, N.mem_pair _ _, N.mem_pair _ _⟩
 
-theorem orderedPair_iff (a b p : V) : Internal.OrderedPair N.mem a b p ↔ p = N.orderedPair a b :=
+theorem orderedPair_iff (a b p : V) : Turing.SetTheory.Arithmetic.OrderedPair N.mem a b p ↔ p = N.orderedPair a b :=
   ⟨fun h => Internal.orderedPair_unique (N.ext) h (N.orderedPair_intro _ _),
     fun h => h.symm ▸ N.orderedPair_intro _ _⟩
 
@@ -159,24 +161,24 @@ theorem transitive (hi : i < n) : N.square.Definable n (fun s => N.Transitive (s
 theorem nonempty (hi : i < n) : N.square.Definable n (fun s => N.NonemptySet (s i)) :=
   ex (mem (i := 0) (j := i + 1) (by omega) (by omega))
 
-theorem empty (hi : i < n) : N.square.Definable n (fun s => Internal.Empty N.mem (s i)) :=
+theorem empty (hi : i < n) : N.square.Definable n (fun s => Turing.SetTheory.Arithmetic.Empty N.mem (s i)) :=
   all (not (mem (i := 0) (j := i + 1) (by omega) (by omega)))
 
 theorem pair (hi : i < n) (hj : j < n) (hk : k < n) :
-    N.square.Definable n (fun s => Internal.Pair N.mem (s i) (s j) (s k)) := by
+    N.square.Definable n (fun s => Turing.SetTheory.Arithmetic.Pair N.mem (s i) (s j) (s k)) := by
   exact all (iff
     (mem (N := N) (n := n + 1) (i := 0) (j := k + 1) (by omega) (by omega))
     (or (eq (i := 0) (j := i + 1) (by omega) (by omega))
       (eq (i := 0) (j := j + 1) (by omega) (by omega))))
 
 theorem orderedPair (hi : i < n) (hj : j < n) (hk : k < n) :
-    N.square.Definable n (fun s => Internal.OrderedPair N.mem (s i) (s j) (s k)) := by
+    N.square.Definable n (fun s => Turing.SetTheory.Arithmetic.OrderedPair N.mem (s i) (s j) (s k)) := by
   exact ex (ex (and (pair (N := N) (n := n + 1 + 1) (i := i + 2) (j := i + 2) (k := 1) (by omega) (by omega) (by omega))
     (and (pair (i := i + 2) (j := j + 2) (k := 0) (by omega) (by omega) (by omega))
       (pair (i := 1) (j := 0) (k := k + 2) (by omega) (by omega) (by omega)))))
 
 theorem graphValue (hi : i < n) (hj : j < n) (hk : k < n) :
-    N.square.Definable n (fun s => Internal.At N.mem (s i) (s j) (s k)) :=
+    N.square.Definable n (fun s => Turing.SetTheory.Arithmetic.At N.mem (s i) (s j) (s k)) :=
   boundedEx hi _ (orderedPair (N := N) (n := n + 1) (i := j + 1) (j := k + 1) (k := 0)
     (by omega) (by omega) (by omega))
 

@@ -19,7 +19,7 @@ open FirstOrder FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZfcIndependentTm.Sigma1
 open ZF171.Interop.RegisterMachine
-open Turing.RegisterMachine (DAGTree DAGPrim)
+open Turing.RegisterMachine (ProgramTree DAGPrim)
 open TuringCryptids.RegisterMachine (encodeInstruction encodeProgram)
 
 section DAGTreeArithSim
@@ -28,22 +28,22 @@ section SubExecA
 
 variable {A : Type} [L_arith.Structure A]
 
-def SubExecA (A : Type) [L_arith.Structure A] {R : ℕ} (root u : DAGTree R)
-    (regs₀ : Fin R → A) (ex : DAGTree.Exit) (regs₁ : Fin R → A) : Prop :=
+def SubExecA (A : Type) [L_arith.Structure A] {R : ℕ} (root u : ProgramTree R)
+    (regs₀ : Fin R → A) (ex : ProgramTree.Exit) (regs₁ : Fin R → A) : Prop :=
   ∀ (pref : List Bool) (k₀ : Fin root.size),
-    DAGTree.subtree root pref = some u →
+    ProgramTree.subtree root pref = some u →
     root.locate pref 0 = some k₀.val →
     match ex with
     | .halt => ArithRMHalts A (treeProgram root) ⟨k₀, regs₀⟩
     | _ => ∀ tgt : Fin root.size,
-        DAGTree.exitTarget root pref ex = some tgt →
+        ProgramTree.exitTarget root pref ex = some tgt →
         ∃ len a b : A,
           ArithRMReaches A (treeProgram root) len a b ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
 
-variable {R : ℕ} {root : DAGTree R}
+variable {R : ℕ} {root : ProgramTree R}
 variable (hWF : root.wellFormed = true)
-  (hClosed : DAGTree.requiredDepths root = (0, 0))
-  (resolved : ∀ pc : Fin root.size, root.instruction? id pc.val = some (root.program id pc))
+  (hClosed : ProgramTree.requiredDepths root = (0, 0))
+  (resolved : ∀ pc : Fin root.size, root.instruction? id pc.val = some (root.programWithFallback id (fun _ => .halt) pc))
 variable (hPA : A ⊨ PA)
 include hPA
 
@@ -53,7 +53,7 @@ theorem subExecA_inc (r : Fin R) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .inc r tgt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_inc_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_inc_of_leaf (mapReg := id) hWF hloc hsub htgt)
   have hstep : ArithRMStep A (treeProgram root)
       ⟨k₀, regs⟩ ⟨tgt, updateRegA regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]; rw [hprog]; rfl
@@ -66,7 +66,7 @@ theorem subExecA_decZero (r : Fin R) {regs : Fin R → A}
     SubExecA A root (.leaf (.dec r)) regs (.brk 1) regs := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_dec_of_leaf (mapReg := id) hWF hloc hClosed hsub
+    ProgramTree.program_dec_of_leaf (mapReg := id) hWF hloc hClosed hsub
   have destination := Option.some.inj (atZero.symm.trans htgt)
   subst tgt
   have hprog : treeProgram root k₀ = .decNZ r zeroTarget positive := by
@@ -83,7 +83,7 @@ theorem subExecA_decSucc {r : Fin R} {regs : Fin R → A} {v : A}
     SubExecA A root (.leaf (.dec r)) regs .norm (updateRegA regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_dec_of_leaf (mapReg := id) hWF hloc hClosed hsub
+    ProgramTree.program_dec_of_leaf (mapReg := id) hWF hloc hClosed hsub
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
   have hprog : treeProgram root k₀ = .decNZ r zeroTarget positive := by
@@ -101,7 +101,7 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .decNZ r tgt k₀ := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_clrDec_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_clrDec_of_leaf (mapReg := id) hWF hloc hsub htgt)
   let packUpdZero : A → A := fun rc =>
     packFinA A (updateRegA (unpackFinA A R rc) r (zeroA A))
   have hpackUpdZero_def : DefinableFun1 A packUpdZero := by
@@ -204,7 +204,7 @@ theorem subExecA_breakTo (d : ℕ) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .jmp tgt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_breakTo_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_breakTo_of_leaf (mapReg := id) hWF hloc hsub htgt)
   have hstep : ArithRMStep A (treeProgram root) ⟨k₀, regs⟩ ⟨tgt, regs⟩ := by
     dsimp only [ArithRMStep]; rw [hprog]
   rcases arithRMStep_single_step hPA (treeProgram root) hstep with ⟨a, b, hreach⟩
@@ -216,7 +216,7 @@ theorem subExecA_continueTo (d : ℕ) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .jmp tgt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_continueTo_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_continueTo_of_leaf (mapReg := id) hWF hloc hsub htgt)
   have hstep : ArithRMStep A (treeProgram root) ⟨k₀, regs⟩ ⟨tgt, regs⟩ := by
     dsimp only [ArithRMStep]; rw [hprog]
   rcases arithRMStep_single_step hPA (treeProgram root) hstep with ⟨a, b, hreach⟩
@@ -229,7 +229,7 @@ theorem subExecA_incContinue (r : Fin R) (d : ℕ) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .inc r tgt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_incContinue_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_incContinue_of_leaf (mapReg := id) hWF hloc hsub htgt)
   have hstep : ArithRMStep A (treeProgram root)
       ⟨k₀, regs⟩ ⟨tgt, updateRegA regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]; rw [hprog]; rfl
@@ -243,7 +243,7 @@ theorem subExecA_incBreak (r : Fin R) (d : ℕ) (regs : Fin R → A) :
   intro pref k₀ hsub hloc tgt htgt
   have hprog : treeProgram root k₀ = .inc r tgt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_incBreak_of_leaf (mapReg := id) hWF hloc hsub htgt)
+      encodeInstruction (ProgramTree.program_incBreak_of_leaf (mapReg := id) hWF hloc hsub htgt)
   have hstep : ArithRMStep A (treeProgram root)
       ⟨k₀, regs⟩ ⟨tgt, updateRegA regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]; rw [hprog]; rfl
@@ -256,19 +256,19 @@ theorem subExecA_halt (regs : Fin R → A) :
   intro pref k₀ hsub hloc
   have hprog : treeProgram root k₀ = .halt := by
     simpa only [treeProgram, encodeProgram, encodeInstruction, id_eq] using congrArg
-      encodeInstruction (DAGTree.program_halt_of_leaf (mapReg := id) hWF hloc hsub)
+      encodeInstruction (ProgramTree.program_halt_of_leaf (mapReg := id) hWF hloc hsub)
   rcases pa_beta_extend hPA (zeroA A) (zeroA A) (zeroA A)
       (encodeRMStateA A ⟨k₀, regs⟩) with ⟨a, b, _, h0⟩
   exact ⟨zeroA A, a, b, ⟨k₀, regs⟩,
     ⟨h0, fun i hi => absurd hi (pa_not_lt_zero hPA i), h0⟩, hprog⟩
 
 private abbrev arithSubtreeReach (A : Type) [L_arith.Structure A] {R : Nat}
-    (root : DAGTree R) (a : Fin root.size) (x : Fin R → A)
+    (root : ProgramTree R) (a : Fin root.size) (x : Fin R → A)
     (b : Fin root.size) (y : Fin R → A) : Prop :=
   ∃ len u v : A, ArithRMReaches A (treeProgram root) len u v ⟨a, x⟩ ⟨b, y⟩
 
 private abbrev arithSubtreeHalt (A : Type) [L_arith.Structure A] {R : Nat}
-    (root : DAGTree R) (pc : Fin root.size) (regs : Fin R → A) : Prop :=
+    (root : ProgramTree R) (pc : Fin root.size) (regs : Fin R → A) : Prop :=
   ArithRMHalts A (treeProgram root) ⟨pc, regs⟩
 
 private theorem arithSubtreeReach_trans {a b c : Fin root.size} {x y z : Fin R → A}
@@ -288,89 +288,89 @@ private theorem arithSubtreeHalt_prepend {a b : Fin root.size} {x y : Fin R → 
   exact ⟨addA A len1 len2, u, v, stop, h, halted⟩
 
 omit hPA in
-theorem subExecA_nodeLeftHalt {n : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeLeftHalt {n : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ : Fin R → A}
     (hl : SubExecA A root l regs₀ .halt regs₁) :
     SubExecA A root (.node n l r) regs₀ .halt regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftHalt (root := root) (regs₁ := regs₁)
+  ProgramTree.SubtreeExecution.nodeLeftHalt (root := root) (regs₁ := regs₁)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hl
 
 omit hPA in
-theorem subExecA_nodeLeftBrk1 {n : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeLeftBrk1 {n : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ : Fin R → A}
     (hl : SubExecA A root l regs₀ (.brk 1) regs₁) :
     SubExecA A root (.node n l r) regs₀ .norm regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftBrk1 (root := root)
+  ProgramTree.SubtreeExecution.nodeLeftBrk1 (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hl
 
 omit hPA in
-theorem subExecA_nodeLeftBrkSucc {n d : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeLeftBrkSucc {n d : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ : Fin R → A}
     (hl : SubExecA A root l regs₀ (.brk (d + 2)) regs₁) :
     SubExecA A root (.node n l r) regs₀ (.brk (d + 1)) regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftBrkSucc (root := root)
+  ProgramTree.SubtreeExecution.nodeLeftBrkSucc (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hl
 
 omit hPA in
-theorem subExecA_nodeLeftCont {n d : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeLeftCont {n d : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ : Fin R → A} (hd : 0 < d)
     (hl : SubExecA A root l regs₀ (.cont d) regs₁) :
     SubExecA A root (.node n l r) regs₀ (.cont d) regs₁ :=
-  DAGTree.SubtreeExecution.nodeLeftCont (root := root)
+  ProgramTree.SubtreeExecution.nodeLeftCont (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hd hl
 
 include hWF in
-theorem subExecA_nodeSeqHalt {n : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqHalt {n : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ .halt regs₂) :
     SubExecA A root (.node n l r) regs₀ .halt regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqHalt (root := root) (regs₂ := regs₂)
+  ProgramTree.SubtreeExecution.nodeSeqHalt (root := root) (regs₂ := regs₂)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeHalt_prepend (root := root) hPA) hl hr
 
 include hWF in
-theorem subExecA_nodeSeqNorm {n : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqNorm {n : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ .norm regs₂) :
     SubExecA A root (.node n l r) regs₀ .norm regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqNorm (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqNorm (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) hl hr
 
 include hWF in
-theorem subExecA_nodeSeqBrk {n d : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqBrk {n d : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A} (hd : 0 < d)
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ (.brk d) regs₂) :
     SubExecA A root (.node n l r) regs₀ (.brk d) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqBrk (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqBrk (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) hd hl hr
 
 include hWF in
-theorem subExecA_nodeSeqContEsc {n d : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqContEsc {n d : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ (.cont (d + 2)) regs₂) :
     SubExecA A root (.node n l r) regs₀ (.cont (d + 1)) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContEsc (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqContEsc (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) hl hr
 
 include hWF in
-theorem subExecA_nodeSeqContLoop {n : ℕ} {l r : DAGTree R}
-    {regs₀ regs₁ regs₂ regs₃ : Fin R → A} {ex : DAGTree.Exit}
+theorem subExecA_nodeSeqContLoop {n : ℕ} {l r : ProgramTree R}
+    {regs₀ regs₁ regs₂ regs₃ : Fin R → A} {ex : ProgramTree.Exit}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ (.cont 1) regs₂)
     (ih : SubExecA A root (.node n l r) regs₂ ex regs₃) :
     SubExecA A root (.node n l r) regs₀ ex regs₃ :=
-  DAGTree.SubtreeExecution.nodeSeqContLoop (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqContLoop (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) (arithSubtreeHalt_prepend (root := root) hPA) hl hr ih
 
@@ -380,7 +380,7 @@ theorem subExecA_decCont1_zero (r : Fin R) {regs : Fin R → A}
     SubExecA A root (.leaf (.decCont1 r)) regs (.contBrk 2) regs := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_decCont1_of_leaf (mapReg := id) hWF hloc hsub (resolved k₀)
+    ProgramTree.program_decCont1_of_leaf (mapReg := id) hWF hloc hsub (resolved k₀)
   have destination := Option.some.inj (atZero.symm.trans htgt)
   subst tgt
   have hprog : treeProgram root k₀ = .decNZ r zeroTarget positive := by
@@ -397,7 +397,7 @@ theorem subExecA_decCont1_succ {r : Fin R} {regs : Fin R → A} {v : A}
     SubExecA A root (.leaf (.decCont1 r)) regs (.cont 1) (updateRegA regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
-    DAGTree.program_decCont1_of_leaf (mapReg := id) hWF hloc hsub (resolved k₀)
+    ProgramTree.program_decCont1_of_leaf (mapReg := id) hWF hloc hsub (resolved k₀)
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
   have hprog : treeProgram root k₀ = .decNZ r zeroTarget positive := by
@@ -409,22 +409,22 @@ theorem subExecA_decCont1_succ {r : Fin R} {regs : Fin R → A} {v : A}
   exact ⟨ofNatA A 1, a, b, hreach⟩
 
 include hWF in
-theorem subExecA_nodeSeqContBrk1 {n : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqContBrk1 {n : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ (.contBrk 1) regs₂) :
     SubExecA A root (.node n l r) regs₀ .norm regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContBrk1 (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqContBrk1 (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) hl hr
 
 include hWF in
-theorem subExecA_nodeSeqContBrkEsc {n d : ℕ} {l r : DAGTree R}
+theorem subExecA_nodeSeqContBrkEsc {n d : ℕ} {l r : ProgramTree R}
     {regs₀ regs₁ regs₂ : Fin R → A}
     (hl : SubExecA A root l regs₀ .norm regs₁)
     (hr : SubExecA A root r regs₁ (.contBrk (d + 2)) regs₂) :
     SubExecA A root (.node n l r) regs₀ (.contBrk (d + 1)) regs₂ :=
-  DAGTree.SubtreeExecution.nodeSeqContBrkEsc (root := root)
+  ProgramTree.SubtreeExecution.nodeSeqContBrkEsc (root := root)
     (reaches := (arithSubtreeReach A root)) (halts := (arithSubtreeHalt A root))
     hWF (arithSubtreeReach_trans (root := root) hPA) hl hr
 

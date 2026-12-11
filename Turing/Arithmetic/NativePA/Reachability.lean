@@ -7,7 +7,7 @@ public import Turing.RegisterMachine.ModelArithmetic
 namespace Turing.Arithmetic.NativePA
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.ModelMachine.Sigma1 Turing.ModelMachine.VMCorrectness
+open Turing.Arithmetic.Model Turing.ModelMachine.VMCorrectness
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V

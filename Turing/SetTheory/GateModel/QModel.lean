@@ -124,7 +124,7 @@ theorem Q.exists_inductive : ∃ I : Q he, (∃ E ∈ I, ∀ Z, Z ∉ E) ∧
       ⟨w, hw.1, ((hI w).mpr ⟨hwC, hw.1, trivial⟩).1, rfl⟩, QSucc.mk_mem_iff he hw hz⟩
 
 /-- The marked quotient satisfies ZF without Foundation. -/
-instance Q.zfMinus : ZFMinus (Q he) where
+instance Q.zfMinus : ZFWithoutFoundationWithTransitiveSupersets (Q he) where
   ext _ _ h := Q.ext he h
   empty := Q.exists_empty he
   pair := Q.exists_pair he

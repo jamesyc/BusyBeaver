@@ -12,17 +12,22 @@ PROJECT = MACHINE / "formalization"
 # Selections are in dependency order. Keep the proof-calibration modules out
 # of the Challenge, while preserving the exact source spelling of each definition.
 LIBRARY = {
-    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives",
+    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent",
+    "Turing/Logic/Membership/TheorySemantics": "Theory.Models",
+    "Turing/Logic/Membership/Extensions": "extend",
     "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
     "Turing/Theory/ZF/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema FixedAxiom Axiom",
-    "Turing/Logic/Membership/FirstOrder": "",
-    "Turing/Logic/SetFormulas": "UncheckedSetFormula SetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
-    "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment elementaryOnRank",
+    "Turing/Logic/Membership/UncheckedSetFormula": "UncheckedSetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
+    "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment internallyElementaryOn",
     "Turing/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
     "Turing/Logic/History": "Configuration",
-    "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval ArithTerm.graph SigmaFormula.internalEval",
-    "Turing/Theory/Berkeley/Axiom": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom Axiom Provable Consistent Model",
-    "Turing/Theory/Berkeley/Soundness": "RepresentsArithmetic ArithmeticSigma1Sound",
+    "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval",
+    "Turing/SetTheory/Arithmetic/SigmaEvaluation": "ArithTerm.graph SigmaFormula.internalEval",
+    "Turing/Logic/Membership/ArithmeticSoundness": "ArithmeticReading Represents Sound",
+    "Turing/Logic/Membership/SigmaReading": "sigmaReading",
+    "Turing/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
+    "Turing/Theory/Berkeley/Extension": "withBerkeley",
+    "Turing/Theory/Berkeley/ZF": "zfBerkeley",
     "Turing/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
     "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step run",
     "Turing/Machine/Packed/Simulation": "HaltsFrom",
@@ -38,8 +43,8 @@ LIBRARY = {
 }
 MACHINE_STATEMENTS = {
     "Berkeley_279/Machine/Literal": "packedLiteral machine",
-    "Berkeley_279/Theory/Axiom": "",
-    "Berkeley_279/Theory/Soundness": "",
+    "Berkeley_279/Theory/Axiom": "Axiom Provable Consistent Model",
+    "Berkeley_279/Theory/Soundness": "RepresentsArithmetic ArithmeticSigma1Sound",
     "Berkeley_279/Statement": "haltingSentence MachineConsistencyGoal IndependenceChallenge",
 }
 COMMAND = re.compile(
@@ -54,6 +59,7 @@ DECLARATION = re.compile(
 SCOPING = re.compile(r"^(?:namespace|section|end|open|export|universe|variable)\b")
 # The source modules export proof names that the frozen statement never uses.
 WITHOUT_EXPORTS = {
+    "Berkeley_279/Theory/Axiom",
     "Turing/Machine/Packed/Simulation",
 }
 HEADER = """module
@@ -83,12 +89,6 @@ end Berkeley_279
 def project_section(source: Path, module: str, names: str) -> str:
     """Select named declarations and retain their scoping commands."""
     text = (source / f"{module}.lean").read_text()
-    if module == "Turing/Theory/Berkeley/Axiom":
-        # Keep the sentence and extension in the Challenge's original namespace block.
-        sentence = (source / "Turing/Theory/Berkeley/Sentence.lean").read_text()
-        text = sentence.removesuffix("end Turing.Theory.Berkeley\n") + text.split(
-            "open Turing.Logic.FirstOrder\n", 1
-        )[1]
     positions = [match.start() for match in COMMAND.finditer(text)] + [len(text)]
     selected = []
     remaining = set(names.split())
@@ -105,14 +105,12 @@ def project_section(source: Path, module: str, names: str) -> str:
         elif SCOPING.match(block):
             if block.startswith("open ") and block.endswith(" in"):
                 continue
+            if module == "Turing/Machine/Packed/Simulation" and block == "open Turing.Machine.Simulation (Terminates)":
+                continue
             if block.startswith("export"):
                 if module in WITHOUT_EXPORTS:
                     continue
                 block = block.replace(" checkBound_sound", "").replace(" checkBound", "")
-                if module == "Berkeley_279/Theory/Axiom":
-                    block = "export Turing.Theory.Berkeley (Provable Consistent)"
-                elif module == "Berkeley_279/Theory/Soundness":
-                    block = "export Turing.Theory.Berkeley (ArithmeticSigma1Sound)"
             selected.append(block)
     if remaining:
         raise ValueError(f"{module}: missing {', '.join(sorted(remaining))}")

@@ -1,13 +1,15 @@
 module
 public import Turing.SetTheory.Classes.ActiveRanks
 public import Turing.SetTheory.Classes.ModelSyntax
+
+open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
 open Turing.Equations
 
-open Turing.Logic.FirstOrder SetContext
+open Turing.Logic.FirstOrder SetContextWithChoice
 
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
@@ -27,13 +29,13 @@ theorem assignmentSpace_active {space arity stage : V} (h : ∀ env,
   active_subset N.laws (N.active_canonical_power (N.active_pairBound ha hs))
     (fun env he => (N.mem_power _ _).mpr (N.assignment_bound ((h env).mp he)))
 
-private theorem valid_tag_in_omega {w a i t x y : V} (hw : Internal.Omega N.mem w)
+private theorem valid_tag_in_omega {w a i t x y : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (valid : Internal.ValidRow N.mem a i t x y) : N.mem t w := by
-  have ok (n : Nat) (h : Internal.Numeral N.mem n t) : N.mem t w :=
+  have ok (n : Nat) (h : Turing.SetTheory.Arithmetic.Numeral N.mem n t) : N.mem t w :=
     ((N.numeral_def _ _).mp h).symm ▸ N.numeral_in_omega hw n
   rcases valid with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> exact ok _ h
 
-theorem syntax_active {w arity count rows : V} (hw : Internal.Omega N.mem w)
+theorem syntax_active {w arity count rows : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (wIn : N.square.activePoint w) (code : Internal.SyntaxCode N.mem w arity count rows) :
     N.square.activePoint rows := by
   let operandSpace := N.PairBound w w

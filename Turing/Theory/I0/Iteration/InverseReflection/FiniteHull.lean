@@ -2,12 +2,15 @@ module
 public import Turing.Theory.I0.Iteration.InverseReflection.Hull
 
 public section
+
+open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (cumulativeLevel relativeConstructibleStage domainMem RelativeConstructible)
-open MembershipFormula RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage domainMem RelativeConstructible)
+open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def conjoinAxioms (n : Nat) : List SetTheorySentence → Formula n
@@ -27,7 +30,7 @@ attribute [local instance] stageSetStructure
 /-- Any finite fragment of the ZF theory of L(X) can be added to the
 particular formula reflected into the constructible hull. This supplies
 the finite satisfiability needed at the compactness step. -/
-theorem finite_pointed_hull {X A : V} (height : Ordinal V) (closed : RankStatement.SuccClosed height)
+theorem finite_pointed_hull {X A : V} (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val)
     (subset : A ⊆ X) (known : RelativeConstructible X A) :
     letI := class_zf X

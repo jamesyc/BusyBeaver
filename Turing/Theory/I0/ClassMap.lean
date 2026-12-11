@@ -15,6 +15,8 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
 /-! The elementary class map of the proper ultrapower witness. -/
 @[expose] public section
 
+open Turing.SetTheory
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
