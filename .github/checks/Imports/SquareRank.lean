@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.Square.RankStep
 
 open Turing.Equations Turing.SquareRepresentation Turing.SetTheory.Membership

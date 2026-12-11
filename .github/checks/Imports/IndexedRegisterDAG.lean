@@ -1,5 +1,8 @@
+module
 import Turing.RegisterMachine.DAG.Indexed
 import Turing.RegisterMachine.Tree.Checked
+meta import Turing.RegisterMachine.DAG.Indexed
+meta import Turing.RegisterMachine.Tree
 
 namespace IndexedRegisterDAG
 

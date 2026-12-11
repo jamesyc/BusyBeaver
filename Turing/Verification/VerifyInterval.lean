@@ -4,6 +4,12 @@ public meta import Lean.Elab.Command
 
 namespace Turing.Verification
 
+open Lean in
+/-- Join adjacent interval proofs in the order supplied. -/
+macro "join_intervals" "[" proofs:term,+ "]" : term => do
+  let first :: rest := proofs.getElems.toList | Macro.throwError "expected interval proofs"
+  rest.foldlM (fun left right => `(Interval.join $left $right)) first
+
 open Lean Elab Command in
 /-- Prove an interval by splitting it into bounded kernel reductions. -/
 elab "verify_interval " name:ident low:num high:num chunk:num " using " predicate:term : command => do

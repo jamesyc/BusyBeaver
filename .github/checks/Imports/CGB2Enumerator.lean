@@ -1,3 +1,4 @@
+module
 import Turing.Calculus.CGB2.Enumerator
 
 set_option warningAsError true in

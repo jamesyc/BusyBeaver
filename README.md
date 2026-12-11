@@ -31,6 +31,7 @@ Turing machines. Each links to its transition table and theorem statement.
 | [I0-387](I0-387/README.md) | 387 | ZFC + I₀ |
 | [I0-451](I0-451/README.md) | 451 | ZFC + I₀, with additional assumptions involving a Berkeley cardinal |
 | [I0-469](I0-469/README.md) | 469 | ZFC + I₀ |
+| [B279](B279/README.md) | 279 | ZF + a Berkeley cardinal |
 
 The ZF and large-cardinal results are conditional. The project statements
 spell out the consistency, soundness, and proof assumptions used in each

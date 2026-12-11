@@ -1,3 +1,4 @@
+module
 import Turing.Rewriting.Encoded.GuardedPattern
 
 open Turing.Rewriting

@@ -1,3 +1,4 @@
+module
 import Turing.Rewriting.Encoded
 
 set_option warningAsError true in

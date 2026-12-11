@@ -86,11 +86,12 @@ end
 /-! ## Introduction, elimination and vacuity -/
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 open IntLogic Logic
 
 lemma disj_intro (s m : V) : ∀ n : V, ∀ p < n, p ∈ s → L.Pr (imp (chiS m p) (disj s m n)) := by
-  refine InductionOnHierarchy.succ_induction_sigma 𝚺 1
+  refine Turing.ArithmeticModel.induction
     (P := fun n => ∀ p < n, p ∈ s → L.Pr (imp (chiS m p) (disj s m n))) ?_ ?_ ?_
   · definability
   · intro p hp; simp at hp
@@ -109,7 +110,7 @@ lemma disj_intro (s m : V) : ∀ n : V, ∀ p < n, p ∈ s → L.Pr (imp (chiS m
 
 lemma disj_elim (s m G : V) : ∀ n : V, (∀ p < n, p ∈ s → L.Pr (imp (chiS m p) G)) →
     L.Pr (imp (disj s m n) G) := by
-  refine InductionOnHierarchy.succ_induction_sigma 𝚷 2
+  refine Turing.ArithmeticModel.induction
     (P := fun n => (∀ p < n, p ∈ s → L.Pr (imp (chiS m p) G)) → L.Pr (imp (disj s m n) G))
     ?_ ?_ ?_
   · definability
@@ -131,7 +132,7 @@ lemma disj_elim (s m G : V) : ∀ n : V, (∀ p < n, p ∈ s → L.Pr (imp (chiS
 
 lemma disj_vac (s m x : V) (hx : x ≠ 0) : ∀ n : V, (∀ p < n, p ∈ s → L.Vac x (chiS m p)) →
     L.Vac x (disj s m n) := by
-  refine InductionOnHierarchy.succ_induction_sigma 𝚷 2
+  refine Turing.ArithmeticModel.induction
     (P := fun n => (∀ p < n, p ∈ s → L.Vac x (chiS m p)) → L.Vac x (disj s m n)) ?_ ?_ ?_
   · simp only [IntLogic.Vac]; definability
   · intro _; rw [disj_zero]; exact vac_bot hx

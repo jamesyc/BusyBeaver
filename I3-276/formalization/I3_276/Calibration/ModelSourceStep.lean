@@ -68,7 +68,7 @@ private theorem reg_inj {t : Nat} (small : t < 11) (i : Nat) :
 private theorem write_eq (u v : M) (r : Nat) (small : r < 11) :
     VM.Model.setReg (storeRegs u) r v = storeRegs (Store.writeCode (reg (role r)) u v) := by
   funext i
-  simp [storeRegs,Store.writeCode,Store.set,VM.Model.setReg,reg_inj small i]
+  simp [storeRegs,Store.writeCode,Store.set,VM.Model.setReg,Turing.RegisterMachine.write,reg_inj small i]
 
 /-- One source row, interpreted over a store coded inside the model. -/
 private def Effect (op : Turing.RegisterMachine.Instruction Nat Nat) (u : M) : Prop :=

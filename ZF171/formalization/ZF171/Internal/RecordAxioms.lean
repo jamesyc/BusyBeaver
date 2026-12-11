@@ -5,13 +5,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ZF171.Internal.RecordDAGArithmetic
-public import ZF171.Enumeration.AxiomBlocks
+public import ZF171.Enumeration.AxiomTokens
+public import Turing.Calculus.CGB2.AxiomProgram.Blocks
 
 /-! Symbolic replay of the enumerator axiom table. -/
 
 @[expose] public section
 
 namespace ZfcIndependentTm.Sigma1
+open Turing.Calculus.CGB2
+
+-- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
+local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
 
 open Turing.RegisterMachine (DAGTree)
 open ZF171.VM.TreeData
@@ -21,7 +26,7 @@ open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZF171.Verification
 open ZF171.Interop.RegisterMachine.DAG
 
-open ZF171.Enumeration ZF171.Enumeration.AxiomTokens ZF171.Enumeration.AxiomInterpreter
+open ZF171.Enumeration ZF171.Enumeration.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
 
 section AxSymArith
 
@@ -49,18 +54,21 @@ include hPA
 
 omit hPA in
 private theorem axSymExecA_append_norm (xs ys : List AxAtom)
-    (hng : xs.all (fun a => a != .gate) = true) (hy2 : 2 ≤ ys.length)
+    (hng : xs.all (fun a => a != .gate) = true)
     (s s1 : AxSymA A) (res : DAGTree.Exit × AxSymA A)
     (hx : axSymExecA xs s = some (.norm, s1)) (hy : axSymExecA ys s1 = some res) :
-    axSymExecA (xs ++ ys) s = some res :=
-  @execute_append_norm A (Classical.decEq A) (modelAxOps A) xs ys hng hy2 s s1 res hx hy
+    axSymExecA (xs ++ ys) s = some res := by
+  dsimp only [axSymExecA] at hx hy ⊢
+  rw [@execute_append A (Classical.decEq A) (modelAxOps A) xs ys hng, hx]
+  exact hy
 
 omit hPA in
 private theorem axSymExecA_append_gate (xs : List AxAtom)
-    (hxs : xs ≠ []) (hng : xs.all (fun a => a != .gate) = true) (s s1 : AxSymA A)
+    (hng : xs.all (fun a => a != .gate) = true) (s s1 : AxSymA A)
     (hx : axSymExecA xs s = some (.norm, s1)) :
-    axSymExecA (xs ++ [.gate]) s = axSymExecA [.gate] s1 :=
-  @execute_append_gate A (Classical.decEq A) (modelAxOps A) xs hxs hng s s1 hx
+    axSymExecA (xs ++ [.gate]) s = axSymExecA [.gate] s1 := by
+  dsimp only [axSymExecA] at hx ⊢
+  rw [@execute_append A (Classical.decEq A) (modelAxOps A) xs [.gate] hng, hx, Option.bind_some]
 
 private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     (h : axSymStepNormA s a = some s') :
@@ -80,7 +88,7 @@ private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     dsimp only [AxSymA.toRegs]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
           rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA],
-        ← updateRegA_mkRegsA_1 s.np s.t (foldStkA s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
+        ← RegisterLayout.write_1 s.np s.t (foldStkA s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
           (succA A s.t)]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
@@ -146,7 +154,7 @@ private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.DAGTree register
       axSymExecA xs s = some (ex, s') →
       SubExecA A t (AxSymA.toRegs s) ex (AxSymA.toRegs s') := by
   intro xs s s' ex parsed ran
-  exact @parse_sound A (Classical.decEq A) (modelAxOps A)
+  exact @parse_sound A (Classical.decEq A) (modelAxOps A) _ atomTree
     (fun t x e y => SubExecA A t (AxSymA.toRegs x) e (AxSymA.toRegs y))
     (fun {atom x y} live step => by
       cases atom <;> first | contradiction | exact axSymStepNormA_runs hPA _ x y step)
@@ -185,7 +193,7 @@ private theorem axTk1_exec (np t w a d h pl : A) (stk0 : List A) :
     axSymExecA axTk1 ⟨np, t, stk0, w, a, d, h, zeroA A, zeroA A, pl⟩ =
       some (.norm, ⟨np, cAxA7SwA A a d2 h2 d, cQSwA A d h :: t :: stk0, w, a, d2, h2,
         zeroA A, zeroA A, p2.2⟩) := by
-  exact @AxiomBlocks.run1 A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run1 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A)
     (pa_cIA_add_one hPA)
     np t w a d h pl stk0
@@ -194,7 +202,7 @@ private theorem axTk2_exec (np t w a d2 h2 p22 : A) (stk1 : List A) :
     axSymExecA axTk2 ⟨np, t, stk1, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cAxA2SwA A d2 h2, t :: stk1, w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [cAxA2SwA, modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run2 A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run2 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A) (cESwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA) (pa_cMA_add_one hPA)
     np t w a d2 h2 p22 stk1
@@ -202,7 +210,7 @@ private theorem axTk2_exec (np t w a d2 h2 p22 : A) (stk1 : List A) :
 private theorem axTk3_exec (np t w a d2 h2 p22 : A) (stk2 : List A) :
     axSymExecA axTk3 ⟨np, t, stk2, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cAxA5'SwA A a d2 h2, t :: stk2, w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
-  exact @AxiomBlocks.run3 A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run3 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A)
     (pa_cIA_add_one hPA)
     np t w a d2 h2 p22 stk2
@@ -212,7 +220,7 @@ private theorem axTk4a_exec (np t w a d2 h2 p22 : A) (stk3 : List A) :
       some (.norm, ⟨np, cQSwA A h2 (cISwA A (cISwA A (cQSwA A h2 a) (cFA A)) d2), t :: stk3,
         w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run4a A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run4a A (Classical.decEq A) (modelAxOps A)
     (cQSwA A)
     (pa_cIA_add_one hPA)
     np t w a d2 h2 p22 stk3
@@ -222,7 +230,7 @@ private theorem axTk4b_exec (np a16l w a d2 h2 p22 : A) (stk4 : List A) :
       some (.norm, ⟨np, cISwA A a16l (cISwA A (cISwA A (cQSwA A h2 d2) (cFA A)) a), stk4,
         w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run4b A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run4b A (Classical.decEq A) (modelAxOps A)
     (cQSwA A)
     (pa_cIA_add_one hPA)
     np a16l w a d2 h2 p22 stk4
@@ -230,7 +238,7 @@ private theorem axTk4b_exec (np a16l w a d2 h2 p22 : A) (stk4 : List A) :
 private theorem axTk5_exec (np t w a d2 h2 p22 : A) (stk4 : List A) :
     axSymExecA axTk5 ⟨np, t, stk4, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cVMQSwA A a d2 h2, t :: stk4, w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
-  exact @AxiomBlocks.run5 A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run5 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np t w a d2 h2 p22 stk4
@@ -239,7 +247,7 @@ private theorem axTk6a_exec (np t w a d2 h2 p22 : A) (stk5 : List A) :
     axSymExecA axTk6a ⟨np, t, stk5, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cQSwA A a (cISwA A (cMSwA A a h2) (cMSwA A a d2)), t :: stk5,
         w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
-  exact @AxiomBlocks.run6a A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run6a A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np t w a d2 h2 p22 stk5
@@ -251,7 +259,7 @@ private theorem axTk6b_exec (np a3q w a d2 h2 p22 : A) (stk6 : List A) :
         stk6,
         w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run6b A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run6b A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np a3q w a d2 h2 p22 stk6
@@ -260,7 +268,7 @@ private theorem axTk6c_exec (np a34p w a d2 h2 p22 : A) (stk6 : List A) :
     axSymExecA axTk6c ⟨np, a34p, stk6, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cISwA A a34p (cESwA A d2 h2), stk6, w, a, d2, h2, zeroA A, zeroA A, p22⟩) :=
         by
-  exact @AxiomBlocks.run6c A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run6c A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A) (cESwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA) (pa_cMA_add_one hPA)
     np a34p w a d2 h2 p22 stk6
@@ -269,7 +277,7 @@ private theorem axTk7_exec (np t w a d2 h2 p22 : A) (stk6 : List A) :
     axSymExecA axTk7 ⟨np, t, stk6, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cHBSwA A a h2, t :: stk6, w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [cHBSwA, modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run7 A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run7 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np t w a d2 h2 p22 stk6
@@ -278,7 +286,7 @@ private theorem axTk8_exec (np t w a d2 h2 p22 : A) (stk7 : List A) :
     axSymExecA axTk8 ⟨np, t, stk7, w, a, d2, h2, zeroA A, zeroA A, p22⟩ =
       some (.norm, ⟨np, cSubQSwA A a d2 h2, a :: t :: stk7, w, a, d2, h2, zeroA A, zeroA A, p22⟩) :=
         by
-  exact @AxiomBlocks.run8 A (Classical.decEq A) (modelAxOps A)
+  exact @Blocks.run8 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np t w a d2 h2 p22 stk7
@@ -288,7 +296,7 @@ private theorem axTk10_exec (np hb subq w a d2 h2 p22 : A) (stk7 : List A) :
       some (.norm, ⟨np, cQSwA A d2 (cISwA A a (cISwA A (cQSwA A d2 (cISwA A subq hb)) (cFA A))),
         stk7, w, a, d2, h2, zeroA A, zeroA A, p22⟩) := by
   simpa only [modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run10 A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run10 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A)
     (pa_cIA_add_one hPA)
     np hb w a d2 h2 p22 subq a stk7
@@ -300,7 +308,7 @@ private theorem axTk11_exec (np hs hb a34q vmq w a d2 h2 p22 : A) (stk5 : List A
           (cMSwA A a h2))) (cFA A)))))) (cFA A),
         stk5, w, zeroA A, d2, h2, a, a, p22⟩) := by
   simpa only [modelAxOps, pa_zero_add_two_cFA hPA] using
-    @AxiomBlocks.run11 A (Classical.decEq A) (modelAxOps A)
+    @Blocks.run11 A (Classical.decEq A) (modelAxOps A)
     (cQSwA A) (cMSwA A)
     (pa_cIA_add_one hPA) (pa_cQA_add_one hPA)
     np hs w a d2 h2 p22 hb a34q vmq stk5
@@ -378,22 +386,22 @@ private theorem axSymExecA_brk_of_ax (np t w a d h pl : A) :
     axTk10_exec hPA np hb subq w a d2 h2 p2.2 (hb :: a34q :: vmq :: stk5)
   have h11 : axSymExecA axTk11 s10 = some (.norm, s11) :=
     axTk11_exec hPA np hs hb a34q vmq w a d2 h2 p2.2 stk5
-  have h10_11 := axSymExecA_append_norm axTk10 axTk11 (by decide) (by decide) s9 s10 (.norm,
+  have h10_11 := axSymExecA_append_norm axTk10 axTk11 (by decide) s9 s10 (.norm,
     s11) h10 h11
-  have h9_11  := axSymExecA_append_norm axTk9 _ (by decide) (by decide) s8 s9 _ h9 h10_11
-  have h8_11  := axSymExecA_append_norm axTk8 _ (by decide) (by decide) s7 s8 _ h8 h9_11
-  have h7_11  := axSymExecA_append_norm axTk7 _ (by decide) (by decide) s6c s7 _ h7 h8_11
-  have h6c_11 := axSymExecA_append_norm axTk6c _ (by decide) (by decide) s6b s6c _ h6c h7_11
-  have h6b_11 := axSymExecA_append_norm axTk6b _ (by decide) (by decide) s6a s6b _ h6b h6c_11
-  have h6a_11 := axSymExecA_append_norm axTk6a _ (by decide) (by decide) s5 s6a _ h6a h6b_11
-  have h5_11  := axSymExecA_append_norm axTk5 _ (by decide) (by decide) s4b s5 _ h5 h6a_11
-  have h4b_11 := axSymExecA_append_norm axTk4b _ (by decide) (by decide) s4a s4b _ h4b h5_11
-  have h4a_11 := axSymExecA_append_norm axTk4a _ (by decide) (by decide) s3 s4a _ h4a h4b_11
-  have h3_11  := axSymExecA_append_norm axTk3 _ (by decide) (by decide) s2 s3 _ h3 h4a_11
-  have h2_11  := axSymExecA_append_norm axTk2 _ (by decide) (by decide) s1 s2 _ h2_ h3_11
-  have hbody  := axSymExecA_append_norm axTk1 _ (by decide) (by decide) s0 s1 _ h1 h2_11
+  have h9_11  := axSymExecA_append_norm axTk9 _ (by decide) s8 s9 _ h9 h10_11
+  have h8_11  := axSymExecA_append_norm axTk8 _ (by decide) s7 s8 _ h8 h9_11
+  have h7_11  := axSymExecA_append_norm axTk7 _ (by decide) s6c s7 _ h7 h8_11
+  have h6c_11 := axSymExecA_append_norm axTk6c _ (by decide) s6b s6c _ h6c h7_11
+  have h6b_11 := axSymExecA_append_norm axTk6b _ (by decide) s6a s6b _ h6b h6c_11
+  have h6a_11 := axSymExecA_append_norm axTk6a _ (by decide) s5 s6a _ h6a h6b_11
+  have h5_11  := axSymExecA_append_norm axTk5 _ (by decide) s4b s5 _ h5 h6a_11
+  have h4b_11 := axSymExecA_append_norm axTk4b _ (by decide) s4a s4b _ h4b h5_11
+  have h4a_11 := axSymExecA_append_norm axTk4a _ (by decide) s3 s4a _ h4a h4b_11
+  have h3_11  := axSymExecA_append_norm axTk3 _ (by decide) s2 s3 _ h3 h4a_11
+  have h2_11  := axSymExecA_append_norm axTk2 _ (by decide) s1 s2 _ h2_ h3_11
+  have hbody  := axSymExecA_append_norm axTk1 _ (by decide) s0 s1 _ h1 h2_11
   change axSymExecA axTokensBody s0 = some (.norm, s11) at hbody
-  rw [axTokensGate, axSymExecA_append_gate axTokensBody (by decide) (by decide) _ _ hbody]
+  rw [axTokensGate, axSymExecA_append_gate axTokensBody (by decide) _ _ hbody]
   simp only [execute, s11, stk5, stk4, stk3, stk2, stk1, eq_self, and_self, ite_true]
 
 open Classical in

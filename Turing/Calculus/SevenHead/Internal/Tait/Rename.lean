@@ -110,7 +110,8 @@ lemma EnvSub.vlab {a b e e' m t : V} (h : EnvSub a b e e') (ht : IsUTerm ℒₛ�
 end
 
 namespace IntLogic
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 
 /-- Under `a = b`, `A` and `A'` are equivalent. -/
 def SubEq (a b A A' : V) : Prop := L.Pr (imp (ceqv a b) (ciff A A'))
@@ -188,7 +189,8 @@ end IntLogic
 /-! ## Substitution in translations -/
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 open IntLogic
 
 theorem tr_sub {p : V} (hp : IsUFormula ℒₛₑₜ p) : ∀ a b e e' d m f : V,
@@ -197,12 +199,12 @@ theorem tr_sub {p : V} (hp : IsUFormula ℒₛₑₜ p) : ∀ a b e e' d m f : V
     L.SubEq a b (π₁ (tr ⟪e, d, m, f⟫ p)) (π₁ (tr ⟪e', d, m, f⟫ p)) ∧
       L.SubEq a b (π₂ (tr ⟪e, d, m, f⟫ p)) (π₂ (tr ⟪e', d, m, f⟫ p)) := by
   revert p
-  apply uformula_induction 𝚷 1 (P := fun p => ∀ a b e e' d m f : V,
+  apply uformula_induction_full (P := fun p => ∀ a b e e' d m f : V,
     EnvSub a b e e' → Unbound a d f → Unbound b d f → NotRes a → NotRes b →
     EnvNotRes e → EnvNotRes e' →
     L.SubEq a b (π₁ (tr ⟪e, d, m, f⟫ p)) (π₁ (tr ⟪e', d, m, f⟫ p)) ∧
       L.SubEq a b (π₂ (tr ⟪e, d, m, f⟫ p)) (π₂ (tr ⟪e', d, m, f⟫ p)))
-  · unfold SubEq; definability
+  · unfold SubEq; aesop (config := {terminal := true, maxRuleApplications := 20000}) (rule_sets := [Definability])
   · intro k r v hr hv a b e e' d m f he _ _ hna hnb hne hne'
     have hk := rel_two hr; subst hk
     have hA : L.SubEq a b (atom e m r v.[0] v.[1]) (atom e' m r v.[0] v.[1]) :=

@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.StandardReplay
 
 open Turing.Machine.Packed Turing.ArithmeticMachine

@@ -44,5 +44,9 @@ def someSet (body : Level (d+1) → ScopedFormula (d+1)) : ScopedFormula d :=
   let p := body (Level.newest d)
   ⟨.ex p.formula, p.bound⟩
 
+/-- Universal quantification over the elements of an existing set. -/
+def eachIn (domain : Level d) (body : Level (d + 1) → ScopedFormula (d + 1)) : ScopedFormula d :=
+  every fun x => implies (mem x domain.weaken) (body x)
+
 end ScopedFormula
 end Turing.Logic.Membership

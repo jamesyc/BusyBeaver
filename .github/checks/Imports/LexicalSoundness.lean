@@ -1,3 +1,4 @@
+module
 import Turing.Search.Arithmetic.LexicalPlacement
 
 set_option warningAsError true in

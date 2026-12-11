@@ -1,3 +1,4 @@
+module
 import Lean
 import Turing.SetTheory.Membership.ZFRank
 import Turing.SetTheory.Order.Cardinal
@@ -27,9 +28,9 @@ run_cmd do
       `Turing.SquareRepresentation.SquareContext.cardinal_exists_of_wellOrder,
       `Turing.SquareRepresentation.SquareContext.ClassUpdate.class_recursion_of_wellOrdering,
       `Turing.SetTheory.Membership.allPowers_exists, `Turing.SetTheory.Membership.hierarchy_agreement,
-      `Turing.Logic.FirstOrder.ZFModel.rank_unique, `Turing.SetTheory.Order.initialOrdinal_of_wellOrder,
+      `Turing.Logic.FirstOrder.ZFModel.rank_exists, `Turing.Logic.FirstOrder.ZFModel.rank_unique, `Turing.SetTheory.Order.initialOrdinal_of_wellOrder,
       `Turing.SetTheory.Recursion.recursion_of_definable_selector, `Turing.Theory.I0.models_properUltrapower_iff,
-      `Turing.Logic.FirstOrder.models_withI3_iff, `Turing.Logic.ArithmeticCalibration.neg_unprovable,
+      `Turing.Theory.I3.models_withI3_iff, `Turing.Logic.ArithmeticCalibration.neg_unprovable,
       `Turing.Theory.I3.Witness.preserves_finite_formula, `Turing.Theory.I3.choiceSetup_of_countable_model])]
   for (expected, declarations) in groups do
     for decl in declarations do

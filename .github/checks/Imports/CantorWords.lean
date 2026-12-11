@@ -1,3 +1,4 @@
+module
 import Turing.Encoding.Words.Cantor
 
 set_option warningAsError true in

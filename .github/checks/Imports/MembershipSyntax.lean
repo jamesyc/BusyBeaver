@@ -1,3 +1,4 @@
+module
 import Turing.Logic.Syntax
 import Turing.Logic.Completeness
 import Turing.Arithmetic.SigmaSyntax

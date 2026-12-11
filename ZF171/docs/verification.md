@@ -6,9 +6,9 @@ The compiled four-root Solution proves `ZF171.halts_iff_refutation`, `ZF171.nonh
 
 ## Current verification
 
-The Lean 4.36.0 checkout and standalone export passed the full check with the reduced Cryptids port. The proof and packed-table builds completed 3,758 and 1,163 jobs. All 29 axiom records matched. The physical replay reached its checkpoints at 7,358 and 72,604 transitions, and Lean and Python agreed on all 2,626 decoder sites with the graph digest below.
+The standalone export passed the full check on Linux arm64 with Lean 4.36.0 (commit `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`). Under a 4 GiB memory limit with swap disabled, peak memory was 2.31 GiB. The proof and packed-table builds completed 3,796 and 1,163 jobs. All 29 axiom records matched. The independent Python replay reached its checkpoints at 7,358 and 72,604 transitions. The Lean printer completed successfully and produced the same digest for all 2,626 decoder sites.
 
-The checkout and standalone Challenge, Solution, and Comparator configuration matched byte for byte. Linux arm64 Comparator matched all four statements, verified the permitted axioms, and replayed the Solution in Lean’s default kernel under Bubblewrap. The Solution export SHA-256 was `31bac50cfc5d089a51dbf079ef6b938987f1b3ee7484f3cfde567a97fb1af9ab`.
+Lean 4.36.0 Comparator checked the Challenge and Solution exports from that build using the project configuration. It matched all four statements, checked the permitted axioms, and successfully replayed the Solution in Lean’s default kernel under Bubblewrap. Replay took 403 seconds and peaked at 1.77 GiB under the same 4 GiB limit with swap disabled. The Solution export SHA-256 was `047a400ef508b46d959ae5a48a366d1352b3c9029c292859037c5b3d90a67f82`.
 
 ## Original-layout verification
 

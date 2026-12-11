@@ -1,3 +1,4 @@
+module
 import Turing.Verification.IndexedSuccessors
 
 open Turing.Verification IndexedSuccessors

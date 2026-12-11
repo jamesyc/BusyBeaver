@@ -6,8 +6,9 @@ module
 
 public import ZF171.VM.TreeResolution
 public import Turing.RegisterMachine.Tree.Execution
-public import ZF171.VM.RegisterLayout
-public import ZF171.Enumeration.AxiomBlocks
+public import Turing.Calculus.CGB2.RegisterLayout
+public import ZF171.Enumeration.AxiomTokens
+public import Turing.Calculus.CGB2.AxiomProgram.Nat
 public import Turing.Machine.Simulation
 public import Turing.Calculus.CGB2.Enumerator
 public import Cryptids.Zf173.Core.TuringMachine
@@ -42,7 +43,7 @@ attribute [-simp] Nat.add_eq_left Nat.left_eq_add Nat.add_eq_right Nat.right_eq_
 /-! ## 1. Register Helpers & `RegisterMachine.run` Algebra -/
 
 abbrev mkRegsNat (np t w a d h s1 s2 pl : ℕ) : Fin registerCount → ℕ :=
-  ZF171.VM.RegisterLayout.registers np t w a d h s1 s2 pl
+  Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h s1 s2 pl
 
 private theorem run_succ_left {R P : Nat} (prog : RegisterMachine.Program (Fin R) (Fin P))
     (n : Nat) (s : RegisterMachine.State (Fin R) (Fin P)) :
@@ -311,7 +312,7 @@ private theorem registerNode_3_succ (np t w a d h v s2 pl : ℕ) :
       (mkRegsNat np t w a d h v s2 pl) := by
   have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d h (v + 1) s2 pl) .norm
       (mkRegsNat np t w a d h v s2 pl) :=
-    subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
   exact subExecNat_nodeSeqContEsc hdec (subExecNat_continueTo 2 _)
 
 private theorem registerNode_5_zero (np t w a d h s2 pl : ℕ) :
@@ -338,7 +339,7 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (m + 1) (m + 1) s2 pl) .norm
           (mkRegsNat np t w a d m (m + 1) s2 pl) :=
-        subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
       exact subExecNat_nodeSeqContLoop hdec (registerNode_5_succ np t w a d m m s2 pl) ih
   have hlt_case : ∀ n d1 : ℕ, SubExecNat registerNode_6 (mkRegsNat np t w a d n (n + d1) s2 pl) .norm
       (mkRegsNat np t w a d 0 d1 s2 pl) := by
@@ -349,7 +350,7 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (m + 1) (m + 1 + d1) s2 pl) .norm
           (mkRegsNat np t w a d m (m + 1 + d1) s2 pl) :=
-        subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
       have h5 : SubExecNat registerNode_5 (mkRegsNat np t w a d m (m + 1 + d1) s2 pl) (.cont 1)
           (mkRegsNat np t w a d m (m + d1) s2 pl) := by
         rw [show m + 1 + d1 = m + d1 + 1 by omega]
@@ -363,13 +364,13 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
       simp only [Nat.zero_add]
       have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (d1 + 1) 0 s2 pl) .norm
           (mkRegsNat np t w a d d1 0 s2 pl) :=
-        subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
       exact subExecNat_nodeSeqBrk (by decide) hdec (registerNode_5_zero np t w a d d1 s2 pl)
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (m + 1 + (d1 + 1)) (m + 1) s2 pl) .norm
           (mkRegsNat np t w a d (m + (d1 + 1)) (m + 1) s2 pl) := by
         rw [show m + 1 + (d1 + 1) = (m + (d1 + 1)) + 1 by omega]
-        exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+        exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
       exact subExecNat_nodeSeqContLoop hdec (registerNode_5_succ np t w a d (m + (d1 + 1)) m s2 pl) ih
   constructor
   · rintro rfl; exact heq_case h
@@ -388,7 +389,7 @@ private theorem registerNode_9_runs (np t w a d s1 s2 pl : ℕ) (h : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (m + 1) s1 s2 pl) .norm
         (mkRegsNat np t w a d m s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_continueTo 1 _) ih
 
 private theorem registerNode_10_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
@@ -421,7 +422,7 @@ private theorem registerNode_11_runs (np t w a d h s1 s2 pl : ℕ) :
       | succ v' =>
         have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d 0 (v' + 1) s2 pl) .norm
             (mkRegsNat np t w a d 0 v' s2 pl) :=
-          subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+          subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
         exact subExecNat_nodeSeqBrk (by decide) (subExecNat_nodeSeqNorm h6 hdec)
           (registerNode_10_runs np t w a d s2 pl 0 v')
 
@@ -434,10 +435,10 @@ private theorem registerNode_19_runs (np t w a d h pl : ℕ) (s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (mkRegsNat np t w a d h s1 (m + 1) pl) .norm
         (mkRegsNat np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_18 (mkRegsNat np t w a d h s1 m pl) (.cont 1)
         (mkRegsNat np t w a d h (s1 + 1) m pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -450,10 +451,10 @@ private theorem registerNode_25_runs (np t a d h s1 pl : ℕ) (w s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (mkRegsNat np t w a d h s1 (m + 1) pl) .norm
         (mkRegsNat np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_24 (mkRegsNat np t w a d h s1 m pl) (.cont 1)
         (mkRegsNat np t (w + 1) a d h s1 m pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (w + 1); rw [show w + 1 + m = w + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -466,10 +467,10 @@ private theorem registerNode_28_runs (np t w a d pl : ℕ) (h s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d h (m + 1) s2 pl) .norm
         (mkRegsNat np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_27 (mkRegsNat np t w a d h m s2 pl) (.cont 1)
         (mkRegsNat np t w a d (h + 1) m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (h + 1); rw [show h + 1 + m = h + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -483,10 +484,10 @@ private theorem registerNode_16_succ (np t w a d h c s2 pl : ℕ) :
       (mkRegsNat np t w a d h c (s2 + 1) pl) := by
   have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d h (c + 1) s2 pl) .norm
       (mkRegsNat np t w a d h c s2 pl) :=
-    subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
   have hinc : SubExecNat registerNode_15 (mkRegsNat np t w a d h c s2 pl) (.cont 2)
       (mkRegsNat np t w a d h c (s2 + 1) pl) :=
-    subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
   exact subExecNat_nodeSeqContEsc hdec hinc
 
 private theorem registerNode_22_step_zero (np t w a d h s2 pl : ℕ) :
@@ -499,7 +500,7 @@ private theorem registerNode_22_step_zero (np t w a d h s2 pl : ℕ) :
     subExecNat_nodeSeqNorm (registerNode_16_zero np t w a d h s2 pl) h19
   have hinc : SubExecNat registerNode_21 (mkRegsNat np t w a d h s2 0 pl) (.cont 2)
       (mkRegsNat np t w a d h (s2 + 1) 0 pl) :=
-    subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
   exact subExecNat_nodeSeqContEsc h20 hinc
 
 private theorem registerNode_22_step_succ (np t w a d h c s2 pl : ℕ) :
@@ -523,7 +524,7 @@ private theorem registerNode_23_le (np t a d_r h pl : ℕ) :
     | succ c' =>
       have hdec : SubExecNat registerNode_14 (mkRegsNat np t (m + 1) a d_r h (c' + 1) s2 pl) .norm
           (mkRegsNat np t m a d_r h (c' + 1) s2 pl) :=
-        subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
       have h22 := registerNode_22_step_succ np t m a d_r h c' s2 pl
       have ih' := ih c' (s2 + 1) (by omega)
       rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
@@ -540,7 +541,7 @@ private theorem registerNode_23_step_diag (np t a d_r h pl : ℕ) :
     intro s2 k' r1 r2 hnx
     have hdec : SubExecNat registerNode_14 (mkRegsNat np t (k' + 1) a d_r h 0 s2 pl) .norm
         (mkRegsNat np t k' a d_r h 0 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
     have h22 := registerNode_22_step_zero np t k' a d_r h s2 pl
     rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
   | succ m ih =>
@@ -548,7 +549,7 @@ private theorem registerNode_23_step_diag (np t a d_r h pl : ℕ) :
     have hdec : SubExecNat registerNode_14 (mkRegsNat np t (k' + (m + 1 + 1)) a d_r h (m + 1) s2 pl) .norm
         (mkRegsNat np t (k' + (m + 1)) a d_r h (m + 1) s2 pl) := by
       rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
+      exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
     have h22 := registerNode_22_step_succ np t (k' + (m + 1)) a d_r h m s2 pl
     have ih' :=
       ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
@@ -620,13 +621,13 @@ private theorem registerNode_36_runs (t w a d h pl : ℕ) (np s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_33 (mkRegsNat (m + 1) t w a d h s1 s2 pl) .norm
         (mkRegsNat m t w a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
     have hinc7 : SubExecNat registerNode_34 (mkRegsNat m t w a d h s1 s2 pl) .norm
         (mkRegsNat m t w a d h s1 (s2 + 1) pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have hinc6 : SubExecNat registerNode_21 (mkRegsNat m t w a d h s1 (s2 + 1) pl) (.cont 2)
         (mkRegsNat m t w a d h (s1 + 1) (s2 + 1) pl) :=
-      subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (s1 + 1) (s2 + 1)
     rw [show s1 + 1 + m = s1 + (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc7 hinc6) ih'
@@ -638,16 +639,16 @@ private theorem registerNode_39_runs (t w a d h s2 pl : ℕ) (s1 np : ℕ) :
   | zero =>
     have hinc0 : SubExecNat registerNode_37 (mkRegsNat np t w a d h 0 s2 pl) .norm
         (mkRegsNat (np + 1) t w a d h 0 s2 pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
     rw [Nat.add_zero]
     exact subExecNat_nodeSeqContBrkEsc hinc0 (subExecNat_decCont1_zero ⟨6, by decide⟩ rfl)
   | succ m ih =>
     have hinc0 : SubExecNat registerNode_37 (mkRegsNat np t w a d h (m + 1) s2 pl) .norm
         (mkRegsNat (np + 1) t w a d h (m + 1) s2 pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_0 _ _ _ _ _ _ _ _ _ _)
     have hdec6 : SubExecNat registerNode_38 (mkRegsNat (np + 1) t w a d h (m + 1) s2 pl) (.cont 1)
         (mkRegsNat (np + 1) t w a d h m s2 pl) :=
-      subExecNat_decCont1_succ_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decCont1_succ_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (np + 1)
     rw [show np + 1 + m + 1 = np + (m + 1) + 1 by omega] at ih'
     exact subExecNat_nodeSeqContLoop hinc0 hdec6 ih'
@@ -670,7 +671,7 @@ private theorem registerNode_41_runs (np t w a d h pl : ℕ) :
     simp only [Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
     have hdec : SubExecNat registerNode_31 (mkRegsNat np t w a d h 0 0 (p + 1)) .norm
         (mkRegsNat np t w a d h 0 0 p) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
     exact subExecNat_nodeLeftBrk1 (subExecNat_nodeSeqBrk (by decide) hdec (subExecNat_breakTo 1 _))
 
 private theorem registerNode_42_le (np t w a d h : ℕ) :
@@ -688,7 +689,7 @@ private theorem registerNode_42_le (np t w a d h : ℕ) :
     | succ c' =>
       have hdec : SubExecNat registerNode_31 (mkRegsNat np t w a d h (c' + 1) s2 (m + 1)) .norm
           (mkRegsNat np t w a d h (c' + 1) s2 m) :=
-        subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
       have h22 := registerNode_22_step_succ np t w a d h c' s2 m
       have ih' := ih c' (s2 + 1) (by omega)
       rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
@@ -705,7 +706,7 @@ private theorem registerNode_42_step_diag (np t w a d h : ℕ) :
     intro s2 k' r1 r2 hnx
     have hdec : SubExecNat registerNode_31 (mkRegsNat np t w a d h 0 s2 (k' + 1)) .norm
         (mkRegsNat np t w a d h 0 s2 k') :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
     have h22 := registerNode_22_step_zero np t w a d h s2 k'
     rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
   | succ m ih =>
@@ -713,7 +714,7 @@ private theorem registerNode_42_step_diag (np t w a d h : ℕ) :
     have hdec : SubExecNat registerNode_31 (mkRegsNat np t w a d h (m + 1) s2 (k' + (m + 1 + 1))) .norm
         (mkRegsNat np t w a d h (m + 1) s2 (k' + (m + 1))) := by
       rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
+      exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
     have h22 := registerNode_22_step_succ np t w a d h m s2 (k' + (m + 1))
     have ih' :=
       ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
@@ -756,10 +757,10 @@ private theorem registerNode_44_runs (np t w a d h s1 : ℕ) (pl s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (mkRegsNat np t w a d h s1 (m + 1) pl) .norm
         (mkRegsNat np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_43 (mkRegsNat np t w a d h s1 m pl) (.cont 1)
         (mkRegsNat np t w a d h s1 m (pl + 1)) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_8 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (pl + 1); rw [show pl + 1 + m = pl + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -780,10 +781,10 @@ private theorem registerNode_47_runs (np t w d h s2 pl : ℕ) (a s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d h (m + 1) s2 pl) .norm
         (mkRegsNat np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_46 (mkRegsNat np t w a d h m s2 pl) (.cont 1)
         (mkRegsNat np t w (a + 1) d h m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (a + 1); rw [show a + 1 + m = a + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -821,10 +822,10 @@ private theorem registerNode_51_runs (np t a d h s2 pl : ℕ) (w s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_14 (mkRegsNat np t (m + 1) a d h s1 s2 pl) .norm
         (mkRegsNat np t m a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_2 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_18 (mkRegsNat np t m a d h s1 s2 pl) (.cont 1)
         (mkRegsNat np t m a d h (s1 + 1) s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -837,10 +838,10 @@ private theorem registerNode_54_runs (np w a d h s2 pl : ℕ) (t s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_53 (mkRegsNat np (m + 1) w a d h s1 s2 pl) .norm
         (mkRegsNat np m w a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_18 (mkRegsNat np m w a d h s1 s2 pl) (.cont 1)
         (mkRegsNat np m w a d h (s1 + 1) s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -870,7 +871,7 @@ private theorem registerNode_57_drain (np w ar d h pl : ℕ) :
     simp only [Nat.add_zero] at h56_end
     have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t w ar d h 0 k pl) .norm
         (mkRegsNat np (t + 1) w ar d h 0 k pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have h54 := registerNode_54_runs np w ar d h k pl (t + 1) 0
     rw [Nat.zero_add] at h54
     have h55 : SubExecNat registerNode_55 (mkRegsNat np (t + 1) w ar d h 0 k pl) .norm
@@ -878,13 +879,13 @@ private theorem registerNode_57_drain (np w ar d h pl : ℕ) :
       subExecNat_nodeSeqNorm (registerNode_16_zero np (t + 1) w ar d h k pl) h54
     have hdec6 : SubExecNat registerNode_38 (mkRegsNat np 0 w ar d h (t + 1) k pl) (.cont 1)
         (mkRegsNat np 0 w ar d h t k pl) :=
-      subExecNat_decCont1_succ_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decCont1_succ_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     exact subExecNat_nodeSeqContBrk1 hinc1 (subExecNat_nodeSeqContLoop h55 hdec6 h56_end)
   | succ m ih =>
     intro t k r_end h56_end
     have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t w ar d h (m + 1) k pl) .norm
         (mkRegsNat np (t + 1) w ar d h (m + 1) k pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have h56s := registerNode_56_step_succ np (t + 1) w ar d h m k pl
     have ih' := ih (t + 1) (k + 1) r_end
       (by
@@ -912,7 +913,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
       intro t0 s10 k0 hsum
       have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t0 w ar d h s10 k0 pl) .norm
           (mkRegsNat np (t0 + 1) w ar d h s10 k0 pl) :=
-        subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+        subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
       -- Lift the diagonal drain directly on `registerNode_57` via `registerNode_57_step_diag`, since
       -- `(0, m + 1, k0 + s10)` loops `.cont 1` back to `registerNode_57` rather than breaking.
       have hstep_to_next : ∀ c t_c k_c, t_c + c = m + 1 →
@@ -925,7 +926,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
           intro t_c k_c htc hnx
           simp only [Nat.add_zero] at htc hnx
           have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            (ZF171.VM.RegisterLayout.write_1 np t_c w ar d h 0 k_c pl (t_c + 1))
+            (Turing.Calculus.CGB2.RegisterLayout.write_1 np t_c w ar d h 0 k_c pl (t_c + 1))
           have h54 := registerNode_54_runs np w ar d h k_c pl (t_c + 1) 0
           rw [Nat.zero_add] at h54
           have h55 : SubExecNat registerNode_55 (mkRegsNat np (t_c + 1) w ar d h 0 k_c pl) .norm
@@ -933,7 +934,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
             subExecNat_nodeSeqNorm (registerNode_16_zero np (t_c + 1) w ar d h k_c pl) h54
           have hdec6 : SubExecNat registerNode_38 (mkRegsNat np 0 w ar d h (t_c + 1) k_c pl) (.cont 1)
               (mkRegsNat np 0 w ar d h t_c k_c pl) :=
-            subExecNat_decCont1_succ_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+            subExecNat_decCont1_succ_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
           have h56s : SubExecNat registerNode_56 (mkRegsNat np 0 w ar d h t_c k_c pl) (.cont 1)
               (mkRegsNat np 0 w ar d h m (k_c + 1) pl) := by
             rw [htc]; exact registerNode_56_step_succ np 0 w ar d h m k_c pl
@@ -941,7 +942,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
         | succ c' ihc =>
           intro t_c k_c htc hnx
           have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            (ZF171.VM.RegisterLayout.write_1 np t_c w ar d h (c' + 1) k_c pl (t_c + 1))
+            (Turing.Calculus.CGB2.RegisterLayout.write_1 np t_c w ar d h (c' + 1) k_c pl (t_c + 1))
           have h56s := registerNode_56_step_succ np (t_c + 1) w ar d h c' k_c pl
           have ihc' := ihc (t_c + 1) (k_c + 1) (by omega)
             (by rw [show k_c + 1 + c' + 1 = k_c + (c' + 1) + 1 by omega]; exact hnx)
@@ -972,13 +973,13 @@ private theorem registerNode_61_runs (np w a d pl : ℕ) (t h s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_0 (mkRegsNat np t w a d (m + 1) s1 0 pl) .norm
         (mkRegsNat np t w a d m s1 0 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
     have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t w a d m s1 0 pl) .norm
         (mkRegsNat np (t + 1) w a d m s1 0 pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have hinc6 : SubExecNat registerNode_21 (mkRegsNat np (t + 1) w a d m s1 0 pl) (.cont 2)
         (mkRegsNat np (t + 1) w a d m (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -1008,13 +1009,13 @@ private theorem registerNode_65_runs (np w a h pl : ℕ) (t d s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_64 (mkRegsNat np t w a (m + 1) h s1 0 pl) .norm
         (mkRegsNat np t w a m h s1 0 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
     have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t w a m h s1 0 pl) .norm
         (mkRegsNat np (t + 1) w a m h s1 0 pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have hinc6 : SubExecNat registerNode_21 (mkRegsNat np (t + 1) w a m h s1 0 pl) (.cont 2)
         (mkRegsNat np (t + 1) w a m h (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -1028,10 +1029,10 @@ private theorem registerNode_67_runs (np t w a h s2 pl : ℕ) (d s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (mkRegsNat np t w a d h (m + 1) s2 pl) .norm
         (mkRegsNat np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_66 (mkRegsNat np t w a d h m s2 pl) (.cont 1)
         (mkRegsNat np t w a (d + 1) h m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (d + 1); rw [show d + 1 + m = d + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -1049,16 +1050,16 @@ private theorem registerNode_71_runs (np w a d h s2 pl : ℕ) (t : ℕ) :
       (mkRegsNat np (t + 4) w a d h 0 s2 pl) := by
   have hi1 : SubExecNat registerNode_52 (mkRegsNat np t w a d h 0 s2 pl) .norm
       (mkRegsNat np (t + 1) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
   have hi2 : SubExecNat registerNode_52 (mkRegsNat np (t + 1) w a d h 0 s2 pl) .norm
       (mkRegsNat np (t + 2) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
   have hi3 : SubExecNat registerNode_52 (mkRegsNat np (t + 2) w a d h 0 s2 pl) .norm
       (mkRegsNat np (t + 3) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
   have hi4 : SubExecNat registerNode_52 (mkRegsNat np (t + 3) w a d h 0 s2 pl) .norm
       (mkRegsNat np (t + 4) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+    subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
   exact subExecNat_nodeSeqNorm (subExecNat_nodeSeqNorm hi1 hi2) (subExecNat_nodeSeqNorm hi3 hi4)
 
 private theorem registerNode_73_runs (np w a d h pl : ℕ) (m t : ℕ) :
@@ -1072,7 +1073,7 @@ private theorem registerNode_73_runs (np w a d h pl : ℕ) (m t : ℕ) :
     have h71 := registerNode_71_runs np w a d h (m' + 1) pl t
     have hdec7 : SubExecNat registerNode_72 (mkRegsNat np (t + 4) w a d h 0 (m' + 1) pl) (.cont 1)
         (mkRegsNat np (t + 4) w a d h 0 m' pl) :=
-      subExecNat_decCont1_succ_eq rfl (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decCont1_succ_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (t + 4)
     rw [show t + 4 + 4 * (m' + 1) = t + 4 * (m' + 1 + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop h71 hdec7 ih'
@@ -1113,13 +1114,13 @@ private theorem registerNode_81_runs (np w d h pl : ℕ) (t a s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_50 (mkRegsNat np t w (m + 1) d h s1 0 pl) .norm
         (mkRegsNat np t w m d h s1 0 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
     have hinc1 : SubExecNat registerNode_52 (mkRegsNat np t w m d h s1 0 pl) .norm
         (mkRegsNat np (t + 1) w m d h s1 0 pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     have hinc6 : SubExecNat registerNode_21 (mkRegsNat np (t + 1) w m d h s1 0 pl) (.cont 2)
         (mkRegsNat np (t + 1) w m d h (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -1142,13 +1143,13 @@ private theorem registerNode_141_runs (np t w d h pl : ℕ) (a s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_50 (mkRegsNat np t w (m + 1) d h s1 s2 pl) .norm
         (mkRegsNat np t w m d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
     have hinc7 : SubExecNat registerNode_139 (mkRegsNat np t w m d h s1 s2 pl) .norm
         (mkRegsNat np t w m d h s1 (s2 + 1) pl) :=
-      subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_7 _ _ _ _ _ _ _ _ _ _)
     have hinc6 : SubExecNat registerNode_21 (mkRegsNat np t w m d h s1 (s2 + 1) pl) (.cont 2)
         (mkRegsNat np t w m d h (s1 + 1) (s2 + 1) pl) :=
-      subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (s1 + 1) (s2 + 1)
     rw [show s1 + 1 + m = s1 + (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc7 hinc6) ih'
@@ -1161,7 +1162,7 @@ private theorem registerNode_144_runs (np t w a d h s1 s2 pl : ℕ) :
     have h11 := (registerNode_11_runs np t w a d h s1 s2 pl).1 heq
     have hclr : SubExecNat registerNode_143 (mkRegsNat np t w a d 0 0 s2 pl) .norm
         (mkRegsNat np 0 w a d 0 0 s2 pl) :=
-      subExecNat_clrDec_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_clrDec_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
     exact subExecNat_nodeSeqNorm h11 hclr
   · rw [ite_eq_right heq]
     exact subExecNat_nodeLeftBrk1 ((registerNode_11_runs np t w a d h s1 s2 pl).2 heq)
@@ -1175,10 +1176,10 @@ private theorem registerNode_146_runs (np t w a s1 s2 pl : ℕ) (h d : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_64 (mkRegsNat np t w a (m + 1) h s1 s2 pl) .norm
         (mkRegsNat np t w a m h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_4 _ _ _ _ _ _ _ _ _ _)
     have hinc : SubExecNat registerNode_27 (mkRegsNat np t w a m h s1 s2 pl) (.cont 1)
         (mkRegsNat np t w a m (h + 1) s1 s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) (ZF171.VM.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
+      subExecNat_incContinue_eq (d := 1) (Turing.Calculus.CGB2.RegisterLayout.write_5 _ _ _ _ _ _ _ _ _ _)
     have ih' := ih (h + 1); rw [show h + 1 + m = h + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -1206,34 +1207,10 @@ private theorem registerNode_148_runs (np t w d h a pl : ℕ) :
 
 /-! ## 4. Constructive Reflection for `registerNode_167` (`233 AxAtoms`, `decide +kernel`) -/
 
-open ZF171.Enumeration ZF171.Enumeration.AxiomTokens ZF171.Enumeration.AxiomInterpreter
-
-private abbrev AxSymNat := AxState Nat
-
-private def foldStkNat (w0 : ℕ) : List ℕ → ℕ :=
-  stackCode cPair w0
+open ZF171.Enumeration ZF171.Enumeration.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
 
 private def AxSymNat.toRegs (s : AxSymNat) : Fin registerCount → ℕ :=
   mkRegsNat s.np s.t (foldStkNat s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
-
-private abbrev natAxOps : AxOps Nat :=
-  ⟨0, (· + 1), Nat.add, cFst, cSnd, cI⟩
-
-private abbrev axSymStepNormNat := stepNormal natAxOps
-private abbrev axSymExecNat := execute natAxOps
-
-private theorem axSymExecNat_append_norm (xs ys : List AxAtom)
-    (hng : xs.all (fun a => a != .gate) = true) (hy2 : 2 ≤ ys.length)
-    (s s1 : AxSymNat) (res : DAGTree.Exit × AxSymNat)
-    (hx : axSymExecNat xs s = some (.norm, s1)) (hy : axSymExecNat ys s1 = some res) :
-    axSymExecNat (xs ++ ys) s = some res :=
-  execute_append_norm natAxOps xs ys hng hy2 s s1 res hx hy
-
-private theorem axSymExecNat_append_gate (xs : List AxAtom)
-    (hxs : xs ≠ []) (hng : xs.all (fun a => a != .gate) = true) (s s1 : AxSymNat)
-    (hx : axSymExecNat xs s = some (.norm, s1)) :
-    axSymExecNat (xs ++ [.gate]) s = axSymExecNat [.gate] s1 :=
-  execute_append_gate natAxOps xs hxs hng s s1 hx
 
 private theorem axSymStepNormNat_runs (a : AxAtom) (s s' : AxSymNat)
     (h : axSymStepNormNat s a = some s') :
@@ -1251,7 +1228,7 @@ private theorem axSymStepNormNat_runs (a : AxAtom) (s s' : AxSymNat)
   cases a
   · simp only [stepNormal, Option.some.injEq] at h; subst h
     dsimp only [AxSymNat.toRegs]
-    exact subExecNat_inc_eq (ZF171.VM.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
+    exact subExecNat_inc_eq (Turing.Calculus.CGB2.RegisterLayout.write_1 _ _ _ _ _ _ _ _ _ _)
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [stepNormal] at h; split_ifs at h with hss; rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
@@ -1301,7 +1278,7 @@ private theorem parseAxAtoms_soundNat (t : DAGTree registerCount) :
       parseAxAtoms t = some xs → axSymExecNat xs s = some (ex, s') →
       SubExecNat t (AxSymNat.toRegs s) ex (AxSymNat.toRegs s') := by
   intro xs s s' ex parsed ran
-  exact parse_sound natAxOps (fun t x e y => SubExecNat t (AxSymNat.toRegs x) e (AxSymNat.toRegs y))
+  exact parse_sound natAxOps atomTree (fun t x e y => SubExecNat t (AxSymNat.toRegs x) e (AxSymNat.toRegs y))
     (fun {atom x y} live step => by
       cases atom <;> first | contradiction | exact axSymStepNormNat_runs _ x y step)
     (fun {initial next exit} gate => by
@@ -1317,155 +1294,6 @@ private theorem parseAxAtoms_soundNat (t : DAGTree registerCount) :
       · rw [ite_eq_right hok] at gate; cases gate)
     subExecNat_nodeSeqNorm (subExecNat_nodeSeqBrk (by decide : 0 < 1)) parsed ran
 
-private theorem cI_add_one (x y : ℕ) : cI x y + 1 = cQ y x := rfl
-private theorem cQ_add_one (y x : ℕ) : cQ y x + 1 = cM x y := rfl
-private theorem cM_add_one (x y : ℕ) : cM x y + 1 = cE x y := rfl
-
-private theorem true_and_true : (True ∧ True) = True :=
-  propext ⟨fun _ => trivial, fun _ => ⟨trivial, trivial⟩⟩
-private theorem ite_true_nat {α : Type _} (t f : α) : (if True then t else f) = t := rfl
-
-/-! The axiom instruction sequence is decoded in short straight-line blocks.
-Name the register values at each block boundary so checking one block does
-not expand the preceding blocks' proof terms. -/
-namespace AxiomRun
-
-private structure Inputs where
-  np : ℕ
-  t : ℕ
-  w : ℕ
-  a : ℕ
-  d : ℕ
-  h : ℕ
-  pl : ℕ
-
-private def p1 (v : Inputs) := cUnpair v.pl
-private def p2 (v : Inputs) := cUnpair (p1 v).2
-private def d2 (v : Inputs) := v.d + (p2 v).1
-private def h2 (v : Inputs) := v.h + (p1 v).1
-private def stk1 (v : Inputs) := [cQ v.d v.h, v.t]
-private def stk2 (v : Inputs) := cAxA7 v.a (d2 v) (h2 v) v.d :: (stk1 v)
-private def stk3 (v : Inputs) := cAxA2 (d2 v) (h2 v) :: (stk2 v)
-private def stk4 (v : Inputs) := cAxA5' v.a (d2 v) (h2 v) :: (stk3 v)
-private def stk5 (v : Inputs) := cAxA16 v.a (d2 v) (h2 v) :: (stk4 v)
-private def a16l (v : Inputs) := cQ (h2 v) (cI (cI (cQ (h2 v) v.a) cF) (d2 v))
-private def vmq (v : Inputs) := cVMQ v.a (d2 v) (h2 v)
-private def a3q (v : Inputs) := cQ v.a (cI (cM v.a (h2 v)) (cM v.a (d2 v)))
-private def a34p (v : Inputs) := cI (a3q v) (cI (cQ v.a (cI (cM (h2 v) v.a) (cM (d2 v) v.a))) cF)
-private def a34q (v : Inputs) := cA34Q v.a (d2 v) (h2 v)
-private def hb (v : Inputs) := cHB v.a (h2 v)
-private def subq (v : Inputs) := cSubQ v.a (d2 v) (h2 v)
-private def hs (v : Inputs) := cHS v.a (d2 v) (h2 v)
-private def s0 (v : Inputs) : AxSymNat :=
-  ⟨v.np, v.t, [], v.w, v.a, v.d, v.h, 0, 0, v.pl⟩
-private def s1 (v : Inputs) : AxSymNat :=
-  ⟨v.np, cAxA7 v.a (d2 v) (h2 v) v.d, (stk1 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s2 (v : Inputs) : AxSymNat :=
-  ⟨v.np, cAxA2 (d2 v) (h2 v), (stk2 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s3 (v : Inputs) : AxSymNat :=
-  ⟨v.np, cAxA5' v.a (d2 v) (h2 v), (stk3 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s4a (v : Inputs) : AxSymNat :=
-  ⟨v.np, (a16l v), (stk4 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s4b (v : Inputs) : AxSymNat :=
-  ⟨v.np, cAxA16 v.a (d2 v) (h2 v), (stk4 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s5 (v : Inputs) : AxSymNat :=
-  ⟨v.np, (vmq v), (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s6a (v : Inputs) : AxSymNat :=
-  ⟨v.np, (a3q v), (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s6b (v : Inputs) : AxSymNat :=
-  ⟨v.np, (a34p v), (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s6c (v : Inputs) : AxSymNat :=
-  ⟨v.np, (a34q v), (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s7 (v : Inputs) : AxSymNat :=
-  ⟨v.np, (hb v), (a34q v) :: (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s8 (v : Inputs) : AxSymNat :=
-  ⟨v.np, (subq v), v.a :: (hb v) :: (a34q v) :: (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s9 (v : Inputs) : AxSymNat :=
-  ⟨v.np, (hb v), (subq v) :: v.a :: (hb v) :: (a34q v) :: (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s10 (v : Inputs) : AxSymNat :=
-  ⟨v.np, (hs v), (hb v) :: (a34q v) :: (vmq v) :: (stk5 v), v.w, v.a, (d2 v), (h2 v), 0, 0, (p2 v).2⟩
-private def s11 (v : Inputs) : AxSymNat :=
-  ⟨v.np, cAxG v.a (d2 v) (h2 v), (stk5 v), v.w, 0, (d2 v), (h2 v), v.a, v.a, (p2 v).2⟩
-
-private theorem block1 (v : Inputs) : axSymExecNat axTk1 (s0 v) = some (.norm, s1 v) :=
-  AxiomBlocks.run1 natAxOps cQ (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block2 (v : Inputs) : axSymExecNat axTk2 (s1 v) = some (.norm, s2 v) :=
-  AxiomBlocks.run2 natAxOps cQ cM cE (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block3 (v : Inputs) : axSymExecNat axTk3 (s2 v) = some (.norm, s3 v) :=
-  AxiomBlocks.run3 natAxOps cQ (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block4a (v : Inputs) : axSymExecNat axTk4a (s3 v) = some (.norm, s4a v) :=
-  AxiomBlocks.run4a natAxOps cQ (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block4b (v : Inputs) : axSymExecNat axTk4b (s4a v) = some (.norm, s4b v) :=
-  AxiomBlocks.run4b natAxOps cQ (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block5 (v : Inputs) : axSymExecNat axTk5 (s4b v) = some (.norm, s5 v) :=
-  AxiomBlocks.run5 natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block6a (v : Inputs) : axSymExecNat axTk6a (s5 v) = some (.norm, s6a v) :=
-  AxiomBlocks.run6a natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block6b (v : Inputs) : axSymExecNat axTk6b (s6a v) = some (.norm, s6b v) :=
-  AxiomBlocks.run6b natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block6c (v : Inputs) : axSymExecNat axTk6c (s6b v) = some (.norm, s6c v) :=
-  AxiomBlocks.run6c natAxOps cQ cM cE (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block7 (v : Inputs) : axSymExecNat axTk7 (s6c v) = some (.norm, s7 v) :=
-  AxiomBlocks.run7 natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block8 (v : Inputs) : axSymExecNat axTk8 (s7 v) = some (.norm, s8 v) :=
-  AxiomBlocks.run8 natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block9 (v : Inputs) : axSymExecNat axTk9 (s8 v) = some (.norm, s9 v) :=
-  AxiomBlocks.run7 natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _
-
-private theorem block10 (v : Inputs) : axSymExecNat axTk10 (s9 v) = some (.norm, s10 v) :=
-  AxiomBlocks.run10 natAxOps cQ (fun _ _ => rfl) _ _ _ _ _ _ _ _ _ _
-
-private theorem block11 (v : Inputs) : axSymExecNat axTk11 (s10 v) = some (.norm, s11 v) :=
-  AxiomBlocks.run11 natAxOps cQ cM (fun _ _ => rfl) (fun _ _ => rfl) _ _ _ _ _ _ _ _ _ _ _
-
-/-- Concatenation of all nongate instruction blocks. -/
-private theorem body (v : Inputs) : axSymExecNat axTokensBody (s0 v) = some (.norm, s11 v) := by
-  have h10_11 := axSymExecNat_append_norm axTk10 axTk11 (by decide) (by decide) (s9 v) (s10 v) (.norm,
-    (s11 v)) (block10 v) (block11 v)
-  have h9_11  := axSymExecNat_append_norm axTk9 _ (by decide) (by decide) (s8 v) (s9 v) _ (block9 v) h10_11
-  have h8_11  := axSymExecNat_append_norm axTk8 _ (by decide) (by decide) (s7 v) (s8 v) _ (block8 v) h9_11
-  have h7_11  := axSymExecNat_append_norm axTk7 _ (by decide) (by decide) (s6c v) (s7 v) _ (block7 v) h8_11
-  have h6c_11 := axSymExecNat_append_norm axTk6c _ (by decide) (by decide) (s6b v) (s6c v) _ (block6c v) h7_11
-  have h6b_11 := axSymExecNat_append_norm axTk6b _ (by decide) (by decide) (s6a v) (s6b v) _ (block6b v) h6c_11
-  have h6a_11 := axSymExecNat_append_norm axTk6a _ (by decide) (by decide) (s5 v) (s6a v) _ (block6a v) h6b_11
-  have h5_11  := axSymExecNat_append_norm axTk5 _ (by decide) (by decide) (s4b v) (s5 v) _ (block5 v) h6a_11
-  have h4b_11 := axSymExecNat_append_norm axTk4b _ (by decide) (by decide) (s4a v) (s4b v) _ (block4b v) h5_11
-  have h4a_11 := axSymExecNat_append_norm axTk4a _ (by decide) (by decide) (s3 v) (s4a v) _ (block4a v) h4b_11
-  have h3_11  := axSymExecNat_append_norm axTk3 _ (by decide) (by decide) (s2 v) (s3 v) _ (block3 v) h4a_11
-  have h2_11  := axSymExecNat_append_norm axTk2 _ (by decide) (by decide) (s1 v) (s2 v) _ (block2 v) h3_11
-  have hbody  := axSymExecNat_append_norm axTk1 _ (by decide) (by decide) (s0 v) (s1 v) _ (block1 v) h2_11
-  exact hbody
-
-private theorem endToken (v : Inputs) : axSymExecNat axTokensGate (s0 v) =
-  some (if v.a = d2 v then .norm else .brk 1,
-    ⟨v.np, if v.a = h2 v then 0 else cAxG v.a (d2 v) (h2 v), stk5 v, v.w, 0, 0, 0, 0, 0, (p2 v).2⟩) := by
-  rw [axTokensGate, axSymExecNat_append_gate axTokensBody (by decide) (by decide) _ _ (body v)]
-  simp only [execute, s11, eq_self, and_self, ite_true]
-
-end AxiomRun
-
-private theorem axSymExecNat_brk_of_ax (np t w a d h pl : ℕ) :
-    let p1 := cUnpair pl
-    let p2 := cUnpair p1.2
-    let d2 := d + p2.1
-    let h2 := h + p1.1
-    let stk5 := [cAxA16 a d2 h2, cAxA5' a d2 h2, cAxA2 d2 h2, cAxA7 a d2 h2 d, cQ d h, t]
-    let t' := if a = h2 then 0 else cAxG a d2 h2
-    axSymExecNat axTokensGate ⟨np, t, [], w, a, d, h, 0, 0, pl⟩ =
-      some (if a = d2 then .norm else .brk 1, ⟨np, t', stk5, w, 0, 0, 0, 0, 0, p2.2⟩) := by
-  exact AxiomRun.endToken ⟨np, t, w, a, d, h, pl⟩
-
 private theorem registerNode_164_runs (np t w a d h pl : ℕ) :
     let p1 := cUnpair pl
     let p2 := cUnpair p1.2
@@ -1476,7 +1304,7 @@ private theorem registerNode_164_runs (np t w a d h pl : ℕ) :
       (if a = d2 then .norm else .brk 1)
       (mkRegsNat np (if a = h2 then 0 else cAxG a d2 h2) mem'.w 0 0 0 0 0 p2.2) := by
   have hd := parseAxAtoms_soundNat registerNode_164 axTokensGate _ _ _
-    parseAxAtoms_registerNode_164 (axSymExecNat_brk_of_ax np t w a d h pl)
+    parseAxAtoms_registerNode_164 (execute_ax_word np t w a d h pl)
   exact hd
 
 private theorem cStepCmd_mp_pos {x : ℕ} {m : CMem} (he : m.h = cI m.t (m.d + x)) :
@@ -1636,7 +1464,7 @@ private theorem cEnumStep_sim_recordProgNat (st : CStore) :
     have h36_sub : SubExecNat registerNode_21
         (mkRegsNat np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 0 0 (cSnd code)) (.cont 2)
         (mkRegsNat np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 0 (cSnd code)) := by
-      exact subExecNat_incContinue_eq (d := 2) (ZF171.VM.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
+      exact subExecNat_incContinue_eq (d := 2) (Turing.Calculus.CGB2.RegisterLayout.write_6 _ _ _ _ _ _ _ _ _ _)
     have h36 := h36_sub [true, true] ⟨2625, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont
     have hra3 := rmReachesPos_trans (rmReachesPos_trans (rmReachesPos_trans hr50 h181) h182) h36
     have h31 := registerNode_30_runs np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 (cSnd code)
@@ -1661,7 +1489,7 @@ private theorem cEnumStep_sim_recordProgNat (st : CStore) :
       have hdec3a : SubExecNat registerNode_50
           (mkRegsNat np' st.mem.t st.mem.w 1 st.mem.d st.mem.h 0 0 (cSnd code)) .norm
           (mkRegsNat np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (cSnd code)) := by
-        exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+        exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
       have h173 : SubExecNat registerNode_165
           (mkRegsNat np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (cSnd code)) .norm
           (mkRegsNat np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (cSnd code)) :=
@@ -1685,11 +1513,11 @@ private theorem cEnumStep_sim_recordProgNat (st : CStore) :
       have hdec3a : SubExecNat registerNode_50
           (mkRegsNat np' st.mem.t st.mem.w (a + 2) st.mem.d st.mem.h 0 0 (cSnd code)) .norm
           (mkRegsNat np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (cSnd code)) := by
-        exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+        exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
       have hdec3b : SubExecNat registerNode_50
           (mkRegsNat np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (cSnd code)) .norm
           (mkRegsNat np' st.mem.t st.mem.w a st.mem.d st.mem.h 0 0 (cSnd code)) := by
-        exact subExecNat_decSucc_eq rfl (ZF171.VM.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
+        exact subExecNat_decSucc_eq rfl (Turing.Calculus.CGB2.RegisterLayout.write_3 _ _ _ _ _ _ _ _ _ _)
       set mem_ax := (cStepCmd (.ax a (cFst (cSnd (cSnd code))) (cFst (cSnd code))) st.mem).getD ⟨0,
         0, 0, 0⟩
       set rest := cSnd (cSnd (cSnd code))

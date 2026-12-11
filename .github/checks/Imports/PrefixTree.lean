@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.PrefixTree.Properties
 
 set_option warningAsError true in

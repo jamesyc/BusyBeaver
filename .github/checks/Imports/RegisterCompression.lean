@@ -1,6 +1,9 @@
+module
 import Turing.RegisterMachine.Compression
 import Turing.RegisterMachine.Restriction
 import Turing.Machine.Reach
+meta import Turing.RegisterMachine.Basic
+meta import Turing.RegisterMachine.Compression
 
 namespace RegisterCompression
 

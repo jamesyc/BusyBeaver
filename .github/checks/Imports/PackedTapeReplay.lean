@@ -1,6 +1,8 @@
+module
 import Turing.Machine.Tape.ModelReplay
 import Turing.Machine.Tape.StandardReplay
 import Turing.Machine.Tape.SymbolicRun
+meta import Turing.Machine.Packed
 
 open Turing.Machine.Packed Turing.Machine.Tape Turing.ArithmeticMachine
 

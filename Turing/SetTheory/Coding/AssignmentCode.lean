@@ -3,7 +3,7 @@ public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Rank.FoundationSemantics
 public import Turing.SetTheory.Coding.MembershipAssignments
 
-/-! The set-coded assignments in the compressed Berkeley sentence.
+/-! Set-coded assignments for formulas expressed with set relations.
 These lemmas use extensionality, unordered pairing, and the finite-update
 instance of Separation and Union. -/
 

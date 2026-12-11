@@ -1,3 +1,4 @@
+module
 import Turing.Logic.Membership.ArithmeticSoundness
 
 set_option warningAsError true in

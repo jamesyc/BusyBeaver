@@ -64,6 +64,8 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
   `Turing/export.sh`. Include root Lake files, library sources, dependencies selected by the manifest, and
   their notices. Build it in a fresh directory with the original checkout and removed providers off the
   import path.
+- Start every Lean file with a module header, including scripts, benchmarks and import fixtures.
+  The pinned Palomar source check scans the whole checkout.
 - Keep `Challenge.lean`, `Solution.lean`, `Audit.lean`, `comparator.json`, and `formalization.yaml` at
   the Lake project root. Preserve exact machine bytes, published declarations and types, and explicit
   assumptions. The Challenge uses Palomar-supported statement imports. The Solution proves the claims

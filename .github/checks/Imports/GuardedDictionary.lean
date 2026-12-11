@@ -1,3 +1,4 @@
+module
 import Turing.Equations.Guarded.Dictionary
 
 set_option warningAsError true in

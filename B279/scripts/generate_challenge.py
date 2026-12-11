@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Freeze the statement declarations into a Palomar-allowlisted Challenge."""
+
+import argparse
+from pathlib import Path
+import re
+
+MACHINE = Path(__file__).resolve().parents[1]
+ROOT = MACHINE.parent
+PROJECT = MACHINE / "formalization"
+
+# Selections are in dependency order. Keep the proof-calibration modules out
+# of the Challenge, while preserving the exact source spelling of each definition.
+LIBRARY = {
+    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives",
+    "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
+    "Turing/Theory/ZF/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema FixedAxiom Axiom",
+    "Turing/Logic/Membership/FirstOrder": "",
+    "Turing/Logic/SetFormulas": "UncheckedSetFormula SetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
+    "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment elementaryOnRank",
+    "Turing/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
+    "Turing/Logic/History": "Configuration",
+    "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval ArithTerm.graph SigmaFormula.internalEval",
+    "Turing/Theory/Berkeley/Axiom": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom Axiom Provable Consistent Model",
+    "Turing/Theory/Berkeley/Soundness": "RepresentsArithmetic ArithmeticSigma1Sound",
+    "Turing/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
+    "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step run",
+    "Turing/Machine/Packed/Simulation": "HaltsFrom",
+    "Turing/Machine/Binary": "Action Transition",
+    "Turing/Machine/Binary/StateEncoding": "StateEncoding",
+    "Turing/Machine/Packed/SymbolicTable": "rowTargetCodes stateCodes StateLabel start_mem_stateCodes row_target_mem_stateCodes stateEncoding startLabel symbolicTable",
+    "Turing/Logic/SetGraphs": "natObject",
+    "Turing/Logic/Arithmetic": "addition multiplication bitCons",
+    "Turing/Logic/TapeFormulas": "Levels someConfig leftMove move",
+    "Turing/Logic/BinaryHistoryFormula": "successfulRow binaryStep atConfiguration binaryHistory",
+    "Turing/Logic/BinaryHaltingFormula": "blankStart missingRows missingRow missingRowFormula binaryHalting",
+    "Turing/Logic/PackedHaltingFormula": "packedHalting packedBlankHalting",
+}
+MACHINE_STATEMENTS = {
+    "Berkeley_279/Machine/Literal": "packedLiteral machine",
+    "Berkeley_279/Theory/Axiom": "",
+    "Berkeley_279/Theory/Soundness": "",
+    "Berkeley_279/Statement": "haltingSentence MachineConsistencyGoal IndependenceChallenge",
+}
+COMMAND = re.compile(
+    r"(?m)^(?:/[-]|--|(?:@\[|(?:public |private |protected |noncomputable )*"
+    r"(?:def|abbrev|inductive|structure|theorem|lemma|example|instance|export|"
+    r"universe|open|namespace|variable|section|end|set_option|attribute)\b))"
+)
+DECLARATION = re.compile(
+    r"^(?:public |private |protected |noncomputable )*"
+    r"(?:def|abbrev|inductive|structure|theorem|lemma)\s+(\S+)"
+)
+SCOPING = re.compile(r"^(?:namespace|section|end|open|export|universe|variable)\b")
+# The source modules export proof names that the frozen statement never uses.
+WITHOUT_EXPORTS = {
+    "Turing/Machine/Packed/Simulation",
+}
+HEADER = """module
+public import Std
+public import Mathlib.Computability.TuringMachine.Tape
+public import Mathlib.Data.Fin.Embedding
+
+@[expose] public section
+
+/-! Frozen standalone statement. Regenerate with `python3 scripts/generate_challenge.py --write`. -/
+"""
+TARGETS = """namespace Berkeley_279
+
+open Turing.Machine.Packed
+
+theorem nonhalting_iff_consistency :
+    (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent := by
+  sorry
+
+theorem exactClaim : IndependenceChallenge := by
+  sorry
+
+end Berkeley_279
+"""
+
+
+def project_section(source: Path, module: str, names: str) -> str:
+    """Select named declarations and retain their scoping commands."""
+    text = (source / f"{module}.lean").read_text()
+    if module == "Turing/Theory/Berkeley/Axiom":
+        # Keep the sentence and extension in the Challenge's original namespace block.
+        sentence = (source / "Turing/Theory/Berkeley/Sentence.lean").read_text()
+        text = sentence.removesuffix("end Turing.Theory.Berkeley\n") + text.split(
+            "open Turing.Logic.FirstOrder\n", 1
+        )[1]
+    positions = [match.start() for match in COMMAND.finditer(text)] + [len(text)]
+    selected = []
+    remaining = set(names.split())
+    for start, end in zip(positions, positions[1:]):
+        block = text[start:end].rstrip()
+        declaration = DECLARATION.match(block)
+        if declaration is not None and declaration[1] in remaining:
+            if module == "Turing/Machine/Packed/Format" and declaration[1] in {"capacity", "radix"}:
+                # Std's Nat power instance is the one used by the source module.
+                nat_pow = "@HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@instPowNat Nat instNatPowNat))"
+                block = block.replace("2 ^ ", f"{nat_pow} 2 ")
+            selected.append(block)
+            remaining.remove(declaration[1])
+        elif SCOPING.match(block):
+            if block.startswith("open ") and block.endswith(" in"):
+                continue
+            if block.startswith("export"):
+                if module in WITHOUT_EXPORTS:
+                    continue
+                block = block.replace(" checkBound_sound", "").replace(" checkBound", "")
+                if module == "Berkeley_279/Theory/Axiom":
+                    block = "export Turing.Theory.Berkeley (Provable Consistent)"
+                elif module == "Berkeley_279/Theory/Soundness":
+                    block = "export Turing.Theory.Berkeley (ArithmeticSigma1Sound)"
+            selected.append(block)
+    if remaining:
+        raise ValueError(f"{module}: missing {', '.join(sorted(remaining))}")
+    return f"-- {module}.lean\nsection\n" + "\n".join(selected) + "\nend\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+
+    sections = [
+        project_section(source, module, declarations)
+        for source, entries in [(ROOT, LIBRARY), (PROJECT, MACHINE_STATEMENTS)]
+        for module, declarations in entries.items()
+    ]
+    expected = "\n".join([HEADER, *sections, TARGETS])
+    if len(expected.splitlines()) > 1000 or len(expected.encode()) > 100 * 1024:
+        raise SystemExit("The standalone statement exceeds the pinned Palomar size limits")
+    path = PROJECT / "Challenge.lean"
+    if args.write:
+        path.write_text(expected)
+    elif path.read_text() != expected:
+        raise SystemExit(f"{path} differs from the frozen statement projection")
+
+
+if __name__ == "__main__":
+    main()

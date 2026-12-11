@@ -43,7 +43,7 @@ theorem packWord_bits (word : List Bool) : packWord word (0 : M) = (Engine.bits 
     rw [ih]
     cases b <;> simp [Engine.bits,Engine.bit,pushBit,Nat.cast_add,Nat.cast_mul,add_comm]
 
-private theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
+theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
   rintro ⟨q,l,r⟩ ⟨q',l',r'⟩ eq
   have states := congrArg (fun n : Nat => π₁ n) eq
   have left := congrArg (fun n : Nat => π₁ (π₂ n)) eq

@@ -12,6 +12,10 @@ public import ZF171.Internal.ArithVM
 @[expose] public section
 
 namespace ZfcIndependentTm.Sigma1
+open Turing.Calculus.CGB2
+
+-- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
+local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
 
 open Turing.RegisterMachine (DAGTree)
 open ZF171.VM.TreeData
@@ -101,7 +105,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
         (.cont 2)
         (mkRegsA A np' st.mem.h st.mem.w (zeroA A) st.mem.d (addA A st.mem.t st.mem.h)
           (ofNatA A 1) (zeroA A) (sndC A code)) := by
-      rw [← updateRegA_mkRegsA_6 np' st.mem.h st.mem.w (zeroA A) st.mem.d
+      rw [← RegisterLayout.write_6 np' st.mem.h st.mem.w (zeroA A) st.mem.d
         (addA A st.mem.t st.mem.h) (zeroA A) (zeroA A) (sndC A code) (ofNatA A 1)]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     rcases h36 [true, true] ⟨2625, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont with
@@ -173,7 +177,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           .norm
           (mkRegsA A np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code)) := by
-        rw [← updateRegA_mkRegsA_3 np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h
+        rw [← RegisterLayout.write_3 np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code) (zeroA A)]
         exact subExecA_decSucc hPA rfl
       have h175 : SubExecA A registerNode_165
@@ -250,7 +254,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           .norm
           (mkRegsA A np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
-        rw [← updateRegA_mkRegsA_3 np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
+        rw [← RegisterLayout.write_3 np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code) (succA A a)]
         exact subExecA_decSucc hPA rfl
       have hdec3b : SubExecA A registerNode_50
@@ -259,7 +263,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           .norm
           (mkRegsA A np' st.mem.t st.mem.w a st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
-        rw [← updateRegA_mkRegsA_3 np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
+        rw [← RegisterLayout.write_3 np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code) a]
         exact subExecA_decSucc hPA rfl
       set mem_ax :=

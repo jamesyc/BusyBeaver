@@ -1,3 +1,4 @@
+module
 import Turing.Theory.I3.Model
 
 set_option warningAsError true in

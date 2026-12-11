@@ -111,4 +111,25 @@ theorem truthSet_exists {w arity count rows : V} (hw : Internal.Omega N.mem w)
     (N.familyTruth_restrict restrict before).trans (meanings row e).symm))
 
 
+theorem truth_value_unique {w a c r stage left right : V} (omega : Internal.Omega N.mem w)
+    (code : Internal.SyntaxCode N.mem w a c r)
+    (first : Internal.TruthSet N.mem a c r stage left) (second : Internal.TruthSet N.mem a c r stage right) :
+    ∀ i, N.mem i c → ∀ env, Internal.FunctionInto N.mem env a stage →
+      (Internal.At N.mem left i env ↔ Internal.At N.mem right i env) := by
+  have ord := (N.omega_ordinal omega).of_mem N code.2.1
+  have typed := Definable.functionInto (N := N) (n := 7) (i := 0) (j := 3) (k := 4)
+    (by decide) (by decide) (by decide)
+  have yes := Definable.graphValue (N := N) (n := 7) (i := 5) (j := 1) (k := 0)
+    (by decide) (by decide) (by decide)
+  have iffYes := Definable.graphValue (N := N) (n := 7) (i := 6) (j := 1) (k := 0)
+    (by decide) (by decide) (by decide)
+  have defn := Definable.all (typed.implies (yes.iff iffYes))
+  apply N.order_induction ord.ordered [a,stage,left,right] defn
+  intro i hi ih env typed
+  obtain ⟨tag, x, y, has, _, _, valid⟩ := code.2.2.2.2 i hi
+  exact (N.truthSet_rule code first hi typed has).trans
+    ((N.rowTruth_congr valid typed fun u hu e proof =>
+      ih u (ord.transitive i hi u hu) hu e proof).trans
+        (N.truthSet_rule code second hi typed has).symm)
+
 end Turing.SquareRepresentation.SquareContext

@@ -1,0 +1,31 @@
+module
+public import Berkeley_279.Machine.Literal
+public meta import Berkeley_279.Machine.Literal
+public meta import Turing.Verification.PackedReplay
+public import Turing.Machine.Packed.Simulation
+@[expose] public section
+
+namespace Berkeley_279.Machine
+
+open Turing.Machine.Packed
+
+/-- Literal configuration after 72,604 transitions. This definition makes no
+claim about the intended meaning of its tape as a register-machine state. -/
+def boot : Configuration :=
+  ⟨141, 0x15d554fffffffffffffffffffffffffffffffffffffffffffff, 0xfc⟩
+
+section
+set_option maxRecDepth 32768
+set_option maxHeartbeats 9000000
+
+/-- A finite startup calculation. The replay tactic proposes checkpoints;
+each transition segment is then checked by kernel reduction. -/
+theorem blank_to_boot : run machine 72604 blank = some boot := by
+  replay_segment 2048
+
+/-- Removing the verified finite prefix preserves and reflects halting. -/
+theorem boot_halting_iff : HaltsFrom machine blank ↔ HaltsFrom machine boot :=
+  halts_after_run blank_to_boot
+
+end
+end Berkeley_279.Machine

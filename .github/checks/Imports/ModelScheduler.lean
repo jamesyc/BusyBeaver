@@ -1,3 +1,4 @@
+module
 import Turing.Search.ModelScheduler
 
 set_option warningAsError true in

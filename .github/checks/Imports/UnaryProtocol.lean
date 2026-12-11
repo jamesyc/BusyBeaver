@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine.Tape.UnaryProtocol
 
 set_option warningAsError true in

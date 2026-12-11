@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine.Tree.Checked
 
 open Turing.RegisterMachine

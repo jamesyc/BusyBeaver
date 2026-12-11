@@ -35,4 +35,26 @@ theorem unary_arithmetic_class (p : ArithmeticSemisentence 1) (holds : W → Pro
         (interpret _)
   exact ⟨fun ⟨hi,h⟩ => ⟨hi,(interpretation hi).mp h⟩,fun ⟨hi,h⟩ => ⟨hi,(interpretation hi).mpr h⟩⟩
 
+/-- A binary arithmetic relation becomes a definable relation on the
+original membership structure, with both arguments guarded by its own ω. -/
+theorem binary_arithmetic_class (p : ArithmeticSemisentence 2) (holds : W → W → Prop)
+    (interpret : ∀ i j : W, p.Evalb ![i,j] ↔ holds i j) :
+    Binary E G (fun x y => ∃ hx : E x D.omega, ∃ hy : E y D.omega,
+      holds ⟨x,hx⟩ ⟨y,hy⟩) := by
+  let form : Formula V := .and (.mem (.variable 0) (.named D.omega))
+    (.and (.mem (.variable 1) (.named D.omega))
+      (translateFormula p (.named D.omega) (fun i => .variable i.val) Empty.elim))
+  have scope : Bound form 2 :=
+    ⟨⟨by change 0 < 2; decide,trivial⟩, ⟨⟨by change 1 < 2; decide,trivial⟩,
+      translateFormula_scope _ trivial (fun i => i.isLt) (fun x => x.elim)⟩⟩
+  refine ⟨form,scope,fun env => ?_⟩
+  have interpretation (hi : E (env 0) D.omega) (hj : E (env 1) D.omega) :
+      eval E G (translateFormula p (.named D.omega) (fun i => .variable i.val) Empty.elim) env ↔
+        holds ⟨env 0,hi⟩ ⟨env 1,hj⟩ :=
+    (translateFormula_eval D _ _ _ _ _ ![⟨env 0,hi⟩,⟨env 1,hj⟩] Empty.elim rfl
+      (fun i => Fin.cases rfl (fun j => Fin.cases rfl (fun k => k.elim0) j) i)
+      (fun x => x.elim)).trans (interpret _ _)
+  exact ⟨fun ⟨hi,hj,h⟩ => ⟨hi,hj,(interpretation hi hj).mp h⟩,
+    fun ⟨hi,hj,h⟩ => ⟨hi,hj,(interpretation hi hj).mpr h⟩⟩
+
 end Turing.Logic.FirstOrder.Expanded.OmegaDomain

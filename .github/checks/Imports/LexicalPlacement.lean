@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.LexicalPlacement
 
 set_option warningAsError true in

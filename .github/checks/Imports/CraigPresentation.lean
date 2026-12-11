@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.Presentation.EnumeratedTheory
 
 set_option warningAsError true in

@@ -1,3 +1,4 @@
+module
 import Turing.Rewriting
 
 set_option warningAsError true in

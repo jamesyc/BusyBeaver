@@ -1,3 +1,4 @@
+module
 import Turing.Equations.Guarded.Dictionary.Derivation
 
 set_option warningAsError true in

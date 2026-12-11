@@ -89,7 +89,8 @@ lemma EnvFree.step {E d f d' f' : V} (hf : f ≠ f') (h : EnvFree E d f d' f') :
 end
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 open IntLogic
 
 /-- Translations in different families are equivalent. -/
@@ -98,7 +99,7 @@ theorem tr_alpha {q : V} (hq : IsUFormula ℒₛₑₜ q) : ∀ E d d' m f f' : 
     L.Pr (ciff (π₁ (tr ⟪E, d, m, f⟫ q)) (π₁ (tr ⟪E, d', m, f'⟫ q))) ∧
       L.Pr (ciff (π₂ (tr ⟪E, d, m, f⟫ q)) (π₂ (tr ⟪E, d', m, f'⟫ q))) := by
   revert q
-  apply uformula_induction 𝚷 1 (P := fun q => ∀ E d d' m f f' : V, f ≠ f' →
+  apply uformula_induction_full (P := fun q => ∀ E d d' m f f' : V, f ≠ f' →
     EnvFree E d f d' f' → EnvNotRes E →
     L.Pr (ciff (π₁ (tr ⟪E, d, m, f⟫ q)) (π₁ (tr ⟪E, d', m, f'⟫ q))) ∧
       L.Pr (ciff (π₂ (tr ⟪E, d, m, f⟫ q)) (π₂ (tr ⟪E, d', m, f'⟫ q))))

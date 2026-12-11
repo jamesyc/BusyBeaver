@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine
 import Turing.RegisterMachine.JumpPath
 

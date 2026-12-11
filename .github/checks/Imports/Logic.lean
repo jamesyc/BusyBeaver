@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.SigmaTranslation
 import Turing.Logic.Completeness
 import Turing.Logic.TapeFormulas

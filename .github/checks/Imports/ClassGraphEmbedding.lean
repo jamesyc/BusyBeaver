@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.Embeddings.ClassGraph
 
 set_option warningAsError true in

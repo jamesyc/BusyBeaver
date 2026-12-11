@@ -1,3 +1,4 @@
+module
 import Turing.FirstOrder.Relationalization.Theory
 
 set_option warningAsError true in

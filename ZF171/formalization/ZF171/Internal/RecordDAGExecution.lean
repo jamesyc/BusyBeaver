@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ZF171.VM.TreeResolution
-public import ZF171.VM.RegisterLayout
+public import Turing.Calculus.CGB2.RegisterLayout
 
 public import ZF171.Verification.Canonical
 public import ZF171.Interop.RegisterMachine.ArithTransfer
@@ -16,6 +16,7 @@ public import ZF171.Interop.RegisterMachine.DAG.ArithExecution
 @[expose] public section
 
 namespace ZfcIndependentTm.Sigma1
+open Turing.Calculus.CGB2
 
 open Turing.RegisterMachine (DAGTree)
 open ZF171.VM.TreeData
@@ -34,52 +35,7 @@ export ZF171.Interop.RegisterMachine (
 section RegHelpers
 
 abbrev mkRegsA (A : Type) (np t w a d h s1 s2 pl : A) : Fin registerCount → A :=
-  ZF171.VM.RegisterLayout.registers np t w a d h s1 s2 pl
-
-theorem updateRegA_mkRegsA_0 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨0, by decide⟩ v =
-      mkRegsA A v t w a d h s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_0 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_1 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨1, by decide⟩ v =
-      mkRegsA A np v w a d h s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_1 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_2 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨2, by decide⟩ v =
-      mkRegsA A np t v a d h s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_2 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_3 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨3, by decide⟩ v =
-      mkRegsA A np t w v d h s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_3 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_4 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨4, by decide⟩ v =
-      mkRegsA A np t w a v h s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_4 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_5 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨5, by decide⟩ v =
-      mkRegsA A np t w a d v s1 s2 pl :=
-  ZF171.VM.RegisterLayout.write_5 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_6 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨6, by decide⟩ v =
-      mkRegsA A np t w a d h v s2 pl :=
-  ZF171.VM.RegisterLayout.write_6 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_7 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨7, by decide⟩ v =
-      mkRegsA A np t w a d h s1 v pl :=
-  ZF171.VM.RegisterLayout.write_7 np t w a d h s1 s2 pl v
-
-theorem updateRegA_mkRegsA_8 {A : Type} (np t w a d h s1 s2 pl v : A) :
-    updateRegA (mkRegsA A np t w a d h s1 s2 pl) ⟨8, by decide⟩ v =
-      mkRegsA A np t w a d h s1 s2 v :=
-  ZF171.VM.RegisterLayout.write_8 np t w a d h s1 s2 pl v
+  Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h s1 s2 pl
 
 end RegHelpers
 

@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine.Tree
 import TuringCryptids.RegisterMachine
 

@@ -1,3 +1,4 @@
+module
 import Turing.Logic.ArithmeticCalibration
 
 set_option warningAsError true in

@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.SelectorPolicy
 
 set_option warningAsError true in

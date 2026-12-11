@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.Costs
 import Turing.Search.Compiler.Factorization
 

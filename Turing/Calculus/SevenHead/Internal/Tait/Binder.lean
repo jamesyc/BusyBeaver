@@ -15,7 +15,8 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Calculus.SevenHead.Generic
 
 namespace IntLogic
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {L : IntLogic V}
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] {L : IntLogic V Presentation}
 open Logic
 
 lemma sub_mp {a b A A' : V} (h : L.SubEq a b A A') :

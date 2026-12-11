@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.Offset.StandardReplay
 
 open Turing.Machine.Offset Turing.ArithmeticMachine.Offset

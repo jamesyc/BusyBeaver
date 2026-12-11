@@ -1,3 +1,4 @@
+module
 import Turing.Logic.SecondIncompleteness
 
 set_option warningAsError true in

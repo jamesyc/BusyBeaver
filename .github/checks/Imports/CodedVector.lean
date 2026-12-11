@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.CodedVector
 
 set_option warningAsError true in

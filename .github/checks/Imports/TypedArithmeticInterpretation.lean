@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.Interpretation.StandardSyntax
 import Turing.Arithmetic.Interpretation.Typed
 

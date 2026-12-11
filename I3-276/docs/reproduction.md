@@ -65,19 +65,20 @@ Palomar uses project path `I3-276/formalization`, configuration
 
 ## Verification record
 
-The final Lean 4.36.0 checkout and standalone checks each passed 3,535 jobs,
-including `Challenge`, `Solution`, and `HaltGate`. Both audited 1,384
-declarations across 93 proof modules. The two published statements used
-only `propext`, `Classical.choice`, and `Quot.sound`.
+The current checkout passed 3,627 build jobs on Linux arm64 with Lean 4.36.0,
+including `Challenge`, `Solution`, and `HaltGate`. The audit checked
+1,340 declarations across 91 proof modules. Both `I3_276.exactClaim` and
+`I3_276.nonhalting_iff_consistency` used only `propext`, `Classical.choice`,
+and `Quot.sound`.
 
 The independent decoder check recovered all 11,130 addresses from the exact
 table. The startup replay matched the configurations after 56, 40,140, and
-106,890 steps, including all eleven zero scheduler registers. The standalone
-Lake import roots resolved within the export and pinned toolchain.
+106,890 steps, including all eleven zero scheduler registers.
 
-The checkout and standalone Challenge and Solution exports matched byte for
-byte. Comparator matched both published statements, and NanoDa and Lean's
-default kernel accepted the proof on Linux arm64.
+Comparator matched both published statements from the current checkout
+exports. NanoDa and Lean's default kernel accepted the Solution export.
+The build and replay each ran with a 4 GiB memory cap and swap disabled.
+The replay peaked at 1.26 GB.
 
 ## Paper
 

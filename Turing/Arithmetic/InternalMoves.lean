@@ -103,4 +103,27 @@ theorem move_eval (s t : Configuration D) (read write right : Bool) (next : Nat)
       rw [headEq]
     · exact ⟨(D.bitCons_eval write s.left (D.moveResult s write true next).left).mpr rfl,rfl⟩
 
+/-- A successful move itself supplies the natural-number witnesses for its
+output. Thus a history need not separately assert that every output is typed. -/
+theorem move_raw_eval (s : Configuration D) (t : Internal.Configuration V)
+    (read write right : Bool) (next : Nat) :
+    Internal.Move E read write right next s.raw t ↔
+      remIn s.right 2 = D.bitValue read ∧ t = (D.moveResult s write right next).raw := by
+  constructor
+  · intro move
+    obtain ⟨tail,input,number,rest⟩ := move
+    have stateNat : E t.state D.omega := by
+      rw [D.numeral_value.mp number]
+      exact (next : W).property
+    have tapes : E t.left D.omega ∧ E t.right D.omega := by
+      cases right
+      · obtain ⟨left,head,middle,leftEdge,leftValue,_,writeRight⟩ := rest
+        exact ⟨leftValue.symm ▸ (D.bitCons_natural leftEdge).1,(D.bitCons_natural writeRight).2⟩
+      · exact ⟨(D.bitCons_natural rest.1).2,rest.2.symm ▸ (D.bitCons_natural input).1⟩
+    let dest : Configuration D := ⟨⟨t.state,stateNat⟩,⟨t.left,tapes.1⟩,⟨t.right,tapes.2⟩⟩
+    obtain ⟨bit,eq⟩ := (D.move_eval s dest read write right next).mp ⟨tail,input,number,rest⟩
+    exact ⟨bit,congrArg Configuration.raw eq⟩
+  · rintro ⟨input,rfl⟩
+    exact (D.move_eval s _ read write right next).mpr ⟨input,rfl⟩
+
 end Turing.Logic.FirstOrder.Expanded.OmegaDomain

@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.SelectorTree
 
 set_option warningAsError true in

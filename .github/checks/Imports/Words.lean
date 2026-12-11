@@ -1,3 +1,4 @@
+module
 import Turing.Encoding.Words
 
 set_option warningAsError true in

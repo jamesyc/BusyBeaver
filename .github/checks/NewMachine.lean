@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.BinaryHalting
 import Turing.SetTheory.PackedHalting
 

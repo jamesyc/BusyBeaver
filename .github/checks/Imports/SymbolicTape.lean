@@ -1,3 +1,4 @@
+module
 import Turing.Machine.Tape.SymbolicRun
 import Turing.Machine.Tape.ModelReplay
 

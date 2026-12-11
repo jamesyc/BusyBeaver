@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Berkeley_279.exactClaim",
+    "Berkeley_279.nonhalting_iff_consistency"
+  ],
+  "definition_names": [
+    "Berkeley_279.Machine.machine",
+    "Berkeley_279.haltingSentence",
+    "Berkeley_279.MachineConsistencyGoal",
+    "Berkeley_279.IndependenceChallenge",
+    "Turing.Theory.Berkeley.berkeleyAxiom",
+    "Turing.Theory.Berkeley.ArithmeticSigma1Sound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

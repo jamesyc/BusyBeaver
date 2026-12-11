@@ -1,3 +1,4 @@
+module
 import Turing.Theory.I0.Pointed
 
 set_option warningAsError true in

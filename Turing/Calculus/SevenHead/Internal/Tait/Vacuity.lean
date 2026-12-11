@@ -83,9 +83,10 @@ lemma Foreign.vlab_ne {x e d m f t : V} (h : Foreign x e d m f) (ht : IsUTerm �
 end
 
 namespace IntLogic
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 
-instance pr_definable_two (Γ) : Γᴬ_[2]-Predicate L.Pr :=
+instance pr_definable_two (L : IntLogic V) (Γ) : Γᴬ_[2]-Predicate L.Pr :=
   Bounding.HierarchySymbol.Definable.of_lt (pr_definable L) (by simp)
 
 /-- `a` is vacuous in `x`. -/
@@ -149,14 +150,15 @@ end IntLogic
 /-! ## Vacuity of translations -/
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 open IntLogic
 
 /-- Both components of a translation are vacuous in a foreign label. -/
 theorem tr_vac {p : V} (hp : IsUFormula ℒₛₑₜ p) : ∀ e d m f x : V, Foreign x e d m f →
     L.Vac x (π₁ (tr ⟪e, d, m, f⟫ p)) ∧ L.Vac x (π₂ (tr ⟪e, d, m, f⟫ p)) := by
   revert p
-  apply uformula_induction 𝚷 1 (P := fun p => ∀ e d m f x : V, Foreign x e d m f →
+  apply uformula_induction_full (P := fun p => ∀ e d m f x : V, Foreign x e d m f →
     L.Vac x (π₁ (tr ⟪e, d, m, f⟫ p)) ∧ L.Vac x (π₂ (tr ⟪e, d, m, f⟫ p)))
   · unfold Vac; definability
   · intro k r v hr hv e d m f x hx

@@ -1,3 +1,4 @@
+module
 import Turing.FirstOrder.DirectTranslation.Templates
 import Turing.Arithmetic.Interpretation.OrdinarySyntax
 import Turing.Logic.ProofTransfer.Contracts

@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.BinaryObservation
 
 set_option warningAsError true in

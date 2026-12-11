@@ -1,3 +1,4 @@
+module
 import Turing.Machine.ListWindow.Soundness
 
 set_option warningAsError true in

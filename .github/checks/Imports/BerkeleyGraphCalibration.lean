@@ -1,0 +1,9 @@
+module
+import Turing.Theory.Berkeley.GraphEquivalence
+
+open Turing.SetTheory.Graph
+
+-- Use the library's own graph sentence as a client of the emitted-sentence API.
+example : Turing.Theory.ZF.ExtensionConsistent graphSentence ↔ Turing.Theory.Berkeley.Consistent :=
+  Turing.Theory.Berkeley.extensionConsistent_iff_of_graph graphSentence_closed
+    (fun mem _ _ => eval_graphSentence mem)

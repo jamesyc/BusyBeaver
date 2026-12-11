@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.Membership.ZFRank
 
 set_option warningAsError true in
@@ -35,3 +36,9 @@ example {V : Type} {E : V → V → Prop} (model : ZFModel E) (source parameter 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E) {height a b : V}
     (left : Internal.RankLike E height a) (right : Internal.RankLike E height b) : a = b :=
   model.rank_unique left right
+
+-- Ordinary ZF supplies pure Replacement and internal minima for rank existence.
+example {V : Type} {E : V → V → Prop} (model : ZFModel E)
+    {height : V} (ordinal : Internal.OrdinalLike E height) :
+    ∃ stage, Internal.RankLike E height stage :=
+  model.rank_exists ordinal

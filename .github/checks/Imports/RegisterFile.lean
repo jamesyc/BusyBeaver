@@ -1,3 +1,4 @@
+module
 import Turing.Search.Compiler.RegisterFile
 
 open Turing.Compiler

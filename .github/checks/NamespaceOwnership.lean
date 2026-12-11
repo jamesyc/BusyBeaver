@@ -1,4 +1,5 @@
-import Lean
+module
+public import Lean
 
 open Lean
 
@@ -63,7 +64,7 @@ private unsafe def auditBatch (modules : Array Name) : IO UInt32 := do
 
 /-- With no arguments, audit every Turing module. Each child process releases its
 imported environment before the next batch begins. -/
-unsafe def main (args : List String) : IO UInt32 := do
+public unsafe def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   let modules ← if args.isEmpty then libraryModules else pure (args.toArray.map String.toName)
   let batchSize := 48

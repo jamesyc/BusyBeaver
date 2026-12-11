@@ -1,3 +1,4 @@
+module
 import Turing.SetTheory.Membership.Cardinal
 
 set_option warningAsError true in

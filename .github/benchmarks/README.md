@@ -18,28 +18,30 @@ changed.
 | Kernel type checking | 495 ms | 522 ms |
 | Wall time | 1.40 s | 1.41 s |
 | Peak RSS | 1,174,159,360 B | 1,173,635,072 B |
-| Output `.olean` | 330,640 B | 300,856 B |
+| Output `.olean` before module headers | 330,640 B | 300,856 B |
 
 Linear remains the default. The balanced tree saved about 9% of the compiled
 artifact in this run. The timing difference is too small to justify changing the
 default. To compare on another machine, build the tactic, copy the fixture to a
 temporary file **inside the repository**, and compile the same module path twice.
-The module path is recorded in the artifact and can affect its size.
+The module path is recorded in the artifact and can affect its size. In a module
+build, the `.olean.private` slice contains the proof bodies.
 
 ```sh
 lake build Turing.Verification.PackedReplay
 dir=$(mktemp -d .lake/replay.XXXXXX)
 cp .github/benchmarks/Replay.lean "$dir/Sample.lean"
 lake env lean -j1 -M1536 -o "$dir/Sample.olean" "$dir/Sample.lean"
+wc -c "$dir/Sample.olean.private"
 sed 's/^  replay_segment 16$/  replay_segment 16 balanced/' \
   .github/benchmarks/Replay.lean > "$dir/Sample.lean"
 lake env lean -j1 -M1536 -o "$dir/Sample.olean" "$dir/Sample.lean"
+wc -c "$dir/Sample.olean.private"
 ```
 
 Lean's profiler reports elaboration, tactic execution, and kernel type checking
-separately. Use `wc -c` on the output after each run and your platform's time
-utility for process RSS. The benchmark ran the modes in linear, balanced,
-balanced, linear, linear, balanced order.
+separately. Use your platform's time utility for process RSS. The benchmark ran
+the modes in linear, balanced, balanced, linear, linear, balanced order.
 
 ## Membership transition formulas
 

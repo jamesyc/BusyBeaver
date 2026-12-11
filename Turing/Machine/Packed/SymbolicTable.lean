@@ -59,6 +59,28 @@ def symbolicTable (m : Machine format) (start : Nat) : Binary.Transition (StateL
       some ⟨row.write, if row.right then .right else .left,
         ⟨row.next, row_target_mem_stateCodes m found⟩⟩
 
+/-- Undefined symbolic entries are exactly the nonworking numeric labels. -/
+theorem symbolicTable_none_iff (m : Machine format) (start : Nat)
+    (q : StateLabel m start) (read : Bool) :
+    symbolicTable m start q read = none ↔ ¬q.val < m.workingStates := by
+  unfold symbolicTable
+  split
+  next absent =>
+    have limit : ¬q.val < m.workingStates := by
+      intro active
+      unfold Machine.row? at absent
+      rw [dite_eq_left active] at absent
+      contradiction
+    exact ⟨fun _ => limit,fun _ => rfl⟩
+  next row present =>
+    constructor
+    · intro bad
+      cases bad
+    · intro inactive
+      unfold Machine.row? at present
+      rw [dite_eq_right inactive] at present
+      contradiction
+
 /-- Forget only the proof that the control label belongs to the finite table. -/
 def forgetLabel {m : Machine format} {start : Nat}
     (c : Binary.Configuration (StateLabel m start)) : Binary.Configuration Nat :=

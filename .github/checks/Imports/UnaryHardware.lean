@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine.Tape.UnaryHardware
 
 set_option warningAsError true in

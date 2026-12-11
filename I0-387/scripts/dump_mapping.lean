@@ -1,9 +1,11 @@
+module
 import I0_387.Comparison.Rows
+meta import I0_387.Comparison.Rows
 
 open I0_387.Comparison
 open I0_387.SourceControl
 
-def main : IO Unit := do
+public def main : IO Unit := do
   for i in [:sourceCount] do
     let (source, physical) := pairAt i
     let some op := sourceStep source

@@ -24,7 +24,7 @@ python3 - <<'PY'
 from pathlib import Path
 import re
 
-machine_name = re.compile(r"Palomar|(?:ZF|PA|I[03])[-_]?[0-9]{3,}", re.IGNORECASE)
+machine_name = re.compile(r"Palomar|(?:ZF|PA|I[03]|Berkeley|(?<![a-z0-9])B)[-_]?[0-9]{3,}", re.IGNORECASE)
 for source in sorted(Path("Turing").rglob("*")):
     if machine_name.search(str(source)):
         raise SystemExit(f"Machine-specific library path: {source}")

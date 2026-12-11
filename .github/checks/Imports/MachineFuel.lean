@@ -1,3 +1,4 @@
+module
 import Turing.Machine.Fuel
 
 open Turing.PartialRun

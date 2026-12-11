@@ -1,3 +1,4 @@
+module
 import Turing.Machine.Offset.Window
 
 open Turing.Machine.Offset

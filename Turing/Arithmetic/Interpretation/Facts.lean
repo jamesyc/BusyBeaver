@@ -40,6 +40,17 @@ structure InterpFacts (ι : Interp Target) (U : Theory Target) : Prop where
   mul_cong₂ : U ⊢ “∀ e a b c y, !ι.eq e b c → !ι.mul e a b y → !ι.mul e a c y”
   mul_cong₃ : U ⊢ “∀ e a b y z, !ι.eq e y z → !ι.mul e a b y → !ι.mul e a b z”
 
+/-- Interpretation facts transport along preservation of ordinary consequences. -/
+theorem InterpFacts.map {ι : Interp Target} {U W : Theory Target}
+    (h : InterpFacts ι U) (lift : ∀ {p : Sentence Target}, U ⊢ p → W ⊢ p) :
+    InterpFacts ι W :=
+  ⟨lift h.dom_all, lift h.eq_refl, lift h.eq_symm, lift h.eq_trans,
+   lift h.zero_ex, lift h.one_ex, lift h.add_ex, lift h.mul_ex,
+   lift h.zero_fun, lift h.one_fun, lift h.add_fun, lift h.mul_fun,
+   lift h.zero_cong, lift h.one_cong,
+   lift h.add_cong₁, lift h.add_cong₂, lift h.add_cong₃,
+   lift h.mul_cong₁, lift h.mul_cong₂, lift h.mul_cong₃⟩
+
 section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι : Interp Target)
 

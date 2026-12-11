@@ -1,3 +1,4 @@
+module
 import Turing.RegisterMachine.Observable
 
 open Turing.RegisterMachine.Observable

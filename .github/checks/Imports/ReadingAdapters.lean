@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.Interpretation.DomainSemantics
 
 set_option warningAsError true in

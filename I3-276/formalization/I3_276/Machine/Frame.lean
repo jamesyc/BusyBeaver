@@ -1,6 +1,6 @@
 module
 public import I3_276.Machine.SymbolicReplay
-public import Turing.RegisterMachine.Basic
+public import Turing.RegisterMachine.Tape.DecoderFrame
 @[expose] public section
 
 open Turing
@@ -10,30 +10,18 @@ open Turing.Machine.Packed
 
 abbrev Instruction := Turing.RegisterMachine.Instruction Nat String
 
-abbrev Registers := Nat → List Atom
+open Turing.RegisterMachine.DecoderFrame (Layout)
 
-def variables : Registers := fun r => [.rep r]
+export Turing.RegisterMachine.DecoderFrame (Registers «variables» assign bitsOf)
 
-def assign (rs : Registers) (r : Nat) (x : List Atom) : Registers :=
-  fun i => if i = r then x else rs i
+def layout : Layout := ⟨78,"101111100",11,true⟩
 
-def bitsOf (s : String) : List Atom := s.toList.map (fun ch => .bit (ch == '1'))
+abbrev frame := layout.frame
 
-def frame (pc : String) (width : Nat) (rs : Registers) : WordConfig :=
-  let file := (List.range 11).reverse.flatMap fun i => [.bit false,.bit true] ++ rs i
-  ⟨78,true,bitsOf "101111100",
-    bitsOf pc ++ List.replicate (width - pc.length) (.bit true) ++ [.rep 11,.bit false] ++
-      file ++ List.replicate 4 (.bit false)⟩
+abbrev frameNames := layout.frameNames
 
-/-- The same tape display before a binary address has been packaged as a string. -/
-def frameNames (pc : List Char) (width : Nat) (rs : Registers) : WordConfig :=
-  let file := (List.range 11).reverse.flatMap fun j => [.bit false,.bit true] ++ rs j
-  ⟨78,true,bitsOf "101111100", pc.map (fun ch => .bit (ch == '1')) ++
-    List.replicate (width - pc.length) (.bit true) ++ [.rep 11,.bit false] ++
-    file ++ List.replicate 4 (.bit false)⟩
-
-theorem frameNames_eq (pc n rs) : frameNames pc n rs = frame (String.ofList pc) n rs := by
-  simp [frameNames,frame,bitsOf]
+theorem frameNames_eq (pc n rs) : frameNames pc n rs = frame (String.ofList pc) n rs :=
+  layout.frameNames_eq pc n rs
 
 def checkStop (src : WordConfig) : Bool :=
   match replay 500 src with

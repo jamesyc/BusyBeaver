@@ -1,3 +1,4 @@
+module
 import Turing.Machine
 
 set_option warningAsError true in

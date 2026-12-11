@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nonhalting and ZF plus Berkeley-cardinal independence for a 279-state Turing machine"
+  description: >-
+    The literal 279-state machine runs forever on the blank tape exactly when
+    ZF plus the existence of a Berkeley cardinal is syntactically consistent.
+    Consistency rules out a proof of nonhalting in that theory. Arithmetic
+    Sigma-1 soundness rules out proofs of both halting and nonhalting.
+  license: MIT
+
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10", "03E55"]
+
+sources:
+  - title: "B279 machine and independence statements"
+    type: original-proof
+    relationship: other
+    location: "../README.md"
+
+status:
+  scope: >-
+    Both theorems use the literal 279-state machine. The independence
+    theorem uses the separate consistency and arithmetic Sigma-1 soundness
+    hypotheses stated in Berkeley_279.IndependenceChallenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+
+alignment:
+  namespace: Berkeley_279
+  statements:
+    - source: "Berkeley-279 result, conditional independence"
+      lean: Berkeley_279.exactClaim
+      module: Solution
+      status: proved
+    - source: "Berkeley-279 result, literal-machine consistency equivalence"
+      lean: Berkeley_279.nonhalting_iff_consistency
+      module: Solution
+      status: proved

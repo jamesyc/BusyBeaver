@@ -1,3 +1,4 @@
+module
 import TuringCryptids.RegisterMachine
 import TuringCryptids.UnaryHardware
 import TuringCryptids.CGB2

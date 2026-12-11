@@ -1,3 +1,4 @@
+module
 import Turing.Machine.Packed.Table
 
 open Turing.Machine.Packed

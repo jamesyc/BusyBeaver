@@ -1,3 +1,4 @@
+module
 import Turing.Arithmetic.Interpretation
 
 namespace InterpretationCheck

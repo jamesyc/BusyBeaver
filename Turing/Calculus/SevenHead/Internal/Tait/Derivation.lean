@@ -15,7 +15,8 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Calculus.SevenHead.Generic
 
 namespace IntLogic
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 
 @[simp] lemma codes_imp (a b : V) : (codes : Codes V).imp a b = imp a b := rfl
 @[simp] lemma codes_mem (a b : V) : (codes : Codes V).mem a b = mem a b := rfl
@@ -117,7 +118,8 @@ lemma foreign_y_x {j m : V} (hj : j < m) : Foreign (ylab j) (xlab (0 : V) 0 ∷ 
 end
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (L : IntLogic V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  {Presentation : Type} [ProvabilityPresentation V Presentation] (L : IntLogic V Presentation)
 open IntLogic Logic
 
 /-! ## Propositional steps -/
@@ -338,9 +340,9 @@ free-label offset in the window `d ≤ m`, `m + d ≤ M`. -/
 theorem derivation_tr (U : Theory ℒₛₑₜ) [U.Δ₁]
     (hU : ∀ p ∈ U.Δ₁Class (V := V), ∀ m, L.T.Prov (chiS m p)) (M : V) {d : V}
     (hd : Derivation U d) : ∀ m ≤ M, d ≤ m → m + d ≤ M → L.Pr (seqC (fstIdx d) m) := by
-  have hP : 𝚺ᴬ₁-Predicate (fun d : V => ∀ m ≤ M, d ≤ m → m + d ≤ M → L.Pr (seqC (fstIdx d) m)) := by
+  have hP : ℒₒᵣ-predicate (fun d : V => ∀ m ≤ M, d ≤ m → m + d ≤ M → L.Pr (seqC (fstIdx d) m)) := by
     unfold seqC; definability
-  apply Derivation.induction1 𝚺 hP hd
+  apply Turing.ArithmeticModel.derivation_induction hP hd
   · intro s hs p hp hn m _ _ _
     simpa using rule_axL hs hp hn
   · intro s hs h m _ _ _

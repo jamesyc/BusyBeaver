@@ -1,3 +1,4 @@
+module
 import Turing.Verification.PackedReplay
 open Turing.Machine.Packed
 

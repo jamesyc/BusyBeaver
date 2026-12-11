@@ -32,6 +32,10 @@ class PublicationRouting(unittest.TestCase):
             consumers = [m["name"] for m in projects
                          if dependency in ci.dependencies(Path(m["project"]))]
             self.assertIn("ZF171", consumers)
+            if dependency == ci.VENDOR:
+                self.assertIn("B279", consumers)
+            else:
+                self.assertNotIn("B279", consumers)
             self.check_route([source], consumers, public=public, bridge=True)
 
     def test_fixtures(self):

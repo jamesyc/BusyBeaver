@@ -21,7 +21,7 @@ fi
 # Export the complete Lake packages, including sources imported by other modules
 # of Turing. Take the snapshot before creating the destination to avoid recursion.
 sources=(LICENSE lakefile.toml lake-manifest.json lean-toolchain Turing Vendor "$machine/README.md" "$machine/formalization")
-for directory in data docs paper provenance scripts; do
+for directory in data docs licenses paper provenance scripts; do
   if [[ -d "$repo/$machine/$directory" ]]; then
     sources+=("$machine/$directory")
   fi

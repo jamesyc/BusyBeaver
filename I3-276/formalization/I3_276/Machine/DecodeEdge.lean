@@ -14,7 +14,9 @@ theorem entry_frame (pc : List Char) (rs : Registers) (n : Nat) (length : pc.len
     extend (entry pc).window [] (List.replicate n (.bit true) ++ file rs) =
     frameNames pc (64+n) rs := by
   have len : 64+n-pc.length = (64-pc.length)+n := by omega
-  simp [entry,State.window,extend,bits_pack,frameNames,len,bitsOf,file,
+  simp [entry,State.window,extend,bits_pack,layout,len,bitsOf,file,
+    Turing.RegisterMachine.DecoderFrame.Layout.frameNames,
+    Turing.RegisterMachine.DecoderFrame.Layout.registers,
     List.append_assoc,List.map_map,Function.comp_def]
   rw [← List.append_assoc,List.replicate_append_replicate]
 
@@ -86,7 +88,7 @@ theorem reg_sound {m r pc dst} (ok : regCheck m r pc dst = true) :
       have core := apply_core m hr (bits u.rear)
       have post := fastSeek_trace ex [] (List.replicate (growth m) (.bit true) ++ file (output m r))
       rw [← entry_frame pc (input m r) 0 sl,← entry_frame dst (output m r) _ dl]
-      have empty : bits 1 = [] := by rw [bits.eq_def]; decide
+      have empty : bits 1 = [] := bits_pack []
       simpa [State.window,hd,hq,hf,extend,fromCore,enter,exit,empty] using
         pre.trans (by
           simpa only [State.window,hd,hq,hf,extend,fromCore,enter,exit,empty,List.nil_append,List.append_nil,

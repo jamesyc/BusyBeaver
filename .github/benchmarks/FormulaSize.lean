@@ -1,5 +1,8 @@
+module
 import Turing.Logic.FormulaSize
 import Turing.Logic.GroupedBinaryStep
+meta import Turing.Logic.FormulaSize
+meta import Turing.Logic.GroupedBinaryStep
 
 open Turing.Logic.Membership Turing.Logic.FirstOrder.SetFormula Turing.Machine.Binary
 
@@ -42,7 +45,7 @@ def sample (n : Nat) (grouped : Bool) : Formula :=
   let build := if grouped then groupedBinaryStep else binaryStep
   build states Fin.valEmbedding table ⟨0, 1, 2⟩ ⟨3, 4, 5⟩ 6
 
-def main (args : List String) : IO Unit := do
+public def main (args : List String) : IO Unit := do
   let [mode, count] := args | throw <| IO.userError "expected rows|grouped and a state count"
   unless mode == "rows" || mode == "grouped" do throw <| IO.userError "unknown mode"
   let some n := count.toNat? | throw <| IO.userError "expected a natural state count"
