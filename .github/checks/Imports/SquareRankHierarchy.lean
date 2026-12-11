@@ -4,7 +4,7 @@ import Turing.SetTheory.Recursion.BoundedSelection
 
 open Turing.Logic.Membership
 
-open Turing.Equations Turing.SquareRepresentation Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.SquareRepresentation Turing.Logic.FirstOrder
 open Turing.SetTheory.Arithmetic (At FunctionOn Omega)
 
 variable {A V : Type} {M : Algebra A}

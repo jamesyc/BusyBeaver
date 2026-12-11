@@ -3,6 +3,8 @@ public import I3_276.Calibration.ModelRegisterFrame
 public import I3_276.Search.Simulation
 public import I3_276.Calibration.LexicalLayout
 public import I3_276.Search.Semantics
+open Turing (Store)
+
 @[expose] public section
 
 open I3_276.Shared
@@ -10,7 +12,7 @@ open I3_276.Shared
 open Turing
 
 namespace I3_276.Search.ModelStep
-open Turing.Equations Turing.Machine.Packed Turing.Compiler Turing.ArithmeticMachine
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open VM
@@ -68,7 +70,7 @@ private theorem reg_inj {t : Nat} (small : t < 11) (i : Nat) :
 private theorem write_eq (u v : M) (r : Nat) (small : r < 11) :
     VM.Model.setReg (storeRegs u) r v = storeRegs (Store.writeCode (reg (role r)) u v) := by
   funext i
-  simp [storeRegs,Store.writeCode,Store.set,VM.Model.setReg,Turing.RegisterMachine.write,reg_inj small i]
+  simp [storeRegs,Store.writeCode,Store.set,VM.Model.setReg,Turing.Store.set,reg_inj small i]
 
 /-- One source row, interpreted over a store coded inside the model. -/
 private def Effect (op : Turing.RegisterMachine.Instruction Nat Nat) (u : M) : Prop :=

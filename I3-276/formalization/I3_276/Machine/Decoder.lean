@@ -1,7 +1,7 @@
 module
 public import I3_276.Machine.Frame
 public import I3_276.Machine.DecoderTable
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 public import Turing.RegisterMachine.Decoder
 @[expose] public section
 

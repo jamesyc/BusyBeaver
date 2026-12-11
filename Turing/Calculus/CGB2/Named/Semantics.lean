@@ -14,7 +14,7 @@ def eval {V : Type u} (mem : V → V → Prop) : FOFormula → (Nat → V) → P
   | .eq x y, s => s x = s y
   | .mem x y, s => mem (s x) (s y)
   | .imp p q, s => eval mem p s → eval mem q s
-  | .all x p, s => ∀ v, eval mem p (updateEnv s x v)
+  | .all x p, s => ∀ v, eval mem p (Turing.Store.set s x v)
 
 variable {V : Type u} (mem : V → V → Prop)
 
@@ -33,18 +33,18 @@ variable {V : Type u} (mem : V → V → Prop)
   exact iff_iff_implies_and_implies.symm
 
 @[simp] theorem eval_ex (x : Nat) (p : FOFormula) (s : Nat → V) :
-    eval mem (.ex x p) s ↔ ∃ v, eval mem p (updateEnv s x v) := by
+    eval mem (.ex x p) s ↔ ∃ v, eval mem p (Turing.Store.set s x v) := by
   classical
   change (¬∀ v, ¬_) ↔ _
   simp
 
 theorem eval_fresh (p : FOFormula) {x : Nat} (fresh : p.usesVar x = false)
-    (s : Nat → V) (v : V) : eval mem p (updateEnv s x v) ↔ eval mem p s := by
+    (s : Nat → V) (v : V) : eval mem p (Turing.Store.set s x v) ↔ eval mem p s := by
   induction p generalizing s with
   | bot => rfl
   | eq y z | mem y z =>
     simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at fresh
-    simp only [eval, updateEnv, Ne.symm fresh.1, Ne.symm fresh.2, ite_false]
+    simp only [eval, Turing.Store.set, Ne.symm fresh.1, Ne.symm fresh.2, ite_false]
   | imp p q hp hq =>
     simp only [FOFormula.usesVar, Bool.or_eq_false_iff] at fresh
     exact imp_congr (hp fresh.1 s) (hq fresh.2 s)
@@ -57,11 +57,11 @@ theorem eval_fresh (p : FOFormula) {x : Nat} (fresh : p.usesVar x = false)
 
 theorem eval_subst (p : FOFormula) {x y : Nat} (hx : p.hasBound x = false)
     (hy : p.hasBound y = false) (s : Nat → V) :
-    eval mem (p.subst x y) s ↔ eval mem p (updateEnv s x (s y)) := by
+    eval mem (p.subst x y) s ↔ eval mem p (Turing.Store.set s x (s y)) := by
   induction p generalizing s with
   | bot => rfl
   | eq a b | mem a b =>
-    simp only [FOFormula.subst, eval, updateEnv]
+    simp only [FOFormula.subst, eval, Turing.Store.set]
     by_cases ha : a = x <;> by_cases hb : b = x <;> simp [ha, hb]
   | imp p q hp hq =>
     simp only [FOFormula.hasBound, Bool.or_eq_false_iff] at hx hy
@@ -71,7 +71,7 @@ theorem eval_subst (p : FOFormula) {x y : Nat} (hx : p.hasBound x = false)
     simp only [FOFormula.subst, Ne.symm hx.1, ite_false, eval]
     apply forall_congr'
     intro v
-    rw [hp hx.2 hy.2, show updateEnv s z v y = s y by simp [updateEnv, hy.1],
+    rw [hp hx.2 hy.2, show Turing.Store.set s z v y = s y by simp [Turing.Store.set, hy.1],
       update_comm s (Ne.symm hx.1)]
 
 /-- Soundness uses the library's actual eigenvariable and substitution
@@ -119,10 +119,10 @@ theorem eval_named (p : Formula) (s : Nat → V) :
     apply forall_congr'
     intro v
     rw [hp]
-    have env : updateEnv s (Turing.Calculus.CGB2.Named.sw x) v ∘ Turing.Calculus.CGB2.Named.sw = updateEnv (s ∘ Turing.Calculus.CGB2.Named.sw) x v := by
+    have env : Turing.Store.set s (Turing.Calculus.CGB2.Named.sw x) v ∘ Turing.Calculus.CGB2.Named.sw = Turing.Store.set (s ∘ Turing.Calculus.CGB2.Named.sw) x v := by
       funext i
       have equal : Turing.Calculus.CGB2.Named.sw i = Turing.Calculus.CGB2.Named.sw x ↔ i = x := ⟨Turing.Calculus.CGB2.Named.sw_inj, congrArg Turing.Calculus.CGB2.Named.sw⟩
-      simp only [Function.comp_apply, updateEnv, equal]
+      simp only [Function.comp_apply, Turing.Store.set, equal]
     rw [env]
 
 theorem eval_equalityDefinition (x y : Nat) (s : Nat → V) :
@@ -135,6 +135,6 @@ theorem eval_equalityDefinition (x y : Nat) (s : Nat → V) :
   rw [eval_and, eval_iff, eval_iff]
   have hx : x ≠ max x y + 1 := by omega
   have hy : y ≠ max x y + 1 := by omega
-  simp only [eval, updateEnv, hx, hy, ite_false, ite_true]
+  simp only [eval, Turing.Store.set, hx, hy, ite_false, ite_true]
 
 end Turing.Calculus.CGB2.Named.Semantics

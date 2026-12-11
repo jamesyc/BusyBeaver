@@ -36,7 +36,7 @@ theorem capture (i : Fin 4) : Lowers (Search.capture i) (ModelSearch.scan i) := 
   · exact base placement
   · exact cons (clear Search.goal) (cons (clear Search.tmp) (pair (placementRules.copy Search.dc Search.tmp) (fun h => base h))) placement
 
-theorem emit (i : Turing.Equations.Guarded.Templates.Instruction) :
+theorem emit (i : Turing.Calculus.RelationEquations.Guarded.Templates.Instruction) :
     Lowers (Search.emit i) (ModelSearch.instruction i) := by
   cases i with
   | capture i => exact capture i

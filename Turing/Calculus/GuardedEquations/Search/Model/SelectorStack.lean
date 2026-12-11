@@ -5,7 +5,7 @@ public import Turing.Calculus.GuardedEquations.Search.Model.ModelFold
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration (FilterLanguage FunctionSymbol functions functions_complete functions_distinct)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

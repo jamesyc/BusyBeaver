@@ -1,5 +1,6 @@
 module
 public import Std
+public import Turing.Logic.AxiomSet
 
 /-! De Bruijn formulas and natural deduction for first-order membership structures. -/
 
@@ -117,6 +118,14 @@ def allPrefix : Nat → Formula → Formula
 
 /-- The formula has no free variables. -/
 def Closed (p:Formula):Prop:=Bound p 0
+/-- A membership formula whose free variables are confined to a finite context. -/
+structure ScopedFormula (depth : Nat) where
+  formula : Formula
+  bound : Bound formula depth
+
+/-- A closed membership sentence, carrying its scope invariant. -/
+abbrev Sentence := ScopedFormula 0
+
 /-- Negation as implication to falsity. -/
 def Neg (p:Formula):Formula:=.imp p .bot
 
@@ -132,7 +141,7 @@ theorem checkBound_sound (p : Formula) (n : Nat) :
   induction p generalizing n <;> simp [checkBound, Bound, *]
 
 /-- An axiom predicate on membership formulas. -/
-abbrev Theory := Formula → Prop
+abbrev Theory := AxiomSet Formula
 
 namespace Theory
 

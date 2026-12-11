@@ -1,7 +1,7 @@
 module
-import all Turing.Theory.I0.Iteration.Forcing.Rank.RankCertificates
-import all Turing.Theory.I0.Iteration.Forcing.Rank.RankLanguage
-import all Turing.Theory.I0.Iteration.Forcing.Rank.RankTables
+public import Turing.Theory.I0.Iteration.Forcing.Rank.RankCertificates
+public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLanguage
+public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTables
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTruth
 
 @[expose] public section

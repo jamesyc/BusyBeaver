@@ -13,11 +13,11 @@ open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-private def conjoinAxioms (n : Nat) : List SetTheorySentence → Formula n
+@[expose] def conjoinAxioms (n : Nat) : List SetTheorySentence → Formula n
   | [] => .imp .bot .bot
   | σ :: tail => (rename (lower σ id Empty.elim) Fin.elim0).conjunction (conjoinAxioms n tail)
 
-private theorem conjoinAxioms_iff {M : Type} [SetStructure M] [Nonempty M] {n : Nat} (l : List SetTheorySentence) (v : Fin n → M) :
+theorem conjoinAxioms_iff {M : Type} [SetStructure M] [Nonempty M] {n : Nat} (l : List SetTheorySentence) (v : Fin n → M) :
     (conjoinAxioms n l).eval (· ∈ ·) v ↔ ∀ σ ∈ l, M↓[ℒₛₑₜ] ⊧ σ := by
   induction l with
   | nil => simp [conjoinAxioms,Formula.eval]

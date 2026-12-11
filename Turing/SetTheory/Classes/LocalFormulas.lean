@@ -1,6 +1,7 @@
 module
 public import Turing.SetTheory.Graphs.FiniteGraphs
 public import Turing.SetTheory.Classes.TruthSets
+public import Turing.Store
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -23,15 +24,12 @@ namespace LocalFormula
 
 variable {arity : Nat}
 
-def bindValue {V : Type u} (s : Fin arity → V) (index : Fin arity) (x : V) : Fin arity → V :=
-  fun i => if i = index then x else s i
-
 def eval {V : Type u} (E : V → V → Prop) (D : V → Prop) : LocalFormula arity → (Fin arity → V) → Prop
   | .equal a b, s => s a = s b
   | .member a b, s => E (s a) (s b)
   | .neg a, s => ¬eval E D a s
   | .conj a b, s => eval E D a s ∧ eval E D b s
-  | .bind i p, s => ∃ x, D x ∧ eval E D p (bindValue s i x)
+  | .bind i p, s => ∃ x, D x ∧ eval E D p (Turing.Store.set s i x)
 
 structure Row where
   tag : Nat

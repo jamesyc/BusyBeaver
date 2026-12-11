@@ -43,7 +43,7 @@ theorem exact_true {x : ℕ} (hx : ExactProvable x) {V : Type} [SetStructure V] 
   | gen i b _ _ hb ih =>
     rcases List.mem_cons.mp hm with he | ht
     · subst x
-      exact (evalCode_all _ i b s).mpr fun v => ih (update s i v) hb
+      exact (evalCode_all _ i b s).mpr fun v => ih (Turing.Store.set s i v) hb
     · exact ih s ht
 
 end Turing.Halting

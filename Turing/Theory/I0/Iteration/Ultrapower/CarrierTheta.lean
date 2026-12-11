@@ -21,7 +21,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "E" => (fun (a b : V) => a ∈ b)
 
-private def CodesOrder (X r α : V) : Prop :=
+@[expose] def CodesOrder (X r α : V) : Prop :=
   IsOrdinal α ∧ ∃ f ∈ α ^ X, range f = α ∧
     ∀ (x y a b : V), At E f x a → At E f y b → ((⟨x, y⟩ₖ : V) ∈ r ↔ a ∈ b)
 
@@ -32,7 +32,7 @@ private theorem codesOrder_definable (X : V) : ℒₛₑₜ-relation[V] (CodesOr
 
 /-- The comparison relation induced on the carrier determines the
 ordinal of any surjective enumeration. -/
-private theorem codesOrder_unique {X r α β : V} (atA : CodesOrder X r α) (atB : CodesOrder X r β) :
+theorem codesOrder_unique {X r α β : V} (atA : CodesOrder X r α) (atB : CodesOrder X r β) :
     α = β := by
   obtain ⟨aOrdinal, f, fn, fRange, fOrder⟩ := atA
   obtain ⟨bOrdinal, g, gn, gRange, gOrder⟩ := atB

@@ -9,7 +9,7 @@ namespace Turing.Theory.I0
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-def zfcI0 : SetTheory := withI0 𝗭𝗙𝗖
+def zfcI0 : SetTheory := Turing.Theory.I0.Foundation.withI0 𝗭𝗙𝗖
 
 instance : 𝗭𝗙 ⪯ zfcI0 := Entailment.WeakerThan.ofSubset fun _ h => .inl (.inl h)
 

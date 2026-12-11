@@ -3,6 +3,8 @@ import Turing.Search.Compiler.RegisterArithmetic
 import Turing.Search.Compiler.Factorization
 import Turing.Search.Compiler.Allocation
 
+open Turing (Store)
+
 open Turing.Compiler
 
 private def booleanLoop : Program Bool := Source.whileDecrementing true (Source.inc false)

@@ -26,7 +26,7 @@ abbrev Axiom := ZFCI3Axiom
 abbrev Provable := ZFCI3Provable
 abbrev Consistent := ZFCI3Consistent
 abbrev Model {V : Type} (E : V → V → Prop) := ZFCI3Model E
-abbrev ArithmeticSigma1Sound := Turing.Theory.I3.ArithmeticSigma1Sound
+abbrev ArithmeticSigma1Sound := Turing.Theory.I3.ArithmeticSigma1Sound.{0}
 
 end Theory
 

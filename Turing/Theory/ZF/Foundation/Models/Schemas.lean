@@ -3,6 +3,8 @@ public import Turing.Logic.Membership.Foundation.Semantics.FromSource
 public import Turing.Theory.ZF.Source.Models
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.NDSemantics

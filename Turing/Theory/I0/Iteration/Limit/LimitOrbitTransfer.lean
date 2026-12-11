@@ -89,7 +89,8 @@ variable (ident : ∀ x, AmbientCollapsed X s x ↔ Turing.SetTheory.Coding.ZFMo
 local notation "A" => ConstructiblePoint X
 local notation "B" => ConstructiblePoint Y
 
-private theorem Witness.source_orbit_levels [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
+/-- Identify the two rank levels used by the source class orbit. -/
+theorem Witness.source_orbit_levels [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
     cumulativeLevel h = ⋃ˢ carrierPoint X ∧ cumulativeLevel (succ h) = carrierPoint X := by
   let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
@@ -107,7 +108,8 @@ private theorem Witness.source_orbit_levels [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     exact Subtype.ext ((localLevel w.heightOrdinal.toOrdinal.succ le_rfl).trans w.carrier.symm)
   exact ⟨lowEq,carrierEq⟩
 
-private theorem Witness.source_orbit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
+/-- The set-coded seed presents the class map on the lower rank level. -/
+theorem Witness.source_orbit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     let low := ⋃ˢ carrierPoint X
     let seed : A := ⟨g,w.proper⟩
     seed ∈ low ^ low ∧ ∀ a ∈ low, value seed a = w.classMap a := by

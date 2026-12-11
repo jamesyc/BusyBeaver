@@ -2,7 +2,7 @@ module
 public import Turing.Search.RewriteClosure
 
 public import Turing.Calculus.GuardedEquations.Search.TrialChecker
-public import Turing.Equations.Guarded.Ground
+public import Turing.Calculus.RelationEquations.Guarded.Ground
 
 /-! Soundness and completeness of numerical trial chains for the guarded equations. -/
 
@@ -13,7 +13,7 @@ open Turing.Rewriting
 
 namespace Turing.Equational
 
-open Turing.Equations Turing.Equations.Guarded.Templates Relation
+open Turing.Calculus.RelationEquations Turing.Calculus.RelationEquations.Guarded.Templates Relation
 
 def NumericStep (old next : Nat) : Prop :=
   ∃ eq ∈ equations, ∃ reverse position dictionary, checkTrial eq reverse position dictionary old next = true

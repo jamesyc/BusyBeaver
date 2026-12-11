@@ -99,11 +99,11 @@ namespace I0_387
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
-abbrev arithmeticHalting := Turing.ArithmeticMachine.Offset.haltsDef machine
+abbrev arithmeticHalting := Turing.ArithmeticMachine.Offset.haltsDef offsetMachine
 
 theorem arithmetic_halts_exact :
     ℕ↓[ℒₒᵣ] ⊧ arithmeticHalting.val ↔ blankHalts :=
-  (Turing.ArithmeticMachine.Offset.haltsDef_nat machine).trans blankHalts_iff_offset.symm
+  (Turing.ArithmeticMachine.Offset.haltsDef_nat offsetMachine).trans blankHalts_iff_offset.symm
 
 end I0_387
 

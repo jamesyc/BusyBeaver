@@ -12,7 +12,7 @@ open Turing.SetTheory.RelativeHierarchy (pair_at_limit)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-noncomputable def taggedPair (left right A B : V) : V :=
+@[expose] noncomputable def taggedPair (left right A B : V) : V :=
   repl (fun x => ⟨left, x⟩ₖ) (by definability) A ∪ repl (fun x => ⟨right, x⟩ₖ) (by definability) B
 
 theorem mem_taggedPair {left right A B q : V} :
@@ -57,7 +57,7 @@ theorem taggedPair_definable (left right : V) : ℒₛₑₜ-function₂[V] (tag
 
 /-- Code a relation on the carrier by a subset of the carrier, so its
 code belongs to the double-successor rank on which the embedding acts. -/
-noncomputable def encodedRelation (X left right R : V) : V :=
+@[expose] noncomputable def encodedRelation (X left right R : V) : V :=
   sep X (fun q => ∃ a b : V, (⟨a, b⟩ₖ : V) ∈ R ∧ q = taggedPair left right a b) (by
     letI := taggedPair_definable left right
     definability)
@@ -118,10 +118,10 @@ theorem taggedFamily_reads {X family i t A : V} (function : IsFunction family) (
     exact IsFunction.unique (hf := function) atB value ▸ inside
   · exact fun hx => ⟨code, i, iIn, A, t, value, hx, rfl⟩
 
-private def taggedPairDef : SetTheorySemisentence 5 :=
+@[expose] def taggedPairDef : SetTheorySemisentence 5 :=
   “q left right A B. ∀ t, t ∈ q ↔ (∃ a ∈ A, !kpair.dfn t left a) ∨ (∃ b ∈ B, !kpair.dfn t right b)”
 
-private theorem taggedPair_defines :
+theorem taggedPair_defines :
     DefinedFunction (fun v : Fin 4 → V => taggedPair (v 0) (v 1) (v 2) (v 3)) taggedPairDef := by
   refine .mk fun v => ?_
   change taggedPairDef.Evalb v ↔ v 0 = taggedPair (v 1) (v 2) (v 3) (v 4)
@@ -177,7 +177,7 @@ variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
 
-private theorem class_taggedPair_val (left right a b : Point) :
+theorem class_taggedPair_val (left right a b : Point) :
     (taggedPair left right a b).val = taggedPair left.val right.val a.val b.val := by
   apply mem_ext_iff.mpr
   intro x

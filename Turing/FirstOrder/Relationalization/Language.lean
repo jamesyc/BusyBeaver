@@ -29,14 +29,14 @@ instance [L.DecidableEq] (n : Nat) : DecidableEq (GraphSymbol L n) := fun a b =>
   · rename_i a b
     exact decidable_of_iff (a = b) (by simp)
 
-@[instance_reducible] def graphStructure {A : Type} [Tarski.Structure L A] :
+@[instance_reducible] def graphStructure {A : Type*} [Tarski.Structure L A] :
     Tarski.Structure (GraphLanguage L) A where
   func {_} symbol _ := symbol.elim
   rel {k} symbol assignment := match (show GraphSymbol L k from symbol) with
     | .relation r => Tarski.Structure.rel (L := L) r assignment
     | .operation f => assignment (outputPosition _) = Tarski.Structure.func (L := L) f (fun i => assignment i.succ)
 
-theorem graphStructure_eq [L.Eq] {A : Type} [Tarski.Structure L A] [Tarski.Structure.Eq L A] :
+theorem graphStructure_eq [L.Eq] {A : Type*} [Tarski.Structure L A] [Tarski.Structure.Eq L A] :
     letI := graphStructure (L := L) (A := A)
     Tarski.Structure.Eq (GraphLanguage L) A := by
   letI := graphStructure (L := L) (A := A)

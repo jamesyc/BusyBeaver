@@ -10,7 +10,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
 variable {V : Type} {E : V → V → Prop} (h : ZFCModel E) (inh : Nonempty V)

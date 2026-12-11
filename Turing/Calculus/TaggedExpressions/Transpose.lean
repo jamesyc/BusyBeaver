@@ -10,7 +10,7 @@ public section
 namespace Turing.Calculus.TaggedExpressions.Transpose
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticSequence
+open Turing.Internal Turing.ArithmeticSequence Turing.Search.CounterExpressions
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 theorem sum_le_cantor (a b : V) : a + b ≤ cantor a b := by
@@ -42,10 +42,10 @@ of each Cantor-coded constructor use the literal compiler's order. -/
     let a := cantorLeft fields
     let b := cantorRight fields
     let tag := n - 4 * fields
-    if tag = 0 then modelTag 0 (prior a) (prior b)
-    else if tag = 1 then modelTag 1 a b
-    else if tag = 2 then modelTag 2 b (prior a)
-    else modelTag 3 a b
+    if tag = 0 then modelTag 4 0 (prior a) (prior b)
+    else if tag = 1 then modelTag 4 1 a b
+    else if tag = 2 then modelTag 4 2 b (prior a)
+    else modelTag 4 3 a b
 
 private theorem convert_congr {n : V} {a b : V → V} (agrees : ∀ i < n, a i = b i) : convert n a = convert n b := by
   by_cases zero : n = 0
@@ -59,10 +59,10 @@ private def bookStepDef : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “out n history.
     (n = 0 ∧ out = 0) ∨ (n ≠ 0 ∧ ∃ q a b tag,
       !divDef q n 4 ∧ !cantorLeftDef a q ∧ !cantorRightDef b q ∧ !subDef tag n (4 * q) ∧
-      ((tag = 0 ∧ ∃ u v, !znthDef u history a ∧ !znthDef v history b ∧ !(tagDef 0) out u v) ∨
-       (tag = 1 ∧ !(tagDef 1) out a b) ∨
-       (tag = 2 ∧ ∃ v, !znthDef v history a ∧ !(tagDef 2) out b v) ∨
-       (tag ≠ 0 ∧ tag ≠ 1 ∧ tag ≠ 2 ∧ !(tagDef 3) out a b)))”
+      ((tag = 0 ∧ ∃ u v, !znthDef u history a ∧ !znthDef v history b ∧ !(tagDef 4 0) out u v) ∨
+       (tag = 1 ∧ !(tagDef 4 1) out a b) ∨
+       (tag = 2 ∧ ∃ v, !znthDef v history a ∧ !(tagDef 4 2) out b v) ∨
+       (tag ≠ 0 ∧ tag ≠ 1 ∧ tag ≠ 2 ∧ !(tagDef 4 3) out a b)))”
 
 private theorem operator_add (v : Fin 2 → V) :
     (Semiterm.Operator.Add.add (L := ℒₒᵣ)).val v = v 0 + v 1 := by
@@ -80,9 +80,9 @@ private theorem operator_mul (v : Fin 2 → V) :
   simp
 
 private theorem book_step_eval (out n history : V) : bookStepDef.val.Evalb ![out, n, history] ↔ out = bookStep n history := by
-  have readTag (tag : Nat) (x a b : V) : (tagDef tag).val.Eval (x :> a :> fun _ : Fin 1 => b) Empty.elim ↔
-      x = modelTag tag a b := by
-    simpa only [Matrix.vec_single_eq_const] using tagDef_eval tag x a b
+  have readTag (tag : Nat) (x a b : V) : (tagDef 4 tag).val.Eval (x :> a :> fun _ : Fin 1 => b) Empty.elim ↔
+      x = modelTag 4 tag a b := by
+    simpa only [Matrix.vec_single_eq_const] using tagDef_eval 4 tag x a b
   have left (a q : V) : cantorLeftDef.val.Eval (a :> fun _ : Fin 1 => q) Empty.elim ↔ a = cantorLeft q := by
     simpa only [Matrix.vec_single_eq_const] using cantorLeft_eval a q
   have right (b q : V) : cantorRightDef.val.Eval (b :> fun _ : Fin 1 => q) Empty.elim ↔ b = cantorRight q := by
@@ -189,10 +189,10 @@ private theorem unpack_tag (tag : Nat) (small : tag < 4) (a b : V) :
 private theorem recode_tag (tag : Nat) (small : tag < 4) (a b : V)
     (nonzero : 4 * cantor a b + (tag : V) ≠ 0) :
     recode (4 * cantor a b + (tag : V)) =
-      if tag = 0 then modelTag 0 (recode a) (recode b)
-      else if tag = 1 then modelTag 1 a b
-      else if tag = 2 then modelTag 2 b (recode a)
-      else modelTag 3 a b := by
+      if tag = 0 then modelTag 4 0 (recode a) (recode b)
+      else if tag = 1 then modelTag 4 1 a b
+      else if tag = 2 then modelTag 4 2 b (recode a)
+      else modelTag 4 3 a b := by
   have low : (4 * cantor a b + (tag : V)) - 4 * cantor a b = (tag : V) := by
     rw [add_comm, Arithmetic.add_sub_self]
   have is0 : ((tag : V) = 0) ↔ tag = 0 := by
@@ -204,7 +204,7 @@ private theorem recode_tag (tag : Nat) (small : tag < 4) (a b : V)
   rw [recode_eq (4 * cantor a b + (tag : V))]
   simp only [convert, if_neg nonzero, unpack_tag tag small, cantorLeft_pair, cantorRight_pair, low, is0, is1, is2]
 
-@[simp] theorem recode_imp (a b : V) : recode (imp a b) = modelTag 0 (recode a) (recode b) := by
+@[simp] theorem recode_imp (a b : V) : recode (imp a b) = modelTag 4 0 (recode a) (recode b) := by
   have unfoldImp : imp a b = 4 * cantor a b + (0 : V) := by simp [imp]
   by_cases zero : 4 * cantor a b + (0 : V) = 0
   · have product : 4 * cantor a b = 0 := by simpa only [add_zero] using zero
@@ -215,13 +215,13 @@ private theorem recode_tag (tag : Nat) (small : tag < 4) (a b : V)
   · have exactZero : 4 * cantor a b + ((0 : Nat) : V) ≠ 0 := by simpa using zero
     simpa [unfoldImp] using recode_tag 0 (by decide) a b exactZero
 
-@[simp] theorem recode_mem (a b : V) : recode (mem a b) = modelTag 1 a b := by
+@[simp] theorem recode_mem (a b : V) : recode (mem a b) = modelTag 4 1 a b := by
   simpa [mem] using recode_tag 1 (by decide) a b (by simp)
 
-@[simp] theorem recode_all (x p : V) : recode (all x p) = modelTag 2 x (recode p) := by
+@[simp] theorem recode_all (x p : V) : recode (all x p) = modelTag 4 2 x (recode p) := by
   simpa [all] using recode_tag 2 (by decide) p x (by simp)
 
-@[simp] theorem recode_equal (a b : V) : recode (eqc a b) = modelTag 3 a b := by
+@[simp] theorem recode_equal (a b : V) : recode (eqc a b) = modelTag 4 3 a b := by
   simpa [eqc] using recode_tag 3 (by decide) a b (by simp)
 
 @[simp] theorem recode_false : recode (1 : V) = 1 := by

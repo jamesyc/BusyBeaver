@@ -8,10 +8,9 @@ open Turing.Logic.Membership
 namespace Turing.Logic.FirstOrder
 
 /-- Standard and internal readings of the shared restricted arithmetic language. -/
-def sigmaReading : Turing.Logic.Membership.ArithmeticReading SigmaFormula where
-  closed p := p.bound 0
-  standard := SigmaFormula.natEval
-  internal := fun p => p.internalEval
+def sigmaReading : Turing.Logic.Membership.ArithmeticReading SigmaFormula :=
+  ArithmeticReading.ofDomain (fun p => p.bound 0) SigmaFormula.natEval
+    Turing.SetTheory.Arithmetic.NatObject (fun p => p.internalEval)
 
 /-- Soundness for the restricted arithmetic reading rules out a deduction of
 falsity in any membership theory. No set-theory axiom is needed. -/
@@ -22,12 +21,13 @@ theorem sigmaReading.consistent_of_soundness (T : Turing.Logic.Membership.Theory
   have bounded : phi.bound 0 := ⟨Nat.zero_lt_succ 0, Nat.zero_lt_succ 0⟩
   have represents : sigmaReading.Represents T phi .bot := by
     refine ⟨True.intro, ?_⟩
-    intro V mem _ _ s env _
+    intro V mem _ _ s env
     constructor
     · exact False.elim
     · rintro ⟨x, _, a, b, ⟨_, ha⟩, ⟨_, hb⟩, unequal⟩
       exact unequal (ha.trans hb.symm)
   have impossible := sound phi bounded .bot represents contradiction (fun _ => 0)
-  simp [sigmaReading, phi, SigmaFormula.natEval, SigmaFormula.value, ArithTerm.value] at impossible
+  change phi.natEval (fun _ => 0) at impossible
+  simp [phi, SigmaFormula.natEval, SigmaFormula.value, ArithTerm.value] at impossible
 
 end Turing.Logic.FirstOrder

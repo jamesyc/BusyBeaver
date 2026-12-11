@@ -19,3 +19,17 @@ example : (every fun a => every fun b => eachIn a.weaken fun x =>
     (Turing.Logic.Membership.UncheckedSetFormula.every fun a =>
       Turing.Logic.Membership.UncheckedSetFormula.every fun b =>
         Turing.Logic.Membership.UncheckedSetFormula.subset a b) 0 := rfl
+
+private def usesOuter : ScopedFormula 1 :=
+  every fun y => mem y (Level.newest 0).weaken
+
+-- Weakening leaves a bound variable in place and moves the free reference.
+example : usesOuter.weaken.formula = .all (.mem 0 2) := rfl
+
+-- Instantiation removes exactly one free slot, including below a quantifier.
+example : (usesOuter.weaken.instantiate 0).formula = usesOuter.formula := rfl
+
+-- Closed scoped formulas retain their quantifier semantics on an empty carrier.
+example : ¬(someSet fun x => eq x x : Sentence).eval (fun _ _ : Empty => False) Fin.elim0 := by
+  rintro ⟨x, _⟩
+  exact nomatch x

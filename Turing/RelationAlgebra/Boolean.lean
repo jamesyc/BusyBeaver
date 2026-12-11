@@ -1,8 +1,8 @@
 module
-public import Turing.Equations.Meredith
+public import Turing.Calculus.RelationEquations.Meredith
 @[expose] public section
 
-namespace Turing.Equations
+namespace Turing.Calculus.RelationEquations
 
 namespace MeredithLaws
 
@@ -174,4 +174,4 @@ theorem sup_bottom (l : MeredithLaws m n) (w x : A) : sup m n x (bottom m n w) =
   (l.sup_comm _ _).trans ((l.le_iff_sup _ _).mp (l.bottom_le w x))
 
 end MeredithLaws
-end Turing.Equations
+end Turing.Calculus.RelationEquations

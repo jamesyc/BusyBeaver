@@ -10,7 +10,7 @@ open Turing.Theory.I3
 
 namespace Turing.SquareRepresentation.NamedModel
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
@@ -18,16 +18,18 @@ variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
 noncomputable def classGraphEmbedding :
     Turing.SetTheory.Embeddings.ClassGraphEmbedding N.mem N.square.activePoint N.square.activePoint
-      (N.square.rel (M.constant .J)) where
-  map := N.embedding
-  represents x y := by
-    constructor
-    · intro edge
-      have active := (j_active N.laws N.active_closure edge).1
-      exact ⟨active, j_single_valued N.laws N.active_closure (N.embedding_edge ⟨x, active⟩) edge⟩
-    · rintro ⟨active, rfl⟩
-      exact N.embedding_edge ⟨x, active⟩
-  elementary p n bound env := local_elementarity N.laws N.active_closure p n bound env
+      (N.square.rel (M.constant .J)) :=
+  Turing.SetTheory.Embeddings.ClassGraphEmbedding.ofTotalEnvironment N.embedding
+    (by
+      intro x y
+      constructor
+      · intro edge
+        have active := (j_active N.laws N.active_closure edge).1
+        exact ⟨active, j_single_valued N.laws N.active_closure (N.embedding_edge ⟨x, active⟩) edge⟩
+      · rintro ⟨active, rfl⟩
+        exact N.embedding_edge ⟨x, active⟩)
+    (by obtain ⟨w, active, _⟩ := N.active_omega_exists; exact ⟨⟨w, active⟩⟩)
+    (fun p n bound env => local_elementarity N.laws N.active_closure p n bound env)
 
 theorem Critical.isCriticalPoint {point stage : N.Active} (critical : N.Critical point stage) :
     N.classGraphEmbedding.IsCriticalPoint point := by
@@ -73,11 +75,11 @@ theorem recovered_model : ZFCI3Model N.mem := by
 
 end Turing.SquareRepresentation.NamedModel
 
-namespace Turing.Equations
+namespace Turing.Calculus.RelationEquations
 
 theorem consistency_of_equational_underivability
     (h : ¬Derives Manifest.final (.const .D) (.const .J)) : Turing.Theory.I3.ZFCI3Consistent := by
   obtain ⟨_, _, _, ⟨N⟩⟩ := Turing.SquareRepresentation.namedModel_of_underivability h
   exact Turing.Theory.I3.consistency_of_model N.mem N.exists_point N.recovered_model
 
-end Turing.Equations
+end Turing.Calculus.RelationEquations

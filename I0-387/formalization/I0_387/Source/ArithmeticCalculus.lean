@@ -9,16 +9,18 @@ public import I0_387.Source.CodedAX
 /-! The concrete arithmetic proof books for either AX order and any two
 distinguished axioms. All indices and all formula parameters belong to the
 arithmetic model. Substitution therefore covers internally nonstandard books. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native.ArithmeticCalculus
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open I0_387 I0_387.Source Turing.Calculus.SevenHead.Books
-open Turing.Calculus.TaggedExpressions (modelCodes modelTag)
+open Turing.Calculus.TaggedExpressions (modelCodes)
+open Turing.Search.CounterExpressions (modelTag)
 open Turing.Calculus.SevenHead.Books.Arithmetic (sequences)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
-noncomputable abbrev constructors : AX.Constructors V := NativeRules.constructors modelCodes
+noncomputable abbrev constructors : AX.Constructors V := NativeRules.constructors (modelCodes 4)
 noncomputable abbrev Prov (order : Bool) (choice rank : V) :=
   CodedAX.Prov sequences constructors order choice rank
 
@@ -33,12 +35,12 @@ theorem from_derives {order : Bool} {choice rank f : V}
   | gen a _ ih => exact ih.gen a
   | mp _ _ h₁ h₂ => exact h₁.mp h₂
 
-noncomputable def rules (order : Bool) (choice rank : V) : NativeHilbert.Rules (modelCodes (V := V)) where
+noncomputable def rules (order : Bool) (choice rank : V) : NativeHilbert.Rules (modelCodes (V := V) 4) where
   Prov := Prov order choice rank
   implies := Proves.mp
   generalize label {_f} proof := proof.gen label
-  head member := from_derives ((NativeRules.rules modelCodes 0 choice rank order).head member)
-  bundle ca cb := from_derives ((NativeRules.rules modelCodes 0 choice rank order).bundle ca cb)
+  head member := from_derives ((NativeRules.rules (modelCodes 4) 0 choice rank order).head member)
+  bundle ca cb := from_derives ((NativeRules.rules (modelCodes 4) 0 choice rank order).bundle ca cb)
 
 private theorem lineInduction (order : Bool) (choice rank : V) :
     LineInduction sequences (Prov order choice rank) :=

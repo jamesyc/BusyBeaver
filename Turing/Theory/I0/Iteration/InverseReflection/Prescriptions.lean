@@ -1,6 +1,6 @@
 module
 public import Turing.Theory.I0.Iteration.Limit.FiniteTails
-import all Turing.Theory.I0.Iteration.InverseReflection.Core
+public import Turing.Theory.I0.Iteration.InverseReflection.Core
 public import Turing.Theory.I0.Iteration.InverseReflection.Agreement
 public import Turing.Theory.I0.Iteration.InverseReflection.Continuity
 
@@ -71,7 +71,7 @@ theorem split_inverse_prefix {S h n : V} (sys : CarrierSystem S h) (hn : n ∈ (
 
 /-- The arguments the n-th root must agree on. The last cutoff is n+1+m
 and the intervening factors act in inverse-composition order. -/
-noncomputable def prescribedArgument (S h tests n m : V) : V :=
+@[expose] noncomputable def prescribedArgument (S h tests n m : V) : V :=
   value (inversePrefix S (finiteTail h (SetTheory.succ n)) m) (znth tests (add (SetTheory.succ n) m))
 
 private theorem prescribed_definable (S h tests n : V) : ℒₛₑₜ-function₁[V] (prescribedArgument S h tests n) := by

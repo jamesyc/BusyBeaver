@@ -21,7 +21,7 @@ theorem evalCode_mem (mem : α → α → Prop) (a b : Nat) (s : Assignment α) 
   exact evalCode_of_formula (.mem a b) mem s
 
 theorem evalCode_all (mem : α → α → Prop) (x a : Nat) (s : Assignment α) :
-    evalCode mem (allCode x a) s ↔ ∀ v, evalCode mem a (update s x v) := by
+    evalCode mem (allCode x a) s ↔ ∀ v, evalCode mem a (Turing.Store.set s x v) := by
   have h := evalCode_of_formula (.all x (decode a)) mem s
   simpa only [Formula.code, Formula.eval, decode_code, allCode, evalCode] using h
 

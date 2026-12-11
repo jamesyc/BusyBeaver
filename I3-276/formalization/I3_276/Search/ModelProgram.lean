@@ -7,7 +7,7 @@ open Turing
 namespace I3_276.ModelSearch
 open Turing.Compiler
 open Turing.Equational.SearchProgram
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open I3_276.Search.RowPaths (Tree tree Event)
 
 def prepare (i : Fin 4) : List (Program (Fin 12)) :=

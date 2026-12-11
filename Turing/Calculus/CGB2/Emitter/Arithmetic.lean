@@ -60,7 +60,7 @@ private theorem pairZero : pairC A (zeroA A) (zeroA A) = zeroA A :=
 @[simp] theorem evalA_addExpr (ρ : Nat → A) (a : Expr) (n : Nat) :
     (addExpr a n).evalA ρ = addA A (a.evalA ρ) (ofNatA A n) := by
   cases a <;> simp [addExpr, Expr.evalA, pa_ofNat_add hPA, pa_add_assoc hPA]
-  all_goals split <;> simp_all [Expr.evalA, pa_add_zero hPA, pa_ofNat_zero]
+  all_goals split <;> simp_all [Expr.evalA, (basicLaws_of_model hPA).add_zero, pa_ofNat_zero]
 
 @[simp] theorem evalA_tagExpr (ρ : Nat → A) (tag : Nat) (a b : Expr) :
     (tagExpr tag a b).evalA ρ =
@@ -72,7 +72,7 @@ theorem symbolicOp_soundA (ρ : Nat → A) (op : Op) (r : Registers Expr) :
   cases op <;>
     simp [symbolicOp, executeOpA, Registers.evaluateA, Expr.evalA, cISwA, evalA_pairExpr hPA,
       evalA_firstExpr hPA, evalA_secondExpr hPA, evalA_tagExpr hPA, evalA_addExpr hPA,
-      show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA, pa_ofNat_zero]
+      show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero, pa_ofNat_zero]
 
 theorem symbolic_soundA (ρ : Nat → A) (ops : List Op) (r : Registers Expr) :
     (symbolic ops r).evaluateA ρ = executeA ops (r.evaluateA ρ) := by

@@ -6,7 +6,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (inc move clear dec LineRuns run_clear run_inc run_increments then_normal whileDecrementing whileDecrementing_zero whileDecrementing_pos ifZeroElseDecrement_zero_normal ifZeroElseDecrement_pos)
 
 structure Scheduler (V : Type := Nat) where

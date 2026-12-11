@@ -2,8 +2,7 @@ module
 import Turing.Arithmetic.Presentation.EnumeratedTheory
 
 set_option warningAsError true in
-assert_not_imported Turing.Calibration.Interpretation.CraigPadding
-  Turing.Calibration.Interpretation.EnumeratedTheory
+assert_not_imported Turing.Calibration.Interpretation.Certificates
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.Arithmetic.Craig

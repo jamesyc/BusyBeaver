@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
 open Turing.Compiler
-open Turing.Equations.Guarded.Templates (Instruction Pattern substituteInstruction equationInstructions)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction Pattern substituteInstruction equationInstructions)
 
 theorem scanMatch_append (xs ys : List Token) (word : Nat) :
     scanMatch (xs++ys) word =
@@ -85,12 +85,12 @@ theorem pattern_match (p : Pattern) (s : (Store Nat Reg)) :
   rw [p.instantiate_instructions]
   exact side_match p.instructions s (instructions_no_reverse p)
 
-def frontsAccept (eqn : Turing.Equations.Guarded.Templates.Equation) (dict : Dictionary) (old proposal : Nat) : Bool :=
+def frontsAccept (eqn : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (dict : Dictionary) (old proposal : Nat) : Bool :=
   let first := scanMatch (eqn.1.instantiate dict.capture).tokens old
   let second := scanMatch (eqn.2.instantiate dict.capture).tokens proposal
   first.valid && second.valid && (first.rest == second.rest)
 
-theorem frontsAccept_exact (eqn : Turing.Equations.Guarded.Templates.Equation) (dict : Dictionary) (old proposal : Nat) :
+theorem frontsAccept_exact (eqn : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (dict : Dictionary) (old proposal : Nat) :
     frontsAccept eqn dict old proposal =
       match matchTokens (eqn.1.instantiate dict.capture).tokens old,
           matchTokens (eqn.2.instantiate dict.capture).tokens proposal with
@@ -104,7 +104,7 @@ theorem frontsAccept_exact (eqn : Turing.Equations.Guarded.Templates.Equation) (
 
 /-- Read the first side, exchange the two numeric fronts, and compare
 the second side. The updated marker still needs the residual equality. -/
-theorem row_fronts (eqn : Turing.Equations.Guarded.Templates.Equation) (s : (Store Nat Reg)) :
+theorem row_fronts (eqn : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (s : (Store Nat Reg)) :
     let dict := Dictionary.decode (s dc)
     let a := scanMatch (eqn.1.instantiate dict.capture).tokens (s fr)
     let b := scanMatch (eqn.2.instantiate dict.capture).tokens (s lv)

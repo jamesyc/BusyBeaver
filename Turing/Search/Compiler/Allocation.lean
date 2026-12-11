@@ -28,9 +28,9 @@ def Program.footprint : Program R → List R
   | .op ins => ins.footprint
   | .seq l r => l.footprint ++ r.footprint
 
-def Store.project (allocate : R → S) (registers : Store V S) : Store V R := registers ∘ allocate
+def _root_.Turing.Store.project (allocate : R → S) (registers : Store V S) : Store V R := registers ∘ allocate
 
-theorem Store.project_set [DecidableEq R] [DecidableEq S] (allocate : R → S)
+theorem _root_.Turing.Store.project_set [DecidableEq R] [DecidableEq S] (allocate : R → S)
     (injective : Function.Injective allocate) (s : Store V S) (r : R) (v : V) :
     (s.set (allocate r) v).project allocate = (s.project allocate).set r v := by
   funext i

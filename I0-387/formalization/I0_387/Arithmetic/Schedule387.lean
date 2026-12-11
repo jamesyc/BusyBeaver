@@ -3,7 +3,6 @@ public import I0_387.Arithmetic.Reader387
 public import Turing.Calculus.CommandPackets
 public import Turing.Search.PendingInput
 
-open Turing.RegisterMachine (write)
 
 /-! Exact candidate seeding, two additive input readers, and dispatch for
 the literal 387 source controller. All counters range over the PA model. -/
@@ -23,8 +22,8 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 def fresh : Nat := 16
 
 noncomputable def seeded (s : Store V) : Store V :=
-  if s 8 = 0 then write (write s 0 (s 0+1)) 8 (s 0)
-  else write s 8 (s 8-1)
+  if s 8 = 0 then Turing.Store.set (Turing.Store.set s 0 (s 0+1)) 8 (s 0)
+  else Turing.Store.set s 8 (s 8-1)
 
 set_option maxRecDepth 10000 in
 theorem Seen.seed {nodes start s}
@@ -36,19 +35,19 @@ theorem Seen.seed {nodes start s}
   · have first : Seen sourceStep nodes start 36 s :=
       Seen.congr (by decide +kernel : sourceStep 9 = sourceStep 36)
         (here.decrement_zero closed test empty)
-    let copied := write (write (write s 0 0) 8 (s 8+s 0)) 7 (s 7+s 0)
+    let copied := Turing.Store.set (Turing.Store.set (Turing.Store.set s 0 0) 8 (s 8+s 0)) 7 (s 7+s 0)
     have copyAt : Seen sourceStep nodes start 76 copied := first.copy closed
       (by decide +kernel : Observes (duplicateCode 0 8 7) sourceStep (sites [36,74,75,76]) 4)
       (by decide) (by decide) (by decide)
-    let increased := write copied 0 (copied 0+1)
+    let increased := Turing.Store.set copied 0 (copied 0+1)
     have bumpAt : Seen sourceStep nodes start 77 increased :=
       copyAt.increment closed (by decide +kernel : sourceStep 76 = some (.inc 0 77))
     have moved := bumpAt.move closed
       (by decide +kernel : Observes (transferCode 7 0) sourceStep (sites [77,76,160]) 3) (by decide)
-    have same : write (write increased 7 0) 0 (increased 0+increased 7) = seeded s := by
+    have same : Turing.Store.set (Turing.Store.set increased 7 0) 0 (increased 0+increased 7) = seeded s := by
       funext i
       by_cases h0 : i = 0 <;> by_cases h8 : i = 8 <;> by_cases h7 : i = 7 <;>
-        simp_all [seeded,increased,copied,write,add_comm (1 : V)]
+        simp_all [seeded,increased,copied,Turing.Store.set,add_comm (1 : V)]
     exact same ▸ moved
   · obtain ⟨v,positive⟩ := eq_succ_of_pos (pos_iff_ne_zero.mpr empty)
     have moved := here.decrement_positive closed test positive
@@ -69,7 +68,7 @@ theorem At.switch {p nodes start a finish exits r s}
     (here : At nodes start a (s : Store V))
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
     (rows : Switch p r a exits finish) :
-    At nodes start (selectSite finish exits (s r)) (write s r (s r-(exits.length : V))) := by
+    At nodes start (selectSite finish exits (s r)) (Turing.Store.set s r (s r-(exits.length : V))) := by
   induction rows generalizing s with
   | done => simpa only [selectSite,List.length_nil,Nat.cast_zero,Arithmetic.sub_zero,write_read] using here
   | @branch a b c rest finish row more ih =>
@@ -110,7 +109,7 @@ set_option maxRecDepth 10000 in
 theorem Seen.dispatch {nodes start s}
     (here : Seen sourceStep nodes start (Reader.operand.site 9) (s : Store V))
     (closed : StepClosed sourceStep I0_387.physicalStep (fun n => n ∈ nodes)) :
-    Seen sourceStep nodes start (selectSite Handler.ax.site alternatives (s 3)) (write s 3 (s 3-4)) := by
+    Seen sourceStep nodes start (selectSite Handler.ax.site alternatives (s 3)) (Turing.Store.set s 3 (s 3-4)) := by
   have localHere : At (observationNodes sourceStep dispatchSites 9 nodes) start 0 s :=
     at_observation.mpr ⟨by decide,here⟩
   have link : Observes dispatchCode sourceStep dispatchSites 9 := by decide +kernel
@@ -133,7 +132,7 @@ private theorem seed_fields (n q : V) (s : ProofStore V) :
     seeded (commandRegisters n q s) = commandRegisters (nextIndex n q) (pendingInput n q) s := by
   funext i
   by_cases empty : q = 0 <;> rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [seeded,commandRegisters,nextIndex,pendingInput,write,empty]
+    simp [seeded,commandRegisters,nextIndex,pendingInput,Turing.Store.set,empty]
 
 theorem AtCommand.decode {nodes n q s} (here : AtCommand nodes n q (s : ProofStore V))
     (closed : StepClosed sourceStep I0_387.physicalStep (fun x => x ∈ nodes)) :
@@ -141,7 +140,7 @@ theorem AtCommand.decode {nodes n q s} (here : AtCommand nodes n q (s : ProofSto
     let selector := cantorLeft packet
     let rest := cantorRight packet
     Seen sourceStep nodes (0 : V) (selectSite Handler.ax.site alternatives selector)
-      (write (commandRegisters (nextIndex n q) (cantorRight rest)
+      (Turing.Store.set (commandRegisters (nextIndex n q) (cantorRight rest)
         {s with operand := s.operand+cantorLeft rest}) 3 (selector-4)) := by
   have seed := here.seed closed rfl
   rw [seed_fields] at seed
@@ -154,12 +153,12 @@ theorem AtCommand.decode {nodes n q s} (here : AtCommand nodes n q (s : ProofSto
   have fields : readFields Reader.operand.source Reader.operand.destination
       (readFields Reader.selector.source Reader.selector.destination
         (commandRegisters (nextIndex n q) (pendingInput n q) s)) =
-      write (commandRegisters (nextIndex n q) (cantorRight (cantorRight (pendingInput n q)))
+      Turing.Store.set (commandRegisters (nextIndex n q) (cantorRight (cantorRight (pendingInput n q)))
         {s with operand := s.operand+cantorLeft (cantorRight (pendingInput n q))}) 3
         (cantorLeft (pendingInput n q)) := by
     funext i
     rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-      simp [readFields,Reader.source,Reader.destination,commandRegisters,write]
+      simp [readFields,Reader.source,Reader.destination,commandRegisters,Turing.Store.set]
   rw [fields] at second
   have selected := second.dispatch closed
   simpa only [write_at,write_overwrite] using selected

@@ -1,7 +1,8 @@
 module
 public import Turing.SetTheory.Coding.ElementarySets
 public import Foundation.FirstOrder.SetTheory.Z.Z
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Init.Ext
 public import Mathlib.Basic.Logic.Basic
 

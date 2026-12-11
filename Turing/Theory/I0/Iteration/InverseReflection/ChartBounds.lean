@@ -2,7 +2,7 @@ module
 public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.OrdinalCode
 public import Turing.Theory.I0.Iteration.Theta
-import all Turing.SetTheory.Rank.CarrierPairs
+public import Turing.SetTheory.Rank.CarrierPairs
 
 public section
 

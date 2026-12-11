@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
-public import Turing.Equations.Guarded.Signature
+public import Turing.Calculus.RelationEquations.Guarded.Signature
 
 open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
 open Turing.Arithmetic.InternalTrace (Chain)
@@ -8,8 +8,8 @@ open Turing.Arithmetic.InternalTrace (Chain)
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
-open Turing.Equations.Guarded.Templates (Pattern equations)
+open Turing.Calculus.RelationEquations
+open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -52,7 +52,7 @@ noncomputable def contextWord (front word rest : M) : M :=
 def modelMatch (p : Pattern) (values front rest word : M) : Prop :=
   word = contextWord front (modelTemplate values p) rest
 
-def modelInstance (e : Turing.Equations.Guarded.Templates.Equation) (old new : M) : Prop :=
+def modelInstance (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
   ∃ values front rest : M, ModelSubstitution values ∧
     ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
       (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
@@ -72,7 +72,7 @@ theorem modelMatch_definable (p : Pattern) : 𝚺ᴬ₁-Relation₄ (modelMatch 
       v 0 = contextWord (v 2) (modelTemplate (v 1) p) (v 3)) := word
   exact graph.retraction (![3,0,1,2] : Fin 4 → Fin 4)
 
-theorem modelInstance_definable (e : Turing.Equations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (modelInstance (M := M) e) := by
+theorem modelInstance_definable (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (modelInstance (M := M) e) := by
   have values := modelSubstitution_definable (M := M)
   have lhs := modelMatch_definable (M := M) e.1
   have rhs := modelMatch_definable (M := M) e.2
@@ -91,7 +91,7 @@ def ModelRewrite (old new : M) : Prop :=
   ∃ e ∈ equations, modelInstance e old new
 
 theorem modelRewrite_definable : 𝚺ᴬ₁-Relation (ModelRewrite (M := M)) := by
-  have group (es : List Turing.Equations.Guarded.Templates.Equation) :
+  have group (es : List Turing.Calculus.RelationEquations.Guarded.Templates.Equation) :
       𝚺ᴬ₁-Relation (fun a b : M => ∃ e ∈ es, modelInstance e a b) := by
     induction es with
     | nil => simp [List.not_mem_nil]

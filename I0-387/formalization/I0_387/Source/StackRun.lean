@@ -3,7 +3,6 @@ public import I0_387.Source.LetterRun
 public import I0_387.Source.NumberWord
 public import I0_387.Source.WordBinding
 
-open Turing.RegisterMachine (write)
 
 @[expose] public section
 
@@ -25,7 +24,7 @@ def store (base : (Store Nat)) (bottom : Nat × Nat) (s : Stack Nat) : (Store Na
 
 local macro "by_register" : tactic =>
   `(tactic| (funext i; rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [bank, Atom.effect, consume, bump, write, embed, pairSlots, splitSlots,
+    simp [bank, Atom.effect, consume, bump, Turing.Store.set, embed, pairSlots, splitSlots,
       List.foldl, Turing.Encoding.Pairing.Cantor.unpair_pair, show Turing.Encoding.Pairing.Cantor.pair 0 0 = 0 from rfl,
       List.count_cons, Nat.mul_comm 4] <;> try omega))
 

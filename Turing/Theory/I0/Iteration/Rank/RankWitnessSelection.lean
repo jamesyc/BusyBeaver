@@ -90,11 +90,18 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.S
       ((class_entry_iff R input y).mp edge)⟩
   have values : j ∘ args = ![j support, j relPoint, carrier, zero, one] := by
     funext i
-    fin_cases i <;> first | rfl | exact fixX | exact fixZero | exact fixOne
+    fin_cases i
+    · rfl
+    · rfl
+    · exact fixX
+    · exact fixZero
+    · exact fixOne
   have after := (elementary rankWitnessFormula args).mp before
   rw [values] at after
   have subImage : (j support).val ⊆ X := mem_power_iff.mp (powD ▸ (j support).property)
-  obtain ⟨b, hb, selected⟩ := (rankWitnessFormula_eval transitive _
+  -- Fix the assignment before elaborating the tagged-set side conditions.
+  obtain ⟨b, hb, selected⟩ := (rankWitnessFormula_eval transitive
+    ![j support, j relPoint, carrier, zero, one]
     (fun t ht y hy => tagsKnown t (subImage t ht) y hy)).mp after seed
       (((reads.at_iff support imageA).mp atA).symm ▸ containsSeed)
   let w := rankLowerPoint γ
@@ -125,22 +132,30 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.S
       (by simpa only [pick, class_preimage_val, w, input, bClass, rankLowerPoint, W] using target.symm))
   have imageEventArgs : j ∘ eventArgs = ![j eventPoint, j relPoint, carrier, lower, j bPoint, zero, one] := by
     funext i
-    fin_cases i <;> first | rfl | exact fixX | exact fixW | exact fixZero | exact fixOne
+    fin_cases i
+    · rfl
+    · rfl
+    · exact fixX
+    · exact fixW
+    · rfl
+    · exact fixZero
+    · exact fixOne
   have afterEvent := (elementary preimageEventFormula eventArgs).mp beforeEvent
   rw [imageEventArgs] at afterEvent
   have recovers : boundedPreimage W seed (j bPoint).val = b :=
     canonical_seed_recovers γ limit coded hb ((reads.at_iff bPoint _).mpr rfl)
   have hit : seed ∈ (j eventPoint).val :=
-    ((preimageEventFormula_eval transitive _ (fun t _ => pickX t (j bPoint).val)
+    ((preimageEventFormula_eval transitive
+      ![j eventPoint, j relPoint, carrier, lower, j bPoint, zero, one]
+      (fun t _ => pickX t (j bPoint).val)
       (fun t ht => tagsKnown t ht _ (pickX t (j bPoint).val))).mp afterEvent seed seedX).mpr
       (recovers.symm ▸ selected)
   have inU : C.val ∈ U := (mem_derivedMeasure _ _ _ _).mpr
     ⟨event_subset P defined, C.property, (j eventPoint).val, (reads.at_iff eventPoint _).mpr rfl, hit⟩
   refine ⟨bClass, hb, C.val, inU, fun t ht => ?_⟩
   obtain ⟨inX, accepts⟩ := (mem_event P defined t).mp ht
-  have same : (preimageRepresentative (rankLowerPoint γ) bClass).value t = pick t :=
-    Subtype.ext ((preimageRepresentative_value w bClass t inX).trans (class_preimage_val w t bClass).symm)
-  exact same.symm ▸ accepts
+  rw [preimageRepresentative_point w bClass t inX]
+  exact accepts
 
 theorem rank_witness_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.SuccClosed γ) {code : V}
     (coded : CodedElementary (cumulativeLevel (γ.succ.succ : V)) code)

@@ -48,9 +48,9 @@ theorem frame_defined {k : Nat} (a : Nat) (gap left : (Fin k → V) → V)
   definability
 
 def AtPhysical (start : V) (a : Nat) (s : Store V) : Prop :=
-  ∃ gap left, ModelReaches I0_387.machine start (fullFrame a gap left (layout s))
+  ∃ gap left, ModelReaches I0_387.offsetMachine start (fullFrame a gap left (layout s))
 
-attribute [local irreducible] fullFrame trace I0_387.machine
+attribute [local irreducible] fullFrame trace I0_387.offsetMachine
 
 theorem atPhysical_defined (start : V) (a : Nat) (regs : V → Store V)
     (graphs : ∀ i, 𝚺ᴬ₁-Function₁[V] (fun n => regs n i)) :
@@ -67,10 +67,10 @@ theorem atPhysical_defined (start : V) (a : Nat) (regs : V → Store V)
       frame_defined a (fun v : Fin 3 → V => v 0) (fun v : Fin 3 → V => v 1) fields
         (by definability) (by definability) fieldD
   let frameAt (v : Fin 4 → V) := fullFrame a (v 1) (v 2) (layout (regs (v 3)))
-  let traceAt (v : Fin 4 → V) := trace I0_387.machine (v 0) start
+  let traceAt (v : Fin 4 → V) := trace I0_387.offsetMachine (v 0) start
   have frameD : 𝚺ᴬ₁.DefinableFunction frameAt := by
     simpa [frameAt] using frame.retraction (![1,2,3] : Fin 3 → Fin 4)
-  have traced : 𝚺ᴬ₁-Function₂[V] (trace I0_387.machine) := (trace_defined I0_387.machine).to_definable
+  have traced : 𝚺ᴬ₁-Function₂[V] (trace I0_387.offsetMachine) := (trace_defined I0_387.offsetMachine).to_definable
   have traceD : 𝚺ᴬ₁.DefinableFunction traceAt := by
     simpa [traceAt,Matrix.comp_vecCons',Function.comp_def] using
       traced.retractiont (![ #0, &start] : Fin 2 → ArithmeticSemiterm V 4)

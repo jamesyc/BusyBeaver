@@ -4,6 +4,8 @@ public import Turing.Theory.ZF.Foundation.Axioms.Fixed
 public import Turing.Theory.ZF.Source.Schemas.ParameterBounds
 public import Foundation.FirstOrder.SetTheory.Schemata
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge

@@ -1,15 +1,15 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
-public import Turing.Equations.Guarded.ModelEquations
+public import Turing.Calculus.RelationEquations.Guarded.ModelEquations
 
 open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc appendVector_cons appendVector_empty_suffix appendVector_nil)
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.ArithmeticMachine.SourceWords
-open Turing.Equations.Guarded.Templates (Pattern)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

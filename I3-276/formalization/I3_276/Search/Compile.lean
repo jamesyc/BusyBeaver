@@ -15,7 +15,7 @@ structure Code where
 abbrev State := Turing.RegisterMachine.State Nat Nat
 
 def State.write (s : State) (next r value : Nat) : State :=
-  ⟨next, Turing.RegisterMachine.write s.regs r value⟩
+  ⟨next, Turing.Store.set s.regs r value⟩
 
 /-- A missing encoded row ends the run. A present row executes as a native instruction. -/
 def sourceStep (c : Code) (s : State) : Option State := do

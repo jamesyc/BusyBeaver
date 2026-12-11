@@ -8,7 +8,7 @@ open Turing.Arithmetic.InternalTrace (Chain)
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration (FunctionSymbol)
 open Turing.Calibration.TermWords
 open Turing.Compiler.Source (definableAllCons)
@@ -184,7 +184,7 @@ theorem SelectorWordAgreement.context {a b : M} (h : SelectorWordAgreement a b) 
   have replaced := h (selectorFold c.after s) tail
   simpa only [Context.fill,selectorFold_append] using replaced.fold c.before
 
-theorem filter_equation_agrees {row : Turing.Equations.Equation} (listed : row ∈ Manifest.final)
+theorem filter_equation_agrees {row : Turing.Calculus.RelationEquations.Equation} (listed : row ∈ Manifest.final)
     (args : Fin 3 → GroundTerm M) :
     SelectorWordAgreement (termTokens (groundAlgebra.eval args row.1).val)
       (termTokens (groundAlgebra.eval args row.2).val) := by

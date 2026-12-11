@@ -5,6 +5,7 @@ public import I0_387.Source.ArithmeticCalculus
 
 /-! A proof-search calculus specified by two closed expression trees and
 one AX ordering. Arithmetic formulas retain the expression trees. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -12,8 +13,8 @@ open Turing.Calculus.TaggedExpressions
 
 structure CalculusConfig where
   order : Bool
-  choice : SymbolicFormula.Value
-  rank : SymbolicFormula.Value
+  choice : (CounterExpr 9)
+  rank : (CounterExpr 9)
   choice_closed : choice.closed = true
   rank_closed : rank.closed = true
 
@@ -38,17 +39,17 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable abbrev Prov (C : CalculusConfig) :=
   ArithmeticCalculus.Prov C.order (C.choiceCode : V) (C.rankCode : V)
 
-noncomputable def rules (C : CalculusConfig) : NativeHilbert.Rules (modelCodes (V := V)) :=
+noncomputable def rules (C : CalculusConfig) : NativeHilbert.Rules (modelCodes (V := V) 4) :=
   ArithmeticCalculus.rules C.order (C.choiceCode : V) (C.rankCode : V)
 
 theorem proofDef_eval (C : CalculusConfig) (f : V) : (proofDef C).val.Evalb ![f] ↔ C.Prov f := by
   have choice (x : V) : (closedGraph C.choice).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.choiceCode : V) := by
     change (closedGraph C.choice).val.Evalb (fun _ : Fin 1 => x) ↔ _
-    rw [closedGraph, ArithmeticValue.graphOn_eval, ArithmeticValue.eval_closed _ C.choice_closed]
+    rw [closedGraph, CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.choice_closed]
     rfl
   have rank (x : V) : (closedGraph C.rank).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.rankCode : V) := by
     change (closedGraph C.rank).val.Evalb (fun _ : Fin 1 => x) ↔ _
-    rw [closedGraph, ArithmeticValue.graphOn_eval, ArithmeticValue.eval_closed _ C.rank_closed]
+    rw [closedGraph, CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.rank_closed]
     rfl
   have book (f c r : V) : (ArithmeticPredicate.bookDef C.order).val.Eval
       (f :> c :> fun _ : Fin 1 => r) Empty.elim ↔ ArithmeticCalculus.Prov C.order c r f := by

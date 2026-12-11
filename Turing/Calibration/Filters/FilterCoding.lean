@@ -1,12 +1,12 @@
 module
 public import Turing.Calibration.Filters.FilterTheory
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
-public import Turing.FirstOrder.FiniteSymbolTable
+public import Turing.FirstOrder.FiniteSymbolTable.Arithmetic
 @[expose] public section
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -59,9 +59,12 @@ def filterFunctionTable : FiniteSymbolTable FunctionSymbol where
   symbols := functions
   complete := functions_complete
   distinct := functions_distinct
-  recognizer := .mkSigma “k c. (k = 0 ∧ c < 7) ∨ (k = 1 ∧ c < 4) ∨ (k = 2 ∧ c < 2) ∨ (k = 3 ∧ c < 1)”
-  recognizes := by
+
+def filterFunctionRecognition : filterFunctionTable.Recognition where
+  formula := .mkSigma “k c. (k = 0 ∧ c < 7) ∨ (k = 1 ∧ c < 4) ∨ (k = 2 ∧ c < 2) ∨ (k = 3 ∧ c < 1)”
+  correct := by
     intro k c
+    simp only [filterFunctionTable]
     have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ 4 ≤ k := by omega
     rcases hk with rfl | rfl | rfl | rfl | other
     · simp [functions] <;> omega
@@ -80,9 +83,12 @@ def filterRelationTable : FiniteSymbolTable RelationSymbol where
   symbols := relations
   complete := relations_complete
   distinct := relations_distinct
-  recognizer := .mkSigma “k c. (k = 1 ∧ c < 1) ∨ (k = 2 ∧ c < 1)”
-  recognizes := by
+
+def filterRelationRecognition : filterRelationTable.Recognition where
+  formula := .mkSigma “k c. (k = 1 ∧ c < 1) ∨ (k = 2 ∧ c < 1)”
+  correct := by
     intro k c
+    simp only [filterRelationTable]
     have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k := by omega
     rcases hk with rfl | rfl | rfl | other
     · simp [relations] <;> omega
@@ -106,6 +112,7 @@ instance : FilterLanguage.Encodable where
 
 instance : FilterLanguage.LORDefinable :=
   FiniteSymbolTable.languageRecognition (L := FilterLanguage) filterFunctionTable filterRelationTable
+    filterFunctionRecognition filterRelationRecognition
 
 noncomputable instance (config : FilterTheoryConfig) : config.theory.Δ₁ :=
   (Theory.Δ₁.ofFinite _ Theory.EqAxiom.finite).add

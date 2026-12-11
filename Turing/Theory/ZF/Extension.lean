@@ -15,12 +15,6 @@ def ExtensionAxiom (sentence : Formula) (p : Formula) : Prop := Axiom p ∨ p = 
 def ExtensionConsistent (sentence : Formula) : Prop :=
   Turing.Logic.Membership.Theory.Consistent (ExtensionAxiom sentence)
 
-theorem axiom_closed {p : Formula} (h : Axiom p) : Closed p := by
-  rcases h with fixed | ⟨n, body, bound, rfl⟩ | ⟨n, body, bound, rfl⟩
-  · exact fixed_closed fixed
-  · exact separation_closed bound
-  · exact replacement_closed bound
-
 /-- Countable model existence for a consistent closed extension of ZF.
 The proof uses the ordinary Henkin theorem and the actual ZF equality axioms. -/
 theorem extension_model_of_consistency {sentence : Formula} (closed : Closed sentence)
@@ -29,11 +23,12 @@ theorem extension_model_of_consistency {sentence : Formula} (closed : Closed sen
       Model mem ∧ ∀ s : Nat → V, eval mem sentence s := by
   obtain ⟨V, mem, listing, model⟩ :=
     Theory.countable_model_of_consistency (ExtensionAxiom sentence) consistent
-      (fun p hp => hp.elim axiom_closed (fun h => h ▸ closed))
-      ⟨Or.inl (Or.inl (by simp [FixedAxiom])),
-       Or.inl (Or.inl (by simp [FixedAxiom])),
-       Or.inl (Or.inl (by simp [FixedAxiom])),
-       Or.inl (Or.inl (by simp [FixedAxiom]))⟩
+      (fun p hp => hp.elim Axiom.closed (fun h => h ▸ closed))
+      (Theory.EqualityDerivations.of_axioms
+        (Or.inl (Or.inl (by simp [FixedAxiom])))
+        (Or.inl (Or.inl (by simp [FixedAxiom])))
+        (Or.inl (Or.inl (by simp [FixedAxiom])))
+        (Or.inl (Or.inl (by simp [FixedAxiom]))))
   exact ⟨V, mem, listing, fun p hp => model p (Or.inl hp), model sentence (Or.inr rfl)⟩
 
 /-- If every inhabited ZF model satisfying the source sentence satisfies the target

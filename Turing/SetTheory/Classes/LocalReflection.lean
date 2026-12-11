@@ -1,12 +1,12 @@
 module
-public import Turing.Equations.RecoveredFoundation
+public import Turing.Calculus.RelationEquations.RecoveredFoundation
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
@@ -110,7 +110,7 @@ theorem powerFormula_holds {W : Type} {E : W → W → Prop} {n a b : Nat} {env 
     UncheckedSetFormula.holds E (powerFormula a b) n env default ↔
       ∀ z, E z (env b) ↔ ∀ w, E w z → E w (env a) := by
   simp (disch := omega) only [powerFormula, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_iff,
-    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, UncheckedSetFormula.assign_earlier, UncheckedSetFormula.assign_here]
+    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, Turing.Store.get_set_other, Turing.Store.get_set]
 
 theorem absolute_power (a b : N.Active) :
     (∀ z, N.localMem z b ↔ ∀ w, N.localMem w z → N.localMem w a) ↔ b.val = N.power a.val := by

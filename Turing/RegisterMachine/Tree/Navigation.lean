@@ -344,7 +344,7 @@ theorem cutPath_false_one_some {R : ℕ} (root u : ProgramTree R) (p : List Bool
 section ResolvedLeaf
 
 variable {R : Nat} {root : ProgramTree R} {pref : List Bool} {pc : Fin root.size}
-variable {Reg : Type} {mapReg : Fin R → Reg}
+variable {Reg : Type*} {mapReg : Fin R → Reg}
 variable {fallback : Program Reg (Fin root.size)} {reg : Fin R} {target : Fin root.size}
 variable (formed : root.wellFormed = true)
 variable (located : root.locate pref 0 = some pc.val)

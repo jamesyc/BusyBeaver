@@ -3,7 +3,8 @@ public import Turing.Theory.I0.Iteration.Witness
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerCollapse
 public import Foundation.FirstOrder.SetTheory.ZF.Basic
 public import Foundation.Vorspiel.ExistsUnique
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
 public import Turing.SetTheory.Coding.MembershipFormula
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic

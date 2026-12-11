@@ -18,11 +18,11 @@ theorem translation_closed (φ : ArithmeticSentence) :
   exact kax_shift ι (Sentence.quote_isSemiformula₀ φ) (Sentence.shift_quote φ)
 
 noncomputable def translatedSentence (φ : ArithmeticSentence) : FFL.FirstOrder.Sentence Target :=
-  Classical.choose (Turing.Arithmetic.Craig.sentence_of_closedCode (kaxP ι φ) (translation_closed ι φ))
+  Classical.choose (Turing.Arithmetic.Craig.Language.sentence_of_closedCode _ (kaxP ι φ) (translation_closed ι φ))
 
 theorem translatedSentence_spec (φ : ArithmeticSentence) :
     kaxP ι φ = Rewriting.emb (translatedSentence ι φ) :=
-  Classical.choose_spec (Turing.Arithmetic.Craig.sentence_of_closedCode (kaxP ι φ) (translation_closed ι φ))
+  Classical.choose_spec (Turing.Arithmetic.Craig.Language.sentence_of_closedCode _ (kaxP ι φ) (translation_closed ι φ))
 
 theorem translatedSentence_quote (φ : ArithmeticSentence) :
     (⌜translatedSentence ι φ⌝ : Nat) = kax ι (⌜φ⌝ : Nat) := by
@@ -50,14 +50,14 @@ theorem certificate_defined {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 
 noncomputable def certificates : Turing.Arithmetic.Craig.CertificateCheck :=
   ⟨certificateFormula ι U,fun M _ _ => (certificate_defined ι U (M := M)).proper⟩
 
-noncomputable def theory : ArithmeticTheory := Turing.Arithmetic.Craig.paddedTheory (certificates ι U)
+noncomputable def theory : ArithmeticTheory := Turing.Arithmetic.Craig.Language.paddedTheory ℒₒᵣ (certificates ι U)
 
-noncomputable instance : (theory ι U).Δ₁ := Turing.Arithmetic.Craig.paddedTheory_delta1 (certificates ι U)
+noncomputable instance : (theory ι U).Δ₁ := Turing.Arithmetic.Craig.Language.paddedTheory_delta1 ℒₒᵣ (certificates ι U)
 
 theorem admitted_certificate (φ : ArithmeticSentence) (evidence : Nat)
     (checked : Proof U evidence (⌜translatedSentence ι φ⌝ : Nat)) :
     theory ι U ⊢ φ := by
-  apply Turing.Arithmetic.Craig.proves_of_certificate (certificates ι U) φ evidence
+  apply Turing.Arithmetic.Craig.Language.proves_of_certificate ℒₒᵣ (certificates ι U) φ evidence
   change (certificateFormula ι U).val.Evalb ![(⌜φ⌝ : Nat),evidence]
   apply (certificate_defined ι U (M := Nat)).df ![(⌜φ⌝ : Nat),evidence] |>.mpr
   simpa only [Matrix.cons_val_zero,Matrix.cons_val_one,translatedSentence_quote] using checked

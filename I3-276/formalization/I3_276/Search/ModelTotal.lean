@@ -1,12 +1,14 @@
 module
 public import I3_276.Search.ModelCapture
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.ModelSearch
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Equational.SearchProgram
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open I3_276.Search.RowPaths (Tree tree)
 open Source (CodedLines coded_decrement_zero coded_decrement_positive)
 open Turing.ArithmeticMachine.SourceCantor

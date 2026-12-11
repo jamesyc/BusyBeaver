@@ -8,7 +8,7 @@ open Turing.Arithmetic.CodedVector (appendVector appendVector_cons appendVector_
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration (FilterLanguage FunctionSymbol)
 open Turing.Calibration.TermWords
 open Turing.Compiler.Source (definableAllCons)
@@ -178,7 +178,7 @@ theorem selectorEval_application {n : Nat} (symbol : FunctionSymbol n) (args : F
     selectorEval (application symbol args).val = selectorApplication symbol (fun i => selectorEval (args i).val) := by
   rw [selectorEval,selectorFold_application symbol args (fun i => pushesSelectorValue (args i)),nth_adjoin_zero]
 
-theorem selectorEval_term {V : Type} (args : V → GroundTerm M) (t : Turing.Equations.Term V) :
+theorem selectorEval_term {V : Type} (args : V → GroundTerm M) (t : Turing.Calculus.RelationEquations.Term V) :
     selectorValue (selectorEval (groundAlgebra.eval args t).val) =
       selectorModel.eval (fun i => selectorValue (selectorEval (args i).val)) t := by
   induction t <;> simp only [Algebra.eval,groundAlgebra] at *

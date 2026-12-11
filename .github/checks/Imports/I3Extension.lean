@@ -9,4 +9,4 @@ assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.NamedModels Turing.
 open Turing.Logic.Membership
 
 example (base : Theory) (p : Formula) :
-    Turing.Theory.I3.withI3 base p = (base p ∨ p = Turing.Theory.I3.i3Axiom) := rfl
+    Turing.Theory.I3.Membership.withI3 base p = (base p ∨ p = Turing.Theory.I3.i3Axiom) := rfl

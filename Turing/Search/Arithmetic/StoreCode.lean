@@ -16,20 +16,20 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- An arbitrary finite family of arithmetic-model registers use Foundation's vector coding.
 The declarative program and its model trace share the same store API. -/
-noncomputable def Store.code (s : (Store M (Fin count))) : M := matrixToVec s
+noncomputable def _root_.Turing.Store.code (s : (Store M (Fin count))) : M := matrixToVec s
 
-noncomputable def Store.ofCode (code : M) : (Store M (Fin count)) :=
+noncomputable def _root_.Turing.Store.ofCode (code : M) : (Store M (Fin count)) :=
   fun r => code.[(r.val : M)]
 
-@[simp] theorem Store.len_code (s : (Store M (Fin count))) : len s.code = (count : M) := by
+@[simp] theorem _root_.Turing.Store.len_code (s : (Store M (Fin count))) : len s.code = (count : M) := by
   unfold Store.code
   exact (matrixToVec_len s).trans rfl
 
-@[simp] theorem Store.ofCode_code (s : (Store M (Fin count))) : Store.ofCode s.code = s := by
+@[simp] theorem _root_.Turing.Store.ofCode_code (s : (Store M (Fin count))) : Store.ofCode s.code = s := by
   funext r
   exact matrixToVec_nth s r
 
-theorem Store.code_ofCode {code : M} (wellFormed : len code = (count : M)) :
+theorem _root_.Turing.Store.code_ofCode {code : M} (wellFormed : len code = (count : M)) :
     (Store.ofCode (count := count) code).code = code := by
   apply nth_ext' (len code) (by rw [Store.len_code,wellFormed]) rfl
   intro i hi
@@ -53,15 +53,15 @@ theorem matrixToVec_definable₁ {n : Nat} (fields : Fin n → M → M)
     simp only [matrixToVec_succ,Matrix.vecHead,Matrix.vecTail]
     definability
 
-theorem Store.read_definable (r : (Fin count)) :
+theorem _root_.Turing.Store.read_definable (r : (Fin count)) :
     𝚺ᴬ₁-Function₁ (fun code : M => Store.ofCode code r) := by
   unfold Store.ofCode
   definability
 
-noncomputable def Store.writeCode (r : (Fin count)) (code value : M) : M :=
+noncomputable def _root_.Turing.Store.writeCode (r : (Fin count)) (code value : M) : M :=
   ((Store.ofCode code).set r value).code
 
-theorem Store.writeCode_definable (r : (Fin count)) :
+theorem _root_.Turing.Store.writeCode_definable (r : (Fin count)) :
     𝚺ᴬ₁-Function₂ (Store.writeCode (M := M) r) := by
   let fields := fun (i : (Fin count)) (pair : M) => if i = r then π₂ pair else (π₁ pair).[(i.val : M)]
   have individual (i : (Fin count)) : 𝚺ᴬ₁-Function₁ (fields i) := by

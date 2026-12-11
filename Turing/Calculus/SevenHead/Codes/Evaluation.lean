@@ -49,9 +49,9 @@ theorem Formula.code_eval_unique (n : Nat) :
           have ha : a.code < n := by have h := Cantor.left_le a.code i; omega
           constructor
           · intro h v
-            exact (ih a.code ha a b rfl hab.symm mem (update s i v)).mp (h v)
+            exact (ih a.code ha a b rfl hab.symm mem (Turing.Store.set s i v)).mp (h v)
           · intro h v
-            exact (ih a.code ha a b rfl hab.symm mem (update s i v)).mpr (h v)
+            exact (ih a.code ha a b rfl hab.symm mem (Turing.Store.set s i v)).mpr (h v)
         case eq.eq a b c d =>
           have habc : Cantor.pair a b = Cantor.pair c d := by omega
           obtain ⟨ha, hb⟩ := Cantor.pair_eq habc
@@ -68,7 +68,7 @@ theorem evalCode_of_formula (p : Formula) (mem : α → α → Prop) (s : Assign
   Formula.code_eval_unique p.code (decode p.code) p (decode_code p.code) rfl mem s
 
 theorem evalCode_self_independent (n : Nat) (mem : α → α → Prop)
-    (s : Assignment α) (v : α) : evalCode mem n (update s n v) ↔ evalCode mem n s := by
+    (s : Assignment α) (v : α) : evalCode mem n (Turing.Store.set s n v) ↔ evalCode mem n s := by
   unfold evalCode
   have h := (decode n).eval_self_independent mem s v
   rw [decode_code] at h

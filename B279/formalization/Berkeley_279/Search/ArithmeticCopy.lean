@@ -18,7 +18,6 @@ open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.RegisterMachine.ModelTree
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
 section RecordDAGA
@@ -186,8 +185,8 @@ register placement and uses PA induction, so it also covers nonstandard values. 
 theorem subExecA_transfer (src dst : Fin registerCount) (different : src ≠ dst)
     (regs : Fin registerCount → A) :
     SubExecA registerDAG (fun _ => .halt) A (.node 2 (.leaf (.dec src)) (.leaf (.incContinue dst 1))) regs .norm
-      (Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src (zeroA A)) dst (addA A (regs dst) (regs src))) := by
-  let state := fun n a => Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src n) dst a
+      (Turing.Store.set (Turing.Store.set regs src (zeroA A)) dst (addA A (regs dst) (regs src))) := by
+  let state := fun n a => Turing.Store.set (Turing.Store.set regs src n) dst a
   have defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
       ∀ i, DefinableFun1 A (fun x => state (f x) (g x) i) :=
     Turing.Arithmetic.RegisterDefinability.update dst
@@ -195,7 +194,7 @@ theorem subExecA_transfer (src dst : Fin registerCount) (different : src ≠ dst
   have start : state (regs src) (regs dst) = regs := by
     clear hPA defined
     funext i
-    by_cases hs : i = src <;> by_cases hd : i = dst <;> simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_false_eq_true]
+    by_cases hs : i = src <;> by_cases hd : i = dst <;> simp_all only [state, Turing.Store.set, ite_true, ite_false, ne_eq, not_false_eq_true]
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have invariant : Definable1 A (fun n => ∀ a,
@@ -208,25 +207,25 @@ theorem subExecA_transfer (src dst : Fin registerCount) (different : src ≠ dst
       (state n a) (state (zeroA A) (addA A a n)) := by
     refine pa_induction hPA invariant ?_ ?_
     · intro a
-      rw [pa_add_zero hPA]
+      rw [(basicLaws_of_model hPA).add_zero]
       exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA src
-          (by simp [state, Turing.RegisterMachine.write, different]))) hsub hloc htgt
+          (by simp [state, Turing.Store.set, different]))) hsub hloc htgt
     · intro n ih a
       have dec : SubExecA registerDAG (fun _ => .halt) A (.leaf (.dec src)) (state (succA A n) a) .norm
           (state n a) := by
         convert subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA (r := src) (regs := state (succA A n) a)
-          (v := n) (by simp [state, Turing.RegisterMachine.write, different]) using 1
+          (v := n) (by simp [state, Turing.Store.set, different]) using 1
         clear hPA defined start invariant ih hsub hloc htgt
         funext i
-        by_cases hs : i = src <;> by_cases hd : i = dst <;> simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
+        by_cases hs : i = src <;> by_cases hd : i = dst <;> simp_all only [state, Turing.Store.set, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
       have inc : SubExecA registerDAG (fun _ => .halt) A (.leaf (.incContinue dst 1)) (state n a) (.cont 1)
           (state n (succA A a)) := by
         convert subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst 1 (state n a) using 1
         funext i
-        by_cases hi : i = dst <;> simp [state, Turing.RegisterMachine.write, hi]
+        by_cases hi : i = dst <;> simp [state, Turing.Store.set, hi]
       have next := ih (succA A a)
-      rw [pa_succ_add hPA, ← pa_add_succ hPA] at next
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at next
       exact subReachesRegsA_trans hPA (subReachesRegsA_nodeLoop hPA dec inc hsub hloc) next
   simpa only [start] using run (regs src) (regs dst)
 
@@ -237,9 +236,9 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
     (regs : Fin registerCount → A) :
     SubExecA registerDAG (fun _ => .halt) A (.node 3 (.leaf (.dec src))
       (.node 2 (.leaf (.inc dst₁)) (.leaf (.incContinue dst₂ 2)))) regs .norm
-      (Turing.RegisterMachine.write (Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src (zeroA A))
+      (Turing.Store.set (Turing.Store.set (Turing.Store.set regs src (zeroA A))
         dst₁ (addA A (regs dst₁) (regs src))) dst₂ (addA A (regs dst₂) (regs src))) := by
-  let state := fun n a b => Turing.RegisterMachine.write (Turing.RegisterMachine.write (Turing.RegisterMachine.write regs src n) dst₁ a) dst₂ b
+  let state := fun n a b => Turing.Store.set (Turing.Store.set (Turing.Store.set regs src n) dst₁ a) dst₂ b
   have defined {f g h : A → A} (hf : DefinableFun1 A f)
       (hg : DefinableFun1 A g) (hh : DefinableFun1 A h) :
       ∀ i, DefinableFun1 A (fun x => state (f x) (g x) (h x) i) :=
@@ -250,7 +249,7 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
     clear hPA defined
     funext i
     by_cases hs : i = src <;> by_cases ha : i = dst₁ <;> by_cases hb : i = dst₂ <;>
-      simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_false_eq_true]
+      simp_all only [state, Turing.Store.set, ite_true, ite_false, ne_eq, not_false_eq_true]
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have first := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
@@ -266,19 +265,19 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
       (state (zeroA A) (addA A a n) (addA A b n)) := by
     refine pa_induction hPA invariant ?_ ?_
     · intro a b
-      rw [pa_add_zero hPA, pa_add_zero hPA]
+      rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
       exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA src
-          (by simp [state, Turing.RegisterMachine.write, h₁, h₂]))) hsub hloc htgt
+          (by simp [state, Turing.Store.set, h₁, h₂]))) hsub hloc htgt
     · intro n ih a b
       have dec : SubExecA registerDAG (fun _ => .halt) A (.leaf (.dec src)) (state (succA A n) a b) .norm
           (state n a b) := by
         convert subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA (r := src) (regs := state (succA A n) a b)
-          (v := n) (by simp [state, Turing.RegisterMachine.write, h₁, h₂]) using 1
+          (v := n) (by simp [state, Turing.Store.set, h₁, h₂]) using 1
         clear hPA defined start invariant ih hsub hloc htgt first second
         funext i
         by_cases hs : i = src <;> by_cases ha : i = dst₁ <;> by_cases hb : i = dst₂ <;>
-          simp_all only [state, Turing.RegisterMachine.write, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
+          simp_all only [state, Turing.Store.set, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]
       have inc₁ : SubExecA registerDAG (fun _ => .halt) A (.leaf (.inc dst₁)) (state n a b) .norm
           (state n (succA A a) b) := by
         convert subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst₁ (state n a b) using 1
@@ -286,15 +285,15 @@ theorem subExecA_copyTwo (src dst₁ dst₂ : Fin registerCount)
         funext i
         by_cases hi : i = dst₁
         · subst i
-          simp only [state, Turing.RegisterMachine.write, ite_eq_right h₃, ite_true]
-        · simp only [state, Turing.RegisterMachine.write, ite_eq_right hi]
+          simp only [state, Turing.Store.set, ite_eq_right h₃, ite_true]
+        · simp only [state, Turing.Store.set, ite_eq_right hi]
       have inc₂ : SubExecA registerDAG (fun _ => .halt) A (.leaf (.incContinue dst₂ 2)) (state n (succA A a) b) (.cont 2)
           (state n (succA A a) (succA A b)) := by
         convert subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA dst₂ 2 (state n (succA A a) b) using 1
         funext i
-        by_cases hi : i = dst₂ <;> simp [state, Turing.RegisterMachine.write, hi]
+        by_cases hi : i = dst₂ <;> simp [state, Turing.Store.set, hi]
       have next := ih (succA A a) (succA A b)
-      simp only [pa_succ_add hPA, ← pa_add_succ hPA] at next
+      simp only [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at next
       exact subReachesRegsA_trans hPA
         (subReachesRegsA_nodeLoop hPA dec (subExecA_nodeSeqContEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA inc₁ inc₂) hsub hloc) next
   simpa only [start] using run (regs src) (regs dst₁) (regs dst₂)
@@ -412,7 +411,7 @@ theorem dagNd_6_runsA (np t w a d s2 pl : A) :
       exact subReachesRegsA_trans hPA hloop ih
   constructor
   · rintro rfl
-    simpa only [pa_add_zero hPA] using hle_case h (zeroA A)
+    simpa only [(basicLaws_of_model hPA).add_zero] using hle_case h (zeroA A)
   · intro hne
     rcases pa_lt_trichotomy hPA h s1 with hlt | heq | hgt
     · rcases hlt with ⟨d1, hd1⟩
@@ -604,7 +603,7 @@ theorem dagNd_23_leA (np t a d_r h pl : A) :
   · simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at hmain
     exact hmain hle
   · intro cs _
-    rw [pa_sub_zero hPA, pa_add_zero hPA]
+    rw [pa_sub_zero hPA, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (root := registerDAG) (subExecA_decZero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA ⟨2, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih cs hle'
@@ -614,7 +613,7 @@ theorem dagNd_23_leA (np t a d_r h pl : A) :
     · rw [hzc] at hlt_c; exact absurd hlt_c (pa_not_lt_zero hPA _)
     · have hle'' : leA A m c'' := by
         rcases hle' with ⟨d', hd'⟩
-        exact ⟨d', pa_succ_inj hPA (by rw [← pa_succ_add hPA, hd', hc''])⟩
+        exact ⟨d', (basicLaws_of_model hPA).succ_inj (by rw [← pa_succ_add hPA, hd', hc''])⟩
       have hdec2 :
         SubExecA registerDAG (fun _ => .halt) A registerNode_14 (registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
           (registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
@@ -635,7 +634,7 @@ theorem dagNd_23_leA (np t a d_r h pl : A) :
           rw [pa_succ_add hPA, pa_add_sub_of_le hle'']
         exact pa_sub_eq_of_add_eq hPA hs1
       have hadd_eq : addA A (succA A (cSndA A cs)) m = addA A (cSndA A cs) (succA A m) := by
-        rw [pa_succ_add hPA, pa_add_succ hPA]
+        rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
       rw [hsub_eq, ← hadd_eq]
       exact subReachesRegsA_trans hPA hloop ih'
 
@@ -690,8 +689,8 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     exact hmain hnext'
   · intro u hnx
     have hadd_eq : addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1)) = succA A (cSndA A u) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     have hdec2 : SubExecA registerDAG (fun _ => .halt) A registerNode_14
         (registers np t (addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1))) a d_r h (zeroA A)
           (cFstA A u) pl) .norm
@@ -702,15 +701,15 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
       exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
     have h23 := dagNd_22_step_zeroA hPA np t (cSndA A u) a d_r h (cFstA A u) pl
     have hsuc_eq : succA A (cFstA A u) = addA A (addA A (zeroA A) (cFstA A u)) (ofNatA A 1) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     rw [hsuc_eq] at h23
     have hloop := subReachesRegsA_nodeLoop hPA hdec2 h23 hsub hloc
     exact subReachesRegsA_trans hPA hloop hnx
   · intro m ih u hnx
     have hadd_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
         succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))) := by
-      rw [pa_succ_add hPA, pa_add_succ hPA]
+      rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
     have hdec2 : SubExecA registerDAG (fun _ => .halt) A registerNode_14
         (registers np t (addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1))) a d_r h (succA A m)
           (cFstA A u) pl) .norm
@@ -726,7 +725,7 @@ theorem dagNd_23_step_diag_reachesA (np t a d_r h pl : A)
     have hloop := subReachesRegsA_nodeLoop hPA hdec2 h23 hsub hloc
     let u' := cPairA A (succA A (cFstA A u)) (cSndA A u)
     have hcs' : addA A m (succA A (cFstA A u)) = addA A (succA A m) (cFstA A u) := by
-      rw [pa_add_succ hPA, pa_succ_add hPA]
+      rw [(basicLaws_of_model hPA).add_succ, pa_succ_add hPA]
     have ih' := ih u' (by
       simp only [u', cFstA, cSndA, pa_cUnpair_cPair hPA] at hnx hcs' ⊢
       rw [hcs']
@@ -768,8 +767,8 @@ theorem dagNd_23_diagA (np t a d_r h pl : A) (w : A) :
   have hmain := (pa_induction hPA hP ?_ ?_) (addA A x y) (zeroA A) (pa_zero_add hPA _)
   · simpa [pa_tri_zero hPA, pa_sub_zero hPA, hxy] using hmain
   · intro d hd
-    rw [pa_add_zero hPA] at hd
-    rw [hd, pa_sub_eq_of_add_eq hPA (pa_add_zero hPA (triA A (addA A x y))), pa_zero_add hPA]
+    rw [(basicLaws_of_model hPA).add_zero] at hd
+    rw [hd, pa_sub_eq_of_add_eq hPA ((basicLaws_of_model hPA).add_zero (triA A (addA A x y))), pa_zero_add hPA]
     have hle : leA A y (addA A x y) := ⟨x, by rw [pa_add_comm hPA]⟩
     have h24le := dagNd_23_leA hPA np t a d_r h pl y (addA A x y) (zeroA A) hle
     have hsub_xy : subA A (addA A x y) y = x := pa_sub_eq_of_add_eq hPA (pa_add_comm hPA y x)
@@ -777,7 +776,7 @@ theorem dagNd_23_diagA (np t a d_r h pl : A) (w : A) :
     exact subReachesRegsA_of_subExecA hPA h24le hsub hloc htgt
   · intro m ih d hd
     have hd_succ : addA A (succA A d) m = addA A x y := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hd
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hd
     have hle_succ : leA A (succA A d) (addA A x y) := ⟨m, hd_succ⟩
     have htri_le : leA A (triA A (succA A d)) (triA A (addA A x y)) := pa_tri_mono hPA hle_succ
     let rem := subA A (triA A (addA A x y)) (triA A (succA A d))
@@ -789,15 +788,15 @@ theorem dagNd_23_diagA (np t a d_r h pl : A) (w : A) :
     have hk_eq : addA A (subA A (triA A (addA A x y)) (triA A d)) y =
         addA A (addA A rem y) (addA A d (ofNatA A 1)) := by
       have hsuc : succA A d = addA A d (ofNatA A 1) := by
-        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
+        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
       rw [hsub_d, hsuc, pa_add_assoc hPA, pa_add_comm hPA (addA A d (ofNatA A 1)) (addA A rem y)]
     have hih : SubReachesRegsA A k₀ tgt
         (registers np t (addA A rem y) a d_r h (addA A (addA A d (zeroA A)) (ofNatA A 1))
           (zeroA A) pl)
         (registers np t (zeroA A) a d_r h x y pl) := by
       have hs1 : addA A (addA A d (zeroA A)) (ofNatA A 1) = succA A d := by
-        rw [pa_add_zero hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-          pa_add_zero hPA]
+        rw [(basicLaws_of_model hPA).add_zero, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+          (basicLaws_of_model hPA).add_zero]
       rw [hs1]
       exact ih (succA A d) hd_succ
     rw [hk_eq]

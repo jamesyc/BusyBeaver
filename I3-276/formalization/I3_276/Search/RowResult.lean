@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.RowRun
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search.RowPaths
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
-open Turing.Equations.Guarded.Templates (Instruction substituteInstruction)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction substituteInstruction)
 open Turing.Equational.SearchProgram (Scratch FrontBounds scanMatch markedIf wordEffect wordEffect_append markedIf_and)
 open Enumeration (Choice)
 

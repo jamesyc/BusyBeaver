@@ -34,8 +34,8 @@ theorem choice (env : Nat → V) (family : V) (nonempty : ∀ a, E a family → 
   change UncheckedSetFormula.holds E p 0 env (env 0) at own
   simp (disch := omega) only [p, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_implies, UncheckedSetFormula.holds_eachIn,
     UncheckedSetFormula.holds_someIn, UncheckedSetFormula.holds_eq, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
-    UncheckedSetFormula.holds_functionOn, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_mem, UncheckedSetFormula.assign_here,
-    UncheckedSetFormula.assign_earlier, and_true] at own
+    UncheckedSetFormula.holds_functionOn, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_mem, Turing.Store.get_set,
+    Turing.Store.get_set_other, and_true] at own
   obtain ⟨f, hf, value⟩ := own family nonempty
   exact ⟨f,hf,fun x y hx hy => value x hx y hy⟩
 

@@ -1,8 +1,7 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.FromFamily
 public import Turing.Theory.I0.Iteration.InverseReflection.Reserve
-import all Turing.Theory.I0.Iteration.InverseReflection.Reserve
-import all Turing.Theory.I0.Iteration.InverseReflection.Theta
+public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
 

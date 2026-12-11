@@ -4,7 +4,7 @@ public import Turing.Calibration.Ground.GroundCongruence
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
@@ -75,7 +75,7 @@ private theorem application_map {n : Nat} (symbol : FunctionSymbol n) (args : Fi
     groundClass (application symbol args) = quotientApplication symbol (groundClass ∘ args) :=
   (quotientApplication_class symbol args).symm
 
-theorem eval_quotient {V : Type} (args : V → GroundTerm M) (t : Turing.Equations.Term V) :
+theorem eval_quotient {V : Type} (args : V → GroundTerm M) (t : Turing.Calculus.RelationEquations.Term V) :
     quotientAlgebra.eval (groundClass ∘ args) t = groundClass (groundAlgebra.eval args t) := by
   induction t <;> simp only [Algebra.eval,Function.comp_apply, *] <;> try rfl
   all_goals

@@ -9,7 +9,6 @@ calculus. The roundtrip is proved inside the named natural deduction system. -/
 @[expose] public section
 namespace Turing.Calculus.CGB2.Named.Debruijn
 open Turing.ClassicalProof.Named
-open Turing.Calculus.CGB2.Primitive (updateEnv)
 
 def namedHeight : FOFormula → Nat
   | .bot | .eq _ _ | .mem _ _ => 0
@@ -33,7 +32,7 @@ def canonical (σ : Nat → Nat) : FOFormula → FOFormula
   | .eq x y => .eq (σ x) (σ y)
   | .mem x y => .mem (σ x) (σ y)
   | .imp p q => .imp (canonical σ p) (canonical σ q)
-  | .all x p => .all (namedHeight p) (canonical (updateEnv σ x (namedHeight p)) p)
+  | .all x p => .all (namedHeight p) (canonical (Turing.Store.set σ x (namedHeight p)) p)
 
 @[simp] theorem height_lower (p : FOFormula) (σ : Nat → Nat) :
     height (lower σ p) = namedHeight p := by
@@ -48,7 +47,7 @@ theorem encode_lower (p : FOFormula) (ρ σ : Nat → Nat) :
     simp only [lower, encode, height_lower, canonical, ih]
     congr 2
     funext y
-    by_cases same : y = x <;> simp [Turing.Logic.Membership.pushValue, updateEnv, same]
+    by_cases same : y = x <;> simp [Turing.Logic.Membership.pushValue, Turing.Store.set, same]
 
 @[simp] theorem namedHeight_subst (p : FOFormula) (x y : Nat) :
     namedHeight (p.subst x y) = namedHeight p := by
@@ -81,7 +80,7 @@ theorem canonical_subst (p : FOFormula) (σ : Nat → Nat) (x y : Nat)
     congr 2
     funext a
     by_cases ax : a = x <;> by_cases az : a = z <;>
-      simp_all [updateEnv]
+      simp_all [Turing.Store.set]
 
 def Clean : FOFormula → Prop
   | .bot | .eq _ _ | .mem _ _ => True
@@ -150,10 +149,10 @@ theorem canonical_equivalent {Ax : FOFormula → Prop} (p : FOFormula) (clean : 
         (p.subst x b) (clean_subst clean.2 x b) lowerHigh rfl
       have rename := ND.alphaRename_nil (Ax := Ax) clean.1 fresh
       have nested := ND.allCongr_nil (x := b) inner
-      have same : canonical id (p.subst x b) = canonical (updateEnv id x b) p := by
+      have same : canonical id (p.subst x b) = canonical (Turing.Store.set id x b) p := by
         exact canonical_subst p id x b clean.1
           (FOFormula.hasBound_eq_false_of_usesVar fresh)
-      change ND Ax [] (.iff (.all x p) (.all b (canonical (updateEnv id x b) p)))
+      change ND Ax [] (.iff (.all x p) (.all b (canonical (Turing.Store.set id x b) p)))
       rw [← same]
       exact ND.iffTrans rename nested
 

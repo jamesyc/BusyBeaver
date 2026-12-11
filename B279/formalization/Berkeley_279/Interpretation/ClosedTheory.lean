@@ -53,7 +53,7 @@ theorem certificate_of_proof {p : FOFormula} (proof : ND Axiom [] p) :
 theorem compiles_of_internal_certificate {p : A}
     (proof : CProofA A (((closedMatrices.map toCGB2).reverse.map (ofNatA A)).foldr (cIA A) p)) :
     Compiles (Source.extraAxiomsA (A := A)) (swA A hPA p) := by
-  apply compiles_certificate_prefix hPA (Source.first_noncollisionA hPA) _ (proof := proof)
+  apply compiles_certificate_prefix hPA (Source.resetA hPA) _ (proof := proof)
   intro formula present
   obtain ⟨code, hcode, rfl⟩ := List.mem_map.mp present
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hcode)

@@ -20,13 +20,13 @@ section DivPairBeta
 
 /-- Relational specification of Euclidean division `a = b * q + r ∧ r < b` (with `q = 0, r = a` for
 `b = 0`). -/
-def divModSpec (A : Type) [L_arith.Structure A] (a b q r : A) : Prop :=
+def divModSpec (A : Type*) [L_arith.Structure A] (a b q r : A) : Prop :=
   (b = zeroA A ∧ q = zeroA A ∧ r = a) ∨
   (b ≠ zeroA A ∧ a = addA A (mulA A b q) r ∧ ltA A r b)
 
 section DivModPA
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 private theorem pa_one_le_of_ne_zero {x : A} (hx : x ≠ zeroA A) : leA A (ofNatA A 1) x := by
@@ -50,7 +50,7 @@ theorem pa_divMod_exists (a b : A) : ∃ q r : A, divModSpec A a b q r := by
         (DefinableFun1.comp (DefinableFun1.mul_left b) DefinableFun1.succ)
     have hex : ∃ q : A, P q := by
       refine ⟨a, ?_⟩
-      have h1 : ltA A a (succA A a) := ⟨zeroA A, by rw [pa_add_succ hPA, pa_add_zero hPA]⟩
+      have h1 : ltA A a (succA A a) := ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
       have h2 : leA A (succA A a) (mulA A b (succA A a)) := pa_le_mul_of_ne_zero hPA hb
       rcases (pa_lt_iff_le_and_ne hPA).mp h1 with ⟨hle, hne⟩
       have hle' := pa_le_trans hPA hle h2
@@ -59,9 +59,9 @@ theorem pa_divMod_exists (a b : A) : ∃ q r : A, divModSpec A a b q r := by
     rcases pa_least_number hPA hP hex with ⟨q, hq, hmin⟩
     have hle : leA A (mulA A b q) a := by
       rcases pa_cases hPA q with rfl | ⟨q₀, rfl⟩
-      · rw [pa_mul_zero hPA]; exact pa_zero_le hPA a
+      · rw [(basicLaws_of_model hPA).mul_zero]; exact pa_zero_le hPA a
       · have hnot : ¬ ltA A a (mulA A b (succA A q₀)) :=
-          hmin q₀ ⟨zeroA A, by rw [pa_add_succ hPA, pa_add_zero hPA]⟩
+          hmin q₀ ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
         rcases pa_le_total hPA (mulA A b (succA A q₀)) a with hle' | hlt'
         · exact hle'
         · by_cases heq : a = mulA A b (succA A q₀)
@@ -69,7 +69,7 @@ theorem pa_divMod_exists (a b : A) : ∃ q r : A, divModSpec A a b q r := by
           · exact False.elim (hnot ((pa_lt_iff_le_and_ne hPA).mpr ⟨hlt', heq⟩))
     rcases hle with ⟨r, hr⟩
     refine ⟨q, r, Or.inr ⟨hb, hr.symm, ?_⟩⟩
-    dsimp only [P] at hq; rw [← hr, pa_mul_succ hPA] at hq
+    dsimp only [P] at hq; rw [← hr, (basicLaws_of_model hPA).mul_succ] at hq
     rcases hq with ⟨w, hw⟩
     rw [pa_add_assoc hPA] at hw
     have hw' := pa_add_left_cancel hPA hw
@@ -79,7 +79,7 @@ private theorem pa_lt_of_lt_of_le {x y z : A} (hxy : ltA A x y) (hyz : leA A y z
   rcases hxy with ⟨d, hd⟩
   rcases hyz with ⟨e, he⟩
   refine ⟨addA A d e, ?_⟩
-  rw [← he, ← hd, pa_add_assoc hPA, pa_succ_add hPA, pa_add_succ hPA]
+  rw [← he, ← hd, pa_add_assoc hPA, pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
 
 theorem pa_divMod_uniq {a b q₁ r₁ q₂ r₂ : A}
     (h1 : divModSpec A a b q₁ r₁) (h2 : divModSpec A a b q₂ r₂) : q₁ = q₂ ∧ r₁ = r₂ := by
@@ -88,14 +88,14 @@ theorem pa_divMod_uniq {a b q₁ r₁ q₂ r₂ : A}
       a = addA A (mulA A b x₂) y₂ → ltA A x₁ x₂ → False := by
     intro x₁ y₁ x₂ y₂ he1 hy1 he2 ⟨d, hd⟩
     have hle1 : leA A (succA A x₁) x₂ :=
-      ⟨d, by rw [← hd, pa_add_succ hPA, ← pa_succ_add hPA]⟩
+      ⟨d, by rw [← hd, (basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA]⟩
     have hmul : leA A (mulA A b (succA A x₁)) (mulA A b x₂) := by
       rw [pa_mul_comm hPA b (succA A x₁), pa_mul_comm hPA b x₂]
       exact pa_le_mul_right hPA b hle1
     have hlt1 : ltA A a (mulA A b (succA A x₁)) := by
       rcases hy1 with ⟨w, hw⟩
       refine ⟨w, ?_⟩
-      rw [he1, pa_mul_succ hPA, pa_add_assoc hPA, hw]
+      rw [he1, (basicLaws_of_model hPA).mul_succ, pa_add_assoc hPA, hw]
     have hle2 : leA A (mulA A b x₂) a := ⟨y₂, he2.symm⟩
     have hself : ltA A a a :=
       pa_lt_of_lt_of_le hPA hlt1 (pa_le_trans hPA hmul hle2)
@@ -121,33 +121,33 @@ section ClassicalOps
 
 open Classical in
 /-- Truncated Euclidean quotient in any `L_arith`-structure (`0` when `b = 0`). -/
-noncomputable def divA (A : Type) [L_arith.Structure A] (a b : A) : A :=
+noncomputable def divA (A : Type*) [L_arith.Structure A] (a b : A) : A :=
   if h : ∃ q r : A, divModSpec A a b q r then Classical.choose h else zeroA A
 
 open Classical in
 /-- Truncated Euclidean remainder in any `L_arith`-structure (`a` when `b = 0`). -/
-noncomputable def modA (A : Type) [L_arith.Structure A] (a b : A) : A :=
+noncomputable def modA (A : Type*) [L_arith.Structure A] (a b : A) : A :=
   if h : ∃ q r : A,
     divModSpec A a b q r then Classical.choose (Classical.choose_spec h) else zeroA A
 
 open Classical in
 /-- Truncated subtraction in any `L_arith`-structure (`a - b`, or `0` if `a < b`). -/
-noncomputable def subA (A : Type) [L_arith.Structure A] (a b : A) : A :=
+noncomputable def subA (A : Type*) [L_arith.Structure A] (a b : A) : A :=
   if h : ∃ d : A, addA A b d = a then Classical.choose h else zeroA A
 
 end ClassicalOps
 
 /-- Divisibility relation `d ∣ x` in any `L_arith`-structure. -/
-def dvdA (A : Type) [L_arith.Structure A] (d x : A) : Prop :=
+def dvdA (A : Type*) [L_arith.Structure A] (d x : A) : Prop :=
   ∃ q : A, mulA A d q = x
 
 /-- Coprimality `gcd(x, y) = 1` in any `L_arith`-structure. -/
-def coprimeA (A : Type) [L_arith.Structure A] (x y : A) : Prop :=
+def coprimeA (A : Type*) [L_arith.Structure A] (x y : A) : Prop :=
   ∀ d : A, dvdA A d x → dvdA A d y → d = ofNatA A 1
 
 section DivModOps
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_divModSpec_div_mod (a b : A) : divModSpec A a b (divA A a b) (modA A a b) := by
@@ -178,7 +178,7 @@ theorem pa_mod_lt (a b : A) (hb : b ≠ zeroA A) : ltA A (modA A a b) b := by
 
 theorem pa_div_mul_cancel_left {q b : A} (hb : b ≠ zeroA A) :
     divA A (mulA A b q) b = q :=
-  (pa_divMod_of_spec hPA (Or.inr ⟨hb, (pa_add_zero hPA _).symm,
+  (pa_divMod_of_spec hPA (Or.inr ⟨hb, ((basicLaws_of_model hPA).add_zero _).symm,
     (by
       rcases pa_cases hPA b with rfl | ⟨b', rfl⟩
       · exact False.elim (hb rfl)
@@ -214,8 +214,8 @@ theorem pa_sub_lt_self {a b : A} (hba : leA A b a) (hb0 : ltA A (zeroA A) b) :
   exact pa_add_sub_of_le hba
 
 theorem pa_dvd_refl (x : A) :
-    dvdA A x x := ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, pa_mul_succ hPA,
-    pa_mul_zero hPA, pa_zero_add hPA]⟩
+    dvdA A x x := ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).mul_succ,
+    (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA]⟩
 
 theorem pa_dvd_trans {x y z : A} (h1 : dvdA A x y) (h2 : dvdA A y z) : dvdA A x z := by
   rcases h1 with ⟨q1, rfl⟩
@@ -245,12 +245,12 @@ theorem pa_dvd_add_cancel {d x y : A} (hx : dvdA A d x) (hxy : dvdA A d (addA A 
       · exact h
       · rcases h with ⟨e, he⟩
         rw [← he, pa_mul_add hPA, pa_add_assoc hPA] at hq2
-        have h0 := pa_add_left_cancel hPA (hq2.symm.trans (pa_add_zero hPA _).symm)
+        have h0 := pa_add_left_cancel hPA (hq2.symm.trans ((basicLaws_of_model hPA).add_zero _).symm)
         have he0 := (pa_add_eq_zero_iff hPA).mp h0
         have heq0 : mulA A d e = zeroA A := he0.1
         rcases (pa_mul_eq_zero_iff hPA).mp heq0 with hdz | hez
         · exact False.elim (hd hdz)
-        · subst hez; rw [pa_add_zero hPA] at he; rw [he]; exact pa_le_refl hPA _
+        · subst hez; rw [(basicLaws_of_model hPA).add_zero] at he; rw [he]; exact pa_le_refl hPA _
     rcases hle with ⟨k, rfl⟩
     rw [pa_mul_add hPA] at hq2
     exact ⟨k, pa_add_left_cancel hPA hq2⟩
@@ -259,22 +259,22 @@ theorem pa_dvd_one_iff {d : A} : dvdA A d (ofNatA A 1) ↔ d = ofNatA A 1 := by
   constructor
   · rintro ⟨q, hq⟩
     rcases pa_cases hPA d with rfl | ⟨d0, rfl⟩
-    · rw [pa_zero_mul hPA] at hq; exact False.elim (pa_succ_ne_zero hPA _ hq.symm)
+    · rw [pa_zero_mul hPA] at hq; exact False.elim ((basicLaws_of_model hPA).succ_ne_zero _ hq.symm)
     · rcases pa_cases hPA q with rfl | ⟨q0, rfl⟩
-      · rw [pa_mul_zero hPA] at hq; exact False.elim (pa_succ_ne_zero hPA _ hq.symm)
-      · rw [pa_mul_succ hPA, pa_add_succ hPA] at hq
-        have h0 := pa_succ_inj hPA hq
+      · rw [(basicLaws_of_model hPA).mul_zero] at hq; exact False.elim ((basicLaws_of_model hPA).succ_ne_zero _ hq.symm)
+      · rw [(basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).add_succ] at hq
+        have h0 := (basicLaws_of_model hPA).succ_inj hq
         have h0' := (pa_add_eq_zero_iff hPA).mp h0
         rw [h0'.2]; rfl
   · rintro rfl; exact pa_dvd_refl hPA _
 
 theorem pa_mod_eq_of_lt {a b : A} (h : ltA A a b) : modA A a b = a := by
   have hb : b ≠ zeroA A := fun hb0 => pa_not_lt_zero hPA a (hb0 ▸ h)
-  exact (pa_divMod_of_spec hPA (Or.inr ⟨hb, by rw [pa_mul_zero hPA, pa_zero_add hPA], h⟩)).2
+  exact (pa_divMod_of_spec hPA (Or.inr ⟨hb, by rw [(basicLaws_of_model hPA).mul_zero, pa_zero_add hPA], h⟩)).2
 
 theorem pa_mod_add_mul_right (a k b : A) : modA A (addA A a (mulA A k b)) b = modA A a b := by
   by_cases hb : b = zeroA A
-  · subst hb; simp [pa_mod_zero hPA, pa_mul_zero hPA, pa_add_zero hPA]
+  · subst hb; simp [pa_mod_zero hPA, (basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).add_zero]
   · have hspec := pa_div_add_mod hPA a b hb
     have hlt := pa_mod_lt hPA a b hb
     refine (pa_divMod_of_spec hPA (q := addA A (divA A a b) k) (r := modA A a b) (Or.inr ⟨hb, ?_,
@@ -390,16 +390,16 @@ end DivModOps
 section ClassicalCantor
 
 /-- Triangular number `n * (n + 1) / 2` in any `L_arith`-structure. -/
-noncomputable def triA (A : Type) [L_arith.Structure A] (n : A) : A :=
+noncomputable def triA (A : Type*) [L_arith.Structure A] (n : A) : A :=
   divA A (mulA A n (succA A n)) (ofNatA A 2)
 
 /-- Cantor pairing `cPairA A x y = tri (x + y) + x`. -/
-noncomputable def cPairA (A : Type) [L_arith.Structure A] (x y : A) : A :=
+noncomputable def cPairA (A : Type*) [L_arith.Structure A] (x y : A) : A :=
   addA A (triA A (addA A x y)) x
 
 open Classical in
 /-- Cantor unpairing `(x, y)` in any `L_arith`-structure. -/
-noncomputable def cUnpairA (A : Type) [L_arith.Structure A] (z : A) : A × A :=
+noncomputable def cUnpairA (A : Type*) [L_arith.Structure A] (z : A) : A × A :=
   let s : A :=
     if h : ∃ t : A, ltA A z (triA A (succA A t)) ∧
         ∀ u : A, ltA A u t → ¬ ltA A z (triA A (succA A u))
@@ -407,14 +407,14 @@ noncomputable def cUnpairA (A : Type) [L_arith.Structure A] (z : A) : A × A :=
   let x := subA A z (triA A s)
   (x, subA A s x)
 
-noncomputable def cFstA (A : Type) [L_arith.Structure A] (z : A) : A := (cUnpairA A z).1
-noncomputable def cSndA (A : Type) [L_arith.Structure A] (z : A) : A := (cUnpairA A z).2
+noncomputable def cFstA (A : Type*) [L_arith.Structure A] (z : A) : A := (cUnpairA A z).1
+noncomputable def cSndA (A : Type*) [L_arith.Structure A] (z : A) : A := (cUnpairA A z).2
 
 end ClassicalCantor
 
 section CantorPA
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_definableFun1_tri : DefinableFun1 A (triA A) :=
@@ -501,14 +501,14 @@ theorem pa_even_mul_succ (n : A) : ∃ t : A, mulA A n (succA A n) = mulA A (ofN
       ⟨0, Fin.elim0, eqFA (tMul (bvarA 0) (tSucc (bvarA 0))) (tMul (numTerm 2) (bvarA 1)),
         fun n t => by simp [eqFA, BoundedFormula.realize_bdEqual, bvarA, Term.realize_var,
           realize_tMul, realize_tSucc, realize_numTerm, snoc_apply']⟩
-  · exact ⟨zeroA A, by rw [pa_zero_mul hPA, pa_mul_zero hPA]⟩
+  · exact ⟨zeroA A, by rw [pa_zero_mul hPA, (basicLaws_of_model hPA).mul_zero]⟩
   · rintro m ⟨t, ht⟩
     refine ⟨addA A t (succA A m), ?_⟩
     have h2 : ofNatA A 2 = succA A (succA A (zeroA A)) := rfl
     have h2m : mulA A (ofNatA A 2) (succA A m) = addA A (succA A m) (succA A m) := by
       rw [h2, pa_succ_mul hPA, pa_succ_mul hPA, pa_zero_mul hPA, pa_zero_add hPA]
     calc mulA A (succA A m) (succA A (succA A m))
-        = addA A (mulA A (succA A m) (succA A m)) (succA A m) := pa_mul_succ hPA _ _
+        = addA A (mulA A (succA A m) (succA A m)) (succA A m) := (basicLaws_of_model hPA).mul_succ _ _
       _ = addA A (addA A (mulA A m (succA A m)) (succA A m)) (succA A m) := by
             rw [pa_succ_mul hPA]
       _ = addA A (mulA A m (succA A m)) (addA A (succA A m) (succA A m)) := by
@@ -519,13 +519,13 @@ theorem pa_even_mul_succ (n : A) : ∃ t : A, mulA A n (succA A n) = mulA A (ofN
 
 theorem pa_mul_two_tri (n : A) : mulA A (ofNatA A 2) (triA A n) = mulA A n (succA A n) := by
   rcases pa_even_mul_succ hPA n with ⟨t, ht⟩
-  have h2ne : ofNatA A 2 ≠ zeroA A := pa_succ_ne_zero hPA _
+  have h2ne : ofNatA A 2 ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero _
   have hdiv : divA A (mulA A n (succA A n)) (ofNatA A 2) = t := by
     rw [ht]; exact pa_div_mul_cancel_left hPA h2ne
   rw [triA, hdiv, ht]
 
 theorem pa_tri_zero : triA A (zeroA A) = zeroA A := by
-  have h2ne : ofNatA A 2 ≠ zeroA A := pa_succ_ne_zero hPA _
+  have h2ne : ofNatA A 2 ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero _
   have h := pa_mul_two_tri hPA (zeroA A)
   rw [pa_zero_mul hPA] at h
   rcases (pa_mul_eq_zero_iff hPA).mp h with h2z | htz
@@ -533,7 +533,7 @@ theorem pa_tri_zero : triA A (zeroA A) = zeroA A := by
   · exact htz
 
 theorem pa_tri_succ (n : A) : triA A (succA A n) = addA A (triA A n) (succA A n) := by
-  have h2ne : ofNatA A 2 ≠ zeroA A := pa_succ_ne_zero hPA _
+  have h2ne : ofNatA A 2 ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero _
   have h1 := pa_mul_two_tri hPA (succA A n)
   have h2 : mulA A (ofNatA A 2) (addA A (triA A n) (succA A n)) =
       mulA A (succA A n) (succA A (succA A n)) := by
@@ -546,7 +546,7 @@ theorem pa_tri_succ (n : A) : triA A (succA A n) = addA A (triA A n) (succA A n)
             rw [pa_add_assoc hPA]
       _ = addA A (mulA A (succA A n) (succA A n)) (succA A n) := by
             rw [← pa_succ_mul hPA]
-      _ = mulA A (succA A n) (succA A (succA A n)) := (pa_mul_succ hPA _ _).symm
+      _ = mulA A (succA A n) (succA A (succA A n)) := ((basicLaws_of_model hPA).mul_succ _ _).symm
   have hmul := h1.trans h2.symm
   -- Cancel `ofNatA A 2` via `divA _ 2`:
   have hdiv := congrArg (fun x => divA A x (ofNatA A 2)) hmul
@@ -554,7 +554,7 @@ theorem pa_tri_succ (n : A) : triA A (succA A n) = addA A (triA A n) (succA A n)
 
 theorem pa_lt_tri_succ (n : A) : ltA A n (triA A (succA A n)) := by
   refine ⟨triA A n, ?_⟩
-  rw [pa_tri_succ hPA, pa_add_comm hPA (triA A n) (succA A n), pa_add_succ hPA, ← pa_succ_add hPA]
+  rw [pa_tri_succ hPA, pa_add_comm hPA (triA A n) (succA A n), (basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA]
 
 theorem pa_tri_mono {m n : A} (h : leA A m n) : leA A (triA A m) (triA A n) := by
   rcases h with ⟨d, rfl⟩
@@ -562,9 +562,9 @@ theorem pa_tri_mono {m n : A} (h : leA A m n) : leA A (triA A m) (triA A n) := b
     refine pa_induction hPA ?_ ?_ ?_
     · exact Definable1.comp2 Definable2.le (DefinableFun1.const (triA A m))
         (DefinableFun1.comp (pa_definableFun1_tri hPA) (DefinableFun1.add_left m))
-    · rw [pa_add_zero hPA]; exact pa_le_refl hPA _
+    · rw [(basicLaws_of_model hPA).add_zero]; exact pa_le_refl hPA _
     · intro k ih
-      rw [pa_add_succ hPA, pa_tri_succ hPA]
+      rw [(basicLaws_of_model hPA).add_succ, pa_tri_succ hPA]
       exact pa_le_trans hPA ih ⟨succA A (addA A m k), rfl⟩
   exact hP d
 
@@ -574,7 +574,7 @@ theorem pa_cUnpair_cPair (x y : A) : cUnpairA A (cPairA A x y) = (x, y) := by
   let s₀ := addA A x y
   have hz_lt : ltA A z (triA A (succA A s₀)) := by
     rw [pa_tri_succ hPA]
-    have hlt_xy : ltA A x (succA A s₀) := ⟨y, by rw [pa_add_succ hPA]⟩
+    have hlt_xy : ltA A x (succA A s₀) := ⟨y, by rw [(basicLaws_of_model hPA).add_succ]⟩
     rcases hlt_xy with ⟨w, hw⟩
     refine ⟨w, ?_⟩
     dsimp only [z, cPairA]
@@ -591,7 +591,7 @@ theorem pa_cUnpair_cPair (x y : A) : cUnpairA A (cPairA A x y) = (x, y) := by
     rcases pa_lt_trichotomy hPA s s₀ with hlt | h_eq | hgt
     · -- `s < s₀` ⇒ `s + 1 ≤ s₀` ⇒ `triA (s+1) ≤ triA s₀ ≤ z`, contradicting `z < triA (s+1)`
       rcases hlt with ⟨d, hd⟩
-      have hle1 : leA A (succA A s) s₀ := ⟨d, by rw [← hd, pa_add_succ hPA, ← pa_succ_add hPA]⟩
+      have hle1 : leA A (succA A s) s₀ := ⟨d, by rw [← hd, (basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA]⟩
       have hle2 : leA A (triA A (succA A s)) (triA A s₀) := pa_tri_mono hPA hle1
       have hle3 : leA A (triA A s₀) z := ⟨x, rfl⟩
       have hself : ltA A z z := pa_lt_of_lt_of_le hPA hs_spec.1 (pa_le_trans hPA hle2 hle3)
@@ -625,7 +625,7 @@ theorem pa_cPair_cUnpair (z : A) : cPairA A (cFstA A z) (cSndA A z) = z := by
   have htri_le : leA A (triA A s) z := by
     rcases pa_cases hPA s with hs0 | ⟨s', hs'⟩
     · rw [hs0, pa_tri_zero hPA]; exact pa_zero_le hPA z
-    · have hlt' : ltA A s' s := ⟨zeroA A, by rw [hs', pa_add_succ hPA, pa_add_zero hPA]⟩
+    · have hlt' : ltA A s' s := ⟨zeroA A, by rw [hs', (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
       have hnot : ¬ ltA A z (triA A s) := by simpa only [← hs'] using hs_spec.2 s' hlt'
       rcases pa_le_total hPA (triA A s) z with hle | hlt
       · exact hle
@@ -738,7 +738,7 @@ theorem pa_cSnd_le (z : A) : leA A (cSndA A z) z := by
   by_cases hz0 : z = zeroA A
   · subst hz0
     have h0 : cPairA A (zeroA A) (zeroA A) = zeroA A := by
-      simp [cPairA, pa_add_zero hPA, pa_tri_zero hPA]
+      simp [cPairA, (basicLaws_of_model hPA).add_zero, pa_tri_zero hPA]
     have hs0 := (congrArg (fun t => (cUnpairA A t).2) h0).symm
     rw [pa_cUnpair_cPair hPA] at hs0
     change cSndA A (zeroA A) = zeroA A at hs0
@@ -749,14 +749,14 @@ theorem pa_cSnd_le (z : A) : leA A (cSndA A z) z := by
       rcases pa_cases hPA (addA A (cFstA A z) (cSndA A z)) with hxy0 | ⟨u, hu⟩
       · have he := (pa_add_eq_zero_iff hPA).mp hxy0
         have hc : cPairA A (cFstA A z) (cSndA A z) = zeroA A := by
-          rw [cPairA, hxy0, pa_tri_zero hPA, he.1, pa_add_zero hPA]
+          rw [cPairA, hxy0, pa_tri_zero hPA, he.1, (basicLaws_of_model hPA).add_zero]
         rw [pa_cPair_cUnpair hPA] at hc
         exact False.elim (hz0 hc)
       · have hle_tri : leA A (addA A (cFstA A z) (cSndA A z))
             (triA A (addA A (cFstA A z) (cSndA A z))) := by
           rw [hu]
           rcases pa_lt_tri_succ hPA u with ⟨w, hw⟩
-          exact ⟨w, by rw [pa_succ_add hPA, ← pa_add_succ hPA, hw]⟩
+          exact ⟨w, by rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, hw]⟩
         exact pa_le_trans hPA (pa_le_trans hPA h1 hle_tri) ⟨cFstA A z, rfl⟩
     simpa only [pa_cPair_cUnpair hPA] using htri
 
@@ -764,7 +764,7 @@ end CantorPA
 
 section PairQuantifiers
 
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 theorem Definable2.of_pair (hPA : A ⊨ PA) {R : A → A → Prop}
     (h : Definable1 A (fun w => R (cFstA A w) (cSndA A w))) :
@@ -807,12 +807,12 @@ end PairQuantifiers
 /-! ### Gödel’s β Function -/
 
 /-- Gödel's `β`-function: `betaA A a b i := modA A a (succA A (mulA A (succA A i) b))`. -/
-noncomputable def betaA (A : Type) [L_arith.Structure A] (a b i : A) : A :=
+noncomputable def betaA (A : Type*) [L_arith.Structure A] (a b i : A) : A :=
   modA A a (succA A (mulA A (succA A i) b))
 
 section BetaPA
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_definableFun1_beta {fa fb fi : A → A}
@@ -879,14 +879,14 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
     have ha_eq : a = addA A (mulA A d q) r := pa_div_add_mod hPA a d hd0
     have hr_lt : ltA A r d := pa_mod_lt hPA a d hd0
     by_cases hr0 : r = zeroA A
-    · refine ⟨q, ?_⟩; rw [ha_eq, hr0, pa_add_zero hPA]
+    · refine ⟨q, ?_⟩; rw [ha_eq, hr0, (basicLaws_of_model hPA).add_zero]
     · have hr_pos : ltA A (zeroA A) r := by
         rcases pa_cases hPA r with hr0' | ⟨r', hr'⟩
         · exact False.elim (hr0 hr0')
         · exact ⟨r', by rw [pa_zero_add hPA, hr']⟩
       have hq0 : q ≠ zeroA A := by
         intro hqz
-        rw [hqz, pa_mul_zero hPA, pa_zero_add hPA] at ha_eq
+        rw [hqz, (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA] at ha_eq
         rw [← ha_eq] at hr_lt
         exact pa_lt_irrefl hPA a (pa_lt_of_lt_of_le hPA hr_lt hd_le_a)
       rcases pa_cases hPA q with hqz | ⟨q', hqs⟩
@@ -963,19 +963,19 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
         · exact False.elim (hu rfl)
         · refine ⟨ofNatA A 1, u', ?_⟩
           rw [pa_ofNat_succ, pa_ofNat_zero, pa_succ_mul hPA, pa_zero_mul hPA, pa_zero_add hPA,
-            pa_mul_succ hPA, pa_mul_zero hPA, pa_zero_add hPA, pa_add_succ hPA, pa_add_zero hPA]
+            (basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
       · -- `v = succ (succ v'')` (`v' = succ v''`), and `t ≠ 0` since `t*v = s*u + 1`
         have ht0 : t ≠ zeroA A := by
           intro htz
           rw [htz, pa_zero_mul hPA] at heq
-          exact pa_succ_ne_zero hPA (mulA A s u)
+          exact (basicLaws_of_model hPA).succ_ne_zero (mulA A s u)
             (by
-              rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA] at heq; exact heq)
+              rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero] at heq; exact heq)
         rcases pa_cases hPA t with htz | ⟨t', rfl⟩
         · exact False.elim (ht0 htz)
         · let v' := succA A v''
           have hv1 : mulA A v' (ofNatA A 1) = v' := by
-            rw [pa_ofNat_succ, pa_ofNat_zero, pa_mul_succ hPA, pa_mul_zero hPA, pa_zero_add hPA]
+            rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA]
           refine ⟨mulA A v' s, addA A (mulA A v' t') v'', ?_⟩
           have h1 : addA A (mulA A (mulA A v' s) u) (succA A v') =
               addA A (addA A (mulA A (addA A (mulA A v' t') v'') (succA A v')) (ofNatA A 1))
@@ -984,7 +984,7 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
                 = addA A (mulA A v' (mulA A s u)) (addA A v' (ofNatA A 1)) := by
                     rw [pa_mul_assoc hPA]
                     congr 1
-                    rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA]
+                    rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
               _ = addA A (addA A (mulA A v' (mulA A s u)) v') (ofNatA A 1) := by
                     rw [pa_add_assoc hPA]
               _ = addA A (mulA A v' (addA A (mulA A s u) (ofNatA A 1))) (ofNatA A 1) := by
@@ -996,7 +996,7 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
               _ = addA A (mulA A (succA A (addA A (mulA A v' t') v'')) (succA A v')) (ofNatA A 1) :=
                 by
                     have hmv : mulA A v' (succA A t') = succA A (addA A (mulA A v' t') v'') := by
-                      rw [pa_mul_succ hPA, show v' = succA A v'' from rfl, pa_add_succ hPA]
+                      rw [(basicLaws_of_model hPA).mul_succ, show v' = succA A v'' from rfl, (basicLaws_of_model hPA).add_succ]
                     rw [hmv]
               _ = addA A (addA A (mulA A (addA A (mulA A v' t') v'') (succA A v')) (succA A v'))
                 (ofNatA A 1) := by
@@ -1031,14 +1031,14 @@ private theorem pa_dvd_lcm_le (n M : A) :
       Sum.elim_inr, snoc_apply']
     rfl
   refine pa_induction hPA hP ?_ ?_ n
-  · refine ⟨succA A M, ⟨zeroA A, by rw [pa_add_succ hPA, pa_add_zero hPA]⟩, fun d hdpos hdle => ?_⟩
+  · refine ⟨succA A M, ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩, fun d hdpos hdle => ?_⟩
     have hd0 : d = zeroA A :=
       pa_le_antisymm hPA hdle (pa_zero_le hPA d)
     exact False.elim (pa_not_lt_zero hPA (zeroA A) (hd0 ▸ hdpos))
   · rintro k ⟨B₀, hMB0, hdvd0⟩
     refine ⟨mulA A B₀ (succA A k), ?_, fun d hdpos hdle => ?_⟩
     · have hle : leA A B₀ (mulA A B₀ (succA A k)) := by
-        rw [pa_mul_comm hPA]; exact pa_le_mul_of_ne_zero hPA (pa_succ_ne_zero hPA k)
+        rw [pa_mul_comm hPA]; exact pa_le_mul_of_ne_zero hPA ((basicLaws_of_model hPA).succ_ne_zero k)
       exact pa_lt_of_lt_of_le hPA hMB0 hle
     · rcases (pa_le_succ_iff_le_or_eq hPA).mp hdle with hdk | rfl
       · exact pa_dvd_mul_left hPA d B₀ (succA A k) (hdvd0 d hdpos hdk)
@@ -1079,7 +1079,7 @@ private theorem pa_crt_step {M m a_old y : A}
         _ = addA A (mulA A a_old (addA A (mulA A v₂ M) (ofNatA A 1))) (mulA A y (mulA A u₁ M)) := by
               rw [huv2]
         _ = addA A (addA A (mulA A a_old (mulA A v₂ M)) a_old) (mulA A (mulA A y u₁) M) := by
-              rw [pa_mul_add hPA, pa_ofNat_succ, pa_ofNat_zero, pa_mul_succ hPA, pa_mul_zero hPA,
+              rw [pa_mul_add hPA, pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero,
                 pa_zero_add hPA, pa_mul_assoc hPA y u₁ M]
         _ = addA A a_old (addA A (mulA A (mulA A a_old v₂) M) (mulA A (mulA A y u₁) M)) := by
               rw [pa_add_comm hPA (mulA A a_old (mulA A v₂ M)) a_old, pa_add_assoc hPA,
@@ -1094,7 +1094,7 @@ private theorem pa_crt_step {M m a_old y : A}
         _ = addA A (mulA A (mulA A a_old u₂) m) (mulA A y (addA A (mulA A v₁ m) (ofNatA A 1))) := by
               rw [pa_mul_assoc hPA a_old u₂ m, huv1]
         _ = addA A (mulA A (mulA A a_old u₂) m) (addA A (mulA A (mulA A y v₁) m) y) := by
-              rw [pa_mul_add hPA, pa_ofNat_succ, pa_ofNat_zero, pa_mul_succ hPA, pa_mul_zero hPA,
+              rw [pa_mul_add hPA, pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero,
                 pa_zero_add hPA, pa_mul_assoc hPA y v₁ m]
         _ = addA A y (addA A (mulA A (mulA A a_old u₂) m) (mulA A (mulA A y v₁) m)) := by
               rw [pa_add_comm hPA (mulA A (mulA A y v₁) m) y, ← pa_add_assoc hPA,
@@ -1112,14 +1112,14 @@ theorem pa_beta_extend (a b n x : A) :
   rcases pa_dvd_lcm_le hPA n (addA A a x) with ⟨b', hlt_b', hdvd_b'⟩
   let m : A → A := fun i => succA A (mulA A (succA A i) b')
   let target : A → A := fun i => if ltA A i n then betaA A a b i else x
-  have hm_ne : ∀ i : A, m i ≠ zeroA A := fun i => pa_succ_ne_zero hPA _
+  have hm_ne : ∀ i : A, m i ≠ zeroA A := fun i => (basicLaws_of_model hPA).succ_ne_zero _
   have htarget_lt : ∀ i : A, leA A i n → ltA A (target i) (m i) := by
     intro i _
     have hb_le_m : leA A b' (m i) := by
       have h1 : leA A b' (mulA A (succA A i) b') :=
-        pa_le_mul_of_ne_zero hPA (pa_succ_ne_zero hPA i)
-      exact pa_le_trans hPA h1 ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA,
-        pa_add_zero hPA]⟩
+        pa_le_mul_of_ne_zero hPA ((basicLaws_of_model hPA).succ_ne_zero i)
+      exact pa_le_trans hPA h1 ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]⟩
     have hle_ax : leA A (target i) (addA A a x) := by
       dsimp only [target]
       split_ifs
@@ -1131,7 +1131,7 @@ theorem pa_beta_extend (a b n x : A) :
         -- `target i ≤ a + x < b'`
         rcases hlt_b' with ⟨u, hu⟩
         refine ⟨addA A w u, ?_⟩
-        rw [← hu, ← hw, pa_add_assoc hPA, ← pa_add_succ hPA])
+        rw [← hu, ← hw, pa_add_assoc hPA, ← (basicLaws_of_model hPA).add_succ])
       hb_le_m) (pa_le_refl hPA _)
   have hpair_coprime : ∀ i j : A, ltA A i j → leA A j n → coprimeA A (m i) (m j) := by
     intro i j hij hjn d hdi hdj
@@ -1168,7 +1168,7 @@ theorem pa_beta_extend (a b n x : A) :
     have hdb' : dvdA A d b' := pa_dvd_trans hPA hdk hkb
     have hd1 : dvdA A d (ofNatA A 1) := by
       have hm_eq : m i = addA A (mulA A (succA A i) b') (ofNatA A 1) := by
-        dsimp only [m]; rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA]
+        dsimp only [m]; rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
       exact pa_dvd_add_cancel hPA (pa_dvd_mul_right hPA d (succA A i) b' hdb') (hm_eq ▸ hdi)
     exact (pa_dvd_one_iff hPA).mp hd1
   -- CRT induction on `k ≤ succ n`
@@ -1254,18 +1254,18 @@ theorem pa_beta_extend (a b n x : A) :
   have hcrt : P_crt (succA A n) := by
     refine pa_induction hPA hP_crt ?_ ?_ (succA A n)
     · intro _
-      refine ⟨ofNatA A 1, zeroA A, pa_succ_ne_zero hPA _, ?_, ?_⟩
+      refine ⟨ofNatA A 1, zeroA A, (basicLaws_of_model hPA).succ_ne_zero _, ?_, ?_⟩
       · intro i hi; exact False.elim (pa_not_lt_zero hPA i hi)
       · intro j _ _ d hd1 _; exact (pa_dvd_one_iff hPA).mp hd1
     · intro k ih hk_le
       have hk_le_pred : leA A k (succA A n) :=
-        pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA,
-          pa_add_zero hPA]⟩ hk_le
+        pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ,
+          (basicLaws_of_model hPA).add_zero]⟩ hk_le
       have hk_le_n : leA A k n := by
         rcases hk_le with ⟨e, he⟩
         refine ⟨e, ?_⟩
         rw [pa_succ_add hPA] at he
-        exact pa_succ_inj hPA he
+        exact (basicLaws_of_model hPA).succ_inj he
       rcases ih hk_le_pred with ⟨M, a_k, hM_ne, h_old, h_cop⟩
       have hcop_k : coprimeA A M (m k) := h_cop k (pa_le_refl hPA k) hk_le_n
       rcases pa_crt_step hPA hM_ne (hm_ne k) (htarget_lt k hk_le_n) hcop_k with ⟨a_new, hmodM,
@@ -1332,16 +1332,16 @@ theorem pa_beta_extend (a b n x : A) :
             rw [hmod_old]; exact h2 hin
       · intro j hj_ge hj_le
         rcases hj_ge with ⟨d, hd⟩
-        have hk_lt_j : ltA A k j := ⟨d, by rw [← hd, pa_succ_add hPA, pa_add_succ hPA]⟩
-        have hk_le_j : leA A k j := ⟨succA A d, by rw [← hd, pa_succ_add hPA, pa_add_succ hPA]⟩
+        have hk_lt_j : ltA A k j := ⟨d, by rw [← hd, pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]⟩
+        have hk_le_j : leA A k j := ⟨succA A d, by rw [← hd, pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]⟩
         exact pa_coprime_mul_left hPA hM_ne (hm_ne j) (h_cop j hk_le_j hj_le)
           (hpair_coprime k j hk_lt_j hj_le)
   rcases hcrt (pa_le_refl hPA _) with ⟨_, a', _, h_all, _⟩
   refine ⟨a', b', fun i hi => ?_, ?_⟩
   · have hi' : ltA A i (succA A n) := pa_lt_of_lt_of_le hPA hi
-      ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA]⟩
+      ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
     exact (h_all i hi').2.1 hi
-  · have hn' : ltA A n (succA A n) := ⟨zeroA A, by rw [pa_add_succ hPA, pa_add_zero hPA]⟩
+  · have hn' : ltA A n (succA A n) := ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
     exact (h_all n hn').2.2 rfl
 
 end BetaPA
@@ -1350,7 +1350,7 @@ end DivPairBeta
 
 section ExtraPA
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_ofNat_le_iff {m n : ℕ} : leA A (ofNatA A m) (ofNatA A n) ↔ m ≤ n := by
@@ -1371,7 +1371,7 @@ theorem pa_lt_of_lt_of_le' {x y z : A} (h1 : ltA A x y) (h2 : leA A y z) : ltA A
 theorem pa_lt_of_le_of_lt' {x y z : A} (h1 : leA A x y) (h2 : ltA A y z) : ltA A x z := by
   rcases h1 with ⟨a, rfl⟩
   rcases h2 with ⟨b, rfl⟩
-  exact ⟨addA A a b, by rw [pa_add_assoc hPA, ← pa_add_succ hPA]⟩
+  exact ⟨addA A a b, by rw [pa_add_assoc hPA, ← (basicLaws_of_model hPA).add_succ]⟩
 
 omit hPA in
 theorem pa_le_add_self_right (x y : A) : leA A x (addA A x y) := ⟨y, rfl⟩
@@ -1390,7 +1390,7 @@ theorem pa_le_tri (n : A) : leA A n (triA A n) := by
       = addA A (addA A (succA A m) d) m := (pa_add_assoc hPA _ _ _).symm
     _ = addA A (succA A (addA A m d)) m := by rw [pa_succ_add hPA]
     _ = addA A (succA A (triA A m)) m := by rw [hd]
-    _ = addA A (triA A m) (succA A m) := by rw [pa_succ_add hPA, ← pa_add_succ hPA]
+    _ = addA A (triA A m) (succA A m) := by rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]
 
 theorem pa_left_le_cPair (x y : A) : leA A x (cPairA A x y) :=
   ⟨triA A (addA A x y), pa_add_comm hPA x _⟩
@@ -1409,7 +1409,7 @@ theorem pa_cPair_eq_zero_iff (x y : A) :
     have hy := pa_le_antisymm hPA (by rw [← h]; exact pa_right_le_cPair hPA x y) (pa_zero_le hPA y)
     exact ⟨hx, hy⟩
   · rintro ⟨rfl, rfl⟩
-    simp [cPairA, pa_add_zero hPA, pa_tri_zero hPA]
+    simp [cPairA, (basicLaws_of_model hPA).add_zero, pa_tri_zero hPA]
 
 theorem pa_le_mul_self_left (k x : A) (hk : ltA A (zeroA A) k) : leA A x (mulA A k x) := by
   rcases hk with ⟨k', hk'⟩
@@ -1424,17 +1424,17 @@ end ExtraPA
 section PairC
 
 /-- Cantor pairing given by `tri (x + y) + y`. -/
-noncomputable def pairC (A : Type) [L_arith.Structure A] (x y : A) : A :=
+noncomputable def pairC (A : Type*) [L_arith.Structure A] (x y : A) : A :=
   cPairA A y x
 
 /-- Cantor unpairing inverse to `pairC`. -/
-noncomputable def unpairC (A : Type) [L_arith.Structure A] (z : A) : A × A :=
+noncomputable def unpairC (A : Type*) [L_arith.Structure A] (z : A) : A × A :=
   (cSndA A z, cFstA A z)
 
-noncomputable def fstC (A : Type) [L_arith.Structure A] (z : A) : A := (unpairC A z).1
-noncomputable def sndC (A : Type) [L_arith.Structure A] (z : A) : A := (unpairC A z).2
+noncomputable def fstC (A : Type*) [L_arith.Structure A] (z : A) : A := (unpairC A z).1
+noncomputable def sndC (A : Type*) [L_arith.Structure A] (z : A) : A := (unpairC A z).2
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_definableFun2_pairC : DefinableFun2 A (pairC A) :=

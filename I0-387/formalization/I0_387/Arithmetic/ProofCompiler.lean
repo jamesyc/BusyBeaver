@@ -4,6 +4,7 @@ public import I0_387.Arithmetic.ProofWordRuns
 
 @[expose] public section
 
+open Turing.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -13,7 +14,8 @@ open Turing.ArithmeticSequence
 open Turing.Calculus.ProofCommands
 open Turing.Calculus.ProofCommands (Command ProofStore executeCommands)
 open Turing.Calculus.TaggedExpressions
-open Turing.Calculus.TaggedExpressions (modelCodes modelTag)
+open Turing.Calculus.TaggedExpressions (modelCodes)
+open Turing.Search.CounterExpressions (modelTag)
 
 variable {C : CalculusConfig}
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -39,19 +41,19 @@ theorem Compiles.template {f : V} (word : List (Command V))
     (runs : ∀ tail, Effect C word (neutral tail) (neutral (cantor f tail))) : Compiles C f :=
   ⟨encodeTemplate word, encodeTemplate_seq word, fun tail => (runs tail).coded⟩
 
-theorem Compiles.generalize {f : V} (proof : Compiles C f) (label : V) : Compiles C (modelTag 2 label f) := by
+theorem Compiles.generalize {f : V} (proof : Compiles C f) (label : V) : Compiles C (modelTag 4 2 label f) := by
   obtain ⟨word, seq, effect⟩ := proof
   obtain ⟨full, joined⟩ := appendedSequence_exists seq (encodeTemplate (generalizeWord label))
   exact ⟨full, joined.sequence, fun tail => (effect tail).append
     (ProofCommands.generalize (C := C) label f tail).coded joined⟩
 
-theorem Compiles.detach {a b : V} (premise : Compiles C a) (implication : Compiles C (modelTag 0 a b)) : Compiles C b := by
+theorem Compiles.detach {a b : V} (premise : Compiles C a) (implication : Compiles C (modelTag 4 0 a b)) : Compiles C b := by
   obtain ⟨left, _, first⟩ := premise
   obtain ⟨right, seq, second⟩ := implication
   obtain ⟨loaded, both⟩ := appendedSequence_exists seq left
   obtain ⟨full, joined⟩ := appendedSequence_exists both.sequence (encodeTemplate (detachWord b))
   refine ⟨full, joined.sequence, fun tail => ?_⟩
-  have stored := (second tail).append (first (cantor (modelTag 0 a b) tail)) both
+  have stored := (second tail).append (first (cantor (modelTag 4 0 a b) tail)) both
   exact stored.append (ProofCommands.detach (C := C) a b tail).coded joined
 
 private theorem neutral_code_defined : 𝚺ᴬ₁-Function₁[V] (fun tail => storeCode (neutral tail)) := by
@@ -94,13 +96,13 @@ theorem compiles_source {f : V}
   | gen label _ ih => exact ih.generalize label
   | mp _ _ first second => exact first.detach second
 
-private noncomputable abbrev wordRules (C : CalculusConfig) : NativeHilbert.Rules (modelCodes (V := V)) where
+private noncomputable abbrev wordRules (C : CalculusConfig) : NativeHilbert.Rules (modelCodes (V := V) 4) where
   Prov := Compiles C
   implies := Compiles.detach
   generalize label {_} proof := Compiles.generalize proof label
-  head member := compiles_source ((NativeRules.rules modelCodes 0
+  head member := compiles_source ((NativeRules.rules (modelCodes 4) 0
     (C.choiceCode : V) (C.rankCode : V) C.order).head member)
-  bundle left right := compiles_source ((NativeRules.rules modelCodes 0
+  bundle left right := compiles_source ((NativeRules.rules (modelCodes 4) 0
     (C.choiceCode : V) (C.rankCode : V) C.order).bundle left right)
 
 theorem compiles_derivation {f : V} (proof : C.Prov f) : Compiles C f :=

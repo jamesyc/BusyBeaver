@@ -12,9 +12,9 @@ open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
 open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-private theorem tailEntry_definable (h : V) : ℒₛₑₜ-function₂[V] (fun n i => znth h (add n i)) := by definability
+theorem tailEntry_definable (h : V) : ℒₛₑₜ-function₂[V] (fun n i => znth h (add n i)) := by definability
 
-noncomputable def finiteTail (h n : V) : V :=
+@[expose] noncomputable def finiteTail (h n : V) : V :=
   parameterGraph (fun n i => znth h (add n i)) (tailEntry_definable h) (ω : V) n
 
 theorem finiteTail_definable (h : V) : ℒₛₑₜ-function₁[V] (finiteTail h) := by

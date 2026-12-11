@@ -3,7 +3,8 @@ public import Turing.SetTheory.Classes.Coded.BoundedPreimage
 public import Turing.SetTheory.Coding.MembershipFormula
 public import Turing.SetTheory.Rank.CarrierPairs
 public import Foundation.FirstOrder.SetTheory.BST.BST
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Coding.SetAssignments
 public import Init.Classical
 public import Init.Core

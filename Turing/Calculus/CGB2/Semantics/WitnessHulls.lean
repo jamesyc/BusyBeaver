@@ -5,7 +5,6 @@ public import Turing.SetTheory.GateModel.Hull
 
 namespace Turing.Calculus.CGB2.Semantics.Gate
 open Turing.Calculus.CGB2
-open Turing.Calculus.CGB2.Primitive (updateEnv)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V]
@@ -17,10 +16,10 @@ def Parameters (a : Nat) (s t : Nat → V) : Prop :=
 omit [SetStructure V] in
 theorem Parameters.update {a j : Nat} {s t : Nat → V}
     (hp : Parameters a s t) (slot : j = 0 ∨ j = 1 ∨ j = a) (v : V) :
-    Parameters a s (updateEnv t j v) := by
+    Parameters a s (Turing.Store.set t j v) := by
   intro i h0 h1 ha
   have different : i ≠ j := by rcases slot with rfl | rfl | rfl <;> assumption
-  simpa only [updateEnv, different, ite_false] using hp i h0 h1 ha
+  simpa only [Turing.Store.set, different, ite_false] using hp i h0 h1 ha
 
 def Covered (R : V → V → Prop) (C x : V) : Prop :=
   (∃ y, R x y) → ∃ y ∈ C, R x y
@@ -33,11 +32,11 @@ include a0 matrix in
 private theorem holds_HB {t : Nat → V} (hp : Parameters a s t) :
     Holds (fun x y : V => x ∈ y) t (cHB a 0) ↔ Covered R (t a) (t 1) := by
   classical
-  have mat (v : V) := matrix (updateEnv t 0 v) (Parameters.update hp (.inl rfl) v)
-  have mat2 (v w : V) := matrix (updateEnv (updateEnv t 0 v) 0 w)
+  have mat (v : V) := matrix (Turing.Store.set t 0 v) (Parameters.update hp (.inl rfl) v)
+  have mat2 (v w : V) := matrix (Turing.Store.set (Turing.Store.set t 0 v) 0 w)
     (Parameters.update (Parameters.update hp (.inl rfl) v) (.inl rfl) w)
   simp only [cHB, holds_quantifier, holds_implication, holds_membership, holds_falsum]
-  simp only [mat, mat2, updateEnv, a0, Nat.one_ne_zero, ite_false, ite_true]
+  simp only [mat, mat2, Turing.Store.set, a0, Nat.one_ne_zero, ite_false, ite_true]
   unfold Covered
   grind
 
@@ -46,7 +45,7 @@ private theorem holds_Sub (t : Nat → V) :
     Holds (fun x y : V => x ∈ y) t (cSubQ a 1 0) ↔ t 1 ⊆ t 0 := by
   classical
   simp only [cSubQ, holds_quantifier, holds_implication, holds_membership]
-  simp only [updateEnv, Ne.symm a0, Ne.symm a1, ite_false, ite_true]
+  simp only [Turing.Store.set, Ne.symm a0, Ne.symm a1, ite_false, ite_true]
   change (∀ x, (x ∉ t 0 → x ∉ t 1)) ↔ ∀ x, x ∈ t 1 → x ∈ t 0
   simp only [not_imp_not]
 
@@ -54,11 +53,11 @@ include a0 a1 matrix in
 private theorem holds_HS {t : Nat → V} (hp : Parameters a s t) :
     Holds (fun x y : V => x ∈ y) t (cHS a 1 0) ↔
       ∀ x, R x (t 0) → ¬∀ z, z ⊆ t 0 → Covered R (t a) z := by
-  have mat (x : V) := matrix (updateEnv t 1 x) (Parameters.update hp (.inr (.inl rfl)) x)
+  have mat (x : V) := matrix (Turing.Store.set t 1 x) (Parameters.update hp (.inr (.inl rfl)) x)
   have hb (x z : V) := holds_HB a0 matrix
     (Parameters.update (Parameters.update hp (.inr (.inl rfl)) x) (.inr (.inl rfl)) z)
   simp only [cHS, holds_quantifier, holds_implication, holds_falsum, holds_Sub a0 a1]
-  simp only [mat, hb, updateEnv, a1, Nat.zero_ne_one, ite_false, ite_true]
+  simp only [mat, hb, Turing.Store.set, a1, Nat.zero_ne_one, ite_false, ite_true]
 
 include a0 a1 matrix in
 private theorem holds_HP {t : Nat → V} (hp : Parameters a s t) :
@@ -66,7 +65,7 @@ private theorem holds_HP {t : Nat → V} (hp : Parameters a s t) :
   classical
   have hs (z : V) := holds_HS a0 a1 matrix (Parameters.update hp (.inl rfl) z)
   simp only [cHP, holds_quantifier, holds_implication, holds_membership, hs]
-  simp only [updateEnv, a0, ite_false, ite_true]
+  simp only [Turing.Store.set, a0, ite_false, ite_true]
   unfold Turing.GateModel.HullClosed Covered
   grind
 
@@ -76,7 +75,7 @@ been interpreted. The side conditions are exactly `a ≠ 1` and `a ≠ 0`. -/
 theorem witness_hull (gate : GateValid (fun x y : V => x ∈ y)) (seed : V) :
     ∃ C, Turing.GateModel.WitnessHull R seed C := by
   classical
-  let t := updateEnv s 1 seed
+  let t := Turing.Store.set s 1 seed
   have hp : Parameters a s t := Parameters.update (fun _ _ _ _ => rfl) (.inr (.inl rfl)) seed
   have hg := gate a 1 0 a1 a0 t
   have core : ¬ Holds (fun x y : V => x ∈ y) t (cCoreQ a 1 0) := by
@@ -94,8 +93,8 @@ theorem witness_hull (gate : GateValid (fun x y : V => x ∈ y)) (seed : V) :
   have hpC := Parameters.update hp (.inr (.inr rfl)) C
   refine ⟨C, ?_, ?_⟩
   · have converted := (holds_HB a0 matrix hpC).mp hb
-    simpa [Covered, t, updateEnv, Ne.symm a1] using converted
+    simpa [Covered, t, Turing.Store.set, Ne.symm a1] using converted
   · have converted := (holds_HP a0 a1 matrix hpC).mp hh.1
-    simpa [updateEnv] using converted
+    simpa [Turing.Store.set] using converted
 
 end Turing.Calculus.CGB2.Semantics.Gate

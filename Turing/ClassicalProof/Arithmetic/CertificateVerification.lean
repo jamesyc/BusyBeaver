@@ -320,7 +320,7 @@ theorem pa_swTable_exists (x : A) : ∃ a b : A, SwTableA A x a b := by
     rcases (pa_le_succ_iff_le_or_eq hPA).mp hm with hmn | rfl
     · have hmlt : ltA A m (succA A n) := by
         rcases hmn with ⟨d, hd⟩
-        exact ⟨d, by rw [pa_add_succ hPA, hd]⟩
+        exact ⟨d, by rw [(basicLaws_of_model hPA).add_succ, hd]⟩
       have hm_tab := htab m hmn
       refine ⟨fun hlt4 => by rw [hagree m hmlt, hm_tab.1 hlt4], fun hge4 => ?_⟩
       have hqlt := pa_div4_sub4_lt_of_ge4 hPA hge4
@@ -506,7 +506,7 @@ private theorem pa_swA_tag (x y t : A) (ht : ltA A t (ofNatA A 4)) :
 
 theorem pa_swA_cIA (a b : A) : swA A hPA (cIA A a b) = cISwA A (swA A hPA a) (swA A hPA b) := by
   have h := pa_swA_tag hPA a b (zeroA A) ((pa_ofNat_lt_iff hPA).mpr (by decide : 0 < 4))
-  simpa only [cIA, cISwA, pa_add_zero hPA] using h
+  simpa only [cIA, cISwA, (basicLaws_of_model hPA).add_zero] using h
 
 theorem pa_swA_cQA (x a : A) : swA A hPA (cQA A x a) = cQSwA A (swA A hPA x) (swA A hPA a) := by
   have h := pa_swA_tag hPA a x (ofNatA A 1) ((pa_ofNat_lt_iff hPA).mpr (by decide : 1 < 4))
@@ -870,7 +870,7 @@ theorem pa_cDecodeStepA_wordShift (tail : A) :
 theorem pa_cDecodeStepA_wordMp (x tail : A) :
     cDecodeStepA A (cWordMpA A x tail) = (.mp x, tail) := by
   unfold cDecodeStepA cWordMpA
-  have h10 : ofNatA A 1 ≠ zeroA A := pa_succ_ne_zero hPA _
+  have h10 : ofNatA A 1 ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero _
   simp [pa_fstC_pairC hPA, pa_sndC_pairC hPA, h10]
 
 theorem pa_cDecodeStepA_wordAx (a x y tail : A) :
@@ -878,7 +878,7 @@ theorem pa_cDecodeStepA_wordAx (a x y tail : A) :
   unfold cDecodeStepA cWordAxA
   have hne0 : addA A a (ofNatA A 2) ≠ zeroA A := fun h => by
     have := (pa_add_eq_zero_iff hPA).mp h
-    exact pa_succ_ne_zero hPA _ this.2
+    exact (basicLaws_of_model hPA).succ_ne_zero _ this.2
   have hne1 : addA A a (ofNatA A 2) ≠ ofNatA A 1 := fun h => by
     have hge : leA A (ofNatA A 2) (addA A a (ofNatA A 2)) := pa_le_add_self_left hPA a _
     rw [h] at hge
@@ -1016,7 +1016,7 @@ private theorem pa_definable_stepPlRel {fc fpl' fmt fmw fmd fmh fmt' fmw' fmd' f
           (congrArg CMemA.d hm).symm, (congrArg CMemA.h hm).symm⟩
     · rintro (⟨_, hsum, hpl, hmt, hmw, hmd, hmh⟩ | ⟨h01, _⟩ | ⟨h00, _⟩)
       · simp only [ite_eq_right hsum, hpl, hmt, hmw, hmd, hmh]
-      · exact False.elim (pa_succ_ne_zero hPA _ (ht0.symm.trans h01).symm)
+      · exact False.elim ((basicLaws_of_model hPA).succ_ne_zero _ (ht0.symm.trans h01).symm)
       · exact False.elim (h00 ht0)
   · by_cases ht1 : fstC A (fc z) = ofNatA A 1
     · rw [ite_eq_right ht0, ite_eq_left ht1]
@@ -1084,7 +1084,7 @@ private theorem pa_definable_stepPlRel {fc fpl' fmt fmw fmd fmh fmt' fmw' fmd' f
 
 private theorem pa_sub_succ_one (w : A) : subA A (succA A w) (ofNatA A 1) = w := by
   exact pa_sub_eq_of_add_eq hPA (by
-    rw [pa_add_comm hPA, pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA])
+    rw [pa_add_comm hPA, pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero])
 
 private theorem pa_definableFun2_beta {fa fb : A → A} {fi : A → A}
     (hfa : DefinableFun1 A fa) (hfb : DefinableFun1 A fb) (hfi : DefinableFun1 A fi) :
@@ -1184,7 +1184,7 @@ theorem pa_definable2_cTailStepCode : Definable2 A (cTailStepCode A) := by
   · rintro ⟨w, ht1eq, hcmd⟩
     have hw_sub : subA A (cFstA A (cFstA A x)) (ofNatA A 1) = w := by
       rw [ht1eq]; exact pa_sub_succ_one hPA w
-    refine ⟨by rw [ht1eq]; exact pa_succ_ne_zero hPA w, ?_⟩
+    refine ⟨by rw [ht1eq]; exact (basicLaws_of_model hPA).succ_ne_zero w, ?_⟩
     rw [hw_sub]; exact hcmd
   · rintro ⟨hne, hcmd⟩
     rcases pa_cases hPA (cFstA A (cFstA A x)) with h0 | ⟨w, hw⟩
@@ -1308,7 +1308,7 @@ theorem pa_isStackExt_cons {k W' W : A} (x : A) (h : IsStackExt A k W' W) :
       rcases (pa_le_succ_iff_le_or_eq hPA).mp hi with him | rfl
       · have hilt : ltA A (succA A i) (succA A (succA A m)) := by
           rcases him with ⟨u, hu⟩
-          exact ⟨u, by rw [← hu, pa_succ_add hPA, pa_add_succ hPA]⟩
+          exact ⟨u, by rw [← hu, pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]⟩
         rw [hagree _ hilt, hc'i i him]
       · exact hs
   rcases hex k with ⟨c', d', hc'0, hc'i⟩
@@ -1318,7 +1318,7 @@ theorem pa_isStackExt_cons {k W' W : A} (x : A) (h : IsStackExt A k W' W) :
     · have hm'_lt : ltA A m' k := by
         rcases hm with ⟨u, hu⟩
         rw [pa_succ_add hPA] at hu
-        exact ⟨u, pa_succ_inj hPA hu⟩
+        exact ⟨u, (basicLaws_of_model hPA).succ_inj hu⟩
       have hm'_le : leA A m' k := ((pa_lt_iff_le_and_ne hPA).mp hm'_lt).1
       have hsm'_le : leA A (succA A m') k := (pa_lt_succ_iff_le hPA).mp hm
       rw [hc'i (succA A m') hsm'_le, hc'i m' hm'_le, hstep m' hm'_lt]

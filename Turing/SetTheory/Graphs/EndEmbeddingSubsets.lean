@@ -6,8 +6,8 @@ public section
 namespace Turing.SetTheory.MembershipEndEmbedding
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V M)
+variable {V : Type u} {M : Type v} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
+variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭] (j : MembershipEndEmbedding V M)
 local notation "f" => j.toEmbedding
 
 @[expose] def PreservesSubsets (C : V) : Prop := ∀ A ⊆ f C, ∃ B ⊆ C, A = f B

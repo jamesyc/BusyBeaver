@@ -1,5 +1,6 @@
 module
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.SetTheory.FunctionSet

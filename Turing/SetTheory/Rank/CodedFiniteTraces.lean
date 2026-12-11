@@ -1,7 +1,8 @@
 module
 public import Foundation.FirstOrder.SetTheory.Z.Z
 public import Turing.SetTheory.Coding.AssignmentCode
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Coding.TruthOperations
 public import Turing.SetTheory.Coding.ZFModel
@@ -91,11 +92,11 @@ theorem exists_at (family : TruthSets E D U C) (i : Point D) (a : Trace C P) : T
       (specA u k codeK).mp (imp ((full u k codeK).mpr trivial))⟩
   · rintro ⟨k, same, holds⟩
     obtain ⟨u, codeK, agree⟩ := code.replace ops i (k i)
-    have update : Turing.FirstOrder.MembershipFragment.replace f i (k i) = k := by
+    have update : Turing.Store.set f i (k i) = k := by
       funext x
       by_cases atI : x = i
-      · simp [Turing.FirstOrder.MembershipFragment.replace, atI]
-      · simp [Turing.FirstOrder.MembershipFragment.replace, atI, same x atI]
+      · simp [Turing.Store.set, atI]
+      · simp [Turing.Store.set, atI, same x atI]
     rw [update] at codeK
     exact ⟨u, encodes_mem family codeK, fun _ => (specA u k codeK).mpr holds, agree⟩
 
@@ -110,14 +111,14 @@ private theorem dependency_after_quantifier (i spare : Point D)
     by_cases sameLabel : i = spare
     · subst spare
       exact ⟨p, fun x hx => (same x hx).symm.trans (hp x hx), holds⟩
-    · let q := Turing.FirstOrder.MembershipFragment.replace k i (p i)
-      refine ⟨q, fun x hx => by simp [q, Turing.FirstOrder.MembershipFragment.replace, hx], ?_⟩
+    · let q := Turing.Store.set k i (p i)
+      refine ⟨q, fun x hx => by simp [q, Turing.Store.set, hx], ?_⟩
       apply (independent p q ?_).mp holds
       intro x hx
       by_cases xi : x = i
       · subst x
-        simp [q, Turing.FirstOrder.MembershipFragment.replace]
-      · simpa [q, Turing.FirstOrder.MembershipFragment.replace, xi] using (hp x xi).symm.trans (same x hx)
+        simp [q, Turing.Store.set]
+      · simpa [q, Turing.Store.set, xi] using (hp x xi).symm.trans (same x hx)
   exact ⟨forward f g fg, forward g f (fun x hx => (fg x hx).symm)⟩
 
 private theorem independent_not (i : Point D) (h : Independent i P) : Independent i (fun f => ¬ P f) :=

@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iter
 
 namespace Turing.Arithmetic.Craig
 
-open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping FFL.Entailment
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- A decidable certificate predicate for an axiom enumeration. The
@@ -104,13 +104,8 @@ theorem padding_mem (φ : FFL.FirstOrder.Sentence L) (certificate : Nat)
 
 theorem proves_of_certificate (φ : FFL.FirstOrder.Sentence L) (certificate : Nat)
     (accepted : check.formula.val.Evalb ![(⌜φ⌝ : Nat),certificate]) :
-    (paddedTheory L check) ⊢ φ := by
-  apply Theory.Proof.small_complete
-  apply consequence_iff.mpr
-  intro V _ _ model
-  have both : V↓[L] ⊧ φ ∧ V↓[L] ⊧ verums L certificate := by
-    simpa [models_iff] using models_theory_iff.mp model _ (padding_mem L check φ certificate accepted)
-  exact both.1
+    (paddedTheory L check) ⊢ φ :=
+  K_left (by_axm (padding_mem L check φ certificate accepted))
 
 theorem quote_padding_shape (p : FFL.FirstOrder.Sentence L) (s witness : Nat)
     (code : (⌜p⌝ : Nat) = s ^⋏ qqVerums witness) :
@@ -151,43 +146,5 @@ theorem unpad {p : FFL.FirstOrder.Sentence L} (h : p ∈ paddedTheory L check) :
   exact ⟨source,witness,padded,eq.symm ▸ admitted⟩
 
 end Language
-
-abbrev paddedAxiom {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :=
-  Language.paddedAxiom ℒₒᵣ check (V := V)
-
-noncomputable abbrev paddedDefinition := Language.paddedDefinition ℒₒᵣ check
-
-abbrev padded_defined {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :=
-  Language.padded_defined ℒₒᵣ check (V := V)
-
-abbrev paddedTheory := Language.paddedTheory ℒₒᵣ check
-
-abbrev sentence_of_closedCode {L : FFL.FirstOrder.Language} [L.Encodable] [L.LORDefinable] :=
-  Language.sentence_of_closedCode L
-
-noncomputable abbrev paddedTheory_delta1 := Language.paddedTheory_delta1 ℒₒᵣ check
-
-theorem paddedAxiom_iff {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V) :
-    p ∈ Theory.Δ₁Class (V := V) (paddedTheory check) ↔ paddedAxiom check p :=
-  Language.paddedAxiom_iff ℒₒᵣ check p
-
-abbrev verums := Language.verums ℒₒᵣ
-
-theorem verums_quote (n : Nat) : (⌜verums n⌝ : Nat) = qqVerums n :=
-  Language.verums_quote ℒₒᵣ n
-
-theorem padding_mem (φ : ArithmeticSentence) (certificate : Nat)
-    (accepted : check.formula.val.Evalb ![(⌜φ⌝ : Nat),certificate]) :
-    φ ⋏ verums certificate ∈ paddedTheory check := Language.padding_mem ℒₒᵣ check φ certificate accepted
-
-theorem proves_of_certificate (φ : ArithmeticSentence) (certificate : Nat)
-    (accepted : check.formula.val.Evalb ![(⌜φ⌝ : Nat),certificate]) :
-    (paddedTheory check) ⊢ φ := Language.proves_of_certificate ℒₒᵣ check φ certificate accepted
-
-abbrev quote_padding_shape := Language.quote_padding_shape ℒₒᵣ
-theorem unpad {p : ArithmeticSentence} (h : p ∈ paddedTheory check) :
-    ∃ source : ArithmeticSentence, ∃ witness : Nat,
-      p = source ⋏ verums witness ∧ check.formula.val.Evalb ![(⌜source⌝ : Nat),witness] :=
-  Language.unpad ℒₒᵣ check h
 
 end Turing.Arithmetic.Craig

@@ -1,7 +1,8 @@
 module
 public import Turing.SetTheory.Classes.Coded.Basic
 public import Turing.SetTheory.Recursion.DefinableIteration
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 
 public section
 

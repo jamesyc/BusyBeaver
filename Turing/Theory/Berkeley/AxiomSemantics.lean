@@ -59,17 +59,17 @@ theorem holds_bijection {g a b : Nat} (hg : g < depth) (ha : a < depth) (hb : b 
     holds E (bijection g a b) depth env default ↔ IsBijection E (env g) (env a) (env b) := by
   simp (disch := omega) only [bijection, IsBijection, allOf, holds_both, holds_functionInto,
     holds_eachIn, holds_someIn, holds_every, holds_implies, holds_graphValue, holds_eq,
-    holds_neg, holds_falsity, not_false_eq_true, and_true, and_imp, assign_here, assign_earlier]
+    holds_neg, holds_falsity, not_false_eq_true, and_true, and_imp, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem holds_initialOrdinal {d : Nat} (hd : d < depth) :
     holds E (initialOrdinal d) depth env default ↔ IsInitialOrdinal E (env d) := by
   simp (disch := omega) only [initialOrdinal, IsInitialOrdinal, holds_both, holds_ordinal,
-    holds_eachIn, holds_every, holds_neg, holds_bijection, assign_here, assign_earlier]
+    holds_eachIn, holds_every, holds_neg, holds_bijection, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem holds_criticalPoint {j k : Nat} (hj : j < depth) (hk : k < depth) :
     holds E (criticalPoint j k) depth env default ↔ IsCriticalPoint E (env j) (env k) := by
   simp (disch := omega) only [criticalPoint, IsCriticalPoint, holds_both, holds_eachIn,
-    holds_someSet, holds_graphValue, holds_neg, holds_eq, assign_here, assign_earlier]
+    holds_someSet, holds_graphValue, holds_neg, holds_eq, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem holds_berkeleyAt {w d : Nat} (hw : w < depth) (hd : d < depth) :
     holds E (berkeleyAt w d) depth env default ↔ IsBerkeley E (env w) (env d) := by
@@ -77,19 +77,19 @@ theorem holds_berkeleyAt {w d : Nat} (hw : w < depth) (hd : d < depth) :
     holds_initialOrdinal, holds_subset, holds_every, holds_implies, holds_transitive,
     holds_mem, holds_eachIn, holds_someSet, holds_someIn, holds_functionInto,
     holds_internallyElementaryOn, holds_criticalPoint, holds_neg, holds_falsity,
-    not_false_eq_true, and_true, assign_here, assign_earlier]
+    not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem eval_berkeleyAxiom :
     eval E berkeleyAxiom env ↔ ∃ omega delta, IsBerkeley E omega delta := by
   let body := someSet fun omega => someSet fun delta => berkeleyAt omega delta
   have semantics : holds E body 0 env (env 0) ↔ ∃ omega delta, IsBerkeley E omega delta := by
-    simp (disch := omega) only [body, holds_someSet, holds_berkeleyAt, assign_here, assign_earlier]
+    simp (disch := omega) only [body, holds_someSet, holds_berkeleyAt, Turing.Store.get_set, Turing.Store.get_set_other]
   exact (eval_congr_bound berkeleyAxiom berkeleyAxiom_closed
     (t := assignment 0 env (env 0)) (fun i hi => by omega)).trans semantics
 
 /-- The meaning of the added sentence is independent of the base theory. -/
-theorem models_withBerkeley_iff (base : Turing.Logic.Membership.Theory) (inhabited : Nonempty V) :
-    (withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta := by
+theorem Membership.models_withBerkeley_iff (base : Turing.Logic.Membership.Theory) (inhabited : Nonempty V) :
+    (Membership.withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta := by
   constructor
   · intro model
     obtain ⟨point⟩ := inhabited

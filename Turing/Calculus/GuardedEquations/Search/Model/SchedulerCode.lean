@@ -7,7 +7,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (schedulerBudget schedulerBudget_definable schedulerBudget_tail schedulerBudget_next definableAllCons)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

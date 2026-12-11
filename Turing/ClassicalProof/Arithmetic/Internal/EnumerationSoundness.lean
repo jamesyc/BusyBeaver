@@ -254,7 +254,7 @@ private theorem pa_beta_concat_seq (k₁ a₁ b₁ k₂ a₂ b₂ : A) :
     refine pa_induction hPA hP ?_ ?_
     · rcases pa_beta_extend hPA a₁ b₁ off (betaA A a₂ b₂ (zeroA A)) with ⟨a', b', hag, hs⟩
       refine ⟨a', b', fun i hi => hag i ((pa_lt_succ_iff_le hPA).mpr hi), fun j hj => ?_⟩
-      rw [pa_le_antisymm hPA hj (pa_zero_le hPA j), pa_add_zero hPA, hs]
+      rw [pa_le_antisymm hPA hj (pa_zero_le hPA j), (basicLaws_of_model hPA).add_zero, hs]
     · rintro m ⟨a, b, ha1, ha2⟩
       rcases pa_beta_extend hPA a b (addA A off (succA A m)) (betaA A a₂ b₂ (succA A m)) with
         ⟨a', b', hag, hs⟩
@@ -262,12 +262,12 @@ private theorem pa_beta_concat_seq (k₁ a₁ b₁ k₂ a₂ b₂ : A) :
       · have hilt : ltA A i (addA A off (succA A m)) := by
           rcases hi with ⟨d, hd⟩
           refine ⟨addA A d (succA A m), ?_⟩
-          rw [pa_add_succ hPA, ← pa_add_assoc hPA, hd, ← pa_succ_add hPA]
+          rw [(basicLaws_of_model hPA).add_succ, ← pa_add_assoc hPA, hd, ← pa_succ_add hPA]
         exact (hag i hilt).trans (ha1 i hi)
       · rcases (pa_le_succ_iff_le_or_eq hPA).mp hj with hjm | rfl
         · have hjlt : ltA A (addA A off j) (addA A off (succA A m)) := by
             rcases hjm with ⟨d, hd⟩
-            exact ⟨d, by rw [← hd, pa_add_succ hPA, pa_add_assoc hPA, pa_add_succ hPA]⟩
+            exact ⟨d, by rw [← hd, (basicLaws_of_model hPA).add_succ, pa_add_assoc hPA, (basicLaws_of_model hPA).add_succ]⟩
           exact (hag _ hjlt).trans (ha2 j hjm)
         · exact hs
   exact hall k₂
@@ -297,7 +297,7 @@ theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A
             have hjk1 := pa_le_trans hPA hj hik1
             have hj_end : leA A j (addA A (succA A k₁) k₂) :=
               pa_le_trans hPA hjk1 (pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ,
-                pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA]⟩ (pa_le_add_self_right _ _))
+                pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩ (pa_le_add_self_right _ _))
             rw [hag_le j hj_end, ha1 j hjk1])
           (hst1 i hik1)
       · by_cases hik1' : i = k₁
@@ -306,12 +306,12 @@ theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A
             (fun j hj => by
               have hj_end' : leA A j (addA A (succA A k₁) k₂) :=
                 pa_le_trans hPA hj (pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ,
-                  pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA]⟩ (pa_le_add_self_right _ _))
+                  pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩ (pa_le_add_self_right _ _))
               rw [hag_le j hj_end', ha1 j hj])
             (hst1 k₁ (pa_le_refl hPA k₁))
         · have hk1_lt : ltA A k₁ i := (pa_lt_iff_le_and_ne hPA).mpr ⟨hk1i, fun h => hik1' h.symm⟩
           rcases hk1_lt with ⟨j, hj⟩
-          have hi_eq : i = addA A (succA A k₁) j := by rw [pa_succ_add hPA, ← pa_add_succ hPA, hj]
+          have hi_eq : i = addA A (succA A k₁) j := by rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, hj]
           have hj_le : leA A j k₂ := by
             rw [hi_eq] at hile
             rcases hile with ⟨d, hd⟩
@@ -327,8 +327,8 @@ theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A
             (hst2 j hj_le)
     · right; right; right; right; right; right; left
       have hk1_le : leA A k₁ (addA A (succA A k₁) k₂) :=
-        pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA,
-          pa_add_zero hPA]⟩
+        pa_le_trans hPA ⟨ofNatA A 1, by rw [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ,
+          (basicLaws_of_model hPA).add_zero]⟩
           (pa_le_add_self_right _ _)
       have hj1_lt : ltA A k₁ kEnd := (pa_lt_succ_iff_le hPA).mpr hk1_le
       have hj2_lt : ltA A (addA A (succA A k₁) k₂) kEnd :=

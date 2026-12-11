@@ -26,7 +26,7 @@ def axInd {n : ℕ} (φ : L_arith.BoundedFormula Empty (n + 1)) : L_arith.Senten
         (reindex (indStepIdx n) φ)).imp <|
     BoundedFormula.all φ
 
-theorem realize_axInd_iff {A : Type} [L_arith.Structure A] {n : ℕ}
+theorem realize_axInd_iff {A : Type*} [L_arith.Structure A] {n : ℕ}
     (φ : L_arith.BoundedFormula Empty (n + 1)) :
     (A ⊨ axInd φ) ↔
       ∀ ps : Fin n → A,
@@ -91,13 +91,13 @@ def theory (family : InductionFamily) : L_arith.Theory :=
   { sentence | ∃ (n : Nat) (φ : L_arith.BoundedFormula Empty (n + 1)), family n φ ∧ sentence = axInd φ }
 
 /-- Semantic induction only for formulas belonging to the selected family. -/
-def Holds (family : InductionFamily) (A : Type) [L_arith.Structure A] : Prop :=
+def Holds (family : InductionFamily) (A : Type*) [L_arith.Structure A] : Prop :=
   ∀ n (φ : L_arith.BoundedFormula Empty (n + 1)), family n φ → ∀ ps : Fin n → A,
     φ.Realize default (Fin.snoc ps (zeroA A)) →
     (∀ x : A, φ.Realize default (Fin.snoc ps x) → φ.Realize default (Fin.snoc ps (succA A x))) →
     ∀ x : A, φ.Realize default (Fin.snoc ps x)
 
-theorem holds_of_model (family : InductionFamily) {A : Type} [L_arith.Structure A]
+theorem holds_of_model (family : InductionFamily) {A : Type*} [L_arith.Structure A]
     (model : A ⊨ family.theory) : family.Holds A := by
   intro n φ admitted
   apply (realize_axInd_iff φ).mp

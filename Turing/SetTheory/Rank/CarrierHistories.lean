@@ -50,16 +50,16 @@ theorem historyDecoderChart_unique {lower C height f g : V}
     (first : HistoryDecoderChart lower C height f) (second : HistoryDecoderChart lower C height g) : f = g :=
   mem_ext_iff.mpr fun p => (first p).trans (second p).symm
 
-private noncomputable def membershipTable (W f : V) : V :=
+@[expose] noncomputable def membershipTable (W f : V) : V :=
   sep W (fun p : V => ∃ i w z : V, (⟨i, z⟩ₖ : V) ∈ f ∧ w ∈ z ∧ p = (⟨w, i⟩ₖ : V)) (by definability)
 
 private theorem mem_membershipTable (W f p : V) : p ∈ membershipTable W f ↔
     p ∈ W ∧ ∃ i w z : V, (⟨i, z⟩ₖ : V) ∈ f ∧ w ∈ z ∧ p = (⟨w, i⟩ₖ : V) := mem_sep_iff
 
-private theorem membershipTable_subset (W f : V) : membershipTable W f ⊆ W :=
+theorem membershipTable_subset (W f : V) : membershipTable W f ⊆ W :=
   fun p hp => ((mem_membershipTable W f p).mp hp).1
 
-private theorem decode_row (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {A f : V}
+theorem decode_row (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ) {A f : V}
     (indices : A ⊆ cumulativeLevel (γ : V)) (function : f ∈ cumulativeLevel (γ.succ : V) ^ A)
     {i z : V} (value : (⟨i, z⟩ₖ : V) ∈ f) :
     (boundedPreimage (cumulativeLevel (γ : V)) (membershipTable (cumulativeLevel (γ : V)) f) ({i} : V) : V) = z := by

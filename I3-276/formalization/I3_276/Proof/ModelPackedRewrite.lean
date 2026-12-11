@@ -12,9 +12,9 @@ open Turing
 namespace I3_276.CodedPacked
 open Turing.Equational
 open Turing.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.ArithmeticMachine.SourceCantor
-open Turing.Equations.Guarded.Templates (Pattern equations)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -47,12 +47,12 @@ theorem substitution_definable : 𝚺ᴬ₁-Predicate (Substitution (M := M)) :=
     definability
   exact ok.of_iff (fun x => (typed x))
 
-def packedInstance (e : Turing.Equations.Guarded.Templates.Equation) (old new : M) : Prop :=
+def packedInstance (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
   ∃ values front rest : M, Substitution values ∧
     ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
       (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
 
-theorem packedInstance_definable (e : Turing.Equations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (packedInstance (M := M) e) := by
+theorem packedInstance_definable (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (packedInstance (M := M) e) := by
   have values := substitution_definable (M := M)
   have lhs := modelMatch_definable (M := M) e.1
   have rhs := modelMatch_definable (M := M) e.2
@@ -71,7 +71,7 @@ def Rewrite (old new : M) : Prop :=
   ∃ e ∈ equations, packedInstance e old new
 
 theorem rewrite_definable : 𝚺ᴬ₁-Relation (Rewrite (M := M)) := by
-  have group (es : List Turing.Equations.Guarded.Templates.Equation) :
+  have group (es : List Turing.Calculus.RelationEquations.Guarded.Templates.Equation) :
       𝚺ᴬ₁-Relation (fun a b : M => ∃ e ∈ es, packedInstance e a b) := by
     induction es with
     | nil => simp [List.not_mem_nil]

@@ -6,6 +6,7 @@ public import Turing.Calculus.ProofCommands
 
 /-! Generic command-word proofs adapted from I0469.ArithmeticProofWords.
 Both literal AX orders and both closed EXTRA words are parameters. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -13,7 +14,8 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Calculus.ProofCommands (Command ProofStore executeCommands executeCommands_append)
 open Turing.Internal (cantor cantorDecode cantor_decode_iff cantor_zero)
 open Turing.Calculus.TaggedExpressions
-open Turing.Calculus.TaggedExpressions (modelCodes modelTag)
+open Turing.Calculus.TaggedExpressions (modelCodes)
+open Turing.Search.CounterExpressions (modelTag)
 open I0_387.Source
 open Turing.Calculus.SevenHead.Books
 
@@ -32,14 +34,14 @@ noncomputable def axioms (C : CalculusConfig) (mode y formula : V) (s : ProofSto
   let b := s.cache + y
   ⟨if mode = a ∨ mode = b then 0 else (axiomEncoding C).bundle a b mode,
     ((axiomEncoding C).heads a b mode formula).foldr cantor
-      (cantor (modelTag 2 a s.cache) (cantor s.top s.stack)), 0, 0⟩
+      (cantor (modelTag 4 2 a s.cache) (cantor s.top s.stack)), 0, 0⟩
 
 /-- The parametric native command algebra in a PA model. Formula tags and
 the two EXTRA values come from the same definitions as the proof books. -/
 noncomputable def execute (C : CalculusConfig) : Command V → ProofStore V → Option (ProofStore V)
   | .mp p, s =>
     let arg := s.operand + p
-    if s.cache = modelTag 0 s.top arg then some ⟨arg, cantor 0 s.stack, arg, 0⟩
+    if s.cache = modelTag 4 0 s.top arg then some ⟨arg, cantor 0 s.stack, arg, 0⟩
     else some ⟨0, s.stack, arg, 0⟩
   | .drop p, s => some ⟨s.cache, cantor s.top s.stack, s.operand + p, s.cache⟩
   | .nip p, s => if s.cache = 1 then none
@@ -95,7 +97,7 @@ def saveTop (operand : V) : List (Command V) := [.ax operand 0 0 0] ++ nips 9 ++
 theorem save_top (top stack operand cache : V) :
     Effect C (saveTop operand) ⟨top, stack, operand, cache⟩ (neutral (cantor top stack)) := by
   let heads := (axiomEncoding C).heads operand cache operand 0
-  let general := modelTag 2 operand cache
+  let general := modelTag 4 2 operand cache
   let saved := cantor top stack
   have save : Effect C [.ax operand 0 0 0] ⟨top, stack, operand, cache⟩
       ⟨0, (heads ++ [general]).foldr cantor saved, 0, 0⟩ := by
@@ -104,7 +106,7 @@ theorem save_top (top stack operand cache : V) :
   have pop := pop_to (C := C) heads 0 general saved 0 0
   have length : heads.length + 1 = 9 := by dsimp [heads]; rw [heads_length]
   rw [length] at pop
-  have miss : general ≠ modelTag 0 (0 : V) 0 := by simp [general, modelTag]
+  have miss : general ≠ modelTag 4 0 (0 : V) 0 := by simp [general, modelTag]
   have reset : Effect C [.mp 0] ⟨0, saved, 0, general⟩ (neutral saved) :=
     Effect.single (by simp [execute, miss, neutral])
   exact save.append (pop.append reset)
@@ -150,7 +152,7 @@ theorem save_bundle {a b c : V} (left : c ≠ a) (right : c ≠ b) (tail : V) :
     Effect C ([.ax c a b 0] ++ nips 10 ++ saveTop 0) (neutral tail)
       (neutral (cantor ((axiomEncoding C).bundle a b c) tail)) := by
   let top := (axiomEncoding C).bundle a b c
-  let others := (axiomEncoding C).heads a b c 0 ++ [modelTag 2 a 0]
+  let others := (axiomEncoding C).heads a b c 0 ++ [modelTag 4 2 a 0]
   have ax : Effect C [.ax c a b 0] (neutral tail) ⟨top, (others ++ [0]).foldr cantor tail, 0, 0⟩ := by
     apply Effect.single
     simp [execute, axioms, neutral, top, others, List.foldr_append, left, right]
@@ -162,7 +164,7 @@ theorem save_bundle {a b c : V} (left : c ≠ a) (right : c ≠ b) (tail : V) :
 theorem save_head {a b c x f : V} (member : f ∈ (axiomEncoding C).heads a b c x) :
     ∃ word : List (Command V), ∀ tail, Effect C word (neutral tail) (neutral (cantor f tail)) := by
   obtain ⟨before, after, split⟩ := List.mem_iff_append.mp member
-  let rest := after ++ [modelTag 2 a 0]
+  let rest := after ++ [modelTag 4 2 a 0]
   let top := if c = a ∨ c = b then 0 else (axiomEncoding C).bundle a b c
   refine ⟨[.ax c a b x] ++ selectWord before.length rest.length, fun tail => ?_⟩
   have ax : Effect C [.ax c a b x] (neutral tail) ⟨top, (before ++ f :: rest ++ [0]).foldr cantor tail, 0, 0⟩ := by
@@ -173,9 +175,9 @@ theorem save_head {a b c x f : V} (member : f ∈ (axiomEncoding C).heads a b c 
 def generalizeWord (label : V) : List (Command V) := [.nip 0, .ax label label 0 0] ++ selectWord 8 0
 
 theorem generalize (label form tail : V) : Effect C (generalizeWord label) (neutral (cantor form tail))
-    (neutral (cantor (modelTag 2 label form) tail)) := by
+    (neutral (cantor (modelTag 4 2 label form) tail)) := by
   let heads := (axiomEncoding C).heads label form label 0
-  let general := modelTag 2 label form
+  let general := modelTag 4 2 label form
   have read := pop_head (C := C) 0 form tail 0 0
   have ax : Effect C [.ax label label 0 0] ⟨0, tail, 0, form⟩
       ⟨0, (heads ++ [general, 0]).foldr cantor tail, 0, 0⟩ := by
@@ -189,9 +191,9 @@ theorem generalize (label form tail : V) : Effect C (generalizeWord label) (neut
 
 def detachWord (b : V) : List (Command V) := [.nip 0, .drop 0, .nip 0, .nip 0, .mp b, .nip 0] ++ saveTop b
 
-theorem detach (a b tail : V) : Effect C (detachWord b) (neutral (cantor a (cantor (modelTag 0 a b) tail)))
+theorem detach (a b tail : V) : Effect C (detachWord b) (neutral (cantor a (cantor (modelTag 4 0 a b) tail)))
     (neutral (cantor b tail)) := by
-  let conditional := modelTag 0 a b
+  let conditional := modelTag 4 0 a b
   have read := pop_head (C := C) 0 a (cantor conditional tail) 0 0
   have load : Effect C [.drop 0] ⟨0, cantor conditional tail, 0, a⟩
       ⟨a, cantor 0 (cantor conditional tail), 0, a⟩ := Effect.single (by simp [execute])

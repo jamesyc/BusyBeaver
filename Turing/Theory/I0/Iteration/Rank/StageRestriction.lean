@@ -19,7 +19,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 
-private theorem common_restriction {D T M g h : V} (preserves : PreservesSatisfaction D T g)
+theorem common_restriction {D T M g h : V} (preserves : PreservesSatisfaction D T g)
     (transitive : IsTransitive M) (source : M ∈ D) (target : M ∈ T)
     (insideD : M ⊆ D) (insideT : M ⊆ T) (fixed : At E g M M)
     (valid : h ∈ assignments M) (restricts : ∀ x y, At E h x y → At E g x y) : CodedElementary M h := by

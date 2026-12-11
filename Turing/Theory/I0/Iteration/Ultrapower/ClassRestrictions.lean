@@ -159,7 +159,8 @@ theorem Witness.proper_seed_generates {height κ W X U graph : V}
   rw [mapped, kpair_mem_compose_iff]
   exact ⟨a, (at_iff_mem_kpair _ _ _).mp atIndex, (at_iff_mem_kpair _ _ _).mp (evaluations r)⟩
 
-private def CarrierLiftReads (lower graph A b : V) : Prop :=
+/-- Membership read from the lower graph when extending its action to a carrier point. -/
+@[expose] def CarrierLiftReads (lower graph A b : V) : Prop :=
   ∃ d ∈ lower, ∃ z, At E graph (A ∩ d) z ∧ b ∈ z
 
 private theorem carrierLiftReads_definable (lower : V) : ℒₛₑₜ-relation₃[V] (CarrierLiftReads lower) := by
@@ -176,7 +177,7 @@ private theorem carrierLiftReads_definable (lower : V) : ℒₛₑₜ-relation�
 
 /-- Canonical extension of the graph on the lower rank, evaluated at
 one point of the carrier. -/
-noncomputable def carrierLift (lower graph A : V) : V :=
+@[expose] noncomputable def carrierLift (lower graph A : V) : V :=
   sep lower (CarrierLiftReads lower graph A) (by
     letI := carrierLiftReads_definable lower
     exact DefinableRel₃.comp (P := CarrierLiftReads lower) (DefinableFunction.const graph)
@@ -185,7 +186,7 @@ noncomputable def carrierLift (lower graph A : V) : V :=
 private theorem mem_carrierLift {lower graph A b : V} :
     b ∈ carrierLift lower graph A ↔ b ∈ lower ∧ CarrierLiftReads lower graph A b := mem_sep_iff
 
-def carrierLiftDef : SetTheorySemisentence 4 :=
+@[expose] def carrierLiftDef : SetTheorySemisentence 4 :=
   “y low g a. ∀ b, b ∈ y ↔ b ∈ low ∧ ∃ d ∈ low, ∃ z input,
     !inter.dfn input a d ∧ !atDef g input z ∧ b ∈ z”
 

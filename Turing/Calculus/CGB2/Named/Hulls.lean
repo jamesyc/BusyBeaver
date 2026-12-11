@@ -38,17 +38,17 @@ include c0 matrix in
 private theorem eval_hullB {t : Nat → V} (params : Parameters c s t) :
     Turing.Calculus.CGB2.Named.Semantics.eval (fun x y : V => x ∈ y) (foHullB p c 0) t ↔ Covered R (t c) (t 1) := by
   classical
-  have m (v : V) := matrix (updateEnv t 0 v) (Parameters.update params (.inl rfl) v)
-  have m₂ (v w : V) := matrix (updateEnv (updateEnv t 0 v) 0 w)
+  have m (v : V) := matrix (Turing.Store.set t 0 v) (Parameters.update params (.inl rfl) v)
+  have m₂ (v w : V) := matrix (Turing.Store.set (Turing.Store.set t 0 v) 0 w)
     (Parameters.update (Parameters.update params (.inl rfl) v) (.inl rfl) w)
-  simp only [foHullB, Turing.Calculus.CGB2.Named.Semantics.eval, m, m₂, updateEnv, c0, Nat.one_ne_zero, ite_false, ite_true]
+  simp only [foHullB, Turing.Calculus.CGB2.Named.Semantics.eval, m, m₂, Turing.Store.set, c0, Nat.one_ne_zero, ite_false, ite_true]
   unfold Covered
   grind
 
 include c0 c1 in
 private theorem eval_sub (t : Nat → V) :
     Turing.Calculus.CGB2.Named.Semantics.eval (fun x y : V => x ∈ y) (foSub c 0 1) t ↔ t 1 ⊆ t 0 := by
-  simp only [foSub, Turing.Calculus.CGB2.Named.Semantics.eval, updateEnv, Ne.symm c0, Ne.symm c1, ite_false, ite_true]
+  simp only [foSub, Turing.Calculus.CGB2.Named.Semantics.eval, Turing.Store.set, Ne.symm c0, Ne.symm c1, ite_false, ite_true]
   rfl
 
 include c0 c1 matrix in
@@ -56,7 +56,7 @@ private theorem eval_hullS {t : Nat → V} (params : Parameters c s t) :
     Turing.Calculus.CGB2.Named.Semantics.eval (fun x y : V => x ∈ y) (foHullS p c 0 1) t ↔
       ∀ x, x ⊆ t 0 → Covered R (t c) x := by
   have b (x : V) := eval_hullB c0 matrix (Parameters.update params (.inr (.inl rfl)) x)
-  simp only [foHullS, Turing.Calculus.CGB2.Named.Semantics.eval, eval_sub c0 c1, b, updateEnv, c1,
+  simp only [foHullS, Turing.Calculus.CGB2.Named.Semantics.eval, eval_sub c0 c1, b, Turing.Store.set, c1,
     Nat.zero_ne_one, ite_false, ite_true]
 
 include c0 c1 matrix in
@@ -65,9 +65,9 @@ private theorem eval_hullP {t : Nat → V} (params : Parameters c s t) :
   classical
   have a (z y : V) := eval_hullS c0 c1 matrix
     (Parameters.update (Parameters.update params (.inl rfl) z) (.inr (.inl rfl)) y)
-  have m (z y : V) := matrix (updateEnv (updateEnv t 0 z) 1 y)
+  have m (z y : V) := matrix (Turing.Store.set (Turing.Store.set t 0 z) 1 y)
     (Parameters.update (Parameters.update params (.inl rfl) z) (.inr (.inl rfl)) y)
-  simp only [foHullP, Turing.Calculus.CGB2.Named.Semantics.eval, a, m, updateEnv, c0, c1, Nat.zero_ne_one,
+  simp only [foHullP, Turing.Calculus.CGB2.Named.Semantics.eval, a, m, Turing.Store.set, c0, c1, Nat.zero_ne_one,
     Nat.one_ne_zero, ite_false, ite_true]
   constructor
   · intro h z hz
@@ -96,13 +96,13 @@ theorem gateHull_of_axioms {V : Type} [SetStructure V] [Nonempty V]
   have fresh : p.usesVar c = false := p.usesVar_of_ge_freshVar (by dsimp [c]; omega)
   have matrix (t : Nat → V) (params : Parameters c s t) :
       Turing.Calculus.CGB2.Named.Semantics.eval (fun x y : V => x ∈ y) p t ↔ R (t 1) (t 0) := by
-    have restored := meaning (updateEnv t c (s c)) (fun i h0 h1 => by
+    have restored := meaning (Turing.Store.set t c (s c)) (fun i h0 h1 => by
       by_cases hc : i = c
-      · simp [updateEnv, hc]
-      · simpa only [updateEnv, hc, ite_false] using params i h0 h1 hc)
+      · simp [Turing.Store.set, hc]
+      · simpa only [Turing.Store.set, hc, ite_false] using params i h0 h1 hc)
     have erased := Turing.Calculus.CGB2.Named.Semantics.eval_fresh (fun x y : V => x ∈ y) p fresh t (s c)
-    exact erased.symm.trans (by simpa [updateEnv, Ne.symm c0, Ne.symm c1] using restored)
-  let t := updateEnv s 1 seed
+    exact erased.symm.trans (by simpa [Turing.Store.set, Ne.symm c0, Ne.symm c1] using restored)
+  let t := Turing.Store.set s 1 seed
   have params : Parameters c s t := Parameters.update (fun _ _ _ _ => rfl) (.inr (.inl rfl)) seed
   have hull := nd_gb2_hull (Γ := []) p c 0 1 fresh c0 c1
   have realized := Turing.Calculus.CGB2.Named.Semantics.sound (fun x y : V => x ∈ y)
@@ -114,7 +114,7 @@ theorem gateHull_of_axioms {V : Type} [SetStructure V] [Nonempty V]
   have closed := (eval_hullP c0 c1 matrix pc).mp inside.1
   have covered := (eval_hullB c0 matrix pc).mp inside.2
   refine ⟨C, ?_, ?_⟩
-  · simpa [Covered, updateEnv, t, Ne.symm c1] using covered
-  · simpa [updateEnv] using closed
+  · simpa [Covered, Turing.Store.set, t, Ne.symm c1] using covered
+  · simpa [Turing.Store.set] using closed
 
 end Turing.Calculus.CGB2.Named.Semantics

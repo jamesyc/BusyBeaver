@@ -6,7 +6,7 @@ open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.SquareContext
-open Turing.Equations Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def configurationCode (c : Internal.Configuration V) : V :=

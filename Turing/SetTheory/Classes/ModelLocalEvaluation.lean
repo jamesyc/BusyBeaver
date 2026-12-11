@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SquareContext
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 variable {arity : Nat}
@@ -105,23 +105,23 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
     · rintro ⟨chosen,available,agreement,truth⟩
       obtain ⟨newValues,readNew,bounded⟩ := N.assignment_values available
       have same := (N.assignments_agree typed available reads readNew i).mp agreement
-      have update : newValues = LocalFormula.bindValue values i (newValues i) := by
+      have update : newValues = Turing.Store.set values i (newValues i) := by
         funext j
         by_cases hEq : j = i
-        · simp [LocalFormula.bindValue,hEq]
-        · simp [LocalFormula.bindValue,hEq,(same j hEq).symm]
+        · simp [Turing.Store.set,hEq]
+        · simp [Turing.Store.set,hEq,(same j hEq).symm]
       have check := (ih base (line :: tail) h available readNew).mp truth
       exact ⟨newValues i,bounded i,update ▸ check⟩
     · rintro ⟨x,inRank,truth⟩
-      let amended := LocalFormula.bindValue values i x
+      let amended := Turing.Store.set values i x
       have region (j : Fin arity) : N.mem (amended j) stage := by
         by_cases same : j = i
-        · simpa [amended,LocalFormula.bindValue,same] using inRank
+        · simpa [amended,Turing.Store.set,same] using inRank
         · have known := typed.2 _ ((N.mem_numeral _ _).mpr ⟨j.val,j.isLt,rfl⟩) _ (reads j)
-          simpa [amended,LocalFormula.bindValue,same] using known
+          simpa [amended,Turing.Store.set,same] using known
       obtain ⟨changed,valid,seen⟩ := N.assignment_realize amended region
       have agrees := (N.assignments_agree typed valid reads seen i).mpr
-        (fun j h => by simp [amended,LocalFormula.bindValue,h])
+        (fun j h => by simp [amended,Turing.Store.set,h])
       exact ⟨changed,valid,agrees,(ih base (line :: tail) h valid seen).mpr truth⟩
 
 /-- A set-elementary embedding preserves each finite-variable

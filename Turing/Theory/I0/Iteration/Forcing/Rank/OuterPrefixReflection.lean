@@ -1,7 +1,7 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterHistory
 public import Turing.Theory.I0.Iteration.InverseReflection.PrefixStage
-import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
+public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 

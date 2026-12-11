@@ -49,9 +49,9 @@ theorem address_exact {w : Window} {a : Nat} (h : address w = some a) : w = boun
     simp [boundary, ← len, addressBits_readBits]
   · contradiction
 
-def walk := Window.runUntil machine (fun q => q == 202 || q == 387)
+def walk := Window.runUntil offsetMachine (fun q => q == 202 || q == 387)
 
-def depart (w : Window) : Option Window := (w.stepFast machine).bind (walk 200)
+def depart (w : Window) : Option Window := (w.stepFast offsetMachine).bind (walk 200)
 
 /-- Re-enter the known window at offset 60, scanning toward the address. -/
 def returnWindow (reader : Nat) (w : Window) : Option Window := do

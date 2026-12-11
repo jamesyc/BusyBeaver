@@ -41,7 +41,7 @@ theorem holds_configCode {c : Levels} {code : Nat} (hc : inScope d c) (hp : code
   obtain ⟨hq, hl, hr⟩ := hc
   simp (disch := omega) only [configCode, Turing.Logic.FirstOrder.Internal.ConfigurationCode, levelValue, allOf, holds_both,
     holds_natObject, holds_someSet, holds_orderedPair, holds_neg, holds_falsity,
-    not_false_eq_true, and_true, assign_here, assign_earlier]
+    not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other]
 
 private theorem holds_leftMove (write head : Bool) {s t : Levels} {tail : Nat}
     (hs : inScope d s) (ht : inScope d t) (ha : tail < d) :
@@ -51,7 +51,7 @@ private theorem holds_leftMove (write head : Bool) {s t : Levels} {tail : Nat}
   obtain ⟨_, hl, _⟩ := hs
   obtain ⟨_, hm, hn⟩ := ht
   simp (disch := omega) only [leftMove, allOf, holds_someSet, holds_both, holds_bitCons, holds_eq,
-    holds_neg, holds_falsity, not_false_eq_true, and_true, assign_here, assign_earlier]
+    holds_neg, holds_falsity, not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem holds_move (read write right : Bool) (next : Nat) {s t : Levels}
     (hs : inScope d s) (ht : inScope d t) :
@@ -63,13 +63,13 @@ theorem holds_move (read write right : Bool) (next : Nat) {s t : Levels}
   | true =>
     simp (disch := omega) only [move, Turing.Logic.FirstOrder.Internal.Move, levelValue, allOf, ↓reduceIte,
       holds_someSet, holds_both, holds_bitCons, holds_numeral, holds_eq, holds_neg, holds_falsity,
-      not_false_eq_true, and_true, assign_here, assign_earlier]
+      not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other]
   | false =>
     have hs' : inScope (d + 1) s := by unfold inScope; omega
     have ht' : inScope (d + 1) t := by unfold inScope; omega
     simp (disch := omega) only [move, Turing.Logic.FirstOrder.Internal.Move, levelValue, allOf, Bool.false_eq_true, ↓reduceIte,
       holds_someSet, holds_both, holds_bitCons, holds_numeral, holds_either, holds_leftMove _ _ hs' ht',
-      holds_neg, holds_falsity, not_false_eq_true, and_true, assign_here, assign_earlier]
+      holds_neg, holds_falsity, not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other]
     constructor
     · rintro ⟨tail, hr, hn, moves⟩
       rcases moves with ⟨left, middle, h₁, h₂, h₃, h₄⟩ | ⟨left, middle, h₁, h₂, h₃, h₄⟩

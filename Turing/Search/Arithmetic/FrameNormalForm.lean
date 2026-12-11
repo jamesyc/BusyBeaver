@@ -1,4 +1,5 @@
 module
+public import Turing.Search.Compiler.Paths
 public import Turing.Search.Compiler.RegisterFile
 public import Turing.Search.Arithmetic.StoreCode
 public import Turing.Machine.Tape.Encoding
@@ -11,9 +12,9 @@ variable {count : Nat}
 open Turing.Machine.Packed
 
 /-- The rightmost physical register represents logical register zero. -/
-def Store.file {V : Type} (s : (Store V (Fin count))) : List V := (List.ofFn s).reverse
+def _root_.Turing.Store.file {V : Type} (s : (Store V (Fin count))) : List V := (List.ofFn s).reverse
 
-@[simp] theorem Store.length_file {V : Type} (s : (Store V (Fin count))) : s.file.length = count := by
+@[simp] theorem _root_.Turing.Store.length_file {V : Type} (s : (Store V (Fin count))) : s.file.length = count := by
   simp [Store.file]
 
 theorem file_storeOf {V : Type} [OfNat V 0] (file : List V) (length : count ≤ file.length) :

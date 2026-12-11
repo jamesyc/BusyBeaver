@@ -107,15 +107,15 @@ theorem holds_restrictionAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n)
     holds E (restrictionAt w D j) n env default ↔ RestrictableEmbedding (env w) (env D) (env j) := by
   simp (disch := omega) only [restrictionAt, holds_both, holds_embeddingAt, holds_every,
     holds_implies, allOf, holds_mem, holds_transitive, holds_graphValue, holds_someSet,
-    holds_iff, holds_neg, holds_falsity, not_false_eq_true, and_true, assign_here,
-    assign_earlier, transitive_semantics, and_imp]
+    holds_iff, holds_neg, holds_falsity, not_false_eq_true, and_true, Turing.Store.get_set,
+    Turing.Store.get_set_other, transitive_semantics, and_imp]
   exact ⟨fun ⟨a,b⟩ => ⟨a,b⟩,fun h => ⟨h.embedding,h.restricts⟩⟩
 
 theorem holds_criticalBelowAt {w d : Nat} (hw : w < n) (hd : d < n) :
     holds E (criticalBelowAt w d) n env default ↔ CriticalBelow (env w) (env d) := by
   simp (disch := omega) only [criticalBelowAt, CriticalBelow, holds_every, holds_implies,
     holds_both, holds_transitive, holds_mem, holds_someSet, holds_someIn, holds_restrictionAt,
-    holds_criticalPoint, transitive_semantics, assign_here, assign_earlier, and_imp]
+    holds_criticalPoint, transitive_semantics, Turing.Store.get_set, Turing.Store.get_set_other, and_imp]
 end Semantics
 
 open UncheckedSetFormula in

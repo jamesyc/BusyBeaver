@@ -1,5 +1,5 @@
 module
-public import Turing.Equations.ClassAlgebra
+public import Turing.Calculus.RelationEquations.ClassAlgebra
 
 open Turing.Logic.Membership
 

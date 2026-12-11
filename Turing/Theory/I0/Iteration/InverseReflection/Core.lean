@@ -14,18 +14,18 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 /-- The newest factor acts first in Cramer's inverse composition
 (section 2.1 of Inverse Limit Reflection and the Structure of L(Vλ+1)). -/
-private def prefixBlueprint : NaturalNumberRec.Blueprint 2 where
+@[expose] def prefixBlueprint : NaturalNumberRec.Blueprint 2 where
   zero := “f S maps. !identity.dfn f S”
   succ := “f prev n S maps. ∃ g, !znth.dfn g maps n ∧ !composeDef f g prev”
 
-private noncomputable def prefixConstruction : NaturalNumberRec.Construction V prefixBlueprint where
+@[expose] noncomputable def prefixConstruction : NaturalNumberRec.Construction V prefixBlueprint where
   zero v := SetTheory.identity (v 0)
   succ v n prev := compose (znth (v 1) n) prev
   zero_defined := .mk fun v => by simp [prefixBlueprint,identity.defined.iff]
   succ_defined := .mk fun v => by
     simp [prefixBlueprint,znth.defined.iff,compose_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
-noncomputable def inversePrefix (S maps n : V) : V := prefixConstruction.result ![S,maps] n
+@[expose] noncomputable def inversePrefix (S maps n : V) : V := prefixConstruction.result ![S,maps] n
 
 theorem inversePrefix_definable (S maps : V) : ℒₛₑₜ-function₁[V] (inversePrefix S maps) := by
   refine ⟨⟨prefixBlueprint.resultDef.emb/[#0,#1,&S,&maps],?_⟩⟩

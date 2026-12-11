@@ -3,18 +3,18 @@ public import I0_387.Arithmetic.Handlers387
 public import I0_387.Arithmetic.AXCommand
 public import I0_387.Arithmetic.ProofPackets
 
-open Turing.RegisterMachine (write)
 
 @[expose] public section
 
 /-! One internally coded command has exactly the command algebra used by
 the proof-book compiler. This connects all five literal source handlers. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Closed)
 open I0_387.SourceControl (sourceStep)
 open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
 open Turing.Calculus.ProofCommands (Command ProofStore packModelCommand)
-open Turing.Calculus.TaggedExpressions (modelTag)
+open Turing.Search.CounterExpressions (modelTag)
 open Turing.Search.ModelScheduler (pendingInput nextIndex)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -26,16 +26,16 @@ def stream (next queue : V) : Store V
   | 0 => next | 8 => queue | _ => 0
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
-theorem stream_write (n q t : V) : write (stream n q) 8 t = stream n t := by
+theorem stream_write (n q t : V) : Turing.Store.set (stream n q) 8 t = stream n t := by
   funext i
-  rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;> simp [stream,write]
+  rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;> simp [stream,Turing.Store.set]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem command_bank (n q mode : V) (s : ProofStore V) :
-    write (commandRegisters n q s) 3 mode = bank (stream n q) s.top s.stack s.operand s.cache mode := by
+    Turing.Store.set (commandRegisters n q s) 3 mode = bank (stream n q) s.top s.stack s.operand s.cache mode := by
   funext i
   rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [commandRegisters,bank,stream,write]
+    simp [commandRegisters,bank,stream,Turing.Store.set]
 
 theorem bank_command (n q : V) (s : ProofStore V) :
     bank (stream n q) s.top s.stack s.operand s.cache 0 = commandRegisters n q s := by
@@ -96,7 +96,7 @@ theorem AtCommand.run_packet {nodes n q tail s} (here : AtCommand nodes n q (s :
     have input : Seen sourceStep nodes (0 : V) Handler.mp.site (bank base s.top s.stack (s.operand+p) s.cache 0) := by
       simpa only [packModelCommand,cantorLeft_pair,cantorRight_pair,selected,mode,command_bank,next,base] using decoded
     have ran := input.mp_bank base s.top s.stack (s.operand+p) s.cache 0 sc
-    by_cases hit : s.cache = modelTag 0 s.top (s.operand+p)
+    by_cases hit : s.cache = modelTag 4 0 s.top (s.operand+p)
     · simp only [ProofCommands.execute,ite_eq_left hit,CommandOutcome]
       rw [ite_eq_left hit] at ran
       change Seen sourceStep nodes (0 : V) fresh (commandRegisters next tail _)
@@ -141,7 +141,7 @@ theorem AtCommand.run_packet {nodes n q tail s} (here : AtCommand nodes n q (s :
       cantor (CalculusConfig.revised.choiceCode : V) (cantor s.top s.stack),0,0⟩) ▸ ran
   | ax mode p y formula =>
     have input : Seen sourceStep nodes (0 : V) Handler.ax.site
-        (bank (write base 8 (cantor y (cantor formula tail))) s.top s.stack (s.operand+p) s.cache mode) := by
+        (bank (Turing.Store.set base 8 (cantor y (cantor formula tail))) s.top s.stack (s.operand+p) s.cache mode) := by
       simpa only [packModelCommand,cantorLeft_pair,cantorRight_pair,ax_site,add_tsub_cancel_right,
         command_bank,stream_write,next,base] using decoded
     have ran := input.ax_result base s.top s.stack (s.operand+p) s.cache mode y formula tail sc

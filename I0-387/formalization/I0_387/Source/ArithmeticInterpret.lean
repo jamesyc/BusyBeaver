@@ -14,7 +14,7 @@ open Turing.Calculus.TaggedExpressions (modelCodes)
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 theorem interpret (C : CalculusConfig) {f : V} (proof : C.Prov f)
-    (rules : NativeHilbert.Rules (modelCodes (V := V)))
+    (rules : NativeHilbert.Rules (modelCodes (V := V) 4))
     (defined : 𝚺ᴬ_[3]-Predicate[V] rules.Prov) (truth : rules.Prov 0)
     (choice : rules.Prov (C.choiceCode : V)) (rank : rules.Prov (C.rankCode : V)) : rules.Prov f := by
   have old : Prov false (C.choiceCode : V) (C.rankCode : V) f := by

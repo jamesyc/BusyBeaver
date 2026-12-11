@@ -17,7 +17,6 @@ open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.RegisterMachine.ModelTree
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
 section RecordDAGA
@@ -50,7 +49,7 @@ theorem dagNd_56_zero_zeroA (np w ar d h k pl : A) :
     SubExecA registerDAG (fun _ => .halt) A registerNode_56 (registers np (zeroA A) w ar d h (zeroA A) k pl) (.contBrk 1)
       (registers np (zeroA A) w ar d h (zeroA A) k pl) := by
   have h54 := dagNd_54_runsA hPA np w ar d h k pl (zeroA A) (zeroA A)
-  rw [pa_add_zero hPA] at h54
+  rw [(basicLaws_of_model hPA).add_zero] at h54
   have h55 : SubExecA registerDAG (fun _ => .halt) A registerNode_55 (registers np (zeroA A) w ar d h (zeroA A) k pl) .norm
       (registers np (zeroA A) w ar d h (zeroA A) k pl) :=
     subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (dagNd_16_zeroA hPA np (zeroA A) w ar d h k pl) h54
@@ -103,7 +102,7 @@ theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     exact heq.imp (hr1.imp hr2)
   refine (pa_induction hPA hP ?_ ?_) c t_c k_c hsum hnext
   · intro t' k' htc hnx
-    rw [pa_add_zero hPA] at htc hnx
+    rw [(basicLaws_of_model hPA).add_zero] at htc hnx
     have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t' w ar d h (zeroA A) k' pl) .norm
         (registers np (succA A t') w ar d h (zeroA A) k' pl) := by
       rw [← RegisterLayout.write_1 np t' w ar d h (zeroA A) k' pl (succA A t')]
@@ -135,11 +134,11 @@ theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have h56s := dagNd_56_step_succA hPA np (succA A t') w ar d h c' k' pl
     have hloop := subReachesRegsA_nodeLoop hPA hinc1 h56s hsub hloc
     have htc' : addA A (succA A t') c' = succA A m := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact htc
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact htc
     have hnx' : SubReachesRegsA A k₀ tgt
         (registers np (zeroA A) w ar d h m (succA A (addA A (succA A k') c')) pl)
         (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hnx
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hnx
     exact subReachesRegsA_trans hPA hloop (ihc (succA A t')
       (succA A k') htc' hnx')
 
@@ -195,8 +194,8 @@ theorem dagNd_57_runsA (np w ar d h pl : A) :
       exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
     have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
       change cPairA A (zeroA A) (zeroA A) = zeroA A
-      simp [cPairA, pa_add_zero hPA, pa_tri_zero hPA]
-    rw [hcp0, pa_add_zero hPA]
+      simp [cPairA, (basicLaws_of_model hPA).add_zero, pa_tri_zero hPA]
+    rw [hcp0, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrk1 (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hinc1
         (subExecA_nodeSeqContLoop (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h55 hdec6 (dagNd_56_zero_zeroA hPA np w ar d h k0 pl)))
@@ -207,11 +206,11 @@ theorem dagNd_57_runsA (np w ar d h pl : A) :
         addA A k0 (pairC A t0 s10) := by
       change addA A (succA A (addA A k0 s10)) (addA A (triA A (addA A m (zeroA A))) m) =
         addA A k0 (addA A (triA A (addA A s10 t0)) s10)
-      rw [pa_add_zero hPA, pa_add_comm hPA s10 t0, hsum, pa_tri_succ hPA]
+      rw [(basicLaws_of_model hPA).add_zero, pa_add_comm hPA s10 t0, hsum, pa_tri_succ hPA]
       calc addA A (succA A (addA A k0 s10)) (addA A (triA A m) m)
           = succA A (addA A (addA A k0 s10) (addA A (triA A m) m)) := pa_succ_add hPA _ _
-        _ = addA A (addA A k0 s10) (succA A (addA A (triA A m) m)) := (pa_add_succ hPA _ _).symm
-        _ = addA A (addA A k0 s10) (addA A (triA A m) (succA A m)) := by rw [← pa_add_succ hPA]
+        _ = addA A (addA A k0 s10) (succA A (addA A (triA A m) m)) := ((basicLaws_of_model hPA).add_succ _ _).symm
+        _ = addA A (addA A k0 s10) (addA A (triA A m) (succA A m)) := by rw [← (basicLaws_of_model hPA).add_succ]
         _ = addA A k0 (addA A s10 (addA A (triA A m) (succA A m))) := pa_add_assoc hPA _ _ _
         _ = addA A k0 (addA A (addA A (triA A m) (succA A m)) s10) := by
             rw [pa_add_comm hPA s10 _]
@@ -303,10 +302,10 @@ theorem dagNd_71_runsA (np w a d h s2 pl : A) (t : A) :
     SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
       (registers np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
     have hs4 : succA A (succA A (succA A (succA A t))) = addA A t (ofNatA A 4) := by
-      rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA,
-        show ofNatA A 3 = succA A (ofNatA A 2) from rfl, pa_add_succ hPA,
-        show ofNatA A 2 = succA A (ofNatA A 1) from rfl, pa_add_succ hPA,
-        show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
+      rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 3 = succA A (ofNatA A 2) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 2 = succA A (ofNatA A 1) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
     rw [← hs4, ← RegisterLayout.write_1 np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl
       (succA A (succA A (succA A (succA A t))))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
@@ -338,7 +337,7 @@ theorem dagNd_73_runsA (np w a d h pl : A) :
   refine (pa_induction hPA hP ?_ ?_) m t
   · intro t'
     have hm1 : mulA A (ofNatA A 4) (succA A (zeroA A)) = ofNatA A 4 := by
-      rw [pa_mul_succ hPA, pa_mul_zero hPA, pa_zero_add hPA]
+      rw [(basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA]
     rw [hm1]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrkEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (dagNd_71_runsA hPA np w a d h (zeroA A) pl t')
@@ -356,7 +355,7 @@ theorem dagNd_73_runsA (np w a d h pl : A) :
     have ih' := ih (addA A t' (ofNatA A 4))
     have hmul4 : addA A (addA A t' (ofNatA A 4)) (mulA A (ofNatA A 4) (succA A m')) =
         addA A t' (mulA A (ofNatA A 4) (succA A (succA A m'))) := by
-      rw [pa_mul_succ hPA (ofNatA A 4) (succA A m'), pa_add_assoc hPA,
+      rw [(basicLaws_of_model hPA).mul_succ (ofNatA A 4) (succA A m'), pa_add_assoc hPA,
         pa_add_comm hPA (ofNatA A 4) (mulA A (ofNatA A 4) (succA A m'))]
     rw [hmul4] at ih'
     exact subReachesRegsA_trans hPA hloop ih'
@@ -369,7 +368,7 @@ theorem dagNd_75_runsA (np t w a d h pl : A) :
   have h73 := dagNd_73_runsA hPA np (sndC A w) a d h pl (pairC A t (fstC A w)) (zeroA A)
   simp only [pa_zero_add hPA] at h57 h73
   have hci : mulA A (ofNatA A 4) (succA A (pairC A t (fstC A w))) = cISwA A (fstC A w) t :=
-    pa_mul_succ hPA (ofNatA A 4) (pairC A t (fstC A w))
+    (basicLaws_of_model hPA).mul_succ (ofNatA A 4) (pairC A t (fstC A w))
   rw [hci] at h73
   have h74 : SubExecA registerDAG (fun _ => .halt) A registerNode_74 (registers np t (sndC A w) a d h (fstC A w) (zeroA A) pl) .norm
       (registers np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) :=

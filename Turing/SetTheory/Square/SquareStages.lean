@@ -4,7 +4,7 @@ public import Turing.SetTheory.Graphs.NamedPoints
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Manifest
 

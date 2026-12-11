@@ -2,6 +2,8 @@ module
 import Turing.Calculus.GuardedEquations.Search.TrialOutput
 import Turing.Calculus.GuardedEquations.Search.TrieSelection
 
+open Turing (Store)
+
 namespace GenericGuardedLayout
 open Turing.Compiler Turing.Equational.SearchProgram
 

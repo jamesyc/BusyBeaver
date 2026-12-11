@@ -65,7 +65,7 @@ theorem halts_of_uniform_tail {word : A} (runs : ∀ m : CMemA A, TailExecNone E
     rw [pa_decodeCMemA_encode hPA] at continued
     obtain ⟨g,h,total⟩ := enum_trans hPA run continued
     refine ⟨_,g,h,_,total,?_⟩
-    simp only [enumStep,ite_eq_right (pa_succ_ne_zero hPA w),sub_succ_one hPA,
+    simp only [enumStep,ite_eq_right ((basicLaws_of_model hPA).succ_ne_zero w),sub_succ_one hPA,
       stop,Option.map_none]
 
 theorem halts_of_halting_word (word : ∃ w : A, ∀ m : CMemA A, TailExecNone E w m) : Halts E :=

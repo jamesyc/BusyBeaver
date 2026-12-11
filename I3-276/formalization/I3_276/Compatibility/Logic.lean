@@ -100,14 +100,14 @@ theorem zfAxiom {p : Formula} (h : PalomarI3380.Logic.Axiom p) : Turing.Theory.Z
     rcases fixed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       repeat' first | rfl | (left; rfl) | right
   · exact Or.inr (Or.inl ⟨n, formula body, (bound body _).mpr h, by
-      simp only [PalomarI3380.Logic.separationSchema, Turing.Theory.ZF.separationSchema, allPrefix,
-        PalomarI3380.Logic.separationFormula, Turing.Theory.ZF.separationFormula, PalomarI3380.Logic.sourceIff,
+      simp only [PalomarI3380.Logic.separationSchema, Turing.SetTheory.Axioms.separationSchema, allPrefix,
+        PalomarI3380.Logic.separationFormula, Turing.SetTheory.Axioms.separationFormula, PalomarI3380.Logic.sourceIff,
         Turing.Logic.Membership.sourceIff, formula, rename]
       rfl⟩)
   · exact Or.inr (Or.inr ⟨n, formula body, (bound body _).mpr h, by
-      simp only [PalomarI3380.Logic.replacementSchema, Turing.Theory.ZF.replacementSchema, allPrefix,
-        PalomarI3380.Logic.replacementFormula, Turing.Theory.ZF.replacementFormula, PalomarI3380.Logic.functionalityFormula,
-        Turing.Theory.ZF.functionalityFormula, PalomarI3380.Logic.sourceIff, Turing.Logic.Membership.sourceIff, formula, rename]
+      simp only [PalomarI3380.Logic.replacementSchema, Turing.SetTheory.Axioms.replacementSchema, allPrefix,
+        PalomarI3380.Logic.replacementFormula, Turing.SetTheory.Axioms.replacementFormula, PalomarI3380.Logic.functionalityFormula,
+        Turing.SetTheory.Axioms.functionalityFormula, PalomarI3380.Logic.sourceIff, Turing.Logic.Membership.sourceIff, formula, rename]
       rfl⟩)
 
 theorem i3Axiom {p : Formula} (h : PalomarI3380.Logic.ZFCI3Axiom p) :
@@ -216,13 +216,13 @@ theorem zfAxiom {p : Formula} (h : Turing.Theory.ZF.Axiom p) : PalomarI3380.Logi
     rcases fixed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       repeat' first | rfl | (left; rfl) | right
   · exact Or.inr (Or.inl ⟨n, formula body, (bound body _).mpr h, by
-      simp only [Turing.Theory.ZF.separationSchema, PalomarI3380.Logic.separationSchema, allPrefix,
-        Turing.Theory.ZF.separationFormula, PalomarI3380.Logic.separationFormula, Turing.Logic.Membership.sourceIff,
+      simp only [Turing.SetTheory.Axioms.separationSchema, PalomarI3380.Logic.separationSchema, allPrefix,
+        Turing.SetTheory.Axioms.separationFormula, PalomarI3380.Logic.separationFormula, Turing.Logic.Membership.sourceIff,
         PalomarI3380.Logic.sourceIff, formula, rename]
       rfl⟩)
   · exact Or.inr (Or.inr ⟨n, formula body, (bound body _).mpr h, by
-      simp only [Turing.Theory.ZF.replacementSchema, PalomarI3380.Logic.replacementSchema, allPrefix,
-        Turing.Theory.ZF.replacementFormula, PalomarI3380.Logic.replacementFormula, Turing.Theory.ZF.functionalityFormula,
+      simp only [Turing.SetTheory.Axioms.replacementSchema, PalomarI3380.Logic.replacementSchema, allPrefix,
+        Turing.SetTheory.Axioms.replacementFormula, PalomarI3380.Logic.replacementFormula, Turing.SetTheory.Axioms.functionalityFormula,
         PalomarI3380.Logic.functionalityFormula, Turing.Logic.Membership.sourceIff, PalomarI3380.Logic.sourceIff, formula, rename]
       rfl⟩)
 

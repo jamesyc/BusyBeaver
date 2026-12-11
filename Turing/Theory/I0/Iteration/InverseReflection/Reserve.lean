@@ -22,7 +22,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
   let S := relativeConstructibleStage C α
   ∃ c a : Domain (fun x y : V => x ∈ y) S, c.val = C ∧ a.val = A ∧ φ.eval (domainMem S) ![c,a]
 
-def stageTestDef (φ : Formula 2) : SetTheorySemisentence 3 :=
+@[expose] def stageTestDef (φ : Formula 2) : SetTheorySemisentence 3 :=
   let restricted := toFormula φ.restrictTo
   “C A α. ∃ S, !relativeConstructibleStageDef S C α ∧ C ∈ S ∧ A ∈ S ∧ !restricted C A S”
 

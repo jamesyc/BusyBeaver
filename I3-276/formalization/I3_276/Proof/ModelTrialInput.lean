@@ -6,7 +6,7 @@ open Turing
 
 namespace I3_276.Physical
 
-open Turing.Equations Turing.Machine.Packed Turing.Equational
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational
 open SearchProgram (contextWord)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
 open Turing.ArithmeticMachine.SourceWords
@@ -28,7 +28,7 @@ theorem select_selectorCode (c : Choice) (afterA tail : M) (ok : SelectorAllows 
     select afterA (selectorCode c tail) = (c,tail) := by
   classical
   cases c <;> simp_all [SelectorAllows,select,selectorCode,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,
-    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.SelectorTree.run,Turing.Compiler.Source.selectArm,decode_pairValue] <;> norm_num
+    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,decode_pairValue] <;> norm_num
 
 /-- Interpretation of a concrete trial header and its two numeric fronts.
 No execution premise is included. The two fronts must be consumed to exactly

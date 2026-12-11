@@ -1,7 +1,7 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.Choice
 public import Turing.Theory.I0.Iteration.InverseReflection.FormulaHull
-import all Turing.SetTheory.Forcing.CheckEmbedding
+public import Turing.SetTheory.Forcing.CheckEmbedding
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankBadTable
 
 public section
@@ -16,7 +16,7 @@ open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetThe
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-def productShape : SetTheorySemisentence 3 :=
+@[expose] def productShape : SetTheorySemisentence 3 :=
   “P X Y. (∀ a ∈ P, ∃ x ∈ X, ∃ y ∈ Y, !pairDef a x y) ∧
     ∀ x ∈ X, ∀ y ∈ Y, ∃ a ∈ P, !pairDef a x y”
 
@@ -30,7 +30,7 @@ theorem productShape_eval (P X Y : V) :
   · rintro rfl
     exact ⟨fun a ha => mem_prod_iff.mp ha,fun x hx y hy => mem_prod_iff.mpr ⟨x,hx,y,hy,rfl⟩⟩
 
-def unionShape : SetTheorySemisentence 2 :=
+@[expose] def unionShape : SetTheorySemisentence 2 :=
   “W C. (∀ z ∈ W, ∃ a ∈ C, z ∈ a) ∧ ∀ a ∈ C, ∀ z ∈ a, z ∈ W”
 
 theorem unionShape_eval (W C : V) : unionShape.Evalb ![W,C] ↔ W = ⋃ˢ C := by
@@ -44,7 +44,7 @@ theorem unionShape_eval (W C : V) : unionShape.Evalb ![W,C] ↔ W = ⋃ˢ C := b
   · rintro rfl
     exact ⟨fun _ h => mem_sUnion_iff.mp h,fun a ha z za => mem_sUnion_iff.mpr ⟨a,ha,za⟩⟩
 
-def successorShape : SetTheorySemisentence 2 :=
+@[expose] def successorShape : SetTheorySemisentence 2 :=
   “l h. h ∈ l ∧ (∀ a ∈ h, a ∈ l) ∧ ∀ a ∈ l, a = h ∨ a ∈ h”
 
 theorem successorShape_eval (l h : V) : successorShape.Evalb ![l,h] ↔ l = SetTheory.succ h := by
@@ -58,18 +58,18 @@ theorem successorShape_eval (l h : V) : successorShape.Evalb ![l,h] ↔ l = SetT
 
 @[expose] noncomputable def packedPrefix (Q o p χ : V) := (⟨⟨Q,o⟩ₖ,⟨p,χ⟩ₖ⟩ₖ : V)
 
-def prefixArgumentDef : SetTheorySemisentence 10 :=
+@[expose] def prefixArgumentDef : SetTheorySemisentence 10 :=
   “C z lpart rpart Q o p chi W h.
      !pairDef z lpart rpart ∧ !pairDef lpart Q o ∧ !pairDef rpart p chi ∧ p ∈ Q ∧
      !unionShape W C ∧ !IsOrdinal.dfn h ∧ (∀ x ∈ h, x ∈ W) ∧ (∀ x ∈ W, !IsOrdinal.dfn x → x ∈ h) ∧
      (∀ q ∈ Q, q ∈ W)”
 
-def prefixLedgerDef : SetTheorySemisentence 10 :=
+@[expose] def prefixLedgerDef : SetTheorySemisentence 10 :=
   “W C Q h l f B wn names cn. !successorShape l h ∧ !rankNameLedgerDef W C Q h l f ∧ !edgeDef f h B ∧
      !productShape wn B Q ∧ (∀ x ∈ names, x ∈ C ∧ ∀ t ∈ x, t ∈ wn) ∧
      (∀ x ∈ C, (∀ t ∈ x, t ∈ wn) → x ∈ names) ∧ !productShape cn names Q”
 
-def prefixValuationDef : SetTheorySemisentence 10 :=
+@[expose] def prefixValuationDef : SetTheorySemisentence 10 :=
   let test := translate badTableFormula
   “S R cert Q o p wn cn chi bad.
      !IsTransitive.dfn S ∧ wn ∈ S ∧ cn ∈ S ∧ chi ∈ S ∧ bad ∈ S ∧
@@ -78,7 +78,7 @@ def prefixValuationDef : SetTheorySemisentence 10 :=
 
 /-- The witnesses are read by three bounded parts: the fixed parameters,
 the rank-name ledger, and the forcing test. -/
-def forcedRuleMatrix : SetTheorySemisentence 20 :=
+@[expose] def forcedRuleMatrix : SetTheorySemisentence 20 :=
   “C z lpart rpart Q o p chi W h l f B wn names cn S R cert bad.
     !prefixArgumentDef C z lpart rpart Q o p chi W h ∧
     !prefixLedgerDef W C Q h l f B wn names cn ∧

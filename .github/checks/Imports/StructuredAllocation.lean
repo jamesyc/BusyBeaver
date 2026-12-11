@@ -1,6 +1,8 @@
 module
 import Turing.Search.Compiler.Allocation
 
+open Turing (Store)
+
 namespace StructuredAllocation
 
 open Turing.Compiler

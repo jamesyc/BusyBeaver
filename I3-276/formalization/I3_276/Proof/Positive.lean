@@ -12,7 +12,7 @@ open Turing
 
 namespace I3_276
 
-open Turing.Equations Turing.Machine.Packed Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Logic.FirstOrder
 
 /-- A genuine finite halting computation supplies a proof of the precise
   276-state halting sentence in ZFC + I3. -/
@@ -23,7 +23,7 @@ theorem halting_provable_of_halts (halted : HaltsFrom machine blank) :
 
 /-- Arithmetic Σ₁-soundness gives both directions of the positive
   truth/provability calibration, without any comparison to another machine. -/
-theorem halts_iff_halting_provable (sound : ArithmeticSigma1Sound) :
+theorem halts_iff_halting_provable (sound : ArithmeticSigma1Sound.{0}) :
     HaltsFrom machine blank ↔ ZFCI3Provable haltingSentence := by
   refine ⟨halting_provable_of_halts, ?_⟩
   intro proof

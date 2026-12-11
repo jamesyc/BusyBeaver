@@ -17,17 +17,16 @@ open FirstOrder FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 
 section SubExecA
 
 variable {R : Nat}
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 /-- Coded execution of any occurrence of a subtree in a compiled register DAG.
 A control-flow exit reaches the resolved instruction with the specified registers.
 A halt exit asserts model-coded halting from the entry state. -/
-def SubExecA (root : ProgramTree R) (fallback : Program (Fin R) (Fin root.size)) (A : Type) [L_arith.Structure A] (u : ProgramTree R)
+def SubExecA (root : ProgramTree R) (fallback : Program (Fin R) (Fin root.size)) (A : Type*) [L_arith.Structure A] (u : ProgramTree R)
     (regs₀ : Fin R → A) (ex : ProgramTree.Exit) (regs₁ : Fin R → A) : Prop :=
   ∀ (pref : List Bool) (k₀ : Fin root.size),
     ProgramTree.subtree root pref = some u →
@@ -46,11 +45,11 @@ include hPA
 
 include wellFormed in
 theorem subExecA_inc (r : Fin R) (regs : Fin R → A) :
-    SubExecA root fallback A (.leaf (.inc r)) regs .norm (write regs r (succA A (regs r))) := by
+    SubExecA root fallback A (.leaf (.inc r)) regs .norm (Store.set regs r (succA A (regs r))) := by
   intro pref k₀ hsub hloc tgt htgt
   have instruction := ProgramTree.program_inc_of_leaf
     (mapReg := id) (fallback := fallback) wellFormed hloc hsub htgt
-  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, write regs r (succA A (regs r))⟩ := by
+  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, Store.set regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]
     rw [instruction]
     rfl
@@ -76,13 +75,13 @@ theorem subExecA_decZero (r : Fin R) {regs : Fin R → A}
 include wellFormed depths in
 theorem subExecA_decSucc {r : Fin R} {regs : Fin R → A} {v : A}
     (hsucc : regs r = succA A v) :
-    SubExecA root fallback A (.leaf (.dec r)) regs .norm (write regs r v) := by
+    SubExecA root fallback A (.leaf (.dec r)) regs .norm (Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fallback) wellFormed hloc depths hsub
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
-  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨positive, write regs r v⟩ := by
+  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨positive, Store.set regs r v⟩ := by
     dsimp only [ArithRMStep]
     rw [instruction]
     exact Or.inr ⟨v, hsucc, rfl⟩
@@ -91,14 +90,14 @@ theorem subExecA_decSucc {r : Fin R} {regs : Fin R → A} {v : A}
 
 include wellFormed in
 theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
-    SubExecA root fallback A (.leaf (.clrDec r)) regs .norm (write regs r (zeroA A)) := by
+    SubExecA root fallback A (.leaf (.clrDec r)) regs .norm (Store.set regs r (zeroA A)) := by
   intro pref k₀ hsub hloc tgtFin htgt
   have instruction := ProgramTree.program_clrDec_of_leaf
     (mapReg := id) (fallback := fallback) wellFormed hloc hsub htgt
   have hprog : (root.programWithFallback id fallback) k₀ = .decNZ r tgtFin k₀ := by
     simpa only [id_eq] using instruction
   let packUpdZero : A → A := fun rc =>
-    packFinA A (write (unpackFinA A R rc) r (zeroA A))
+    packFinA A (Store.set (unpackFinA A R rc) r (zeroA A))
   have hpackUpdZero_def : DefinableFun1 A packUpdZero :=
     Turing.Arithmetic.RegisterDefinability.pack hPA
       (Turing.Arithmetic.RegisterDefinability.update r
@@ -136,9 +135,9 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
       let rs := unpackFinA A R rc
       have hs0_eq : cPairA A (ofNatA A k₀.val) rc = encodeRMStateA A ⟨k₀, rs⟩ := by
         unfold encodeRMStateA; rw [← hpack]
-      have hrs_upd : write rs r (zeroA A) = rs := by
+      have hrs_upd : Store.set rs r (zeroA A) = rs := by
         funext i
-        dsimp only [write]
+        dsimp only [Store.set]
         split
         · subst_vars; exact hrv.symm
         · rfl
@@ -153,7 +152,7 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
       have hpack : rc = packFinA A (unpackFinA A R rc) :=
         (pa_packFinA_unpackFinA_iff hPA rc).mpr hrc
       let rs := unpackFinA A R rc
-      let rs' := write rs r v'
+      let rs' := Store.set rs r v'
       let rc' := packFinA A rs'
       have hs0_eq : cPairA A (ofNatA A k₀.val) rc = encodeRMStateA A ⟨k₀, rs⟩ := by
         unfold encodeRMStateA; rw [← hpack]
@@ -162,29 +161,29 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
       rcases arithRMStep_single_step hPA (root.programWithFallback id fallback) hstep with ⟨a1, b1, hreach1⟩
       have hrc' : iterSndA A R rc' = zeroA A := pa_iterSndA_packFinA hPA rs'
       have hrv' : unpackFinA A R rc' r = v' := by
-        simp [rc', pa_unpackFin_packFin hPA, rs', write]
+        simp [rc', pa_unpackFin_packFin hPA, rs', Store.set]
       rcases ih rc' hrc' hrv' with ⟨s₁', s₂', len2, a2, b2, hs1', hs2', hreach2⟩
       have hs1'_eq : s₁' = ⟨k₀, rs'⟩ :=
         pa_encodeRMState_inj hPA (hs1'.symm.trans rfl)
       subst hs1'_eq
-      have hupd_eq : write (unpackFinA A R rc') r (zeroA A) =
-          write rs r (zeroA A) := by
+      have hupd_eq : Store.set (unpackFinA A R rc') r (zeroA A) =
+          Store.set rs r (zeroA A) := by
         funext i
-        simp only [rc', pa_unpackFin_packFin hPA, rs', write]
+        simp only [rc', pa_unpackFin_packFin hPA, rs', Store.set]
         split <;> rfl
-      have hs2'_eq : s₂' = ⟨tgtFin, write rs r (zeroA A)⟩ := by
+      have hs2'_eq : s₂' = ⟨tgtFin, Store.set rs r (zeroA A)⟩ := by
         apply pa_encodeRMState_inj hPA
         rw [← hs2', ← hupd_eq]
         rfl
       subst hs2'_eq
       rcases arithRMReaches_trans hPA (root.programWithFallback id fallback) hreach1 hreach2 with ⟨a, b, hreach⟩
-      exact ⟨⟨k₀, rs⟩, ⟨tgtFin, write rs r (zeroA A)⟩,
+      exact ⟨⟨k₀, rs⟩, ⟨tgtFin, Store.set rs r (zeroA A)⟩,
         addA A (ofNatA A 1) len2, a, b, hs0_eq, rfl, hreach⟩
   have hmain := hloop (regs r) (packFinA A regs)
     (pa_iterSndA_packFinA hPA regs) (by rw [pa_unpackFin_packFin hPA])
   rcases hmain with ⟨s₁, s₂, len, a, b, h1, h2, hreach⟩
   have hs1_eq : s₁ = ⟨k₀, regs⟩ := pa_encodeRMState_inj hPA (h1.symm.trans rfl)
-  have hs2_eq : s₂ = ⟨tgtFin, write regs r (zeroA A)⟩ := by
+  have hs2_eq : s₂ = ⟨tgtFin, Store.set regs r (zeroA A)⟩ := by
     apply pa_encodeRMState_inj hPA
     rw [← h2]
     simp [packUpdZero, pa_unpackFin_packFin hPA, encodeRMStateA]
@@ -218,11 +217,11 @@ theorem subExecA_continueTo (d : ℕ) (regs : Fin R → A) :
 include wellFormed in
 theorem subExecA_incContinue (r : Fin R) (d : ℕ) (regs : Fin R → A) :
     SubExecA root fallback A (.leaf (.incContinue r d)) regs (.cont d)
-      (write regs r (succA A (regs r))) := by
+      (Store.set regs r (succA A (regs r))) := by
   intro pref k₀ hsub hloc tgt htgt
   have instruction := ProgramTree.program_incContinue_of_leaf
     (mapReg := id) (fallback := fallback) wellFormed hloc hsub htgt
-  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, write regs r (succA A (regs r))⟩ := by
+  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, Store.set regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]
     rw [instruction]
     rfl
@@ -232,11 +231,11 @@ theorem subExecA_incContinue (r : Fin R) (d : ℕ) (regs : Fin R → A) :
 include wellFormed in
 theorem subExecA_incBreak (r : Fin R) (d : ℕ) (regs : Fin R → A) :
     SubExecA root fallback A (.leaf (.incBreak r d)) regs (.brk d)
-      (write regs r (succA A (regs r))) := by
+      (Store.set regs r (succA A (regs r))) := by
   intro pref k₀ hsub hloc tgt htgt
   have instruction := ProgramTree.program_incBreak_of_leaf
     (mapReg := id) (fallback := fallback) wellFormed hloc hsub htgt
-  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, write regs r (succA A (regs r))⟩ := by
+  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨tgt, Store.set regs r (succA A (regs r))⟩ := by
     dsimp only [ArithRMStep]
     rw [instruction]
     rfl
@@ -390,13 +389,13 @@ theorem subExecA_decCont1_zero (r : Fin R) {regs : Fin R → A}
 include wellFormed resolved in
 theorem subExecA_decCont1_succ {r : Fin R} {regs : Fin R → A} {v : A}
     (hsucc : regs r = succA A v) :
-    SubExecA root fallback A (.leaf (.decCont1 r)) regs (.cont 1) (write regs r v) := by
+    SubExecA root fallback A (.leaf (.decCont1 r)) regs (.cont 1) (Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_decCont1_of_leaf (mapReg := id) (fallback := fallback) wellFormed hloc hsub (resolved k₀)
   have destination := Option.some.inj (atPositive.symm.trans htgt)
   subst tgt
-  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨positive, write regs r v⟩ := by
+  have hstep : ArithRMStep A (root.programWithFallback id fallback) ⟨k₀, regs⟩ ⟨positive, Store.set regs r v⟩ := by
     dsimp only [ArithRMStep]
     rw [instruction]
     exact Or.inr ⟨v, hsucc, rfl⟩

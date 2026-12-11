@@ -92,7 +92,7 @@ theorem foundationOmega_structure :
     · exact ⟨fun h => (foundationOmegaEquiv model).symm.injective h, congrArg (foundationOmegaEquiv model).symm⟩
     · exact (lt_iff_mem (v 0) (v 1)).symm
 
-theorem foundationOmega_eval (σ : Sentence ℒₒᵣ) :
+theorem foundationOmega_eval (σ : FFL.FirstOrder.Sentence ℒₒᵣ) :
     σ.Evalb (![] : Fin 0 → (D).Points) ↔ A↓[ℒₒᵣ] ⊧ σ := by
   have sem := Tarski.Structure.eval_ofEquiv_iff (foundationOmegaEquiv model)
     (b := (![] : Fin 0 → A)) (f := _root_.Empty.elim) (φ := σ)

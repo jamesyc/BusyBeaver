@@ -2,13 +2,14 @@ module
 public import I3_276.Search.Capture
 public import I3_276.Proof.SourceTrials
 public import Turing.Calculus.GuardedEquations.Search.TrialFronts
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search.RowPaths
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Turing.Equational.SearchProgram (Scratch)
 open Enumeration (Choice RouteStep)
 

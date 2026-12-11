@@ -1,12 +1,14 @@
 module
 public import I3_276.Search.Outer
 public import Turing.Calculus.GuardedEquations.Search.TrialInput
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.SchedulerProof
 open Turing.Equational Turing.Equational.SearchProgram
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
 theorem literal_header_replay (original : Scheduler) :
     ∃ loaded compared, I3_276.Search.Runs (I3_276.Search.program .entry) original.store (.go .context) loaded ∧

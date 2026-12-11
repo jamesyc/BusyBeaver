@@ -9,7 +9,7 @@ open Turing.Encoding.Words
 
 namespace I3_276.PackedCaptures
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Equational (scanRaw writeRaw scanRaw_writeRaw)
 
 /-- The ordinary slots start at the right component, the right component of
@@ -45,7 +45,7 @@ theorem ordinary_coverage (a b c : RawTerm) (afterA : Nat) :
     scan_written 0 c 0 (fun _ _ => Nat.zero_le _), and_self]
 
 /-- Every individually guarded term is read by the fourth slot. -/
-theorem guarded_coverage (d : RawTerm) (guard : Turing.Equations.Guarded.Templates.Guarded d) :
+theorem guarded_coverage (d : RawTerm) (guard : Turing.Calculus.RelationEquations.Guarded.Templates.Guarded d) :
     ∃ word, (decode word).2 = d.tokens := by
   exact ⟨writeRaw 3 d.tokens 0, congrArg Prod.fst (scan_written 3 d 0 guard)⟩
 
@@ -55,7 +55,7 @@ theorem separate_factors
     (ordinary : List Token × List Token × List Token → Prop)
     (guarded : List Token → Prop)
     (all : ∀ word, ordinary (decode word).1 ∧ guarded (decode word).2)
-    (a b c d : RawTerm) (guard : Turing.Equations.Guarded.Templates.Guarded d) :
+    (a b c d : RawTerm) (guard : Turing.Calculus.RelationEquations.Guarded.Templates.Guarded d) :
     ordinary (a.tokens, b.tokens, c.tokens) ∧ guarded d.tokens := by
   obtain ⟨w, habc, _⟩ := ordinary_coverage a b c 0
   obtain ⟨v, hd⟩ := guarded_coverage d guard

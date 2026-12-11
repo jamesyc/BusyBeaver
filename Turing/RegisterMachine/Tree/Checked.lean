@@ -6,7 +6,7 @@ public import Turing.RegisterMachine.Tree
 
 namespace Turing.RegisterMachine.ProgramTree
 
-variable {R : Nat} {Reg : Type} {tree : ProgramTree R} {selected : Fin tree.size → Bool}
+variable {R : Nat} {Reg : Type*} {tree : ProgramTree R} {selected : Fin tree.size → Bool}
 
 /-- Successful resolution of the selected sites of a structured program. -/
 structure Checked (tree : ProgramTree R) (selected : Fin tree.size → Bool := fun _ => true) : Type where

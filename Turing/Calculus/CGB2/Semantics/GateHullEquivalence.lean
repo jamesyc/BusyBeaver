@@ -6,7 +6,6 @@ public import Turing.Calculus.CGB2.Semantics.GateValidity
 
 namespace Turing.Calculus.CGB2.Semantics
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.Calculus.CGB2.Primitive (updateEnv)
 
 /-- The native gate schema yields the shared pointed definable hull
 principle on the original membership structure.  The fresh hull variable
@@ -22,19 +21,19 @@ theorem gateHull_of_gateValid {V : Type} [SetStructure V] [Nonempty V]
   have notOne : p.code ≠ 1 := by omega
   apply Gate.witness_hull (a := p.code) (s := s) notZero notOne ?_ gate seed
   intro t frame
-  let reset := updateEnv t p.code (s p.code)
+  let reset := Turing.Store.set t p.code (s p.code)
   have fixed : ∀ i, 2 ≤ i → reset i = s i := by
     intro i hi
     by_cases isHull : i = p.code
     · subst i
-      simp only [reset, updateEnv, ite_true]
-    · simp only [reset, updateEnv, isHull, ite_false]
+      simp only [reset, Turing.Store.set, ite_true]
+    · simp only [reset, Turing.Store.set, isHull, ite_false]
       exact frame i (by omega) (by omega) isHull
   have converted := matrix reset fixed
   have atZero : reset 0 = t 0 := by
-    simp only [reset, updateEnv, Ne.symm notZero, ite_false]
+    simp only [reset, Turing.Store.set, Ne.symm notZero, ite_false]
   have atOne : reset 1 = t 1 := by
-    simp only [reset, updateEnv, Ne.symm notOne, ite_false]
+    simp only [reset, Turing.Store.set, Ne.symm notOne, ite_false]
   rw [atZero, atOne] at converted
   exact (holds_update_at_code (fun x y : V => x ∈ y) p t (s p.code)).symm.trans converted
 

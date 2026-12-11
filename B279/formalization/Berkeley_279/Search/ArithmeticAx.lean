@@ -16,7 +16,6 @@ open FirstOrder FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelTree
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
 open Turing.Calculus.CGB2.AxiomProgram Berkeley_279.Search.AxiomTokens
@@ -60,7 +59,7 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
   · simp only [axSymStepNormA, stepNormal, modelAxOps, Option.some.injEq] at h; subst h
     dsimp only [AxSymA.toRegs]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
-          rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA],
+          rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero],
         ← RegisterLayout.write_1 s.np s.t (foldStkA s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
           (succA A s.t)]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _

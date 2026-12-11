@@ -2,13 +2,14 @@ module
 public import I3_276.Search.OuterInput
 public import I3_276.Proof.Enumeration
 public import Turing.Calculus.GuardedEquations.Search.TrialFronts
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search
 
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
 
 def gateFragment := Stmt.branch guess
     (.branch guess (.seq [.inc fr,.inc fr,move guess fr,.go .entry]) .halt) (.go .entry)
@@ -22,7 +23,7 @@ theorem output_replay (s : (Store Nat (Fin 12))) (ready : Turing.Equational.Sear
 end I3_276.Search
 namespace I3_276.SchedulerProof
 open Turing.Equational Turing.Equational.SearchProgram
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 theorem literal_gate (idx tail marker tmpWord : Nat) :
     I3_276.Search.Runs I3_276.Search.gateFragment (gateStore idx tail marker tmpWord)
       (if marker = 1 then .halt else .go .entry)

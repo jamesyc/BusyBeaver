@@ -68,11 +68,11 @@ private theorem atom_meaning (ext : Extensional E) {n k : Nat}
 omit [SetStructure V] in
 private theorem update_labels {n : Nat} {labels : Fin n → Nat} {d : Nat}
     (h : Earlier labels d) (s : Nat → V) (v : V) :
-    updateEnv s (xlab 0 d) v ∘ (xlab 0 d :> labels) = v :> (s ∘ labels) := by
+    Turing.Store.set s (xlab 0 d) v ∘ (xlab 0 d :> labels) = v :> (s ∘ labels) := by
   funext i
   cases i using Fin.cases with
-  | zero => simp [updateEnv,Function.comp_apply]
-  | succ i => simp [updateEnv,Function.comp_apply,h.fresh i]
+  | zero => simp [Turing.Store.set,Function.comp_apply]
+  | succ i => simp [Turing.Store.set,Function.comp_apply,h.fresh i]
 
 /-- The named AST implements both Tait polarities in every extensional model. -/
 private theorem translate_meaning (ext : Extensional E) {n : Nat} (θ : Semisentence ℒₛₑₜ n)
@@ -99,7 +99,7 @@ private theorem translate_meaning (ext : Extensional E) {n : Nat} (θ : Semisent
     have b := hq labels d h s
     simp [translate,Turing.Calculus.CGB2.Named.Semantics.eval,Semiformula.EvalAux,a.2,b.2,imp_iff_not_or]
   | hall p hp =>
-    have body (v : V) := (hp (xlab 0 d :> labels) (d+1) h.step (updateEnv s (xlab 0 d) v)).1
+    have body (v : V) := (hp (xlab 0 d :> labels) (d+1) h.step (Turing.Store.set s (xlab 0 d) v)).1
     have eqv : Turing.Calculus.CGB2.Named.Semantics.eval E (.all (xlab 0 d) (translate (xlab 0 d :> labels) (d+1) p).1) s ↔
         Semiformula.EvalAux (standardStructure V) Empty.elim (s ∘ labels) (.all p) := by
       change (∀ v, _) ↔ ∀ v, _
@@ -108,7 +108,7 @@ private theorem translate_meaning (ext : Extensional E) {n : Nat} (θ : Semisent
       simpa only [update_labels h] using body v
     exact ⟨eqv,not_congr eqv⟩
   | hexs p hp =>
-    have body (v : V) := (hp (xlab 0 d :> labels) (d+1) h.step (updateEnv s (xlab 0 d) v)).2
+    have body (v : V) := (hp (xlab 0 d :> labels) (d+1) h.step (Turing.Store.set s (xlab 0 d) v)).2
     have eqv : Turing.Calculus.CGB2.Named.Semantics.eval E (.all (xlab 0 d) (translate (xlab 0 d :> labels) (d+1) p).2) s ↔
         ¬Semiformula.EvalAux (standardStructure V) Empty.elim (s ∘ labels) (.exs p) := by
       change (∀ v, _) ↔ ¬∃ v, _

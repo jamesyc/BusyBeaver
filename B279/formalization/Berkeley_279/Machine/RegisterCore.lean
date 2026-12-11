@@ -12,13 +12,13 @@ inductive Mode | inc | zero | pos deriving DecidableEq
 def input (m : Mode) (r : Nat) : Registers :=
   match m with
   | .inc => variables
-  | .zero => assign variables r []
-  | .pos => assign variables r [.bit true,.rep r]
+  | .zero => Turing.Store.set variables r []
+  | .pos => Turing.Store.set variables r [.bit true,.rep r]
 
 def output (m : Mode) (r : Nat) : Registers :=
   match m with
-  | .inc => assign variables r [.bit true,.rep r]
-  | .zero => assign variables r []
+  | .inc => Turing.Store.set variables r [.bit true,.rep r]
+  | .zero => Turing.Store.set variables r []
   | .pos => variables
 
 def growth : Mode → Nat | .zero => 0 | _ => 1

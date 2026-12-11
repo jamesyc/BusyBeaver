@@ -3,16 +3,16 @@ import Turing.Calibration.Interpretation.RelationalTheory
 
 open FFL FFL.FirstOrder Turing.Calibration
 
-example : precedingFilterTheory.equations = Turing.Equations.Manifest.preceding := rfl
+example : precedingFilterTheory.equations = Turing.Calculus.RelationEquations.Manifest.preceding := rfl
 example : filterTheory = precedingFilterTheory.theory := rfl
 example : graphTheory = graphTheoryFor precedingFilterTheory := rfl
 
 example : filterTheory = 𝗘𝗤 FilterLanguage ∪
-    {p | p ∈ filterSentence :: Turing.Equations.Manifest.preceding.map equationSentence} := rfl
+    {p | p ∈ filterSentence :: Turing.Calculus.RelationEquations.Manifest.preceding.map equationSentence} := rfl
 
 example : graphTheory = (𝗘𝗤 GraphLanguage ∪ operationAxioms) ∪
     {p | p ∈ markerExists ::
-      (filterSentence :: Turing.Equations.Manifest.preceding.map equationSentence).map graphFormula} := rfl
+      (filterSentence :: Turing.Calculus.RelationEquations.Manifest.preceding.map equationSentence).map graphFormula} := rfl
 
 -- The original predicates precede the new operation graphs at each arity.
 example : (graphSymbols 1).length = 8 ∧ (graphSymbols 2).length = 5 ∧
@@ -37,5 +37,5 @@ example : markerExists ∈ graphTheoryFor withoutEquations := Or.inr List.mem_co
 open FFL.FirstOrder.Arithmetic
 
 example : GraphLanguage.IsRel (2 : Nat) 4 := by
-  change ℕ ⊧/![2, 4] graphRelationTable.recognizer.val
-  exact graphRelationTable.recognizes_code.mp ⟨.operation .converse, by decide⟩
+  change ℕ ⊧/![2, 4] graphRelationRecognition.formula.val
+  exact graphRelationRecognition.recognizes_code.mp ⟨.operation .converse, by decide⟩

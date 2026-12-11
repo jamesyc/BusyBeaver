@@ -11,7 +11,7 @@ open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
-open Turing.Equations Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 open Turing.Calibration
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
 open scoped FFL.FirstOrder.Arithmetic

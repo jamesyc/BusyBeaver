@@ -2,6 +2,8 @@ module
 public import Turing.Theory.ZF.Source.Models
 public import Foundation.FirstOrder.SetTheory.BST.BST
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.NDSemantics

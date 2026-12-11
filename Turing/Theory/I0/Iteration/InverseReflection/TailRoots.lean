@@ -1,5 +1,5 @@
 module
-import all Turing.Theory.I0.Iteration.InverseReflection.Policy
+public import Turing.Theory.I0.Iteration.InverseReflection.Policy
 public import Turing.Theory.I0.Iteration.InverseReflection.Refine
 public import Turing.Theory.I0.Iteration.InverseReflection.RootChoice
 

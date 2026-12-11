@@ -1,22 +1,22 @@
 module
 public import Turing.Calculus.CGB2.Proof.Elimination
+public import Turing.Calculus.CGB2.BeforeAX.Axioms
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
 open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Proof
 
-/-- Four fixed formula codes inserted immediately before each ordinary AX. -/
-structure ExtraAxioms (A : Type) where
-  first : A
-  second : A
-  third : A
-  fourth : A
-
 variable {A : Type} [L_arith.Structure A]
 
 noncomputable def prepend (E : ExtraAxioms A) (m : CMemA A) : CMemA A :=
-  ⟨E.fourth, pairC A E.third (pairC A E.second (pairC A E.first (pairC A m.t m.w))), m.d, m.h⟩
+  let prepared := E.prepend (pairC A) m.t m.w
+  ⟨prepared.1, prepared.2, m.d, m.h⟩
+
+@[simp] theorem prepend_pair (E : ExtraAxioms A) (m : CMemA A) :
+    pairC A (prepend E m).t (prepend E m).w =
+      E.entries.foldr (pairC A) (pairC A m.t m.w) :=
+  E.pair_prepend (pairC A) m.t m.w
 
 noncomputable def stepCmd (E : ExtraAxioms A) (cmd : CCmdA A) (m : CMemA A) : Option (CMemA A) :=
   match cmd with

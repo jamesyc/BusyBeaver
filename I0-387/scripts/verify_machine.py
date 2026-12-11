@@ -28,14 +28,16 @@ def validate():
         code = 1 + 4 * target + 2 * (direction == "R") + write
         literal |= code << (11 * (2 * q + read))
     assert len(table) == 774
-    lean_literals = {
-        PROJECT / "I0_387" / "Machine.lean":
-            r"^def machine : Turing\.Machine\.Offset\.Table :=\s*⟨\s*(0x[\da-f]+)\s*⟩",
-        PROJECT / "Challenge.lean": r"^def machine : I0451\.Table :=\s*(0x[\da-f]+)$",
-    }
-    for path, pattern in lean_literals.items():
-        match = re.search(pattern, path.read_text(), re.MULTILINE)
+    machine_source = PROJECT / "I0_387" / "Machine.lean"
+    for path in [machine_source, PROJECT / "Challenge.lean"]:
+        match = re.search(r"^def machine : I0451\.Table :=\s*(0x[\da-f]+)$",
+                          path.read_text(), re.MULTILINE)
         assert match and int(match.group(1), 16) == literal, f"{path.name} differs from the literal table"
+    assert re.search(r"^def offsetMachine : Turing\.Machine\.Offset\.Table :=\s*⟨machine⟩$",
+                     machine_source.read_text(), re.MULTILINE), "Offset table must wrap the published raw machine"
+    for path in [PROJECT / "I0_387" / "Compatibility" / "Machine.lean", PROJECT / "Challenge.lean"]:
+        assert re.search(r"^def blankHalts : Prop := I0451\.Halts machine blank$",
+                         path.read_text(), re.MULTILINE), f"{path} changes the published halting predicate"
     appendix = re.findall(
         r"\\MachineState\{(\d+)\}\{([01])\}\{([LR])\}\{(\d+)\}"
         r"\{([01])\}\{([LR])\}\{(\d+)\}", PAPER.read_text()

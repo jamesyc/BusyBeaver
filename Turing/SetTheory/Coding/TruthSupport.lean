@@ -105,8 +105,8 @@ theorem step_independent {d i R S k : V} (hi : i ∈ d)
       intro x different
       by_cases changed : x = index
       · subst x
-        simp [Turing.FirstOrder.MembershipFragment.replace]
-      · rw [show Turing.FirstOrder.MembershipFragment.replace q index (p index) x = q x by simp [Turing.FirstOrder.MembershipFragment.replace, changed]]
+        simp [Turing.Store.set]
+      · rw [show Turing.Store.set q index (p index) x = q x by simp [Turing.Store.set, changed]]
         exact (changeI.preserves ops gCode uCode changed).trans
           (decoded_eq gCode hCode together x different)
     refine ⟨w, wU, fun premise => (right u uU w wU sameCode).mp

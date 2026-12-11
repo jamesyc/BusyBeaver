@@ -50,9 +50,9 @@ theorem eval_toMembership {V : Type u} (mem : V → V → Prop) (p : Formula)
     apply forall_congr'
     intro v
     have env : (Turing.Logic.Membership.pushValue s v ∘ (fun i => if i = x then 0 else labels i + 1)) =
-        updateEnv (s ∘ labels) x v := by
+        Turing.Store.set (s ∘ labels) x v := by
       funext i
-      by_cases h : i = x <;> simp [updateEnv, Turing.Logic.Membership.pushValue, h]
+      by_cases h : i = x <;> simp [Turing.Store.set, Turing.Logic.Membership.pushValue, h]
     exact (ih _ _).trans (env ▸ Iff.rfl)
 
 end Formula

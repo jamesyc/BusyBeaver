@@ -25,7 +25,7 @@ private theorem secondCoordinate_formula :
   refine PureBinary.of_formula (body 2) scope fun s =>
     (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_
   simp (disch := decide) only [body, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_orderedPair,
-    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+    Turing.Store.get_set, Turing.Store.get_set_other]
   <;> rfl
 
 private theorem power_formula : PureBinary E (fun a p => ∀ x, E x p ↔ Subset E x a) := by
@@ -36,7 +36,7 @@ private theorem power_formula : PureBinary E (fun a p => ∀ x, E x p ↔ Subset
   refine PureBinary.of_formula (body 2) scope fun s =>
     (UncheckedSetFormula.eval_levels (default := s 0) body scope).trans ?_
   simp (disch := decide) only [body, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_iff,
-    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+    UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_subset, Turing.Store.get_set, Turing.Store.get_set_other]
   <;> rfl
 
 theorem range_exists (replace : Replacement E (PureBinary E)) (graph : V) :

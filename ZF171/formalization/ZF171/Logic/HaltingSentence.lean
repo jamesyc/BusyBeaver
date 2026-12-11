@@ -45,6 +45,6 @@ theorem H171_represents : RunSemantics.RepresentsHalting H171 :=
 /-- The independence target. This declaration specifies a proposition. -/
 def IndependenceGoal : Prop :=
   (Consistent → ¬ Provable (Neg H171)) ∧
-  (ArithmeticSigma1Sound → ¬ Provable H171 ∧ ¬ Provable (Neg H171))
+  (ArithmeticSigma1Sound.{0} → ¬ Provable H171 ∧ ¬ Provable (Neg H171))
 
 end ZF171.Logic

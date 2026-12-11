@@ -95,6 +95,10 @@ jobs:
         run: |
           lake env lean --run .github/checks/NamespaceOwnership.lean
           lake env bash .github/checks/check-namespace-ownership.sh
+      - name: Audit every component's exported signatures and axioms
+        run: |
+          lake env python3 .github/checks/test-module-contracts.py
+          lake env python3 .github/checks/module-contracts.py
       - name: Check public APIs in separate Lean processes
         if: needs.package.outputs.fixtures != '[]'
         env:
@@ -102,8 +106,12 @@ jobs:
         run: |
           lake env bash -eu -o pipefail -c '
             jq -r ".[]" <<< "$FIXTURES" | while IFS= read -r src; do lean "$src"; done'
-      - name: Build the new-machine walkthrough as an external consumer
+      - name: Build independent external component consumers
         run: python3 .github/checks/check-consumers.py --dependency-cache "$PWD/.lake/packages"
+      - name: Check the pinned Git installation recipe
+        env:
+          SOURCE_REV: ${{ github.sha }}
+        run: python3 .github/checks/check-consumers.py --group core --case run --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV"
 
   optional-bridges:
     needs: package
@@ -123,6 +131,8 @@ jobs:
         run: |
           lake build
           lake env lean ../../../.github/checks/CryptidsRegister.lean
+      - name: Build an isolated optional-provider consumer
+        run: python3 .github/checks/check-consumers.py --group bridge --dependency-cache "$PWD/.lake/packages"
 
   machines:
     needs: [package, public-library, optional-bridges]

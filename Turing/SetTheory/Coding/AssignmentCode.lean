@@ -1,7 +1,7 @@
 module
 public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Rank.FoundationSemantics
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.Store
 
 /-! Set-coded assignments for formulas expressed with set relations.
 These lemmas use extensionality, unordered pairing, and the finite-update
@@ -124,7 +124,7 @@ pair. All other objects, including non-pair members, can be retained. -/
 theorem Encodes.replace [DecidableEq V] {E : V → V → Prop} {d g : V}
     (ops : SetOperations E) {f : Domain E d → Domain E d} (old : Encodes E d g f)
     (i y : Domain E d) :
-    ∃ h, Encodes E d h (Turing.FirstOrder.MembershipFragment.replace f i y) ∧ Agree E i.val g h := by
+    ∃ h, Encodes E d h (Turing.Store.set f i y) ∧ Agree E i.val g h := by
   classical
   obtain ⟨p, belongs, pair⟩ := (old.at_iff i (f i).val).2 rfl
   obtain ⟨new, newPair⟩ := ops.pair_exists i.val y.val
@@ -139,7 +139,7 @@ theorem Encodes.replace [DecidableEq V] {E : V → V → Prop} {d g : V}
   · intro x v
     by_cases same : x = i
     · subst x
-      simp only [Turing.FirstOrder.MembershipFragment.replace]
+      simp only [Turing.Store.set]
       constructor
       · rintro ⟨code, member, qPair⟩
         rcases (hh code).1 member with ⟨kept, different⟩ | isNew
@@ -151,7 +151,7 @@ theorem Encodes.replace [DecidableEq V] {E : V → V → Prop} {d g : V}
       · intro eq
         subst v
         exact ⟨new, (hh new).2 (Or.inr rfl), newPair⟩
-    · simp only [Turing.FirstOrder.MembershipFragment.replace, ite_eq_right same]
+    · simp only [Turing.Store.set, ite_eq_right same]
       constructor
       · rintro ⟨code, member, qPair⟩
         rcases (hh code).1 member with ⟨kept, _⟩ | isNew

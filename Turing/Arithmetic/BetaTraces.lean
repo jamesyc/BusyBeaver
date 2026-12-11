@@ -96,7 +96,7 @@ theorem trans {k₁ a₁ b₁ k₂ a₂ b₂ : A} {st₀ st₁ st₂ : A}
     refine pa_induction hPA hP ?_ ?_
     · refine ⟨a₁, b₁, fun _ _ => rfl, fun j hj => ?_⟩
       have hj0 : j = zeroA A := pa_le_antisymm hPA hj (pa_zero_le hPA j)
-      rw [hj0, pa_add_zero hPA, h1.2.2, h2.1]
+      rw [hj0, (basicLaws_of_model hPA).add_zero, h1.2.2, h2.1]
     · rintro m ⟨a, b, ha1, ha2⟩
       rcases pa_beta_extend hPA a b (addA A k₁ (succA A m)) (betaA A a₂ b₂ (succA A m)) with
         ⟨a', b', hagree, hs⟩
@@ -104,13 +104,13 @@ theorem trans {k₁ a₁ b₁ k₂ a₂ b₂ : A} {st₀ st₁ st₂ : A}
       · have hilt : ltA A i (addA A k₁ (succA A m)) := by
           rcases hi with ⟨d, hd⟩
           refine ⟨addA A d m, ?_⟩
-          rw [← pa_add_succ hPA, ← pa_add_assoc hPA, hd, pa_add_succ hPA]
+          rw [← (basicLaws_of_model hPA).add_succ, ← pa_add_assoc hPA, hd, (basicLaws_of_model hPA).add_succ]
         rw [hagree i hilt, ha1 i hi]
       · rcases (pa_le_succ_iff_le_or_eq hPA).mp hj with hjm | rfl
         · have hjlt : ltA A (addA A k₁ j) (addA A k₁ (succA A m)) := by
             rcases hjm with ⟨d, hd⟩
             refine ⟨d, ?_⟩
-            rw [← hd, pa_add_succ hPA, pa_add_assoc hPA, pa_add_succ hPA]
+            rw [← hd, (basicLaws_of_model hPA).add_succ, pa_add_assoc hPA, (basicLaws_of_model hPA).add_succ]
           rw [hagree _ hjlt, ha2 j hjm]
         · exact hs
   rcases hex k₂ with ⟨a, b, ha1, ha2⟩
@@ -127,8 +127,8 @@ theorem trans {k₁ a₁ b₁ k₂ a₂ b₂ : A} {st₀ st₁ st₂ : A}
       have hj_le_k2 : leA A j k₂ := ((pa_lt_iff_le_and_ne hPA).mp hj_lt_k2).1
       have hsj_le_k2 : leA A (succA A j) k₂ := by
         rcases hj_lt_k2 with ⟨d, hd⟩
-        exact ⟨d, by rw [← hd, pa_succ_add hPA, ← pa_add_succ hPA]⟩
-      rw [ha2 j hj_le_k2, ← pa_add_succ hPA k₁ j, ha2 (succA A j) hsj_le_k2]
+        exact ⟨d, by rw [← hd, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]⟩
+      rw [ha2 j hj_le_k2, ← (basicLaws_of_model hPA).add_succ k₁ j, ha2 (succA A j) hsj_le_k2]
       exact h2.2.1 j hj_lt_k2
     · by_cases hik : i = k₁
       · subst hik
@@ -140,21 +140,21 @@ theorem trans {k₁ a₁ b₁ k₂ a₂ b₂ : A} {st₀ st₁ st₂ : A}
         have h1_le_k2 : leA A (ofNatA A 1) k₂ := by
           rcases hk2_pos with ⟨d₀, hd₀⟩
           refine ⟨d₀, ?_⟩
-          rw [pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, ← pa_add_succ hPA, ← hd₀,
+          rw [pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, ← hd₀,
             pa_zero_add hPA]
         have hzero_le : leA A (zeroA A) k₂ := pa_zero_le hPA k₂
         have hleft : betaA A a b i = betaA A a₂ b₂ (zeroA A) := by
-          conv_lhs => rw [← pa_add_zero hPA i]
+          conv_lhs => rw [← (basicLaws_of_model hPA).add_zero i]
           exact ha2 (zeroA A) hzero_le
         have hright : betaA A a b (succA A i) = betaA A a₂ b₂ (succA A (zeroA A)) := by
-          conv_lhs => rw [← pa_add_zero hPA i, ← pa_add_succ hPA i (zeroA A)]
+          conv_lhs => rw [← (basicLaws_of_model hPA).add_zero i, ← (basicLaws_of_model hPA).add_succ i (zeroA A)]
           exact ha2 (succA A (zeroA A)) h1_le_k2
         rw [hleft, hright]
         exact h2.2.1 (zeroA A) hk2_pos
       · have hi_lt : ltA A i k₁ := (pa_lt_iff_le_and_ne hPA).mpr ⟨hi_le_k1, hik⟩
         have hsi_le : leA A (succA A i) k₁ := by
           rcases hi_lt with ⟨d, hd⟩
-          exact ⟨d, by rw [← hd, pa_succ_add hPA, ← pa_add_succ hPA]⟩
+          exact ⟨d, by rw [← hd, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]⟩
         rw [ha1 i hi_le_k1, ha1 (succA A i) hsi_le]
         exact h1.2.1 i hi_lt
   · rw [ha2 k₂ (pa_le_refl hPA k₂), h2.2.2]

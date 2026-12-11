@@ -5,7 +5,7 @@ import Mathlib.Tactic.FinCases
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -13,16 +13,16 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {n : Nat}
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-def template (term : Turing.Equations.Term (Fin n)) : ClosedSemiterm FilterLanguage n :=
+def template (term : Turing.Calculus.RelationEquations.Term (Fin n)) : ClosedSemiterm FilterLanguage n :=
   embedTerm .bvar term
 
-noncomputable def instantiate (term : Turing.Equations.Term (Fin n)) (args : M) : M :=
+noncomputable def instantiate (term : Turing.Calculus.RelationEquations.Term (Fin n)) (args : M) : M :=
   termSubst FilterLanguage args ⌜template term⌝
 
-noncomputable def instantiateDef (term : Turing.Equations.Term (Fin n)) : 𝚺ᴬ₁.Semisentence 2 :=
+noncomputable def instantiateDef (term : Turing.Calculus.RelationEquations.Term (Fin n)) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “out args. !(termSubstGraph FilterLanguage) out args ↑(⌜template term⌝ : Nat)”
 
-theorem instantiate_defined (term : Turing.Equations.Term (Fin n)) :
+theorem instantiate_defined (term : Turing.Calculus.RelationEquations.Term (Fin n)) :
     𝚺ᴬ₁-Function₁ (instantiate (M := M) term) via instantiateDef term := .mk <| by
   intro v
   simp [instantiateDef,instantiate,termSubst.defined.iff,numeral_eq_natCast,FFL.FirstOrder.Semiterm.empty_quote_eq_encode]
@@ -34,7 +34,7 @@ private theorem substitute_application {k : Nat} (symbol : FunctionSymbol k)
       application symbol (fun i => (⌜terms i⌝ : Bootstrapping.Semiterm M FilterLanguage n).subst args) :=
   Bootstrapping.Semiterm.substs_func (L := FilterLanguage) symbol args (fun i => ⌜terms i⌝)
 
-theorem substitute_eq_eval (term : Turing.Equations.Term (Fin n)) (args : Fin n → GroundTerm M) :
+theorem substitute_eq_eval (term : Turing.Calculus.RelationEquations.Term (Fin n)) (args : Fin n → GroundTerm M) :
     (⌜template term⌝ : Bootstrapping.Semiterm M FilterLanguage n).subst args =
       groundAlgebra.eval args term := by
   induction term <;>
@@ -46,7 +46,7 @@ theorem substitute_eq_eval (term : Turing.Equations.Term (Fin n)) (args : Fin n 
     funext i
     fin_cases i <;> simp_all
 
-theorem instantiate_eval (term : Turing.Equations.Term (Fin n)) (args : Fin n → GroundTerm M) :
+theorem instantiate_eval (term : Turing.Calculus.RelationEquations.Term (Fin n)) (args : Fin n → GroundTerm M) :
     instantiate term (matrixToVec fun i => (args i).val) = (groundAlgebra.eval args term).val := by
   exact congrArg Bootstrapping.Semiterm.val (substitute_eq_eval term args)
 

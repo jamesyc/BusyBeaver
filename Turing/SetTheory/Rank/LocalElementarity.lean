@@ -1,12 +1,12 @@
 module
-public import Turing.Equations.LocalAlgebra
+public import Turing.Calculus.RelationEquations.LocalAlgebra
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Manifest
 

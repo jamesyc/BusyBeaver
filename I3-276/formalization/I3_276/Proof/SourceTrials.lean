@@ -10,7 +10,7 @@ open Turing.Encoding.Words
 
 namespace I3_276.Enumeration
 
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 open PackedCaptures (fields)
 
 def Choice.equation : Choice → Equation
@@ -19,7 +19,7 @@ def Choice.equation : Choice → Equation
   | .assoc => product_assoc
   | .stage => stage_equation
   | .bundle => guarded_bundle
-  | .domain => Turing.Equations.Guarded.Templates.domain
+  | .domain => Turing.Calculus.RelationEquations.Guarded.Templates.domain
   | .closure => domain_closure
   | .boolR => boolean_right
   | .boolL => boolean_left

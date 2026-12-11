@@ -34,11 +34,11 @@ theorem verifyStop_model {src} (h : checkStop src = true) (v : Nat → M) :
 
 def ExecutesIn (pc : String) : Instruction → Prop
   | .inc r dst =>
-    RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 65 (assign VM.variables r [.bit true,.rep r]))
+    RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 65 (Turing.Store.set VM.variables r [.bit true,.rep r]))
   | .decNZ r z nz =>
-    let empty := assign VM.variables r []
+    let empty := Turing.Store.set VM.variables r []
     RealizesIn (M := M) (frame pc 64 empty) (frame z 64 empty) ∧
-    RealizesIn (M := M) (frame pc 64 (assign VM.variables r [.bit true,.rep r])) (frame nz 65 VM.variables)
+    RealizesIn (M := M) (frame pc 64 (Turing.Store.set VM.variables r [.bit true,.rep r])) (frame nz 65 VM.variables)
   | .jmp dst => RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 64 VM.variables)
   | .halt => ∀ v : Nat → M, ∃ out : WordConfig, out.q = 276 ∧
       Reaches machine (code (frame pc 64 VM.variables) v) (code out v)

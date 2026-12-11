@@ -99,11 +99,11 @@ theorem drops (k : A) : Drops E k := by
     subst same
     exact ⟨h, fun _ continuation => continuation⟩
   · intro k ih tail
-    obtain ⟨word, run⟩ := ih (popWord tail)
+    obtain ⟨word, run⟩ := ih (popWord E tail)
     refine ⟨word, fun W' W t h ext => ?_⟩
     obtain ⟨c, d, first, steps, last⟩ := ext
     let middle := betaA A c d k
-    have below : ltA A k (succA A k) := ⟨zeroA A, by rw [pa_add_succ hPA, pa_add_zero hPA]⟩
+    have below : ltA A k (succA A k) := ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
     have initial : IsStackExt A k W' middle :=
       ⟨c, d, first, fun i hi => steps i (pa_lt_trans hPA hi below), rfl⟩
     have endStack : W = sndC A middle := by rw [← last, steps k below]
@@ -116,7 +116,7 @@ theorem drops (k : A) : Drops E k := by
 theorem retrieve (k tail : A) : ∃ word, ∀ W' x W t h,
     IsStackExt A k W' (pairC A x W) →
     Continues E tail word ⟨t, W', zeroA A, h⟩ ⟨t, W, zeroA A, x⟩ := by
-  obtain ⟨word, run⟩ := drops (E := E) hPA k (popWord tail)
+  obtain ⟨word, run⟩ := drops (E := E) hPA k (popWord E tail)
   refine ⟨word, fun W' x W t h ext => ?_⟩
   obtain ⟨h', next⟩ := run W' (pairC A x W) t h ext
   exact fun finish continuation => next finish (popWord_runs hPA continuation)
@@ -136,86 +136,76 @@ theorem compiles_selected (a d h u : A) (below : leA A u d) (n : ℕ)
   apply shifts_runs hPA n
   simpa only [select W] using continuation
 
-theorem compiles_a16 (a d h : A) : Compiles E (cAxA16SwA A a d h) := by
-  apply compiles_selected hPA a d h (zeroA A) (pa_zero_le hPA d) 2 _ (cAxA5'SwA A a d h)
-    [cAxA2SwA A d h, cAxA7SwA A a d h (zeroA A), cQSwA A (zeroA A) (zeroA A),
-     E.fourth, E.third, E.second, E.first, zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+/-- Select any member of a finite stack prefix, retaining the zero sentinel
+until it has supplied the final hypothesis register. -/
+theorem select_entry {formula : A} (xs : List A) (member : formula ∈ xs) :
+    ∃ (n : Nat) (register : A) (leftovers : List A), ∀ W t h,
+      shiftMemoryRep n ⟨t, (xs ++ [zeroA A]).foldr (pairC A) W, zeroA A, h⟩ =
+        ⟨formula, leftovers.foldr (pairC A) W, zeroA A, register⟩ := by
+  induction xs with
+  | nil => simp at member
+  | cons p ps ih =>
+    rcases List.mem_cons.mp member with rfl | later
+    · cases ps with
+      | nil =>
+        refine ⟨2, zeroA A, [], fun W t h => ?_⟩
+        simp [shiftMemoryRep, shiftMemory, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+      | cons q qs =>
+        refine ⟨2, q, qs ++ [zeroA A], fun W t h => ?_⟩
+        simp [shiftMemoryRep, shiftMemory, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+    · obtain ⟨n, register, leftovers, select⟩ := ih later
+      refine ⟨n + 1, register, leftovers, fun W t h => ?_⟩
+      simpa only [shiftMemoryRep, shiftMemory, List.cons_append, List.foldr_cons,
+        pa_fstC_pairC hPA, pa_sndC_pairC hPA] using select W h p
 
-theorem compiles_a5 (a d h : A) : Compiles E (cAxA5'SwA A a d h) := by
-  apply compiles_selected hPA a d h (zeroA A) (pa_zero_le hPA d) 3 _ (cAxA2SwA A d h)
-    [cAxA7SwA A a d h (zeroA A), cQSwA A (zeroA A) (zeroA A), E.fourth, E.third, E.second, E.first, zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+noncomputable def axiomEntries (E : ExtraAxioms A) (a d h u : A) : List A :=
+  [cAxA16SwA A a d h, cAxA5'SwA A a d h, cAxA2SwA A d h,
+    cAxA7SwA A a d h u, cQSwA A u (zeroA A)] ++ E.entries
 
-theorem compiles_a2 (d h : A) : Compiles E (cAxA2SwA A d h) := by
-  apply compiles_selected hPA (zeroA A) d h (zeroA A) (pa_zero_le hPA d) 4 _
-    (cAxA7SwA A (zeroA A) d h (zeroA A))
-    [cQSwA A (zeroA A) (zeroA A), E.fourth, E.third, E.second, E.first, zeroA A]
+theorem compiles_entry (a d h u : A) (below : leA A u d) {formula : A}
+    (member : formula ∈ axiomEntries E a d h u) : Compiles E formula := by
+  obtain ⟨n, register, leftovers, select⟩ := select_entry hPA _ member
+  apply compiles_selected hPA a d h u below n formula register leftovers
   intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+  simpa only [emitted, axiomEntries, List.append_assoc] using select W _ _
 
-theorem compiles_a7 (a d h u : A) (below : leA A u d) : Compiles E (cAxA7SwA A a d h u) := by
-  apply compiles_selected hPA a d h u below 5 _ (cQSwA A u (zeroA A))
-    [E.fourth, E.third, E.second, E.first, zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+theorem compiles_a16 (a d h : A) : Compiles E (cAxA16SwA A a d h) :=
+  compiles_entry hPA a d h (zeroA A) (pa_zero_le hPA d) (by simp [axiomEntries])
+
+theorem compiles_a5 (a d h : A) : Compiles E (cAxA5'SwA A a d h) :=
+  compiles_entry hPA a d h (zeroA A) (pa_zero_le hPA d) (by simp [axiomEntries])
+
+theorem compiles_a2 (d h : A) : Compiles E (cAxA2SwA A d h) :=
+  compiles_entry hPA (zeroA A) d h (zeroA A) (pa_zero_le hPA d) (by simp [axiomEntries])
+
+theorem compiles_a7 (a d h u : A) (below : leA A u d) : Compiles E (cAxA7SwA A a d h u) :=
+  compiles_entry hPA a d h u below (by simp [axiomEntries])
 
 theorem compiles_gate (a d h : A) (ad : a ≠ d) (ah : a ≠ h) : Compiles E (cAxGSwA A a d h) := by
   apply compiles_selected hPA a d h (zeroA A) (pa_zero_le hPA d) 0 _ (zeroA A)
-    [cAxA16SwA A a d h, cAxA5'SwA A a d h, cAxA2SwA A d h, cAxA7SwA A a d h (zeroA A),
-     cQSwA A (zeroA A) (zeroA A), E.fourth, E.third, E.second, E.first, zeroA A]
+    (axiomEntries E a d h (zeroA A) ++ [zeroA A])
   intro W
-  dsimp only [shiftMemoryRep, emitted]
+  dsimp only [shiftMemoryRep, emitted, axiomEntries]
   rw [ite_eq_left (show a ≠ d ∧ a ≠ h from ⟨ad, ah⟩)]
 
-theorem compiles_first : Compiles E E.first := by
-  apply compiles_selected hPA (zeroA A) (zeroA A) (zeroA A) (zeroA A)
-    (pa_le_refl hPA _) 10 _ (zeroA A) []
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+theorem compiles_axiom {formula : A} (member : formula ∈ E.entries) : Compiles E formula :=
+  compiles_entry hPA (zeroA A) (zeroA A) (zeroA A) (zeroA A)
+    (pa_le_refl hPA _) (List.mem_append_right _ member)
 
-theorem compiles_second : Compiles E E.second := by
-  apply compiles_selected hPA (zeroA A) (zeroA A) (zeroA A) (zeroA A)
-    (pa_le_refl hPA _) 9 _ E.first [zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
-
-theorem compiles_third : Compiles E E.third := by
-  apply compiles_selected hPA (zeroA A) (zeroA A) (zeroA A) (zeroA A)
-    (pa_le_refl hPA _) 8 _ E.second [E.first, zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
-
-theorem compiles_fourth : Compiles E E.fourth := by
-  apply compiles_selected hPA (zeroA A) (zeroA A) (zeroA A) (zeroA A)
-    (pa_le_refl hPA _) 7 _ E.third [E.second, E.first, zeroA A]
-  intro W
-  simp only [shiftMemoryRep, shiftMemory, emitted, List.foldr_cons, List.foldr_nil,
-    pa_fstC_pairC hPA, pa_sndC_pairC hPA]
-
-theorem compiles_mp (reset : E.first ≠ cISwA A E.second (zeroA A)) {a b : A}
+theorem compiles_mp (reset : Reset E) {a b : A}
     (implication : Compiles E (cISwA A a b)) (antecedent : Compiles E a) : Compiles E b := by
   obtain ⟨k1, compile1⟩ := implication
   obtain ⟨k2, compile2⟩ := antecedent
   refine ⟨k1, fun tail => ?_⟩
-  let endWord := cConsCmdA A (.mp b) (pushWord (cWordShiftRepA A 2 tail))
+  let endWord := cConsCmdA A (.mp b) (reset.push (cWordShiftRepA A 2 tail))
   obtain ⟨getWord, getRun⟩ := retrieve (E := E) hPA k2 endWord
   obtain ⟨word2, run2⟩ := compile2 getWord
-  obtain ⟨word1, run1⟩ := compile1 (pushWord word2)
+  obtain ⟨word1, run1⟩ := compile1 (reset.push word2)
   refine ⟨word1, fun W => ?_⟩
   obtain ⟨W1, h1, ext1, next1⟩ := run1 W
   obtain ⟨W2, h2, ext2, next2⟩ := run2 (pairC A (cISwA A a b) W1)
   refine ⟨W1, zeroA A, ext1, fun finish continuation => next1 finish ?_⟩
-  apply pushWord_runs hPA reset
+  apply reset.runs
   apply next2 finish
   apply getRun W2 (cISwA A a b) W1 a h2 ext2 finish
   have cleared := resetWord_runs hPA reset (d := b) continuation
@@ -223,7 +213,7 @@ theorem compiles_mp (reset : E.first ≠ cISwA A E.second (zeroA A)) {a b : A}
     outcome_mp_eq hPA (t := a) (d := zeroA A) (x := b) (w := W1)
       (by simpa only [pa_zero_add hPA] using cleared)
 
-theorem compiles_gen (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem compiles_gen (reset : Reset E)
     (d : A) {p : A} (proof : Compiles E p) : Compiles E (cQSwA A d p) := by
   classical
   let axVar := if d = zeroA A then ofNatA A 1 else zeroA A
@@ -231,32 +221,36 @@ theorem compiles_gen (reset : E.first ≠ cISwA A E.second (zeroA A))
     dsimp only [axVar]
     split_ifs with same
     · rw [same]
-      exact pa_succ_ne_zero hPA (zeroA A)
+      exact (basicLaws_of_model hPA).succ_ne_zero (zeroA A)
     · exact Ne.symm same
   obtain ⟨k, compile⟩ := proof
   refine ⟨k, fun tail => ?_⟩
-  let clean := popWord (popWord (popWord (popWord tail)))
+  obtain ⟨clean, cleanRun⟩ := drops (E := E) hPA (ofNatA A E.entries.length) tail
   let afterAX := cWordShiftRepA A 6 clean
   let afterPush := cConsCmdA A (.mp d)
     (cConsCmdA A .shift (cConsCmdA A (.ax axVar (zeroA A) (zeroA A)) afterAX))
-  obtain ⟨word, run⟩ := compile (pushWord afterPush)
+  obtain ⟨word, run⟩ := compile (reset.push afterPush)
   refine ⟨word, fun W => ?_⟩
   obtain ⟨out, h, ext, next⟩ := run W
-  refine ⟨out, zeroA A, ext, fun finish continuation => next finish ?_⟩
-  apply pushWord_runs hPA reset
+  let extra := (E.entries ++ [zeroA A]).foldr (pairC A) out
+  obtain ⟨h', cleanNext⟩ := cleanRun (sndC A extra) out (cQSwA A d p) (fstC A extra)
+    (stack_tail_extension hPA E.entries out)
+  refine ⟨out, h', ext, fun finish continuation => next finish ?_⟩
+  apply reset.runs
   apply outcome_mp_ne hPA (t := zeroA A) (d := zeroA A) (h := zeroA A) (x := d)
     (zero_ne_imp hPA _ _)
   rw [pa_zero_add hPA]
   apply outcome_shift hPA
-  apply tail_ax hPA (by simpa only [pa_add_zero hPA] using distinct)
-  simp only [pa_add_zero hPA, List.foldr_cons, List.foldr_nil]
+  apply tail_ax hPA (by simpa only [(basicLaws_of_model hPA).add_zero] using distinct)
+  simp only [(basicLaws_of_model hPA).add_zero, List.foldr_append, List.foldr_cons, List.foldr_nil]
   dsimp only [afterAX, cWordShiftRepA]
-  iterate 6 apply outcome_shift hPA
-  dsimp only [clean]
-  iterate 4 apply popWord_runs hPA
-  exact continuation
+  iterate 5 apply outcome_shift hPA
+  have last := outcome_shift hPA (t := cAxA7SwA A axVar d p d)
+    (cleanNext finish continuation)
+  simpa only [extra, List.foldr_append, List.foldr_cons, List.foldr_nil,
+    pa_pairC_unpairC hPA] using last
 
-theorem compiles_proof (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem compiles_proof (reset : Reset E)
     {p : A} (proof : CProofA A p) : Compiles E (swA A hPA p) :=
   cProof_eliminate_sw hPA (compiles_defined hPA) {
     zero := compiles_zero hPA
@@ -268,7 +262,7 @@ theorem compiles_proof (reset : E.first ≠ cISwA A E.second (zeroA A))
     mp := compiles_mp hPA reset
     gen := compiles_gen hPA reset } proof
 
-theorem compiles_discharge (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem compiles_discharge (reset : Reset E)
     (premises : List A) {conclusion : A}
     (axioms : ∀ p ∈ premises, Compiles E p)
     (proof : Compiles E (premises.foldr (cISwA A) conclusion)) : Compiles E conclusion := by
@@ -280,21 +274,21 @@ theorem compiles_discharge (reset : E.first ≠ cISwA A E.second (zeroA A))
 
 /-- A compiled contradiction yields one model-valued word which halts from
 every initial memory. This is the interface needed by fair enumeration. -/
-theorem halting_word (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem halting_word (reset : Reset E)
     (proof : Compiles E (ofNatA A 1)) : ∃ word, ∀ m, TailExecNone E word m := by
   obtain ⟨k, compile⟩ := proof
-  let haltTail := pushWord (cWordShiftRepA A 2 (zeroA A))
+  let haltTail := reset.push (cWordShiftRepA A 2 (zeroA A))
   have haltAfter (out h : A) : TailOutcome E haltTail ⟨ofNatA A 1, out, zeroA A, h⟩ none := by
-    apply pushWord_runs hPA reset
+    apply reset.runs
     apply outcome_shift hPA
     apply tail_none_stop hPA
     simp [stepPl, pa_cDecodeStepA_wrapCmd hPA, stepCmd, cStepCmdA, pa_zero_add hPA]
   obtain ⟨word, run⟩ := compile haltTail
-  refine ⟨pushWord word, fun m => ?_⟩
+  refine ⟨reset.push word, fun m => ?_⟩
   obtain ⟨out, h, _, next⟩ := run (pairC A m.t m.w)
-  exact pushWord_runs hPA reset (finish := none) (next none (haltAfter out h))
+  exact reset.runs (finish := none) (next none (haltAfter out h))
 
-theorem proof_halting_word (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem proof_halting_word (reset : Reset E)
     (proof : CProofA A (ofNatA A 1)) : ∃ word, ∀ m, TailExecNone E word m :=
   halting_word hPA reset (by simpa only [pa_swA_one hPA] using compiles_proof hPA reset proof)
 

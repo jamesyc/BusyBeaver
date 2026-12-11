@@ -1,6 +1,6 @@
 module
 
-public import Turing.Equations.Guarded.Signature
-public import Turing.Equations.Guarded.Ground
+public import Turing.Calculus.RelationEquations.Guarded.Signature
+public import Turing.Calculus.RelationEquations.Guarded.Ground
 
 /-! The fixed guarded equation templates and their ground derivation rules. -/

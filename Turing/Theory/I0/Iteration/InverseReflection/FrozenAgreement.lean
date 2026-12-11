@@ -1,7 +1,7 @@
 module
-import all Turing.SetTheory.Classes.Coded.HullMaps
+public import Turing.SetTheory.Classes.Coded.HullMaps
 public import Turing.Theory.I0.Iteration.InverseReflection.FrozenTests
-import all Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
+public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
 public import Turing.Theory.I0.Iteration.InverseReflection.RootChoice
 public import Turing.Theory.I0.Iteration.InverseReflection.StageGeometry
 

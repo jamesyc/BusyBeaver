@@ -4,7 +4,7 @@ import Turing.SetTheory.Membership.ZF
 open Turing.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Equations.ClassAlgebra Turing.SetTheory.ClassModel
+assert_not_imported Turing.Calculus.RelationEquations.ClassAlgebra Turing.SetTheory.ClassModel
 
 open Turing.Logic.FirstOrder Turing.SetTheory.Membership
 

@@ -4,6 +4,8 @@ public import Turing.SetTheory.StandardNaturals
 public import Turing.Logic.Membership.TheorySemantics
 public import Turing.Theory.ZF.Basic
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 
 /-! The membership relation on Mathlib's cumulative hierarchy is a model of

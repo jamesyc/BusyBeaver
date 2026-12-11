@@ -78,7 +78,7 @@ private theorem frame_cast (a gap l : Nat) (xs : List Nat) :
   rw [push_cast,push_cast,ones_cast]
   simp only [modelWindow,fold_cast,rightNat]
 
-attribute [local irreducible] Physical.fullFrame At AtPhysical I0_387.machine trace sourceNodes
+attribute [local irreducible] Physical.fullFrame At AtPhysical I0_387.offsetMachine trace sourceNodes
 
 theorem joined_frame : Physical.fullFrame 44 (0 : V) 0 (Physical.layout joinedStore) =
     modelConfig 202 (2 : V) 0x7f5fdaab9fffffffffffffd3 := by

@@ -64,11 +64,11 @@ theorem equality_meaning (ext : Extensional E) {a b : Nat}
     · apply forall_congr'
       intro z
       rw [eval_iff]
-      simp only [eval,updateEnv,ha,hb,ite_false,ite_true]
+      simp only [eval,Turing.Store.set,ha,hb,ite_false,ite_true]
     · apply forall_congr'
       intro z
       rw [eval_iff]
-      simp only [eval,updateEnv,ha,hb,ite_false,ite_true]
+      simp only [eval,Turing.Store.set,ha,hb,ite_false,ite_true]
   rw [shape]
   exact ⟨fun h => ext _ _ h.1,fun h => by simp [h]⟩
 
@@ -82,7 +82,7 @@ theorem membership_meaning (ext : Extensional E) {a b : Nat}
   simp_rw [equality_meaning ext ha.1 r₁,equality_meaning ext hb.1 r₂]
   have ha₂ : a ≠ rlab (2 : Nat) := by simpa only [ofNat_nat] using ha.2.2
   have hb₂ : b ≠ rlab (2 : Nat) := by simpa only [ofNat_nat] using hb.2.2
-  simp only [eval,updateEnv,ha.2.1,ha₂,hb.2.1,hb₂,r₁₂,ite_false,ite_true]
+  simp only [eval,Turing.Store.set,ha.2.1,ha₂,hb.2.1,hb₂,r₁₂,ite_false,ite_true]
   simp
 
 end Turing.Calculus.CGB2.Named.Tait

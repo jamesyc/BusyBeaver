@@ -47,13 +47,13 @@ def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
   all_goals rfl
 
 theorem arithmeticSound (h : PalomarI3380.Logic.ArithmeticSigma1Sound) :
-    Turing.Theory.I3.ArithmeticSigma1Sound := by
+    Turing.Theory.I3.ArithmeticSigma1Sound.{0} := by
   intro φ hφ ψ meaning hψ env
   apply (sigma_value φ env).mp
   apply h (sigma φ) ((sigma_bound φ 0).mpr hφ) (formula ψ) ?_ (provable hψ)
   refine ⟨(bound ψ 0).mpr meaning.1, ?_⟩
   intro V E nonempty model s values hvalues
-  exact (eval E ψ s).trans ((meaning.2 V E nonempty ((model_iff E).mp model) s values hvalues).trans
+  exact (eval E ψ s).trans ((meaning.2 V E nonempty ((model_iff E).mp model) s (fun i => ⟨values i, hvalues i⟩)).trans
     (sigma_internalEval E φ values).symm)
 
 end I3_276.Compatibility.toStatement

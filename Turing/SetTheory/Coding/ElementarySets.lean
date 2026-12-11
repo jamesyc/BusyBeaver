@@ -2,7 +2,8 @@ module
 public import Turing.SetTheory.Coding.NaturalBounds
 public import Turing.SetTheory.Coding.Relativize
 public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 
 @[expose] public section
 namespace Turing.SetTheory.Coding.ZFModel

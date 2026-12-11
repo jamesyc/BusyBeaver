@@ -6,7 +6,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SetContextWithChoice
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
 variable {A V : Type} {M : Algebra A} {N : SetContextWithChoice M V}

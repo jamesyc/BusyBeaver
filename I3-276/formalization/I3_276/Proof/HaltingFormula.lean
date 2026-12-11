@@ -60,7 +60,7 @@ theorem holds_halts : holds E halts d env default ↔ Internal.Halts E := by
     [halts, someConfig, allOf, holds_someSet, holds_both, holds_natObject, holds_successor,
       holds_functionOn, holds_empty, holds_configCode, holds_graphValue, holds_numeral,
       holds_eachIn, holds_literalStep, holds_neg, holds_falsity, not_false_eq_true, and_true,
-      levelValue, assign_here, assign_earlier, Internal.Halts]
+      levelValue, Turing.Store.get_set, Turing.Store.get_set_other, Internal.Halts]
   constructor
   · rintro ⟨n, domain, history, zero, start, finish, hn, hd, hf, hz, hs, hstart, hfinish,
       ⟨q, l, r, hcode, hq⟩, steps⟩

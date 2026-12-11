@@ -5,10 +5,10 @@ public import Turing.Logic.Membership.Extensions
 
 open Turing.Theory.I3
 
-namespace Turing.Theory.I3
+namespace Turing.Theory.I3.Membership
 
 /-- Extend any axiom predicate in the membership language by the I₃ sentence. -/
 def withI3 (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
-  base.extend (· = i3Axiom)
+  Turing.Logic.AxiomSet.adjoin base i3Axiom
 
-end Turing.Theory.I3
+end Turing.Theory.I3.Membership

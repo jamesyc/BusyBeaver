@@ -5,7 +5,7 @@ open Turing.Logic.Membership
 
 set_option warningAsError true in
 assert_not_imported Turing.SetTheory.Square.SquareAxioms Turing.SetTheory.ClassModel
-  Turing.Equations.ClassAlgebra Turing.RelationAlgebra.Representation
+  Turing.Calculus.RelationEquations.ClassAlgebra Turing.RelationAlgebra.Representation
   Turing.Theory.I3.NamedModels Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.Membership.ZFC Turing.Logic.SatisfactionSemantics
 
 open Turing.Logic.FirstOrder Turing.SetTheory.Membership

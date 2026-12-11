@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze the statement declarations into a Palomar-allowlisted Challenge."""
+"""Project current statement declarations into a Palomar-allowlisted Challenge."""
 
 import argparse
 from pathlib import Path
@@ -12,19 +12,18 @@ PROJECT = MACHINE / "formalization"
 # Selections are in dependency order. Keep the proof-calibration modules out
 # of the Challenge, while preserving the exact source spelling of each definition.
 LIBRARY = {
+    "Turing/Logic/AxiomSet": "AxiomSet extend adjoin",
     "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent",
     "Turing/Logic/Membership/TheorySemantics": "Theory.Models",
-    "Turing/Logic/Membership/Extensions": "extend",
     "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
-    "Turing/Theory/ZF/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema FixedAxiom Axiom",
+    "Turing/SetTheory/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema",
+    "Turing/Theory/ZF/Axioms": "FixedAxiom Axiom",
     "Turing/Logic/Membership/UncheckedSetFormula": "UncheckedSetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
     "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment internallyElementaryOn",
     "Turing/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
     "Turing/Logic/History": "Configuration",
     "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval",
     "Turing/SetTheory/Arithmetic/SigmaEvaluation": "ArithTerm.graph SigmaFormula.internalEval",
-    "Turing/Logic/Membership/ArithmeticSoundness": "ArithmeticReading Represents Sound",
-    "Turing/Logic/Membership/SigmaReading": "sigmaReading",
     "Turing/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
     "Turing/Theory/Berkeley/Extension": "withBerkeley",
     "Turing/Theory/Berkeley/ZF": "zfBerkeley",
@@ -69,7 +68,9 @@ public import Mathlib.Data.Fin.Embedding
 
 @[expose] public section
 
-/-! Frozen standalone statement. Regenerate with `python3 scripts/generate_challenge.py --write`. -/
+/-! Standalone comparison statement for the current interfaces. Regenerate with
+`python3 scripts/generate_challenge.py --write`. Preservation of the original
+published predicates is checked in `Berkeley_279.PublishedStatementEquivalence`. -/
 """
 TARGETS = """namespace Berkeley_279
 

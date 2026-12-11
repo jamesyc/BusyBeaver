@@ -57,7 +57,7 @@ theorem modelsPA : (PAM V) ⊨ PA := Turing.ClassicalProof.Arithmetic.Internal.p
     (betaA (PAM V) a b i).raw = beta a.raw b.raw i.raw := by
   let modulus := succA (PAM V) (mulA (PAM V) (succA (PAM V) i) b)
   change (modA (PAM V) a modulus).raw = a.raw % modulus.raw
-  have nonzero : modulus ≠ zeroA (PAM V) := pa_succ_ne_zero modelsPA _
+  have nonzero : modulus ≠ zeroA (PAM V) := (basicLaws_of_model modelsPA).succ_ne_zero _
   have below := (ltA_raw _ _).mp (pa_mod_lt modelsPA a modulus nonzero)
   have split := congrArg PAM.raw (pa_div_add_mod modelsPA a modulus nonzero)
   simp only [raw_addA, raw_mulA] at split

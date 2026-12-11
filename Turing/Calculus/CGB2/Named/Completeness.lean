@@ -29,8 +29,8 @@ theorem sentenceTheory_consistent {Ax : FOFormula → Prop} (consistent : ¬ND A
   simpa only [encode_closed p closed (fun _ => B) id] using proof
 
 theorem sentenceTheory_equality (Ax : FOFormula → Prop) :
-    Turing.Logic.Membership.Theory.EqualityAxioms (SentenceTheory Ax) := by
-  constructor
+    Turing.Logic.Membership.Theory.EqualityDerivations (SentenceTheory Ax) := by
+  apply Theory.EqualityDerivations.of_axioms
   · refine ⟨by simp [Turing.Logic.Membership.Closed, Turing.Logic.Membership.Bound, Turing.Logic.Membership.fixedRefl], ?_⟩
     change ND Ax [] (.all 0 (.eq 0 0))
     exact .allI (by simp) (.eqRefl 0)

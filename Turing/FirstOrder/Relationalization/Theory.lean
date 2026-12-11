@@ -35,7 +35,7 @@ theorem graphTheory_finite [L.Finite] [(GraphLanguage L).Finite]
 
 variable {source : List (Sentence L)} {extra : List (Sentence (GraphLanguage L))}
 
-theorem graphTheory_has_operations {A : Type} [Nonempty A] [Tarski.Structure (GraphLanguage L) A]
+theorem graphTheory_has_operations {A : Type*} [Nonempty A] [Tarski.Structure (GraphLanguage L) A]
     [Tarski.Structure.Eq (GraphLanguage L) A] (model : A↓[GraphLanguage L] ⊧* graphTheory source extra) :
     HasOperationGraphs (L := L) (A := A) where
   total symbol := (operationTotal_eval symbol).mp
@@ -44,7 +44,7 @@ theorem graphTheory_has_operations {A : Type} [Nonempty A] [Tarski.Structure (Gr
     ((models_theory_iff.mp model) _ (Or.inl (Or.inr (Or.inr ⟨⟨_,symbol⟩,rfl⟩))))
       a b args first second
 
-theorem graphTheory_of_source {A : Type} [Nonempty A] [Tarski.Structure L A]
+theorem graphTheory_of_source {A : Type*} [Nonempty A] [Tarski.Structure L A]
     [Tarski.Structure.Eq L A] (model : A↓[L] ⊧* (𝗘𝗤 L ∪ {p | p ∈ source}))
     (extraTrue : letI := graphStructure (L := L) (A := A); ∀ p ∈ extra, A↓[GraphLanguage L] ⊧ p) :
     letI := graphStructure (L := L) (A := A)
@@ -63,7 +63,7 @@ theorem graphTheory_of_source {A : Type} [Nonempty A] [Tarski.Structure L A]
       have h : original.Evalb (![] : Fin 0 → A) := (models_theory_iff.mp model) _ (Or.inr mem)
       exact (graphFormula_eval original _).mpr h
 
-theorem source_of_graphTheory {A : Type} [Nonempty A] [structure' : Tarski.Structure (GraphLanguage L) A]
+theorem source_of_graphTheory {A : Type*} [Nonempty A] [structure' : Tarski.Structure (GraphLanguage L) A]
     [Tarski.Structure.Eq (GraphLanguage L) A] (model : A↓[GraphLanguage L] ⊧* graphTheory source extra) :
     letI := restoreStructure (graphTheory_has_operations model)
     A↓[L] ⊧* (𝗘𝗤 L ∪ {p | p ∈ source}) := by

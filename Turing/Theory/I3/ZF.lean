@@ -9,7 +9,7 @@ open Turing.Theory.I3
 
 namespace Turing.Theory.I3
 
-abbrev ZFI3Axiom := withI3 Turing.Theory.ZF.Axiom
+abbrev ZFI3Axiom := Turing.Theory.I3.Membership.withI3 Turing.Theory.ZF.Axiom
 
 abbrev ZFI3Provable := Turing.Logic.Membership.Theory.Derives ZFI3Axiom
 

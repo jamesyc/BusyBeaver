@@ -6,8 +6,10 @@ __pycache__/
 graphify-out/
 .lake/
 *.olean
+*.olean.*
 *.ilean
 *.ir
+*.ir.*
 *.trace
 .env
 .env.*

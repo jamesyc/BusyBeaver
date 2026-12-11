@@ -39,8 +39,8 @@ theorem emitter_output (t w : Nat) :
     eval_pairExpr, Formula.eval_expr, Expr.eval, ρ, ite_true,
     ite_eq_right (by decide : ¬(1 : Nat) = 0)] using h.symm
 
-def extraAxioms : BeforeAX.ExtraAxioms :=
-  ⟨axiom1.code, axiom2.code, axiom3.code, axiom4.code⟩
+def extraAxioms : BeforeAX.ExtraAxioms Nat :=
+  ⟨[axiom4.code, axiom3.code, axiom2.code, axiom1.code]⟩
 
 /-- The source prefix agrees with the modified calculus, preserving arbitrary
 old parameters. This connects the two abstract interfaces. -/
@@ -52,20 +52,36 @@ theorem emitter_is_prepend (t w d h : Nat) :
   rfl
 
 /-- The first literal axiom cannot match an implication with zero consequent. -/
-theorem first_noncollision : extraAxioms.first ≠ cI extraAxioms.second 0 := by
+theorem first_noncollision : axiom1.code ≠ cI axiom2.code 0 := by
   change axiom1.code ≠ cI axiom2.code 0
   apply BeforeAX.implication_positive_noncollision
   exact Formula.code_positive _
 
+/-- The original four-entry reset word, retained exactly for this emitter. -/
+def pushWord : List CCmd :=
+  [.ax 0 0 0, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .mp 0]
+
+def popWord : List CCmd := pushWord ++ [.shift, .shift]
+
+theorem pushWord_eq_generic :
+    pushWord = (BeforeAX.Reset.ofSuffix (E := extraAxioms)
+      [axiom4.code, axiom3.code] axiom2.code axiom1.code rfl first_noncollision).word := rfl
+
 theorem literal_push_correct (t w d h : Nat) :
-    BeforeAX.TailOk extraAxioms BeforeAX.pushWord
+    BeforeAX.TailOk extraAxioms pushWord
       ⟨t, w, d, h⟩ ⟨0, cPair t w, 0, 0⟩ :=
-  BeforeAX.pushWord_ok first_noncollision t w d h
+  (BeforeAX.Reset.ofSuffix [axiom4.code, axiom3.code] axiom2.code axiom1.code
+    rfl first_noncollision).runs t w d h
+
+def reset : BeforeAX.Reset extraAxioms where
+  word := pushWord
+  runs := literal_push_correct
 
 theorem literal_pop_correct (t x w d h : Nat) :
-    BeforeAX.TailOk extraAxioms BeforeAX.popWord
+    BeforeAX.TailOk extraAxioms popWord
       ⟨t, cPair x w, d, h⟩ ⟨t, w, 0, x⟩ :=
-  BeforeAX.popWord_ok first_noncollision t x w d h
+  BeforeAX.tailOk_trans (literal_push_correct t (cPair x w) d h)
+    (BeforeAX.tailOk_shift_step (BeforeAX.tailOk_shift_step (BeforeAX.tailOk_nil _)))
 
 theorem literal_search_sound :
     BeforeAX.EnumeratorHalts extraAxioms →
@@ -77,12 +93,12 @@ axioms. This is not yet a statement about the 279-state transition table. -/
 theorem literal_search_iff_inconsistent :
     BeforeAX.EnumeratorHalts extraAxioms ↔
       BeforeAX.Inconsistent extraAxioms :=
-  BeforeAX.enumeratorHalts_iff_inconsistent first_noncollision
+  BeforeAX.enumeratorHalts_iff_inconsistent reset
 
 theorem literal_search_nonhalting_iff_consistent :
     (¬ BeforeAX.EnumeratorHalts extraAxioms) ↔
       BeforeAX.Consistent extraAxioms :=
-  BeforeAX.enumerator_nonhalting_iff_consistent first_noncollision
+  BeforeAX.enumerator_nonhalting_iff_consistent reset
 
 theorem graph_axiom_has_no_free_labels : axiom4.free = [] := by decide +kernel
 

@@ -3,7 +3,6 @@ public import Turing.RegisterMachine.Observable
 public import I0_387.MacroProgram
 public import Turing.Encoding.Pairing.Cantor
 
-open Turing.RegisterMachine (write)
 
 /-! Trace semantics for the finite loop layouts inside a word operator.
 The inductions quantify over arbitrary natural counters and preserve every
@@ -43,10 +42,10 @@ private theorem read_embed (m : Slots) (s : (Store Nat)) (v : Triple) (k : Key) 
   cases k <;> simp [embed, Triple.get, m.ab.symm, m.ac.symm, m.bc.symm]
 
 private theorem write_embed (m : Slots) (s : (Store Nat)) (v : Triple) (k : Key) (n : Nat) :
-    write (embed m s v) (m.get k) n = embed m s (v.set k n) := by
+    Turing.Store.set (embed m s v) (m.get k) n = embed m s (v.set k n) := by
   funext i
   cases k <;> by_cases ha : i = m.a <;> by_cases hb : i = m.b <;> by_cases hc : i = m.c <;>
-    simp_all [embed, write, Triple.set, Triple.get, m.ab, m.ac, m.bc, m.ab.symm, m.ac.symm, m.bc.symm]
+    simp_all [embed, Turing.Store.set, Triple.set, Triple.get, m.ab, m.ac, m.bc, m.ab.symm, m.ac.symm, m.bc.symm]
 
 def Moves (p : Program Nat Nat) (m : Slots) (x : Nat) (v : Triple) (y : Nat) (w : Triple) :=
   ∀ s, Runs p x (embed m s v) y (embed m s w)

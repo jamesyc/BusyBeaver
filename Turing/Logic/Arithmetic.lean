@@ -38,7 +38,7 @@ theorem holds_addition {a b c : Nat} (ha : a < d) (hb : b < d) (hc : c < d) :
     holds E (addition a b c) d env default ↔ Turing.SetTheory.Arithmetic.Add E (env a) (env b) (env c) := by
   simp (disch := omega) only [addition, allOf, holds_both, holds_someSet, holds_empty,
     holds_successor, holds_functionOn, holds_graphValue, holds_eachIn, holds_every, holds_implies,
-    holds_natObject, assign_here, assign_earlier, holds_neg, holds_falsity, not_false_eq_true,
+    holds_natObject, Turing.Store.get_set, Turing.Store.get_set_other, holds_neg, holds_falsity, not_false_eq_true,
     and_true, Turing.SetTheory.Arithmetic.Add]
   constructor
   · rintro ⟨na, nb, nc, z, domain, f, empty, succ, function, initial, final, values, steps⟩
@@ -53,7 +53,7 @@ theorem holds_multiplication {a b c : Nat} (ha : a < d) (hb : b < d) (hc : c < d
     holds E (multiplication a b c) d env default ↔ Turing.SetTheory.Arithmetic.Mul E (env a) (env b) (env c) := by
   simp (disch := omega) only [multiplication, allOf, holds_both, holds_someSet, holds_empty,
     holds_successor, holds_functionOn, holds_graphValue, holds_eachIn, holds_every, holds_implies,
-    holds_natObject, assign_here, assign_earlier, holds_neg, holds_falsity, not_false_eq_true,
+    holds_natObject, Turing.Store.get_set, Turing.Store.get_set_other, holds_neg, holds_falsity, not_false_eq_true,
     and_true, holds_addition, Turing.SetTheory.Arithmetic.Mul]
   constructor
   · rintro ⟨na, nb, nc, z, domain, f, empty, succ, function, initial, final, values, steps⟩
@@ -66,7 +66,7 @@ theorem holds_multiplication {a b c : Nat} (ha : a < d) (hb : b < d) (hc : c < d
 theorem holds_bitCons (b : Bool) {x y : Nat} (hx : x < d) (hy : y < d) :
     holds E (bitCons b x y) d env default ↔ Turing.SetTheory.Arithmetic.BitCons E b (env x) (env y) := by
   simp (disch := omega) only [bitCons, allOf, holds_someSet, holds_both, holds_numeral,
-    holds_multiplication, holds_addition, assign_here, assign_earlier, holds_neg,
+    holds_multiplication, holds_addition, Turing.Store.get_set, Turing.Store.get_set_other, holds_neg,
     holds_falsity, not_false_eq_true, and_true, Turing.SetTheory.Arithmetic.BitCons]
 
 end Turing.Logic.Membership.UncheckedSetFormula

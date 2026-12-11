@@ -5,6 +5,8 @@ public import Turing.Theory.ZF.Basic
 public import Turing.Theory.ZF.MembershipSyntax
 public import Turing.SetTheory.BinaryHistory
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 
 /-! In every membership model of the specified ZF schemas, a relation defined

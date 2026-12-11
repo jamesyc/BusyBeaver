@@ -12,7 +12,7 @@ include hPA
 
 theorem sub_succ_one (w : A) : subA A (succA A w) (ofNatA A 1) = w :=
   pa_sub_eq_of_add_eq hPA (by
-    rw [pa_add_comm hPA,pa_ofNat_succ,pa_ofNat_zero,pa_add_succ hPA,pa_add_zero hPA])
+    rw [pa_add_comm hPA,pa_ofNat_succ,pa_ofNat_zero,(basicLaws_of_model hPA).add_succ,(basicLaws_of_model hPA).add_zero])
 
 theorem sub_defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
     DefinableFun1 A (fun x => subA A (f x) (g x)) :=
@@ -59,7 +59,7 @@ theorem stepPl_defined {fc fm ft fo : A → A}
   · intro h
     exact ⟨fc x,rfl,h⟩
   · rintro ⟨w,eq,h⟩
-    rwa [←pa_succ_inj hPA eq] at h
+    rwa [←(basicLaws_of_model hPA).succ_inj eq] at h
 
 theorem stepCode_defined : Definable2 A (StepCode E) := by
   classical

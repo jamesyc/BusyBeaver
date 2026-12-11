@@ -28,7 +28,7 @@ private theorem stage_scope {n i v : Nat} (hi : i < n) (hv : v < n) :
 private theorem stage_holds {n i v : Nat} {s : Nat → V} {pt : V} (hi : i < n) (hv : v < n) :
     holds E (stageFormula i v) n s pt ↔ StageAt E (s i) (s v) := by
   simp (disch := omega) only [stageFormula, holds_someSet, holds_both, holds_transitive,
-    holds_hierarchy, holds_mem, holds_graphValue, assign_here, assign_earlier, StageAt]
+    holds_hierarchy, holds_mem, holds_graphValue, Turing.Store.get_set, Turing.Store.get_set_other, StageAt]
 
 private theorem missingStage_pure : PureBinary E (fun i _ => ¬∃ v, StageAt E i v) := by
   let body := neg (someSet fun v => stageFormula 1 v)
@@ -36,7 +36,7 @@ private theorem missingStage_pure : PureBinary E (fun i _ => ¬∃ v, StageAt E 
     simp (disch := decide) only [body, scope_neg, scope_someSet, stage_scope]
   refine PureBinary.of_formula (body 2) scope fun s =>
     (eval_levels (default := s 0) body scope).trans ?_
-  simp (disch := decide) only [body, holds_neg, holds_someSet, stage_holds, assign_earlier, assign_here]
+  simp (disch := decide) only [body, holds_neg, holds_someSet, stage_holds, Turing.Store.get_set_other, Turing.Store.get_set]
 
 private theorem entry_pure (ambient : V) :
     PureBinary E (fun i p => E i ambient ∧ ∃ v, StageAt E i v ∧ Turing.SetTheory.Arithmetic.OrderedPair E i v p) := by
@@ -47,7 +47,7 @@ private theorem entry_pure (ambient : V) :
   refine ⟨[ambient], body 3, scope, fun s params => (eval_levels (default := s 0) body scope).trans ?_⟩
   have parameter : s 2 = ambient := params 0 (by simp)
   simp (disch := decide) only [body, holds_both, holds_mem, holds_someSet, stage_holds,
-    holds_orderedPair, assign_earlier, assign_here]
+    holds_orderedPair, Turing.Store.get_set_other, Turing.Store.get_set]
   change (_ ∧ ∃ v, StageAt E (s 0) v ∧ Turing.SetTheory.Arithmetic.OrderedPair E (s 0) v (s 1)) ↔ _
   rw [← parameter]
 

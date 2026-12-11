@@ -6,7 +6,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SetRecursion
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 

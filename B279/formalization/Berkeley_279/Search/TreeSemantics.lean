@@ -69,7 +69,7 @@ def SubExecNat (u : ProgramTree registerCount) (regs₀ : Fin registerCount → 
         RMReachesPos ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
 
 theorem subExecNat_inc (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.inc r)) regs .norm (RegisterMachine.write regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.inc r)) regs .norm (Turing.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_inc_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -86,7 +86,7 @@ theorem subExecNat_decZero (r : Fin registerCount) {regs : Fin registerCount →
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hz])
 
 theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (RegisterMachine.write regs r v) := by
+    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (Turing.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fun _ => .halt)
@@ -96,30 +96,25 @@ theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerCount →
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hsucc])
 
 theorem subExecNat_clrDec (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.clrDec r)) regs .norm (RegisterMachine.write regs r 0) := by
+    SubExecNat (.leaf (.clrDec r)) regs .norm (Turing.Store.set regs r 0) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .decNZ r tgt k₀ :=
     ProgramTree.program_clrDec_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   have hloop : ∀ v : ℕ, ∀ rs : Fin registerCount → ℕ, rs r = v →
-      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, RegisterMachine.write rs r 0⟩ := by
+      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, Turing.Store.set rs r 0⟩ := by
     intro v
     induction v with
     | zero =>
       intro rs hrz
-      have hupd : RegisterMachine.write rs r 0 = rs := by
-        funext i; unfold RegisterMachine.write; split_ifs with hi
-        · subst hi; exact hrz.symm
-        · rfl
+      have hupd : Turing.Store.set rs r 0 = rs := hrz ▸ Turing.Store.set_same rs r
       rw [hupd]
       exact rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrz])
     | succ m ih =>
       intro rs hrsucc
-      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, RegisterMachine.write rs r m⟩ :=
+      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, Turing.Store.set rs r m⟩ :=
         rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrsucc])
-      have h2 := ih (RegisterMachine.write rs r m) (by simp [RegisterMachine.write])
-      have hupd : RegisterMachine.write (RegisterMachine.write rs r m) r 0 = RegisterMachine.write rs r 0 := by
-        funext i; unfold RegisterMachine.write; split_ifs <;> rfl
-      rw [hupd] at h2
+      have h2 := ih (Turing.Store.set rs r m) (by simp [Turing.Store.set])
+      rw [Turing.Store.set_set] at h2
       exact rmReachesPos_trans h1 h2
   exact hloop (regs r) regs rfl
 
@@ -139,7 +134,7 @@ theorem subExecNat_continueTo (d : ℕ) (regs : Fin registerCount → ℕ) :
 
 theorem subExecNat_incContinue (r : Fin registerCount) (d : ℕ) (regs : Fin registerCount →
     ℕ) :
-    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (RegisterMachine.write regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (Turing.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_incContinue_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -153,24 +148,24 @@ theorem subExecNat_halt (regs : Fin registerCount → ℕ) :
   exact ⟨0, _, rfl, by simp [RegisterMachine.step, hprog]⟩
 
 theorem subExecNat_inc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : RegisterMachine.write regs r (regs r + 1) = regs₁) :
+    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.inc r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_inc r regs
 
 theorem subExecNat_decSucc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount →
     ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : RegisterMachine.write regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.dec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_decSucc hsucc
 
 theorem subExecNat_incContinue_eq {r : Fin registerCount} {d : ℕ}
     {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : RegisterMachine.write regs r (regs r + 1) = regs₁) :
+    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.incContinue r d)) regs (.cont d) regs₁ :=
   hupd ▸ subExecNat_incContinue r d regs
 
 theorem subExecNat_clrDec_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : RegisterMachine.write regs r 0 = regs₁) :
+    (hupd : Turing.Store.set regs r 0 = regs₁) :
     SubExecNat (.leaf (.clrDec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_clrDec r regs
 
@@ -257,7 +252,7 @@ theorem subExecNat_decCont1_zero (r : Fin registerCount) {regs : Fin registerCou
 theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin registerCount →
     ℕ} {v : ℕ}
     (hsucc : regs r = v + 1) :
-      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (RegisterMachine.write regs r v) := by
+      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (Turing.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
@@ -267,7 +262,7 @@ theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin registerCou
 
 theorem subExecNat_decCont1_succ_eq {r : Fin registerCount}
     {regs regs₁ : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : RegisterMachine.write regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) regs₁ :=
   hupd ▸ subExecNat_decCont1_succ hsucc
 

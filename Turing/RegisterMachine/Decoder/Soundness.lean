@@ -7,9 +7,9 @@ public import Turing.Machine.Simulation
 
 namespace Turing.RegisterMachine
 
-variable {Reg Label Q Payload : Type}
+variable {Reg : Type u} {Label : Type v} {Q : Type w} {Payload : Type x}
 
-variable {C : Type}
+variable {C : Type y}
 
 /-- Run a positive number of target transitions to a specified register frame. -/
 def ReachesFrame (target : C → Option C) (frame : State Reg Label → C → Prop)
@@ -22,13 +22,13 @@ structure DecoderSoundness [DecidableEq Reg]
     (accepts : Label → Instruction Reg Label → Prop) (target : C → Option C)
     (frame : State Reg Label → C → Prop) : Prop where
   increment : ∀ {s c r next}, frame s c → accepts s.pc (.inc r next) →
-    ReachesFrame target frame c ⟨next, write s.regs r (s.regs r + 1)⟩
+    ReachesFrame target frame c ⟨next, Store.set s.regs r (s.regs r + 1)⟩
   decrementZero : ∀ {s c r zero positive}, frame s c →
     accepts s.pc (.decNZ r zero positive) → s.regs r = 0 →
     ReachesFrame target frame c ⟨zero, s.regs⟩
   decrementPositive : ∀ {s c r zero positive n}, frame s c →
     accepts s.pc (.decNZ r zero positive) → s.regs r = n + 1 →
-    ReachesFrame target frame c ⟨positive, write s.regs r n⟩
+    ReachesFrame target frame c ⟨positive, Store.set s.regs r n⟩
   jump : ∀ {s c next}, frame s c → accepts s.pc (.jmp next) →
     ReachesFrame target frame c ⟨next, s.regs⟩
   halt : ∀ {s c}, frame s c → accepts s.pc .halt →

@@ -24,7 +24,8 @@ def pureExtensionality : Source.Formula :=
 inequality-detection assumption, or substitution into an E-formula is used. -/
 theorem derives_pure_extensionality : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms pureExtensionality.code := by
   have first : logic.Ctx [incomingAgreement.code] (cI (cE 0 1) cF) :=
-    .mp .head (.thm Turing.Calculus.CGB2.BeforeAX.Derives.first)
+    .mp .head (.thm (Turing.Calculus.CGB2.BeforeAX.Derives.axiom
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))))
   have both := Logic.Ctx.mp first (.thm (Turing.Calculus.CGB2.BeforeAX.Derives.base
     (proof_negativeEquality 2 0 1 (by decide) (by decide))))
   exact both.andLeft.deduction.empty

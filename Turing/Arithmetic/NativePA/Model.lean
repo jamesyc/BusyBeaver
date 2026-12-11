@@ -9,9 +9,10 @@ namespace Turing.Arithmetic.NativePA
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic
 
-/-- Interpret Cryptids' named-variable arithmetic on the same Foundation
+/-- Interpret named-variable arithmetic on the same Foundation
 carrier. The successor convention in the Foundation language is x + 1. -/
-def arithmeticStructure (V : Type) [ORingStructure V] : PAStructure V :=
+@[instance_reducible]
+def arithmeticStructure (V : Type*) [ORingStructure V] : PAStructure V :=
   ⟨0,(· + 1),(· + ·),(· * ·)⟩
 
 def translateTerm {n : Nat} (terms : Nat → ArithmeticSemiterm Nat n) :
@@ -38,7 +39,7 @@ def translateFormula : {n : Nat} → (Nat → ArithmeticSemiterm Nat n) →
 
 section Model
 
-variable {V : Type} [ORingStructure V]
+variable {V : Type*} [ORingStructure V]
 local instance : PAStructure V := arithmeticStructure V
 
 theorem term_eval {n : Nat} (t : PATerm) (terms : Nat → ArithmeticSemiterm Nat n)
@@ -75,7 +76,7 @@ theorem formula_eval {n : Nat} (p : PAFormula) (terms : Nat → ArithmeticSemite
     intro a
     rw [ih,extend_eval]
 
-/-- Every Foundation PA model supplies the Cryptids Peano axioms, including
+/-- Every Foundation PA model supplies the named-formula Peano axioms, including
 the entire named-formula induction scheme. -/
 theorem model [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel V := by
   refine {

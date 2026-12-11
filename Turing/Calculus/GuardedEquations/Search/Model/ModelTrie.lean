@@ -10,11 +10,11 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (coded_increments CodedLines block inc dec break_ coded_decrement_zero coded_decrement_positive modelSelect modelSelect_exists modelSelect_map)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords (tail)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -136,10 +136,11 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (CodedLines block modelSelect_exists modelSelect_map)
+open Turing.Compiler.Source.PrefixTree
 open Turing.ArithmeticMachine.SourceCantor
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -199,8 +200,9 @@ theorem coded_choose_total (keys : List (Option Instruction)) (branches : Option
           using CodedLines.cons read (CodedLines.cons dispatched (.nil _))
 
 theorem coded_trie_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (fuel : Nat) (table : List (List Instruction))
-    (s : (Store M (Fin count))) (ready : Scratch s) :
-    CodedTrieOutcome (trie fuel table) s := by
+    (s : (Store M (Fin count))) (ready : Scratch s)
+    (covers : ∀ row ∈ table, row.length ≤ fuel) :
+    CodedTrieOutcome (trie fuel table covers) s := by
   induction fuel generalizing table s with
   | zero => exact ⟨s,.nil _,CodedFront.refl s ready⟩
   | succ fuel ih =>
@@ -216,7 +218,7 @@ theorem coded_trie_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (fuel : Nat) (table : L
         | none => exact ⟨mid,.nil _,CodedFront.refl mid good⟩
         | some i =>
           obtain ⟨next,op,keeps⟩ := coded_instruction_total i mid good
-          obtain ⟨out,tail,last⟩ := ih (branchRows (some i) (first :: second :: rest)) next keeps.scratch
+          obtain ⟨out,tail,last⟩ := ih (wordTails (some i) (first :: second :: rest)) next keeps.scratch (wordTails_fit covers i)
           exact ⟨out,.cons op tail,keeps.trans last⟩
 
 end Turing.Equational.SearchProgram

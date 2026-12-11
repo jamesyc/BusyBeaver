@@ -48,7 +48,7 @@ theorem halts_after_run {m : Machine format} {n : Nat} {c d : Configuration}
 /-- Contracts for a register-step interpreter. The frame relation admits
 different physical encodings of the same source state, including different
 padding or tape outside the active frame. -/
-structure RunSimulation {State : Type} (next : State → Option State) (m : Machine format)
+structure RunSimulation {State : Type u} (next : State → Option State) (m : Machine format)
     (frame : State → Configuration → Prop) : Prop where
   halt : ∀ {s c}, frame s c → next s = none → HaltsFrom m c
   advance : ∀ {s t c}, frame s c → next s = some t →
@@ -56,7 +56,7 @@ structure RunSimulation {State : Type} (next : State → Option State) (m : Mach
 
 namespace RunSimulation
 
-variable {State : Type} {next : State → Option State} {m : Machine format}
+variable {State : Type u} {next : State → Option State} {m : Machine format}
 variable {frame : State → Configuration → Prop}
 
 /-- Use the packed evaluator to discharge the representation-independent segment contract. -/
@@ -70,7 +70,7 @@ theorem toSegments (sim : RunSimulation next m frame) :
     exact ⟨n, d, pos, (run_eq_advance _ _ _).symm.trans run, hf⟩
 
 theorem halts_iff (sim : RunSimulation next m frame) {s c} (hf : frame s c) :
-    HaltsFrom m c ↔ Terminates next s := by
+    HaltsFrom m c ↔ PartialRun.Halts next s := by
   simpa only [HaltsFrom, PartialRun.Halts, run_eq_advance] using sim.toSegments.halts_iff hf
 
 end RunSimulation

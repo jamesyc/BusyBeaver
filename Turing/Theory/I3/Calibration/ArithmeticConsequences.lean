@@ -13,7 +13,7 @@ open Turing.Theory.I3
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Entailment
 open Turing.SquareRepresentation

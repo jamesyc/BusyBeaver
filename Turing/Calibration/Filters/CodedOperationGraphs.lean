@@ -6,14 +6,14 @@ open Turing.Logic.Membership
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- The operations on the quotient use the original defining terms
 for the two stage constants removed by the compiler. -/
-def operationTerm : {k : Nat} → FunctionSymbol k → Turing.Equations.Term (Fin k)
+def operationTerm : {k : Nat} → FunctionSymbol k → Turing.Calculus.RelationEquations.Term (Fin k)
   | _, .constant c => Manifest.expand (.const c)
   | _, .complement => .neg (.var 0)
   | _, .choose => .choice (.var 0)
@@ -31,7 +31,7 @@ theorem operationTerm_eval {A : Type} (model : Algebra A) (chosen : A → Prop)
   | constant c => exact Algebra.eval_expand model input (.const c)
   | _ => rfl
 
-noncomputable def termValueDef {k : Nat} (t : Turing.Equations.Term (Fin k)) : 𝚺ᴬ₁.Semisentence 1 :=
+noncomputable def termValueDef {k : Nat} (t : Turing.Calculus.RelationEquations.Term (Fin k)) : 𝚺ᴬ₁.Semisentence 1 :=
   .mkSigma “entry. ∃ out args raw,
     !adjoinDef entry out args ∧ !(instantiateDef t) raw args ∧ !sameCodeDef out raw”
 
@@ -40,11 +40,11 @@ noncomputable def operationGraphDef {k : Nat} (symbol : FunctionSymbol k) : 𝚺
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem termValueDef_eval {k : Nat} (t : Turing.Equations.Term (Fin k)) (out args : M) :
+theorem termValueDef_eval {k : Nat} (t : Turing.Calculus.RelationEquations.Term (Fin k)) (out args : M) :
     (termValueDef t).val.Evalb ![out ∷ args] ↔ SameCode out (instantiate t args) := by
   simp [termValueDef,adjoin_defined.iff,(instantiate_defined (M := M) t).iff,sameCode_eval]
 
-theorem canonicalTermValue_eval {k : Nat} (t : Turing.Equations.Term (Fin k))
+theorem canonicalTermValue_eval {k : Nat} (t : Turing.Calculus.RelationEquations.Term (Fin k))
     (assignment : Fin (k+1) → CanonicalTerm M) :
     (termValueDef t).val.Evalb ![matrixToVec (fun i => (assignment i).val)] ↔
       canonicalClass (assignment 0) =

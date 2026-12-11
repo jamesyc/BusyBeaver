@@ -12,7 +12,7 @@ abbrev Instruction := Turing.RegisterMachine.Instruction Nat String
 
 open Turing.RegisterMachine.DecoderFrame (Layout)
 
-export Turing.RegisterMachine.DecoderFrame (Registers «variables» assign bitsOf)
+export Turing.RegisterMachine.DecoderFrame (Registers «variables» bitsOf)
 
 def layout : Layout := ⟨78,"101111100",11,true⟩
 

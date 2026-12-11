@@ -75,7 +75,7 @@ end Turing.Logic.FirstOrder.Expanded
 
 namespace Turing.SquareRepresentation.SetContextWithChoice
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
 

@@ -6,7 +6,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Calibration.CodedGraph
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded Turing.SquareRepresentation
 

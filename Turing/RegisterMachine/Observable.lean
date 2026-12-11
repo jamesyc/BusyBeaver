@@ -23,9 +23,9 @@ variable {Reg α β : Type} [DecidableEq Reg]
 inductive Halts (p : Program Reg α) : α → (Store Reg) → Prop
   | stop {x s} : p x = some .halt → Halts p x s
   | inc {x s r y} : p x = some (.inc r y) →
-      Halts p y (write s r (s r + 1)) → Halts p x s
+      Halts p y (Store.set s r (s r + 1)) → Halts p x s
   | pos {x s r y z} : p x = some (.dec r y z) → s r ≠ 0 →
-      Halts p z (write s r (s r - 1)) → Halts p x s
+      Halts p z (Store.set s r (s r - 1)) → Halts p x s
   | zero {x s r y z} : p x = some (.dec r y z) → s r = 0 →
       Halts p y s → Halts p x s
 
@@ -99,8 +99,8 @@ theorem halts_iff {p : Program Reg α} {q : Program Reg β} {r : α × β → Pr
 def nextState (op : Instr Reg α) (s : (Store Reg)) : Option (α × (Store Reg)) :=
   match op with
   | .halt => none
-  | .inc i a => some (a, write s i (s i + 1))
-  | .dec i a b => if s i = 0 then some (a,s) else some (b,write s i (s i - 1))
+  | .inc i a => some (a, Store.set s i (s i + 1))
+  | .dec i a b => if s i = 0 then some (a,s) else some (b,Store.set s i (s i - 1))
 
 theorem halts_unfold {p : Program Reg α} {x s op} (h : p x = some op) :
     Halts p x s ↔ ∀ y t, nextState op s = some (y,t) → Halts p y t := by

@@ -6,7 +6,7 @@ public import Turing.SetTheory.Square.SquareProjections
 
 open Turing
 
-namespace Turing.Equations.SubidentityUltrafilter
+namespace Turing.Calculus.RelationEquations.SubidentityUltrafilter
 
 open RelationLaws Manifest
 
@@ -158,9 +158,9 @@ def square (hM : M.Models preceding) : SquareRepresentation M (Points L F) where
         exact F.filter_up (F.filter_inf fzh hzg) (L.witness_compose h.property.1 a b)
           (L.witness_subunit _ _ _)
 
-end Turing.Equations.SubidentityUltrafilter
+end Turing.Calculus.RelationEquations.SubidentityUltrafilter
 
-namespace Turing.Equations.RelationLaws
+namespace Turing.Calculus.RelationEquations.RelationLaws
 
 open Manifest
 
@@ -272,4 +272,4 @@ theorem square_of_underivability (h : ¬ Derives Manifest.final (.const .D) (.co
   obtain ⟨Point,S,sep⟩ := (of_model M hM).separated_square hM enumerate surjective hne
   exact ⟨_,M,Point,S,hM,sep⟩
 
-end Turing.Equations.RelationLaws
+end Turing.Calculus.RelationEquations.RelationLaws

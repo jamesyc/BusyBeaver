@@ -1,5 +1,5 @@
 module
-public import Turing.Equations.Guarded.Relabel
+public import Turing.Calculus.RelationEquations.Guarded.Relabel
 public import Turing.Theory.I3.GuardedConsistency
 @[expose] public section
 
@@ -12,7 +12,7 @@ open Turing.Encoding.Words
 
 namespace I3_276.Calculus
 
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 
 /-- A permutation on the entire signature, including unused symbols. -/
 def tag (arity k : Nat) : Nat :=
@@ -29,7 +29,7 @@ theorem tag_guard (a k : Nat) : 3 ≤ tag a k ↔ 3 ≤ k := by
   by_cases h : a = 0 <;> by_cases j : a = 1 <;> by_cases k5 : k = 5 <;>
     by_cases k4 : k = 4 <;> by_cases k1 : k = 1 <;> by_cases k0 : k = 0 <;> simp_all
 
-open Turing.Equations.Guarded
+open Turing.Calculus.RelationEquations.Guarded
 
 abbrev term := Relabel.term tag
 abbrev pattern := Relabel.pattern tag

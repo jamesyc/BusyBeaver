@@ -4,6 +4,8 @@ public import Turing.Theory.ZF.Source.Axioms
 public import Turing.Logic.Membership.Deduction
 public import Foundation.FirstOrder.SetTheory.BST.Basic
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge

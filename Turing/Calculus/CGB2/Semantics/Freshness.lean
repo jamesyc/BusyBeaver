@@ -6,25 +6,25 @@ namespace Turing.Calculus.CGB2.Semantics
 open Primitive Turing.Calculus.CGB2
 
 theorem update_twice {V : Type u} (s : Nat → V) (x : Nat) (a b : V) :
-    updateEnv (updateEnv s x a) x b = updateEnv s x b := by
+    Turing.Store.set (Turing.Store.set s x a) x b = Turing.Store.set s x b := by
   funext i
-  by_cases h : i = x <;> simp only [updateEnv, h, ↓reduceIte]
+  by_cases h : i = x <;> simp only [Turing.Store.set, h, ↓reduceIte]
 
 theorem update_current {V : Type u} (s : Nat → V) (x : Nat) :
-    updateEnv s x (s x) = s := by
+    Turing.Store.set s x (s x) = s := by
   funext i
   by_cases h : i = x
-  · subst i; simp only [updateEnv, ite_true]
-  · simp only [updateEnv, h, ↓reduceIte]
+  · subst i; simp only [Turing.Store.set, ite_true]
+  · simp only [Turing.Store.set, h, ↓reduceIte]
 
 theorem update_comm {V : Type u} (s : Nat → V) {x y : Nat} (different : x ≠ y) (a b : V) :
-    updateEnv (updateEnv s x a) y b = updateEnv (updateEnv s y b) x a := by
+    Turing.Store.set (Turing.Store.set s x a) y b = Turing.Store.set (Turing.Store.set s y b) x a := by
   funext i
   by_cases hx : i = x <;> by_cases hy : i = y
   · exact (different (hx.symm.trans hy)).elim
-  · simp only [updateEnv, hx, different, ↓reduceIte]
-  · simp only [updateEnv, hy, Ne.symm different, ↓reduceIte]
-  · simp only [updateEnv, hx, hy, ↓reduceIte]
+  · simp only [Turing.Store.set, hx, different, ↓reduceIte]
+  · simp only [Turing.Store.set, hy, Ne.symm different, ↓reduceIte]
+  · simp only [Turing.Store.set, hx, hy, ↓reduceIte]
 
 /-- Every decoded formula reads labels below its numerical code. This also
 covers noncanonical truth/falsity codes, without expanding a closed numeral. -/
@@ -54,8 +54,8 @@ theorem decode_eval_agrees_below {V : Type u} (mem nativeE : V → V → Prop)
         apply ih _ right
         intro i hi
         by_cases h : i = (cUnpair ((n - 4) / 4)).1
-        · simp only [updateEnv, h, ite_true]
-        · simp only [updateEnv, h, ite_false]
+        · simp only [Turing.Store.set, h, ite_true]
+        · simp only [Turing.Store.set, h, ite_false]
           exact same i (Nat.lt_trans hi right)
       · simp only [Formula.eval, same _ left, same _ right]
       · simp only [Formula.eval, same _ left, same _ right]
@@ -67,8 +67,8 @@ theorem holds_agrees_below {V : Type u} (mem : V → V → Prop)
 
 theorem holds_update_self {V : Type u} (mem : V → V → Prop)
     (n : Nat) (s : Nat → V) (v : V) :
-    Holds mem (updateEnv s n v) n ↔ Holds mem s n :=
-  holds_agrees_below mem n _ _ (fun i hi => by simp [updateEnv, Nat.ne_of_lt hi])
+    Holds mem (Turing.Store.set s n v) n ↔ Holds mem s n :=
+  holds_agrees_below mem n _ _ (fun i hi => by simp [Turing.Store.set, Nat.ne_of_lt hi])
 
 /-- Syntactic formulas inherit the same bound from exact decoding. -/
 theorem eval_agrees_below_code {V : Type u} (mem nativeE : V → V → Prop)
@@ -78,12 +78,12 @@ theorem eval_agrees_below_code {V : Type u} (mem nativeE : V → V → Prop)
 
 theorem eval_update_at_code {V : Type u} (mem nativeE : V → V → Prop)
     (p : Formula) (s : Nat → V) (v : V) :
-    p.eval mem nativeE (updateEnv s p.code v) ↔ p.eval mem nativeE s :=
-  eval_agrees_below_code mem nativeE p _ _ (fun i hi => by simp [updateEnv, Nat.ne_of_lt hi])
+    p.eval mem nativeE (Turing.Store.set s p.code v) ↔ p.eval mem nativeE s :=
+  eval_agrees_below_code mem nativeE p _ _ (fun i hi => by simp [Turing.Store.set, Nat.ne_of_lt hi])
 
 theorem holds_update_at_code {V : Type u} (mem : V → V → Prop)
     (p : Formula) (s : Nat → V) (v : V) :
-    Holds mem (updateEnv s p.code v) p.code ↔ Holds mem s p.code :=
+    Holds mem (Turing.Store.set s p.code v) p.code ↔ Holds mem s p.code :=
   holds_update_self mem p.code s v
 
 theorem code_at_least_two (p : Formula) : 2 ≤ p.code := by

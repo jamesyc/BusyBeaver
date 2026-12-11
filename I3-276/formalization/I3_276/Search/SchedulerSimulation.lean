@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.Round
+open Turing (Store)
+
 open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
 open Turing
 namespace I3_276.Search
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
 
 inductive StopsIn (c : Code) : Nat → State → Prop
   | stop : sourceStep c s = none → StopsIn c 0 s

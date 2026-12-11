@@ -6,36 +6,20 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (LineRuns)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Compiler.Source.PrefixTree
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
-structure TrieResult (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat Reg)) where
+structure TrieResult (fuel : Nat) (table : List (List Instruction))
+    (covers : ∀ row ∈ table, row.length ≤ fuel) (s : (Store Nat Reg)) where
   row : List Instruction
   finish : (Store Nat Reg)
   listed : row ∈ table
-  executed : LineRuns (trie fuel table) s finish
+  executed : LineRuns (trie fuel table covers) s finish
   scratch : Scratch finish
   observed : FrontBounds (instructionsEffect row s) finish
   pending : finish pl ≤ s pl
-
-theorem branch_head {table : List (List Instruction)} {key : Option Instruction}
-    (selected : key ∈ branchKeys table) : ∃ row ∈ table, row.head? = key := by
-  unfold branchKeys at selected
-  have listed : key ∈ table.map List.head? := List.mem_eraseDups.mp selected
-  exact List.mem_map.mp listed
-
-theorem branch_tail {table : List (List Instruction)} {i : Instruction} {row : List Instruction}
-    (listed : row ∈ branchRows (some i) table) : i :: row ∈ table := by
-  obtain ⟨xs,choice,tail⟩ := List.mem_map.mp listed
-  obtain ⟨isMember,head⟩ := List.mem_filter.mp choice
-  have token : xs.head? = some i := beq_iff_eq.mp head
-  cases xs with
-  | nil => simp at token
-  | cons first rest =>
-    have same : first = i := Option.some.inj token
-    subst first
-    exact tail ▸ isMember
 
 /-- Every execution constructed by the compiled trie comes from one of
 its declared templates. An out-of-range selector can only saturate at
@@ -44,7 +28,7 @@ proof fronts. -/
 theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat Reg))
     (ready : Scratch s) (nonempty : table ≠ [])
     (covers : ∀ row ∈ table, row.length ≤ fuel) :
-    Nonempty (TrieResult fuel table s) := by
+    Nonempty (TrieResult fuel table covers s) := by
   induction fuel generalizing table s with
   | zero =>
     cases table with
@@ -66,38 +50,44 @@ theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat
         simpa only [instructions_pending] using Nat.le_refl (s pl)
       | cons second rest =>
         let table := first :: second :: rest
-        let keys := branchKeys table
+        let keys := wordKeys table
         let compile := fun key : Option Instruction => match key with
           | none => []
-          | some i => instruction i :: trie fuel (branchRows key table)
+          | some i => instruction i :: trie fuel (wordTails (some i) table) (wordTails_fit covers i)
+        have compiled : trie (fuel + 1) table covers = choose keys compile := by
+          simp only [trie, table, keys, compile, compileWordsWithin_branch]
+          congr 1
+          funext key
+          cases key <;> rfl
         have keysExist : keys ≠ [] := by
           have given : first.head? ∈ keys := by
-            unfold keys branchKeys
+            unfold keys wordKeys
             exact List.mem_eraseDups.mpr (List.mem_map.mpr ⟨first,List.mem_cons_self,rfl⟩)
           exact fun empty => by simp [empty] at given
         obtain ⟨choice⟩ := choose_runs keys compile s ready keysExist
         cases key : choice.key with
         | none =>
-          have listed : none ∈ branchKeys table := key ▸ choice.member
-          obtain ⟨row,mem,noHead⟩ := branch_head listed
+          have listed : none ∈ wordKeys table := key ▸ choice.member
+          obtain ⟨row,mem,noHead⟩ := wordKey_mem listed
           have empty : row = [] := List.head?_eq_none_iff.mp noHead
           subst row
           have branch : LineRuns (compile choice.key) choice.start choice.start := by
             rw [key]
             exact .nil
-          exact ⟨⟨[],choice.start,mem,choice.execute branch,choice.scratch,choice.observed,choice.pending⟩⟩
+          exact ⟨⟨[],choice.start,mem,compiled.symm ▸ choice.execute branch,
+            choice.scratch,choice.observed,choice.pending⟩⟩
         | some i =>
-          let tail := branchRows (some i) table
+          let tail := wordTails (some i) table
           let middle := instructionEffect i choice.start
-          have listed : some i ∈ branchKeys table := key ▸ choice.member
+          have listed : some i ∈ wordKeys table := key ▸ choice.member
           have notEmpty : tail ≠ [] := by
-            obtain ⟨row,mem,head⟩ := branch_head listed
+            obtain ⟨row,mem,head⟩ := wordKey_mem listed
             have fits : row.tail ∈ tail := by
               apply List.mem_map.mpr
               exact ⟨row,List.mem_filter.mpr ⟨mem,beq_iff_eq.mpr head⟩,rfl⟩
             exact fun impossible => by simp [impossible] at fits
           have length (row : List Instruction) (listed : row ∈ tail) : row.length ≤ fuel := by
-            have known := covers (i::row) (branch_tail listed)
+            have known := covers (i::row) (wordTail_mem listed)
             simp only [List.length_cons] at known
             omega
           obtain ⟨suffix⟩ := ih tail middle (instruction_clean i choice.start choice.scratch) notEmpty length
@@ -108,7 +98,8 @@ theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat
           have pending := suffix.pending
           change suffix.finish pl ≤ instructionEffect i choice.start pl at pending
           rw [instruction_pending] at pending
-          exact ⟨⟨i :: suffix.row,suffix.finish,branch_tail suffix.listed,choice.execute branch,
+          exact ⟨⟨i :: suffix.row,suffix.finish,wordTail_mem suffix.listed,
+            compiled.symm ▸ choice.execute branch,
             suffix.scratch,view,Nat.le_trans pending choice.pending⟩⟩
 
 end Turing.Equational.SearchProgram

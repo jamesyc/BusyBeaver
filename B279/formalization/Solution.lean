@@ -9,6 +9,7 @@ public import Berkeley_279.SetTheory.BerkeleySelfCode
 public import Berkeley_279.Interpretation.ZFModel
 public import Berkeley_279.Proof.HaltingFormula
 public import Berkeley_279.Proof.Independence
+public import Berkeley_279.PublishedStatementEquivalence
 @[expose] public section
 
 /-!

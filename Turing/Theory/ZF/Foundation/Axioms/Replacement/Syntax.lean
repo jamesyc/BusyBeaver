@@ -2,6 +2,8 @@ module
 public import Turing.Theory.ZF.Foundation.Axioms.Separation
 public import Turing.Theory.ZF.Foundation.Axioms.Equality
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation.FoundationBridge

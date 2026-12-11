@@ -15,9 +15,8 @@ open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMProg)
 open Berkeley_279.Search.TreeData
 
-abbrev arithmeticProgram : RMProg registerCount registerDAG.size := registerDAG.programWithFallback id (fun _ => .halt)
+abbrev arithmeticProgram : Turing.RegisterMachine.Program (Fin registerCount) (Fin registerDAG.size) := registerDAG.programWithFallback id (fun _ => .halt)
 
 end Berkeley_279.Search.ArithmeticTree

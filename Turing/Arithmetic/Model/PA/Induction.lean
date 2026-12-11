@@ -12,13 +12,13 @@ public import Turing.Arithmetic.Model.Definability
 namespace Turing.Arithmetic.Model
 open FirstOrder FirstOrder.Language
 
-theorem pa_induction {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {P : A → Prop}
+theorem pa_induction {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {P : A → Prop}
     (hP : Definable1 A P)
     (h0 : P (zeroA A)) (hs : ∀ x : A, P x → P (succA A x)) : ∀ x : A, P x := by
   rcases hP with ⟨k, ps, φ, hφ⟩
   intro x
   rw [hφ x]
-  exact pa_ind_raw hPA φ ps ((hφ (zeroA A)).mp h0)
+  exact induction_of_model hPA k φ trivial ps ((hφ (zeroA A)).mp h0)
     (fun y hy => (hφ (succA A y)).mp (hs y ((hφ y).mpr hy))) x
 
 end Turing.Arithmetic.Model

@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Dictionary
-public import Turing.Equations.Guarded.Signature
+public import Turing.Calculus.RelationEquations.Guarded.Signature
 @[expose] public section
 
 open Turing.Rewriting

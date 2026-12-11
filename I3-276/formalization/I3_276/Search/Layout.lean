@@ -3,6 +3,8 @@ public import I3_276.Search.Compile
 public import I3_276.Search.Semantics
 public import Turing.Machine.Packed.Simulation
 
+open Turing (Store)
+
 open Turing.Machine.Simulation (Terminates)
 @[expose] public section
 
@@ -10,7 +12,6 @@ open Turing
 
 namespace I3_276.Search
 
-open Turing.Compiler (Store)
 
 def labelPC : Label → Nat | .entry => 0 | .context => 11034 | .rows => 2
 
@@ -32,7 +33,7 @@ def stateOf (i : Nat) (s : (Store Nat (Fin 12))) : State :=
 
 private theorem state_write (i k r v : Nat) (s : (Store Nat (Fin 12))) (valid : r < 12) :
     (stateOf i s).write k r v = stateOf k (s.set (reg r) v) := by
-  unfold stateOf State.write Turing.RegisterMachine.write
+  unfold stateOf State.write Turing.Store.set
   congr 1
   funext t
   by_cases same : t = r

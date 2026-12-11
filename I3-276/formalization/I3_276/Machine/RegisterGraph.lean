@@ -32,11 +32,11 @@ def verifySite (pc : String) : Instruction → Bool
 def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig → Prop)
     (pc : String) : Instruction → Prop
   | .inc r dst =>
-    edge (frame pc 64 variables) (frame dst 65 (assign variables r [.bit true,.rep r]))
+    edge (frame pc 64 variables) (frame dst 65 (Turing.Store.set variables r [.bit true,.rep r]))
   | .decNZ r z nz =>
-    let empty := assign variables r []
+    let empty := Turing.Store.set variables r []
     edge (frame pc 64 empty) (frame z 64 empty) ∧
-    edge (frame pc 64 (assign variables r [.bit true,.rep r])) (frame nz 65 variables)
+    edge (frame pc 64 (Turing.Store.set variables r [.bit true,.rep r])) (frame nz 65 variables)
   | .jmp dst => edge (frame pc 64 variables) (frame dst 64 variables)
   | .halt => stop (frame pc 64 variables)
 

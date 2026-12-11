@@ -15,7 +15,7 @@ inductive Formula : Nat → Type where
   | imp {n} (a b : Formula n) : Formula n
   | ex {n} (a : Formula (n + 1)) : Formula n
 
-def Formula.eval {D : Type} (E : D → D → Prop) :
+def Formula.eval {D : Type*} (E : D → D → Prop) :
     {n : Nat} → Formula n → (Fin n → D) → Prop
   | _, .mem i k, v => E (v i) (v k)
   | _, .eq i k, v => v i = v k
@@ -31,17 +31,17 @@ def Formula.conjunction {n : Nat} (p q : Formula n) : Formula n :=
 def Formula.universal {n : Nat} (p : Formula (n + 1)) : Formula n :=
   (Formula.ex p.negation).negation
 
-@[simp] theorem Formula.eval_negation {D : Type} (E : D → D → Prop) {n : Nat}
+@[simp] theorem Formula.eval_negation {D : Type*} (E : D → D → Prop) {n : Nat}
     (p : Formula n) (v : Fin n → D) : p.negation.eval E v ↔ ¬p.eval E v :=
   Iff.rfl
 
-@[simp] theorem Formula.eval_conjunction {D : Type} (E : D → D → Prop) {n : Nat}
+@[simp] theorem Formula.eval_conjunction {D : Type*} (E : D → D → Prop) {n : Nat}
     (p q : Formula n) (v : Fin n → D) :
     (p.conjunction q).eval E v ↔ p.eval E v ∧ q.eval E v := by
   classical
   simp [conjunction, eval]
 
-@[simp] theorem Formula.eval_universal {D : Type} (E : D → D → Prop) {n : Nat}
+@[simp] theorem Formula.eval_universal {D : Type*} (E : D → D → Prop) {n : Nat}
     (p : Formula (n + 1)) (v : Fin n → D) :
     p.universal.eval E v ↔ ∀ x, p.eval E (Fin.cases x v) := by
   classical
@@ -55,21 +55,21 @@ def rename : {n m : Nat} → Formula n → (Fin n → Fin m) → Formula m
   | _, _, .imp p q, f => .imp (rename p f) (rename q f)
   | _, _, .ex p, f => .ex (rename p (Fin.cases 0 (Fin.succ ∘ f)))
 
-private theorem bind_values {V : Type} {n m : Nat} (x : V) (v : Fin m → V) (f : Fin n → Fin m) :
+private theorem bind_values {V : Type*} {n m : Nat} (x : V) (v : Fin m → V) (f : Fin n → Fin m) :
     Fin.cases x v ∘ Fin.cases 0 (Fin.succ ∘ f) = Fin.cases x (v ∘ f) := by
   funext i
   cases i using Fin.cases <;> rfl
 
-private theorem keep_values {V ξ : Type} {m : Nat} (x : V) (v : Fin m → V) (f : ξ → Fin m) :
+private theorem keep_values {V ξ : Type*} {m : Nat} (x : V) (v : Fin m → V) (f : ξ → Fin m) :
     Fin.cases x v ∘ (Fin.succ ∘ f) = v ∘ f := by
   funext i
   simp [Function.comp_def]
 
-private theorem case_values {V : Type} {n : Nat} (x : V) (v : Fin n → V) : Fin.cases x v = x :> v := by
+private theorem case_values {V : Type*} {n : Nat} (x : V) (v : Fin n → V) : Fin.cases x v = x :> v := by
   funext i
   cases i using Fin.cases <;> simp
 
-theorem rename_eval {V : Type} (E : V → V → Prop) {n m : Nat} (φ : Formula n) (f : Fin n → Fin m)
+theorem rename_eval {V : Type*} (E : V → V → Prop) {n m : Nat} (φ : Formula n) (f : Fin n → Fin m)
     (v : Fin m → V) : (rename φ f).eval E v ↔ φ.eval E (v ∘ f) := by
   induction φ generalizing m with
   | mem | eq | bot => rfl
@@ -79,14 +79,14 @@ theorem rename_eval {V : Type} (E : V → V → Prop) {n m : Nat} (φ : Formula 
     exact exists_congr fun x => by
       simpa only [bind_values] using ih (Fin.cases 0 (Fin.succ ∘ f)) (Fin.cases x v)
 
-def slot {ξ : Type} {n m : Nat} (bound : Fin n → Fin m) (free : ξ → Fin m) : SetTheorySemiterm ξ n → Fin m
+def slot {ξ : Type*} {n m : Nat} (bound : Fin n → Fin m) (free : ξ → Fin m) : SetTheorySemiterm ξ n → Fin m
   | .bvar i => bound i
   | .fvar x => free x
   | .func e _ => nomatch e
 
 /-- Use the membership and equality atoms of the finite formula language.
 Bound and free variables share the explicitly supplied parameter vector. -/
-def lower {ξ : Type} : {n m : Nat} → SetTheorySemiformula ξ n → (Fin n → Fin m) → (ξ → Fin m) → Formula m
+def lower {ξ : Type*} : {n m : Nat} → SetTheorySemiformula ξ n → (Fin n → Fin m) → (ξ → Fin m) → Formula m
   | _, _, .verum, _, _ => (.bot : Formula _).negation
   | _, _, .falsum, _, _ => .bot
   | _, _, .rel .mem t, b, f => .mem (slot b f (t 0)) (slot b f (t 1))
@@ -98,16 +98,16 @@ def lower {ξ : Type} : {n m : Nat} → SetTheorySemiformula ξ n → (Fin n →
   | _, _, .all p, b, f => (lower p (Fin.cases 0 (Fin.succ ∘ b)) (Fin.succ ∘ f)).universal
   | _, _, .exs p, b, f => .ex (lower p (Fin.cases 0 (Fin.succ ∘ b)) (Fin.succ ∘ f))
 
-variable {V : Type} [SetStructure V]
+variable {V : Type*} [SetStructure V]
 local notation "E" => (fun (x y : V) => x ∈ y)
 
-private theorem slot_eval {ξ : Type} {n m : Nat} (b : Fin n → Fin m) (f : ξ → Fin m) (v : Fin m → V)
+private theorem slot_eval {ξ : Type*} {n m : Nat} (b : Fin n → Fin m) (f : ξ → Fin m) (v : Fin m → V)
     (t : SetTheorySemiterm ξ n) : v (slot b f t) = t.val (v ∘ b) (v ∘ f) := by
   cases t with
   | bvar | fvar => rfl
   | func e _ => exact nomatch e
 
-theorem lower_eval {ξ : Type} {n m : Nat} (φ : SetTheorySemiformula ξ n) (b : Fin n → Fin m)
+theorem lower_eval {ξ : Type*} {n m : Nat} (φ : SetTheorySemiformula ξ n) (b : Fin n → Fin m)
     (f : ξ → Fin m) (v : Fin m → V) : (lower φ b f).eval E v ↔ φ.Eval (v ∘ b) (v ∘ f) := by
   classical
   induction φ using Semiformula.rec' generalizing m with

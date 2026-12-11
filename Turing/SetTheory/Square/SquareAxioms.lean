@@ -1,16 +1,19 @@
 module
-public import Turing.Theory.ZF.Axioms
+public import Turing.SetTheory.Axioms
 public import Turing.SetTheory.Square.SquareSchemas
 public import Turing.SetTheory.Square.Context
 public import Turing.RelationAlgebra.Representation
+
+open Turing.SetTheory.Axioms
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
-open Turing.Theory.ZF (fixedExt fixedEmpty fixedPair fixedUnion fixedPower)
+open Turing.Calculus.RelationEquations
+
+open Turing.SetTheory.Axioms (fixedExt fixedEmpty fixedPair fixedUnion fixedPower)
 
 open Turing.Logic.FirstOrder Manifest
 
@@ -38,7 +41,7 @@ theorem satisfies_choice (P : QuasiProjections S) (hM : M.Models preceding)
     simp (disch := omega) only [choice, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_implies,
       UncheckedSetFormula.holds_eachIn, UncheckedSetFormula.holds_someIn, UncheckedSetFormula.holds_eq, UncheckedSetFormula.holds_someSet,
       UncheckedSetFormula.holds_both, UncheckedSetFormula.holds_functionOn, UncheckedSetFormula.holds_graphValue,
-      UncheckedSetFormula.holds_mem, UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier, and_true]
+      UncheckedSetFormula.holds_mem, Turing.Store.get_set, Turing.Store.get_set_other, and_true]
     intro family members
     obtain ⟨f, hf, chooses⟩ := choice_function P hM names pairs family members
     exact ⟨f, hf, fun x hx y hxy => chooses x y hx hxy⟩

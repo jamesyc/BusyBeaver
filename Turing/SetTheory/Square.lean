@@ -1,10 +1,10 @@
 module
-public import Turing.Equations.Conservativity
+public import Turing.Calculus.RelationEquations.Conservativity
 @[expose] public section
 
 namespace Turing
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 /-- A single square component of a representation of the relation-algebra
 reduct. The map need not preserve an operation induced by `choice`,

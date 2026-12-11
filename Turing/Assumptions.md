@@ -2,7 +2,7 @@
 
 ## Lean axioms
 
-The table records the transitive Lean axiom dependencies of representative exported theorems. From the root Lake project, run `lake env lean .github/checks/Imports/AssumptionReport.lean` after building the imports. The check compares the *exact* set for each declaration. For a published machine theorem, use the machine’s own `formalization/Audit.lean`.
+The table records the exact transitive Lean axiom dependencies expected by the representative regression audit. From the root Lake project, run `lake env lean .github/checks/Imports/AssumptionReport.lean` after building the imports. The check compares the *exact* set for each listed declaration. The component-wide audit described below is a separate check. For a published machine theorem, use the machine’s own `formalization/Audit.lean`. [Audit source](../.github/checks/Imports/AssumptionReport.lean)
 
 | Declarations | Lean axioms |
 | --- | --- |
@@ -12,11 +12,38 @@ The table records the transitive Lean axiom dependencies of representative expor
 | `ZFModel.pureSchemas` | `propext`, `Quot.sound` |
 | `Membership.allPowers_exists`, `Membership.hierarchy_agreement`, `ZFModel.rank_exists`, `ZFModel.rank_unique` | `propext`, `Classical.choice`, `Quot.sound` |
 | `initialOrdinal_of_wellOrder`, `recursion_of_definable_selector` | `propext`, `Classical.choice`, `Quot.sound` |
-| `models_withI3_iff`, `models_properUltrapower_iff`, `ArithmeticCalibration.neg_unprovable` | `propext`, `Classical.choice`, `Quot.sound` |
+| `I3.Membership.models_withI3_iff`, `I0.models_properUltrapower_iff`, `ArithmeticCalibration.neg_unprovable` | `propext`, `Classical.choice`, `Quot.sound` |
 | `hasI3_iff_witness` | None |
 | `Witness.preserves_finite_formula`, `choiceSetup_of_countable_model` | `propext`, `Classical.choice`, `Quot.sound` |
 
 Choosing a Lean inhabitant of the carrier or selecting a witness to the existence of a pair can introduce `Classical.choice` in this report. To prove Choice **in the set model**, one must construct an internal graph that chooses from each member of an arbitrary internal family. The named ZFC adapter obtains that graph from `ordinary.choice`; the generic square and guarded arithmetic contexts do not require it. [Audit source](../.github/checks/Imports/AssumptionReport.lean) · [ZFC adapter](SetTheory/ExpandedZFCContext.lean)
+
+## Component-wide audit
+
+After building the library, run `lake env python3 .github/checks/module-contracts.py`.
+This audits every exported declaration in every `Turing.*` component, including
+transitive Lean axioms, and writes a signature report under `.lake/reports`.
+The permitted Lean axioms are `propext`, `Classical.choice`, and `Quot.sound`;
+any additional axiom fails the audit. Lean 4.36's exported axiom metadata is
+loaded explicitly, so erased proof bodies are not interpreted as axiom-free.
+The representative exact-axiom checks above remain a separate regression check.
+[Audit driver](../.github/checks/module-contracts.py) ·
+[Lean metadata inspection](../.github/checks/ModuleContracts.lean)
+
+The report records declaration names, universe parameters, structural type
+hashes, alias targets, and private constants appearing in public types.
+`--baseline FILE` compares all components against a previously reviewed report.
+Changes are reviewed as module contracts; there is no curated facade or promise
+that experimental declarations will retain compatibility aliases.
+
+`python3 .github/checks/check-library.py` checks every component's source imports,
+including missing modules, cycles, external providers, and declared dependency
+layers. Named theory adapters have explicit exceptions. The source graph check
+also checks that caller imports resolve to maintained source files, even when a
+deleted component has a stale compiled artifact. It is an architecture check;
+Lean compilation and the axiom audit check proofs.
+[Import checker](../.github/checks/check-library.py) ·
+[Layer policy](../.github/checks/import-layers.json)
 
 ## Object-theory assumptions
 
@@ -26,11 +53,24 @@ Choosing a Lean inhabitant of the carrier or selecting a witness to the existenc
 | Rank existence and uniqueness | Pure Replacement and set operations construct the powerset update. Pure Separation, Replacement and minima for internal subsets of the successor ordinal give rank existence in both ordinary ZF and recovered squares. Ordinary ZF supplies minima through Foundation. The square adapter uses the ordinal order. Agreement on a transitive domain needs extensionality, pure Separation and internal minima. [Construction](SetTheory/Membership/RankExistence.lean) · [Agreement](SetTheory/Membership/Hierarchy.lean) |
 | Injections and cardinal representatives | `MutuallyEmbeddable` means there are two internal injection graphs, one in each direction. The square API uses the same `MutuallyEmbeddable` name. A supplied ordinal representative and pure Separation suffice for minimization. In a Foundation ZF model, a definable internally well-ordering relation on the *particular set* supplies the representative. The square theorem `cardinal_exists_of_wellOrder` takes a well-order of one set. The all-sets version takes `ChoiceFunctions`. [Neutral comparisons](SetTheory/Membership/Cardinal.lean) · [Well-orderable sets](SetTheory/Order/WellOrderableCardinal.lean) · [All-sets corollary](SetTheory/Order/Cardinal.lean) |
 | Recursion with several possible outputs | In ZF, a definable function selecting a valid next output gives a transfinite recursion. The square construction first bounds the ranks of candidate outputs, then uses a well-order on the bounding stage. Its AC corollary takes `ChoiceFunctions` to supply those orders. The separate pointed ω-DC sentence concerns a sequence over the model’s own ω from a specified start. An indexed DC principle needs its own statement and calibration. [Definable selection](SetTheory/Recursion/DefinableSelection.lean) · [Rank bounds](SetTheory/Recursion/BoundedSelection.lean) · [AC corollary](SetTheory/Choice/ClassRecursion.lean) · [Pointed ω-DC](SetTheory/Choice/FromChoice.lean) |
-| Large-cardinal theory packages | Supply the base axiom set and the named additional sentence or schema. Model decomposition gives both directions for each package. A consistency transfer or an interpretation between two packages requires a separate proof. `withI0`, `withI3`, and `withBerkeley` accept arbitrary bases. ZF and ZFC are separate named presets. The Berkeley ZF preset adds no Choice axiom. Named equational calibration theorems retain their explicit ZFC prerequisites. [Berkeley](Theory/Berkeley/Extension.lean) · [Membership extensions](Logic/Membership/Extensions.lean) · [I₃](Theory/I3/Model.lean) · [I₀ extension](Theory/I0/Extension.lean) · [ZF preset](Theory/I0/ZF.lean) · [ZFC preset](Theory/I0/ZFC.lean) |
+| Large-cardinal theory packages | Supply the base axiom set and the named additional sentence or schema. `I0.Foundation.withI0`, `I3.Membership.withI3`, and `Berkeley.Membership.withBerkeley` accept arbitrary bases in their respective backends. Optional `I0.Membership`, `I3.Foundation`, and `Berkeley.Foundation` modules provide the other backend. Model decomposition states the meaning of each union; consistency transfer and interpretations between packages require separate proofs. ZF and ZFC are separate named presets. The Berkeley ZF preset adds no Choice axiom. Named equational calibration theorems retain their explicit ZFC prerequisites. [I₀ Foundation](Theory/I0/Extension.lean) · [I₀ membership](Theory/I0/Membership.lean) · [I₃ membership](Theory/I3/Model.lean) · [I₃ Foundation](Theory/I3/Foundation.lean) · [Berkeley membership](Theory/Berkeley/AxiomSemantics.lean) · [Berkeley Foundation](Theory/Berkeley/Foundation.lean) · [ZF preset](Theory/I0/ZF.lean) · [ZFC preset](Theory/I0/ZFC.lean) |
 | Calibrating an I₃ witness | A nonempty ZF model and a witness to the coded I₃ axiom suffice to prove preservation of each fixed finite-variable formula. The proof constructs internal rows and assignments in that model. The axiom itself quantifies over all its internal syntax codes. [Finite syntax calibration](Theory/I3/FiniteSyntax.lean) |
 | Amenable order for equational interpretations | The shared setup for the forward equational interpretations takes a countable ZFC + I₃ model with an enumeration. It extends the model by an order with minima on definable classes and supplies schemas in the expanded language. The resulting rank and embedding data support both the original and guarded equations. [Choice-sensitive setup](Theory/I3/ChoiceSetup.lean) |
 | Gödel’s second incompleteness theorem | The implicational argument needs consistency, the derivability conditions and a diagonal sentence. To identify its conclusion with consistency for a particular proof predicate, calibrate the box to that predicate. The arithmetic transfer takes an effective Δ₁ companion extending IΣ₁, consistency transfer, absorption of translated proofs and the implication specific to the machine claim. [Abstract proof](Logic/SecondIncompleteness.lean) · [Arithmetic transfer](Logic/ArithmeticCalibration.lean) |
-| Arithmetic truth | Choose the source theory, syntax and interpretation of the relevant arithmetic sentences. Σ₁ soundness concerns that fragment. Consistency rules out a derivation of falsity. Full soundness and existence of an ω-standard model are separate hypotheses. The guarded reading takes membership operations, an internal omega object, and the admitted schemas through `GuardedArithmeticBase` and `GuardedArithmeticModel`; it has no `toZF` obligation. `Arithmetic.OmegaZF` separately constructs these capabilities for ZF and ZFC. For an ordinary ZF model the reading uses the pure schemas. When formulas mention an extra predicate, its expanded schemas are explicit. The Foundation and guarded readings have equivalent carriers. Transporting an assignment along this equivalence preserves evaluation of every formula in the shared Σ syntax. [Arithmetic reading](Logic/Membership/ArithmeticSoundness.lean) · [Agreement](SetTheory/Arithmetic/OmegaAgreement.lean) |
+| Arithmetic truth | Choose the source theory, syntax and interpretation of the relevant arithmetic sentences. Σ₁ soundness concerns that fragment. Consistency rules out a derivation of falsity. Full soundness and existence of an ω-standard model are separate hypotheses. `ArithmeticReading` accepts an arbitrary `Assignment V E` type and internal semantics; `ofDomain` specializes it to assignments in a supplied subtype. The guarded reading takes membership operations, an internal omega object, and admitted schemas through `GuardedArithmeticBase` and `GuardedArithmeticModel`; it has no `toZF` obligation. `Arithmetic.OmegaZF` constructs these capabilities from ZF; `Arithmetic.OmegaZFC` separately adds the Choice adapter. For an ordinary ZF model the reading uses pure schemas. When formulas mention an extra predicate, expanded schemas are explicit. The Foundation and guarded readings have equivalent carriers, and transporting an assignment along this equivalence preserves evaluation of every formula in the shared Σ syntax. [Arithmetic-reading contract](Logic/Membership/ArithmeticSoundness.lean) · [ZF adapter](Arithmetic/OmegaZF.lean) · [Choice adapter](Arithmetic/OmegaZFC.lean) · [Agreement](SetTheory/Arithmetic/OmegaAgreement.lean) |
+
+The theory-neutral [`Logic.AxiomSet`](Logic/AxiomSet.lean) operations `extend`,
+`adjoin`, and `map` manipulate axiom predicates on supplied syntax. They add no
+ZF or Choice assumptions. Primitive set axioms, Separation and Replacement
+constructors, and their scope and evaluation proofs belong to
+[`SetTheory.Axioms`](SetTheory/Axioms.lean),
+[`.Scope`](SetTheory/Axioms/Scope.lean), and
+[`.Semantics`](SetTheory/Axioms/Semantics.lean); the
+[named ZF predicate](Theory/ZF/Axioms.lean) selects them explicitly.
+Membership completeness and the Henkin equality quotient require
+[`Theory.EqualityDerivations`](Logic/Membership/EqualityDerivations.lean),
+so equality may be derived from the chosen theory instead of required as literal
+axiom membership. [Completeness hypotheses](Logic/Completeness.lean)
 
 ### Definable calculi and effective presentations
 
@@ -45,6 +85,25 @@ enumeration interface and is not an extra hypothesis of a machine theorem.
 [Internal calculus](Calculus/SevenHead/Internal/Tait/Kernel.lean) ·
 [Effective interface](Calculus/SevenHead/Internal/Tait/EffectiveTheory.lean)
 
+`Arithmetic.EffectivePresentation` specifies an enumeration correct on standard
+sentence codes. Its original and Craig-padded theories have the same ordinary
+derivations by syntactic axiom replacement through Foundation's strong-cut
+operation (`original_le_padded`, `padded_le_original`, and `padded_derives_iff`).
+These declarations do not by themselves implement proof-code validation or
+decoding. The separate `ProofCompiler.bySearch` construction takes an executable
+source decoder to unique conclusions, an executable target checker, a sentence
+translation, and correctness and computability proofs for these functions.
+Ordinary derivation preservation proves that its search for a target proof
+terminates. This supplies a total computable compiler on standard natural
+numbers; it assumes no object theory and supplies no complexity bound.
+Correctness at nonstandard codes remains an independent `InternalCorrectness`
+obligation. The certificate and padded-axiom formulas have their own model-level
+theorems under IΣ₁; these are distinct from an internal proof-code translation.
+[Effective presentation](Arithmetic/Presentation/Effective.lean) ·
+[Craig padding](Arithmetic/Presentation/CraigPadding.lean) ·
+[Search construction](Logic/ProofTransfer/Search.lean) ·
+[Transfer contracts](Logic/ProofTransfer.lean)
+
 ### What the I₀ sentence expresses
 
 Over a Foundation model of ZF, `models_properUltrapower_iff` identifies truth of the encoded sentence with the existence of a `HasProperUltrapower` witness, in both directions. The witness gives an even ordinal λ, an ordinal κ ∈ λ, the lower level $V_\lambda$ and the carrier $X = V_{\lambda+1}$. An ultrafilter on the constructible subsets of the carrier and its local collapses represent the class map on L(X) by the relation `MapAt`. The map fixes X, λ and every ordinal below κ, and moves κ. Properness requires the graph of its restriction to $V_\lambda$ to belong to L(X). The stage clause checks elementary restrictions using the model’s own codes.
@@ -58,10 +117,25 @@ successors, and the addition/multiplication recursion equations. It does not
 include a predecessor axiom and is not labelled Robinson Q.
 `FormulaInduction M admitted` separately supplies induction for a selected class
 of named formulas; `FormulaInduction.restrict` restricts that class. `PAModel`
-combines the arithmetic laws with induction for every formula. The existing
-internal proof-code developments continue to ask for full PA where their proofs
-use it. [Interfaces](ClassicalProof/Arithmetic/Syntax.lean) ·
+combines the arithmetic laws with induction for every formula.
+`ClassicalProof.Arithmetic.Transport` transfers the supplied structure, laws,
+selected induction family, and formula evaluation to `PAM M`; the algebraic
+instances, division, pairing, and sequence coding remain in the separate full-PA
+`Models` module. [Interfaces](ClassicalProof/Arithmetic/Syntax.lean) ·
+[Capability transport](ClassicalProof/Arithmetic/Transport.lean) ·
+[Full PA models](ClassicalProof/Arithmetic/Models.lean) ·
 [Weak consumer](../.github/checks/Imports/WeakNamedArithmetic.lean)
+
+In the mathlib first-order backend, `Arithmetic.Model.BasicLaws` states the six
+elementary laws, and `InductionFamily` selects formulas with an explicit parameter
+count. `withInduction family` assembles their theories; `PA` specializes it to
+all formulas. The basic laws do not include a predecessor axiom. These interfaces
+permit selected induction assumptions, while the existing internal proof-code
+developments retain full PA wherever their theorem statements require it.
+[Basic laws](Arithmetic/Model/BasicLaws.lean) ·
+[Induction families](Arithmetic/Model/Induction.lean) ·
+[Theory assembly](Arithmetic/Model/Theory.lean) ·
+[PA specialization](Arithmetic/Model/PA/Axioms.lean)
 
 ### Independent schema languages and optional Choice
 
@@ -75,3 +149,30 @@ the model's own omega. `Choice.FromChoice` separately supplies selection from
 object-theoretic AC over ZF. [Schema interface](SetTheory/Membership/Context.lean) ·
 [Square interface](SetTheory/Square/Context.lean) ·
 [Dependent choice](SetTheory/Choice/DependentChoice.lean)
+
+`Choice.Foundation.withPointedDC` and `Choice.Membership.withPointedDC` adjoin the
+same pointed-DC sentence in the two syntax backends over arbitrary bases. The
+membership translation preserves closure. Its syntactic model decomposition
+accepts an arbitrary membership relation and requires no ZF assumption.
+Calibration to `PointedDC` in either backend explicitly assumes a nonempty
+Foundation model of Z for the internal functions and omega objects.
+[Foundation sentence](SetTheory/Choice/PointedSentence.lean) ·
+[Membership translation and calibration](SetTheory/Choice/Membership.lean)
+
+`Membership.ScopedFormula.eval` uses only a finite assignment and does not assume
+a nonempty carrier. The optional Foundation model comparisons do require
+`Nonempty V`. `FiniteSymbolTable` supplies ordered symbol data and encoding;
+arithmetic recognition is separate `FiniteSymbolTable.Recognition` evidence.
+These import boundaries concern available definitions and hypotheses, not a
+claim that every downstream proof uses a weak arithmetic or set theory.
+[Finite-assignment semantics](Logic/Membership/ScopedFormula.lean) ·
+[Foundation comparison](Logic/Membership/Foundation/Scoped.lean) ·
+[Symbol tables](FirstOrder/FiniteSymbolTable.lean) ·
+[Arithmetic recognition](FirstOrder/FiniteSymbolTable/Arithmetic.lean)
+
+`CounterExpr inputs`, natural evaluation, and syntactic closedness are available
+from `Search.Compiler.CounterExpressions`, whose only Turing import is native
+Cantor pairing. `Search.Arithmetic.CounterExpressions` separately supplies
+arithmetic graphs and evaluation in an IΣ₁ model. The shared syntax imposes no
+model or induction hypothesis. [Native syntax](Search/Compiler/CounterExpressions.lean) ·
+[Arithmetic adapter](Search/Arithmetic/CounterExpressions.lean)

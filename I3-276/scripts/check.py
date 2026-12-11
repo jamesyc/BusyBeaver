@@ -104,6 +104,8 @@ def render_compatibility_statement(theory, literal, statement):
                 .replace("Turing.Machine.Packed", "PalomarI3380")
                 .replace("Turing.Theory.ZF.Axiom", "PalomarI3380.Logic.Axiom")
                 .replace("Turing.Logic.Membership.choiceAxiom", "PalomarI3380.Logic.choiceAxiom")
+                .replace("Turing.Theory.I3.ArithmeticSigma1Sound.{0}",
+                         "PalomarI3380.Logic.ArithmeticSigma1Sound")
                 .replace("Turing.Theory.I3.", "PalomarI3380.Logic.")
                 .replace("\nopen Turing.SetTheory.Arithmetic\n", "\n")
                 .replace("Turing.Logic.FirstOrder", "PalomarI3380.Logic")

@@ -4,7 +4,6 @@ public import Turing.Calculus.CGB2.Named.Lowering
 
 namespace Turing.Calculus.CGB2.Named.Debruijn
 open Turing.ClassicalProof.Named
-open Turing.Calculus.CGB2.Primitive (updateEnv)
 
 /-- Universal closure of the first `n` named variables. -/
 def closeNames : Nat → FOFormula → FOFormula
@@ -43,9 +42,9 @@ theorem eval_closeNames {V : Type u} (mem : V → V → Prop) (p : FOFormula)
   | zero => exact id
   | succ n ih =>
     intro h
-    have unchanged : updateEnv s n (s n) = s := by
+    have unchanged : Turing.Store.set s n (s n) = s := by
       funext i
-      by_cases same : i = n <;> simp [updateEnv, same]
+      by_cases same : i = n <;> simp [Turing.Store.set, same]
     exact ih (by simpa only [unchanged] using h (s n))
 
 /-- A named formula's free-variable bound becomes the de Bruijn bound. -/
@@ -84,9 +83,9 @@ theorem eval_lower {V : Type u} (mem : V → V → Prop) (p : FOFormula)
     apply forall_congr'
     intro v
     have same : Turing.Logic.Membership.pushValue s v ∘ (fun y => if y = x then 0 else σ y + 1) =
-        updateEnv (s ∘ σ) x v := by
+        Turing.Store.set (s ∘ σ) x v := by
       funext y
-      by_cases hit : y = x <;> simp [Turing.Logic.Membership.pushValue, updateEnv, hit]
+      by_cases hit : y = x <;> simp [Turing.Logic.Membership.pushValue, Turing.Store.set, hit]
     simpa only [same] using ih (fun y => if y = x then 0 else σ y + 1) (Turing.Logic.Membership.pushValue s v)
 
 /-- Every named theorem has a closed de Bruijn representative. The proof of

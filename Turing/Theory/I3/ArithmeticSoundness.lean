@@ -11,9 +11,10 @@ open Turing.Theory.I3
 namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder
+universe u
 
-abbrev RepresentsArithmetic := sigmaReading.Represents ZFCI3Axiom
+abbrev RepresentsArithmetic := sigmaReading.{u}.Represents ZFCI3Axiom
 
-abbrev ArithmeticSigma1Sound := sigmaReading.Sound ZFCI3Axiom
+abbrev ArithmeticSigma1Sound := sigmaReading.{u}.Sound ZFCI3Axiom
 
 end Turing.Theory.I3

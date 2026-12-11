@@ -4,7 +4,7 @@ public import Turing.Calibration.Filters.FilterDescent
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

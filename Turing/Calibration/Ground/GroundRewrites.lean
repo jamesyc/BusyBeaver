@@ -7,7 +7,7 @@ open Turing.Arithmetic.CodedVector (appendBlueprint appendVector_eval)
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -35,11 +35,11 @@ theorem filledDef_eval (out before body after : M) :
     filledDef.val.Evalb ![out,before,body,after] ↔ out = (Context.mk before after).fill body := by
   simp [filledDef,appendVector_eval,Context.fill]
 
-noncomputable def instanceDef (term : Turing.Equations.Term (Fin 3)) : 𝚺ᴬ₁.Semisentence 4 :=
+noncomputable def instanceDef (term : Turing.Calculus.RelationEquations.Term (Fin 3)) : 𝚺ᴬ₁.Semisentence 4 :=
   .mkSigma “out args before after. ∃ code tokens,
     !(instantiateDef term) code args ∧ !termTokensDef tokens code ∧ !filledDef out before tokens after”
 
-theorem instanceDef_eval (term : Turing.Equations.Term (Fin 3)) (out args before after : M) :
+theorem instanceDef_eval (term : Turing.Calculus.RelationEquations.Term (Fin 3)) (out args before after : M) :
     (instanceDef term).val.Evalb ![out,args,before,after] ↔
       out = (Context.mk before after).fill (termTokens (instantiate term args)) := by
   simp [instanceDef,(instantiate_defined (M := M) term).iff,(termTokens_defined (M := M)).iff,filledDef_eval]

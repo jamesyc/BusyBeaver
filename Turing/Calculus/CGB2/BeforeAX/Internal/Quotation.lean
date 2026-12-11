@@ -58,7 +58,7 @@ theorem gate_quote (a d h : Nat) :
     cHPSwA, cHP, cHSSwA, cHS, cSubQSwA, cSubQ, cHBSwA, cHB,
     cFA, imp_quote hPA, all_quote hPA, mem_quote hPA, neq_quote hPA]
 
-theorem compiles_base_quote (reset : E.first ≠ cISwA A E.second (zeroA A))
+theorem compiles_base_quote (reset : Reset E)
     {p : Nat} (proof : CGB2Proof p) : Compiles E (ofNatA A p) := by
   induction proof with
   | ax0 => exact compiles_zero hPA
@@ -72,19 +72,15 @@ theorem compiles_base_quote (reset : E.first ≠ cISwA A E.second (zeroA A))
   | mp _ _ hi ha => exact compiles_mp hPA reset (by simpa only [imp_quote hPA] using hi) ha
   | gen x _ ih => simpa only [all_quote hPA] using compiles_gen hPA reset (ofNatA A x) ih
 
-/-- Reuse any standard native extension derivation inside every arithmetic
-model. The four quotation equalities connect this theorem to an emitter. -/
-theorem compiles_native_quote (reset : E.first ≠ cISwA A E.second (zeroA A))
-    (nativeE : Turing.Calculus.CGB2.BeforeAX.ExtraAxioms)
-    (first : E.first = ofNatA A nativeE.first) (second : E.second = ofNatA A nativeE.second)
-    (third : E.third = ofNatA A nativeE.third) (fourth : E.fourth = ofNatA A nativeE.fourth)
+/-- Reuse a standard extension derivation when each quoted finite axiom
+belongs to the model-valued prefix. The prefixes may have different lengths. -/
+theorem compiles_native_quote (reset : Reset E)
+    (nativeE : Turing.Calculus.CGB2.BeforeAX.ExtraAxioms Nat)
+    (quoted : ∀ p ∈ nativeE.entries, ofNatA A p ∈ E.entries)
     {p : Nat} (proof : Turing.Calculus.CGB2.BeforeAX.Derives nativeE p) : Compiles E (ofNatA A p) := by
   induction proof with
   | base h => exact compiles_base_quote hPA reset h
-  | first => exact first ▸ compiles_first hPA
-  | second => exact second ▸ compiles_second hPA
-  | third => exact third ▸ compiles_third hPA
-  | fourth => exact fourth ▸ compiles_fourth hPA
+  | «axiom» member => exact compiles_axiom hPA (quoted _ member)
   | mp _ _ hi ha => exact compiles_mp hPA reset (by simpa only [imp_quote hPA] using hi) ha
   | gen x _ ih => simpa only [all_quote hPA] using compiles_gen hPA reset (ofNatA A x) ih
 

@@ -24,7 +24,7 @@ def operationUnique {k : Nat} (symbol : L.Func k) : FFL.FirstOrder.Sentence (Gra
 
 section Semantics
 
-variable {A : Type} [Tarski.Structure (GraphLanguage L) A]
+variable {A : Type*} [Tarski.Structure (GraphLanguage L) A]
 
 theorem graphSymbol_eval {k n : Nat} (symbol : GraphSymbol L k)
     (terms : Fin k → ClosedSemiterm (GraphLanguage L) n) (env : Fin n → A) :
@@ -112,7 +112,7 @@ end Semantics
 
 section Expansion
 
-variable {A : Type} [original : Tarski.Structure L A]
+variable {A : Type*} [original : Tarski.Structure L A]
 
 omit [L.Eq] in
 theorem graphStructure_has_operations :

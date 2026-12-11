@@ -3,6 +3,8 @@ public import Turing.Theory.ZF.SchemaScope
 public import Turing.Logic.Completeness
 public import Turing.Theory.I3.NamedModels
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 
 /-! Completeness and countable model existence for ZFC + I3. -/
@@ -14,7 +16,8 @@ open Turing.Theory.I3
 namespace Turing.Theory.I3
 
 open Turing.Logic.FirstOrder
-open Turing.Theory.ZF (FixedAxiom fixed_closed separation_closed replacement_closed)
+open Turing.Theory.ZF (FixedAxiom fixed_closed)
+open Turing.SetTheory.Axioms (separation_closed replacement_closed)
 
 theorem zfci3_closed {p : Formula} (h : ZFCI3Axiom p) : Closed p := by
   rcases h with (fixed | ⟨_,_,bound,rfl⟩ | ⟨_,_,bound,rfl⟩) | rfl | rfl
@@ -24,20 +27,21 @@ theorem zfci3_closed {p : Formula} (h : ZFCI3Axiom p) : Closed p := by
   · exact choice_closed
   · exact i3_closed
 
-theorem zfci3_equalityAxioms : Theory.EqualityAxioms ZFCI3Axiom :=
-  ⟨Or.inl (Or.inl (by simp [FixedAxiom])),
-   Or.inl (Or.inl (by simp [FixedAxiom])),
-   Or.inl (Or.inl (by simp [FixedAxiom])),
-   Or.inl (Or.inl (by simp [FixedAxiom]))⟩
+theorem zfci3_equalityDerivations : Theory.EqualityDerivations ZFCI3Axiom :=
+  Theory.EqualityDerivations.of_axioms
+    (Or.inl (Or.inl (by simp [FixedAxiom])))
+    (Or.inl (Or.inl (by simp [FixedAxiom])))
+    (Or.inl (Or.inl (by simp [FixedAxiom])))
+    (Or.inl (Or.inl (by simp [FixedAxiom])))
 
 theorem countable_zfci3_model_of_consistency (h : ZFCI3Consistent) :
     ∃ (V : Type) (E : V → V → Prop), Nonempty (Expanded.Listing V) ∧ ZFCI3Model E :=
-  Theory.countable_model_of_consistency ZFCI3Axiom h (fun _ => zfci3_closed) zfci3_equalityAxioms
+  Theory.countable_model_of_consistency ZFCI3Axiom h (fun _ => zfci3_closed) zfci3_equalityDerivations
 
 /-- A closed sentence valid in every ZFC + I3 model is provable. -/
 theorem zfci3_complete {p : Formula} (closed : Closed p)
     (valid : ∀ (V : Type) (E : V → V → Prop), Nonempty V → ZFCI3Model E →
       ∀ env : Nat → V, eval E p env) : ZFCI3Provable p :=
-  Theory.complete ZFCI3Axiom (fun _ => zfci3_closed) zfci3_equalityAxioms closed valid
+  Theory.complete ZFCI3Axiom (fun _ => zfci3_closed) zfci3_equalityDerivations closed valid
 
 end Turing.Theory.I3

@@ -1,5 +1,6 @@
 module
 public import Turing.Calculus.CGB2.Codes
+public import Turing.Store
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Primitive
@@ -23,14 +24,11 @@ def Formula.code : Formula → Nat
   | .N x y => cM y x
   | .E x y => cE y x
 
-def updateEnv {V : Type u} (s : Nat → V) (x : Nat) (v : V) : Nat → V :=
-  fun i => if i = x then v else s i
-
 def Formula.eval {V : Type u} (mem nativeE : V → V → Prop) :
     Formula → (Nat → V) → Prop
   | .F, _ => False
   | .I a b, s => a.eval mem nativeE s → b.eval mem nativeE s
-  | .Q x a, s => ∀ v, a.eval mem nativeE (updateEnv s x v)
+  | .Q x a, s => ∀ v, a.eval mem nativeE (Turing.Store.set s x v)
   | .N x y, s => ¬mem (s x) (s y)
   | .E x y, s => nativeE (s x) (s y)
 

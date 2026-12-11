@@ -4,7 +4,7 @@ import Turing.Search.ModelScheduler
 open Turing.Arithmetic.InternalTrace (Chain)
 
 set_option warningAsError true in
-assert_not_imported Turing.Equations.Guarded.Signature Turing.Theory.I3.NamedModels
+assert_not_imported Turing.Calculus.RelationEquations.Guarded.Signature Turing.Theory.I3.NamedModels
 
 namespace ModelSchedulerConsumer
 

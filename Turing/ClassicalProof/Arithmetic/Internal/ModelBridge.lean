@@ -21,7 +21,7 @@ open Turing.ClassicalProof.Arithmetic.PAM
 
 /-! ## 1. `L_arith.Structure (PAM M)` and `pam_models_PA` -/
 
-instance instLArithPAM (M : Type) [PAStructure M] : L_arith.Structure (PAM M) where
+instance instLArithPAM (M : Type*) [PAStructure M] : L_arith.Structure (PAM M) where
   funMap
     | .zero, _ => 0
     | .succ, v => PAM.succ (v 0)
@@ -48,7 +48,7 @@ def bfToPA : {n : ℕ} → L_arith.BoundedFormula Empty n → PAFormula
 
 section ModelBridge
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 omit [PAModel M] in
 @[simp] theorem zeroA_pam : zeroA (PAM M) = (0 : PAM M) := rfl
@@ -170,25 +170,28 @@ theorem pam_models_PA : PAM M ⊨ Turing.Arithmetic.Model.PA := by
   rw [Theory.model_iff]
   intro φ hφ
   cases hφ with
-  | succNeZero =>
-    intro x hx
-    exact ArithmeticLaws.zero_ne_succ x.raw (congrArg PAM.raw hx)
-  | succInj =>
-    intro x y hxy
-    exact PAM.ext (ArithmeticLaws.succ_inj (congrArg PAM.raw hxy))
-  | addZero =>
-    intro x
-    exact PAM.pam_add_zero x
-  | addSucc =>
-    intro x y
-    exact ArithmeticLaws.add_succ x y
-  | mulZero =>
-    intro x
-    exact PAM.pam_mul_zero x
-  | mulSucc =>
-    intro x y
-    exact ArithmeticLaws.mul_succ x y
-  | ind ψ =>
+  | inl elementary =>
+    cases elementary with
+    | succNeZero =>
+      intro x hx
+      exact ArithmeticLaws.zero_ne_succ x.raw (congrArg PAM.raw hx)
+    | succInj =>
+      intro x y hxy
+      exact PAM.ext (ArithmeticLaws.succ_inj (congrArg PAM.raw hxy))
+    | addZero =>
+      intro x
+      exact PAM.pam_add_zero x
+    | addSucc =>
+      intro x y
+      exact ArithmeticLaws.add_succ x y
+    | mulZero =>
+      intro x
+      exact PAM.pam_mul_zero x
+    | mulSucc =>
+      intro x y
+      exact ArithmeticLaws.mul_succ x y
+  | inr induction =>
+    obtain ⟨_, ψ, _, rfl⟩ := induction
     exact realize_axInd_pam ψ
 
 /-! ## 2. Exact Dictionary Between `PAM M` and `Turing.Arithmetic.Model` Arithmetic -/

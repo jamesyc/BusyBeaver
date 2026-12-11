@@ -3,7 +3,8 @@ public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
 public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
 public import Turing.SetTheory.Classes.Coded.Hierarchy
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Coding.Relativize
 public import Turing.SetTheory.Classes.Coded.Basic
 public import Turing.SetTheory.Classes.Coded.Ordinals

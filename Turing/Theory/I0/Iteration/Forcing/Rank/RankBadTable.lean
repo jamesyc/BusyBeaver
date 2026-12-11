@@ -1,5 +1,5 @@
 module
-import all Turing.SetTheory.Forcing.CheckEmbedding
+public import Turing.SetTheory.Forcing.CheckEmbedding
 public import Turing.Theory.I0.Iteration.Forcing.Rank.GenericSubsetAgreement
 public import Turing.Theory.I0.Iteration.Forcing.Rank.NameLedger
 

@@ -1,7 +1,7 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterOmega
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterSmall
-import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
+public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ActualMaster
 public import Turing.Theory.I0.Iteration.Forcing.Rank.FirstStageCases
 public import Turing.Theory.I0.Iteration.Forcing.Rank.FullPowerChart

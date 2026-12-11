@@ -7,7 +7,7 @@ public import Turing.Calibration.Ground.GroundNames
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration.TermWords
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

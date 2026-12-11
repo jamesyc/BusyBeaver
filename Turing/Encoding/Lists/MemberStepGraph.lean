@@ -1,6 +1,6 @@
 module
 public import Turing.Encoding.Lists.DecoderGraphs
-public import Turing.Encoding.Arithmetic.CourseOfValuesSentences
+public import Turing.Encoding.Arithmetic.CourseOfValuesEquations
 
 open Turing.Arithmetic.Definability (historyBlueprint historyConstruction history_last history_stable)
 

@@ -11,9 +11,10 @@ open Turing.Logic.Membership
 namespace Turing.Theory.ZF
 
 open Turing.Logic.FirstOrder
+universe u
 
-abbrev RepresentsArithmetic := sigmaReading.Represents Axiom
+abbrev RepresentsArithmetic := sigmaReading.{u}.Represents Axiom
 
-abbrev ArithmeticSigma1Sound := sigmaReading.Sound Axiom
+abbrev ArithmeticSigma1Sound := sigmaReading.{u}.Sound Axiom
 
 end Turing.Theory.ZF

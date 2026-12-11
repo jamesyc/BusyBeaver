@@ -7,7 +7,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (ifZeroElseDecrement decrementIfPositive whileDecrementing clear move inc coded_copy_with coded_unpair coded_move coded_clear coded_while coded_ifZeroElseDecrement_positive coded_ifZeroElseDecrement_zero coded_decrement_zero coded_decrement_positive coded_decrementIfPositive_zero coded_decrementIfPositive_pos_normal)
 open Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

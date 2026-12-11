@@ -1,8 +1,8 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
-import all Turing.Theory.I0.Iteration.FiniteIteration
+public import Turing.Theory.I0.Iteration.FiniteIteration
 public import Turing.Theory.I0.Iteration.InverseReflection.PrefixChart
-import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
+public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 

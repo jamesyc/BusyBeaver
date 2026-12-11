@@ -48,8 +48,8 @@ theorem arithmeticAt_step
     convert reached using 1
     funext i
     by_cases eq : i = r
-    · subst i; simp [write]; rfl
-    · simp [write, eq]
+    · subst i; simp [Turing.Store.set]; rfl
+    · simp [Turing.Store.set, eq]
   | decNZ r z dst =>
     simp only [read, InstructionWorks] at works
     simp only [ArithRMStep, read] at edge
@@ -63,8 +63,8 @@ theorem arithmeticAt_step
       convert reached using 1
       funext i
       by_cases eq : i = r
-      · subst i; simp [write, predecessor]
-      · simp [write, eq]
+      · subst i; simp [Turing.Store.set, predecessor]
+      · simp [Turing.Store.set, eq]
 
 theorem arithmeticAt_halt
     (verified : ∀ i, i < Decoder.count →

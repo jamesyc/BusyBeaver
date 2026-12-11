@@ -1,7 +1,8 @@
 module
-public import Turing.Equations.Guarded.Signature
+public import Turing.Calculus.RelationEquations.Guarded.Signature
 public import Turing.Search.Compiler.Source
 public import Turing.Search.Compiler.SelectorPolicy
+public import Turing.Search.Compiler.PrefixTree.WordCompiler
 public import Turing.Calculus.GuardedEquations.Search.RegisterLayout
 @[expose] public section
 
@@ -13,7 +14,7 @@ variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
 open Turing.Compiler
 open Turing.Compiler.Source (inc dec break_ continue_ halt block decrementIfPositive ifZeroElseDecrement whileDecrementing clear move unpair)
-open Turing.Equations.Guarded.Templates (Instruction equations equationInstructions)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction equations equationInstructions)
 
 /-- Copy through the only auxiliary register. The copy finishes with
 that register cleared, ready for the next unpair or exchange. -/
@@ -67,12 +68,6 @@ def dispatchBy (counter : Reg) : List (Program Reg) → (Program Reg)
 
 abbrev dispatch := dispatchBy goal
 
-def branchKeys (rows : List (List Instruction)) : List (Option Instruction) :=
-  (rows.map List.head?).eraseDups
-
-def branchRows (key : Option Instruction) (rows : List (List Instruction)) : List (List Instruction) :=
-  (rows.filter fun row => row.head? == key).map List.tail
-
 /-- The right-identity and associativity split uses slot a's dictionary suffix. -/
 def selectorPolicy : Turing.Compiler.Source.SelectorPolicy (Option Instruction) :=
   Turing.Compiler.Source.SelectorPolicy.forPair (some (.literal ⟨0, 5⟩)) (some (.literal ⟨2, 4⟩))
@@ -99,19 +94,15 @@ def choose (keys : List (Option Instruction)) (branches : Option Instruction →
       [dispatchBy tmp [block (branches first), block (branches second)]]
     else [read goal, dispatch ((first :: second :: rest).map fun key => block (branches key))]
 
-def trie : Nat → List (List Instruction) → List (Program Reg)
-  | 0, _ => []
-  | _ + 1, [] => []
-  | _ + 1, [row] => row.map instruction
-  | fuel + 1, first :: second :: rest =>
-    let rows := first :: second :: rest
-    choose (branchKeys rows) fun key => match key with
-      | none => []
-      | some t => instruction t :: trie fuel (branchRows key rows)
+/-- Bounded compilation exposes its depth requirement instead of silently
+truncating a word. The underlying implementation is shared by arbitrary key and
+instruction types. -/
+def trie (fuel : Nat) (words : List (List Instruction))
+    (enough : ∀ word ∈ words, word.length ≤ fuel) : List (Program Reg) :=
+  Source.PrefixTree.compileWordsWithin instruction choose fuel words enough
 
 def rows : List (Program Reg) :=
-  let words := equations.map equationInstructions
-  trie (words.foldl (fun n word => max n word.length) 0) words
+  Source.PrefixTree.compileWords instruction choose (equations.map equationInstructions)
 
 def restart : (Program Reg) := block ([copy np pl, inc np, clear fr] ++ List.replicate 4 (inc fr))
 

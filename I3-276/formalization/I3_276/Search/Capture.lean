@@ -1,14 +1,15 @@
 module
 public import I3_276.Search.PrimitiveReplay
 public import I3_276.Proof.PackedCalculus
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 
 namespace I3_276.Search
 
-open Turing.Equations
-open Turing.Compiler (Store)
+open Turing.Calculus.RelationEquations
 open Turing.Equational.SearchProgram (Scratch scanLoopEffect run_dictionaryPart run_copy)
 
 def prepared (slot : Fin 4) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
@@ -50,7 +51,7 @@ theorem run_capture (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s
 
 open Turing.Equational (scanRaw)
 open Turing.Equational.SearchProgram (scanMatch markedIf bias)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
 /-- The two extra live values needed when the source reaches slot c.
 Other slots begin by clearing their goal and restoring their dictionary. -/

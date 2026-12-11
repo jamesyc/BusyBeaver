@@ -2,12 +2,14 @@ module
 public import I3_276.Search.ModelProgram
 public import Turing.Search.Arithmetic.ProgramEquivalence
 
+open Turing (Store)
+
 open Turing.Arithmetic.InternalTrace (Chain tabulateVector)
 @[expose] public section
 
 open Turing
 namespace I3_276.ModelSearch
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Source
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

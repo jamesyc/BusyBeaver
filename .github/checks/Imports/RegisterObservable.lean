@@ -2,7 +2,6 @@ module
 import Turing.RegisterMachine.Observable
 
 open Turing.RegisterMachine.Observable
-open Turing.RegisterMachine (write)
 
 private def dec : Program Nat Nat
   | 0 => some (.dec 3 2 1)
@@ -18,4 +17,4 @@ example (store : (Store Nat)) : Halts dec 0 store := by
 -- Symbolic register domains are independent of control-label types.
 private def symbolic : Program Bool Unit := fun _ => some (.dec true () ())
 example (s : Store Bool) : nextState (.dec true (zeroTarget := 2) (positiveTarget := 3)) s =
-    if s true = 0 then some (2, s) else some (3, write s true (s true - 1)) := rfl
+    if s true = 0 then some (2, s) else some (3, Turing.Store.set s true (s true - 1)) := rfl

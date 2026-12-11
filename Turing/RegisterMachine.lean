@@ -1,5 +1,5 @@
 module
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 public import Turing.RegisterMachine.Bypass
 public import Turing.RegisterMachine.Checkpoints
 

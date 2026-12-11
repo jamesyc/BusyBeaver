@@ -19,7 +19,7 @@ theorem consistent_of_arithmetic_soundness (hs : Turing.Theory.ZF.ArithmeticSigm
   have hbnd : φ.bound 0 := ⟨Nat.zero_lt_succ 0, Nat.zero_lt_succ 0⟩
   have hrep : Turing.Theory.ZF.RepresentsArithmetic φ .bot := by
     refine ⟨True.intro, ?_⟩
-    intro V E _ _ s env _
+    intro V E _ _ s env
     constructor
     · exact False.elim
     · rintro ⟨x, _, a, b, ⟨_,ha⟩, ⟨_,hb'⟩, hne⟩

@@ -22,6 +22,6 @@ theorem actual_halts_of_compiles
     (haltsDef Berkeley_279.Machine.machine).val.Evalb (![] : Fin 0 → V) :=
   actual_halts_of_proof_search
     (halts_of_compiles (pam_models_PA (M := V))
-      (Source.first_noncollisionA (pam_models_PA (M := V))) proof)
+      (Source.resetA (pam_models_PA (M := V))) proof)
 
 end Berkeley_279.Native.Model

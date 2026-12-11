@@ -2,13 +2,15 @@ module
 public import I3_276.Search.PrimitiveReplay
 public import I3_276.Search.Layout
 public import Turing.Calculus.GuardedEquations.Search.TrialOutput
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search
 
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store Executes)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open Turing.Compiler (Executes)
 open Turing.Equational.SearchProgram (Scheduler TrialHeader TrieInput Scratch contextResult)
 
 /-- One or more transfers between named blocks are composed at the store level. -/

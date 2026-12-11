@@ -7,7 +7,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (LineRuns run_clear run_move run_inc run_halt then_normal then_halt decrementIfPositive_zero decrementIfPositive_pos_normal decrementIfPositive_pos_halt ifZeroElseDecrement_zero_halt ifZeroElseDecrement_pos inc move clear)
 
 def gateStore {V : Type} [OfNat V 0] (index pending marker scratchWord : V) : (Store V Reg) :=

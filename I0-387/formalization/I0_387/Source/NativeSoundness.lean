@@ -6,6 +6,7 @@ public import Turing.SetTheory.PowerHull
 
 @[expose] public section
 
+open Turing.Search.CounterExpressions
 namespace I0_387.Source.NativeSoundness
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.Arithmetic
@@ -39,7 +40,7 @@ theorem bundleModel {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ]
 
 theorem arithmeticConstructors_nat :
     ArithmeticCalculus.constructors (V := Nat) = AXSemantics.constructors := by
-  have operators (tag : Nat) : Turing.Calculus.TaggedExpressions.modelTag (V := Nat) tag = tagged tag := by
+  have operators (tag : Nat) : Turing.Search.CounterExpressions.modelTag (V := Nat) 4 tag = tagged tag := by
     funext a b
     exact modelTag_nat tag a b
   simp only [ArithmeticCalculus.constructors, NativeRules.constructors, modelCodes, operators]

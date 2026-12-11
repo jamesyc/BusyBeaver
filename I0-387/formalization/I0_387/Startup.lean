@@ -11,10 +11,10 @@ def startupConfig : Config := ⟨202, 2, 0x7f5fdaab9fffffffffffffd3⟩
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 100000000 in
-theorem startup : run machine 15152 offsetBlank = some startupConfig := by
+theorem startup : run offsetMachine 15152 offsetBlank = some startupConfig := by
   decide +kernel
 
-theorem halts_iff_startup : offsetBlankHalts ↔ Halts machine startupConfig :=
+theorem halts_iff_startup : offsetBlankHalts ↔ Halts offsetMachine startupConfig :=
   halts_iff_of_run startup
 
 end I0_387

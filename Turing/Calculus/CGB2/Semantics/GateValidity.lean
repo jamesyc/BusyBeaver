@@ -1,7 +1,7 @@
 module
 public import Turing.Calculus.CGB2.Semantics.Definability
 public import Turing.Calculus.CGB2.Semantics.Logic
-public import Turing.SetTheory.GateModel.OfZF
+public import Turing.SetTheory.GateModel.Hull
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Semantics
@@ -12,37 +12,37 @@ local notation "E" => (fun x y : V => x ∈ y)
 
 omit [SetStructure V] in
 private theorem update_shadow (s : Nat → V) (i j : Nat) (x y z : V) :
-    updateEnv (updateEnv (updateEnv s i x) j y) i z = updateEnv (updateEnv s j y) i z := by
+    Turing.Store.set (Turing.Store.set (Turing.Store.set s i x) j y) i z = Turing.Store.set (Turing.Store.set s j y) i z := by
   funext k
-  by_cases h : k = i <;> simp [updateEnv, h]
+  by_cases h : k = i <;> simp [Turing.Store.set, h]
 
 omit [SetStructure V] in
 private theorem update_at (s : Nat → V) (i j : Nat) (x : V) :
-    updateEnv s i x j = (if j = i then x else s j) := rfl
+    Turing.Store.set s i x j = (if j = i then x else s j) := rfl
 
 private theorem holds_under_update (a i : Nat) (different : a ≠ i)
     (s : Nat → V) (x y : V) :
-    Holds E (updateEnv (updateEnv s a x) i y) a ↔ Holds E (updateEnv s i y) a := by
+    Holds E (Turing.Store.set (Turing.Store.set s a x) i y) a ↔ Holds E (Turing.Store.set s i y) a := by
   rw [update_comm s different]
   exact holds_update_self E a _ x
 
 private theorem holds_erase_self (a i j : Nat) (hai : a ≠ i) (haj : a ≠ j)
     (s : Nat → V) (c x y : V) :
-    Holds E (updateEnv (updateEnv (updateEnv s a c) i x) j y) a ↔
-      Holds E (updateEnv (updateEnv s i x) j y) a := by
-  rw [update_comm s hai, update_comm (updateEnv s i x) haj]
+    Holds E (Turing.Store.set (Turing.Store.set (Turing.Store.set s a c) i x) j y) a ↔
+      Holds E (Turing.Store.set (Turing.Store.set s i x) j y) a := by
+  rw [update_comm s hai, update_comm (Turing.Store.set s i x) haj]
   exact holds_update_self E a _ c
 
 private theorem vm_valid (a d h : Nat) (had : a ≠ d) (hah : a ≠ h) (s : Nat → V) :
     Holds E s (cVMQ a d h) := by
-  simp only [cVMQ, holds_implication, holds_membership, holds_quantifier, updateEnv,
+  simp only [cVMQ, holds_implication, holds_membership, holds_quantifier, Turing.Store.set,
     Ne.symm had, Ne.symm hah, ite_false]
   exact fun h _ => h
 
 private theorem a34_valid (a d h : Nat) (had : a ≠ d) (hah : a ≠ h) (s : Nat → V) :
     Holds E s (cA34Q a d h) := by
   simp only [cA34Q, holds_implication, holds_quantifier, holds_membership,
-    holds_inequality, holds_falsum, updateEnv, Ne.symm had, Ne.symm hah, ite_false, ite_true]
+    holds_inequality, holds_falsum, Turing.Store.set, Ne.symm had, Ne.symm hah, ite_false, ite_true]
   intro failure same
   apply failure <;> intro x <;> simp only [same, imp_self]
 
@@ -66,7 +66,7 @@ theorem gateValid_of_gateHull [GateHull V] : GateValid E := by
     holds_quantifier, holds_membership, holds_falsum] at core
   by_cases distinct : d = h
   · subst h
-    let R : V → V → Prop := fun _ v => Holds E (updateEnv s d v) a
+    let R : V → V → Prop := fun _ v => Holds E (Turing.Store.set s d v) a
     have hR : ℒₛₑₜ-relation R := by
       simpa only [R, update_twice] using holds_relation_definable a d d s
     obtain ⟨C, covered, closed⟩ := GateHull.witnessHull R hR (s d)
@@ -77,7 +77,7 @@ theorem gateValid_of_gateHull [GateHull V] : GateValid E := by
     intro z failed hz
     obtain ⟨x, hx⟩ := (closed z hz).1
     exact failed z hx hb
-  · let R : V → V → Prop := fun u v => Holds E (updateEnv (updateEnv s d u) h v) a
+  · let R : V → V → Prop := fun u v => Holds E (Turing.Store.set (Turing.Store.set s d u) h v) a
     have hR : ℒₛₑₜ-relation R := holds_relation_definable a d h s
     obtain ⟨C, covered, closed⟩ := GateHull.witnessHull R hR (s d)
     simp only [update_twice, update_shadow, update_at, had, hah, Ne.symm had, Ne.symm hah,
@@ -92,10 +92,5 @@ theorem gateValid_of_gateHull [GateHull V] : GateValid E := by
       intro u hu
       exact covered_rule (cover u (fun y hy => Classical.byContradiction (fun hn => hu y hn hy)))
 
-/-- Native gate validity follows from ordinary ZF on the original membership
-structure, using the shared Scott-hull construction. -/
-theorem gateValid_of_ZF [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : GateValid E := by
-  have : GateHull V := gateHull_of_ZF
-  exact gateValid_of_gateHull
 
 end Turing.Calculus.CGB2.Semantics

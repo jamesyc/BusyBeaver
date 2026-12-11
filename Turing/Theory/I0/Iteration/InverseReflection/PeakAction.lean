@@ -1,6 +1,6 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
-import all Turing.Theory.I0.Iteration.InverseReflection.Policy
+public import Turing.Theory.I0.Iteration.InverseReflection.Policy
 public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply
 
 public section

@@ -36,7 +36,7 @@ private theorem pure_extensionality_meaning {V : Type u} (mem : V → V → Prop
       ((∀ z, mem z (s 1) ↔ mem z (s 0)) → ∀ z, mem (s 0) z → mem (s 1) z) := by
   classical
   simp [Interpretation.pureExtensionality, Interpretation.incomingAgreement,
-    Formula.eval, updateEnv, not_imp, Decidable.not_imp_not, iff_iff_implies_and_implies]
+    Formula.eval, Turing.Store.set, not_imp, Decidable.not_imp_not, iff_iff_implies_and_implies]
 
 /-- The native first matrix and the compiler's proved equality definition
 recover full extensionality in the original membership structure. -/
@@ -48,10 +48,10 @@ theorem Model.first {V : Type u} {mem : V → V → Prop} (model : Model mem) (s
   have ext (t : Nat → V) := (pure_extensionality_meaning mem t).mp
     (model.matrix _ (by simp [matrices]) t)
   have forward := ext s incoming
-  let reverse := updateEnv (updateEnv s 0 (s 1)) 1 (s 0)
+  let reverse := Turing.Store.set (Turing.Store.set s 0 (s 1)) 1 (s 0)
   have back : ∀ z, mem (s 1) z → mem (s 0) z := by
-    have h := ext reverse (by simpa [reverse, updateEnv] using fun z => (incoming z).symm)
-    simpa [reverse, updateEnv] using h
+    have h := ext reverse (by simpa [reverse, Turing.Store.set] using fun z => (incoming z).symm)
+    simpa [reverse, Turing.Store.set] using h
   have equality := (Turing.Calculus.CGB2.Named.Semantics.eval_equalityDefinition mem 0 1 s).mp
     (model _ (.inr (.inl ⟨0, 1, rfl⟩)) s)
   exact unequal (equality.mpr (fun z => ⟨(incoming z).symm, ⟨forward z, back z⟩⟩)).symm

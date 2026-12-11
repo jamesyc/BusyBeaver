@@ -18,7 +18,7 @@ variable {V : Type u} {E : V → V → Prop}
 
 theorem ZFI3Model.iff_zf_hasI3 (inh : Nonempty V) :
     ZFI3Model E ↔ ZFModel E ∧ Internal.HasI3 E :=
-  models_withI3_iff Turing.Theory.ZF.Axiom inh
+  Turing.Theory.I3.Membership.models_withI3_iff Turing.Theory.ZF.Axiom inh
 
 theorem ZFCI3Model.toZFI3 (h : ZFCI3Model E) : ZFI3Model E :=
   fun p hp => h p (hp.elim Or.inl (fun e => .inr (.inr e)))

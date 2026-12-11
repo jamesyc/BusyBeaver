@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (then_normal dec_zero dec_pos dec continue_ run_continue prefixSummary)
 
 def contextFieldEffect (s : (Store Nat Reg)) : (Store Nat Reg) :=

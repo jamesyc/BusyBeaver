@@ -24,29 +24,29 @@ theorem eval_definable {V : Type*} [SetStructure V] (p : Primitive.Formula) {k :
     intro j
     by_cases h : j = i
     · subst j
-      simpa only [updateEnv, ite_true] using
+      simpa only [Turing.Store.set, ite_true] using
         (Language.DefinableFunction.projection (L := ℒₛₑₜ) (M := V) (k := k+1) 0)
     · change Language.DefinableFunction (L := ℒₛₑₜ)
-        (fun v : Fin (k+1) → V => updateEnv (fun j => s j (fun l => v l.succ)) i (v 0) j)
-      simp only [updateEnv, h, ite_false]
+        (fun v : Fin (k+1) → V => Turing.Store.set (fun j => s j (fun l => v l.succ)) i (v 0) j)
+      simp only [Turing.Store.set, h, ite_false]
       exact Language.DefinableFunction.substitution (hs j)
         (fun l => Language.DefinableFunction.projection l.succ)
 
 theorem holds_relation_definable {V : Type*} [SetStructure V]
     (a d h : Nat) (s : Nat → V) :
     ℒₛₑₜ-relation (fun u v => Holds (fun x y : V => x ∈ y)
-      (updateEnv (updateEnv s d u) h v) a) := by
+      (Turing.Store.set (Turing.Store.set s d u) h v) a) := by
   apply eval_definable (decode a)
   intro j
   by_cases hjh : j = h
   · subst j
-    simpa only [updateEnv, ite_true] using
+    simpa only [Turing.Store.set, ite_true] using
       (Language.DefinableFunction.projection (L := ℒₛₑₜ) (M := V) (k := 2) 1)
   · by_cases hjd : j = d
     · subst j
-      simpa only [updateEnv, hjh, ite_false, ite_true] using
+      simpa only [Turing.Store.set, hjh, ite_false, ite_true] using
         (Language.DefinableFunction.projection (L := ℒₛₑₜ) (M := V) (k := 2) 0)
-    · simpa only [updateEnv, hjh, hjd, ite_false] using
+    · simpa only [Turing.Store.set, hjh, hjd, ite_false] using
         (Language.DefinableFunction.const (L := ℒₛₑₜ) (k := 2) (s j))
 
 end Turing.Calculus.CGB2.Semantics

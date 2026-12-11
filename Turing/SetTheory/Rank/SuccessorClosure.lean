@@ -3,7 +3,8 @@ public import Turing.SetTheory.Rank.OrdinalCases
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
 public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Turing.SetTheory.Coding.AssignmentCode
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Coding.Relativize
 public import Turing.SetTheory.Rank.CodedElementarity
 public import Turing.SetTheory.Rank.CodedNaturals

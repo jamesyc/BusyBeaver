@@ -58,20 +58,22 @@ include hPA
 
 omit hPA in
 /-- The four exact syntax trees interpreted in the same arithmetic model as the search. -/
-noncomputable def extraAxiomsA : Turing.Calculus.CGB2.BeforeAX.Internal.ExtraAxioms A :=
-  ⟨(Formula.expr axiom1).evalA (fun _ => zeroA A), (Formula.expr axiom2).evalA (fun _ => zeroA A),
-   (Formula.expr axiom3).evalA (fun _ => zeroA A), (Formula.expr axiom4).evalA (fun _ => zeroA A)⟩
+noncomputable def extraAxiomsA : Turing.Calculus.CGB2.BeforeAX.ExtraAxioms A :=
+  ⟨[(Formula.expr axiom4).evalA (fun _ => zeroA A),
+    (Formula.expr axiom3).evalA (fun _ => zeroA A),
+    (Formula.expr axiom2).evalA (fun _ => zeroA A),
+    (Formula.expr axiom1).evalA (fun _ => zeroA A)]⟩
 
 theorem emitter_outputA (t w : A) :
     executeA operations ⟨t,w⟩ =
-      ⟨(extraAxiomsA (A := A)).fourth,
-        pairC A extraAxiomsA.third (pairC A extraAxiomsA.second
-          (pairC A extraAxiomsA.first (pairC A t w)))⟩ := by
+      ⟨(extraAxiomsA.prepend (pairC A) t w).1,
+        (extraAxiomsA.prepend (pairC A) t w).2⟩ := by
   let ρ : Nat → A := fun i => if i = 0 then t else w
   have execution := symbolic_soundA hPA ρ operations initialSymbolic
   rw [symbolic_output] at execution
   simpa only [ρ, initialSymbolic, expectedSymbolic, Registers.evaluateA, Expr.evalA, ite_true,
-    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA,
+    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA, Turing.Calculus.CGB2.BeforeAX.ExtraAxioms.prepend,
+    List.foldr_cons, List.foldr_nil,
     evalA_formula_independent hPA _ _ (fun _ => zeroA A)] using execution.symm
 
 end Berkeley_279.Source
@@ -97,7 +99,7 @@ theorem atom_runsA (atom : Atom) (np a d h pl : A) (r : Registers A) :
   have increment (r : Registers A) :
       SubExecA registerDAG (fun _ => .halt) A (.leaf (.inc ⟨1, by decide⟩)) (registersA np a d h pl r) .norm
         (registersA np a d h pl (executeOpA .inc r)) := by
-    change SubExecA registerDAG (fun _ => .halt) A _ _ .norm (Turing.RegisterMachine.write (registersA np a d h pl r) ⟨1, by decide⟩ (succA A ((registersA np a d h pl r) ⟨1, by decide⟩)))
+    change SubExecA registerDAG (fun _ => .halt) A _ _ .norm (Turing.Store.set (registersA np a d h pl r) ⟨1, by decide⟩ (succA A ((registersA np a d h pl r) ⟨1, by decide⟩)))
     exact
       subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ (registersA np a d h pl r)
   cases atom with
@@ -126,7 +128,7 @@ theorem parsed_runsA {tree : ProgramTree 9} {atoms : List Atom}
 theorem prefix_runsA (np t w a d h pl : A) :
     let E := Source.extraAxiomsA (A := A)
     SubExecA registerDAG (fun _ => .halt) A tree (Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (Turing.Calculus.CGB2.RegisterLayout.registers np E.fourth (pairC A E.third (pairC A E.second (pairC A E.first (pairC A t w))))
+      (Turing.Calculus.CGB2.RegisterLayout.registers np (E.prepend (pairC A) t w).1 (E.prepend (pairC A) t w).2
         a d h (zeroA A) (zeroA A) pl) := by
   have ran := parsed_runsA hPA tokens_parsed np a d h pl ⟨t,w⟩
   rw [tokens_binding, Source.emitter_outputA hPA] at ran

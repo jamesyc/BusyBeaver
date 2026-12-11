@@ -12,63 +12,65 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open I0_387.Source
 open Turing.Calculus.TaggedExpressions
-open SymbolicFormula (Value)
+open Turing.Search.CounterExpressions
 
-def expression : Named → Value
+def expression : Named → (CounterExpr 9)
   | .truth => .number 0
-  | .imp a b => .tagged 0 (expression a) (expression b)
-  | .mem x y => .tagged 1 (.number x) (.number y)
-  | .all x a => .tagged 2 (.number x) (expression a)
-  | .eq x y => .tagged 3 (.number x) (.number y)
+  | .imp a b => .tagged 4 0 (expression a) (expression b)
+  | .mem x y => .tagged 4 1 (.number x) (.number y)
+  | .all x a => .tagged 4 2 (.number x) (expression a)
+  | .eq x y => .tagged 4 3 (.number x) (.number y)
 
 theorem expression_closed (p : Named) : (expression p).closed = true := by
-  induction p <;> simp_all [expression, Value.closed]
+  induction p <;> simp_all [expression, CounterExpr.closed]
 
 theorem tagged_eq (tag a b : Nat) :
-    Turing.Calculus.TaggedExpressions.taggedNat tag a b = I0_387.Source.taggedNat tag a b := rfl
+    Turing.Search.CounterExpressions.taggedNat 4 tag a b = I0_387.Source.taggedNat tag a b := rfl
 
 theorem expression_nat (p : Named) (s : Fin 9 → Nat) :
     (expression p).eval s = p.code nativeOps := by
-  induction p <;> simp_all only [expression, Value.eval, Named.code, nativeOps, tagged_eq, id_eq]
+  induction p <;> simp_all only [expression, CounterExpr.eval, Named.code, nativeOps, tagged_eq, id_eq]
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable def modelOps : NumericOps V := ⟨Nat.cast, modelTag 0, modelTag 1, modelTag 2, modelTag 3⟩
+noncomputable def modelOps : NumericOps V := ⟨Nat.cast, modelTag 4 0, modelTag 4 1, modelTag 4 2, modelTag 4 3⟩
 
 theorem expression_model (p : Named) (s : Fin 9 → V) :
-    ArithmeticValue.modelEval s (expression p) = p.code modelOps := by
-  induction p <;> simp_all only [expression, ArithmeticValue.modelEval, Named.code, modelOps]
+    CounterExpr.modelEval s (expression p) = p.code modelOps := by
+  induction p <;> simp_all only [expression, CounterExpr.modelEval, Named.code, modelOps]
 
 theorem code_cast (p : Named) : p.code (modelOps (V := V)) = ((p.code nativeOps : Nat) : V) := by
-  rw [← expression_model p (fun _ => 0), ArithmeticValue.eval_closed _ (expression_closed p), expression_nat]
+  rw [← expression_model p (fun _ => 0), CounterExpr.eval_closed _ (expression_closed p), expression_nat]
 
 def formulaGraph (p : Named) : 𝚺ᴬ₁.Semisentence 1 := Turing.Calculus.TaggedExpressions.closedGraph (expression p)
 
 theorem formulaGraph_eval (p : Named) (out : V) :
     (formulaGraph p).val.Evalb ![out] ↔ out = ((p.code nativeOps : Nat) : V) := by
-  rw [formulaGraph, Turing.Calculus.TaggedExpressions.closedGraph, ArithmeticValue.graphOn_eval,
+  rw [formulaGraph, Turing.Calculus.TaggedExpressions.closedGraph, CounterExpr.graphOn_eval,
     expression_model, code_cast]
   rfl
 
-def guardExpression (order : Bool) : Value :=
-  axGuard (NativeRules.constructors expressionCodes) order (.input 0) (.input 1) (.input 2)
+def guardExpression (order : Bool) : (CounterExpr 9) :=
+  axGuard (NativeRules.constructors (expressionCodes 4)) order (.input 0) (.input 1) (.input 2)
+
+def bundleSlots : Fin 10 → Fin 4 := ![0, 1, 2, 3, 1, 1, 1, 1, 1, 1]
 
 def guardGraph (order : Bool) : 𝚺ᴬ₁.Semisentence 4 :=
-  ArithmeticValue.graphOn (guardExpression order) Turing.Calculus.TaggedExpressions.bundleSlots
+  CounterExpr.graphOn (guardExpression order) bundleSlots
 
-private theorem guard_model (order : Bool) (s : Fin 9 → V) (a b c : Value) :
-    ArithmeticValue.modelEval s (axGuard (NativeRules.constructors expressionCodes) order a b c) =
-      axGuard (NativeRules.constructors modelCodes) order
-        (ArithmeticValue.modelEval s a) (ArithmeticValue.modelEval s b) (ArithmeticValue.modelEval s c) := by
+private theorem guard_model (order : Bool) (s : Fin 9 → V) (a b c : (CounterExpr 9)) :
+    CounterExpr.modelEval s (axGuard (NativeRules.constructors (expressionCodes 4)) order a b c) =
+      axGuard (NativeRules.constructors (modelCodes 4)) order
+        (CounterExpr.modelEval s a) (CounterExpr.modelEval s b) (CounterExpr.modelEval s c) := by
   cases order <;>
     simp only [axGuard, Bool.false_eq_true, ↓reduceIte, AX.oldBundle, AX.newBundle,
       AX.factors, AX.subset, AX.ex, AX.conj, AX.neg, NativeRules.constructors,
-      expressionCodes, modelCodes, ArithmeticValue.modelEval, Nat.cast_one]
+      expressionCodes, modelCodes, CounterExpr.modelEval, Nat.cast_one]
 
 theorem guardGraph_eval (order : Bool) (f a b c : V) :
     (guardGraph order).val.Evalb ![f,a,b,c] ↔
-      f = axGuard (NativeRules.constructors modelCodes) order a b c := by
-  rw [guardGraph, ArithmeticValue.graphOn_eval, guardExpression, guard_model]
+      f = axGuard (NativeRules.constructors (modelCodes 4)) order a b c := by
+  rw [guardGraph, CounterExpr.graphOn_eval, guardExpression, guard_model]
   rfl
 
 end I0_387Native.SymbolicCodes

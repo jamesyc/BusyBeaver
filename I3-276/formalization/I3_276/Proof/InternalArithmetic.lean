@@ -384,13 +384,13 @@ theorem haltingSentence_reads_clock : Turing.Theory.I3.ReadsOnOmega haltingSente
     (haltingSentence_represents.2 V E inhabited model env).trans (Clock.internal_halts_iff_arithmetic D)⟩
 
 theorem halting_is_sigma1 :
-    ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic p haltingSentence ∧
+    ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic.{0} p haltingSentence ∧
       ∀ env : Nat → Nat, p.natEval env ↔ HaltsFrom machine blank := by
   obtain ⟨p, scope, represents, means⟩ := haltingSentence_reads_clock.sigma_representation
     (Turing.ArithmeticMachine.haltsDef machine).sigma_prop
   exact ⟨p, scope, represents, fun env => (means env).trans (Turing.ArithmeticMachine.eval_blankHalting_iff_halts machine)⟩
 
-theorem halting_unprovable_of_nonhalting (soundness : ArithmeticSigma1Sound)
+theorem halting_unprovable_of_nonhalting (soundness : ArithmeticSigma1Sound.{0})
     (nonhalting : ¬HaltsFrom machine blank) : ¬ZFCI3Provable haltingSentence := by
   obtain ⟨p,scope,rep,meaning⟩ := halting_is_sigma1
   exact fun proof => nonhalting ((meaning _).mp (soundness p scope haltingSentence rep proof (fun _ => 0)))

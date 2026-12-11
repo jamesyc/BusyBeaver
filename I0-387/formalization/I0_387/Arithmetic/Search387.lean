@@ -37,7 +37,7 @@ theorem initial_command : AtCommand sourceNodes (7 : V) 0 (seedStore CalculusCon
   rw [←bank_command]
   exact actual
 
-theorem stops_iff : Stops (0 : V) ↔ (haltsDef I0_387.machine).val.Evalb (![] : Fin 0 → V) := by
+theorem stops_iff : Stops (0 : V) ↔ (haltsDef I0_387.offsetMachine).val.Evalb (![] : Fin 0 → V) := by
   rw [haltsDef_eval]
   constructor
   · rintro ⟨n,terminal⟩
@@ -48,7 +48,7 @@ theorem stops_iff : Stops (0 : V) ↔ (haltsDef I0_387.machine).val.Evalb (![] :
 /-- Concrete command execution, internal induction, and the literal startup
 supply all fields, without an assumption that model counters are standard. -/
 noncomputable def searchRuntime : Search.Runtime (V := V) CalculusConfig.revised
-    ((haltsDef I0_387.machine).val.Evalb (![] : Fin 0 → V)) where
+    ((haltsDef I0_387.offsetMachine).val.Evalb (![] : Fin 0 → V)) where
   At := AtCommand sourceNodes
   at_defined := command_defined sourceNodes
   first := 7

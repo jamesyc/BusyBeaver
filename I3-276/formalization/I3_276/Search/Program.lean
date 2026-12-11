@@ -6,7 +6,7 @@ public import Turing.Search.Compiler.SelectorPolicy
 
 namespace I3_276.Search
 
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 open I3_276.Calculus (pattern)
 
 /-- Continuation labels in the outer scheduler. -/

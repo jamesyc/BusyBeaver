@@ -35,67 +35,118 @@ def visitFrom (next : α → Option (List α)) : Nat → Nat → List α → Lis
     | none => .missingRow x seen rest (processed + 1)
     | some children => visitFrom next fuel (processed + 1) (x :: seen) (children ++ rest)
 
-/-- Fuel counts worklist removals, including duplicates already in `seen`.
-An empty frontier succeeds even at zero fuel. The counter records work performed
-by this call; `resume` preserves the previous counter when continuing a search. -/
-def visit (next : α → Option (List α)) (fuel : Nat) (seen pending : List α) : Result α :=
-  visitFrom next fuel 0 seen pending
+/-- Nodes whose rows have already been read. -/
+def Result.visited : Result α → List α
+  | .closed seen _ | .missingRow _ seen _ _ | .exhausted seen _ _ => seen
 
-/-- Inspect every reachable node, distinguishing fuel exhaustion from a missing row. -/
-def inspect (next : α → Option (List α)) (fuel : Nat) (start : α) : Result α :=
-  visit next fuel [] [start]
+/-- All unfinished work, including the row that failed to decode. -/
+def Result.pending : Result α → List α
+  | .closed _ _ => []
+  | .missingRow node _ rest _ => node :: rest
+  | .exhausted _ pending _ => pending
 
-/-- The Boolean projection is convenient for kernel-reducible certificates. -/
-def check (next : α → Option (List α)) (fuel : Nat) (start : α) : Bool :=
-  (inspect next fuel start).isClosed
+/-- Every edge from a visited node is either visited or still pending. -/
+def Ready (next : α → Option (List α)) (seen pending : List α) : Prop :=
+  ∀ x ∈ seen, ∃ cs, next x = some cs ∧ ∀ y ∈ cs, y ∈ seen ∨ y ∈ pending
 
-/-- Resume exactly the unfinished frontier after fuel exhaustion. A missing row
-can also be retried after adding its missing row. Previously visited rows are not
-read again, so the supplied decoder must agree on those rows; use `inspect` to
-check a different graph from the start. -/
-def resume (next : α → Option (List α)) (fuel : Nat) : Result α → Result α
-  | result@(.closed _ _) => result
-  | .missingRow node seen rest processed => visitFrom next fuel processed seen (node :: rest)
-  | .exhausted seen pending processed => visitFrom next fuel processed seen pending
-
-private theorem visit_closed {next : α → Option (List α)} {fuel processed : Nat} {seen pending : List α}
-    (ok : (visitFrom next fuel processed seen pending).isClosed = true)
-    (ready : ∀ x ∈ seen, ∃ cs, next x = some cs ∧ ∀ y ∈ cs, y ∈ seen ∨ y ∈ pending) :
-    ∃ nodes : List α, (∀ x ∈ nodes, ∃ cs, next x = some cs ∧ ∀ y ∈ cs, y ∈ nodes) ∧
-      ∀ x, x ∈ seen ∨ x ∈ pending → x ∈ nodes := by
+theorem visitFrom_valid {next : α → Option (List α)} {roots : List α}
+    {fuel processed : Nat} {seen pending : List α}
+    (ready : Ready next seen pending)
+    (contains : ∀ x ∈ roots, x ∈ seen ∨ x ∈ pending) :
+    Ready next (visitFrom next fuel processed seen pending).visited
+      (visitFrom next fuel processed seen pending).pending ∧
+    ∀ x ∈ roots, x ∈ (visitFrom next fuel processed seen pending).visited ∨
+      x ∈ (visitFrom next fuel processed seen pending).pending := by
   induction fuel generalizing processed seen pending with
   | zero =>
-    cases pending with
-    | nil => exact ⟨seen, by simpa using ready, by simp⟩
-    | cons => contradiction
+    cases pending <;> exact ⟨ready, contains⟩
   | succ fuel ih =>
     cases pending with
-    | nil => exact ⟨seen, by simpa using ready, by simp⟩
+    | nil => exact ⟨ready, contains⟩
     | cons x rest =>
       by_cases old : x ∈ seen
       · have keep (y : α) : y ∈ seen ∨ y ∈ x :: rest → y ∈ seen ∨ y ∈ rest := by
           simp only [List.mem_cons]; grind
-        obtain ⟨nodes, closed, incl⟩ := ih (by simpa [visitFrom, old] using ok)
-          (fun z hz => (ready z hz).imp fun _ ⟨row, edges⟩ => ⟨row, fun y hy => keep y (edges y hy)⟩)
-        exact ⟨nodes, closed, fun y h => incl y (keep y h)⟩
+        simp only [visitFrom, ite_eq_left old]
+        apply ih
+        · exact fun z hz => (ready z hz).imp fun _ ⟨row, edges⟩ =>
+            ⟨row, fun y hy => keep y (edges y hy)⟩
+        · exact fun y hy => keep y (contains y hy)
       · cases row : next x with
-        | none => simp [visitFrom, old, row, Result.isClosed] at ok
+        | none =>
+          simpa only [visitFrom, ite_eq_right old, row, Result.visited, Result.pending] using
+            And.intro ready contains
         | some cs =>
           have keep (y : α) : y ∈ seen ∨ y ∈ x :: rest → y ∈ x :: seen ∨ y ∈ cs ++ rest := by
             simp only [List.mem_cons, List.mem_append]; grind
-          obtain ⟨nodes, closed, incl⟩ := ih (by simpa [visitFrom, old, row, Result.isClosed] using ok) (by
-            intro z hz
+          simp only [visitFrom, ite_eq_right old, row]
+          apply ih
+          · intro z hz
             rcases List.mem_cons.mp hz with rfl | prev
             · exact ⟨cs, row, fun y hy => .inr (List.mem_append_left _ hy)⟩
             · obtain ⟨ns, eq, edges⟩ := ready z prev
-              exact ⟨ns, eq, fun y hy => keep y (edges y hy)⟩)
-          exact ⟨nodes, closed, fun y h => incl y (keep y h)⟩
+              exact ⟨ns, eq, fun y hy => keep y (edges y hy)⟩
+          · exact fun y hy => keep y (contains y hy)
+
+/-- A resumable exploration is tied to its decoder and initial roots. Its
+invariant prevents a caller-supplied visited list from bypassing unread rows. -/
+structure Exploration (next : α → Option (List α)) (roots : List α) where
+  result : Result α
+  ready : Ready next result.visited result.pending
+  contains : ∀ x ∈ roots, x ∈ result.visited ∨ x ∈ result.pending
+
+/-- Inspect a finite collection of roots. Fuel counts queue removals, including
+duplicates. Empty work succeeds even with zero fuel. -/
+def inspectMany (next : α → Option (List α)) (fuel : Nat) (roots : List α) :
+    Exploration next roots where
+  result := visitFrom next fuel 0 [] roots
+  ready := (visitFrom_valid (roots := roots) (by simp [Ready]) (by simp)).1
+  contains := (visitFrom_valid (roots := roots) (by simp [Ready]) (by simp)).2
+
+/-- Inspect every reachable node, distinguishing fuel exhaustion from a missing row. -/
+def inspect (next : α → Option (List α)) (fuel : Nat) (start : α) :
+    Exploration next [start] := inspectMany next fuel [start]
+
+/-- Continue the saved frontier using the same decoder and cumulative work count. -/
+def resume {next : α → Option (List α)} {roots : List α} (fuel : Nat)
+    (search : Exploration next roots) : Exploration next roots where
+  result := visitFrom next fuel search.result.processed search.result.visited search.result.pending
+  ready := (visitFrom_valid search.ready search.contains).1
+  contains := (visitFrom_valid search.ready search.contains).2
+
+/-- Change a partial decoder only after proving that every already visited row
+is unchanged. Unvisited and missing rows may be filled in freely. -/
+def Exploration.redecode {next replacement : α → Option (List α)} {roots : List α}
+    (search : Exploration next roots)
+    (agrees : ∀ x ∈ search.result.visited, replacement x = next x) :
+    Exploration replacement roots where
+  result := search.result
+  ready := by
+    intro x hx
+    obtain ⟨children, row, edges⟩ := search.ready x hx
+    exact ⟨children, (agrees x hx).trans row, edges⟩
+  contains := search.contains
+
+omit [DecidableEq α] in
+/-- Closure after any number of resumptions certifies the actual visited list. -/
+theorem Exploration.closed {next : α → Option (List α)} {roots : List α}
+    (search : Exploration next roots) (ok : search.result.isClosed = true) :
+    (∀ x ∈ search.result.visited, ∃ cs, next x = some cs ∧
+      ∀ y ∈ cs, y ∈ search.result.visited) ∧
+    ∀ x ∈ roots, x ∈ search.result.visited := by
+  have empty : search.result.pending = [] := by
+    cases h : search.result <;> simp_all [Result.isClosed, Result.pending]
+  simpa only [Ready, empty, List.not_mem_nil, or_false] using
+    And.intro search.ready search.contains
+
+/-- The Boolean projection is convenient for kernel-reducible closure checks. -/
+def check (next : α → Option (List α)) (fuel : Nat) (start : α) : Bool :=
+  (inspect next fuel start).result.isClosed
 
 /-- A successful check supplies a finite closed relation containing the initial node. -/
 theorem check_sound {next : α → Option (List α)} {fuel start} (ok : check next fuel start = true) :
     ∃ nodes : List α, (∀ x ∈ nodes, ∃ cs, next x = some cs ∧ ∀ y ∈ cs, y ∈ nodes) ∧ start ∈ nodes := by
-  change (visitFrom next fuel 0 [] [start]).isClosed = true at ok
-  obtain ⟨nodes, closed, incl⟩ := visit_closed ok (by simp)
-  exact ⟨nodes, closed, incl start (by simp)⟩
+  obtain ⟨closed, contains⟩ := (inspect next fuel start).closed ok
+  exact ⟨(inspect next fuel start).result.visited, closed, contains start (by simp)⟩
 
 end Turing.Verification.Worklist

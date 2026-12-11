@@ -28,8 +28,8 @@ private theorem graph_rows (x : Nat) (listed : x ∈ [0, 1, 2]) :
 example : check graph (1 + [0, 1, 2].length * 2) 0 = true :=
   check_complete [0, 1, 2] 2 (by simp) graph_rows (by decide)
 
-example : inspect graph 6 0 = .exhausted [2, 1, 0] [1] 6 := by decide
-example : inspect graph 7 0 = .closed [2, 1, 0] 7 := by decide
+example : (inspect graph 6 0).result = .exhausted [2, 1, 0] [1] 6 := by decide
+example : (inspect graph 7 0).result = .closed [2, 1, 0] 7 := by decide
 example : graph 10 = none := rfl
 
 -- Supplied node lists may contain duplicates, and extra fuel is allowed.

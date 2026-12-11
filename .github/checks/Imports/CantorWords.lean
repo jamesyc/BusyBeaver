@@ -2,7 +2,7 @@ module
 import Turing.Encoding.Words.Cantor
 
 set_option warningAsError true in
-assert_not_imported Turing.Rewriting Turing.Search.Scheduler Turing.Equations
+assert_not_imported Turing.Rewriting Turing.Search.Scheduler Turing.Calculus.RelationEquations
 
 -- Four tokens exercise the representation boundary without evaluating a long proof word.
 example : (Turing.Encoding.Words.Cantor.encodeTokens (List.replicate 4 ⟨0, 0⟩) 0).log2 + 1 = 38 := by

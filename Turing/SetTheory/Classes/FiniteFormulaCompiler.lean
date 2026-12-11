@@ -52,18 +52,18 @@ private theorem extend_slot {arity next : Nat} (positive : 0 < arity) (room : ne
 private theorem evaluation_slot {V : Type} {arity next : Nat}
     (positive : 0 < arity) (room : next < arity) {slots : Nat → Fin arity}
     (assigned : ∀ i, (slots i).val < next) (env : Fin arity → V) (x : V) :
-    LocalFormula.bindValue env ⟨next % arity, Nat.mod_lt _ positive⟩ x ∘
+    Turing.Store.set env ⟨next % arity, Nat.mod_lt _ positive⟩ x ∘
       Membership.pushValue slots ⟨next % arity, Nat.mod_lt _ positive⟩ =
         Membership.pushValue (env ∘ slots) x := by
   funext i
   cases i with
-  | zero => simp [Membership.pushValue, LocalFormula.bindValue]
+  | zero => simp [Membership.pushValue, Turing.Store.set]
   | succ i =>
     have distinct : slots i ≠ ⟨next % arity, Nat.mod_lt _ positive⟩ := by
       intro same
       have h := congrArg Fin.val same
       exact (Nat.ne_of_lt (assigned i)) (h.trans (Nat.mod_eq_of_lt room))
-    simp [Membership.pushValue, LocalFormula.bindValue, distinct]
+    simp [Membership.pushValue, Turing.Store.set, distinct]
 
 theorem eval_toLocal {V : Type} (E : V → V → Prop) (domain : V → Prop) {arity : Nat}
     (positive : 0 < arity) (p : Formula) (next : Nat) (slots : Nat → Fin arity)
@@ -177,7 +177,7 @@ end Turing.Logic.Membership.Formula
 
 namespace Turing.SquareRepresentation.SquareContext
 
-open Turing.Equations Turing.Logic Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Logic Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
 

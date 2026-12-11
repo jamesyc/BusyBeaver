@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Compiler.Source (dec continue_ coded_decrement_positive coded_decrement_zero coded_continue)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords (cons tail emitVector)
@@ -196,7 +196,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {count : Nat} [RegisterLayout (Fin count)]
 
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.ArithmeticMachine (pushBit_split pushBit divIn)
 open Turing.ArithmeticMachine.SourceWords (cons tail emitVector)
 open Turing.ArithmeticMachine.SourceCantor

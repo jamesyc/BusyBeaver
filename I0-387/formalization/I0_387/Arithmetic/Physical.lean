@@ -14,8 +14,8 @@ noncomputable def rightWord (gap : V) (vs : List V) := ones gap (z (z (file vs 0
 noncomputable def fullFrame (a : Nat) (gap l : V) (vs : List V) : V :=
   modelWindow (boundary a) l (rightWord gap vs)
 
-def PositiveRun (c d : V) := ∃ n : V, 0 < n ∧ trace I0_387.machine n c = d
-def Stops (c : V) := ∃ n : V, Terminal I0_387.machine (trace I0_387.machine n c)
+def PositiveRun (c d : V) := ∃ n : V, 0 < n ∧ trace I0_387.offsetMachine n c = d
+def Stops (c : V) := ∃ n : V, Terminal I0_387.offsetMachine (trace I0_387.offsetMachine n c)
 
 inductive ActionSound (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (a : Nat) : Dispatch → Prop
   | pure {b} (exec : ∀ (gap l : V) (vs : List V), PositiveRun (fullFrame a gap l vs) (fullFrame b gap l vs)) :
@@ -62,7 +62,7 @@ private theorem gate_run {a q reader b : Nat} {gap gap' l : V} {cells : List Boo
   refine ⟨n+m+j,lt_of_lt_of_le hn (by simp),?_⟩
   unfold fullFrame
   rw [trace_add,trace_add,first]
-  change trace I0_387.machine j (trace I0_387.machine m
+  change trace I0_387.offsetMachine j (trace I0_387.offsetMachine m
     (away q (rightWord gap vs) (o (cells.foldr modelPush l)))) = _
   rw [mid]
   exact finish

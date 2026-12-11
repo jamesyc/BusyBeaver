@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.TrialMark
 public import I3_276.Search.RowResult
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
 open Turing.Equational.SearchProgram (Scheduler TrialHeader TrieInput)
 open Enumeration (trial)
 

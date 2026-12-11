@@ -1,27 +1,17 @@
 module
-public import Turing.SetTheory.MembershipEndEmbedding
+public import Turing.SetTheory.MembershipEndEmbedding.Foundation
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 
 /-! A membership end embedding transports pairs, products and set-coded functions. -/
 @[expose] public section
 namespace Turing.SetTheory.MembershipEndEmbedding
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
+variable {V : Type u} {W : Type v} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧]
+variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] (j : MembershipEndEmbedding V W)
 local notation "f" => j.toEmbedding
 
-theorem map_insert (a b : V) : f (insert a b) = insert (f a) (f b) := by
-  apply mem_ext_iff.mpr
-  intro z
-  rw [j.mem_image_iff,mem_insert,j.mem_image_iff]
-  constructor
-  · rintro ⟨t,ht,rfl⟩
-    rcases mem_insert.mp ht with rfl | h
-    · exact .inl rfl
-    · exact .inr ⟨_,h,rfl⟩
-  · rintro (rfl | ⟨t,ht,rfl⟩)
-    · exact ⟨_,by simp,rfl⟩
-    · exact ⟨_,mem_insert.mpr (.inr ht),rfl⟩
+theorem map_insert (a b : V) : f (insert a b) = insert (f a) (f b) :=
+  mem_ext_iff.mpr fun z => (j.image_insert_of a b (insert a b) (fun _ => mem_insert) z).trans mem_insert.symm
 
 theorem map_singleton (a : V) : f ({a} : V) = ({f a} : W) := by
   apply mem_ext_iff.mpr
@@ -30,6 +20,8 @@ theorem map_singleton (a : V) : f ({a} : V) = ({f a} : W) := by
 
 theorem map_pair (a b : V) : f ({a,b} : V) = ({f a,f b} : W) := by
   rw [j.map_insert,j.map_singleton]
+
+variable [V↓[ℒₛₑₜ] ⊧* 𝗭] [W↓[ℒₛₑₜ] ⊧* 𝗭]
 
 theorem map_kpair (a b : V) : f (⟨a,b⟩ₖ : V) = (⟨f a,f b⟩ₖ : W) := by
   simp only [kpair,j.map_pair,j.map_singleton]
@@ -71,11 +63,6 @@ theorem map_product (A B : V) : f (A ×ˢ B) = f A ×ˢ f B := by
     obtain ⟨u,hu,rfl⟩ := (j.mem_image_iff a A).mp ha
     obtain ⟨v,hv,rfl⟩ := (j.mem_image_iff b B).mp hb
     exact (j.map_kpair u v) ▸ (j.mem_iff _ _).mpr (kpair_mem_iff.mpr ⟨hu,hv⟩)
-
-theorem map_subset {a b : V} (sub : a ⊆ b) : j.toEmbedding a ⊆ j.toEmbedding b := by
-  intro z hz
-  obtain ⟨x,hx,rfl⟩ := (j.mem_image z a).mp hz
-  exact (j.mem_iff x b).mpr (sub _ hx)
 
 /-- Set-coded restrictions commute with a membership end embedding. -/
 theorem map_restriction {g B D : V} (fn : g ∈ B ^ D) (i : V) : f (g ↾ i) = (SetTheory.restrict (f g) (f i)) := by

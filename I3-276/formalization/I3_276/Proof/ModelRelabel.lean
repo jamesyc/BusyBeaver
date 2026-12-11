@@ -10,7 +10,7 @@ open Turing
 
 namespace I3_276.ModelRelabel
 
-open Turing.Equations Turing.Equational.SearchProgram
+open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -118,12 +118,12 @@ theorem mapped_get (v : M) (i : Fin 4) :
   have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
   rcases cases with rfl | rfl | rfl | rfl <;> simp [mappedValues,three,nth_adjoin_succ]
 
-theorem word_template (v : M) (p : Turing.Equations.Guarded.Templates.Pattern) :
+theorem word_template (v : M) (p : Turing.Calculus.RelationEquations.Guarded.Templates.Pattern) :
     word (modelTemplate v p) = modelTemplate (mappedValues v) (Calculus.pattern p) := by
   induction p with
-  | capture i => simp [modelTemplate,Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,mapped_get]
-  | constant k => simp [modelTemplate,Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,word_app]
-  | unary k p ih => simp [Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,modelTemplate,word_app,ih]
-  | binary k p q ihp ihq => simp [Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,modelTemplate,word_app,ihp,ihq]
+  | capture i => simp [modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,mapped_get]
+  | constant k => simp [modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,word_app]
+  | unary k p ih => simp [Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ih]
+  | binary k p q ihp ihq => simp [Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ihp,ihq]
 
 end I3_276.ModelRelabel

@@ -5,7 +5,6 @@ public import Turing.Logic.Membership
 
 namespace Turing.Calculus.CGB2.Semantics
 open Turing.Logic.Membership
-open Turing.Calculus.CGB2.Primitive (updateEnv)
 
 variable {V : Type u} {mem : V → V → Prop}
 
@@ -44,23 +43,23 @@ private theorem interpret_named (n : Nat) (ρ : Nat → Nat) (p : Turing.Logic.M
       cases i with
       | zero => change 2*n+3 ≠ 2*k+3; omega
       | succ j => exact fresh k j (by omega)
-    have hv (x : V) : (updateEnv v (2*n+3) x) ∘ pushValue ρ (2*n+3) =
+    have hv (x : V) : (Turing.Store.set v (2*n+3) x) ∘ pushValue ρ (2*n+3) =
         pushValue (v ∘ ρ) x := by
       funext i
       cases i with
-      | zero => simp [updateEnv, pushValue]
-      | succ j => simp [updateEnv, pushValue, fresh n j (by omega)]
+      | zero => simp [Turing.Store.set, pushValue]
+      | succ j => simp [Turing.Store.set, pushValue, fresh n j (by omega)]
     first
     | change (∀ x, _) ↔ ∀ x, _
       apply forall_congr'
       intro x
-      simpa only [hv] using ih _ _ hf (updateEnv v (2*n+3) x)
+      simpa only [hv] using ih _ _ hf (Turing.Store.set v (2*n+3) x)
     | change (¬∀ x, ¬_) ↔ ∃ x, _
       rw [Classical.not_forall]
       apply exists_congr
       intro x
       simp only [Classical.not_not]
-      simpa only [hv] using ih _ _ hf (updateEnv v (2*n+3) x)
+      simpa only [hv] using ih _ _ hf (Turing.Store.set v (2*n+3) x)
 
 private def slot : Nat → Nat
   | 0 => 1

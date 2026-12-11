@@ -2,7 +2,7 @@
 Copyright (c) 2026 Google LLC. Released under Apache 2.0; see Turing/NOTICE.md.
 -/
 module
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 public import Turing.Arithmetic.Definability.FiniteLists
 public import Turing.RegisterMachine.ModelArithmetic
 
@@ -15,15 +15,14 @@ set_option maxHeartbeats 4000000
 namespace Turing.RegisterMachine.ModelReachability
 open FirstOrder FirstOrder.Language
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 
 section RMReachesDefinability
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 omit hPA in
-noncomputable def iterSndA (A : Type) [L_arith.Structure A] : ℕ → A → A
+noncomputable def iterSndA (A : Type*) [L_arith.Structure A] : ℕ → A → A
   | 0, z => z
   | n + 1, z => iterSndA A n (cSndA A z)
 
@@ -91,7 +90,7 @@ theorem pa_definable1_exists_encodeRMState {R P : ℕ} :
     Definable1.eq_const_right ((pa_definableFun1_iterSndA hPA R).comp (pa_definableFun1_cSnd hPA))
   exact hpc.and hsnd
 
-theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : RMProg R P) :
+theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) :
     Definable2 A (ArithRMStepCode A prog) := by
   let r1 : Fin R → A → A := fun i u => unpackFinA A R (cSndA A u) i
   have hr1 : ∀ i : Fin R, DefinableFun1 A (r1 i) := fun i =>
@@ -170,7 +169,7 @@ theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : RMProg R P) :
       | inc k nxt =>
         simp only [hpi] at hbr
         rcases hbr with ⟨hpc2, hk, hother⟩
-        let s₂ : ArithRMState A R P := ⟨nxt, fun i => if i = k then succA A (r1 k u₁) else r1 i u₁⟩
+        let s₂ : ArithRMState A R P := ⟨nxt, Turing.Store.set (fun i => r1 i u₁) k (succA A (r1 k u₁))⟩
         have hu2 : u₂ = encodeRMStateA A s₂ := by
           have hrf : (fun i => r1 i u₂) = s₂.regs := by
             funext i
@@ -190,7 +189,7 @@ theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : RMProg R P) :
             rw [← hpc2, ← hrf, ← hpack2, pa_cPair_cUnpair hPA]
           refine ⟨s₁, s₂, hu1, hu2, ?_⟩
           dsimp only [ArithRMStep, s₁, s₂]; rw [hpi]; exact Or.inl ⟨hz, rfl⟩
-        · let s₂ : ArithRMState A R P := ⟨nzNxt, fun i => if i = k then r1 k u₂ else r1 i u₁⟩
+        · let s₂ : ArithRMState A R P := ⟨nzNxt, Turing.Store.set (fun i => r1 i u₁) k (r1 k u₂)⟩
           have hu2 : u₂ = encodeRMStateA A s₂ := by
             have hrf : (fun i => r1 i u₂) = s₂.regs := by
               funext i
@@ -255,12 +254,12 @@ theorem pa_definableFun1_cPairA_f {f g : A → A}
   DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf hg
 
 omit hPA in
-def ArithRMReachesExistsCode (A : Type) [L_arith.Structure A] {R P : ℕ}
-    (prog : RMProg R P) (u₁ u₂ : A) : Prop :=
+def ArithRMReachesExistsCode (A : Type*) [L_arith.Structure A] {R P : ℕ}
+    (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) (u₁ u₂ : A) : Prop :=
   ∃ (s₁ s₂ : ArithRMState A R P) (len a b : A),
     u₁ = encodeRMStateA A s₁ ∧ u₂ = encodeRMStateA A s₂ ∧ ArithRMReaches A prog len a b s₁ s₂
 
-theorem pa_definable2_arithRMReachesExists {R P : ℕ} (prog : RMProg R P) :
+theorem pa_definable2_arithRMReachesExists {R P : ℕ} (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) :
     Definable2 A (ArithRMReachesExistsCode A prog) := by
   let fk : A → A := fun w => cFstA A (cSndA A w)
   let fa : A → A := fun w => cFstA A (cSndA A (cSndA A w))
@@ -339,18 +338,17 @@ theorem pa_definable2_arithRMReachesExists {R P : ℕ} (prog : RMProg R P) :
 end RMReachesDefinability
 
 /-- Transport arithmetic registers across an equivalence, retaining the control label. -/
-def permuteState {A : Type} {R S P : Nat} (e : Fin R ≃ Fin S)
+def permuteState {A : Type*} {R S P : Nat} (e : Fin R ≃ Fin S)
     (s : ArithRMState A R P) : ArithRMState A S P :=
   ⟨s.pc, s.regs ∘ e.symm⟩
 
-private theorem permute_update {A : Type} {R S : Nat} (e : Fin R ≃ Fin S)
+private theorem permute_update {A : Type*} {R S : Nat} (e : Fin R ≃ Fin S)
     (regs : Fin R → A) (r : Fin R) (v : A) :
-    (fun i => if i = r then v else regs i) ∘ e.symm =
-      fun i => if i = e r then v else (regs ∘ e.symm) i := by
-  funext i
-  simp only [Function.comp_apply, Equiv.symm_apply_eq]
+    Turing.Store.set regs r v ∘ e.symm =
+      Turing.Store.set (regs ∘ e.symm) (e r) v :=
+  Turing.Store.set_comp regs e.symm r (e r) v (fun _ => e.symm_apply_eq)
 
-theorem permute_arithmetic_step {A : Type} [L_arith.Structure A] {R S P : Nat}
+theorem permute_arithmetic_step {A : Type*} [L_arith.Structure A] {R S P : Nat}
     (e : Fin R ≃ Fin S) (p : Program (Fin R) (Fin P))
     {s t : ArithRMState A R P}
     (edge : ArithRMStep A p s t) :

@@ -68,6 +68,18 @@ variable (V) in
 class GateHull : Prop where
   hull : ∀ R : V → V → Prop, (ℒₛₑₜ-relation R) → ∀ u₀ v₀ : V, ∃ C, IsHull R u₀ v₀ C
 
+/-- Pointed hulls supply an unpointed hull without choosing a witness in
+every fiber. A single initial witness suffices when the fiber is inhabited. -/
+theorem GateHull.witnessHull [GateHull V] (R : V → V → Prop)
+    (definable : ℒₛₑₜ-relation R) (u : V) : ∃ C, WitnessHull R u C := by
+  classical
+  by_cases h : ∃ v, R u v
+  · obtain ⟨v, hv⟩ := h
+    obtain ⟨C, start, closed⟩ := GateHull.hull R definable u v
+    exact ⟨C, fun _ => ⟨v, start hv, hv⟩, closed⟩
+  · obtain ⟨C, _, closed⟩ := GateHull.hull R definable u u
+    exact ⟨C, fun w => (h w).elim, closed⟩
+
 /-- Unpointed hulls suffice for pointed hulls by keeping a preferred target
 wherever it is a witness. -/
 theorem GateHull.ofWitnessHulls

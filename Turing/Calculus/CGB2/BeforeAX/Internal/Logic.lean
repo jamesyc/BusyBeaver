@@ -11,10 +11,10 @@ open Turing.Arithmetic.Model
 section NamedArithmetic
 variable {M : Type} [PAStructure M] [PAModel M]
 
-/-- The actual four-axiom proof-word compiler interprets the internal Hilbert
+/-- The finite-prefix proof-word compiler interprets the internal Hilbert
 calculus in its unswapped code convention. -/
 noncomputable def proofExtension (E : ExtraAxioms (PAM M))
-    (reset : E.first ≠ cISwA (PAM M) E.second (zeroA (PAM M))) : Turing.Calculus.CGB2.Proof.Logic.Extension M where
+    (reset : Reset E) : Turing.Calculus.CGB2.Proof.Logic.Extension M where
   Prov p := Compiles E (swA (PAM M) pam_models_PA p)
   base := compiles_proof pam_models_PA reset
   mp first second := compiles_mp pam_models_PA reset
@@ -24,12 +24,12 @@ noncomputable def proofExtension (E : ExtraAxioms (PAM M))
       compiles_gen pam_models_PA reset (swA (PAM M) pam_models_PA x) previous
 
 theorem proofExtension_defined (E : ExtraAxioms (PAM M))
-    (reset : E.first ≠ cISwA (PAM M) E.second (zeroA (PAM M))) :
+    (reset : Reset E) :
     Definable1 (PAM M) (proofExtension E reset).Prov :=
   (compiles_defined pam_models_PA).comp_fun (pa_definableFun1_swA pam_models_PA)
 
 theorem proofExtension_refutation (E : ExtraAxioms (PAM M))
-    (reset : E.first ≠ cISwA (PAM M) E.second (zeroA (PAM M)))
+    (reset : Reset E)
     (proof : (proofExtension E reset).Prov (cFA (PAM M))) :
     Compiles E (ofNatA (PAM M) 1) := by
   have contradiction := (proofExtension E reset).mp
@@ -48,7 +48,7 @@ local instance : PAModel V := model
 /-- The same predicate is first-order definable in Foundation arithmetic,
 so its use in Foundation's nonstandard proof induction is justified. -/
 theorem proofExtension_raw_defined (E : ExtraAxioms (PAM V))
-    (reset : E.first ≠ cISwA (PAM V) E.second (zeroA (PAM V))) :
+    (reset : Reset E) :
     ℒₒᵣ-predicate (fun x : V => (proofExtension E reset).Prov ⟨x⟩) :=
   definable1_raw (proofExtension_defined E reset)
 

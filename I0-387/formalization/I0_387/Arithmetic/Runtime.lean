@@ -1,7 +1,6 @@
 module
 public import I0_387.Arithmetic.Physical
 
-open Turing.RegisterMachine (write)
 
 /-! Each decoded observable instruction advances the actual model trace and
 updates precisely one logical register. The representation has nine active
@@ -22,7 +21,7 @@ private theorem split_at {slots : List Nat} (unique : slots.Nodup) {i : Nat}
     (hi : i < slots.length) (s : Store V) :
     ∃ pre post : List V, pre.length = i ∧
       slots.map s = pre ++ s slots[i] :: post ∧
-      ∀ v, slots.map (write s slots[i] v) = pre ++ v :: post := by
+      ∀ v, slots.map (Turing.Store.set s slots[i] v) = pre ++ v :: post := by
   induction slots generalizing i with
   | nil => contradiction
   | cons a tail ih =>
@@ -32,11 +31,11 @@ private theorem split_at {slots : List Nat} (unique : slots.Nodup) {i : Nat}
       refine ⟨[],tail.map s,rfl,rfl,fun v => ?_⟩
       simp only [List.getElem_cons_zero,List.map_cons,List.nil_append]
       congr 1
-      · simp [write]
+      · simp [Turing.Store.set]
       · apply List.map_congr_left
         intro j hj
         have ne : j ≠ a := fun eq => fresh (eq ▸ hj)
-        simp [write, ne]
+        simp [Turing.Store.set, ne]
     | succ i =>
       have inner : i < tail.length := by simpa using hi
       obtain ⟨pre,post,len,old,new⟩ := ih tailOK inner
@@ -44,13 +43,13 @@ private theorem split_at {slots : List Nat} (unique : slots.Nodup) {i : Nat}
       · simp only [List.map_cons, List.getElem_cons_succ, List.cons_append, old]
       · intro v
         have neq : a ≠ tail[i] := fun eq => fresh (eq ▸ List.getElem_mem inner)
-        simp [List.map_cons,write,neq] at *
+        simp [List.map_cons,Turing.Store.set,neq] at *
         exact new v
 
 theorem split_layout {i : Nat} (hi : i < 9) (s : Store V) :
     ∃ pre post : List V, pre.length = i ∧
       layout s = pre ++ s (logicalSlot.getD i 9) :: post ∧
-      ∀ v, layout (write s (logicalSlot.getD i 9) v) = pre ++ v :: post := by
+      ∀ v, layout (Turing.Store.set s (logicalSlot.getD i 9) v) = pre ++ v :: post := by
   have bound : i < logicalSlot.length := hi
   have atSlot : logicalSlot.getD i 9 = logicalSlot[i] := by simp [List.getD,bound]
   rw [atSlot]
@@ -60,8 +59,8 @@ noncomputable def nextState (op : Instr Nat Nat) (s : Store V) : Option (Nat × 
   classical
   exact match op with
   | .halt => none
-  | .inc i a => some (a,write s i (s i+1))
-  | .dec i b a => if s i = 0 then some (b,s) else some (a,write s i (s i-1))
+  | .inc i a => some (a,Turing.Store.set s i (s i+1))
+  | .dec i b a => if s i = 0 then some (b,s) else some (a,Turing.Store.set s i (s i-1))
 
 def represents (a : Nat) (s : Store V) (c : V) : Prop :=
   ∃ gap l, c = fullFrame a gap l (layout s)
@@ -69,7 +68,7 @@ def represents (a : Nat) (s : Store V) (c : V) : Prop :=
 def DecodedAction (s : Store V) (c : V) (op : Instr Nat Nat) : Prop :=
   match nextState op s with
   | none => Stops c
-  | some (b,t) => ∃ n d, 0 < n ∧ trace I0_387.machine n c = d ∧ represents b t d
+  | some (b,t) => ∃ n d, 0 < n ∧ trace I0_387.offsetMachine n c = d ∧ represents b t d
 
 private theorem sound_observable {a op} (ok : ActionSound (V := V) a (.observe op))
     (s : Store V) (gap l : V) :

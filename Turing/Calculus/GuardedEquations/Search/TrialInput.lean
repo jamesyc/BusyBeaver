@@ -6,7 +6,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
 
 structure TrialHeader where

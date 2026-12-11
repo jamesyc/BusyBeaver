@@ -2,7 +2,6 @@ module
 public import I0_387.Arithmetic.Stack
 public import I0_387.Arithmetic.Relocate
 
-open Turing.RegisterMachine (write)
 
 @[expose] public section
 
@@ -107,7 +106,7 @@ theorem At.extra {nodes : List (Nat × Nat)}
   cases nextAt
   apply finish
   have firstRow : sourceStep extraEntry = some (.inc 4 (base+64)) := by decide +kernel
-  have update : write (snapshot baseStore bottom (⟨0,0,0,tail⟩ : Values V)) 4
+  have update : Turing.Store.set (snapshot baseStore bottom (⟨0,0,0,tail⟩ : Values V)) 4
       ((snapshot baseStore bottom (⟨0,0,0,tail⟩ : Values V)) 4+1) =
       snapshot baseStore bottom ⟨1,0,0,tail⟩ := by
     simpa only [I0_387.Source.CounterMacros.Glyph.atoms,List.foldl_cons,List.foldl_nil,

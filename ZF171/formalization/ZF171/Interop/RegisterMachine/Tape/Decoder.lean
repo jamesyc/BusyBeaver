@@ -295,7 +295,7 @@ private theorem reaches_frame {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N 
     (hw.frame_active sitePath base tail finish), finish⟩
 
 private theorem write_eq_updateReg {R : Nat} (regs : Fin R → Nat) (reg : Fin R) (value : Nat) :
-    Turing.RegisterMachine.write regs reg value = updateReg regs reg value := rfl
+    Turing.Store.set regs reg value = updateReg regs reg value := rfl
 
 /-- Soundness of the concrete gate and tape routines. -/
 theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
@@ -328,7 +328,7 @@ theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
       ∃ k, 0 < k ∧ hw.Rep sitePath base ρ
         (match st.regs kReg with
          | 0 => ⟨zNxt, st.regs⟩
-         | r + 1 => ⟨nzNxt, Turing.RegisterMachine.write st.regs kReg r⟩)
+         | r + 1 => ⟨nzNxt, Turing.Store.set st.regs kReg r⟩)
         (M.steps k (hw.frameZConfig sitePath base ρ st.pc st.regs n).toConfig) := by
     change hw.checkTreeSite M f (fun _ => (.decNZ kReg zNxt nzNxt)) sitePath st.pc = true at hsc
     rw [checkTreeSite_eq] at hsc
@@ -1088,7 +1088,7 @@ theorem haltsFrom_iff_halts_live {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW
   have simulation := (hw.decoderChecks M f sitePath).segmentSimulation prog live checked
     (hw.decoder_sound M f sitePath base ρ hhw)
   rw [haltsFrom_iff_partial M _ (hw.frame_active sitePath base ρ frame),
-    simulation.halts_iff ⟨hstart, frame⟩, Turing.Machine.Simulation.Terminates.iff_halts]
+    simulation.halts_iff ⟨hstart, frame⟩]
 
 end LeftShiftArithHW
 

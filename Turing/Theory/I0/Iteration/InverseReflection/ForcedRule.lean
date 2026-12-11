@@ -1,6 +1,6 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.ForcedDecode
-import all Turing.SetTheory.Forcing.CheckEmbedding
+public import Turing.SetTheory.Forcing.CheckEmbedding
 
 public section
 

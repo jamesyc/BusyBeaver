@@ -73,7 +73,7 @@ include verifiedAt in
 /-- The literal blank run and the native register program halt together. -/
 theorem graph_blank_halting_iff_of : HaltsFrom machine blank ↔ Terminates step start := by
   apply scheduler_halting_iff.trans
-  simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
+  simpa only [Terminates.iff_halts, HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
     (simulation verifiedAt).halts_iff (s := start) (c := schedulerFrame) ⟨by decide, 134, rfl⟩
 
 end I3_276.VM.Decoder

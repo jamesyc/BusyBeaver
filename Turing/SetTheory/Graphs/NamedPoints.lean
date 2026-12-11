@@ -4,7 +4,7 @@ public import Turing.SetTheory.Square
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 variable {A Point : Type} {M : Algebra A}
 

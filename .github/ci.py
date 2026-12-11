@@ -6,6 +6,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "checks"))
+from library_graph import imports as source_imports
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = Path("Vendor")
@@ -41,9 +45,10 @@ def route(paths):
     broad = paths is None
     core = bridge = bridge_fixture = ownership = False
     fixture_dir = ROOT / CHECKS
-    public_fixtures = {p.relative_to(ROOT) for pattern in ("Imports/*.lean", "*.lean")
+    public_fixtures = {p.relative_to(ROOT) for pattern in ("Imports/*.lean", "Consumers/*.lean", "*.lean")
                        for p in fixture_dir.glob(pattern)}
-    public_fixtures -= {CHECKS / "CryptidsRegister.lean", CHECKS / "NamespaceOwnership.lean"}
+    public_fixtures -= {CHECKS / "CryptidsRegister.lean", CHECKS / "NamespaceOwnership.lean",
+                        CHECKS / "ModuleContracts.lean"}
     fixtures = set()
     machines = set()
     for path in paths or ():
@@ -156,13 +161,13 @@ def fetch_mathlib(project):
     if "machine" in groups:
         roots.append(Path(project.parts[0]))
     modules = set()
-    imports = re.compile(r"^(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?(Mathlib(?:\.\w+)*)(?=\s|$)", re.M)
     for root in roots:
         for directory, children, files in os.walk(ROOT / root):
             children[:] = [c for c in children if not c.startswith(".")]
             for filename in files:
                 if filename.endswith(".lean"):
-                    modules.update(imports.findall((Path(directory) / filename).read_text()))
+                    modules.update(module for module in source_imports((Path(directory) / filename).read_text())
+                                   if module == "Mathlib" or module.startswith("Mathlib."))
     if modules:
         subprocess.run(["lake", "exe", "cache", "get", *sorted(modules)], cwd=ROOT / project, check=True)
 

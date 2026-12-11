@@ -1,12 +1,12 @@
 module
-public import Turing.Equations.RecoveredInfinity
+public import Turing.Calculus.RelationEquations.RecoveredInfinity
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.SquareRepresentation.NamedModel
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 

@@ -26,16 +26,24 @@ theorem pairC_defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFu
     DefinableFun1 A (fun x => pairC A (f x) (g x)) :=
   DefinableFun1.app2 (pa_definableFun2_pairC hPA) hf hg
 
+theorem stack_defined (xs : List A) {f : A → A} (hf : DefinableFun1 A f) :
+    DefinableFun1 A (fun z => xs.foldr (pairC A) (f z)) := by
+  induction xs with
+  | nil => exact hf
+  | cons p ps ih => exact pairC_defined hPA (DefinableFun1.const p) ih
+
 theorem prepend_defined (E : ExtraAxioms A) {f : A → A} (hf : DefinableFun1 A f) :
     DefinableFun1 A (fun z => encodeCMemA A (prepend E (decodeCMemA A (f z)))) := by
-  simp only [encodeCMemA, prepend, decodeCMemA, pa_cPair_cUnpair hPA]
-  exact pair_defined hPA (DefinableFun1.const E.fourth)
-    (pair_defined hPA
-      (pairC_defined hPA (DefinableFun1.const E.third)
-        (pairC_defined hPA (DefinableFun1.const E.second)
-          (pairC_defined hPA (DefinableFun1.const E.first)
-            (pairC_defined hPA (fst_defined hPA hf) (fst_defined hPA (snd_defined hPA hf))))))
-      (snd_defined hPA (snd_defined hPA hf)))
+  rcases E with ⟨entries⟩
+  cases entries with
+  | nil => simpa only [prepend, ExtraAxioms.prepend, pa_encodeCMemA_decode hPA] using hf
+  | cons p ps =>
+    simp only [encodeCMemA, prepend, ExtraAxioms.prepend, decodeCMemA, pa_cPair_cUnpair hPA]
+    exact pair_defined hPA (DefinableFun1.const p)
+      (pair_defined hPA
+        (stack_defined hPA ps
+          (pairC_defined hPA (fst_defined hPA hf) (fst_defined hPA (snd_defined hPA hf))))
+        (snd_defined hPA (snd_defined hPA hf)))
 
 omit hPA in
 open Classical in

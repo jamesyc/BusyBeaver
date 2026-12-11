@@ -5,7 +5,7 @@ public import Turing.SetTheory.Membership.Formulas
 
 namespace Turing.SquareRepresentation.SquareContext
 
-open Turing.Equations Turing.SetTheory.Membership
+open Turing.Calculus.RelationEquations Turing.SetTheory.Membership
 
 theorem pureSchemas {A V : Type} {M : Algebra A} (N : SquareContext M V) :
     Schemas N.mem (PureBinary N.mem) := by

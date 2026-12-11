@@ -45,19 +45,19 @@ private theorem selectRegister {c : List Nat} (hc : Selector c) (pre : List Nat)
 private theorem dest (w d : Bool) (t : Nat) : push w (push d t) / 4 = t := by
   rw [show 4 = 2*2 by decide, ← Nat.div_div_eq_div_mul, pop_push, pop_push]
 
-@[local simp] private theorem rows93 (b : Bool) : row machine 93 b =
+@[local simp] private theorem rows93 (b : Bool) : row offsetMachine 93 b =
     if b then push true (push true 93) + 1 else push true (push true 108) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows108 (b : Bool) : row machine 108 b =
+@[local simp] private theorem rows108 (b : Bool) : row offsetMachine 108 b =
     if b then push false (push true 93) + 1 else push true (push false 110) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows96 (b : Bool) : row machine 96 b =
+@[local simp] private theorem rows96 (b : Bool) : row offsetMachine 96 b =
     if b then push true (push true 110) + 1 else push false (push false 109) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows110 (b : Bool) : row machine 110 b =
+@[local simp] private theorem rows110 (b : Bool) : row offsetMachine 110 b =
     if b then push false (push false 126) + 1 else push false (push false 125) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows126 (b : Bool) : row machine 126 b =
+@[local simp] private theorem rows126 (b : Bool) : row offsetMachine 126 b =
     if b then push true (push true 126) + 1 else push false (push false 138) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows125 (b : Bool) : row machine 125 b =
+@[local simp] private theorem rows125 (b : Bool) : row offsetMachine 125 b =
     if b then push true (push false 125) + 1 else push false (push false 96) + 1 := by cases b <;> decide +kernel
-@[local simp] private theorem rows138 (b : Bool) : row machine 138 b =
+@[local simp] private theorem rows138 (b : Bool) : row offsetMachine 138 b =
     if b then push true (push true 108) + 1 else push true (push false 147) + 1 := by cases b <;> decide +kernel
 
 local macro "replay" n:num : tactic => `(tactic|

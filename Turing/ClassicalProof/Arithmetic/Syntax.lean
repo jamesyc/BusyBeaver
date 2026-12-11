@@ -265,10 +265,6 @@ theorem holdsIn_subst {M : Type*} [PAStructure M] (v : ℕ → M) {x : ℕ} {s :
         rw [ih (Function.update v y a) hf', evalIn_update_of_hasVar_false v a hsy,
           Function.update_comm hxy]
 
-/-! ## Section 3: Classical Soundness of `PAProvable` Across All `PAModel`s -/
-
-/-! ## Section 4: Zero-Axiom Consistency via Negative Translation (`not_paProvable_false`) -/
-
 end Turing.ClassicalProof.Arithmetic
 
 namespace Turing.ClassicalProof

@@ -1,5 +1,6 @@
 module
 public import Turing.Logic.Membership.UncheckedSetFormula
+public import Turing.Store
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -54,23 +55,20 @@ outside that context use a fixed default. -/
 def assignment {V : Type u} (depth : Nat) (env : Nat → V) (default : V) : Nat → V :=
   fun i => if i < depth then env (depth - (i + 1)) else default
 
-def assign {V : Type u} (env : Nat → V) (level : Nat) (value : V) : Nat → V :=
-  fun i => if i = level then value else env i
-
 theorem assignment_extend {V : Type u} (d : Nat) (env : Nat → V) (default value : V) :
-    assignment (d + 1) (assign env d value) default =
+    assignment (d + 1) (Turing.Store.set env d value) default =
       pushValue (assignment d env default) value := by
   funext i
   cases i with
   | zero =>
     simp only [assignment, pushValue, show 0 < d + 1 by omega, ↓reduceIte,
-      show d + 1 - (0 + 1) = d by omega, assign]
+      show d + 1 - (0 + 1) = d by omega, Turing.Store.set]
   | succ n =>
     by_cases inScope : n < d
     · have hNew : n + 1 < d + 1 := by omega
       have hIndex : d + 1 - (n + 1 + 1) = d - (n + 1) := by omega
       have hOther : d - (n + 1) ≠ d := by omega
-      simp only [assignment, pushValue, hNew, inScope, ↓reduceIte, hIndex, assign, hOther]
+      simp only [assignment, pushValue, hNew, inScope, ↓reduceIte, hIndex, Turing.Store.set, hOther]
     · have hNew : ¬n + 1 < d + 1 := by omega
       simp only [assignment, pushValue, hNew, inScope, ↓reduceIte]
 
@@ -96,20 +94,13 @@ def holds {V : Type u} (E : V → V → Prop) (p : UncheckedSetFormula) (d : Nat
 
 @[simp] theorem holds_every {V : Type u} (E : V → V → Prop) (body : Nat → UncheckedSetFormula)
     (d : Nat) (env : Nat → V) (default : V) :
-    holds E (every body) d env default ↔ ∀ x, holds E (body d) (d + 1) (assign env d x) default := by
+    holds E (every body) d env default ↔ ∀ x, holds E (body d) (d + 1) (Turing.Store.set env d x) default := by
   simp only [holds, every, eval, assignment_extend]
 
 @[simp] theorem holds_someSet {V : Type u} (E : V → V → Prop) (body : Nat → UncheckedSetFormula)
     (d : Nat) (env : Nat → V) (default : V) :
-    holds E (someSet body) d env default ↔ ∃ x, holds E (body d) (d + 1) (assign env d x) default := by
+    holds E (someSet body) d env default ↔ ∃ x, holds E (body d) (d + 1) (Turing.Store.set env d x) default := by
   simp only [holds, someSet, eval, assignment_extend]
-
-@[simp] theorem assign_here {V : Type u} (env : Nat → V) (d : Nat) (value : V) :
-    assign env d value d = value := by simp [assign]
-
-@[simp] theorem assign_earlier {V : Type u} (env : Nat → V) (d i : Nat) (value : V)
-    (hi : i < d) : assign env d value i = env i := by
-  simp [assign, Nat.ne_of_lt hi]
 
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
@@ -140,13 +131,13 @@ theorem holds_anyOf (ps : List UncheckedSetFormula) :
 
 theorem holds_eachIn (domain : Nat) (body : Nat → UncheckedSetFormula) (hd : domain < d) :
     holds E (eachIn domain body) d env default ↔
-      ∀ x, E x (env domain) → holds E (body d) (d + 1) (assign env d x) default := by
-  simp (disch := omega) only [eachIn, holds_every, holds_implies, holds_mem, assign_here, assign_earlier]
+      ∀ x, E x (env domain) → holds E (body d) (d + 1) (Turing.Store.set env d x) default := by
+  simp (disch := omega) only [eachIn, holds_every, holds_implies, holds_mem, Turing.Store.get_set, Turing.Store.get_set_other]
 
 theorem holds_someIn (domain : Nat) (body : Nat → UncheckedSetFormula) (hd : domain < d) :
     holds E (someIn domain body) d env default ↔
-      ∃ x, E x (env domain) ∧ holds E (body d) (d + 1) (assign env d x) default := by
-  simp (disch := omega) only [someIn, holds_someSet, holds_both, holds_mem, assign_here, assign_earlier]
+      ∃ x, E x (env domain) ∧ holds E (body d) (d + 1) (Turing.Store.set env d x) default := by
+  simp (disch := omega) only [someIn, holds_someSet, holds_both, holds_mem, Turing.Store.get_set, Turing.Store.get_set_other]
 
 /-- Reuse builder semantics with an ordinary de Bruijn assignment. -/
 theorem eval_levels (p : UncheckedSetFormula) (h : Bound (p d) d) :

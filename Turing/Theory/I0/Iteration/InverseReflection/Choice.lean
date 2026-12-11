@@ -3,8 +3,8 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalLowerGraph
 public import Turing.Theory.I0.Iteration.InverseReflection.Condition
 public import Turing.Theory.I0.Iteration.InverseReflection.OrbitShift
 public import Turing.Theory.I0.Iteration.InverseReflection.PeakAction
-import all Turing.Theory.I0.Iteration.InverseReflection.Theta
-import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
+public import Turing.Theory.I0.Iteration.InverseReflection.Theta
+public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 
@@ -33,10 +33,10 @@ private theorem shortBad_eval (H γ : V) : shortBadDef.Evalb ![H,γ] ↔
   · rintro ⟨d,inH,γd,cl,r,bad⟩
     exact ⟨d.val,inH,d.ordinal,γd,fun a ha => cl (d.ordinal.of_mem ha).toOrdinal ha,r,bad⟩
 
-private def rankClosedDef : SetTheorySemisentence 1 :=
+@[expose] def rankClosedDef : SetTheorySemisentence 1 :=
   “H. ∀ a ∈ H, ∃ b ∈ H, !succ.dfn b a”
 
-private theorem rankClosed_eval (h : Ordinal V) :
+theorem rankClosed_eval (h : Ordinal V) :
     rankClosedDef.Evalb ![h.val] ↔ Turing.SetTheory.Rank.SuccClosed h := by
   simp [rankClosedDef,Turing.SetTheory.Rank.SuccClosed,succ.defined.iff,Matrix.comp_vecCons',Function.comp_def,
     Matrix.vec_single_eq_const]

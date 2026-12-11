@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SquareContext
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
@@ -81,7 +81,7 @@ end Turing.SquareRepresentation.SquareContext
 
 namespace Turing.SquareRepresentation.SetContextWithChoice
 
-open Turing.Equations Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
 

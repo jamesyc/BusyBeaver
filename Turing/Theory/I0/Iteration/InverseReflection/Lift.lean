@@ -1,6 +1,5 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
-import all Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 public import Turing.Theory.I0.Iteration.InverseReflection.Core
 
 public section

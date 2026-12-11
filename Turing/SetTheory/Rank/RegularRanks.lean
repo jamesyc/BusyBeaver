@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 variable {A V : Type} {M : Algebra A}

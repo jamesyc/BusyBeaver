@@ -10,7 +10,7 @@ variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
 open Turing.Compiler
 open Turing.Compiler.Source (LineRuns inc clear run_clear run_inc run_increments)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
 theorem run_dictionarySlot (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     LineRuns (dictionarySlot slot) s (s.set tmp ((Dictionary.decode (s tmp)).coordinate slot)) := by

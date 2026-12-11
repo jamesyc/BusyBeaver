@@ -10,7 +10,8 @@ public import Foundation.FirstOrder.Syntax.Classical.Operator
 public import Foundation.FirstOrder.Tarski.Definability
 public import Foundation.FirstOrder.Tarski.Operator
 public import Foundation.Logic.LogicSymbol
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Classes.UltrapowerSyntax
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection

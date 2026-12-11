@@ -1,5 +1,5 @@
 module
-import all Turing.Theory.I0.Iteration.InverseReflection.FiniteHull
+public import Turing.Theory.I0.Iteration.InverseReflection.FiniteHull
 public import Turing.Theory.I0.Iteration.InverseReflection.FrozenAgreement
 public import Turing.Theory.I0.Iteration.InverseReflection.Peak
 public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply

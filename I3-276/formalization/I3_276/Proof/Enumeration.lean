@@ -15,7 +15,7 @@ open Turing
 namespace I3_276.Enumeration
 
 open Turing.Encoding.Pairing.Cantor (pair unpair)
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 open Turing.Equational.SearchProgram (TrialHeader)
 open TokenTrial (Branch NumericStep Allowed afterA orient words accepted)
 
@@ -25,7 +25,7 @@ def Choice.branch : Choice → Branch
   | .assoc => .assoc
   | .stage => .full stage_equation (by simp [TokenTrial.extraRows])
   | .bundle => .full guarded_bundle (by simp [TokenTrial.extraRows])
-  | .domain => .full Turing.Equations.Guarded.Templates.domain (by simp [TokenTrial.extraRows])
+  | .domain => .full Turing.Calculus.RelationEquations.Guarded.Templates.domain (by simp [TokenTrial.extraRows])
   | .closure => .full domain_closure (by simp [TokenTrial.extraRows])
   | .boolR => .full boolean_right (by simp [TokenTrial.extraRows])
   | .boolL => .full boolean_left (by simp [TokenTrial.extraRows])
@@ -56,9 +56,9 @@ private theorem choice_exists (b : Branch) : ∃ c : Choice, c.branch = b := by
 theorem choose_prefix (c : Choice) (dict tail : Nat) (ok : Allowed c.branch dict) :
     choose dict (prefixCode c tail) = (c,tail) := by
   cases c <;> simp [prefixCode,Choice.prefixPath,Choice.route,RouteStep.digit,choose,
-    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.SelectorTree.run,Turing.Compiler.Source.selectArm,
+    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,
     Turing.Encoding.Pairing.Cantor.unpair_pair,Choice.branch,Allowed] at ok ⊢ <;>
-    simp [ok,Turing.Compiler.Source.SelectorTree.run,List.filterMap,RouteStep.digit]
+    simp [ok,List.filterMap,RouteStep.digit]
 
 private theorem choose_allowed (dict codes : Nat) : Allowed (choose dict codes).1.branch dict := by
   generalize h : unpair codes = p
@@ -69,7 +69,7 @@ private theorem choose_allowed (dict codes : Nat) : Allowed (choose dict codes).
   obtain ⟨c,t⟩ := p
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : afterA dict = 0 <;>
-    simp [choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.SelectorTree.run,Turing.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
+    simp [choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
 
 private theorem remainder_le (n : Nat) : (unpair n).2 ≤ n := by
   simpa only [Turing.Encoding.Pairing.Cantor.pair_unpair] using

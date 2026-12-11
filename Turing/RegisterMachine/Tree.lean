@@ -13,7 +13,7 @@ The original MIT notice is preserved in the Cryptids port's license records.
 -/
 module
 
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 public import Turing.RegisterMachine.Bypass
 
 /-! Resolve a finite binary tree with structured jumps to a native register program. -/
@@ -47,7 +47,7 @@ inductive ProgramTree (R : Nat) : Type where
 
 namespace ProgramTree
 
-variable {Reg : Type}
+variable {Reg : Type*}
 
 def size {R : Nat} : ProgramTree R → Nat
   | .leaf _ => 1

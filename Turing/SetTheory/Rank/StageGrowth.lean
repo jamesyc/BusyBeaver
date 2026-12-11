@@ -4,7 +4,7 @@ public import Turing.SetTheory.Rank.LocalElementarity
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Manifest
 

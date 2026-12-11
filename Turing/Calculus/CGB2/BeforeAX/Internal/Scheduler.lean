@@ -112,7 +112,7 @@ theorem drain_pl :
       refine ⟨h0, fun i hi => False.elim (pa_not_lt_zero hPA i hi), ?_⟩
       simpa only [decodeCStoreA, cFstA, cSndA, pa_cUnpair_cPair hPA,
         pa_decodeCMemA_encode hPA] using h0
-    · have hp1 : succA A p ≠ zeroA A := pa_succ_ne_zero hPA p
+    · have hp1 : succA A p ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero p
       have hsub : subA A (succA A p) (ofNatA A 1) = p := sub_succ_one hPA p
       cases hc : stepPl E p m with
       | none =>
@@ -219,7 +219,7 @@ theorem reaches_or_halts (N : A) (hN : leA A (ofNatA A 2) N) :
         decodeCStoreA A (cPairA A (addA A (ofNatA A 2) (zeroA A)) (cPairA A (zeroA A) (zeroA A))) =
           cInitStoreA A := by
         simp only [decodeCStoreA, decodeCMemA, cInitStoreA, cFstA, cSndA, pa_cUnpair_cPair hPA,
-          pa_add_zero hPA, h0u]
+          (basicLaws_of_model hPA).add_zero, h0u]
       rw [hst]
       exact ⟨h0, fun i hi => False.elim (pa_not_lt_zero hPA i hi), h0⟩
     · intro d ih
@@ -256,7 +256,7 @@ theorem reaches_or_halts (N : A) (hN : leA A (ofNatA A 2) N) :
                 (cPairA A (zeroA A) (encodeCMemA A m₂))) = ⟨succA A n, zeroA A, m₂⟩ := by
               simp only [decodeCStoreA, cFstA, cSndA, pa_cUnpair_cPair hPA,
                 pa_decodeCMemA_encode hPA,
-                pa_add_succ hPA, n]
+                (basicLaws_of_model hPA).add_succ, n]
             rw [hst_succ]
             exact hr
   rcases hN with ⟨d, rfl⟩
@@ -314,7 +314,7 @@ theorem enum_of_tail {k a b t₀ m₀ tₖ mₖ : A}
     · intro j ih hsj_le
       have hj_lt : ltA A j k := by
         rcases hsj_le with ⟨d, hd⟩
-        exact ⟨d, by rw [← hd, pa_succ_add hPA, ← pa_add_succ hPA]⟩
+        exact ⟨d, by rw [← hd, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]⟩
       have hj_le : leA A j k := ((pa_lt_iff_le_and_ne hPA).mp hj_lt).1
       rcases ih hj_le with ⟨a1, b1, hr1⟩
       have hstep_tail := htr.2.1 j hj_lt
@@ -332,11 +332,11 @@ theorem enum_of_tail {k a b t₀ m₀ tₖ mₖ : A}
         rw [hdec_j, hdec_sj]
         unfold enumStep
         dsimp only
-        simp only [ite_eq_right (pa_succ_ne_zero hPA w), sub_succ_one hPA w, hcmd, Option.map_some]
+        simp only [ite_eq_right ((basicLaws_of_model hPA).succ_ne_zero w), sub_succ_one hPA w, hcmd, Option.map_some]
       rcases enum_single hPA henum with ⟨a2, b2, hr2⟩
       rcases enum_trans hPA hr1 hr2 with ⟨a', b', hr'⟩
       refine ⟨a', b', ?_⟩
-      simpa only [pa_ofNat_succ, pa_ofNat_zero, pa_add_succ hPA, pa_add_zero hPA] using hr'
+      simpa only [pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero] using hr'
   rcases hall k (pa_le_refl hPA k) with ⟨a', b', hr⟩
   rw [pa_decodeCStoreA_encode hPA, htr.2.2] at hr
   simp only [decodeCStoreA, cFstA, cSndA, pa_cUnpair_cPair hPA] at hr

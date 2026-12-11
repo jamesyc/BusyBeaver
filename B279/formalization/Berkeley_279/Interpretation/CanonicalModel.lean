@@ -43,15 +43,19 @@ theorem derivation_sound {V : Type u} {mem : V → V → Prop} (model : Model me
     Holds mem s p := by
   induction proof generalizing s with
   | base proof => exact base_sound model.gate proof s
-  | first => exact (holds_code mem s Source.axiom1).mpr (model.first s)
-  | second => exact (holds_code mem s Source.axiom2).mpr (model.second s)
-  | third => exact (holds_code mem s Source.axiom3).mpr (model.third s)
-  | fourth => exact (holds_code mem s Source.axiom4).mpr (model.fourth s)
+  | «axiom» member =>
+    change _ ∈ [Source.axiom4, Source.axiom3, Source.axiom2, Source.axiom1].map Formula.code at member
+    obtain ⟨formula, listed, code⟩ := List.mem_map.mp member
+    have literal : formula = Source.axiom1 ∨ formula = Source.axiom2 ∨
+        formula = Source.axiom3 ∨ formula = Source.axiom4 := by
+      simpa [List.mem_cons, or_comm, or_left_comm, or_assoc] using listed
+    rw [← code]
+    exact (holds_code mem s formula).mpr (model.literals formula literal s)
   | mp implication antecedent ihI ihA => exact (holds_implication mem s _ _).mp (ihI s) (ihA s)
   | gen x proof ih =>
     apply (holds_quantifier mem s x _).mpr
     intro v
-    exact ih (updateEnv s x v)
+    exact ih (Turing.Store.set s x v)
 
 theorem consistent_of_model {V : Type u} [Nonempty V] {mem : V → V → Prop} (model : Model mem) :
     Turing.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms := by

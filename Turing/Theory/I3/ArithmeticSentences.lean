@@ -41,17 +41,17 @@ theorem ReadsOnOmega.provable_of_true (standard : φ.Evalb (![] : Fin 0 → Nat)
 /-- Supply the source proof system's Σ₁ formula and its standard interpretation
 from the same arithmetic reading used in nonstandard models. -/
 theorem ReadsOnOmega.sigma_representation :
-    ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic p H ∧
+    ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic.{0} p H ∧
       ∀ env : Nat → Nat, p.natEval env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
   obtain ⟨p, scope, rep⟩ := sigma_representable φ sigma
   refine ⟨p, scope, ⟨reading.closed, ?_⟩, ?_⟩
-  · intro V E inhabited model s env nat
+  · intro V E inhabited model s env
     have zfc := ZFCI3Model.zfc model
     obtain ⟨w, omega⟩ := zfc.omega s
     let L := Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc
     let D : OmegaDomain L inhabited := ⟨w, omega⟩
     let family : Nat → D.Points := fun i =>
-      ⟨env i, ((L.contextWithChoice inhabited).natObject_iff omega _).mp (nat i)⟩
+      ⟨(env i).val, ((L.contextWithChoice inhabited).natObject_iff omega _).mp (env i).property⟩
     have same : (fun i : Fin 0 => family i.val) = ![] := funext fun i => i.elim0
     exact (reading.reads V E inhabited model s D).trans
       (((same ▸ rep D.Points family)).trans (D.sigma_eval p family).symm)

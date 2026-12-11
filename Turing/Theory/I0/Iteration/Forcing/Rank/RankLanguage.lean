@@ -9,13 +9,13 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open InverseReflection (edgeDef edge_defines ball_bound bex_bound imp_bound edge_bounded)
 open Turing.FirstOrder.MembershipFragment (Formula)
 
-def slots {n : Nat} (i j : Fin n) : Fin 7 → SetTheorySemiterm Empty (n + 5) :=
+@[expose] def slots {n : Nat} (i j : Fin n) : Fin 7 → SetTheorySemiterm Empty (n + 5) :=
   ![#0,#1,#2,#3,#4,#(i.succ.succ.succ.succ.succ),#(j.succ.succ.succ.succ.succ)]
 
 /-- Forcing for formulas over the evaluations of names in a specified
 transitive ground set S. P bounds the atomic comparison certificates.
 All quantifiers of the translation are bounded by ground sets. -/
-def translate : {n : Nat} → Formula n → SetTheorySemisentence (n + 5)
+@[expose] def translate : {n : Nat} → Formula n → SetTheorySemisentence (n + 5)
   | _, .eq i j => (Rew.embSubsts (slots i j)) ▹ equalDef
   | _, .mem i j => (Rew.embSubsts (slots i j)) ▹ memberDef
   | _, .bot => ⊥
@@ -46,10 +46,10 @@ theorem translate_bounded {n : Nat} (φ : Formula n) : ℬ[∈, ℒₛₑₜ].Cl
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-def Holds (S Q order p : V) {n : Nat} (φ : Formula n) (v : Fin n → V) : Prop :=
+@[expose] def Holds (S Q order p : V) {n : Nat} (φ : Formula n) (v : Fin n → V) : Prop :=
   (translate φ).Evalb (S :> certificatePool S Q :> Q :> order :> p :> v)
 
-private theorem atom_eval {n : Nat} (atom : SetTheorySemisentence 7) (S P Q order p : V)
+theorem atom_eval {n : Nat} (atom : SetTheorySemisentence 7) (S P Q order p : V)
     (v : Fin n → V) (i j : Fin n) :
     ((Rew.embSubsts (slots i j)) ▹ atom).Evalb (S :> P :> Q :> order :> p :> v) ↔
       atom.Evalb ![S,P,Q,order,p,v i,v j] := by

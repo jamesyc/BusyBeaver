@@ -84,33 +84,33 @@ def Formula.eval (mem : α → α → Prop) : Formula → Assignment α → Prop
   | .truth, _ => True
   | .imp p q, s => p.eval mem s → q.eval mem s
   | .mem i j, s => mem (s i) (s j)
-  | .all i p, s => ∀ v, p.eval mem (update s i v)
+  | .all i p, s => ∀ v, p.eval mem (Turing.Store.set s i v)
   | .eq i j, s => s i = s j
 
 theorem Formula.eval_fresh (p : Formula) (x : Nat) (hf : p.Fresh x)
     (mem : α → α → Prop) (s : Assignment α) (v : α) :
-    p.eval mem (update s x v) ↔ p.eval mem s := by
+    p.eval mem (Turing.Store.set s x v) ↔ p.eval mem s := by
   induction p generalizing s with
   | truth => exact Iff.rfl
   | imp p q ihp ihq =>
       simp only [Formula.eval]
       rw [ihp hf.1 s, ihq hf.2 s]
-  | mem i j => simp only [Formula.eval, update, ite_eq_right hf.1, ite_eq_right hf.2]
-  | eq i j => simp only [Formula.eval, update, ite_eq_right hf.1, ite_eq_right hf.2]
+  | mem i j => simp only [Formula.eval, Turing.Store.set, ite_eq_right hf.1, ite_eq_right hf.2]
+  | eq i j => simp only [Formula.eval, Turing.Store.set, ite_eq_right hf.1, ite_eq_right hf.2]
   | all i p ih =>
       constructor
       · intro h a
         have ha := h a
-        rw [update_commute s x i (Ne.symm hf.1) v a] at ha
-        exact (ih hf.2 (update s i a)).mp ha
+        rw [Turing.Store.set_comm s (a := x) (b := i) (Ne.symm hf.1) v a] at ha
+        exact (ih hf.2 (Turing.Store.set s i a)).mp ha
       · intro h a
-        change p.eval mem (update (update s x v) i a)
-        rw [update_commute s x i (Ne.symm hf.1) v a]
-        exact (ih hf.2 (update s i a)).mpr (h a)
+        change p.eval mem (Turing.Store.set (Turing.Store.set s x v) i a)
+        rw [Turing.Store.set_comm s (a := x) (b := i) (Ne.symm hf.1) v a]
+        exact (ih hf.2 (Turing.Store.set s i a)).mpr (h a)
 
 theorem Formula.eval_self_independent (p : Formula) (mem : α → α → Prop)
     (s : Assignment α) (v : α) :
-    p.eval mem (update s p.code v) ↔ p.eval mem s :=
+    p.eval mem (Turing.Store.set s p.code v) ↔ p.eval mem s :=
   p.eval_fresh p.code p.self_fresh mem s v
 
 end Turing.Calculus.SevenHead.Codes

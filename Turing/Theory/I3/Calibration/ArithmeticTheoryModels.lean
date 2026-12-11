@@ -14,7 +14,7 @@ open Turing.Theory.I3
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic
@@ -76,15 +76,15 @@ theorem arithmeticTheory_consistent (source : Turing.Theory.I3.ZFCI3Consistent) 
   let D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inh := ⟨w,omega⟩
   obtain ⟨rep,_⟩ := C.asPoint_onto (env 0)
   letI : D.Points↓[ℒₒᵣ] ⊧* arithmeticTheory := models_theory_iff.mpr fun p member => by
-    obtain ⟨original,certificate,rfl,accepted⟩ := Turing.Arithmetic.Craig.unpad graphCertificates member
+    obtain ⟨original,certificate,rfl,accepted⟩ := Turing.Arithmetic.Craig.Language.unpad ℒₒᵣ graphCertificates member
     have proof : Proof graphTheory certificate (⌜translatedSentence original⌝ : Nat) := by
       have admitted := ((graphCertificate_defined (M := Nat)).df ![(⌜original⌝ : Nat),certificate]).mp accepted
       simpa only [Matrix.cons_val_zero,Matrix.cons_val_one,translatedSentence_quote] using admitted
     have derived : graphTheory ⊢ translatedSentence original := provable_iff_provable.mp ⟨certificate,proof⟩
     have truth := (translatedSentence_reads C D original rep).mp (Theory.Proof.sound derived typedModel)
-    have padding : ∀ k, (Turing.Arithmetic.Craig.verums k).Evalb (![] : Fin 0 → D.Points) := by
+    have padding : ∀ k, (Turing.Arithmetic.Craig.Language.verums ℒₒᵣ k).Evalb (![] : Fin 0 → D.Points) := by
       intro k
-      induction k <;> simp [Turing.Arithmetic.Craig.verums, Turing.Arithmetic.Craig.Language.verums, *]
+      induction k <;> simp [Turing.Arithmetic.Craig.Language.verums, *]
     exact ⟨truth,padding certificate⟩
   exact FFL.FirstOrder.consistent_of_model arithmeticTheory D.Points
 

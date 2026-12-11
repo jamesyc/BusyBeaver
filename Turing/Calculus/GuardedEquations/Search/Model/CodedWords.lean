@@ -7,7 +7,7 @@ open Turing.Arithmetic.InternalTrace (Chain)
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

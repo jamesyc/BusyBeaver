@@ -88,7 +88,7 @@ theorem holds_missingRowFormula (covers : ∀ q, q ∈ states)
   obtain ⟨hq, _, hr⟩ := hc
   rw [missingRowFormula, holds_anyOf_map]
   simp (disch := omega) only [Prod.exists, mem_missingRows states table covers, missingRow,
-    holds_someSet, holds_both, holds_numeral, holds_bitCons, assign_here, assign_earlier,
+    holds_someSet, holds_both, holds_numeral, holds_bitCons, Turing.Store.get_set, Turing.Store.get_set_other,
     MissingBinaryRow, levelValue, ← exists_and_left]
 
 /-- Compile the start label and partial table. Only undefined rows contribute

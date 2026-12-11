@@ -1,7 +1,6 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.Freezing
 public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
-import all Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
 
 public section
 namespace Turing.Theory.I0.Iteration.InverseReflection

@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.RowControl
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search.RowPaths
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
-open Turing.Equations.Guarded.Templates (Instruction substituteInstruction)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction substituteInstruction)
 open Turing.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read run_exchange run_literalToken)
 
 def effect (dict : Nat) (i : Instruction) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=

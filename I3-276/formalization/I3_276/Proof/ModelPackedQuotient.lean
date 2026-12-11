@@ -1,6 +1,6 @@
 module
 public import I3_276.Proof.ModelPackedRewrite
-public import Turing.Equations.Guarded.Dictionary
+public import Turing.Calculus.RelationEquations.Guarded.Dictionary
 public import Turing.Calibration.Ground.SelectorCollapse
 public import Turing.Calculus.GuardedEquations.Search.Model.RowState
 
@@ -11,10 +11,10 @@ open Turing
 
 namespace I3_276.CodedPacked
 
-open Turing.Equational Turing.Equations
+open Turing.Equational Turing.Calculus.RelationEquations
 open Turing.Equational.SearchProgram (modelTemplate modelApplication joinVectors ClosedVector closed_application contextWord modelMatch)
 open Turing.ArithmeticMachine.SourceWords
-open Turing.Equations.Guarded.Templates (Pattern equations)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -207,7 +207,7 @@ private theorem packFour_read (f : Fin 4 → M) :
   rcases cases with rfl | rfl | rfl | rfl <;>
     simp [packFour,three,nth_adjoin_succ]
 
-private theorem row_on_view (e : Turing.Equations.Guarded.Templates.Equation) (he : e ∈ equations) (u : WordChoice M) :
+private theorem row_on_view (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (he : e ∈ equations) (u : WordChoice M) :
     Guarded.Dictionary.Row (modelClosedAlgebra (M := M)) e (view u) := by
   let v := packFour (ModelRelabel.word ∘ u.fields)
   have hv : ∀ i : Fin 4, v.[(i.val : M)] = ModelRelabel.word (u.fields i) :=

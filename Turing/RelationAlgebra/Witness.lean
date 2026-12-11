@@ -4,7 +4,7 @@ public import Turing.RelationAlgebra.Functional
 
 open Turing
 
-namespace Turing.Equations.RelationLaws
+namespace Turing.Calculus.RelationEquations.RelationLaws
 
 open Manifest
 
@@ -157,4 +157,4 @@ theorem witness_intermediate (hM : M.Models preceding) (r s f g : A) :
     rw [← L.mul_assoc] at eq
     exact L.bool.inf_mono (L.bool.le_refl _) eq
 
-end Turing.Equations.RelationLaws
+end Turing.Calculus.RelationEquations.RelationLaws

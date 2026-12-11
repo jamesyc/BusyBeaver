@@ -90,7 +90,7 @@ theorem graph_blank_halting_iff_of :
     HaltsFrom Berkeley_279.Machine.machine blank ↔ Terminates step start := by
   apply reflected_blank_halting_iff.symm.trans
   apply start_halting_iff.trans
-  simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
+  simpa only [Terminates.iff_halts, HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
     (simulation verifiedAt).halts_iff (s := start) (c := startFrame) ⟨by decide, 126, rfl⟩
 
 end Berkeley_279.Native.Decoder

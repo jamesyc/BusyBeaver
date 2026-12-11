@@ -14,7 +14,7 @@ abbrev Instruction := Turing.RegisterMachine.Instruction Nat String
 
 open Turing.RegisterMachine.DecoderFrame (Layout)
 
-export Turing.RegisterMachine.DecoderFrame (Registers «variables» assign bitsOf)
+export Turing.RegisterMachine.DecoderFrame (Registers «variables» bitsOf)
 
 def layout : Layout := ⟨106,"01111110",9,false⟩
 

@@ -18,12 +18,12 @@ theorem registers_read (rs : Fin 9 → M) (r : Fin 9) : registers rs r.val = rs 
   simp only [registers,r.isLt,↓reduceDIte]
 
 theorem registers_write (rs : Fin 9 → M) (r : Fin 9) (v : M) :
-    registers (write rs r v) = setReg (registers rs) r.val v := by
+    registers (Turing.Store.set rs r v) = setReg (registers rs) r.val v := by
   funext i
   by_cases h : i < 9
-  · simp only [registers,h,↓reduceDIte,write,setReg,Fin.ext_iff]
+  · simp only [registers,h,↓reduceDIte,Turing.Store.set,setReg,Fin.ext_iff]
   · have different : i ≠ r.val := by have := r.isLt; omega
-    simp only [registers,h,↓reduceDIte,setReg,write,different,↓reduceIte]
+    simp only [registers,h,↓reduceDIte,setReg,Turing.Store.set,different,↓reduceIte]
 
 def AtSite (pc : Fin Decoder.graph.size) (rs : Fin 9 → M) : Prop :=
   At (Decoder.addr pc.val) (registers rs)
@@ -32,10 +32,10 @@ def AtSite (pc : Fin Decoder.graph.size) (rs : Fin 9 → M) : Prop :=
 def InstructionWorks (pc : Fin Decoder.graph.size) :
     Turing.RegisterMachine.Instruction (Fin 9) (Fin Decoder.graph.size) → Prop
   | .inc r dst => ∀ rs : Fin 9 → M,
-      AtSite pc rs → AtSite dst (write rs r (rs r + 1))
+      AtSite pc rs → AtSite dst (Turing.Store.set rs r (rs r + 1))
   | .decNZ r zero positive => ∀ rs : Fin 9 → M,
       (rs r = 0 → AtSite pc rs → AtSite zero rs) ∧
-      (rs r ≠ 0 → AtSite pc rs → AtSite positive (write rs r (rs r - 1)))
+      (rs r ≠ 0 → AtSite pc rs → AtSite positive (Turing.Store.set rs r (rs r - 1)))
   | .jmp dst => ∀ rs : Fin 9 → M, AtSite pc rs → AtSite dst rs
   | .halt => ∀ rs : Fin 9 → M, AtSite pc rs →
       (haltsDef Berkeley_279.Machine.mirrorMachine).val.Evalb (![] : Fin 0 → M)

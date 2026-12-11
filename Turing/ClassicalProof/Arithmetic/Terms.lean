@@ -97,23 +97,11 @@ def PAFormula.subst (x : ℕ) (s : PATerm) : PAFormula → PAFormula
   | .all y φ => if y == x then .all y φ else .all y (φ.subst x s)
   | .ex y φ => if y == x then .ex y φ else .ex y (φ.subst x s)
 
-/-! ### 4a. Arithmetization of Pairing, Gödel's $\beta$-Function, `Halts`, and `ZFInconsistent` -/
+/-! ### Arithmetization of pairing -/
 
 /-- Polynomial characterization $2 z = 2 x + (x + y)(x + y + 1)$ of `z = cantorPair x y`. -/
 def paCantorPairEq (x y z : PATerm) : PAFormula :=
   let s := PATerm.add x y
   .eq (.mul (.ofNat 2) z) (.add (.mul (.ofNat 2) x) (.mul s (.succ s)))
-
-/-! ## 5. Erdős's Ternary Conjecture -/
-
-/-! ## 6. Brocard's Problem -/
-
-/-! ## 7. Weak Collatz Conjecture & Böhm–Sontacchi Cycle Equation -/
-
-/-! ## 8. Legendre's Conjecture -/
-
-/-! ## 9. Kurepa's Left Factorial Conjecture -/
-
-/-! ## 10. Oppermann's Conjecture -/
 
 end Turing.ClassicalProof

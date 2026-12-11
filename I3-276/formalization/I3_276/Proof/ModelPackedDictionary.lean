@@ -10,7 +10,7 @@ open Turing
 
 namespace I3_276.InternalDictionary
 
-open Turing.Equations Turing.Equational.SearchProgram
+open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
 open Turing.Compiler.Source (definableAllCons)
 open Turing.ArithmeticMachine.SourceCantor
 open Turing.ArithmeticMachine.SourceWords

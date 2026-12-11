@@ -15,7 +15,7 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace I3_276.TokenTrial
 
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 open PackedCaptures (fields PackedDerives)
 open Calculus.SharedSuffix Turing.Rewriting.Encoded.ForestPrefix
 
@@ -142,7 +142,7 @@ theorem numericStep_sound (old : RawTerm) {proposal : Nat} (step : NumericStep o
   obtain ⟨ctx, src, dst, eq, code, related⟩ :=
     Turing.Rewriting.Encoded.acceptTokens_sound n proposal old (words_nonempty branch w rev)
       (restore branch w rev) checked
-  exact ⟨ctx.fill dst, code, eq.symm ▸ Turing.Equations.Guarded.Dictionary.ProvesFrom.context ctx related⟩
+  exact ⟨ctx.fill dst, code, eq.symm ▸ Turing.Calculus.RelationEquations.Guarded.Dictionary.ProvesFrom.context ctx related⟩
 
 /-- A rewrite inside a context, with any elided final subtrees represented by
 the common remainder of the two local words. -/

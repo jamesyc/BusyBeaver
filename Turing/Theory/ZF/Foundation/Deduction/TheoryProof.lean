@@ -32,13 +32,13 @@ theorem sourceTheorems_finite (ps : List Turing.Logic.Membership.Formula)
 
 /-- Full actual-library proof object to source theorem, conditional only on
 proved translations of the actual source theory axioms. -/
-theorem foundation_source_theorem {T : Theory Language.set} {p : Sentence Language.set}
+theorem foundation_source_theorem {T : Theory Language.set} {p : FFL.FirstOrder.Sentence Language.set}
  (h : T ⊢ p)
  (hs : ∀ a ∈ T, Turing.Theory.ZF.Provable (toSource (a : Proposition Language.set))) :
  Turing.Theory.ZF.Provable (toSource (p : Proposition Language.set)) := by
  classical
  obtain ⟨Γ,hΓ,⟨hd⟩⟩ := Theory.Proof.provable_iff.mp h
- let ps := Γ.toList.map (fun (a : Sentence Language.set) => toSource (a : Proposition Language.set))
+ let ps := Γ.toList.map (fun (a : FFL.FirstOrder.Sentence Language.set) => toSource (a : Proposition Language.set))
  have hp : ∀ q ∈ ps, Turing.Theory.ZF.Provable q := by
    intro q hq
    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hq

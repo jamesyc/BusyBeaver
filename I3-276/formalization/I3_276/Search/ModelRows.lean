@@ -1,15 +1,17 @@
 module
 public import I3_276.Search.ModelTotal
 public import I3_276.Search.ModelGates
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 open Turing.Encoding.Words
 
 namespace I3_276.ModelSearch
-open Turing.Equations Turing.Machine.Packed Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Equational.SearchProgram
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Search.RowPaths (Tree Event tree Gate Value Registers events literals update check certificate walks emits_row)
 open Turing.ArithmeticMachine.SourceWords Turing.ArithmeticMachine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

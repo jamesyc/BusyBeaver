@@ -34,7 +34,7 @@ theorem replace_assignment_value {d g i value : V} (gU : g ∈ assignments d)
   obtain ⟨f, code⟩ := (is_map_iff_encodes ops).mp ((mem_universe d g).mp gU)
   obtain ⟨h, changed, stays⟩ := code.replace ops label ⟨value, valueD⟩
   refine ⟨h, (mem_universe d h).mpr ((is_map_iff_encodes ops).mpr ⟨_, changed⟩), ?_, stays⟩
-  exact (changed.at_iff label _).mpr (by simp [Turing.FirstOrder.MembershipFragment.replace])
+  exact (changed.at_iff label _).mpr (by simp [Turing.Store.set])
 
 theorem generated_respects_values {d R g h : V}
     (has : R ∈ generated d (assignments d)) (gU : g ∈ assignments d) (hU : h ∈ assignments d)

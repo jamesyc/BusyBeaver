@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.NamedModel
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 

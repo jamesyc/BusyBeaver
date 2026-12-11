@@ -9,7 +9,8 @@ public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.ZF.Basic
 public import Foundation.FirstOrder.Tarski.Basic
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Coding.RelativeConstructible
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Classes.Coded.Collection

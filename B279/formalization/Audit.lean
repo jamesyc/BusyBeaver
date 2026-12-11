@@ -56,6 +56,16 @@ example : Berkeley_279.MachineConsistencyGoal := Berkeley_279.nonhalting_iff_con
 
 #print axioms Berkeley_279.exactClaim
 #print axioms Berkeley_279.nonhalting_iff_consistency
+#print axioms Berkeley_279.Published.machine_eq
+#print axioms Berkeley_279.Published.berkeleyAxiom_eq
+#print axioms Berkeley_279.Published.axiom_eq
+#print axioms Berkeley_279.Published.haltingSentence_eq
+#print axioms Berkeley_279.Published.representsArithmetic_iff
+#print axioms Berkeley_279.Published.arithmeticSigma1Sound_iff
+#print axioms Berkeley_279.Published.machineConsistencyGoal_iff
+#print axioms Berkeley_279.Published.independenceChallenge_iff
+#print axioms Berkeley_279.Published.nonhalting_iff_consistency
+#print axioms Berkeley_279.Published.exactClaim
 #print axioms Berkeley_279.ArithmeticCalibration.absorb
 #print axioms Berkeley_279.ArithmeticCalibration.forces
 #print axioms Turing.Calculus.CGB2.Named.Tait.named_closed

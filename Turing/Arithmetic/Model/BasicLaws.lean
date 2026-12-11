@@ -40,9 +40,9 @@ def axMulSucc : L_arith.Sentence :=
     eqFA (tMul (bvarA 0) (tSucc (bvarA 1))) (tAdd (tMul (bvarA 0) (bvarA 1)) (bvarA 0))
 
 /-- The elementary arithmetic laws required by a caller, without any induction assumption. -/
-structure BasicLaws (A : Type) [L_arith.Structure A] : Prop where
+structure BasicLaws (A : Type*) [L_arith.Structure A] : Prop where
   succ_ne_zero : ∀ x : A, succA A x ≠ zeroA A
-  succ_injective : ∀ x y : A, succA A x = succA A y → x = y
+  succ_inj : ∀ {x y : A}, succA A x = succA A y → x = y
   add_zero : ∀ x : A, addA A x (zeroA A) = x
   add_succ : ∀ x y : A, addA A x (succA A y) = succA A (addA A x y)
   mul_zero : ∀ x : A, mulA A x (zeroA A) = zeroA A
@@ -60,7 +60,7 @@ inductive IsBasicAxiom : L_arith.Sentence → Prop
 def basicTheory : L_arith.Theory := { φ | IsBasicAxiom φ }
 
 namespace BasicLaws
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 theorem of_model (model : A ⊨ basicTheory) : BasicLaws A := by
   have h₁ := @Theory.realize_sentence_of_mem _ A _ basicTheory model _ IsBasicAxiom.succNeZero

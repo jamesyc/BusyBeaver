@@ -29,24 +29,24 @@ variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {defaul
 
 theorem holds_transitive {a : Nat} (bound : a < d) :
     holds E (transitive a) d env default ↔ Turing.Logic.FirstOrder.Internal.Transitive E (env a) := by
-  simp (disch := omega) only [transitive, holds_eachIn, holds_subset, assign_here, assign_earlier,
+  simp (disch := omega) only [transitive, holds_eachIn, holds_subset, Turing.Store.get_set, Turing.Store.get_set_other,
     Turing.Logic.FirstOrder.Internal.Transitive]
 
 theorem holds_ordinal {a : Nat} (bound : a < d) :
     holds E (ordinal a) d env default ↔ Turing.Logic.FirstOrder.Internal.OrdinalLike E (env a) := by
-  simp (disch := omega) only [ordinal, holds_both, holds_transitive, holds_eachIn, assign_here,
+  simp (disch := omega) only [ordinal, holds_both, holds_transitive, holds_eachIn, Turing.Store.get_set,
     Turing.Logic.FirstOrder.Internal.OrdinalLike]
 
 theorem holds_hierarchy {g a : Nat} (hg : g < d) (ha : a < d) :
     holds E (hierarchy g a) d env default ↔ Turing.Logic.FirstOrder.Internal.Hierarchy E (env g) (env a) := by
   simp (disch := omega) only [hierarchy, holds_both, holds_functionOn, holds_eachIn, holds_every,
     holds_implies, holds_graphValue, holds_iff, holds_mem, holds_someIn, holds_someSet, holds_subset,
-    assign_earlier, assign_here, Turing.Logic.FirstOrder.Internal.Hierarchy]
+    Turing.Store.get_set_other, Turing.Store.get_set, Turing.Logic.FirstOrder.Internal.Hierarchy]
 
 theorem holds_rank {a b : Nat} (ha : a < d) (hb : b < d) :
     holds E (rank a b) d env default ↔ Turing.Logic.FirstOrder.Internal.RankLike E (env a) (env b) := by
   simp (disch := omega) only [rank, holds_both, holds_ordinal, holds_someSet, allOf, holds_successor,
-    holds_hierarchy, holds_graphValue, assign_earlier, assign_here, holds_neg, holds_falsity,
+    holds_hierarchy, holds_graphValue, Turing.Store.get_set_other, Turing.Store.get_set, holds_neg, holds_falsity,
     not_false_eq_true, and_true, Turing.Logic.FirstOrder.Internal.RankLike]
 
 theorem scope_transitive {d a : Nat} (h : a < d) : Scoped d (transitive a) := by

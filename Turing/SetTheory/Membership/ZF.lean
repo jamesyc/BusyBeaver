@@ -1,9 +1,11 @@
 module
 public import Turing.Theory.ZF.Axioms
-public import Turing.Theory.ZF.SchemaSemantics
+public import Turing.SetTheory.Axioms.Semantics
 public import Turing.Logic.NamedParameters
 public import Turing.SetTheory.Membership.Formulas
 public import Turing.Logic.SetGraphs
+
+open Turing.SetTheory.Axioms
 
 open Turing.Logic.Membership
 open Turing.Theory.ZF
@@ -70,7 +72,7 @@ theorem separation_open {p : Formula} {n : Nat} (bound : Bound p (n + 1))
     (env : Nat → V) (source : V) :
     ∃ output, ∀ x, E x output ↔ E x source ∧ eval E p (pushValue env x) := by
   have ax := h (separationSchema n p) (Or.inr (Or.inl ⟨n,p,bound,rfl⟩))
-  exact (Turing.Theory.ZF.eval_separation p env).mp (allPrefix_elim n ax env) source
+  exact (Turing.SetTheory.Axioms.eval_separation p env).mp (allPrefix_elim n ax env) source
 
 theorem replacement_open {p : Formula} {n : Nat} (bound : Bound p (n + 2))
     (env : Nat → V)
@@ -78,7 +80,7 @@ theorem replacement_open {p : Formula} {n : Nat} (bound : Bound p (n + 2))
       eval E p (pushValue (pushValue env z) x) → y = z) (source : V) :
     ∃ output, ∀ y, E y output ↔ ∃ x, E x source ∧ eval E p (pushValue (pushValue env y) x) := by
   have ax := h (replacementSchema n p) (Or.inr (Or.inr ⟨n,p,bound,rfl⟩))
-  exact (Turing.Theory.ZF.eval_replacement p env).mp (allPrefix_elim n ax env) functional source
+  exact (Turing.SetTheory.Axioms.eval_replacement p env).mp (allPrefix_elim n ax env) functional source
 
 theorem separation_binary {r : V → V → Prop}
     (definition : Expanded.Binary E (fun _ _ => False) r) (source anchor : V) :

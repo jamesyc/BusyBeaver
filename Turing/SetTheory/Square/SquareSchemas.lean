@@ -1,17 +1,18 @@
 module
-public import Turing.Theory.ZF.Axioms
-public import Turing.Theory.ZF.SchemaSemantics
+public import Turing.SetTheory.Axioms
+public import Turing.SetTheory.Axioms.Semantics
 public import Turing.SetTheory.Square.SquareChoice
 public import Turing.Logic.SetSemantics
 public import Turing.Logic.Membership.Renaming
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
-open Turing.Theory.ZF
 @[expose] public section
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Manifest
 
@@ -37,7 +38,7 @@ theorem separation_schema (P : QuasiProjections S) (hM : M.Models preceding)
     eval (S.rel (M.constant .E)) (separationSchema n p) env := by
   apply eval_allPrefix
   intro environment
-  apply (Turing.Theory.ZF.eval_separation p environment).mpr
+  apply (Turing.SetTheory.Axioms.eval_separation p environment).mpr
   intro input
   let σ : Nat → Nat := fun i => if i = 0 then 0 else i + 1
   let E := S.rel (M.constant .E)
@@ -65,7 +66,7 @@ theorem replacement_schema (P : QuasiProjections S) (hM : M.Models preceding)
     eval (S.rel (M.constant .E)) (replacementSchema n p) env := by
   apply eval_allPrefix
   intro environment
-  apply (Turing.Theory.ZF.eval_replacement p environment).mpr
+  apply (Turing.SetTheory.Axioms.eval_replacement p environment).mpr
   dsimp only
   intro unique input
   let params := List.ofFn fun i : Fin n => environment i

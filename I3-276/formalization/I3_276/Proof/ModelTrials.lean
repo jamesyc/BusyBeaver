@@ -9,7 +9,7 @@ open Turing
 
 namespace I3_276.Physical
 
-open Turing.Equations Turing.Machine.Packed Turing.Equational Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational Turing.Calculus.RelationEquations.Guarded.Templates
 open Enumeration (Choice)
 open SearchProgram (modelTemplate modelMatch contextWord modelApplication joinVectors selectorConst)
 open Turing.ArithmeticMachine.SourceWords
@@ -75,8 +75,8 @@ private theorem rightId (v w afterA pre tail : M)
   refine ⟨.identity,z,f,0,pre,tail,typed,rfl,Or.inl ?_⟩
   change _ = contextWord pre (readWord f [.literal ⟨2,4⟩,.capture 0,.literal ⟨0,4⟩]) tail ∧
     _ = contextWord pre (readWord f [.capture 0]) tail
-  simp [readWord,modelTemplate,Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,Turing.Equations.Guarded.Templates.right_identity,Turing.Equations.Guarded.Templates.product,
-    Turing.Equations.Guarded.Templates.a,Turing.Equations.Guarded.Templates.I,Calculus.tag,modelApplication,joinVectors,first]
+  simp [readWord,modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,Turing.Calculus.RelationEquations.Guarded.Templates.right_identity,Turing.Calculus.RelationEquations.Guarded.Templates.product,
+    Turing.Calculus.RelationEquations.Guarded.Templates.a,Turing.Calculus.RelationEquations.Guarded.Templates.I,Calculus.tag,modelApplication,joinVectors,first]
 
 private theorem assoc (v w afterA pre tail : M)
     (typ : InternalDictionary.Choice w (fun i : Fin 4 => v.[(i.val : M)]) afterA) :
@@ -87,8 +87,8 @@ private theorem assoc (v w afterA pre tail : M)
   refine ⟨.assoc,z,f,1,pre,remain,typed,by exact Arithmetic.one_ne_zero,Or.inl ?_⟩
   change _ = contextWord pre (readWord f [.literal ⟨2,4⟩,.capture 0,.literal ⟨2,4⟩]) remain ∧
     _ = contextWord pre (readWord f [.literal ⟨2,4⟩,.literal ⟨2,4⟩,.capture 0]) remain
-  simp [readWord,modelTemplate,Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,Turing.Equations.Guarded.Templates.product_assoc,Turing.Equations.Guarded.Templates.product,
-    Turing.Equations.Guarded.Templates.a,Turing.Equations.Guarded.Templates.b,Turing.Equations.Guarded.Templates.c,Calculus.tag,modelApplication,joinVectors,first,
+  simp [readWord,modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,Turing.Calculus.RelationEquations.Guarded.Templates.product_assoc,Turing.Calculus.RelationEquations.Guarded.Templates.product,
+    Turing.Calculus.RelationEquations.Guarded.Templates.a,Turing.Calculus.RelationEquations.Guarded.Templates.b,Turing.Calculus.RelationEquations.Guarded.Templates.c,Calculus.tag,modelApplication,joinVectors,first,
     contextWord,remain,appendVector_assoc]
 
 private theorem converseNand (v w afterA pre tail : M)
@@ -100,8 +100,8 @@ private theorem converseNand (v w afterA pre tail : M)
   refine ⟨.converse,w,f,afterA,pre,remain,typ,trivial,Or.inl ?_⟩
   change _ = contextWord pre (readWord f [.literal ⟨2,3⟩,.literal ⟨1,4⟩,.capture 0,.literal ⟨1,4⟩]) remain ∧
     _ = contextWord pre (readWord f [.literal ⟨1,4⟩,.literal ⟨2,3⟩,.capture 0]) remain
-  simp [readWord,modelTemplate,Calculus.pattern, Turing.Equations.Guarded.Relabel.pattern,Turing.Equations.Guarded.Templates.converse_nand,Turing.Equations.Guarded.Templates.nand,Turing.Equations.Guarded.Templates.converse,
-    Turing.Equations.Guarded.Templates.a,Turing.Equations.Guarded.Templates.b,Calculus.tag,modelApplication,joinVectors,f,contextWord,remain,appendVector_assoc]
+  simp [readWord,modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,Turing.Calculus.RelationEquations.Guarded.Templates.converse_nand,Turing.Calculus.RelationEquations.Guarded.Templates.nand,Turing.Calculus.RelationEquations.Guarded.Templates.converse,
+    Turing.Calculus.RelationEquations.Guarded.Templates.a,Turing.Calculus.RelationEquations.Guarded.Templates.b,Calculus.tag,modelApplication,joinVectors,f,contextWord,remain,appendVector_assoc]
 
 theorem trial_of_fullRow {x y : M} (h : FullRow x y) : Trial x y := by
   obtain ⟨e,he,w,v,afterA,pre,tail,typed,orientation⟩ := h

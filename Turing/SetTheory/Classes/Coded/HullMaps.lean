@@ -31,13 +31,13 @@ private theorem numericWord_defines : Defined (fun v : Fin 1 → V => NumericWor
   .mk fun v => by simp [numericWordDef, NumericWord, nodeRecord, lh.defined.iff, ω.defined.iff,
     znth.defined.iff, kpair.defined.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
-private theorem map_finite_tuple {j : V → V} (elementary : Elementary E j)
+theorem map_finite_tuple {j : V → V} (elementary : Elementary E j)
     (fixed : ∀ i ∈ (ω : V), j i = i) {args : V} (seq : Seq args) (finite : lh args ∈ (ω : V)) :
     Seq (j args) ∧ lh (j args) = lh args ∧ ∀ i ∈ lh args, znth (j args) i = j (znth args i) :=
   SetTheoryMap.sequence elementary seq (fixed _ finite) fun i hi =>
     fixed i ((show IsTransitive (ω : V) from inferInstance).transitive _ finite _ hi)
 
-private theorem map_numeric_word {j : V → V} (elementary : Elementary E j)
+theorem map_numeric_word {j : V → V} (elementary : Elementary E j)
     (fixed : ∀ i ∈ (ω : V), j i = i) {word : V}
     (formed : IsFormulaWord word) (numeric : NumericWord word) : j word = word := by
   obtain ⟨seq, length, entries⟩ := map_finite_tuple elementary fixed formed.1 formed.2.1

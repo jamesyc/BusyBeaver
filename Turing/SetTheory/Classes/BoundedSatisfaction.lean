@@ -40,19 +40,19 @@ theorem holds_satisfiesAt {a c r s i e : Nat}
     holds E (satisfiesAt a c r s i e) d env default ↔
       Turing.Logic.FirstOrder.Internal.SatisfiesAt E (env a) (env c) (env r) (env s) (env i) (env e) := by
   simp (disch := omega) only [satisfiesAt, holds_someSet, holds_both, holds_graphValue, holds_truthSet,
-    assign_here, assign_earlier, Turing.Logic.FirstOrder.Internal.SatisfiesAt]
+    Turing.Store.get_set, Turing.Store.get_set_other, Turing.Logic.FirstOrder.Internal.SatisfiesAt]
 
 theorem holds_elementaryIncluded {w a b : Nat} (hw : w < d) (ha : a < d) (hb : b < d) :
     holds E (elementaryIncluded w a b) d env default ↔ Turing.Logic.FirstOrder.Internal.ElementaryIncluded E (env w) (env a) (env b) := by
   simp (disch := omega) only [elementaryIncluded, holds_both, holds_subset, holds_every, holds_implies,
     holds_syntaxCode, holds_eachIn, holds_functionInto, holds_iff, holds_satisfiesAt,
-    assign_here, assign_earlier, Turing.Logic.FirstOrder.Internal.ElementaryIncluded]
+    Turing.Store.get_set, Turing.Store.get_set_other, Turing.Logic.FirstOrder.Internal.ElementaryIncluded]
 
 end Turing.Logic.Membership.UncheckedSetFormula
 
 namespace Turing.SquareRepresentation.NamedModel
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 

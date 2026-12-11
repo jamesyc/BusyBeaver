@@ -3,7 +3,6 @@ public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.OrdinalHistories
 public import Turing.SetTheory.Rank.CarrierHistories
-import all Turing.SetTheory.Rank.CarrierHistories
 
 public section
 

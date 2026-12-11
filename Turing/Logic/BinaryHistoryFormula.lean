@@ -126,7 +126,7 @@ theorem eval_binaryHistory (covers : ∀ q, q ∈ states)
     holds_someSet, holds_both, holds_eachIn, holds_natObject, holds_successor, holds_empty,
     holds_functionOn, holds_graphValue, holds_neg, holds_falsity, not_false_eq_true, and_true,
     holds_binaryStep states code table covers, initialSemantics, terminalSemantics,
-    levelValue, assign_here, assign_earlier, HaltingHistory, EdgeAt, ← exists_and_left]
+    levelValue, Turing.Store.get_set, Turing.Store.get_set_other, HaltingHistory, EdgeAt, ← exists_and_left]
 
 /-- The standard enumeration and inclusion into naturals for finite labels. -/
 def finBinaryHistory {n : Nat} (table : Transition (Fin n))

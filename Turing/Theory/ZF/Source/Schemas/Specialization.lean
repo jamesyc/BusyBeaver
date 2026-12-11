@@ -1,11 +1,12 @@
 module
 public import Turing.Theory.ZF.Source.Schemas.Definitions
 
+open Turing.SetTheory.Axioms
+
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation
 open Turing.Logic.Membership
-open Turing.Theory.ZF
 
 /-- Instantiate the outermost parameter first, preserving all original free
 indices below n. This is an actual repeated AllE construction. -/
@@ -76,14 +77,14 @@ theorem nd_separation_declose {Γ : Context} (n : Nat) (phi : Formula)
  (hphi : Bound phi (n+1)) (hs : separationSchema n phi ∈ Γ) :
  ND (.seq Γ (separationFormula (rename sepIndex phi))) := by
  apply nd_declose n
- · simpa only [Nat.zero_add] using (bound_allPrefix n 0 _).mp (separationSchema_closed n phi hphi)
+ · simpa only [Nat.zero_add] using (bound_allPrefix n 0 _).mp (separation_closed hphi)
  · exact ND.ctx hs
 
 theorem nd_replacement_declose {Γ : Context} (n : Nat) (phi : Formula)
  (hphi : Bound phi (n+2)) (hs : replacementSchema n phi ∈ Γ) :
  ND (.seq Γ (replacementFormula (rename repAIndex phi) (rename repBIndex phi) (rename repCIndex phi))) := by
  apply nd_declose n
- · simpa only [Nat.zero_add] using (bound_allPrefix n 0 _).mp (replacementSchema_closed n phi hphi)
+ · simpa only [Nat.zero_add] using (bound_allPrefix n 0 _).mp (replacement_closed hphi)
  · exact ND.ctx hs
 
 end Turing.SetTheory.Representation

@@ -52,7 +52,7 @@ instance searchRegisterLayout : RegisterLayout (Fin 12) where
     intro role
     cases role <;> decide
 
-theorem clearedFrame_iff {V : Type} [OfNat V 0] (s : Turing.Compiler.Store V (Fin 12)) :
+theorem clearedFrame_iff {V : Type} [OfNat V 0] (s : Turing.Store V (Fin 12)) :
     ClearedFrame s ↔ s 11 = 0 := by
   constructor
   · intro frame

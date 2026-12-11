@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SetContextWithChoice
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 open Turing.Logic.FirstOrder.Expanded (Argument Fragment)

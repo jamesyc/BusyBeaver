@@ -10,7 +10,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Calibration.CodedGraph
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder.Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping

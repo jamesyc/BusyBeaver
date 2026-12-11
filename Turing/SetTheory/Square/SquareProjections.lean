@@ -6,7 +6,7 @@ public import Turing.Logic.History
 
 namespace Turing.SquareRepresentation
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Manifest
 

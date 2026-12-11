@@ -32,7 +32,7 @@ theorem quote_implication_prefix (premises : List Nat) (conclusion : Nat) :
 /-- A model-valued proof certificate can use a finite implication prefix
 whose premises are already compiled under the same extra axioms. -/
 theorem compiles_certificate_prefix {E : ExtraAxioms A}
-    (reset : E.first ≠ cISwA A E.second (zeroA A))
+    (reset : Reset E)
     (premises : List A) {conclusion : A}
     (admitted : ∀ p ∈ premises, Compiles E (swA A hPA p))
     (proof : CProofA A (premises.foldr (cIA A) conclusion)) :

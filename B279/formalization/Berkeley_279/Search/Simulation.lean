@@ -306,6 +306,7 @@ theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
 theorem logicalHalts_iff_enumerator (st : CStore) :
     RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) (enumeratorFrame st) ↔
       Turing.Machine.Simulation.Terminates modifiedEnumStep st :=
-  enumeratorSimulation.halts_iff (s := st) rfl
+  (enumeratorSimulation.halts_iff (s := st) rfl).trans
+    (Turing.Machine.Simulation.Terminates.iff_halts _ _).symm
 
 end Berkeley_279.Search

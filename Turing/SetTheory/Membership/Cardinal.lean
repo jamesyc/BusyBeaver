@@ -38,7 +38,7 @@ private theorem injection_holds {s : Nat → V} {v : V} {d a b : Nat} (ha : a < 
   simp (disch := omega) only [injectionFormula, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
     UncheckedSetFormula.holds_functionOn, UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_implies,
     UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_eq,
-    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+    Turing.Store.get_set, Turing.Store.get_set_other]
   exact exists_congr fun _ => ⟨fun ⟨hf, into, inj⟩ => ⟨hf, into, inj⟩,
     fun h => ⟨h.functionOn, h.into, h.unique⟩⟩
 

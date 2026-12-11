@@ -9,7 +9,7 @@ public import Turing.Calculus.CGB2.BeforeAX.StackMacros
 
 /-! # Compile derivations of the extended calculus to finite command words
 
-Four extra axioms change the stack-extension counts and the GEN cleanup.
+All stack-extension counts and GEN cleanup follow the finite prefix length.
 This proof keeps arbitrary stack tails and registers symbolic throughout.
 -/
 
@@ -26,41 +26,59 @@ theorem extension_cons {k out original : Nat} (x : Nat)
     (h : StackExtension k out original) : StackExtension (k + 1) (cPair x out) original :=
   ⟨x, out, rfl, h⟩
 
-def extraStack (E : ExtraAxioms) (W : Nat) : Nat :=
-  cPair E.fourth (cPair E.third (cPair E.second (cPair E.first (cPair 0 W))))
+theorem extension_fold (xs : List Nat) (W : Nat) :
+    StackExtension xs.length (xs.foldr cPair W) W := by
+  induction xs with
+  | nil => exact extension_zero W
+  | cons x xs ih => exact extension_cons x ih
 
-theorem extraStack_ext (E : ExtraAxioms) (W : Nat) : StackExtension 5 (extraStack E W) W :=
-  extension_cons _ (extension_cons _ (extension_cons _ (extension_cons _
-    (extension_cons _ (extension_zero W)))))
+def extraStack (E : ExtraAxioms Nat) (W : Nat) : Nat :=
+  (E.entries ++ [0]).foldr cPair W
 
-def popRepeated : Nat → List CCmd
+theorem extraStack_ext (E : ExtraAxioms Nat) (W : Nat) :
+    StackExtension (E.entries.length + 1) (extraStack E W) W := by
+  have ext := extension_fold (E.entries ++ [0]) W
+  rw [List.length_append] at ext
+  exact ext
+
+theorem extraStack_tail_ext (E : ExtraAxioms Nat) (W : Nat) :
+    StackExtension E.entries.length (cSnd (extraStack E W)) W := by
+  rcases E with ⟨entries⟩
+  cases entries with
+  | nil => simp [extraStack, StackExtension]
+  | cons p ps =>
+    have ext := extension_fold (ps ++ [0]) W
+    rw [List.length_append] at ext
+    simpa only [extraStack, List.cons_append, List.foldr_cons, cSnd_cPair,
+      List.length_cons, List.length_nil] using ext
+
+def popRepeated (E : ExtraAxioms Nat) : Nat → List CCmd
   | 0 => []
-  | k + 1 => popWord ++ popRepeated k
+  | k + 1 => popWord E ++ popRepeated E k
 
-variable {E : ExtraAxioms}
+variable {E : ExtraAxioms Nat}
 
-theorem popRepeated_ok (noncollision : E.first ≠ cI E.second 0) (k : Nat) :
-    ∀ out original t d h : Nat, StackExtension k out original →
-      ∃ d' h' : Nat, TailOk E (popRepeated k) ⟨t, out, d, h⟩ ⟨t, original, d', h'⟩ := by
+theorem popRepeated_ok (k : Nat) :
+    ∀ out original t h : Nat, StackExtension k out original →
+      ∃ h' : Nat, TailOk E (popRepeated E k) ⟨t, out, 0, h⟩ ⟨t, original, 0, h'⟩ := by
   induction k with
   | zero =>
-    intro out original t d h heq
+    intro out original t h heq
     subst heq
-    exact ⟨d, h, tailOk_nil _⟩
+    exact ⟨h, tailOk_nil _⟩
   | succ k ih =>
-    intro out original t d h ⟨x, rest, heq, ext⟩
+    intro out original t h ⟨x, rest, heq, ext⟩
     subst heq
-    obtain ⟨d', h', ran⟩ := ih rest original t 0 x ext
-    exact ⟨d', h', tailOk_trans (popWord_ok noncollision t x rest d h) ran⟩
+    obtain ⟨h', ran⟩ := ih rest original t x ext
+    exact ⟨h', tailOk_trans (popWord_ok t x rest 0 h) ran⟩
 
-theorem popStack_ok (noncollision : E.first ≠ cI E.second 0)
-    (k out x W t d h : Nat) (ext : StackExtension k out (cPair x W)) :
-    TailOk E (popRepeated k ++ popWord) ⟨t, out, d, h⟩ ⟨t, W, 0, x⟩ := by
-  obtain ⟨d', h', ran⟩ := popRepeated_ok noncollision k out (cPair x W) t d h ext
-  exact tailOk_trans ran (popWord_ok noncollision t x W d' h')
+theorem popStack_ok (k out x W t h : Nat) (ext : StackExtension k out (cPair x W)) :
+    TailOk E (popRepeated E k ++ popWord E) ⟨t, out, 0, h⟩ ⟨t, W, 0, x⟩ := by
+  obtain ⟨h', ran⟩ := popRepeated_ok k out (cPair x W) t h ext
+  exact tailOk_trans ran (popWord_ok t x W 0 h')
 
 /-- Set up the original AX parameters without changing its state-dependent parser. -/
-theorem axSetup (E : ExtraAxioms) (a d h u : Nat) (hu : u ≤ d) :
+theorem axSetup (E : ExtraAxioms Nat) (a d h u : Nat) (hu : u ≤ d) :
     ∃ cs : List CCmd, ∀ W : Nat,
       let w0 := extraStack E W
       let w1 := cPair (cQ u 0) w0
@@ -73,15 +91,15 @@ theorem axSetup (E : ExtraAxioms) (a d h u : Nat) (hu : u ≤ d) :
   by_cases hu0 : u = 0
   · subst hu0
     refine ⟨[.ax a d h], fun W => ?_⟩
-    exact tailOk_cons_some (by simp [stepCmd, prepend, cStepCmd, extraStack]) (tailOk_nil _)
+    exact tailOk_cons_some (by simp [stepCmd_ax, axOutput, extraStack, List.foldr_append]) (tailOk_nil _)
   · have hne : (0 : Nat) ≠ cI 0 u := by unfold cI; omega
     have hadd : u + (d - u) = d := by omega
     refine ⟨[.mp u, .ax a (d - u) h], fun W => ?_⟩
     refine tailOk_cons_some (y := ⟨0, W, u, 0⟩) (by simp [stepCmd, cStepCmd, hne]) ?_
-    exact tailOk_cons_some (by simp [stepCmd, prepend, cStepCmd, extraStack, hadd]) (tailOk_nil _)
+    exact tailOk_cons_some (by simp [stepCmd_ax, axOutput, extraStack, List.foldr_append, hadd]) (tailOk_nil _)
 
 /-- A proof word works over every stack tail, leaving only a bounded stack extension. -/
-def Compiles (E : ExtraAxioms) (formula : Nat) : Prop :=
+def Compiles (E : ExtraAxioms Nat) (formula : Nat) : Prop :=
   ∃ (cs : List CCmd) (k : Nat), ∀ W : Nat, ∃ out h : Nat,
     StackExtension k out W ∧ TailOk E cs ⟨0, W, 0, 0⟩ ⟨formula, out, 0, h⟩
 
@@ -89,15 +107,9 @@ theorem compiles_zero : Compiles E 0 :=
   ⟨[], 0, fun W => ⟨W, 0, extension_zero W, tailOk_nil _⟩⟩
 
 /-- The axiom stack is kept as a list until the numerical encoding boundary. -/
-def axiomEntries (E : ExtraAxioms) (a d h u : Nat) : List Nat :=
+def axiomEntries (E : ExtraAxioms Nat) (a d h u : Nat) : List Nat :=
   [cAxA16 a d h, cAxA5' a d h, cAxA2 d h, cAxA7 a d h u,
-    cQ u 0, E.fourth, E.third, E.second, E.first]
-
-theorem extension_fold (xs : List Nat) (W : Nat) :
-    StackExtension xs.length (xs.foldr cPair W) W := by
-  induction xs with
-  | nil => exact extension_zero W
-  | cons x xs ih => exact extension_cons x ih
+    cQ u 0] ++ E.entries
 
 /-- Extract any entry from a finite stack prefix. The bottom zero keeps the
 second SHIFT from discarding the unknown tail; arbitrary incoming top and hypothesis
@@ -142,7 +154,7 @@ theorem compiles_a7 (a d h u : Nat) (hu : u ≤ d) : Compiles E (cAxA7 a d h u) 
 
 theorem compiles_gate (a d h : Nat) (had : a ≠ d) (hah : a ≠ h) : Compiles E (cAxG a d h) := by
   obtain ⟨wax, hwax⟩ := axSetup E a d h 0 (Nat.zero_le d)
-  refine ⟨wax, 10, fun W => ?_⟩
+  refine ⟨wax, E.entries.length + 6, fun W => ?_⟩
   refine ⟨cPair (cAxA16 a d h) (cPair (cAxA5' a d h) (cPair (cAxA2 d h)
       (cPair (cAxA7 a d h 0) (cPair (cQ 0 0) (extraStack E W))))), 0,
     extension_cons _ (extension_cons _ (extension_cons _ (extension_cons _
@@ -152,68 +164,60 @@ theorem compiles_gate (a d h : Nat) (had : a ≠ d) (hah : a ≠ h) : Compiles E
   rw [ite_eq_left ⟨had, hah⟩] at hw
   exact hw
 
-theorem Compiles.mp (noncollision : E.first ≠ cI E.second 0) {a b : Nat}
+theorem Compiles.mp (reset : Reset E) {a b : Nat}
     (left : Compiles E (cI a b)) (right : Compiles E a) : Compiles E b := by
   obtain ⟨w₁, k₁, hw1⟩ := left
   obtain ⟨w₂, k₂, hw2⟩ := right
-  refine ⟨w₁ ++ pushWord ++ w₂ ++ (popRepeated k₂ ++ popWord) ++ [.mp b] ++ pushWord ++
+  refine ⟨w₁ ++ reset.word ++ w₂ ++ (popRepeated E k₂ ++ popWord E) ++ [.mp b] ++ reset.word ++
     [.shift, .shift], k₁, fun W => ?_⟩
   obtain ⟨W₁, h₁, ext1, run1⟩ := hw1 W
   obtain ⟨W₂, h₂, ext2, run2⟩ := hw2 (cPair (cI a b) W₁)
   refine ⟨W₁, 0, ext1, ?_⟩
-  have hA := tailOk_trans run1 (pushWord_ok noncollision (cI a b) W₁ 0 h₁)
+  have hA := tailOk_trans run1 (reset.runs (cI a b) W₁ 0 h₁)
   have hB := tailOk_trans hA run2
-  have hC := tailOk_trans hB (popStack_ok noncollision k₂ W₂ (cI a b) W₁ a 0 h₂ ext2)
+  have hC := tailOk_trans hB (popStack_ok k₂ W₂ (cI a b) W₁ a h₂ ext2)
   have hD : TailOk E [.mp b] ⟨a, W₁, 0, cI a b⟩ ⟨b, cPair 0 W₁, b, 0⟩ :=
     tailOk_cons_some (by simp [stepCmd, cStepCmd]) (tailOk_nil _)
   have hE := tailOk_trans hC hD
-  have hF := tailOk_trans hE (pushWord_ok noncollision b (cPair 0 W₁) b 0)
+  have hF := tailOk_trans hE (reset.runs b (cPair 0 W₁) b 0)
   exact tailOk_trans hF (tailOk_shift_step (tailOk_shift_step (tailOk_nil _)))
 
-theorem Compiles.gen (noncollision : E.first ≠ cI E.second 0) (d : Nat) {a : Nat}
+theorem Compiles.gen (reset : Reset E) (d : Nat) {a : Nat}
     (old : Compiles E a) : Compiles E (cQ d a) := by
   obtain ⟨wa, ka, hwa⟩ := old
   let wq : List CCmd := [.shift, .ax 0 0 0, .shift, .shift, .shift, .shift, .shift, .shift]
   let wpre : List CCmd := if d = 0 then wq else .mp d :: wq
-  refine ⟨wa ++ pushWord ++ wpre ++ cleanupWord, ka, fun W => ?_⟩
+  refine ⟨wa ++ reset.word ++ wpre ++ popRepeated E E.entries.length, ka, fun W => ?_⟩
   obtain ⟨W₁, h₁, ext1, run1⟩ := hwa W
-  refine ⟨W₁, 0, ext1, ?_⟩
-  have hA := tailOk_trans run1 (pushWord_ok noncollision a W₁ 0 h₁)
+  obtain ⟨h', cleanup⟩ := popRepeated_ok E.entries.length
+    (cSnd (extraStack E W₁)) W₁ (cQ d a) (cFst (extraStack E W₁)) (extraStack_tail_ext E W₁)
+  refine ⟨W₁, h', ext1, ?_⟩
+  have hA := tailOk_trans run1 (reset.runs a W₁ 0 h₁)
   have hq : TailOk E wq ⟨0, cPair a W₁, d, 0⟩
-      ⟨cQ d a, cPair E.third (cPair E.second (cPair E.first (cPair 0 W₁))), 0, E.fourth⟩ := by
+      ⟨cQ d a, cSnd (extraStack E W₁), 0, cFst (extraStack E W₁)⟩ := by
     refine tailOk_shift_step ?_
-    refine tailOk_cons_some
-      (y := ⟨if 0 ≠ d + 0 ∧ 0 ≠ a + 0 then cAxG 0 (d + 0) (a + 0) else 0,
-        cPair (cAxA16 0 (d + 0) (a + 0))
-          (cPair (cAxA5' 0 (d + 0) (a + 0))
-            (cPair (cAxA2 (d + 0) (a + 0))
-              (cPair (cAxA7 0 (d + 0) (a + 0) d)
-                (cPair (cQ d a) (extraStack E W₁))))), 0, 0⟩) rfl ?_
-    exact tailOk_shift_step (tailOk_shift_step (tailOk_shift_step
-      (tailOk_shift_step (tailOk_shift_step (tailOk_shift_step (tailOk_nil _))))))
+    refine tailOk_cons_some (stepCmd_ax 0 0 0 _) ?_
+    have last := tailOk_shift_step (E := E) (t := cAxA7 0 d a d)
+      (x := cFst (extraStack E W₁)) (w := cSnd (extraStack E W₁))
+      (d := 0) (h := cQ d a) (tailOk_nil _)
+    rw [cPair_cFst_cSnd] at last
+    simp only [axOutput, Nat.add_zero, List.foldr_append, List.foldr_cons, List.foldr_nil]
+    iterate 5 apply tailOk_shift_step
+    simpa only [extraStack, List.foldr_append, List.foldr_cons, List.foldr_nil] using last
   have hpre : TailOk E wpre ⟨0, cPair a W₁, 0, 0⟩
-      ⟨cQ d a, cPair E.third (cPair E.second (cPair E.first (cPair 0 W₁))), 0, E.fourth⟩ := by
+      ⟨cQ d a, cSnd (extraStack E W₁), 0, cFst (extraStack E W₁)⟩ := by
     by_cases hd0 : d = 0
     · subst hd0; simpa [wpre] using hq
     · have hne : (0 : Nat) ≠ cI 0 d := by unfold cI; omega
       simp only [wpre, ite_eq_right hd0]
       exact tailOk_cons_some (y := ⟨0, cPair a W₁, d, 0⟩)
         (by simp [stepCmd, cStepCmd, hne]) hq
-  exact tailOk_trans (tailOk_trans hA hpre) (generalization_cleanup noncollision d a W₁)
+  exact tailOk_trans (tailOk_trans hA hpre) cleanup
 
-theorem compiles_fourth : Compiles E E.fourth :=
-  compiles_entry 0 0 0 0 (Nat.zero_le _) (by simp [axiomEntries])
+theorem compiles_axiom {formula : Nat} (member : formula ∈ E.entries) : Compiles E formula :=
+  compiles_entry 0 0 0 0 (Nat.zero_le _) (List.mem_append_right _ member)
 
-theorem compiles_third : Compiles E E.third :=
-  compiles_entry 0 0 0 0 (Nat.zero_le _) (by simp [axiomEntries])
-
-theorem compiles_second : Compiles E E.second :=
-  compiles_entry 0 0 0 0 (Nat.zero_le _) (by simp [axiomEntries])
-
-theorem compiles_first : Compiles E E.first :=
-  compiles_entry 0 0 0 0 (Nat.zero_le _) (by simp [axiomEntries])
-
-theorem compiles_of_base (noncollision : E.first ≠ cI E.second 0)
+theorem compiles_of_base (reset : Reset E)
     {formula : Nat} (proof : CGB2Proof formula) : Compiles E formula := by
   induction proof with
   | ax0 => exact compiles_zero
@@ -222,19 +226,16 @@ theorem compiles_of_base (noncollision : E.first ≠ cI E.second 0)
   | axA2 d h => exact compiles_a2 d h
   | axA7 a d h u hu => exact compiles_a7 a d h u hu
   | axG a d h had hah => exact compiles_gate a d h had hah
-  | mp _ _ left right => exact Compiles.mp noncollision left right
-  | gen d _ previous => exact Compiles.gen noncollision d previous
+  | mp _ _ left right => exact Compiles.mp reset left right
+  | gen d _ previous => exact Compiles.gen reset d previous
 
 /-- Every derivation of the extended calculus has a uniform finite proof word. -/
-theorem compiles_of_derives (noncollision : E.first ≠ cI E.second 0)
+theorem compiles_of_derives (reset : Reset E)
     {formula : Nat} (proof : Derives E formula) : Compiles E formula := by
   induction proof with
-  | base proof => exact compiles_of_base noncollision proof
-  | first => exact compiles_first
-  | second => exact compiles_second
-  | third => exact compiles_third
-  | fourth => exact compiles_fourth
-  | mp _ _ left right => exact Compiles.mp noncollision left right
-  | gen d _ previous => exact Compiles.gen noncollision d previous
+  | base proof => exact compiles_of_base reset proof
+  | «axiom» member => exact compiles_axiom member
+  | mp _ _ left right => exact Compiles.mp reset left right
+  | gen d _ previous => exact Compiles.gen reset d previous
 
 end Turing.Calculus.CGB2.BeforeAX

@@ -19,9 +19,20 @@ private def dependencyParent? (env : Environment) (name : Name) : Option Name :=
   guard (!(`Turing).isPrefixOf owner)
   return owner
 
+private structure Candidate where
+  sourceModule : Name
+  name : Name
+  levelParams : List Name
+  type : Expr
+
+private structure Scan where
+  errors : Array String
+  candidates : Array Candidate
+  owners : Array Name
+
 /-- Check the signature against a helper Lean can produce from the dependency alone.
 The public olean may erase theorem bodies. Its universe parameters and type survive. -/
-private def isDependencyHelper (decl : ConstantInfo) : CoreM Bool := do
+private def isDependencyHelper (decl : Candidate) : CoreM Bool := do
   let name := decl.name
   unless isReservedName (← getEnv) name do return false
   unless (← getEnv).contains name do
@@ -30,7 +41,9 @@ private def isDependencyHelper (decl : ConstantInfo) : CoreM Bool := do
   return original.levelParams == decl.levelParams && original.type == decl.type
 
 /-- Audit only the public olean of each selected module, including its export aliases. -/
-private unsafe def auditBatch (modules : Array Name) : IO UInt32 := do
+private unsafe def scanBatch (path : System.FilePath) (modules : Array Name) : IO UInt32 := do
+  -- `getModuleEntries` reads the serialized aliases directly. Interpreted extension
+  -- state is needed only in the reference environment that realizes reserved names.
   let env ← importModules (modules.map ({ module := · })) {} (level := .exported)
   let mut errors := #[]
   let mut candidates := #[]
@@ -45,43 +58,61 @@ private unsafe def auditBatch (modules : Array Name) : IO UInt32 := do
       if !(`Turing).isPrefixOf decl.name && !ownPrivate then
         if let some owner := dependencyParent? env decl.name then
           if !owners.contains owner then owners := owners.push owner
-          candidates := candidates.push (mod, decl)
+          candidates := candidates.push ⟨mod, decl.name, decl.levelParams, decl.type⟩
         else
           errors := errors.push s!"{mod} declares {decl.name}"
-  if !candidates.isEmpty then
+  -- Copy only the signatures needed for the reserved-name check. Passing no
+  -- dependency regions makes the snapshot independent of the exported environment.
+  let scan : Scan := ⟨errors, candidates, owners⟩
+  discard <| CompactedRegion.save path `NamespaceOwnership.scan scan #[] none
+  return 0
+
+private unsafe def checkBatch (path : System.FilePath) : IO UInt32 := do
+  let (scan, _) ← CompactedRegion.read (α := Scan) path #[]
+  let mut errors := scan.errors
+  if !scan.candidates.isEmpty then
     enableInitializersExecution
-    let reference ← importModules (owners.map ({ module := · })) {} (loadExts := true)
+    let reference ← importModules (scan.owners.map ({ module := · })) {} (loadExts := true)
     let check := do
       let mut failures := #[]
-      for (mod, decl) in candidates do
+      for decl in scan.candidates do
         unless ← isDependencyHelper decl do
-          failures := failures.push s!"{mod} declares {decl.name}"
+          failures := failures.push s!"{decl.sourceModule} declares {decl.name}"
       return failures
     errors := errors ++ (← check.toIO' { fileName := "<ownership>", fileMap := default } { env := reference })
   for msg in errors.qsort (· < ·) do IO.eprintln msg
   if !errors.isEmpty then return 1
-  IO.println s!"Checked public declarations and export aliases of {modules.size} modules."
   return 0
 
-/-- With no arguments, audit every Turing module. Each child process releases its
-imported environment before the next batch begins. -/
+private def auditBatch (lean : System.FilePath) (modules : Array Name) : IO Bool :=
+  IO.FS.withTempFile fun _ path => do
+    let run (args : Array String) := IO.Process.output {
+      cmd := lean.toString
+      args := #["-j1", "--run", ownershipSourceFile] ++ args
+    }
+    let scanned ← run <| #["--scan", path.toString] ++ modules.map Name.toString
+    let result ← if scanned.exitCode != 0 then pure scanned else run #["--check", path.toString]
+    if result.exitCode != 0 then
+      IO.eprint result.stderr
+      IO.eprintln s!"Namespace ownership batch beginning with {modules[0]!} exited with code {result.exitCode}."
+      return false
+    return true
+
+/-- With no arguments, audit every Turing module. Each scan process releases its
+exported environment before the corresponding reference check starts. -/
 public unsafe def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
+  match args with
+  | "--scan" :: path :: modules => return ← scanBatch ⟨path⟩ (modules.toArray.map String.toName)
+  | ["--check", path] => return ← checkBatch ⟨path⟩
+  | _ => pure ()
   let modules ← if args.isEmpty then libraryModules else pure (args.toArray.map String.toName)
   let batchSize := 48
-  if modules.size ≤ batchSize then return ← auditBatch modules
   let lean ← IO.appPath
   let mut failed := false
   for i in [:((modules.size + batchSize - 1) / batchSize)] do
     let batch := modules.extract (i * batchSize) ((i + 1) * batchSize)
-    let result ← IO.Process.output {
-      cmd := lean.toString
-      args := #["-j1", "--run", ownershipSourceFile] ++ batch.map Name.toString
-    }
-    if result.exitCode != 0 then
-      IO.eprint result.stderr
-      IO.eprintln s!"Namespace ownership batch beginning with {batch[0]!} exited with code {result.exitCode}."
-      failed := true
+    unless ← auditBatch lean batch do failed := true
   if failed then return 1
   IO.println s!"Checked public declarations and export aliases of {modules.size} modules."
   return 0

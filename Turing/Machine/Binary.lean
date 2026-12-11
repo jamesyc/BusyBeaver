@@ -15,7 +15,7 @@ An undefined entry is detected by the next call to `step`.
 
 namespace Turing.Machine.Binary
 
-structure Action (Q : Type) where
+structure Action (Q : Type u) where
   write : Bool
   direction : Turing.Dir
   next : Q
@@ -26,27 +26,27 @@ def Action.checked {n : Nat} (write : Bool) (direction : Turing.Dir) (target : N
     (valid : target < n := by decide) : Action (Fin n) :=
   ⟨write, direction, ⟨target, valid⟩⟩
 
-structure Configuration (Q : Type) where
+structure Configuration (Q : Type u) where
   state : Q
   tape : Turing.Tape Bool
 
-abbrev Transition (Q : Type) := Q → Bool → Option (Action Q)
+abbrev Transition (Q : Type u) := Q → Bool → Option (Action Q)
 
-def step {Q : Type} (δ : Transition Q) (c : Configuration Q) :
+def step {Q : Type u} (δ : Transition Q) (c : Configuration Q) :
     Option (Configuration Q) :=
   (δ c.state c.tape.head).map fun a =>
     ⟨a.next, (c.tape.write a.write).move a.direction⟩
 
 /-- At time zero the initial configuration is present. Once absent it stays absent. -/
-def execute {Q : Type} (δ : Transition Q) (start : Configuration Q) :
+def execute {Q : Type u} (δ : Transition Q) (start : Configuration Q) :
     Nat → Option (Configuration Q) :=
-  Nat.rec (some start) (fun _ previous => previous.bind (step δ))
+  Turing.PartialRun.advance (step δ) start
 
-theorem execute_succ {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
+theorem execute_succ {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     execute δ start (n + 1) = (execute δ start n).bind (step δ) := rfl
 
 /-- A finite run ends exactly when some transition in that run is undefined. -/
-theorem execute_none_iff {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
+theorem execute_none_iff {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     execute δ start n = none ↔ ∃ m < n, ∃ c, execute δ start m = some c ∧
       δ c.state c.tape.head = none := by
   change Turing.PartialRun.advance (step δ) start n = none ↔ _

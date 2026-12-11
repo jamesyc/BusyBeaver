@@ -9,17 +9,18 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.Arithmetic.Model
 
-variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V
 local instance : PAModel V := model
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 private theorem named_definable {n : Nat} (φ : PAFormula)
     (terms : Nat → ArithmeticSemiterm Nat n) (parameters : Nat → V) :
     FFL.FirstOrder.Language.Definable ℒₒᵣ (fun v : Fin n → V =>
       PAFormula.HoldsIn (fun i => (⟨(terms i).val v parameters⟩ : PAM V)) φ) := by
   refine ⟨(Rew.rewriteMap parameters) ▹ translateFormula terms φ,?_⟩
   intro v
-  simp only [Semiformula.eval_rewriteMap,Function.comp_id]
+  simp only [Semiformula.eval_rewriteMap]
   exact (formula_eval φ terms parameters v).trans
     (PAM.holdsIn_iff_raw _ φ).symm
 
@@ -59,7 +60,7 @@ theorem definable2_raw {P : PAM V → PAM V → Prop} (defined : Definable2 (PAM
   · simp [terms]
   · refine Fin.lastCases ?_ (fun j => ?_) j
     · simp [terms]
-    · simp [terms,parameters,ne_of_lt j.isLt,ne_of_lt (Nat.lt.step j.isLt),j.isLt]
+    · simp [terms,parameters,ne_of_lt j.isLt,ne_of_lt (Nat.lt_succ_of_lt j.isLt),j.isLt]
 
 theorem function1_raw {f : PAM V → PAM V} (defined : DefinableFun1 (PAM V) f) :
     ℒₒᵣ-function₁ (fun x : V => (f ⟨x⟩).raw) := by

@@ -1,5 +1,5 @@
 module
-public import Turing.Equations.EquationModelLaws
+public import Turing.Calculus.RelationEquations.EquationModelLaws
 public import Turing.Theory.I3.RecoveredModel
 public import Turing.Theory.I3.Completeness
 public import Turing.Theory.I3.ChoiceSetup
@@ -11,7 +11,7 @@ open Turing.Theory.I3
 
 open Turing
 
-namespace Turing.Equations
+namespace Turing.Calculus.RelationEquations
 
 open Turing.Theory.I3 Turing.Logic.FirstOrder Expanded Turing.SquareRepresentation.SetContextWithChoice
 
@@ -33,4 +33,4 @@ theorem equational_underivability_iff_consistency :
     (¬Derives Manifest.final (.const .D) (.const .J)) ↔ ZFCI3Consistent :=
   ⟨consistency_of_equational_underivability,equational_underivability_of_consistency⟩
 
-end Turing.Equations
+end Turing.Calculus.RelationEquations

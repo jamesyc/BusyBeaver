@@ -3,18 +3,18 @@ public import I0_387.Arithmetic.Letters
 public import I0_387.Arithmetic.SymbolicCodes
 public import I0_387.Source.StackRun
 
-open Turing.RegisterMachine (write)
 
 @[expose] public section
 
 /-! Register effects of stack letters in an arbitrary arithmetic model.
 The input stack and its bottom pair are model-valued; the fixed EXTRA
 word's three label counters remain small syntax-level natural numbers. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native.Program
 open I0_387.Source
 open I0_387.Source.CounterMacros (Glyph Atom pushAtoms combineAtoms glyph alphabet checks start)
 open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
-open Turing.Calculus.TaggedExpressions (modelTag)
+open Turing.Search.CounterExpressions (modelTag)
 open SymbolicCodes (modelOps)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -33,7 +33,7 @@ noncomputable def store (base : Store V) (bottom : V × V) (s : Stack V) : Store
 
 local macro "by_register" : tactic =>
   `(tactic| (funext i; rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [bank, effect, consume,  write, paired,unpaired,
+    simp [bank, effect, consume,  Turing.Store.set, paired,unpaired,
       List.foldl, cantorLeft_pair,cantorRight_pair,cantor_zero,
       List.count_cons,mul_comm]))
 
@@ -65,7 +65,7 @@ theorem numeric_bank (base : Store V) (t k a b c : V) (n : Nat) :
 
 theorem binary_bank (base : Store V) (t l k a b c : V) (tag : Nat) :
     (Glyph.binary tag).atoms.foldl effect (bank base t (cantor l k) a b c) =
-      bank base (modelTag tag l t) k a b c := by
+      bank base (modelTag 4 tag l t) k a b c := by
   simp only [Glyph.atoms, List.foldl_append, combine_bank, scale]
   rfl
 
@@ -110,12 +110,12 @@ noncomputable def wordStep (s : Values V) (op : Char) : Option (Values V) := do
     let r :: l :: rest := s.values | none
     let tag ← match ch with
       | 'i' => some 0 | 'm' => some 1 | 'u' => some 2 | 'e' => some 3 | _ => none
-    return {s with values := modelTag tag l r :: rest}
+    return {s with values := modelTag 4 tag l r :: rest}
 
 /-- The four binary glyphs have the same stack effect, parametrized by their tag. -/
 private noncomputable def binaryResult (tag : Nat) (s : Values V) : Option (Values V) :=
   match s.values with
-  | r :: l :: rest => some {s with values := modelTag tag l r :: rest}
+  | r :: l :: rest => some {s with values := modelTag 4 tag l r :: rest}
   | _ => none
 
 private theorem binary_effect {tag : Nat} {s u : Values V}

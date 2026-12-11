@@ -8,5 +8,5 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Choice
 
 example {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
     (base : SetTheory) :
-    V↓[ℒₛₑₜ] ⊧* withPointedDC base ↔ V↓[ℒₛₑₜ] ⊧* base ∧ PointedDC V :=
-  models_withPointedDC_iff base
+    V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Choice.Foundation.withPointedDC base ↔ V↓[ℒₛₑₜ] ⊧* base ∧ PointedDC V :=
+  Turing.SetTheory.Choice.Foundation.models_withPointedDC_iff base

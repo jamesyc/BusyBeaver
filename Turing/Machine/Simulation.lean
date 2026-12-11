@@ -113,7 +113,8 @@ theorem runs_at_least (fuel : Nat) {s c} (hf : frame s c) (infinite : ¬ Termina
       exact ⟨n + k, tail, by omega, advance_join first last⟩
 
 /-- Positive duration rules out infinitely many source steps before a target halt. -/
-theorem halts_iff {s c} (hf : frame s c) : Halts target c ↔ Terminates source s := by
+theorem halts_iff {s c} (hf : frame s c) : Halts target c ↔ Halts source s := by
+  rw [← Terminates.iff_halts source s]
   constructor
   · rintro ⟨n, terminal, run, stop⟩
     induction n using Nat.strongRecOn generalizing s c with
@@ -161,7 +162,7 @@ theorem comp {D : Type w} {next : D → Option D} {output : C → D → Prop}
     SegmentSimulation source next (fun s d => ∃ c, frame s c ∧ output c d) where
   halt := by
     rintro s d ⟨c, left, right⟩ stopped
-    exact (second.halts_iff right).mpr ((Terminates.iff_halts _ _).mpr (first.halt left stopped))
+    exact (second.halts_iff right).mpr (first.halt left stopped)
   advance := by
     rintro s t d ⟨c, left, right⟩ edge
     obtain ⟨n, b, positive, run, related⟩ := first.advance left edge

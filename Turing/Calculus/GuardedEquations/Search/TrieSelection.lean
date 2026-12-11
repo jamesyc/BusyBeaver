@@ -7,9 +7,9 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (LineRuns selectBranch selectBranch_exists selectBranch_map selectBranch_mem selectBranch_exact dec_zero dec_pos run_break then_normal block)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
 omit [RegisterLayout Reg] in
 /-- Saturation follows the final branch and leaves any surplus selector

@@ -4,8 +4,6 @@ public import Turing.Theory.ZF.Source.Schemas.Definitions
 open Turing.Logic.Membership
 @[expose] public section
 namespace Turing.SetTheory.Representation
-open Turing.Logic.Membership
-open Turing.Theory.ZF
 
 def parameterBound : Formula → Nat
  | .bot => 0

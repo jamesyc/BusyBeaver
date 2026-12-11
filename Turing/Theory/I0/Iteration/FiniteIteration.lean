@@ -68,7 +68,7 @@ critical point is determined by the witness and need not be stored. -/
   p = (⟨kpair.π₁ p, kpair.π₂ p⟩ₖ : V) ∧
     ∃ κ, Witness height κ W X (kpair.π₁ p) (kpair.π₂ p)
 
-private theorem iterationFields_definable (height W X : V) :
+theorem iterationFields_definable (height W X : V) :
     ℒₛₑₜ-relation[V] (fun κ p => Witness height κ W X (kpair.π₁ p) (kpair.π₂ p)) := by
   let fields : Fin 6 → (Fin 2 → V) → V :=
     ![fun _ => height, fun v => v 0, fun _ => W, fun _ => X,

@@ -1,8 +1,7 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.Condition
-import all Turing.Theory.I0.Iteration.InverseReflection.Condition
 public import Turing.Theory.I0.Iteration.InverseReflection.FormulaHull
-import all Turing.Theory.I0.Iteration.InverseReflection.Reserve
+public import Turing.Theory.I0.Iteration.InverseReflection.Reserve
 
 public section
 

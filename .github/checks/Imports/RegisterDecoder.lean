@@ -19,7 +19,7 @@ def program : Program Unit Label
   | .terminal => .halt
   | .dead => .jmp .dead
 
-example : DecoderChecks Unit Label Bool = DecoderChecks Unit Label Bool (List Bool) := rfl
+example (Payload : Type u) : Type u := DecoderChecks Unit Label Bool Payload
 
 def checks : DecoderChecks Unit Label Bool Nat where
   enter
@@ -67,7 +67,7 @@ private theorem sound : checks.Sound target frame := by
 
 example :
     Turing.PartialRun.Halts target .start ↔
-      Turing.Machine.Simulation.Terminates (step program) ⟨.start, fun _ => 0⟩ :=
+      Turing.PartialRun.Halts (step program) ⟨.start, fun _ => 0⟩ :=
   (checks.segmentSimulation program live (by intro pc; cases pc <;> rfl) sound).halts_iff
     ⟨rfl, rfl⟩
 

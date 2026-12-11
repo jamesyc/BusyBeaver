@@ -5,6 +5,7 @@ public import Turing.Calculus.SevenHead.Internal.Connectives
 
 @[expose] public section
 
+open Turing.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -14,7 +15,7 @@ open Turing.Internal (cantor cantorLeft cantorRight cantorDecode cantor_zero can
 open Turing.Calculus.ProofCommands (Command ProofStore)
 open Turing.Internal (evalb_definable)
 open Turing.Calculus.TaggedExpressions
-open Turing.Calculus.TaggedExpressions (modelTag)
+open Turing.Search.CounterExpressions (modelTag)
 open Turing.Calculus.SevenHead.Books (Proves)
 
 variable {C : CalculusConfig}
@@ -140,7 +141,7 @@ theorem safe_command (consistent : ¬ C.Prov (1 : V)) (cmd : Command V) {s : Pro
   have truth : C.Prov (0 : V) := Proves.single .truth
   cases cmd with
   | mp p =>
-    by_cases matchCode : s.cache = modelTag 0 s.top (s.operand + p)
+    by_cases matchCode : s.cache = modelTag 4 0 s.top (s.operand + p)
     · have result := Proves.mp known.top (matchCode ▸ known.cache)
       exact ⟨⟨s.operand + p, cantor 0 s.stack, s.operand + p, 0⟩, by simp [execute, matchCode],
         result, known.stack.push truth, truth⟩

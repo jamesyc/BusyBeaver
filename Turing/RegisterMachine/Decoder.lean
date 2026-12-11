@@ -9,10 +9,10 @@ its gate and return computations. -/
 
 namespace Turing.RegisterMachine
 
-variable {Reg Label Q Payload : Type}
+variable {Reg : Type u} {Label : Type v} {Q : Type w} {Payload : Type x}
 
 /-- Computations used to identify the kind and successors of a decoder site. -/
-structure DecoderChecks (Reg Label Q : Type) (Payload : Type := List Bool) where
+structure DecoderChecks (Reg : Type u) (Label : Type v) (Q : Type w) (Payload : Type x) where
   enter : Label → Option (Q × Payload)
   incrementSelector : Reg → Q
   decrementSelector : Reg → Q

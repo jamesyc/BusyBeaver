@@ -1,13 +1,14 @@
 module
 public import I3_276.Search.Program
 public import Turing.Search.Compiler.Program
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 
 namespace I3_276.Search
 
-open Turing.Compiler (Store)
 
 inductive Flow where
   | normal | go (label : Label) | halt

@@ -5,7 +5,7 @@ public import Turing.FirstOrder.Relationalization.Language
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -59,17 +59,22 @@ def graphFunctionTable : FiniteSymbolTable GraphLanguage.Func where
   symbols _ := []
   complete f := f.elim
   distinct _ := List.nodup_nil
-  recognizer := .mkSigma “arity tag. ⊥”
-  recognizes _ _ := by simp
+
+def graphFunctionRecognition : graphFunctionTable.Recognition where
+  formula := .mkSigma “arity tag. ⊥”
+  correct _ _ := by simp [graphFunctionTable]
 
 def graphRelationTable : FiniteSymbolTable GraphSymbol where
   symbols := graphSymbols
   complete := graphSymbols_complete
   distinct := graphSymbols_distinct
-  recognizer := .mkSigma “arity tag. (arity = 1 ∧ tag < 8) ∨ (arity = 2 ∧ tag < 5) ∨
+
+def graphRelationRecognition : graphRelationTable.Recognition where
+  formula := .mkSigma “arity tag. (arity = 1 ∧ tag < 8) ∨ (arity = 2 ∧ tag < 5) ∨
     (arity = 3 ∧ tag < 2) ∨ (arity = 4 ∧ tag = 0)”
-  recognizes := by
+  correct := by
     intro n tag
+    simp only [graphRelationTable]
     rcases (show n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ 5 ≤ n by omega) with
       rfl | rfl | rfl | rfl | rfl | bigger
     · simp [graphSymbols]
@@ -95,6 +100,7 @@ instance : GraphLanguage.Encodable where
 
 instance : GraphLanguage.LORDefinable :=
   FiniteSymbolTable.languageRecognition (L := GraphLanguage) graphFunctionTable graphRelationTable
+    graphFunctionRecognition graphRelationRecognition
 
 abbrev graphStructure := @Turing.FirstOrder.Relationalization.graphStructure FilterLanguage
 abbrev graphStructure_eq := @Turing.FirstOrder.Relationalization.graphStructure_eq FilterLanguage (inferInstance : FilterLanguage.Eq)

@@ -1,35 +1,12 @@
 module
-public import Std
+public import Turing.Store
 @[expose] public section
 namespace Turing.Calculus.SevenHead.Codes
 universe u
 variable {α : Type u}
 abbrev Assignment (α : Type u) := Nat → α
-def update (s : Assignment α) (i : Nat) (x : α) : Assignment α :=
-  fun j => if j = i then x else s j
-
-theorem update_same (s : Assignment α) (i : Nat) (x y : α) :
-    update (update s i x) i y = update s i y := by
-  funext j
-  by_cases h : j = i <;> simp [update, h]
-
-theorem update_restore (s : Assignment α) (i : Nat) : update s i (s i) = s := by
-  funext j
-  by_cases h : j = i
-  · subst j; simp [update]
-  · simp [update, h]
-
-theorem update_commute (s : Assignment α) (i j : Nat) (h : i ≠ j) (x y : α) :
-    update (update s i x) j y = update (update s j y) i x := by
-  funext k
-  by_cases hi : k = i
-  · subst k; simp [update, h]
-  · by_cases hj : k = j
-    · subst k; simp [update, hi]
-    · simp [update, hi, hj]
-
 def All (i : Nat) (P : Assignment α → Prop) (s : Assignment α) : Prop :=
-  ∀ x, P (update s i x)
+  ∀ x, P (Turing.Store.set s i x)
 
 theorem head1_sound (i : Nat) (P Q : Assignment α → Prop) (s : Assignment α) :
     All i P s → All i (fun t => P t → Q t) s → All i Q s := by
@@ -42,7 +19,7 @@ theorem head2_sound (d h : Nat) (s : Assignment α) :
   apply hn (s h)
   by_cases hd : h = d
   · subst h; rfl
-  · simp [update, hd]
+  · simp [Turing.Store.set, hd]
 
 theorem head3_sound (mem : α → α → Prop) (a d h : Nat) (s : Assignment α) :
     s h = s d → mem (s a) (s h) → mem (s a) (s d) := by
@@ -61,7 +38,7 @@ theorem head5_sound (a d : Nat) (P : Assignment α → Prop) (s : Assignment α)
   · subst a; exact hp
   · intro x y
     have hh := hp y x
-    rw [update_commute s d a (Ne.symm h) y x] at hh
+    rw [Turing.Store.set_comm s (a := d) (b := a) (Ne.symm h) y x] at hh
     exact hh
 
 theorem head6_sound (d : Nat) (P : Assignment α → Prop) (s : Assignment α) :
@@ -72,7 +49,7 @@ theorem head6_sound (d : Nat) (P : Assignment α → Prop) (s : Assignment α) :
   apply hn
   intro x hall
   have h := hall (s d)
-  rw [update_same, update_restore] at h
+  rw [Turing.Store.set_set, Turing.Store.set_same] at h
   exact hp h
 
 theorem rho8_sound (A D H U : Prop) :

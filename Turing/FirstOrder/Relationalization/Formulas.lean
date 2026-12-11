@@ -42,7 +42,7 @@ def graphFormula : {n : Nat} → Semisentence L n → Semisentence (GraphLanguag
 
 section Semantics
 
-variable {A : Type} [Tarski.Structure L A] [Tarski.Structure.Eq L A]
+variable {A : Type*} [Tarski.Structure L A] [Tarski.Structure.Eq L A]
 local instance : Tarski.Structure (GraphLanguage L) A := graphStructure (L := L)
 
 private theorem eval_graph_rel {n k : Nat} (symbol : GraphSymbol L k)

@@ -1,13 +1,13 @@
 module
 public import Turing.RelationAlgebra.Domain
-public import Turing.Equations.RewriteVerifier
+public import Turing.Calculus.RelationEquations.RewriteVerifier
 @[expose] public section
 
 open Turing
 
 open Turing.Rewriting
 
-namespace Turing.Equations
+namespace Turing.Calculus.RelationEquations
 
 /-- The term algebra is countable because a ground term is recovered
 from its Polish word. Unrecognised symbols are evaluated at top. -/
@@ -184,4 +184,4 @@ theorem mem_sup {x y : A} (hx : M.le x (M.constant .I)) (hy : M.le y (M.constant
       (fun hy => F.filter_up hy (L.bool.le_sup_right _ _) subid)
 
 end SubidentityUltrafilter
-end Turing.Equations
+end Turing.Calculus.RelationEquations

@@ -2,7 +2,7 @@ module
 
 public import Cryptids.Zf173.Core.RMDefs
 public import Turing.RegisterMachine.Bypass
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 
 /-! The finite Cryptids register machine agrees with the native Turing semantics. -/
 

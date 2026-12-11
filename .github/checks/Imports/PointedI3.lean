@@ -8,6 +8,7 @@ assert_not_imported Turing.SetTheory.Choice.DependentChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Theory.I3
+open Turing.SetTheory.Choice.Membership
 
 example : Turing.Logic.Membership.Closed pointedDCAxiom :=
   pointedDCAxiom_closed

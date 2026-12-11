@@ -5,6 +5,8 @@ public import I3_276.Machine.Startup
 public import Turing.Machine.Tape.StandardReplay
 public import Turing.Search.Arithmetic.PackedFrame
 
+open Turing (Store)
+
 open Turing.ArithmeticMachine (replay_of_run)
 @[expose] public section
 
@@ -21,7 +23,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 abbrev value (rs : Nat → M) (extra : M) (i : Nat) : M := layout.values rs extra i
 
-abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := Turing.RegisterMachine.write rs r n
+abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := Turing.Store.set rs r n
 
 noncomputable def registerCode (pc : String) (rs : Nat → M) (extra : M) : M :=
   code (frame pc 64 «variables») (value rs extra)

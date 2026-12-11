@@ -17,7 +17,7 @@ open Turing.SetTheory.Graphs.DefinableClosure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 
-private theorem plain_assignment {D f : V} (fn : f ∈ D ^ D) : f ∈ assignments D := by
+theorem plain_assignment {D f : V} (fn : f ∈ D ^ D) : f ∈ assignments D := by
   apply (mem_universe D f).mpr
   constructor
   · intro p hp t ht x hx
@@ -44,7 +44,7 @@ theorem compose_rank_elementary {D f g : V} (ff : f ∈ D ^ D)
     exact (at_iff_mem_kpair _ _ _).mpr (equal ▸ edge)
   exact (first word wf i hi args tuple mid through).trans (second word wf i hi mid middle images last)
 
-private theorem identity_preserves (D : V) : PreservesSatisfaction D D (SetTheory.identity D) := by
+theorem identity_preserves (D : V) : PreservesSatisfaction D D (SetTheory.identity D) := by
   intro word wf i hi args tuple images reads
   have same : images = args := by
     apply reads.sequence.lh_ext tuple.1 reads.length

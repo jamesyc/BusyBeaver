@@ -117,7 +117,7 @@ theorem holds_implication {V : Type u} (mem : V → V → Prop) (s : Nat → V) 
   rw [Holds, decode_implication]; rfl
 
 theorem holds_quantifier {V : Type u} (mem : V → V → Prop) (s : Nat → V) (x a : Nat) :
-    Holds mem s (cQ x a) ↔ ∀ v, Holds mem (updateEnv s x v) a := by
+    Holds mem s (cQ x a) ↔ ∀ v, Holds mem (Turing.Store.set s x v) a := by
   rw [Holds, decode_quantifier]; rfl
 
 theorem holds_membership {V : Type u} (mem : V → V → Prop) (s : Nat → V) (a b : Nat) :

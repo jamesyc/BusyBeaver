@@ -1,6 +1,6 @@
 module
 
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 
 @[expose] public section
 

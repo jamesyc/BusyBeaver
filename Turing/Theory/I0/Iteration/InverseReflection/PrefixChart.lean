@@ -1,5 +1,5 @@
 module
-import all Turing.Theory.I0.Iteration.Limit.FiniteTails
+public import Turing.Theory.I0.Iteration.Limit.FiniteTails
 public import Turing.Theory.I0.Iteration.InverseReflection.Backward
 public import Turing.Theory.I0.Iteration.InverseReflection.Continuity
 public import Turing.Theory.I0.Iteration.InverseReflection.Interpolation

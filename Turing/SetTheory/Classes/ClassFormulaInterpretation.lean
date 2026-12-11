@@ -54,7 +54,7 @@ end Turing.Logic.FirstOrder.Expanded.ClassRelation
 
 namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 variable {V : Type} {E : V → V → Prop} (h : ZFCModel E) (inhabited : Nonempty V)

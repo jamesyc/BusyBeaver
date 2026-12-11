@@ -20,7 +20,7 @@ def back (q file program : Nat) : Config :=
 theorem back_push (q : Nat) (b : Bool) (a p : Nat) :
     back q a (push b p) = away q (push b a) p := by simp [back, away]
 
-def Runs (c d : Config) := ∃ n, run machine n c = some d
+def Runs (c d : Config) := ∃ n, run offsetMachine n c = some d
 
 theorem Runs.refl (c : Config) : Runs c c := ⟨0, rfl⟩
 theorem Runs.trans {a b c : Config} (h : Runs a b) (g : Runs b c) : Runs a c := by
@@ -29,7 +29,7 @@ theorem Runs.trans {a b c : Config} (h : Runs a b) (g : Runs b c) : Runs a c := 
   exact ⟨n+m, run_join hn hm rfl⟩
 
 def Goes (q : Nat) (b w right : Bool) (t : Nat) :=
-  row machine q b = push w (push right t) + 1
+  row offsetMachine q b = push w (push right t) + 1
 
 theorem outward {q t : Nat} {b w : Bool} (h : Goes q b w true t) (a p : Nat) :
     Runs (away q (push b a) p) (away t a (push w p)) := by

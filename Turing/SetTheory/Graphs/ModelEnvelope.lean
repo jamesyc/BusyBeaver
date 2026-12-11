@@ -135,7 +135,7 @@ theorem parameterMarker_holds {D : V} (transitive : IsTransitive D) (x : {x : V 
       parameterMarker 1 (fun _ => x) x ↔ NamesParameter D x.val := by
   simp (disch := omega) only [parameterMarker, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
     UncheckedSetFormula.holds_every, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_mem, UncheckedSetFormula.holds_someIn,
-    UncheckedSetFormula.holds_eachIn, UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+    UncheckedSetFormula.holds_eachIn, Turing.Store.get_set, Turing.Store.get_set_other]
   constructor
   · rintro ⟨A, maximal, p, hp, common⟩
     refine ⟨A.val, ⟨A.property, fun y hy => maximal ⟨y, hy⟩⟩, p.val, hp, ?_⟩

@@ -101,8 +101,8 @@ private theorem truthRelations_definable (w D : V) (tag : Fin 8) :
     intro v
     change RowSatisfies _ _ _ _ _ _ ↔ UncheckedSetFormula.holds memRel p 7 _ w
     simp (disch := omega) only [p, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
-      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.assign_here,
-      UncheckedSetFormula.assign_earlier, RowSatisfies]
+      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, Turing.Store.get_set,
+      Turing.Store.get_set_other, RowSatisfies]
     rfl
   · let p := UncheckedSetFormula.someSet fun sat => UncheckedSetFormula.both
       (UncheckedSetFormula.truthSet 0 1 2 3 sat) (UncheckedSetFormula.graphValue sat 4 5)
@@ -110,8 +110,8 @@ private theorem truthRelations_definable (w D : V) (tag : Fin 8) :
     intro v
     change ¬ RowSatisfies _ _ _ _ _ _ ↔ UncheckedSetFormula.holds memRel (UncheckedSetFormula.neg p) 7 _ w
     simp (disch := omega) only [p, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
-      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.assign_here,
-      UncheckedSetFormula.assign_earlier, RowSatisfies]
+      UncheckedSetFormula.holds_truthSet, UncheckedSetFormula.holds_graphValue, Turing.Store.get_set,
+      Turing.Store.get_set_other, RowSatisfies]
     rfl
 
 theorem truthPredicate_definable (w D : V) : ℒₛₑₜ-predicate (truthPredicate w D) :=

@@ -1,7 +1,7 @@
 module
-import all Turing.Theory.I0.Iteration.InverseReflection.Core
+public import Turing.Theory.I0.Iteration.InverseReflection.Core
 public import Turing.Theory.I0.Iteration.InverseReflection.CofinalRoots
-import all Turing.Theory.I0.Iteration.InverseReflection.Policy
+public import Turing.Theory.I0.Iteration.InverseReflection.Policy
 public import Turing.Theory.I0.Iteration.InverseReflection.PrefixChart
 public import Turing.Theory.I0.Iteration.InverseReflection.ReserveModel
 

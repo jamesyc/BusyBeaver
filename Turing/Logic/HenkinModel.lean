@@ -1,5 +1,5 @@
 module
-public import Turing.Logic.Membership.Equality
+public import Turing.Logic.Membership.EqualityDerivations
 public import Turing.Logic.HenkinExtensions
 
 open Turing.Logic.Membership
@@ -84,25 +84,19 @@ local notation "H" => (henkinUnion T consistent closed)
 
 theorem henkinUnion_extends (p : Formula) (h : T p) : (H) p := ⟨0,h⟩
 
-structure EqualityAxioms (T : Theory) : Prop where
-  refl : T fixedRefl
-  symm : T fixedSym
-  trans : T fixedTrans
-  membership : T fixedEqElem
-
-noncomputable def henkinEquality (eqs : EqualityAxioms T) : Setoid Nat where
+noncomputable def henkinEquality (eqs : EqualityDerivations T) : Setoid Nat where
   r i j := (H) (.eq i j)
   iseqv := {
     refl := fun a => henkinUnion_closedUnderProof T consistent closed
-      ((Derives.of_axiom (henkinUnion_extends T consistent closed _ eqs.refl)).equality_refl a)
+      ((eqs.refl.mono (henkinUnion_extends T consistent closed)).equality_refl a)
     symm := fun h => henkinUnion_closedUnderProof T consistent closed
-      ((Derives.of_axiom (henkinUnion_extends T consistent closed _ eqs.symm)).equality_symm (.of_axiom h))
+      ((eqs.symm.mono (henkinUnion_extends T consistent closed)).equality_symm (.of_axiom h))
     trans := fun h k => henkinUnion_closedUnderProof T consistent closed
-      ((Derives.of_axiom (henkinUnion_extends T consistent closed _ eqs.trans)).equality_trans
+      ((eqs.trans.mono (henkinUnion_extends T consistent closed)).equality_trans
         (.of_axiom h) (.of_axiom k))
   }
 
-variable (eqs : EqualityAxioms T)
+variable (eqs : EqualityDerivations T)
 
 abbrev HenkinPoint := Quotient (henkinEquality T consistent closed eqs)
 
@@ -112,7 +106,7 @@ noncomputable def henkinMem : HenkinPoint T consistent closed eqs →
     intro a b c d ac bd
     let eqv := (henkinEquality T consistent closed eqs).iseqv
     apply propext
-    have ax := Derives.of_axiom (henkinUnion_extends T consistent closed _ eqs.membership)
+    have ax := eqs.membership.mono (henkinUnion_extends T consistent closed)
     exact ⟨fun mem => henkinUnion_closedUnderProof T consistent closed
       (ax.membership_congr (.of_axiom ac) (.of_axiom bd) (.of_axiom mem)),
       fun mem => henkinUnion_closedUnderProof T consistent closed

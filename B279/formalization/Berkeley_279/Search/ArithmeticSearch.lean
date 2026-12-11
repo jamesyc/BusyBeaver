@@ -18,7 +18,6 @@ open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.RegisterMachine.ModelTree
 open Turing.Arithmetic.Model
-open Turing.ModelMachine.VMCorrectness (RMInstr RMProg)
 open Berkeley_279.Search.TreeData
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
@@ -41,8 +40,8 @@ theorem modifiedAX_runsA (np t w a d h pl : A) :
         (zeroA A) (zeroA A) (zeroA A) (zeroA A) (zeroA A) p2.2) := by
   intro E p1 p2 d2 h2 m
   have prefixRun := Emitter.prefix_runsA hPA np t w a d h pl
-  have standard := dagNd_164_runsA hPA np E.fourth
-    (pairC A E.third (pairC A E.second (pairC A E.first (pairC A t w)))) a d h pl
+  have standard := dagNd_164_runsA hPA np (E.prepend (pairC A) t w).1
+    (E.prepend (pairC A) t w).2 a d h pl
   change SubExecA registerDAG (fun _ => .halt) A (.node 7212 Emitter.tree registerNode_164) _ _ _
   by_cases matchingDepth : a = d2
   · rw [ite_eq_left matchingDepth]
@@ -212,7 +211,7 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
       have hmp : enumStep Source.extraAxiomsA st = some ⟨np', sndC A (sndC A code), mem_mp⟩ := by
         have hdec : cDecodeStepA A code = (.mp (fstC A (sndC A code)), sndC A (sndC A code)) := by
           have hfc0 : fstC A code ≠ zeroA A := by
-            rw [hfc1]; exact pa_succ_ne_zero hPA (zeroA A)
+            rw [hfc1]; exact (basicLaws_of_model hPA).succ_ne_zero (zeroA A)
           unfold cDecodeStepA
           rw [ite_eq_right hfc0, ite_eq_left hfc1]
         change (stepPl Source.extraAxiomsA code st.mem).map (fun p => (⟨np', p.1, p.2⟩ : CStoreA A)) = _
@@ -253,11 +252,11 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
         (stepCmd Source.extraAxiomsA (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code))) st.mem).getD
         ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
       set rest := sndC A (sndC A (sndC A code))
-      have hne0 : fstC A code ≠ zeroA A := by rw [hck]; exact pa_succ_ne_zero hPA _
+      have hne0 : fstC A code ≠ zeroA A := by rw [hck]; exact (basicLaws_of_model hPA).succ_ne_zero _
       have hne1 : fstC A code ≠ ofNatA A 1 := by
         intro heq1
         rw [hck, show ofNatA A 1 = succA A (zeroA A) from rfl] at heq1
-        exact pa_succ_ne_zero hPA a (pa_succ_inj hPA heq1)
+        exact (basicLaws_of_model hPA).succ_ne_zero a ((basicLaws_of_model hPA).succ_inj heq1)
       have hdec :
         cDecodeStepA A code = (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code)),
         rest) := by
@@ -285,8 +284,8 @@ theorem enumStep_sim_arithmeticProgram (st : CStoreA A) :
         have hmp_ne : ∀ v : A, zeroA A ≠ cISwA A t_mid v := by
           intro v heq
           unfold cISwA at heq
-          rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA] at heq
-          exact pa_succ_ne_zero hPA _ heq.symm
+          rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, (basicLaws_of_model hPA).add_succ] at heq
+          exact (basicLaws_of_model hPA).succ_ne_zero _ heq.symm
         have h168_raw := dagNd_168_runsA hPA np' t_mid mem_ax.w (zeroA A) (zeroA A) rest
         have h168 : SubExecA registerDAG (fun _ => .halt) A registerNode_168
             (registers np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A)
@@ -455,10 +454,10 @@ theorem arithRMHalts_of_halting (hc : Halts (Source.extraAxiomsA (A := A))) :
     · intro m ih hm_le
       have hm_lt : ltA A m k := by
         rcases hm_le with ⟨d, hd⟩
-        exact ⟨d, by rw [pa_add_succ hPA, ← pa_succ_add hPA, hd]⟩
+        exact ⟨d, by rw [(basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA, hd]⟩
       have hm_le' : leA A m k := by
         rcases hm_le with ⟨d, hd⟩
-        exact ⟨succA A d, by rw [pa_add_succ hPA, ← pa_succ_add hPA, hd]⟩
+        exact ⟨succA A d, by rw [(basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA, hd]⟩
       rcases (subReaches22_iff hPA (cInitStoreA A) (decodeCStoreA A (betaA A a b m))).mp
           (ih hm_le') with ⟨l1, a1, b1, hr1⟩
       have hstep := hsteps m hm_lt

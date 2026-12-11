@@ -13,7 +13,7 @@ namespace Turing.Arithmetic.Model
 
 open FirstOrder FirstOrder.Language
 
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 theorem definable2_exists_mem {α : Type*} (xs : List α) {R : α → A → A → Prop}
     (hR : ∀ a ∈ xs, Definable2 A (R a)) :

@@ -26,7 +26,7 @@ lemma ev_imp (a b : ℕ) :
   rfl
 
 lemma ev_all (x a : ℕ) :
-    evalCode mem (Turing.Internal.all x a) s ↔ ∀ v, evalCode mem a (update s x v) := by
+    evalCode mem (Turing.Internal.all x a) s ↔ ∀ v, evalCode mem a (Turing.Store.set s x v) := by
   rw [all_nat, show allCode x a = (Formula.all x (decode a)).code by
     simp [allCode, Formula.code, decode_code], evalCode_of_formula]
   rfl
@@ -50,8 +50,8 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "ev" => evalCode (fun a b : V => a ∈ b)
 
-lemma upd0 {s : Assignment V} {x : ℕ} (hx : x ≠ 0) (v : V) : update s x v 0 = s 0 := by
-  simp [update, Ne.symm hx]
+lemma upd0 {s : Assignment V} {x : ℕ} (hx : x ≠ 0) (v : V) : Turing.Store.set s x v 0 = s 0 := by
+  simp [Turing.Store.set, Ne.symm hx]
 
 lemma ev_cneg (A : ℕ) {s : Assignment V} (h0 : s 0 = ∅) :
     ev (Turing.Internal.cneg A) s ↔ ¬ev A s := by
@@ -66,18 +66,18 @@ lemma ev_ciff (A B : ℕ) {s : Assignment V} (h0 : s 0 = ∅) :
   simp only [Turing.Internal.ciff, ev_cand _ _ h0, ev_imp]; tauto
 
 lemma ev_cex (x A : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (hx : x ≠ 0) :
-    ev (Turing.Internal.cex x A) s ↔ ∃ v, ev A (update s x v) := by
+    ev (Turing.Internal.cex x A) s ↔ ∃ v, ev A (Turing.Store.set s x v) := by
   simp only [Turing.Internal.cex, ev_cneg _ h0, ev_all]
-  simp only [fun v => ev_cneg A (s := update s x v) (by rw [upd0 hx]; exact h0)]
+  simp only [fun v => ev_cneg A (s := Turing.Store.set s x v) (by rw [upd0 hx]; exact h0)]
   push Not; rfl
 
 lemma ev_ciff_upd (A B x : ℕ) (v : V) {s : Assignment V} (h0 : s 0 = ∅) (hx : x ≠ 0) :
-    ev (Turing.Internal.ciff A B) (update s x v) ↔
-      (ev A (update s x v) ↔ ev B (update s x v)) :=
+    ev (Turing.Internal.ciff A B) (Turing.Store.set s x v) ↔
+      (ev A (Turing.Store.set s x v) ↔ ev B (Turing.Store.set s x v)) :=
   ev_ciff A B (by rw [upd0 hx]; exact h0)
 
 lemma ev_cand_upd (A B x : ℕ) (v : V) {s : Assignment V} (h0 : s 0 = ∅) (hx : x ≠ 0) :
-    ev (Turing.Internal.cand A B) (update s x v) ↔ ev A (update s x v) ∧ ev B (update s x v) :=
+    ev (Turing.Internal.cand A B) (Turing.Store.set s x v) ↔ ev A (Turing.Store.set s x v) ∧ ev B (Turing.Store.set s x v) :=
   ev_cand A B (by rw [upd0 hx]; exact h0)
 
 lemma rlab_ne_zero (k : ℕ) : rlab k ≠ 0 := by simp [rlab]
@@ -87,7 +87,7 @@ lemma ylab_ne_zero (j : ℕ) : ylab j ≠ 0 := by simp [ylab]
 lemma ev_ceqv (a b : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (ha : a ≠ rlab 0) (hb : b ≠ rlab 0) :
     ev (ceqv a b) s ↔ s a = s b := by
   simp only [ceqv, ev_cand _ _ h0, ev_all, ev_ciff_upd _ _ _ _ h0 (rlab_ne_zero 0), ev_mem]
-  simp [update, ha, hb]
+  simp [Turing.Store.set, ha, hb]
   constructor
   · rintro ⟨h₁, -⟩; exact mem_ext h₁
   · rintro h; simp [h]
@@ -103,22 +103,22 @@ lemma ev_atomL1' (a b r₁ r₂ : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (h1 :
   rw [ev_cex _ _ h0 h1]
   constructor
   · rintro ⟨u, hu⟩
-    have e1 : update s r₁ u 0 = ∅ := by rw [upd0 h1]; exact h0
+    have e1 : Turing.Store.set s r₁ u 0 = ∅ := by rw [upd0 h1]; exact h0
     rw [ev_cex _ _ e1 h2] at hu
     obtain ⟨w, hw⟩ := hu
-    have e2 : update (update s r₁ u) r₂ w 0 = ∅ := by rw [upd0 h2]; exact e1
+    have e2 : Turing.Store.set (Turing.Store.set s r₁ u) r₂ w 0 = ∅ := by rw [upd0 h2]; exact e1
     rw [ev_cand _ _ e2, ev_cand _ _ e2, ev_ceqv _ _ e2 ha0 h10, ev_ceqv _ _ e2 hb0 h20, ev_mem] at hw
-    simp [update, ha1, ha2, hb1, hb2, h12, Ne.symm h12] at hw
+    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12, Ne.symm h12] at hw
     obtain ⟨⟨e3, e4⟩, hm⟩ := hw
     rw [e3, e4]; exact hm
   · intro hm
     refine ⟨s a, ?_⟩
-    have e1 : update s r₁ (s a) 0 = ∅ := by rw [upd0 h1]; exact h0
+    have e1 : Turing.Store.set s r₁ (s a) 0 = ∅ := by rw [upd0 h1]; exact h0
     rw [ev_cex _ _ e1 h2]
     refine ⟨s b, ?_⟩
-    have e2 : update (update s r₁ (s a)) r₂ (s b) 0 = ∅ := by rw [upd0 h2]; exact e1
+    have e2 : Turing.Store.set (Turing.Store.set s r₁ (s a)) r₂ (s b) 0 = ∅ := by rw [upd0 h2]; exact e1
     rw [ev_cand _ _ e2, ev_cand _ _ e2, ev_ceqv _ _ e2 ha0 h10, ev_ceqv _ _ e2 hb0 h20, ev_mem]
-    simp [update, ha1, ha2, hb1, hb2, h12, Ne.symm h12, hm]
+    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12, Ne.symm h12, hm]
 
 lemma ev_atomL1 (a b : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (ha : NotRes a) (hb : NotRes b) :
     ev (atomL 1 a b) s ↔ s a ∈ s b := by
@@ -163,18 +163,18 @@ lemma env_step {n : ℕ} {e d : ℕ} (he : EnvOK (n := n) e d) :
     exact ⟨d', Nat.lt_succ_of_lt hd', by simpa using h⟩
 
 lemma vec_step {n : ℕ} {e d : ℕ} (he : EnvOK (n := n) e d) (s : Assignment V) (v : V) :
-    (fun i : Fin (n + 1) => update s (xlab 0 d) v ((xlab 0 d ∷ e).[(i : ℕ)])) =
+    (fun i : Fin (n + 1) => Turing.Store.set s (xlab 0 d) v ((xlab 0 d ∷ e).[(i : ℕ)])) =
       v :> fun i => s (e.[(i : ℕ)]) := by
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
-  · simp [update]
+  · simp [Turing.Store.set]
   · obtain ⟨d', hd', h⟩ := he j
     have hne : e.[(j : ℕ)] ≠ xlab 0 d := by rw [h]; exact xlab_ne_xlab (Nat.ne_of_lt hd')
-    simp [update, hne]
+    simp [Turing.Store.set, hne]
 
 lemma f_step (s : Assignment V) (v : V) (d : ℕ) :
-    (fun j => update s (xlab 0 d) v (ylab j)) = fun j => s (ylab j) := by
-  funext j; simp [update, ylab_ne_xlab]
+    (fun j => Turing.Store.set s (xlab 0 d) v (ylab j)) = fun j => s (ylab j) := by
+  funext j; simp [Turing.Store.set, ylab_ne_xlab]
 
 theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ) (s : Assignment V), s 0 = ∅ →
     EnvOK (n := n) e d →
@@ -241,8 +241,8 @@ theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ)
     constructor <;> tauto
   | hall p ih =>
     intro e d s h0 he
-    have hv : ∀ v : V, update s (xlab 0 d) v 0 = ∅ := fun v => by rw [upd0 (xlab_ne_zero 0 d)]; exact h0
-    have IH := fun v : V => ih (xlab 0 d ∷ e) (d + 1) (update s (xlab 0 d) v) (hv v) (env_step he)
+    have hv : ∀ v : V, Turing.Store.set s (xlab 0 d) v 0 = ∅ := fun v => by rw [upd0 (xlab_ne_zero 0 d)]; exact h0
+    have IH := fun v : V => ih (xlab 0 d ∷ e) (d + 1) (Turing.Store.set s (xlab 0 d) v) (hv v) (env_step he)
     simp only [vec_step he, f_step] at IH
     have key : ev (Turing.Internal.all (xlab 0 d) (trX 0 0 (xlab 0 d ∷ e) (d + 1) p).1) s ↔
         (∀¹ p).Eval (fun i => s (e.[(i : ℕ)])) (fun j => s (ylab j)) := by
@@ -252,8 +252,8 @@ theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ)
     exact ⟨key, by rw [ev_cneg _ h0, key]⟩
   | hexs p ih =>
     intro e d s h0 he
-    have hv : ∀ v : V, update s (xlab 0 d) v 0 = ∅ := fun v => by rw [upd0 (xlab_ne_zero 0 d)]; exact h0
-    have IH := fun v : V => ih (xlab 0 d ∷ e) (d + 1) (update s (xlab 0 d) v) (hv v) (env_step he)
+    have hv : ∀ v : V, Turing.Store.set s (xlab 0 d) v 0 = ∅ := fun v => by rw [upd0 (xlab_ne_zero 0 d)]; exact h0
+    have IH := fun v : V => ih (xlab 0 d ∷ e) (d + 1) (Turing.Store.set s (xlab 0 d) v) (hv v) (env_step he)
     simp only [vec_step he, f_step] at IH
     have key : ev (Turing.Internal.all (xlab 0 d) (trX 0 0 (xlab 0 d ∷ e) (d + 1) p).2) s ↔
         ¬(∃¹ p).Eval (fun i => s (e.[(i : ℕ)])) (fun j => s (ylab j)) := by

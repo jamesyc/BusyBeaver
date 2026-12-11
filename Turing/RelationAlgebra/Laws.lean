@@ -1,9 +1,9 @@
 module
 public import Turing.RelationAlgebra.Boolean
-public import Turing.Equations.Conservativity
+public import Turing.Calculus.RelationEquations.Conservativity
 @[expose] public section
 
-namespace Turing.Equations
+namespace Turing.Calculus.RelationEquations
 
 namespace Algebra
 
@@ -204,4 +204,4 @@ theorem cycle (a b c : A) :
         (L.bool.disjoint_iff_le (M.constant .I) b (M.neg (M.product (M.converse a) c))).symm
 
 end RelationLaws
-end Turing.Equations
+end Turing.Calculus.RelationEquations

@@ -5,7 +5,7 @@ public import Turing.RelationAlgebra.Representation
 
 namespace Turing.Calibration.TermWords
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -16,15 +16,15 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 noncomputable def meetValueDef : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “out a b. ∃ tail pair entry,
     !adjoinDef tail b 0 ∧ !adjoinDef pair a tail ∧ !adjoinDef entry out pair ∧
-    !(termValueDef (meet (.var 0) (.var 1) : Turing.Equations.Term (Fin 2))) entry”
+    !(termValueDef (meet (.var 0) (.var 1) : Turing.Calculus.RelationEquations.Term (Fin 2))) entry”
 
 theorem meetValue_eval (out a b : CanonicalTerm M) :
     meetValueDef.val.Evalb ![out.val,a.val,b.val] ↔
       canonicalClass out = (quotientAlgebra (M := M)).withStages.inf (canonicalClass a) (canonicalClass b) := by
-  have pure := canonicalTermValue_eval (meet (.var 0) (.var 1) : Turing.Equations.Term (Fin 2)) ![out,a,b]
-  change (termValueDef (meet (.var 0) (.var 1) : Turing.Equations.Term (Fin 2))).val.Evalb
+  have pure := canonicalTermValue_eval (meet (.var 0) (.var 1) : Turing.Calculus.RelationEquations.Term (Fin 2)) ![out,a,b]
+  change (termValueDef (meet (.var 0) (.var 1) : Turing.Calculus.RelationEquations.Term (Fin 2))).val.Evalb
     ![out.val ∷ a.val ∷ b.val ∷ 0] ↔ _ at pure
-  have graph : (termValueDef (meet (.var 0) (.var 1) : Turing.Equations.Term (Fin 2))).val.Eval
+  have graph : (termValueDef (meet (.var 0) (.var 1) : Turing.Calculus.RelationEquations.Term (Fin 2))).val.Eval
         ![out.val ∷ a.val ∷ b.val ∷ (0 : M)] Empty.elim ↔ _ := pure
   simpa [meetValueDef,adjoin_defined.iff,Manifest.meet,Algebra.eval,Algebra.withStages,Algebra.inf] using graph
 

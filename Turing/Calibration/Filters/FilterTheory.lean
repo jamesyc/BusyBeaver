@@ -5,7 +5,7 @@ public import Turing.RelationAlgebra.Ultrafilter
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder Manifest RelationLaws
 open Term

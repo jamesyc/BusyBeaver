@@ -2,7 +2,7 @@ module
 import Turing.Rewriting.Encoded
 
 set_option warningAsError true in
-assert_not_imported Turing.Equations Turing.Equations.Guarded.Signature Turing.Search.Scheduler
+assert_not_imported Turing.Calculus.RelationEquations Turing.Calculus.RelationEquations.Guarded.Signature Turing.Search.Scheduler
 
 open Turing.Rewriting Turing.Encoding.Words.Cantor in
 example (t : RawTerm) :

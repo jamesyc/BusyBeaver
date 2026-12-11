@@ -9,7 +9,7 @@ open Turing.Encoding.Words Turing.Encoding.Words.Cantor
 
 namespace Turing.Equational
 
-open Turing.Equations.Guarded.Templates
+open Turing.Calculus.RelationEquations.Guarded.Templates
 
 namespace Dictionary
 
@@ -77,12 +77,12 @@ theorem capture_ofTerms (terms : Fin 4 → RawTerm) (safe : Guarded (terms 3)) :
 
 end Dictionary
 
-def sides (eq : Turing.Equations.Guarded.Templates.Equation) (reverse : Bool) : Turing.Equations.Guarded.Templates.Equation :=
+def sides (eq : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (reverse : Bool) : Turing.Calculus.RelationEquations.Guarded.Templates.Equation :=
   if reverse then eq.swap else eq
 
 /-- The numerical candidate test, with raw substitution words and canonical
 biased arities in the incumbent and proposal. -/
-def checkTrial (eq : Turing.Equations.Guarded.Templates.Equation) (reverse : Bool) (position dictionary old next : Nat) : Bool :=
+def checkTrial (eq : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (reverse : Bool) (position dictionary old next : Nat) : Bool :=
   let values := (Dictionary.decode dictionary).capture
   let chosen := sides eq reverse
   acceptMatched position old next (chosen.1.instantiate values) (chosen.2.instantiate values)

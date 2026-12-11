@@ -55,7 +55,7 @@ theorem compressJumps_simulation [DecidableEq R] (source : Program R Q) (fuel : 
 
 theorem halts_compressJumps_iff [DecidableEq R] (source : Program R Q) (fuel : Nat) (s : State R Q) :
     Halts (compressJumps source fuel) s ↔ Halts source s :=
-  (Terminates.iff_halts _ _).symm.trans ((compressJumps_simulation source fuel).halts_iff rfl).symm
+  ((compressJumps_simulation source fuel).halts_iff rfl).symm
 
 /-- In a region containing only jumps and closed under them, compression
 always exhausts its budget. -/

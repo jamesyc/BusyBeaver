@@ -7,7 +7,6 @@ open Turing.Logic.Membership
 namespace Turing.Equational.Disjoint
 
 open Turing.Logic.FirstOrder
-open LocalFormula (bindValue)
 
 variable {V W : Type} (R : V → V → Prop) (S : W → W → Prop)
 
@@ -85,16 +84,16 @@ theorem realizes_complement (p : Pieces) (l : Fin 3 → V) (r : Fin 3 → W) :
     grind
 
 private theorem bind_left (side : Fin 3 → Bool) (l : Fin 3 → V) (r : Fin 3 → W) (i : Fin 3) (x : V) :
-    assignment (bindValue side i false) (bindValue l i x) r =
-      bindValue (assignment side l r) i (.inl x) := by
+    assignment (Turing.Store.set side i false) (Turing.Store.set l i x) r =
+      Turing.Store.set (assignment side l r) i (.inl x) := by
   funext j
-  by_cases h : j = i <;> simp [assignment, bindValue, h]
+  by_cases h : j = i <;> simp [assignment, Turing.Store.set, h]
 
 private theorem bind_right (side : Fin 3 → Bool) (l : Fin 3 → V) (r : Fin 3 → W) (i : Fin 3) (y : W) :
-    assignment (bindValue side i true) l (bindValue r i y) =
-      bindValue (assignment side l r) i (.inr y) := by
+    assignment (Turing.Store.set side i true) l (Turing.Store.set r i y) =
+      Turing.Store.set (assignment side l r) i (.inr y) := by
   funext j
-  by_cases h : j = i <;> simp [assignment, bindValue, h]
+  by_cases h : j = i <;> simp [assignment, Turing.Store.set, h]
 
 def existsLeft (index : Fin 3) (pieces : Pieces) : Pieces :=
   pieces.map fun q => (.bind index q.1, q.2)
@@ -103,7 +102,7 @@ def existsRight (index : Fin 3) (pieces : Pieces) : Pieces :=
   pieces.map fun q => (q.1, .bind index q.2)
 
 theorem realizes_existsLeft (i : Fin 3) (p : Pieces) (l : Fin 3 → V) (r : Fin 3 → W) :
-    realizes R S (existsLeft i p) l r ↔ ∃ x, realizes R S p (bindValue l i x) r := by
+    realizes R S (existsLeft i p) l r ↔ ∃ x, realizes R S p (Turing.Store.set l i x) r := by
   constructor
   · rintro ⟨q, mem, ex, rest⟩
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp mem
@@ -113,7 +112,7 @@ theorem realizes_existsLeft (i : Fin 3) (p : Pieces) (l : Fin 3 → V) (r : Fin 
     exact ⟨_, List.mem_map.mpr ⟨q, mem, rfl⟩, ⟨x, trivial, first⟩, second⟩
 
 theorem realizes_existsRight (i : Fin 3) (p : Pieces) (l : Fin 3 → V) (r : Fin 3 → W) :
-    realizes R S (existsRight i p) l r ↔ ∃ y, realizes R S p l (bindValue r i y) := by
+    realizes R S (existsRight i p) l r ↔ ∃ y, realizes R S p l (Turing.Store.set r i y) := by
   constructor
   · rintro ⟨q, mem, rest, ex⟩
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp mem
@@ -136,7 +135,7 @@ def split : LocalFormula → (Fin 3 → Bool) → Pieces
   | .conj p q, s => meet (split p s) (split q s)
   | .neg p, s => complement (split p s)
   | .bind i p, s =>
-      existsLeft i (split p (bindValue s i false)) ++ existsRight i (split p (bindValue s i true))
+      existsLeft i (split p (Turing.Store.set s i false)) ++ existsRight i (split p (Turing.Store.set s i true))
 
 theorem eval_split (p : LocalFormula) (s : Fin 3 → Bool) (l : Fin 3 → V) (r : Fin 3 → W) :
     LocalFormula.eval (relation R S) (fun _ => True) p (assignment s l r) ↔

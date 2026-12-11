@@ -1,12 +1,13 @@
 module
 public import I3_276.Search.RowPaths
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
 namespace I3_276.Search.RowPaths
-open Turing.Equations Turing.Machine.Packed
-open Turing.Compiler (Store)
-open Turing.Equations.Guarded.Templates (Instruction)
+open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Turing.Equational.SearchProgram (Scratch FrontBounds scanLoopEffect bias scanMatch markedIf wordEffect)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
 
@@ -88,7 +89,7 @@ theorem selected_gates (dict stream init : Nat) :
   have afterEq : (Value.after 0).eval dict stream init = TokenTrial.afterA dict := rfl
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : TokenTrial.afterA dict = 0 <;>
-    simp [Enumeration.choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.SelectorTree.run,Turing.Compiler.Source.selectArm,h,j,k,af,
+    simp [Enumeration.choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,
       gates,routeGates,levels,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,gatesForSelector,List.range_succ,Nat.repeat,
       suffix,Gate.holds,afterEq,Value.eval] <;>
     simpa [TokenTrial.afterA,bias,PackedCaptures.coordinates,Turing.Equational.Dictionary.coordinate] using af

@@ -1,6 +1,8 @@
 module
 public import I3_276.Search.MacroRules
 public import Turing.Calculus.GuardedEquations.Search.SearchInstructions
+open Turing (Store)
+
 @[expose] public section
 
 open Turing
@@ -9,7 +11,7 @@ open Turing.Encoding.Words
 
 namespace I3_276.Search
 
-open Turing.Compiler (Program Store Executes)
+open Turing.Compiler (Program Executes)
 
 /-- Transport normal executions of a reference macro into the source AST.
 All fragments handled here are free of nonlocal scheduler jumps. -/

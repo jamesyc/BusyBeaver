@@ -5,7 +5,7 @@ public import Turing.SetTheory.Graphs.NamedPoints
 
 open Turing
 
-namespace Turing.Equations.RelationLaws
+namespace Turing.Calculus.RelationEquations.RelationLaws
 
 variable {A : Type} {M : Algebra A} (L : RelationLaws M)
 include L
@@ -224,4 +224,4 @@ theorem support_nonzero {r : A} (h : r ≠ M.zero) : support M r ≠ M.zero := b
   rw [eq, L.zero_mul] at hRun
   exact h hRun.symm
 
-end Turing.Equations.RelationLaws
+end Turing.Calculus.RelationEquations.RelationLaws

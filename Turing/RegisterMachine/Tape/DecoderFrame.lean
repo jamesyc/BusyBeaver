@@ -11,8 +11,6 @@ abbrev Registers := Nat → List Atom
 
 def variables : Registers := fun r => [.rep r]
 
-abbrev assign : Registers → Nat → List Atom → Registers := Turing.RegisterMachine.write
-
 def bitsOf (pc : String) : List Atom := pc.toList.map (fun ch => .bit (ch == '1'))
 
 /-- The control state, rear tape and register order of a right-facing unary decoder. -/

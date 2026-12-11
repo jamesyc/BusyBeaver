@@ -6,7 +6,7 @@ open Turing
 
 namespace I3_276.Physical
 
-open Turing.Equations Turing.Equational
+open Turing.Calculus.RelationEquations Turing.Equational
 open SearchProgram (contextWord modelTemplate modelMatch selectorConst)
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -17,13 +17,13 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 /-- One full row in the literal signature, with the four unmodified physical
 tokens supplied jointly by the four scans of a single packed dictionary. -/
 def FullRow (x y : M) : Prop :=
-  ∃ (e : Turing.Equations.Guarded.Templates.Equation) (_ : e ∈ Turing.Equations.Guarded.Templates.equations) (w values afterA front rest : M),
+  ∃ (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (_ : e ∈ Turing.Calculus.RelationEquations.Guarded.Templates.equations) (w values afterA front rest : M),
     InternalDictionary.Choice w (fun i : Fin 4 => values.[(i.val : M)]) afterA ∧
     let a := modelMatch (Calculus.pattern e.1) values front rest
     let b := modelMatch (Calculus.pattern e.2) values front rest
     ((a x ∧ b y) ∨ (b x ∧ a y))
 
-private theorem match_relabel (p : Turing.Equations.Guarded.Templates.Pattern) {v front tail x : M}
+private theorem match_relabel (p : Turing.Calculus.RelationEquations.Guarded.Templates.Pattern) {v front tail x : M}
     (h : modelMatch p v front tail x) :
     modelMatch (Calculus.pattern p) (ModelRelabel.mappedValues v)
       (ModelRelabel.word front) (ModelRelabel.word tail) (ModelRelabel.word x) := by

@@ -58,25 +58,25 @@ theorem Layout.decode_eq (layout : Layout) {pc : String} {p k : Nat} {rs ts : Re
 
 theorem Layout.empty (layout : Layout) (pc : String) (width r : Nat) (hr : r < layout.count)
     (rs : Nat → M) (e : M) (zero : rs r = 0) :
-    code (layout.frame pc width (assign «variables» r [])) (layout.values rs e) =
+    code (layout.frame pc width (Turing.Store.set «variables» r [])) (layout.values rs e) =
       code (layout.frame pc width «variables») (layout.values rs e) := by
   apply layout.frame_eq _ _ _ _ _ _ _ rfl
   intro i bound tail
   by_cases eq : i = r <;>
-    simp [assign, write, «variables», wordAfter, Layout.values, eq, Nat.ne_of_lt hr, zero]
+    simp [Turing.Store.set, «variables», wordAfter, Layout.values, eq, Nat.ne_of_lt hr, zero]
 
 theorem Layout.marked (layout : Layout) (pc : String) (width r : Nat) (hr : r < layout.count)
     (rs ts : Nat → M) (e : M) (added : rs r + 1 = ts r)
     (other : ∀ i, i ≠ r → rs i = ts i) :
-    code (layout.frame pc width (assign «variables» r [.bit true,.rep r])) (layout.values rs e) =
+    code (layout.frame pc width (Turing.Store.set «variables» r [.bit true,.rep r])) (layout.values rs e) =
       code (layout.frame pc width «variables») (layout.values ts e) := by
   apply layout.frame_eq
   · simp [Layout.values]
   · intro i bound tail
     by_cases eq : i = r
     · subst i
-      simp [assign, write, «variables», Layout.values, Nat.ne_of_lt hr, wordAfter, ← repeatBit_succ, added]
-    · simp [assign, write, «variables», Layout.values, Nat.ne_of_lt bound, wordAfter, eq, other i eq]
+      simp [Turing.Store.set, «variables», Layout.values, Nat.ne_of_lt hr, wordAfter, ← repeatBit_succ, added]
+    · simp [Turing.Store.set, «variables», Layout.values, Nat.ne_of_lt bound, wordAfter, eq, other i eq]
 
 theorem Layout.grow (layout : Layout) (pc : String) (width : Nat) (len : pc.length ≤ width)
     (rs : Nat → M) (e : M) :
@@ -91,19 +91,19 @@ theorem Layout.grow (layout : Layout) (pc : String) (width : Nat) (len : pc.leng
 
 theorem Layout.increment (layout : Layout) (pc : String) (width : Nat) (len : pc.length ≤ width)
     (r : Nat) (hr : r < layout.count) (rs : Nat → M) (e : M) :
-    code (layout.frame pc (width+1) (assign «variables» r [.bit true,.rep r])) (layout.values rs e) =
-      code (layout.frame pc width «variables») (layout.values (write rs r (rs r+1)) (e+1)) := by
-  exact (layout.marked pc _ r hr rs _ e (by simp [write])
-    (fun i different => by simp [write, different])).trans (layout.grow pc width len _ e)
+    code (layout.frame pc (width+1) (Turing.Store.set «variables» r [.bit true,.rep r])) (layout.values rs e) =
+      code (layout.frame pc width «variables») (layout.values (Store.set rs r (rs r+1)) (e+1)) := by
+  exact (layout.marked pc _ r hr rs _ e (by simp [Store.set])
+    (fun i different => by simp [Store.set, different])).trans (layout.grow pc width len _ e)
 
 theorem Layout.decrement_source (layout : Layout) (pc : String) (width r : Nat)
     (hr : r < layout.count) (rs : Nat → M) (e previous : M) (added : previous + 1 = rs r) :
-    code (layout.frame pc width (assign «variables» r [.bit true,.rep r]))
-        (layout.values (write rs r previous) e) =
+    code (layout.frame pc width (Turing.Store.set «variables» r [.bit true,.rep r]))
+        (layout.values (Store.set rs r previous) e) =
       code (layout.frame pc width «variables») (layout.values rs e) := by
   apply layout.marked pc width r hr _ rs e
-  · simpa only [write, ↓reduceIte] using added
+  · simpa only [Store.set, ↓reduceIte] using added
   · intro i different
-    simp [write, different]
+    simp [Store.set, different]
 
 end Turing.RegisterMachine.DecoderFrame

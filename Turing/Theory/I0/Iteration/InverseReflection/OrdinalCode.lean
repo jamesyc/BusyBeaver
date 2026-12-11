@@ -1,8 +1,7 @@
 module
-import all Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
+public import Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
 public import Turing.Theory.I0.Iteration.InverseReflection.Reserve
 public import Turing.SetTheory.Rank.CarrierPairs
-import all Turing.SetTheory.Rank.CarrierPairs
 public import Turing.SetTheory.Forcing.Extension
 
 public section

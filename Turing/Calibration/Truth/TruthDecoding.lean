@@ -5,7 +5,7 @@ public import Turing.Arithmetic.SetInduction
 
 namespace Turing.Calibration.CodedGraph
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

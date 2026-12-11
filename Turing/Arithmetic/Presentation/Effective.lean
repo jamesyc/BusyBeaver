@@ -50,15 +50,28 @@ theorem models_iff (V : Type*) [Tarski.Structure L V] [Nonempty V] :
     simpa [FFL.FirstOrder.models_iff] using
       And.intro (models_theory_iff.mp model φ ((P.certified φ).mpr ⟨n, ok⟩)) (models_verums (L := L) V n)
 
-/-- Ordinary derivability agrees with the original axiom predicate by completeness. -/
-theorem padded_derives_iff (p : FFL.FirstOrder.Sentence L) : P.padded ⊢ p ↔ T ⊢ p := by
-  constructor
-  · intro hp
-    apply Theory.Proof.small_complete
-    exact consequence_iff.mpr fun V _ _ h => consequence_iff.mp (Theory.Proof.sound hp) V ((P.models_iff V).mpr h)
-  · intro hp
-    apply Theory.Proof.small_complete
-    exact consequence_iff.mpr fun V _ _ h => consequence_iff.mp (Theory.Proof.sound hp) V ((P.models_iff V).mp h)
+omit [L.Encodable] [L.LORDefinable] in
+private theorem proves_verums (T : Theory L) (n : Nat) : T ⊢ Craig.Language.verums L n := by
+  induction n with
+  | zero => exact verum
+  | succ n ih => exact K_intro verum ih
+
+/-- Replace each original axiom by its certified padded proof. Foundation's
+strong-cut operation splices those proofs into the input derivation. -/
+theorem original_le_padded : T ⪯ P.padded :=
+  WeakerThan.ofAxm! fun {_} hp => P.proves_axiom hp
+
+/-- Erase padding by proving each padded axiom from its original conjunct and
+the logical padding. This uses only proof composition. -/
+theorem padded_le_original : P.padded ⪯ T := by
+  apply WeakerThan.ofAxm!
+  intro p hp
+  obtain ⟨φ, n, rfl, accepted⟩ := Craig.Language.unpad L P.certificates hp
+  exact K_intro (by_axm ((P.certified φ).mpr ⟨n, accepted⟩)) (proves_verums T n)
+
+/-- Ordinary derivability agrees by syntactic axiom replacement in both directions. -/
+theorem padded_derives_iff (p : FFL.FirstOrder.Sentence L) : P.padded ⊢ p ↔ T ⊢ p :=
+  ⟨P.padded_le_original.pbl, P.original_le_padded.pbl⟩
 
 /-- Two presentations of the same mathematical theory have the same ordinary theorems. -/
 theorem derives_iff (Q : EffectivePresentation T) (p : FFL.FirstOrder.Sentence L) :

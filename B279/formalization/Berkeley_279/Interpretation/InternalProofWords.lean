@@ -16,12 +16,11 @@ include hPA
 native four-axiom calculus as a proof-word compiler inside an arbitrary PA model. -/
 theorem native_compiles {p : Nat} (proof : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p) :
     Compiles (Source.extraAxiomsA (A := A)) (ofNatA A p) := by
-  apply compiles_native_quote hPA (Source.first_noncollisionA hPA) Source.extraAxioms
+  apply compiles_native_quote hPA (Source.resetA hPA) Source.extraAxioms
     (proof := proof)
-  · exact Turing.Calculus.CGB2.Emitter.evalA_formula_ofNat hPA (fun _ => zeroA A) Source.axiom1
-  · exact Turing.Calculus.CGB2.Emitter.evalA_formula_ofNat hPA (fun _ => zeroA A) Source.axiom2
-  · exact Turing.Calculus.CGB2.Emitter.evalA_formula_ofNat hPA (fun _ => zeroA A) Source.axiom3
-  · exact Turing.Calculus.CGB2.Emitter.evalA_formula_ofNat hPA (fun _ => zeroA A) Source.axiom4
+  intro p member
+  rw [Source.extraAxiomsA_quote hPA]
+  exact List.mem_map.mpr ⟨p, member, rfl⟩
 
 theorem named_native_compiles {p : Nat} (proof : NamedTheory.Native p) :
     Compiles (Source.extraAxiomsA (A := A)) (swA A hPA (ofNatA A p)) := by
@@ -38,6 +37,6 @@ theorem named_axiom_compiles (p : FOFormula) (hAx : NamedTheory.Axiom p) :
 theorem internal_contradiction_halts
     (proof : Compiles (Source.extraAxiomsA (A := A)) (ofNatA A 1)) :
     Halts (Source.extraAxiomsA (A := A)) :=
-  halts_of_compiles hPA (Source.first_noncollisionA hPA) proof
+  halts_of_compiles hPA (Source.resetA hPA) proof
 
 end Berkeley_279.Interpretation

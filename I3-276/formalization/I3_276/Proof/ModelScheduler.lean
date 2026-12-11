@@ -14,7 +14,7 @@ open Turing
 
 namespace I3_276.ModelScheduler
 
-open Turing.Equations Turing.Machine.Packed Turing.Equational Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational Turing.Compiler
 open Turing.Equational.SearchProgram (Scheduler schedulerCode schedulerCode_definable trialFlow selectorConst)
 open Turing.Search.ModelScheduler (nextIndex pendingInput trialIncumbent)
 open Turing.Calibration.TermWords

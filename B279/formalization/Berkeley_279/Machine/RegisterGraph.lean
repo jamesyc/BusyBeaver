@@ -3,7 +3,7 @@
 module
 public import Berkeley_279.Machine.DecodeEdge
 public import Turing.Machine.Packed.Simulation
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 @[expose] public section
 
 open Berkeley_279.Machine
@@ -41,11 +41,11 @@ theorem verifySiteNames_eq (pc : List Char) (instr : Turing.RegisterMachine.Inst
 def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig → Prop)
     (pc : String) : Instruction → Prop
   | .inc r dst =>
-    edge (frame pc 55 variables) (frame dst 56 (assign variables r [.bit true,.rep r]))
+    edge (frame pc 55 variables) (frame dst 56 (Turing.Store.set variables r [.bit true,.rep r]))
   | .decNZ r z nz =>
-    let empty := assign variables r []
+    let empty := Turing.Store.set variables r []
     edge (frame pc 55 empty) (frame z 55 empty) ∧
-    edge (frame pc 55 (assign variables r [.bit true,.rep r])) (frame nz 56 variables)
+    edge (frame pc 55 (Turing.Store.set variables r [.bit true,.rep r])) (frame nz 56 variables)
   | .jmp dst => edge (frame pc 55 variables) (frame dst 55 variables)
   | .halt => stop (frame pc 55 variables)
 

@@ -1,9 +1,9 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.FixedStage
 public import Turing.Theory.I0.Iteration.InverseReflection.FromFamily
-import all Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
+public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
 public import Turing.Theory.I0.Iteration.InverseReflection.RootComparison
-import all Turing.Theory.I0.Iteration.InverseReflection.Theta
+public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 public import Turing.Theory.I0.Iteration.InverseReflection.Tower
 
 public section
@@ -22,7 +22,7 @@ open Turing.OmegaInterpretation (add add_mem_omega)
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-private theorem stage_zf_of_eq {S T : V} (eq : S = T)
+theorem stage_zf_of_eq {S T : V} (eq : S = T)
     (target : ∀ live : Nonempty (Domain (fun x y : V => x ∈ y) T),
       letI := live
       (Domain (fun x y : V => x ∈ y) T)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)

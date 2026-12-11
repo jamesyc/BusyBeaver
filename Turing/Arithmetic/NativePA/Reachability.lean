@@ -7,9 +7,9 @@ public import Turing.RegisterMachine.ModelArithmetic
 namespace Turing.Arithmetic.NativePA
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.ModelMachine.VMCorrectness
+open Turing.Arithmetic.Model
 
-variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V
 local instance : PAModel V := model
 
@@ -22,7 +22,7 @@ local instance : PAModel V := model
 
 /-- Transfer invariants through internally finite register traces. The
 invariant may be any Foundation-definable predicate on the state code. -/
-theorem reaches_preserves {R P : Nat} (prog : RMProg R P)
+theorem reaches_preserves {R P : Nat} (prog : Turing.RegisterMachine.Program (Fin R) (Fin P))
     (holds : ArithRMState (PAM V) R P → Prop) (predicate : V → Prop)
     (defined : ℒₒᵣ-predicate predicate)
     (reads : ∀ s, predicate (encodeRMStateA (PAM V) s).raw ↔ holds s)
@@ -48,7 +48,7 @@ theorem reaches_preserves {R P : Nat} (prog : RMProg R P)
       change leA (PAM V) (succA (PAM V) ⟨i⟩) k at bound
       have lt : ltA (PAM V) ⟨i⟩ k := by
         obtain ⟨d,hd⟩ := bound
-        exact ⟨d,by simpa only [pa_succ_add hPA,pa_add_succ hPA] using hd⟩
+        exact ⟨d,by simpa only [pa_succ_add hPA,(basicLaws_of_model hPA).add_succ] using hd⟩
       obtain ⟨u,v,first,last,edge⟩ := run.2.1 ⟨i⟩ lt
       have prior : holds u := (reads u).mp (by
         rw [←first]

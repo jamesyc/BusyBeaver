@@ -28,7 +28,7 @@ private theorem hullFacts_eval (T C γ θ : V) : hullFactsDef.Evalb ![T,C,γ,θ]
   simp [hullFactsDef,IsTransitive.defined.iff,IsOrdinal.defined.iff,ω.defined.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
-private theorem quoted {M : Type} [SetStructure M] {n : Nat} (σ : SetTheorySemisentence n) (v : Fin n → M) :
+theorem quoted {M : Type} [SetStructure M] {n : Nat} (σ : SetTheorySemisentence n) (v : Fin n → M) :
     (lower σ id Empty.elim).eval (· ∈ ·) v ↔ σ.Evalb v := by
   simpa only [Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1] using lower_eval σ id Empty.elim v
 

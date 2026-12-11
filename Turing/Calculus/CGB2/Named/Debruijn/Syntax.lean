@@ -152,22 +152,22 @@ theorem eval_encode {V : Type u} (mem : V → V → Prop) (p : Turing.Logic.Memb
       | zero => exact Nat.le_refl _
       | succ i => have := high i; simp only [height] at this; exact Nat.le_of_succ_le this
     have update (v : V) :
-        Turing.Calculus.CGB2.Primitive.updateEnv env (height p) v ∘ Turing.Logic.Membership.pushValue ρ (height p) =
+        Turing.Store.set env (height p) v ∘ Turing.Logic.Membership.pushValue ρ (height p) =
           Turing.Logic.Membership.pushValue (env ∘ ρ) v := by
       funext i
       cases i with
-      | zero => simp [Turing.Logic.Membership.pushValue, Turing.Calculus.CGB2.Primitive.updateEnv]
+      | zero => simp [Turing.Logic.Membership.pushValue, Turing.Store.set]
       | succ i =>
         have different : ρ i ≠ height p := by have := high i; simp only [height] at this; omega
-        simp [Turing.Logic.Membership.pushValue, Turing.Calculus.CGB2.Primitive.updateEnv, different]
+        simp [Turing.Logic.Membership.pushValue, Turing.Store.set, different]
     first
     | change (∀ v, _) ↔ ∀ v, _
       apply forall_congr'
       intro v
-      simpa only [update v] using ih _ lifted (Turing.Calculus.CGB2.Primitive.updateEnv env (height p) v)
+      simpa only [update v] using ih _ lifted (Turing.Store.set env (height p) v)
     | rw [encode, Turing.Calculus.CGB2.Named.Semantics.eval_ex]
       apply exists_congr
       intro v
-      simpa only [update v] using ih _ lifted (Turing.Calculus.CGB2.Primitive.updateEnv env (height p) v)
+      simpa only [update v] using ih _ lifted (Turing.Store.set env (height p) v)
 
 end Turing.Calculus.CGB2.Named.Debruijn

@@ -11,7 +11,7 @@ open I3_276.Shared
 
 open Turing
 namespace I3_276
-open Turing.Equations Turing.Machine.Packed Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Logic.FirstOrder
 
 /-- Exact equivalence for the attached table on the standard blank tape. -/
 theorem shared_nonhalting_iff_consistency : (¬ HaltsFrom machine blank) ↔ Theory.Consistent := by

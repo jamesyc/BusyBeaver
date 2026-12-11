@@ -27,13 +27,13 @@ private theorem finite_trace_bound (table : Table) (last : V) :
     · exact le_max_right _ _
   | hP => definability
 
-theorem halted_trace_bound (halt : (haltsDef I0_387.machine).val.Evalb (![] : Fin 0 → V)) :
-    ∃ bound : V, ∀ t : V, trace I0_387.machine t (0 : V) ≤ bound := by
-  obtain ⟨last,stopped⟩ := (haltsDef_eval I0_387.machine).mp halt
-  have terminal : Terminal I0_387.machine (trace I0_387.machine last (0 : V)) := by
+theorem halted_trace_bound (halt : (haltsDef I0_387.offsetMachine).val.Evalb (![] : Fin 0 → V)) :
+    ∃ bound : V, ∀ t : V, trace I0_387.offsetMachine t (0 : V) ≤ bound := by
+  obtain ⟨last,stopped⟩ := (haltsDef_eval I0_387.offsetMachine).mp halt
+  have terminal : Terminal I0_387.offsetMachine (trace I0_387.offsetMachine last (0 : V)) := by
     rw [trace_from_blank]
     exact stopped
-  obtain ⟨bound,known⟩ := finite_trace_bound I0_387.machine last
+  obtain ⟨bound,known⟩ := finite_trace_bound I0_387.offsetMachine last
   refine ⟨bound,fun t => ?_⟩
   rcases le_total t last with before | after
   · exact known t before
@@ -86,7 +86,7 @@ theorem frame_bounds {bank : List V} {x : V} (present : x ∈ bank) (a : Nat) (g
     ((pi₂_le_self (π₂ (fullFrame a gap left bank))).trans (pi₂_le_self _))
 
 theorem At.register_bound {nodes : List (Nat × Nat)} {a : Nat} {s : Store V} {bound : V}
-    (here : At nodes (0 : V) a s) (bounded : ∀ t, trace I0_387.machine t (0 : V) ≤ bound)
+    (here : At nodes (0 : V) a s) (bounded : ∀ t, trace I0_387.offsetMachine t (0 : V) ≤ bound)
     {i : Nat} (active : i ∈ logicalSlot) : s i ≤ bound := by
   obtain ⟨b,_,gap,left,time,run⟩ := here
   have present : s i ∈ layout s := List.mem_map.mpr ⟨i,active,rfl⟩

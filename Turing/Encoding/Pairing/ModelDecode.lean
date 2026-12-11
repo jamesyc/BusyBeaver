@@ -28,7 +28,7 @@ def cantorRightDef : 𝚺ᴬ₁.Semisentence 2 :=
 
 section Models
 
-variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 theorem cantor_eq (a b : V) :
     2 * cantor a b = (a + b) * ((a + b) + 1) + 2 * b :=

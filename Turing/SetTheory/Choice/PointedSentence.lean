@@ -9,6 +9,7 @@ SPDX-License-Identifier: MIT
 module
 public import Turing.SetTheory.Choice.Pointed
 public import Turing.SetTheory.Graphs.FoundationSyntax
+public import Turing.Logic.AxiomSet
 
 /-! A Foundation sentence for pointed dependent choice. -/
 @[expose] public section
@@ -37,13 +38,18 @@ theorem models_iff_pointed : V↓[ℒₛₑₜ] ⊧ pointedSentence ↔ PointedD
   simp [pointedSentence, models_iff, PointedDC, PointedRelation, subset_def, mem_prod_iff, kpair.defined.iff,
     ω.defined.iff, function.defined.iff, IsEmpty.defined.iff, succ.defined.iff, at_eval, zero_def, function_def]
 
+namespace Foundation
+
 /-- Add pointed dependent choice to a chosen Foundation membership theory. -/
-def withPointedDC (base : SetTheory) : SetTheory := base ∪ {pointedSentence}
+def withPointedDC (base : SetTheory) : SetTheory :=
+  {p | Turing.Logic.AxiomSet.adjoin (· ∈ base) pointedSentence p}
 
 /-- Calibration uses Z only to interpret the internal function and natural-number objects. -/
 theorem models_withPointedDC_iff (base : SetTheory) :
     V↓[ℒₛₑₜ] ⊧* withPointedDC base ↔ V↓[ℒₛₑₜ] ⊧* base ∧ PointedDC V := by
-  rw [withPointedDC, Semantics.ModelsSet.union_iff, Semantics.ModelsSet.singleton_iff,
+  change V↓[ℒₛₑₜ] ⊧* (base ∪ {pointedSentence}) ↔ _
+  rw [Semantics.ModelsSet.union_iff, Semantics.ModelsSet.singleton_iff,
     models_iff_pointed]
 
+end Foundation
 end Turing.SetTheory.Choice

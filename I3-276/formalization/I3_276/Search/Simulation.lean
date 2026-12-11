@@ -41,11 +41,11 @@ private def RawFrame (s : State) (raw : Decoder.State) : Prop :=
 
 private theorem raw_write (s : State) (pc r value : Nat) (small : r < 11) :
     rawState (s.write pc (role r) value) =
-      ⟨pc, Turing.RegisterMachine.write (rawState s).regs r value⟩ := by
+      ⟨pc, Turing.Store.set (rawState s).regs r value⟩ := by
   unfold rawState State.write
   congr 1
   funext i
-  simp only [Turing.RegisterMachine.write, role_inj small i]
+  simp only [Turing.Store.set, role_inj small i]
 
 private theorem rowRegistersValid (pc : Nat) :
     match Decoder.cmd pc with

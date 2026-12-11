@@ -33,8 +33,8 @@ theorem native_axioms : ∀ p ∈ U.Δ₁Class (V := V), ∀ m,
     Compiles (Source.extraAxiomsA (A := PAM V))
       (swA (PAM V) pam_models_PA (Turing.Calculus.CGB2.Proof.Tait.encode (chiS m p))) :=
   Turing.Calculus.CGB2.Certificates.Theory.native_axioms premises
-    (proofExtension Source.extraAxiomsA (Source.first_noncollisionA pam_models_PA))
-    (proofExtension_raw_defined Source.extraAxiomsA (Source.first_noncollisionA pam_models_PA))
+    (proofExtension Source.extraAxiomsA (Source.resetA pam_models_PA))
+    (proofExtension_raw_defined Source.extraAxiomsA (Source.resetA pam_models_PA))
     (fun _ proof => NamedTheory.compiles_of_internal_certificate pam_models_PA proof)
 
 end Internal

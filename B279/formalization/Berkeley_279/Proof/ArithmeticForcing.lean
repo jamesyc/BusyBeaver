@@ -24,6 +24,6 @@ theorem forces_of_liftZF
     (interpFacts liftZF) (liftZF markAx_zf) proof
   exact Native.Model.actual_halts_of_compiles
     (Turing.Calculus.CGB2.BeforeAX.Internal.refutation_words Source.extraAxiomsA
-      (Source.first_noncollisionA pam_models_PA) U native_axioms setProof)
+      (Source.resetA pam_models_PA) U native_axioms setProof)
 
 end Berkeley_279.ArithmeticCalibration

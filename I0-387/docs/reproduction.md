@@ -3,7 +3,10 @@
 From the repository root, run `bash check.sh I0-387`. Python reads the
 published transition table and both Lean literals, checks the paper appendix,
 replays the 15,152-step startup, and reconstructs the physical decoder and
-the edited 511-character source word.
+the edited 511-character source word. It also checks that `offsetMachine` wraps
+the published raw `machine` and that the published `blankHalts` definition uses
+that raw table directly. The simulation and arithmetic proofs use the typed
+offset representation; the frozen Challenge retains its published definitions.
 
 The Lean project lives in `I0-387/formalization`. It uses Lean 4.36.0,
 the pinned mathlib, Foundation, and the root Turing package. From the

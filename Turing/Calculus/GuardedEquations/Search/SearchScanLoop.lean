@@ -10,7 +10,7 @@ variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
 open Turing.Compiler
 open Turing.Compiler.Source (whileDecrementing whileDecrementing_zero whileDecrementing_pos)
-open Turing.Equations.Guarded.Templates (Guarded)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Guarded)
 
 structure MatchScan where
   valid : Bool

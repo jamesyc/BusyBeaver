@@ -5,9 +5,9 @@ public import Turing.FirstOrder.MembershipFragment
 public section
 namespace Turing.FirstOrder.MembershipFragment
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-variable {D : Type}
+variable {D : Type*}
 
-theorem Formula.eval_equiv {D' : Type} (q : D ≃ D') (E : D → D → Prop) (E' : D' → D' → Prop)
+theorem Formula.eval_equiv {D' : Type*} (q : D ≃ D') (E : D → D → Prop) (E' : D' → D' → Prop)
     (membership : ∀ a b, E a b ↔ E' (q a) (q b)) {n : Nat} (formula : Formula n) (v : Fin n → D) :
     formula.eval E v ↔ formula.eval E' (q ∘ v) := by
   induction formula with
@@ -32,7 +32,7 @@ theorem Formula.eval_equiv {D' : Type} (q : D ≃ D') (E : D → D → Prop) (E'
       rw [assignments x, exactX]
       exact witnesses
 
-variable {V M : Type} [SetStructure V] [SetStructure M]
+variable {V : Type u} {M : Type v} [SetStructure V] [SetStructure M]
 
 theorem equiv_realize (e : V ≃ M) (edges : ∀ a b, a ∈ b ↔ e a ∈ e b)
     {n : Nat} (φ : SetTheorySemisentence n) (env : Fin n → V) : φ.Evalb env ↔ φ.Evalb (e ∘ env) := by

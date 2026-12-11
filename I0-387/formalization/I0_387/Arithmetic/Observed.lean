@@ -2,7 +2,6 @@ module
 public import I0_387.Arithmetic.Alias
 public import I0_387.Arithmetic.Split
 
-open Turing.RegisterMachine (write)
 
 /-! Finite macro layouts can be linked by equality of their next observable
 instructions. Pure return addresses need not coincide. The arithmetic loop
@@ -161,7 +160,7 @@ include closed
 theorem Seen.move {site src dst start s}
     (here : Seen p nodes start (site 0) (s : Store V))
     (rows : Observes (transferCode src dst) p site 3) (distinct : src ≠ dst) :
-    Seen p nodes start (site 2) (write (write s src 0) dst (s dst+s src)) := by
+    Seen p nodes start (site 2) (Turing.Store.set (Turing.Store.set s src 0) dst (s dst+s src)) := by
   have localHere := at_observation.mpr (And.intro (by decide : 0 < 3) here)
   have done := localHere.transfer (observation_closed rows closed) rfl rfl distinct
   exact (at_observation.mp done).2
@@ -170,7 +169,7 @@ theorem Seen.copy {site src a b start s}
     (here : Seen p nodes start (site 0) (s : Store V))
     (rows : Observes (duplicateCode src a b) p site 4)
     (sa : src ≠ a) (sb : src ≠ b) (ab : a ≠ b) :
-    Seen p nodes start (site 3) (write (write (write s src 0) a (s a+s src)) b (s b+s src)) := by
+    Seen p nodes start (site 3) (Turing.Store.set (Turing.Store.set (Turing.Store.set s src 0) a (s a+s src)) b (s b+s src)) := by
   have localHere := at_observation.mpr (And.intro (by decide : 0 < 4) here)
   have done := localHere.duplicate (observation_closed rows closed) rfl rfl rfl sa sb ab
   exact (at_observation.mp done).2
@@ -178,7 +177,7 @@ theorem Seen.copy {site src a b start s}
 theorem Seen.erase {site src start s}
     (here : Seen p nodes start (site 0) (s : Store V))
     (rows : Observes (drainCode src) p site 2) :
-    Seen p nodes start (site 1) (write s src 0) := by
+    Seen p nodes start (site 1) (Turing.Store.set s src 0) := by
   have localHere := at_observation.mpr (And.intro (by decide : 0 < 2) here)
   have done := localHere.drain (observation_closed rows closed) rfl
   exact (at_observation.mp done).2
@@ -199,7 +198,7 @@ theorem Seen.splitting {site src a b start s}
     (rows : Observes (splitCode src a b) p site 6)
     (sa : src ≠ a) (sb : src ≠ b) (ab : a ≠ b) :
     Seen p nodes start (site 5)
-      (unpaired a b (write s src 0) (Turing.Internal.cantor (s a) (s b)+s src)) := by
+      (unpaired a b (Turing.Store.set s src 0) (Turing.Internal.cantor (s a) (s b)+s src)) := by
   have localHere := at_observation.mpr (And.intro (by decide : 0 < 6) here)
   let shape : SplitRows (splitCode src a b) 0 5 src a b :=
     ⟨1,2,3,4,rfl,rfl,rfl,rfl,rfl⟩

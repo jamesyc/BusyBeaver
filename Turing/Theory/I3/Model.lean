@@ -36,7 +36,7 @@ theorem holds_i3 :
   have semantics : holds E body 0 env (env 0) ↔ Turing.Logic.FirstOrder.Internal.HasI3 E := by
     simp (disch := omega) only [body, allOf, holds_someSet, holds_both, holds_omegaSet, holds_rank, holds_inductiveSet,
       holds_functionInto, holds_someIn, holds_graphValue, holds_neg, holds_eq, holds_internallyElementaryOn,
-      holds_falsity, not_false_eq_true, and_true, assign_here, assign_earlier, Turing.Logic.FirstOrder.Internal.HasI3]
+      holds_falsity, not_false_eq_true, and_true, Turing.Store.get_set, Turing.Store.get_set_other, Turing.Logic.FirstOrder.Internal.HasI3]
     constructor
     · rintro ⟨w, a, s, f, omega, rank, limit, funIn, ⟨x, hx, y, hy, value, ne⟩, elementarity⟩
       exact ⟨w, a, s, f, omega, rank, limit, funIn, ⟨x, y, hx, hy, value, ne⟩, elementarity⟩
@@ -53,8 +53,8 @@ open Turing.Logic.FirstOrder
 variable {V : Type u} {E : V → V → Prop}
 
 /-- The semantic contribution of I₃ is independent of the chosen base theory. -/
-theorem models_withI3_iff (base : Turing.Logic.Membership.Theory) (inh : Nonempty V) :
-    Turing.Logic.Membership.Theory.Models (withI3 base) E ↔
+theorem Membership.models_withI3_iff (base : Turing.Logic.Membership.Theory) (inh : Nonempty V) :
+    Turing.Logic.Membership.Theory.Models (Membership.withI3 base) E ↔
       base.Models E ∧ Turing.Logic.FirstOrder.Internal.HasI3 E := by
   constructor
   · intro model

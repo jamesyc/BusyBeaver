@@ -1,5 +1,5 @@
 module
-public import Turing.Equations.Guarded.Dictionary
+public import Turing.Calculus.RelationEquations.Guarded.Dictionary
 public import I3_276.Proof.DictionaryCoverage
 public import Turing.Calculus.GuardedEquations.Search.TrialChecker
 public import Turing.Calculus.GuardedEquations
@@ -11,7 +11,7 @@ open Turing.Rewriting
 
 namespace I3_276.PackedCaptures
 
-open Turing.Equations Turing.Equational
+open Turing.Calculus.RelationEquations Turing.Equational
 
 /-- Adapt the packed reader to the four fields expected by the original
 term parser. The third field starts immediately after the first term of b. -/
@@ -26,7 +26,7 @@ def fields (word : Nat) (i : Fin 4) : RawTerm := (coordinates word).capture i
 private theorem terms_eq {x y : RawTerm} (h : x.tokens = y.tokens) : x = y :=
   (RawTerm.prefix_unique (xs := []) (ys := []) (by simpa only [List.append_nil] using h)).1
 
-theorem fields_coverage : Turing.Equations.Guarded.Dictionary.Coverage fields := by
+theorem fields_coverage : Turing.Calculus.RelationEquations.Guarded.Dictionary.Coverage fields := by
   constructor
   · intro a b c
     obtain ⟨w,decoded,_⟩ := ordinary_coverage a b c 0
@@ -44,7 +44,7 @@ theorem fields_coverage : Turing.Equations.Guarded.Dictionary.Coverage fields :=
 /-- In the reference signature the optimized dictionary induces the exact
 original congruence. -/
 theorem packed_proves_iff_derives (s t : RawTerm) :
-    Turing.Equations.Guarded.Dictionary.Proves fields s t ↔ Derives s t :=
-  Turing.Equations.Guarded.Dictionary.proves_iff_derives fields_coverage s t
+    Turing.Calculus.RelationEquations.Guarded.Dictionary.Proves fields s t ↔ Derives s t :=
+  Turing.Calculus.RelationEquations.Guarded.Dictionary.proves_iff_derives fields_coverage s t
 
 end I3_276.PackedCaptures

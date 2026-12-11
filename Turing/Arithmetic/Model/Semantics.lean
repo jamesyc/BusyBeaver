@@ -23,7 +23,7 @@ instance instArithNat : L_arith.Structure ℕ where
 
 section ArithOps
 
-variable (A : Type) [L_arith.Structure A]
+variable (A : Type*) [L_arith.Structure A]
 
 def zeroA : A := Structure.funMap (L := L_arith) ArithFunc.zero Fin.elim0
 def succA (x : A) : A := Structure.funMap (L := L_arith) ArithFunc.succ ![x]
@@ -39,13 +39,13 @@ def ltA (x y : A) : Prop := ∃ z : A, addA A x (succA A z) = y
 
 end ArithOps
 
-@[simp] theorem realize_tZero {A : Type} [L_arith.Structure A] {α : Type*} {n : ℕ}
+@[simp] theorem realize_tZero {A : Type*} [L_arith.Structure A] {α : Type*} {n : ℕ}
     (v : α → A) (xs : Fin n → A) :
     (tZero (α := α) (n := n)).realize (Sum.elim v xs) = zeroA A := by
   simp only [zeroA, Term.realize]
   congr 1; funext i; exact Fin.elim0 i
 
-@[simp] theorem realize_tSucc {A : Type} [L_arith.Structure A] {α : Type*} {n : ℕ}
+@[simp] theorem realize_tSucc {A : Type*} [L_arith.Structure A] {α : Type*} {n : ℕ}
     (t : L_arith.Term (α ⊕ Fin n)) (v : α → A) (xs : Fin n → A) :
     (tSucc t).realize (Sum.elim v xs) = succA A (t.realize (Sum.elim v xs)) := by
   simp only [succA, Term.realize]
@@ -53,7 +53,7 @@ end ArithOps
   match i with
   | ⟨0, _⟩ => rfl
 
-@[simp] theorem realize_tAdd {A : Type} [L_arith.Structure A] {α : Type*} {n : ℕ}
+@[simp] theorem realize_tAdd {A : Type*} [L_arith.Structure A] {α : Type*} {n : ℕ}
     (t₁ t₂ : L_arith.Term (α ⊕ Fin n)) (v : α → A) (xs : Fin n → A) :
     (tAdd t₁ t₂).realize (Sum.elim v xs) =
       addA A (t₁.realize (Sum.elim v xs)) (t₂.realize (Sum.elim v xs)) := by
@@ -63,7 +63,7 @@ end ArithOps
   | ⟨0, _⟩ => rfl
   | ⟨1, _⟩ => rfl
 
-@[simp] theorem realize_tMul {A : Type} [L_arith.Structure A] {α : Type*} {n : ℕ}
+@[simp] theorem realize_tMul {A : Type*} [L_arith.Structure A] {α : Type*} {n : ℕ}
     (t₁ t₂ : L_arith.Term (α ⊕ Fin n)) (v : α → A) (xs : Fin n → A) :
     (tMul t₁ t₂).realize (Sum.elim v xs) =
       mulA A (t₁.realize (Sum.elim v xs)) (t₂.realize (Sum.elim v xs)) := by
@@ -73,7 +73,7 @@ end ArithOps
   | ⟨0, _⟩ => rfl
   | ⟨1, _⟩ => rfl
 
-@[simp] theorem realize_numTerm {A : Type} [L_arith.Structure A] {α : Type*} {n : ℕ}
+@[simp] theorem realize_numTerm {A : Type*} [L_arith.Structure A] {α : Type*} {n : ℕ}
     (k : ℕ) (v : α → A) (xs : Fin n → A) :
     (numTerm (α := α) (n := n) k).realize (Sum.elim v xs) = ofNatA A k := by
   induction k with

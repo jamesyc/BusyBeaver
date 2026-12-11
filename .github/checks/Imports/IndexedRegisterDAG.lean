@@ -59,4 +59,17 @@ def unresolved : IndexedDAG 1 1 where
     | .error counters => counters == [0]
     | .ok _ => false) == some true
 
+-- A single contextual leaf proof is reused by both branches. No per-PC decision
+-- procedure is needed to obtain the same checked-program interface.
+private theorem haltSubtree (prefixRev : List Bool) :
+    shared.ResolvedSubtree cached 1 (fun _ => true) 0 prefixRev := by
+  exact IndexedDAG.ResolvedSubtree.leaf shared rfl rfl
+
+def compositional : shared.CheckedProgram cached 1 (fun _ => true) :=
+  IndexedDAG.CheckedProgram.ofSubtree shared
+    (IndexedDAG.ResolvedSubtree.branch shared rfl (haltSubtree [false]) (haltSubtree [true]))
+
+#guard (match compositional.program ⟨0, by decide⟩ with | .halt => true | _ => false)
+#guard (match compositional.program ⟨1, by decide⟩ with | .halt => true | _ => false)
+
 end IndexedRegisterDAG

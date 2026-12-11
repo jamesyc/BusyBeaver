@@ -9,14 +9,14 @@ public import Turing.Calculus.CGB2.BeforeAX.ProofWords
 /-! # Completeness of the before-AX numerical enumerator
 
 The parser and exhaustive candidate schedule are unchanged. The proof word
-compiler and reset suffix are the versions proved for the four-axiom prefix.
+compiler uses the finite prefix and its proved reset capability.
 -/
 
 namespace Turing.Calculus.CGB2.BeforeAX
 open Turing.Calculus.CGB2
 open Turing.Machine.Simulation (Terminates)
 
-variable {E : ExtraAxioms}
+variable {E : ExtraAxioms Nat}
 
 private theorem decode_wrap (cmd : CCmd) (tail : Nat) :
     cDecodeStep (cWrapCmd cmd tail) = (cmd, tail) := by
@@ -51,7 +51,7 @@ theorem enumStep_encode_cons (cmd : CCmd) (cs : List CCmd) (np : Nat) (m : CMem)
       simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd, cStepCmd, matchHyp]
   | ax a x y =>
     by_cases extra : a = m.d + x <;>
-      simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd, prepend, cStepCmd, extra]
+      simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd_ax, axOutput, extra]
 
 private theorem terminates_of_word_none (cs : List CCmd) (np : Nat) (m : CMem)
     (hnone : runCmds E cs m = none) :
@@ -147,14 +147,13 @@ private theorem reaches_or_halts (target : Nat) (htgt : 2 ≤ target) :
         · exact Or.inr ⟨m', fun h => hto (Terminates.advance hst (hrec h))⟩
 
 
-/-- Every refutation is eventually found by the exact modified numerical
-enumerator. Only the first-axiom noncollision used by the push macro is assumed. -/
-theorem enumeratorHalts_of_inconsistent (noncollision : E.first ≠ cI E.second 0)
+/-- Every refutation is eventually found by the modified numerical
+enumerator when its finite prefix admits the supplied reset word. -/
+theorem enumeratorHalts_of_inconsistent (reset : Reset E)
     (refutation : Inconsistent E) : EnumeratorHalts E := by
-  obtain ⟨proofWord, _, proofRuns⟩ := compiles_of_derives noncollision refutation
-  let mainWord : List CCmd := proofWord ++ pushWord ++ [.shift, .shift]
-  let resetWord : List CCmd :=
-    [.shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .mp 0] ++ mainWord
+  obtain ⟨proofWord, _, proofRuns⟩ := compiles_of_derives reset refutation
+  let mainWord : List CCmd := proofWord ++ reset.word ++ [.shift, .shift]
+  let resetWord : List CCmd := reset.word ++ mainWord
   let N : Nat := cWrapCmd (.ax 0 1 0) (cEncodeWordAt 0 resetWord)
   have hN : 2 ≤ N := left_le_cPair 2 _
   obtain stopped | ⟨beforeShift, reaches⟩ := reaches_or_halts (E := E) (N + 1) (by omega)
@@ -168,48 +167,32 @@ theorem enumeratorHalts_of_inconsistent (noncollision : E.first ≠ cI E.second 
       have firstStep : enumStep E ⟨N + 1, 0, beforeShift⟩ = some ⟨N + 2, N + 1, m⟩ := by
         simp [enumStep, stepPl, cDecodeStep, cFst_cPair, cSnd_cPair, hs]
       refine Terminates.advance firstStep ?_
-      let afterAX : CMem :=
-        ⟨if 0 ≠ m.d + 1 ∧ 0 ≠ m.h + 0 then cAxG 0 (m.d + 1) (m.h + 0) else 0,
-          cPair (cAxA16 0 (m.d + 1) (m.h + 0))
-            (cPair (cAxA5' 0 (m.d + 1) (m.h + 0))
-              (cPair (cAxA2 (m.d + 1) (m.h + 0))
-                (cPair (cAxA7 0 (m.d + 1) (m.h + 0) m.d)
-                  (cPair (cQ m.d m.h)
-                    (cPair E.fourth (cPair E.third (cPair E.second
-                      (cPair E.first (cPair m.t m.w))))))))), 0, 0⟩
+      let afterAX := axOutput E 0 1 0 m
       have axStep : enumStep E ⟨N + 2, N + 1, m⟩ =
           some ⟨N + 2, cEncodeWordAt 0 resetWord, afterAX⟩ := by
         have hne : (0 : Nat) ≠ m.d + 1 := by omega
-        unfold enumStep stepPl
-        simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel, N, decode_wrap,
-          stepCmd, prepend, cStepCmd, hne]
+        simp only [enumStep, stepPl, Nat.add_one_ne_zero, ↓reduceIte,
+          Nat.add_sub_cancel, N, decode_wrap, stepCmd_ax, hne]
         rfl
       refine Terminates.advance axStep ?_
       refine terminates_of_word_none resetWord (N + 2) afterAX ?_
-      obtain ⟨out, hypothesis, _, proofRun⟩ := proofRuns (cPair m.t m.w)
+      obtain ⟨out, hypothesis, _, proofRun⟩ := proofRuns (cPair afterAX.t afterAX.w)
       have haltEnd : runCmds E [.shift, .shift] ⟨0, cPair 1 out, 0, 0⟩ = none := by
         simp [runCmds, stepCmd, cStepCmd]
-      have mainStops : runCmds E mainWord ⟨0, cPair m.t m.w, 0, 0⟩ = none := by
-        have proofAndPush : TailOk E (proofWord ++ pushWord) ⟨0, cPair m.t m.w, 0, 0⟩
-            ⟨0, cPair 1 out, 0, 0⟩ :=
-          tailOk_trans proofRun (pushWord_ok noncollision 1 out 0 hypothesis)
+      have mainStops : runCmds E mainWord ⟨0, cPair afterAX.t afterAX.w, 0, 0⟩ = none := by
+        have proofAndPush : TailOk E (proofWord ++ reset.word)
+            ⟨0, cPair afterAX.t afterAX.w, 0, 0⟩ ⟨0, cPair 1 out, 0, 0⟩ :=
+          tailOk_trans proofRun (reset.runs 1 out 0 hypothesis)
         exact tailOk_none_of_append proofAndPush haltEnd
-      have resetRuns : TailOk E
-          [.shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .mp 0]
-          afterAX ⟨0, cPair m.t m.w, 0, 0⟩ := by
-        refine tailOk_shift_step (tailOk_shift_step (tailOk_shift_step (tailOk_shift_step
-          (tailOk_shift_step (tailOk_shift_step (tailOk_shift_step (tailOk_shift_step
-            (tailOk_shift_step ?_))))))))
-        exact tailOk_cons_some (by simp [stepCmd, cStepCmd, noncollision]) (tailOk_nil _)
-      exact tailOk_none_of_append resetRuns mainStops
+      exact tailOk_none_of_append (reset.runs afterAX.t afterAX.w afterAX.d afterAX.h) mainStops
 
-/-- Full abstract adequacy for the before-AX enumerator and its four-axiom extension. -/
-theorem enumeratorHalts_iff_inconsistent (noncollision : E.first ≠ cI E.second 0) :
+/-- Full abstract adequacy for the before-AX enumerator and its finite axiom extension. -/
+theorem enumeratorHalts_iff_inconsistent (reset : Reset E) :
     EnumeratorHalts E ↔ Inconsistent E :=
-  ⟨inconsistent_of_enumeratorHalts, enumeratorHalts_of_inconsistent noncollision⟩
+  ⟨inconsistent_of_enumeratorHalts, enumeratorHalts_of_inconsistent reset⟩
 
-theorem enumerator_nonhalting_iff_consistent (noncollision : E.first ≠ cI E.second 0) :
+theorem enumerator_nonhalting_iff_consistent (reset : Reset E) :
     (¬ EnumeratorHalts E) ↔ Consistent E :=
-  not_congr (enumeratorHalts_iff_inconsistent noncollision)
+  not_congr (enumeratorHalts_iff_inconsistent reset)
 
 end Turing.Calculus.CGB2.BeforeAX

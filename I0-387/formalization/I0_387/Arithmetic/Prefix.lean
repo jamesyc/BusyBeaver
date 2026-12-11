@@ -2,7 +2,6 @@ module
 public import I0_387.Arithmetic.Control
 public import I0_387.SourceBoot
 
-open Turing.RegisterMachine (write)
 
 @[expose] public section
 
@@ -20,12 +19,12 @@ noncomputable def readStandard (v : List Nat) : Store V :=
   fun i => (SourceBoot.read v i : V)
 
 private theorem readStandard_set {v : List Nat} {r : Nat} (h : r < v.length) (k : Nat) :
-    readStandard (V := V) (v.set r k) = write (readStandard v) r (k : V) := by
+    readStandard (V := V) (v.set r k) = Turing.Store.set (readStandard v) r (k : V) := by
   funext j
   by_cases same : r = j
   · subst j
-    simp [readStandard,SourceBoot.read,write,List.getD_eq_getElem?_getD,h]
-  · simp [readStandard,SourceBoot.read,write,List.getD_eq_getElem?_getD,same,Ne.symm same]
+    simp [readStandard,SourceBoot.read,Turing.Store.set,List.getD_eq_getElem?_getD,h]
+  · simp [readStandard,SourceBoot.read,Turing.Store.set,List.getD_eq_getElem?_getD,same,Ne.symm same]
 
 attribute [local irreducible] At AtPhysical Physical.fullFrame
 

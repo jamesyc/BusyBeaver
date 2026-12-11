@@ -1,6 +1,5 @@
 module
 public import Turing.Theory.I0.Iteration.InverseReflection.ForcedFormula
-import all Turing.Theory.I0.Iteration.InverseReflection.ForcedFormula
 
 public section
 

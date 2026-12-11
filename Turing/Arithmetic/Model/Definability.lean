@@ -13,38 +13,38 @@ open FirstOrder FirstOrder.Language
 open ParameterVector
 
 /-- Unary predicate `P : A → Prop` definable by an `L_arith`-formula with parameters in `A`. -/
-def Definable1 (A : Type) [L_arith.Structure A] (P : A → Prop) : Prop :=
+def Definable1 (A : Type*) [L_arith.Structure A] (P : A → Prop) : Prop :=
   ∃ (k : ℕ) (ps : Fin k → A) (φ : L_arith.BoundedFormula Empty (k + 1)),
     ∀ x : A, P x ↔ φ.Realize default (Fin.snoc ps x)
 
 /-- Binary predicate `R : A → A → Prop` definable by an `L_arith`-formula with parameters in `A`. -/
-def Definable2 (A : Type) [L_arith.Structure A] (R : A → A → Prop) : Prop :=
+def Definable2 (A : Type*) [L_arith.Structure A] (R : A → A → Prop) : Prop :=
   ∃ (k : ℕ) (ps : Fin k → A) (φ : L_arith.BoundedFormula Empty (k + 2)),
     ∀ x y : A, R x y ↔ φ.Realize default (Fin.snoc (Fin.snoc ps x) y)
 
 /-- Unary function `f : A → A` whose graph is definable by an `L_arith`-formula with parameters in
 `A`. -/
-def DefinableFun1 (A : Type) [L_arith.Structure A] (f : A → A) : Prop :=
+def DefinableFun1 (A : Type*) [L_arith.Structure A] (f : A → A) : Prop :=
   Definable2 A (fun x y => f x = y)
 
 /-- Binary function `g : A → A → A` whose graph is definable by an `L_arith`-formula with parameters
 in `A`. -/
-def DefinableFun2 (A : Type) [L_arith.Structure A] (g : A → A → A) : Prop :=
+def DefinableFun2 (A : Type*) [L_arith.Structure A] (g : A → A → A) : Prop :=
   ∃ (k : ℕ) (ps : Fin k → A) (φ : L_arith.BoundedFormula Empty (k + 3)),
     ∀ x y z : A, g x y = z ↔ φ.Realize default (Fin.snoc (Fin.snoc (Fin.snoc ps x) y) z)
 
 section VecHelpers
 
-private def appendVec {A : Type} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) :
+private def appendVec {A : Type*} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) :
     Fin (k₁ + k₂) → A :=
   fun i => if h : i.val < k₁ then ps₁ ⟨i.val, h⟩ else ps₂ ⟨i.val - k₁, by omega⟩
 
-private theorem appendVec_left {A : Type} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A)
+private theorem appendVec_left {A : Type*} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A)
     (i : ℕ) (hi : i < k₁) (hik : i < k₁ + k₂ := by omega) :
     appendVec ps₁ ps₂ ⟨i, hik⟩ = ps₁ ⟨i, hi⟩ :=
   dite_eq_left hi
 
-private theorem appendVec_right {A : Type} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A)
+private theorem appendVec_right {A : Type*} {k₁ k₂ : ℕ} (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A)
     (i : ℕ) (h1 : ¬ i < k₁) (hi2 : i - k₁ < k₂) (hik : i < k₁ + k₂ := by omega) :
     appendVec ps₁ ps₂ ⟨i, hik⟩ = ps₂ ⟨i - k₁, hi2⟩ :=
   dite_eq_right h1
@@ -55,7 +55,7 @@ private def shiftLeftIdx (k₁ k₂ m : ℕ) : Fin (k₁ + m) → Fin (k₁ + k�
 private def shiftRightIdx (k₁ k₂ m : ℕ) : Fin (k₂ + m) → Fin (k₁ + k₂ + m) :=
   fun i => ⟨k₁ + i.val, by omega⟩
 
-private theorem snoc_appendVec_shiftLeft {A : Type} {k₁ k₂ : ℕ}
+private theorem snoc_appendVec_shiftLeft {A : Type*} {k₁ k₂ : ℕ}
     (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) (x : A) :
     Fin.snoc (appendVec ps₁ ps₂) x ∘ shiftLeftIdx k₁ k₂ 1 = Fin.snoc ps₁ x := by
   funext ⟨i, hi⟩; dsimp only [Function.comp_apply, shiftLeftIdx]
@@ -63,7 +63,7 @@ private theorem snoc_appendVec_shiftLeft {A : Type} {k₁ k₂ : ℕ}
   · rw [dite_eq_left h1, snoc_lt _ _ _ (by omega), snoc_lt _ _ _ h1, appendVec_left _ _ _ h1]
   · rw [dite_eq_right h1, snoc_eq _ _ _ (by omega), snoc_eq _ _ _ (by omega)]
 
-private theorem snoc_appendVec_shiftRight {A : Type} {k₁ k₂ : ℕ}
+private theorem snoc_appendVec_shiftRight {A : Type*} {k₁ k₂ : ℕ}
     (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) (x : A) :
     Fin.snoc (appendVec ps₁ ps₂) x ∘ shiftRightIdx k₁ k₂ 1 = Fin.snoc ps₂ x := by
   funext ⟨i, hi⟩; dsimp only [Function.comp_apply, shiftRightIdx]
@@ -72,7 +72,7 @@ private theorem snoc_appendVec_shiftRight {A : Type} {k₁ k₂ : ℕ}
     exact congrArg ps₂ (Fin.ext (by dsimp only; omega))
   · rw [snoc_eq _ _ _ (by omega), snoc_eq _ _ _ (by omega)]
 
-private theorem snoc2_appendVec_shiftLeft {A : Type} {k₁ k₂ : ℕ}
+private theorem snoc2_appendVec_shiftLeft {A : Type*} {k₁ k₂ : ℕ}
     (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) (x y : A) :
     Fin.snoc (Fin.snoc (appendVec ps₁ ps₂) x) y ∘ shiftLeftIdx k₁ k₂ 2 =
       Fin.snoc (Fin.snoc ps₁ x) y := by
@@ -85,7 +85,7 @@ private theorem snoc2_appendVec_shiftLeft {A : Type} {k₁ k₂ : ℕ}
         snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h2]
     · rw [dite_eq_right h1, snoc_eq _ _ _ (by omega), snoc_eq _ _ _ (by omega)]
 
-private theorem snoc2_appendVec_shiftRight {A : Type} {k₁ k₂ : ℕ}
+private theorem snoc2_appendVec_shiftRight {A : Type*} {k₁ k₂ : ℕ}
     (ps₁ : Fin k₁ → A) (ps₂ : Fin k₂ → A) (x y : A) :
     Fin.snoc (Fin.snoc (appendVec ps₁ ps₂) x) y ∘ shiftRightIdx k₁ k₂ 2 =
       Fin.snoc (Fin.snoc ps₂ x) y := by
@@ -103,7 +103,7 @@ end VecHelpers
 
 section DefinableCombinators
 
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 theorem Definable1.const (P : Prop) : Definable1 A (fun _ => P) := by
   by_cases hP : P
@@ -596,7 +596,7 @@ end DefinableCombinators
 
 section Definable2Combinators
 
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 theorem Definable1.equiv {P Q : A → Prop} (h : ∀ x, P x ↔ Q x) (hQ : Definable1 A Q) :
     Definable1 A P := by

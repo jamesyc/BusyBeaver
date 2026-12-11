@@ -1,5 +1,5 @@
 module
-public import Turing.RegisterMachine.Program
+public import Turing.RegisterMachine.Renaming
 @[expose] public section
 
 namespace Turing.RegisterMachine.NumericEmbedding
@@ -14,12 +14,12 @@ def embedState (s : Turing.RegisterMachine.State (Fin registers) (Fin labels)) :
   ⟨s.pc.val, extendRegisters s.regs⟩
 
 theorem extend_write (rs : Fin registers → Nat) (r : Fin registers) (v : Nat) :
-    extendRegisters (write rs r v) = write (extendRegisters rs) r.val v := by
+    extendRegisters (Store.set rs r v) = Store.set (extendRegisters rs) r.val v := by
   funext i
   by_cases h : i < registers
-  · simp only [extendRegisters, h, ↓reduceDIte, write, Fin.ext_iff]
+  · simp only [extendRegisters, h, ↓reduceDIte, Store.set, Fin.ext_iff]
   · have different : i ≠ r.val := by have := r.isLt; omega
-    simp only [extendRegisters, h, ↓reduceDIte, write, different, ↓reduceIte]
+    simp only [extendRegisters, h, ↓reduceDIte, Store.set, different, ↓reduceIte]
 
 theorem extend_read (rs : Fin registers → Nat) (r : Fin registers) : extendRegisters rs r.val = rs r := by
   simp only [extendRegisters, r.isLt, ↓reduceDIte]

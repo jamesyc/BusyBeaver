@@ -33,7 +33,7 @@ graph sentence; their equivalence is proved over ZF.
 
 The object-language Axiom of Choice is not added. Ambient Lean
 `Classical.choice` is a distinct, explicitly permitted kernel axiom.
-[Theory definition](../Turing/Theory/Berkeley/Axiom.lean) · [Lean axiom audit](formalization/Audit.lean)
+[Theory definition](../Turing/Theory/Berkeley/ZF.lean) · [Lean axiom audit](formalization/Audit.lean)
 
 The literal [table](data/berkeley-279.tm) has 279 working states and 558 actions.
 Its compact-table SHA-256 is:
@@ -51,10 +51,10 @@ The exact 72,604-step startup, 877-operation emitter, four emitted ASTs, and
 
 ## Shared Berkeley theory
 
-The canonical axiom, its semantic interpretation, and the arithmetic-soundness
-interface live under [`Turing.Theory.Berkeley`](../Turing/Theory/Berkeley/Axiom.lean).
-The `Berkeley_279.Theory` modules retain their earlier names through public
-compatibility exports. Later machines can import the shared theory directly.
+The canonical axiom and its semantic interpretation live under
+[`Turing.Theory.Berkeley`](../Turing/Theory/Berkeley/Sentence.lean). The machine's
+`Berkeley_279.Theory` modules fix its published axiom predicate and arithmetic
+soundness hypothesis. Later machines can import the shared theory directly.
 See the [Turing library guide](../Turing/README.md) for related interfaces.
 
 ## Proof structure

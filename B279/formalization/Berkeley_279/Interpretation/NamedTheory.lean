@@ -69,9 +69,9 @@ theorem matrices_derive (p : Source.Formula) (h : p ∈ matrices) :
   simp only [matrices, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl
   · exact Interpretation.derives_pure_extensionality
-  · exact .second
-  · exact .third
-  · exact .fourth
+  · exact .axiom (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  · exact .axiom (List.mem_cons_of_mem _ List.mem_cons_self)
+  · exact .axiom List.mem_cons_self
 
 theorem matrices_pure (p : Source.Formula) (h : p ∈ matrices) : p.Pure ∧ Separated p := by
   simp only [matrices, List.mem_cons, List.not_mem_nil, or_false] at h

@@ -1,11 +1,11 @@
 module
-public import Turing.Equations
+public import Turing.Calculus.RelationEquations
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 @[expose] public section
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder
 

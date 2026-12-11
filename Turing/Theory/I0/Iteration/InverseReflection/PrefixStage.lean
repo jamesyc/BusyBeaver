@@ -1,10 +1,10 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCritical
-import all Turing.Theory.I0.Iteration.InverseReflection.Choice
+public import Turing.Theory.I0.Iteration.InverseReflection.Choice
 public import Turing.Theory.I0.Iteration.InverseReflection.ForcedRule
 public import Turing.Theory.I0.Iteration.InverseReflection.ForcedTower
-import all Turing.Theory.I0.Iteration.InverseReflection.Theta
-import all Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
+public import Turing.Theory.I0.Iteration.InverseReflection.Theta
+public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 

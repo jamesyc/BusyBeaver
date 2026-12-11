@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.QuasiProjections
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open Turing.Logic.Membership (pushValue)
 

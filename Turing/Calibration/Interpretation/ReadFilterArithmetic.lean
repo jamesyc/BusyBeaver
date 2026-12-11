@@ -6,7 +6,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.Logic.Membership (UncheckedSetFormula)

@@ -15,4 +15,4 @@ example : properUltrapowerSentence ∈ zfI0 := .inr rfl
 example {V : Type*} [SetStructure V] [Nonempty V]
     (base : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙) (embedding : V↓[ℒₛₑₜ] ⊧ properUltrapowerSentence) :
     V↓[ℒₛₑₜ] ⊧* zfI0 :=
-  (models_withI0_iff 𝗭𝗙).mpr ⟨base, embedding⟩
+  (Turing.Theory.I0.Foundation.models_withI0_iff 𝗭𝗙).mpr ⟨base, embedding⟩

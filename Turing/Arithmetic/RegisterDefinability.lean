@@ -8,7 +8,7 @@ of registers and the program that uses them. -/
 namespace Turing.Arithmetic.RegisterDefinability
 open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
 
-variable {A : Type} [L_arith.Structure A]
+variable {A : Type*} [L_arith.Structure A]
 
 /-- Pack a coordinatewise definable finite register family. -/
 theorem pack (hPA : A ⊨ PA) {n : Nat} {regs : A → Fin n → A}
@@ -21,13 +21,14 @@ theorem pack (hPA : A ⊨ PA) {n : Nat} {regs : A → Fin n → A}
       (ih (fun i => defined i.succ))
 
 /-- Updating one fixed register preserves coordinatewise definability. -/
-theorem update {n : Nat} {regs : A → Fin n → A} {value : A → A} (r : Fin n)
+theorem update {Reg : Type*} [DecidableEq Reg] {regs : A → Reg → A}
+    {value : A → A} (r : Reg)
     (defined : ∀ i, DefinableFun1 A (fun x => regs x i))
     (value_defined : DefinableFun1 A value) :
-    ∀ i, DefinableFun1 A (fun x => if i = r then value x else regs x i) := by
+    ∀ i, DefinableFun1 A (fun x => Turing.Store.set (regs x) r (value x) i) := by
   intro i
   by_cases h : i = r
-  · simpa only [ite_eq_left h] using value_defined
-  · simpa only [ite_eq_right h] using defined i
+  · simpa only [Turing.Store.set, ite_eq_left h] using value_defined
+  · simpa only [Turing.Store.set, ite_eq_right h] using defined i
 
 end Turing.Arithmetic.RegisterDefinability

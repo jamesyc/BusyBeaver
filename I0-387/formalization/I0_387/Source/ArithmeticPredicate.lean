@@ -8,6 +8,7 @@ public import I0_387.Source.NativeRules
 
 /-! Explicit small arithmetic definitions for the parametric native calculus.
 Axiom codes are parameters; every proof index belongs to the model. -/
+open Turing.Search.CounterExpressions
 namespace I0_387Native.ArithmeticPredicate
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -17,7 +18,7 @@ open Turing.ArithmeticSequence
 open Turing.Calculus.SevenHead.Books.Arithmetic (sequences)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-noncomputable abbrev constructors : AX.Constructors V := NativeRules.constructors modelCodes
+noncomputable abbrev constructors : AX.Constructors V := NativeRules.constructors (modelCodes 4)
 noncomputable abbrev Prov (order : Bool) (choice rank : V) :=
   CodedAX.Prov sequences constructors order choice rank
 
@@ -26,8 +27,8 @@ theorem line_iff (order : Bool) (choice rank book i f : V) :
       f = 0 ∨ f = choice ∨ f = rank ∨
       (∃ a b c x, f ∈ axHeads constructors order a b c x) ∨
       (∃ a b c, c ≠ a ∧ c ≠ b ∧ f = axGuard constructors order a b c) ∨
-      (∃ label j, j < i ∧ f = modelTag 2 label (znth book j)) ∨
-      (∃ j, j < i ∧ ∃ k, k < i ∧ znth book k = modelTag 0 (znth book j) f) := by
+      (∃ label j, j < i ∧ f = modelTag 4 2 label (znth book j)) ∨
+      (∃ j, j < i ∧ ∃ k, k < i ∧ znth book k = modelTag 4 0 (znth book j) f) := by
   constructor
   · intro proof
     cases proof with
@@ -57,31 +58,34 @@ theorem heads_iff (order : Bool) (a b c x f : V) :
   · exact (AX.reorder_perm constructors a b c x).mem_iff
 
 
-def headGraphs : List SymbolicFormula.Value → 𝚺ᴬ₁.Semisentence 5
+def headSlots : Fin 10 → Fin 5 := ![0, 1, 2, 3, 4, 1, 1, 1, 1, 1]
+
+def headGraphs : List (CounterExpr 9) → 𝚺ᴬ₁.Semisentence 5
   | [] => .mkSigma “out a b c x. ⊥”
-  | expr :: rest => .mkSigma ((ArithmeticValue.graphOn expr headSlots).val ⋎ (headGraphs rest).val)
+  | expr :: rest => .mkSigma ((CounterExpr.graphOn expr headSlots).val ⋎ (headGraphs rest).val)
 
 def headsDef : 𝚺ᴬ₁.Semisentence 5 :=
-  headGraphs (AX.heads (NativeRules.constructors expressionCodes) (.input 0) (.input 1) (.input 2) (.input 3))
+  headGraphs (AX.heads (NativeRules.constructors (expressionCodes 4)) (.input 0) (.input 1) (.input 2) (.input 3))
 
-private theorem headGraphs_eval (exprs : List SymbolicFormula.Value) (v : Fin 5 → V) :
+private theorem headGraphs_eval (exprs : List (CounterExpr 9)) (v : Fin 5 → V) :
     (headGraphs exprs).val.Evalb v ↔
-      ∃ expr ∈ exprs, v 0 = ArithmeticValue.modelEval (fun i => v (headSlots i.succ)) expr := by
+      ∃ expr ∈ exprs, v 0 = CounterExpr.modelEval (fun i => v (headSlots i.succ)) expr := by
   induction exprs with
   | nil => simp [headGraphs]
   | cons expr rest ih =>
-    have shape : (headGraphs (expr :: rest)).val = (ArithmeticValue.graphOn expr headSlots).val ⋎ (headGraphs rest).val := rfl
-    simp only [shape, LogicalConnective.HomClass.map_or, ArithmeticValue.graphOn_eval,
+    have shape : (headGraphs (expr :: rest)).val = (CounterExpr.graphOn expr headSlots).val ⋎ (headGraphs rest).val := rfl
+    simp only [shape, LogicalConnective.HomClass.map_or, CounterExpr.graphOn_eval,
       ih, List.mem_cons, exists_eq_or_imp, show headSlots 0 = 0 from rfl]
     rfl
 
 theorem headsDef_eval (f a b c x : V) :
     headsDef.val.Evalb ![f, a, b, c, x] ↔ f ∈ AX.heads constructors a b c x := by
   let v : Fin 5 → V := ![f, a, b, c, x]
-  let evaluate := ArithmeticValue.modelEval (fun i => v (headSlots i.succ))
-  let expressions := AX.heads (NativeRules.constructors expressionCodes) (.input 0) (.input 1) (.input 2) (.input 3)
+  let evaluate := CounterExpr.modelEval (fun i => v (headSlots i.succ))
+  let expressions : List (CounterExpr 9) :=
+    AX.heads (NativeRules.constructors (expressionCodes 4)) (.input 0) (.input 1) (.input 2) (.input 3)
   have same : expressions.map evaluate = AX.heads constructors a b c x :=
-    by simp only [expressions, evaluate, AX.heads, NativeRules.constructors, constructors, expressionCodes, modelCodes, AX.ex, AX.neg, List.map_cons, List.map_nil, ArithmeticValue.modelEval, Nat.cast_one]; rfl
+    by simp only [expressions, evaluate, AX.heads, NativeRules.constructors, constructors, expressionCodes, modelCodes, AX.ex, AX.neg, List.map_cons, List.map_nil, CounterExpr.modelEval, Nat.cast_one]; rfl
   change (headGraphs expressions).val.Evalb v ↔ _
   rw [headGraphs_eval, ← same]
   exact ⟨fun ⟨e, found, eq⟩ => List.mem_map.mpr ⟨e, found, eq.symm⟩,
@@ -92,8 +96,8 @@ def lineDef (order : Bool) : 𝚺ᴬ₁.Semisentence 5 :=
     f = 0 ∨ f = choice ∨ f = rank ∨
     (∃ a b c x, !headsDef f a b c x) ∨
     (∃ a b c, c ≠ a ∧ c ≠ b ∧ !(SymbolicCodes.guardGraph order) f a b c) ∨
-    (∃ label, ∃ prior < line, ∃ a, !znthDef a book prior ∧ !(tagDef 2) f label a) ∨
-    (∃ i < line, ∃ j < line, ∃ a p, !znthDef a book i ∧ !znthDef p book j ∧ !(tagDef 0) p a f)”
+    (∃ label, ∃ prior < line, ∃ a, !znthDef a book prior ∧ !(tagDef 4 2) f label a) ∨
+    (∃ i < line, ∃ j < line, ∃ a p, !znthDef a book i ∧ !znthDef p book j ∧ !(tagDef 4 0) p a f)”
 
 def bookDef (order : Bool) : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “formula choice rank. ∃ book length, :Seq book ∧ !lhDef length book ∧
@@ -116,9 +120,9 @@ theorem line_eval (order : Bool) (f book line choice rank : V) :
   have guard (f a b c : V) : (SymbolicCodes.guardGraph order).val.Eval
       (f :> a :> b :> fun _ : Fin 1 => c) Empty.elim ↔ f = axGuard constructors order a b c := by
     simpa only [Matrix.vec_single_eq_const] using SymbolicCodes.guardGraph_eval order f a b c
-  have tag (k : Nat) (f a b : V) : (tagDef k).val.Eval
-      (f :> a :> fun _ : Fin 1 => b) Empty.elim ↔ f = modelTag k a b := by
-    simpa only [Matrix.vec_single_eq_const] using tagDef_eval k f a b
+  have tag (k : Nat) (f a b : V) : (tagDef 4 k).val.Eval
+      (f :> a :> fun _ : Fin 1 => b) Empty.elim ↔ f = modelTag 4 k a b := by
+    simpa only [Matrix.vec_single_eq_const] using tagDef_eval 4 k f a b
   rw [line_iff]
   simp only [heads_iff]
   simp [lineDef, heads, guard, tag, znth_defined.iff, numeral_operator, 

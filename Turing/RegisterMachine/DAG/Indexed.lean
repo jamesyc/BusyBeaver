@@ -178,26 +178,75 @@ decreasing_by all_goals first | exact left.isLt | exact right.isLt
 
 /-- Resolve control targets directly against the DAG. The target label domain
 uses the stored root count; no expanded tree is built during decoding. -/
-def resolveSite {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+def resolveSite {Reg : Type*} (cache : graph.CheckedCounts) (index : Fin count)
     (allocate : Fin R → Reg) (site : List Bool × DAGPrim R) :
     Option (Instruction Reg (Fin (cache.atNode index))) :=
   ProgramTree.resolveWith (cache.atNode index) (fun path => graph.locate cache index path) allocate site
 
-def instruction? {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+def instruction? {Reg : Type*} (cache : graph.CheckedCounts) (index : Fin count)
     (allocate : Fin R → Reg) (pc : Nat) : Option (Instruction Reg (Fin (cache.atNode index))) :=
   (graph.lookup cache index pc).bind (graph.resolveSite cache index allocate)
 
 /-- Evidence that every program counter resolves directly in this indexed graph.
 The allocation may use any caller-selected register domain. -/
-structure CheckedProgram {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+structure CheckedProgram {Reg : Type*} (cache : graph.CheckedCounts) (index : Fin count)
     (allocate : Fin R → Reg) : Type where
   resolves : ∀ pc : Fin (cache.atNode index),
     (graph.instruction? cache index allocate pc.val).isSome = true
 
+/-- A contextual resolution proof for one subtree. It can be reused under a
+quantified path context; it never enumerates the unfolded program-counter range. -/
+def ResolvedSubtree {Reg : Type*} (cache : graph.CheckedCounts) (root : Fin count)
+    (allocate : Fin R → Reg) (index : Fin count) (prefixRev : List Bool) : Prop :=
+  ∀ pc < cache.atNode index,
+    ((graph.lookupAux cache.atNode index pc prefixRev).bind
+      (graph.resolveSite cache root allocate)).isSome = true
+
+namespace ResolvedSubtree
+
+/-- A leaf needs only its local target-resolution obligation. -/
+theorem leaf {Reg : Type*} {cache : graph.CheckedCounts} {root index : Fin count}
+    {allocate : Fin R → Reg} {prefixRev : List Bool} {op : DAGPrim R}
+    (node : graph.node index = .leaf op)
+    (resolved : (graph.resolveSite cache root allocate (prefixRev.reverse, op)).isSome = true) :
+    graph.ResolvedSubtree cache root allocate index prefixRev := by
+  intro pc bound
+  have count : cache.atNode index = 1 := by simpa only [node] using cache.valid index
+  have zero : pc = 0 := by omega
+  simpa only [lookupAux, node, zero, ↓reduceIte, Option.bind_some] using resolved
+
+/-- Compose child proofs at a branch. Shared child proofs may be abstract in
+`prefixRev`, so repeated DAG nodes need not be checked at every expanded PC. -/
+theorem branch {Reg : Type*} {cache : graph.CheckedCounts} {root index : Fin count}
+    {allocate : Fin R → Reg} {prefixRev : List Bool} {left right : Fin index.val}
+    (node : graph.node index = .branch left right)
+    (leftResolved : graph.ResolvedSubtree cache root allocate (earlier index left) (false :: prefixRev))
+    (rightResolved : graph.ResolvedSubtree cache root allocate (earlier index right) (true :: prefixRev)) :
+    graph.ResolvedSubtree cache root allocate index prefixRev := by
+  intro pc bound
+  have count : cache.atNode index =
+      cache.atNode (earlier index left) + cache.atNode (earlier index right) := by
+    simpa only [node] using cache.valid index
+  rw [lookupAux, node]
+  by_cases side : pc < cache.atNode (earlier index left)
+  · simpa only [side, ↓reduceIte] using leftResolved pc side
+  · simpa only [side, ↓reduceIte] using
+      rightResolved (pc - cache.atNode (earlier index left)) (by omega)
+
+end ResolvedSubtree
+
+/-- Construct a total program compositionally from the root's subtree proof.
+The resulting program has the same interface as one returned by `checkProgram`. -/
+def CheckedProgram.ofSubtree {Reg : Type*} {cache : graph.CheckedCounts} {root : Fin count}
+    {allocate : Fin R → Reg} (resolved : graph.ResolvedSubtree cache root allocate root []) :
+    graph.CheckedProgram cache root allocate :=
+  ⟨fun pc => resolved pc.val pc.isLt⟩
+
 /-- Validate all PCs without constructing the unfolded tree. Failure lists the
-unresolved program counters in ascending order. The checked value can be reused
-for any number of instruction reads. -/
-def checkProgram {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+unresolved program counters in ascending order. This costs one check per expanded PC. For highly shared DAGs, use
+`CheckedProgram.ofSubtree` with compositional `ResolvedSubtree` proofs. Both
+checked values can be reused for any number of instruction reads. -/
+def checkProgram {Reg : Type*} (cache : graph.CheckedCounts) (index : Fin count)
     (allocate : Fin R → Reg) : Except (List Nat) (graph.CheckedProgram cache index allocate) :=
   if resolves : ∀ pc : Fin (cache.atNode index),
       (graph.instruction? cache index allocate pc.val).isSome = true then
@@ -209,12 +258,12 @@ variable {graph}
 
 /-- A total indexed program backed by checked direct resolution; no failure policy
 or expanded tree is used to obtain its instructions. -/
-def CheckedProgram.program {Reg : Type} {cache : graph.CheckedCounts} {index : Fin count}
+def CheckedProgram.program {Reg : Type*} {cache : graph.CheckedCounts} {index : Fin count}
     {allocate : Fin R → Reg} (checked : graph.CheckedProgram cache index allocate) :
     Program Reg (Fin (cache.atNode index)) :=
   fun pc => (graph.instruction? cache index allocate pc.val).get (checked.resolves pc)
 
-theorem CheckedProgram.program_resolves {Reg : Type} {cache : graph.CheckedCounts} {index : Fin count}
+theorem CheckedProgram.program_resolves {Reg : Type*} {cache : graph.CheckedCounts} {index : Fin count}
     {allocate : Fin R → Reg} (checked : graph.CheckedProgram cache index allocate)
     (pc : Fin (cache.atNode index)) :
     graph.instruction? cache index allocate pc.val = some (checked.program pc) :=
@@ -222,14 +271,14 @@ theorem CheckedProgram.program_resolves {Reg : Type} {cache : graph.CheckedCount
 
 variable (graph)
 
-private theorem resolveBind_size {Reg : Type} {R : Nat} (left right : Nat) (same : left = right)
+private theorem resolveBind_size {Reg : Type*} {R : Nat} (left right : Nat) (same : left = right)
     (sites : Option (List Bool × DAGPrim R)) (locate : List Bool → Option Nat) (allocate : Fin R → Reg) :
     HEq (sites.bind fun site => ProgramTree.resolveWith left locate allocate site)
       (sites.bind fun site => ProgramTree.resolveWith right locate allocate site) := by
   cases same
   rfl
 
-theorem instruction?_eq_unfoldTree {Reg : Type} (cache : graph.CheckedCounts) (index : Fin count)
+theorem instruction?_eq_unfoldTree {Reg : Type*} (cache : graph.CheckedCounts) (index : Fin count)
     (allocate : Fin R → Reg) (pc : Nat) :
     HEq (graph.instruction? cache index allocate pc) ((graph.unfoldTree index).instruction? allocate pc) := by
   unfold instruction? ProgramTree.instruction? resolveSite ProgramTree.resolveSite

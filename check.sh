@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+python3 .github/checks/test_library_graph.py
+python3 .github/checks/check-library.py
+python3 .github/checks/foundation-provenance.py --check
+
 if [[ $# -gt 0 && $1 != --* ]]; then
   if [[ $1 == */* || ! -f "$1/scripts/check.sh" ]]; then
     echo "Unknown machine: $1" >&2

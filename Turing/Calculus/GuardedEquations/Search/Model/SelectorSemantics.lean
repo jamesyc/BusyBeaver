@@ -1,11 +1,11 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.Model.SelectorValues
-public import Turing.Equations.Guarded.SelectorExtension
+public import Turing.Calculus.RelationEquations.Guarded.SelectorExtension
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration (FunctionSymbol)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

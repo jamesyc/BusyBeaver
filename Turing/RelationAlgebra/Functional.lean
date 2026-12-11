@@ -4,7 +4,7 @@ public import Turing.RelationAlgebra.Domain
 
 open Turing
 
-namespace Turing.Equations.RelationLaws
+namespace Turing.Calculus.RelationEquations.RelationLaws
 
 open Manifest
 
@@ -135,4 +135,4 @@ theorem functional_inf_mul_converse {f : A} (hf : Functional M f) (a b : A) :
   have h := congrArg M.converse (L.functional_mul_inf hf (M.converse a) (M.converse b))
   simpa only [L.conv_product, L.conv_inf, L.conv_inv] using h
 
-end Turing.Equations.RelationLaws
+end Turing.Calculus.RelationEquations.RelationLaws

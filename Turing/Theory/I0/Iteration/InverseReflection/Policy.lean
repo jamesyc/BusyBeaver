@@ -20,7 +20,7 @@ refinement. Frozen parameters are supplied as a set. -/
     (∀ t ∈ height, f t ∈ height ∧ t ⊆ f t ∧ (c ⊆ t → t ∈ f t) ∧ f (cumulativeLevel t) = cumulativeLevel (f t)) ∧
     ∀ i ∈ (ω : V), f (znth orbit i) = znth orbit (SetTheory.succ i)
 
-private def actionDef : SetTheorySemisentence 7 :=
+@[expose] def actionDef : SetTheorySemisentence 7 :=
   “k c W C height orbit frozen. !value.dfn W k W ∧ !value.dfn C k C ∧ !value.dfn height k height ∧
     (∀ x ∈ frozen, !value.dfn x k x) ∧ (∀ x ∈ W, ∃ y ∈ W, !value.dfn y k x) ∧
     (∀ x ∈ W, ∃ y ∈ W, ∃ z, !value.dfn z k y ∧ x ∈ z) ∧
@@ -28,7 +28,7 @@ private def actionDef : SetTheorySemisentence 7 :=
       ∃ l m, !cumulativeLevelDef l t ∧ !cumulativeLevelDef m u ∧ !value.dfn m k l) ∧
     ∃ N, !isω N ∧ ∀ i ∈ N, ∃ n x y, !succ.dfn n i ∧ !znth.dfn x orbit i ∧ !znth.dfn y orbit n ∧ !value.dfn y k x”
 
-private theorem action_defines : Defined (fun v : Fin 7 → V =>
+theorem action_defines : Defined (fun v : Fin 7 → V =>
     FactorAction (value (v 0)) (v 2) (v 3) (v 4) (v 5) (v 6) (v 1)) actionDef := by
   exact .mk fun v => by simp [actionDef,FactorAction,value.defined.iff,Subset.defined_isSubsetOf.iff,cumulativeLevel_defines.iff,
     ω.defined.iff,succ.defined.iff,znth.defined.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,eq_comm]

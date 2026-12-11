@@ -29,7 +29,7 @@ private theorem disagree_pure (f g : V) : PureBinary E (fun i _ => Disagree E f 
   have hg : s 3 = g := params 1 (by simp)
   simp (disch := decide) only [body, UncheckedSetFormula.holds_someSet, UncheckedSetFormula.holds_both,
     UncheckedSetFormula.holds_graphValue, UncheckedSetFormula.holds_neg, UncheckedSetFormula.holds_eq,
-    UncheckedSetFormula.assign_here, UncheckedSetFormula.assign_earlier]
+    Turing.Store.get_set, Turing.Store.get_set_other]
   change (∃ a b, Turing.SetTheory.Arithmetic.At E (s 2) (s 0) a ∧ Turing.SetTheory.Arithmetic.At E (s 3) (s 0) b ∧ a ≠ b) ↔ _
   rw [hf, hg]
   rfl

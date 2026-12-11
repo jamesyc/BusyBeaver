@@ -7,7 +7,7 @@ namespace Turing.Equational.SearchProgram
 
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
-open Turing.Equations Turing.Compiler
+open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (inc dec break_ continue_ halt block decrementIfPositive ifZeroElseDecrement whileDecrementing clear move unpair LineRuns then_normal run_clear run_move run_inc whileDecrementing_zero whileDecrementing_pos ifZeroElseDecrement_pos ifZeroElseDecrement_zero_normal decrementIfPositive_zero decrementIfPositive_pos_normal run_unpair run_copy_with)
 
 theorem run_copy {a b : Reg} (different : a ≠ b) (source : a ≠ u) (target : b ≠ u)

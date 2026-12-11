@@ -35,7 +35,7 @@ theorem axiom_A2_valid {V : Type u} (mem : V → V → Prop) (s : Nat → V) (d 
   apply all (s d)
   by_cases same : d = h
   · subst d; rfl
-  · simp only [updateEnv, same, ↓reduceIte]
+  · simp only [Turing.Store.set, same, ↓reduceIte]
 
 theorem axiom_A7_valid {V : Type u} (mem : V → V → Prop) (s : Nat → V) (a d h u : Nat) :
     Holds mem s (cAxA7 a d h u) := by
@@ -65,6 +65,6 @@ theorem base_sound {V : Type u} {mem : V → V → Prop} (gate : GateValid mem)
   | gen x proof ih =>
     apply (holds_quantifier mem s x _).mpr
     intro v
-    exact ih (updateEnv s x v)
+    exact ih (Turing.Store.set s x v)
 
 end Turing.Calculus.CGB2.Semantics

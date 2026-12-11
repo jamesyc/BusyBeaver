@@ -1,9 +1,8 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankPowers
-import all Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankPowers
 public import Turing.Theory.I0.Iteration.InverseReflection.Capture
 public import Turing.Theory.I0.Iteration.InverseReflection.Sequence
-import all Turing.Theory.I0.Iteration.Rank.StageRestriction
+public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 
 public section
 

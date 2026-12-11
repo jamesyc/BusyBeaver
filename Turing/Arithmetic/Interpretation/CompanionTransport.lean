@@ -17,7 +17,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 theorem axiomStep [RelationalLanguage Target M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : AxStep ι (theory ι U) U M := by
   intro p member marker term
   obtain ⟨s,_,w,_,rfl,valid,_,_,certificate⟩ :=
-    (Turing.Arithmetic.Craig.paddedAxiom_iff (certificates ι U) p).mp member
+    (Turing.Arithmetic.Craig.Language.paddedAxiom_iff ℒₒᵣ (certificates ι U) p).mp member
   have checked : Proof U w (kax ι s) :=
     (certificate_defined ι U (M := M)).df ![s,w] |>.mp certificate
   have left : Derivable U (insert (kax ι s) (0 : M)) :=

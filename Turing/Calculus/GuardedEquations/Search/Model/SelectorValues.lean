@@ -7,7 +7,7 @@ open Turing.Arithmetic.CodedVector (appendVector_empty_suffix)
 
 namespace Turing.Equational.SearchProgram
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 open Turing.Calibration (FilterLanguage FunctionSymbol)
 open Turing.ArithmeticMachine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

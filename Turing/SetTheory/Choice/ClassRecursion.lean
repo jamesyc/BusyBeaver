@@ -9,7 +9,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SquareContext.ClassUpdate
 
-open Turing.Equations Turing.Logic.FirstOrder
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 
 variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
 

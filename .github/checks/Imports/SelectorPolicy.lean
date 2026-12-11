@@ -2,7 +2,7 @@ module
 import Turing.Search.Compiler.SelectorPolicy
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Equations.Guarded.Signature
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Calculus.RelationEquations.Guarded.Signature
 
 open Turing.Compiler.Source
 

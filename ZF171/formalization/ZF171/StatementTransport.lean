@@ -40,13 +40,14 @@ theorem mapAxiom {p : Formula} (h : Axiom p) : Turing.Theory.ZF.Axiom (formula p
     rcases fixed with h | h | h | h | h | h | h | h | h | h | h <;>
       subst p <;> repeat' first | exact Or.inl rfl | exact rfl | apply Or.inr
   · exact Or.inr (Or.inl ⟨n, formula b, (bound b _).mpr hb, by
-      simp [separationSchema, Turing.Theory.ZF.separationSchema, separationFormula,
-        Turing.Theory.ZF.separationFormula, sourceIff, Turing.Logic.Membership.sourceIff, formula]
+      simp [separationSchema, Turing.SetTheory.Axioms.separationSchema, separationFormula,
+        Turing.SetTheory.Axioms.separationFormula, sourceIff, Turing.Logic.Membership.sourceIff, formula]
       rfl⟩)
   · exact Or.inr (Or.inr ⟨n, formula b, (bound b _).mpr hb, by
-      simp [replacementSchema, Turing.Theory.ZF.replacementSchema, replacementFormula,
-        Turing.Theory.ZF.replacementFormula, functionalityFormula, Turing.Theory.ZF.functionalityFormula,
-        sourceIff, Turing.Logic.Membership.sourceIff, formula]
+      simp [replacementSchema, Turing.SetTheory.Axioms.replacementSchema, replacementFormula,
+        Turing.SetTheory.Axioms.replacementFormula, functionalityFormula,
+        Turing.SetTheory.Axioms.functionalityFormula, sourceIff, Turing.Logic.Membership.sourceIff,
+        formula]
       rfl⟩)
 
 def row : ZF171.Statement.Theory.Row → Turing.Logic.Membership.Row
@@ -102,6 +103,7 @@ end ToShared
 
 namespace ToPublished
 open Turing.Logic.Membership
+open Turing.SetTheory.Axioms
 open Turing.Theory.ZF
 
 def formula : Formula → ZF171.Statement.Theory.Formula

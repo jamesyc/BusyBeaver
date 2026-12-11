@@ -1,7 +1,8 @@
 module
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Turing.SetTheory.Coding.AssignmentCode
-public import Turing.SetTheory.Coding.MembershipAssignments
+public import Turing.FirstOrder.MembershipFragment
+public import Turing.Store
 public import Turing.SetTheory.Rank.CodedFiniteTraces
 public import Init.Core
 public import Init.Prelude
@@ -48,9 +49,9 @@ theorem empty (family : TruthSets E D U C)
   intro f
   constructor
   · intro quantified w
-    let k := Turing.FirstOrder.MembershipFragment.replace f i w
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.FirstOrder.MembershipFragment.replace, hj]
-    simpa [k, Turing.FirstOrder.MembershipFragment.replace, xi] using quantified k same
+    let k := Turing.Store.set f i w
+    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
+    simpa [k, Turing.Store.set, xi] using quantified k same
   · intro emptyAt k same
     rw [← same x xi]
     exact emptyAt (k i)
@@ -67,12 +68,12 @@ theorem subset (family : TruthSets E D U C) (transitive : IsTransitive D)
   constructor
   · intro quantified z hz
     let z' : Point D := ⟨z, transitive.transitive _ (f x).property z hz⟩
-    let k := Turing.FirstOrder.MembershipFragment.replace f i z'
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.FirstOrder.MembershipFragment.replace, hj]
+    let k := Turing.Store.set f i z'
+    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
     have test := quantified k same
     have inside : (k i).val ∈ (k x).val := by
-      simpa [k, z', Turing.FirstOrder.MembershipFragment.replace, xi] using hz
-    simpa [k, z', Turing.FirstOrder.MembershipFragment.replace, yi] using test inside
+      simpa [k, z', Turing.Store.set, xi] using hz
+    simpa [k, z', Turing.Store.set, yi] using test inside
   · intro included k same belongs
     rw [← same x xi] at belongs
     rw [← same y yi]
@@ -94,9 +95,9 @@ theorem relative_power (family : TruthSets E D U C) (transitive : IsTransitive D
   intro f
   constructor
   · intro quantified w
-    let k := Turing.FirstOrder.MembershipFragment.replace f i w
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.FirstOrder.MembershipFragment.replace, hj]
-    simpa [k, Turing.FirstOrder.MembershipFragment.replace, xi, yi] using quantified k same
+    let k := Turing.Store.set f i w
+    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
+    simpa [k, Turing.Store.set, xi, yi] using quantified k same
   · intro powerSet k same
     rw [← same x xi, ← same y yi]
     exact powerSet (k i)

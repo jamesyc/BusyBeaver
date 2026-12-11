@@ -5,7 +5,22 @@ public import Mathlib.Data.Fin.Embedding
 
 @[expose] public section
 
-/-! Frozen standalone statement. Regenerate with `python3 scripts/generate_challenge.py --write`. -/
+/-! Standalone comparison statement for the current interfaces. Regenerate with
+`python3 scripts/generate_challenge.py --write`. Preservation of the original
+published predicates is checked in `Berkeley_279.PublishedStatementEquivalence`. -/
+
+-- Turing/Logic/AxiomSet.lean
+section
+namespace Turing.Logic
+abbrev AxiomSet (Sentence : Sort u) := Sentence → Prop
+namespace AxiomSet
+variable {S : Sort u} {T : Sort v}
+def extend (base extra : AxiomSet S) : AxiomSet S := fun p => base p ∨ extra p
+def adjoin (base : AxiomSet S) (sentence : S) : AxiomSet S :=
+  extend base (· = sentence)
+end AxiomSet
+end Turing.Logic
+end
 
 -- Turing/Logic/Membership.lean
 section
@@ -88,7 +103,7 @@ def allPrefix : Nat → Formula → Formula
  | n+1, a => .all (allPrefix n a)
 def Closed (p:Formula):Prop:=Bound p 0
 def Neg (p:Formula):Formula:=.imp p .bot
-abbrev Theory := Formula → Prop
+abbrev Theory := AxiomSet Formula
 namespace Theory
 def Derives (T : Theory) (p : Formula) : Prop :=
   ∃ Γ : Context, (∀ q ∈ Γ, T q) ∧ ND (.seq Γ p)
@@ -106,13 +121,6 @@ def Theory.Models (T : Theory) (E : V → V → Prop) : Prop :=
 end Turing.Logic.Membership
 end
 
--- Turing/Logic/Membership/Extensions.lean
-section
-namespace Turing.Logic.Membership.Theory
-def extend (base extra : Theory) : Theory := fun p => base p ∨ extra p
-end Turing.Logic.Membership.Theory
-end
-
 -- Turing/Logic/Membership/Equality.lean
 section
 namespace Turing.Logic.Membership
@@ -123,11 +131,9 @@ def fixedEqElem : Formula := (.all (.all (.all (.all (.imp (.eq 3 1) (.imp (.eq 
 end Turing.Logic.Membership
 end
 
--- Turing/Theory/ZF/Axioms.lean
+-- Turing/SetTheory/Axioms.lean
 section
-open Turing.Logic.Membership
-universe u
-namespace Turing.Theory.ZF
+namespace Turing.SetTheory.Axioms
 open Turing.Logic.Membership
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))
 def fixedEmpty : Formula := (.ex (.all (.imp (.mem 0 1) (.bot))))
@@ -149,6 +155,16 @@ def repCIndex (i : Nat) := if i=0 then 0 else if i=1 then 1 else i+2
 def separationSchema (n : Nat) (phi : Formula) := allPrefix n (separationFormula (rename sepIndex phi))
 def replacementSchema (n : Nat) (phi : Formula) := allPrefix n
  (replacementFormula (rename repAIndex phi) (rename repBIndex phi) (rename repCIndex phi))
+end Turing.SetTheory.Axioms
+end
+
+-- Turing/Theory/ZF/Axioms.lean
+section
+open Turing.SetTheory.Axioms
+open Turing.Logic.Membership
+universe u
+namespace Turing.Theory.ZF
+open Turing.Logic.Membership
 def FixedAxiom (p:Formula):Prop:=
  p=fixedRefl ∨ p=fixedSym ∨ p=fixedTrans ∨ p=fixedEqElem ∨ p=fixedExt ∨
  p=fixedEmpty ∨ p=fixedPair ∨ p=fixedUnion ∨ p=fixedPower ∨ p=fixedOmega ∨ p=fixedFoundation
@@ -405,36 +421,6 @@ def SigmaFormula.internalEval {V:Type u} (E:V→V→Prop):SigmaFormula→(Nat→
 end Turing.Logic.FirstOrder
 end
 
--- Turing/Logic/Membership/ArithmeticSoundness.lean
-section
-namespace Turing.Logic.Membership
-structure ArithmeticReading (S : Type) where
-  closed : S → Prop
-  standard : S → (Nat → Nat) → Prop
-  internal : S → {V : Type} → (V → V → Prop) → (Nat → V) → Prop
-namespace ArithmeticReading
-variable {S : Type} (R : ArithmeticReading S) (T : Theory)
-def Represents (φ : S) (ψ : Formula) : Prop :=
-  Closed ψ ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → T.Models E →
-    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
-      (eval E ψ s ↔ R.internal φ E env)
-def Sound : Prop := ∀ φ, R.closed φ → ∀ ψ, R.Represents T φ ψ →
-  T.Derives ψ → ∀ s, R.standard φ s
-end ArithmeticReading
-end Turing.Logic.Membership
-end
-
--- Turing/Logic/Membership/SigmaReading.lean
-section
-open Turing.Logic.Membership
-namespace Turing.Logic.FirstOrder
-def sigmaReading : Turing.Logic.Membership.ArithmeticReading SigmaFormula where
-  closed p := p.bound 0
-  standard := SigmaFormula.natEval
-  internal := fun p => p.internalEval
-end Turing.Logic.FirstOrder
-end
-
 -- Turing/Theory/Berkeley/Sentence.lean
 section
 open Turing.Logic.Membership
@@ -463,17 +449,17 @@ end
 
 -- Turing/Theory/Berkeley/Extension.lean
 section
-namespace Turing.Theory.Berkeley
+namespace Turing.Theory.Berkeley.Membership
 def withBerkeley (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
-  base.extend (· = berkeleyAxiom)
-end Turing.Theory.Berkeley
+  Turing.Logic.AxiomSet.adjoin base berkeleyAxiom
+end Turing.Theory.Berkeley.Membership
 end
 
 -- Turing/Theory/Berkeley/ZF.lean
 section
 open Turing.Logic.Membership
 namespace Turing.Theory.Berkeley
-def zfBerkeley : Turing.Logic.Membership.Theory := withBerkeley Turing.Theory.ZF.Axiom
+def zfBerkeley : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.Membership.withBerkeley Turing.Theory.ZF.Axiom
 end Turing.Theory.Berkeley
 end
 
@@ -555,7 +541,7 @@ variable {format : RowFormat}
 def HaltsFrom (m : Machine format) (c : Configuration) : Prop :=
   ∃ n terminal, run m n c = some terminal ∧ step m terminal = none
 namespace RunSimulation
-variable {State : Type} {next : State → Option State} {m : Machine format}
+variable {State : Type u} {next : State → Option State} {m : Machine format}
 variable {frame : State → Configuration → Prop}
 end RunSimulation
 end Turing.Machine.Packed
@@ -564,12 +550,12 @@ end
 -- Turing/Machine/Binary.lean
 section
 namespace Turing.Machine.Binary
-structure Action (Q : Type) where
+structure Action (Q : Type u) where
   write : Bool
   direction : Turing.Dir
   next : Q
   deriving DecidableEq
-abbrev Transition (Q : Type) := Q → Bool → Option (Action Q)
+abbrev Transition (Q : Type u) := Q → Bool → Option (Action Q)
 end Turing.Machine.Binary
 end
 
@@ -778,8 +764,12 @@ section
 namespace Berkeley_279.Theory
 open Turing.Logic.Membership Turing.Logic.FirstOrder
 def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
-  sigmaReading.Represents Axiom phi sentence
-def ArithmeticSigma1Sound : Prop := sigmaReading.Sound Axiom
+  Closed sentence ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → Model E →
+    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
+      (eval E sentence s ↔ phi.internalEval E env)
+def ArithmeticSigma1Sound : Prop :=
+  ∀ phi, phi.bound 0 → ∀ sentence, RepresentsArithmetic phi sentence →
+    Provable sentence → ∀ env, phi.natEval env
 end Berkeley_279.Theory
 end
 

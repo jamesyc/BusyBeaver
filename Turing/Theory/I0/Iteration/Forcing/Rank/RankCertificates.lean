@@ -56,23 +56,23 @@ theorem bounded_certificate {Q order S p x y : V} (tr : IsTransitive S) (hx : x 
 
 /-- The forward comparison checks only potential children in the
 transitive name pool and potential conditions in the forcing set. -/
-def forwardDef : SetTheorySemisentence 7 :=
+@[expose] def forwardDef : SetTheorySemisentence 7 :=
   “S Q order R x y p. ∀ a ∈ S, ∀ u ∈ Q, !edgeDef x a u → ∀ q ∈ Q,
     !edgeDef order q p → !edgeDef order q u → ∃ t ∈ Q,
     !edgeDef order t q ∧ ∃ b ∈ S, ∃ v ∈ Q,
       !edgeDef y b v ∧ !edgeDef order t v ∧ !tripleDef R a b t”
 
-def backwardDef : SetTheorySemisentence 7 :=
+@[expose] def backwardDef : SetTheorySemisentence 7 :=
   “S Q order R x y p. ∀ b ∈ S, ∀ v ∈ Q, !edgeDef y b v → ∀ q ∈ Q,
     !edgeDef order q p → !edgeDef order q v → ∃ t ∈ Q,
     !edgeDef order t q ∧ ∃ a ∈ S, ∃ u ∈ Q,
       !edgeDef x a u ∧ !edgeDef order t u ∧ !tripleDef R a b t”
 
-def certificateDef : SetTheorySemisentence 4 :=
+@[expose] def certificateDef : SetTheorySemisentence 4 :=
   “S Q ord R. ∀ x ∈ S, ∀ y ∈ S, ∀ p ∈ Q, !tripleDef R x y p →
     !forwardDef S Q ord R x y p ∧ !backwardDef S Q ord R x y p”
 
-private theorem bounded_match {S Q order : V} {P : V → V → V → Prop} {x y p : V}
+theorem bounded_match {S Q order : V} {P : V → V → V → Prop} {x y p : V}
     (tr : IsTransitive S) (hx : x ∈ S) (hy : y ∈ S) :
     (∀ a ∈ S, ∀ u ∈ Q, (⟨a,u⟩ₖ : V) ∈ x → ∀ q ∈ Q, Refines order q p → Refines order q u →
       ∃ t ∈ Q, Refines order t q ∧ ∃ b ∈ S, ∃ v ∈ Q, (⟨b,v⟩ₖ : V) ∈ y ∧ Refines order t v ∧ P a b t) ↔

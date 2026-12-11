@@ -5,7 +5,7 @@ public import Turing.RelationAlgebra.Witness
 
 namespace Turing.Calibration
 
-open Turing.Equations
+open Turing.Calculus.RelationEquations
 
 open FFL FFL.FirstOrder Manifest RelationLaws Turing.SquareRepresentation
 open Term

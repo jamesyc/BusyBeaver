@@ -18,11 +18,11 @@ open I0_387.Source
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
-def tag (n : Nat) (a b : CounterExpr) : CounterExpr := .add (.scaled (.pair b a)) (.number n)
+def tag (n : Nat) (a b : (CounterExpr 9)) : (CounterExpr 9) := .add (.scaled 4 (.pair b a)) (.number n)
 
-def codes : Codes CounterExpr := ⟨tag 0, tag 1, tag 3, tag 2, .number 1⟩
+def codes : Codes (CounterExpr 9) := ⟨tag 0, tag 1, tag 3, tag 2, .number 1⟩
 
-def storeExpression (top stack operand cache : CounterExpr) : CounterExpr :=
+def storeExpression (top stack operand cache : (CounterExpr 9)) : (CounterExpr 9) :=
   .pair (.number 1) (.pair top (.pair stack (.pair operand cache)))
 
 noncomputable def storeCode (s : ProofStore V) : V := cantor 1 (cantor s.top (cantor s.stack (cantor s.operand s.cache)))
@@ -43,28 +43,28 @@ theorem storeCode_nonzero (s : ProofStore V) : storeCode s ≠ 0 := by
 
 noncomputable def resultCode (out : Option (ProofStore V)) : V := (out.map storeCode).getD 0
 
-def packetExpression (C : CalculusConfig) : CounterExpr :=
-  let selector : CounterExpr := .input 0
-  let a : CounterExpr := .input 1
-  let fields : CounterExpr := .input 2
-  let top : CounterExpr := .input 3
-  let stack : CounterExpr := .input 4
-  let cache : CounterExpr := .input 5
-  let mode : CounterExpr := .input 6
-  let zero : CounterExpr := .number 0
-  let b : CounterExpr := .add cache (.first fields)
-  let formula : CounterExpr := .first (.second fields)
+def packetExpression (C : CalculusConfig) : (CounterExpr 9) :=
+  let selector : (CounterExpr 9) := .input 0
+  let a : (CounterExpr 9) := .input 1
+  let fields : (CounterExpr 9) := .input 2
+  let top : (CounterExpr 9) := .input 3
+  let stack : (CounterExpr 9) := .input 4
+  let cache : (CounterExpr 9) := .input 5
+  let mode : (CounterExpr 9) := .input 6
+  let zero : (CounterExpr 9) := .number 0
+  let b : (CounterExpr 9) := .add cache (.first fields)
+  let formula : (CounterExpr 9) := .first (.second fields)
   let template := CodedAX.presentation (NativeRules.constructors codes) C.order
     (.number C.choiceCode) (.number C.rankCode)
   let heads := template.heads a b mode formula
-  let bundle : CounterExpr := .ifEqual mode a zero (.ifEqual mode b zero (template.bundle a b mode))
-  let saved : CounterExpr := .pair (tag 2 a cache) (.pair top stack)
+  let bundle : (CounterExpr 9) := .ifEqual mode a zero (.ifEqual mode b zero (template.bundle a b mode))
+  let saved : (CounterExpr 9) := .pair (tag 2 a cache) (.pair top stack)
   let ax := storeExpression bundle (heads.foldr CounterExpr.pair saved) zero zero
   let extra := storeExpression (.number C.rankCode)
     (.pair (.number C.choiceCode) (.pair top stack)) zero zero
-  let nip : CounterExpr := .ifEqual cache (.number 1) zero (storeExpression top (.second stack) a (.first stack))
+  let nip : (CounterExpr 9) := .ifEqual cache (.number 1) zero (storeExpression top (.second stack) a (.first stack))
   let drop := storeExpression cache (.pair top stack) a cache
-  let mp : CounterExpr := .ifEqual cache (tag 0 top a) (storeExpression a (.pair zero stack) a zero)
+  let mp : (CounterExpr 9) := .ifEqual cache (tag 0 top a) (storeExpression a (.pair zero stack) a zero)
     (storeExpression zero stack a zero)
   .ifEqual selector zero mp (.ifEqual selector (.number 1) drop
     (.ifEqual selector (.number 2) nip (.ifEqual selector (.number 3) extra ax)))
@@ -84,7 +84,7 @@ variable {C : CalculusConfig}
 
 @[simp] theorem packetStep_zero (packet : V) : packetStep C packet 0 = 0 := by simp [packetStep]
 
-private theorem eval_fold (input : Fin 9 → V) (words : List CounterExpr) (base : CounterExpr) :
+private theorem eval_fold (input : Fin 9 → V) (words : List (CounterExpr 9)) (base : (CounterExpr 9)) :
     (words.foldr CounterExpr.pair base).modelEval input =
       (words.map (·.modelEval input)).foldr cantor (base.modelEval input) := by
   induction words with
@@ -100,7 +100,7 @@ theorem packetStep_pack (cmd : Command V) (tail : V) (s : ProofStore V) :
   cases cmd with
   | mp arg =>
     simp [packetExpression, tag, storeExpression, CounterExpr.modelEval, packModelCommand,
-      storeCode, resultCode, execute, Turing.Calculus.TaggedExpressions.modelTag] <;> split <;> rfl
+      storeCode, resultCode, execute, Turing.Search.CounterExpressions.modelTag] <;> split <;> rfl
   | drop arg =>
     simp [packetExpression, storeExpression, CounterExpr.modelEval, packModelCommand, storeCode, resultCode, execute]
   | nip arg =>
@@ -120,7 +120,7 @@ theorem packetStep_pack (cmd : Command V) (tail : V) (s : ProofStore V) :
     have modeThree : mode + 4 ≠ 3 := by simpa only [Nat.cast_ofNat] using wide 3 (by decide)
     cases order : C.order <;> simp [packetExpression, storeExpression, CounterExpr.modelEval, packModelCommand, storeCode, resultCode,
       execute, axioms, axiomEncoding, CodedAX.presentation, NativeRules.constructors, ArithmeticCalculus.constructors,
-      axHeads, axGuard, AX.heads, AX.reorder, AX.factors, AX.oldBundle, AX.newBundle, AX.subset, AX.ex, AX.conj, AX.neg, eval_fold, codes, tag, Turing.Calculus.TaggedExpressions.modelCodes, Turing.Calculus.TaggedExpressions.modelTag,
+      axHeads, axGuard, AX.heads, AX.reorder, AX.factors, AX.oldBundle, AX.newBundle, AX.subset, AX.ex, AX.conj, AX.neg, eval_fold, codes, tag, Turing.Calculus.TaggedExpressions.modelCodes, Turing.Search.CounterExpressions.modelTag,
       order, modeZero, modeOne, modeTwo, modeThree,
       add_tsub_cancel_right, ite_or, ite_eq_left, ite_eq_right]
 

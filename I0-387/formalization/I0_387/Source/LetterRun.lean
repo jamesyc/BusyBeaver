@@ -4,7 +4,6 @@ import all Init.Data.Array.Set
 import all Init.Data.Nat.Control
 import all Init.Data.Char.Basic
 
-open Turing.RegisterMachine (write)
 
 /-! Contracts for the complete local code of every letter. One induction over
 the debited counter proves all clear, transfer, duplicate, and scale loops. -/
@@ -12,7 +11,7 @@ the debited counter proves all clear, transfer, duplicate, and scale loops. -/
 namespace I0_387.Source.CounterMacros
 open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
 
-def bump (s : (Store Nat)) (r : Nat) := write s r (s r + 1)
+def bump (s : (Store Nat)) (r : Nat) := Turing.Store.set s r (s r + 1)
 def addList (s : (Store Nat)) (js : List Nat) : (Store Nat) := fun i => s i + js.count i
 
 def consume (s : (Store Nat)) (r : Nat) (js : List Nat) : (Store Nat) := fun i =>
@@ -28,9 +27,9 @@ private theorem add_cons (s : (Store Nat)) (j : Nat) (js : List Nat) :
     addList (bump s j) js = addList s (j :: js) := by
   funext i
   by_cases h : i = j
-  · subst i; simp [addList,bump,write]; omega
+  · subst i; simp [addList,bump,Turing.Store.set]; omega
   · have hh : j ≠ i := Ne.symm h
-    simp [addList,bump,write,h,hh]
+    simp [addList,bump,Turing.Store.set,h,hh]
 
 theorem incrementsTo_sound {p pc endPC js} (ok : incrementsTo p js pc = some endPC) (s : (Store Nat)) :
     Runs p pc s endPC (addList s js) := by
@@ -70,7 +69,7 @@ private theorem loop_run {p pc yes no r js} (row : p pc = some (.dec r no yes))
       apply Runs.step row
       have head : frame s r js (n+1) k r = n+1 := by simp [frame]
       simp only [nextState,head,Nat.add_one_ne_zero,ite_false,Nat.add_sub_cancel]
-      congr 2; funext i; by_cases h : i = r <;> simp [spent,frame,write,h]
+      congr 2; funext i; by_cases h : i = r <;> simp [spent,frame,Turing.Store.set,h]
     have filled : addList spent js = frame s r js n (k+1) := by
       funext i; by_cases h : i = r
       · subst i; simp [spent,frame,addList,List.count_eq_zero_of_not_mem disjoint]
@@ -132,8 +131,8 @@ theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : (Store Na
     have move := incrementsTo_sound ok s
     have same : addList s [r] = bump s r := by
       funext i; by_cases h : i = r
-      · subst i; simp [addList,bump,write]
-      · have hh := Ne.symm h; simp [addList,bump,write,h,hh]
+      · subst i; simp [addList,bump,Turing.Store.set]
+      · have hh := Ne.symm h; simp [addList,bump,Turing.Store.set,h,hh]
     simpa only [same,Atom.effect] using move
   | loop r js => exact loopEnd_sound ok s
   | pair =>
