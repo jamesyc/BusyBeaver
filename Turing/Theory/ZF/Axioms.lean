@@ -28,6 +28,6 @@ def Provable (p : Formula) : Prop := Turing.Logic.Membership.Theory.Derives Axio
 def Consistent : Prop := Turing.Logic.Membership.Theory.Consistent Axiom
 /-- Nonemptiness is separately required at every quantified model use. -/
 def Model {V : Type u} (E : V → V → Prop) : Prop :=
-  Turing.Logic.Membership.Theory.Models Axiom E
+  Turing.Logic.Membership.Theory.AssignmentValid Axiom E
 
 end Turing.Theory.ZF

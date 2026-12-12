@@ -4,11 +4,33 @@ from collections import deque
 from fnmatch import fnmatchcase
 import json
 import os
+import re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from library_graph import closure, imports, import_entries, modules
 
 ROOT = Path(__file__).resolve().parents[2]
+MACHINE_NAME = re.compile(r"Palomar|(?:ZF|PA|I[03]|Berkeley|(?<![a-z0-9])B)[-_]?[0-9]{3,}", re.IGNORECASE)
+LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s+\"[^\"]*\")?\)")
+
+
+def check_document_links(root):
+    root = Path(root)
+    documents = sorted((root / "Turing").rglob("*.md"))
+    documents += [root / name for name in ("Vendor/README.md", ".github/benchmarks/README.md")
+                  if (root / name).is_file()]
+    missing = []
+    for document in documents:
+        for target in LINK.findall(document.read_text()):
+            url = urlsplit(target)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            if not (document.parent / unquote(url.path)).exists():
+                missing.append(f"{document.relative_to(root)}: {target}")
+    if missing:
+        raise ValueError("Missing local documentation targets:\n" + "\n".join(missing))
+    return len(documents)
 
 
 def matches(name, patterns):
@@ -60,7 +82,7 @@ def caller_import_errors(root, available):
 
     This also works in source exports without Git metadata. The library's own
     imports are already checked through its graph; here we inspect consumers,
-    fixtures, bridges, and machine projects against the same maintained sources.
+    fixtures and machine projects against the same maintained sources.
     """
     errors = []
     requirements = {}
@@ -99,6 +121,7 @@ def caller_import_errors(root, available):
 
 
 def check(root):
+    check_document_links(root)
     paths = modules(root)
     if not paths:
         raise SystemExit(f"No maintained Turing component sources under {root / 'Turing'}")
@@ -106,6 +129,14 @@ def check(root):
     edges = {name: {dep for dep, _ in imported} for name, imported in entries.items()}
     policy = json.loads(Path(__file__).with_name("import_layers.json").read_text())
     errors = []
+    for source in sorted((root / "Turing").rglob("*")):
+        relative = source.relative_to(root)
+        if MACHINE_NAME.search(str(relative)):
+            errors.append(f"Machine-specific library path: {relative}")
+        if source.suffix in {".lean", ".sh"} and source.is_file():
+            for number, line in enumerate(source.read_text().splitlines(), start=1):
+                if match := MACHINE_NAME.search(line):
+                    errors.append(f"{relative}:{number}: machine-specific name {match.group()}")
     for name, deps in sorted(edges.items()):
         if any(private for _, private in entries[name]):
             errors.append(f"{name}: cross-module private imports are not a component contract")

@@ -16,9 +16,9 @@ theorem entry_frame (pc : List Char) (rs : Registers) (n : Nat) (length : pc.len
     extend (entry pc).window [] (List.replicate n (.bit true) ++ file rs) =
     frameNames pc (55+n) rs := by
   have len : 55+n-pc.length = (55-pc.length)+n := by omega
-  simp [entry,State.window,extend,bits_pack,layout,len,bitsOf,file,
-    Turing.RegisterMachine.DecoderFrame.Layout.frameNames,
-    Turing.RegisterMachine.DecoderFrame.Layout.registers,
+  simp [entry,State.window,extend,bits_pack,layout,len,file,frameNames,
+    Turing.RegisterMachine.DecoderFrame.UnaryLayout.frameAtLeast, Turing.RegisterMachine.DecoderFrame.UnaryLayout.schema, Turing.RegisterMachine.DecoderFrame.Schema.assemble, controlBits,
+    Turing.RegisterMachine.DecoderFrame.UnaryLayout.registers,
     List.append_assoc,List.map_map,Function.comp_def]
   rw [← List.append_assoc,List.replicate_append_replicate]
 

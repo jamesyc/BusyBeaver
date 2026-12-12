@@ -5,7 +5,7 @@ import Turing.Machine.Checkpoints
 import Turing.RegisterMachine.JumpPath
 
 set_option warningAsError true in
-assert_not_imported Turing.Machine.Packed Cryptids.Zf173.Core.RMDefs ZfThirdParty.Tree
+assert_not_imported Turing.Machine.Packed
 
 open Turing.RegisterMachine
 open Turing.PartialRun (Schedule)

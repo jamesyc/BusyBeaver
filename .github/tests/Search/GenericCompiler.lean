@@ -27,3 +27,9 @@ example (p : Program Register) : Equivalent Value p (normalize p) :=
 
 example {p q : Program Register} (same : normalize p = normalize q) :
     Equivalent Value p q := equivalent_of_normalized same
+
+-- A terminating compiled execution retains its final store in the contract.
+example {p : Program Register} {s t : Store Value Register}
+    (execution : Executes p s .halt t) :
+    Turing.PartialRun.HaltsWith (step p) (atPath [] s) (fun terminal => terminal.registers = t) :=
+  execution.realizes [] rfl

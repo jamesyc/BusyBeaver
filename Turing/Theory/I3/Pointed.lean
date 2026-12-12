@@ -24,17 +24,17 @@ def zfPointedDCI3 : Turing.Logic.Membership.Theory :=
     (Turing.SetTheory.Choice.Membership.withPointedDC Turing.Theory.ZF.Axiom)
 
 theorem models_zfPointedDCI3_iff {V : Type u} (E : V → V → Prop) (inh : Nonempty V) :
-    zfPointedDCI3.Models E ↔
+    zfPointedDCI3.AssignmentValid E ↔
       Turing.Theory.ZF.Model E ∧ (∀ env, Turing.Logic.Membership.eval E pointedDCAxiom env) ∧ HasI3 E := by
   unfold zfPointedDCI3
   rw [Turing.Theory.I3.Membership.models_withI3_iff _ inh,
     Turing.SetTheory.Choice.Membership.withPointedDC,
-    Turing.Logic.Membership.Theory.models_adjoin_iff]
+    Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff]
   exact and_assoc
 
 theorem models_zfPointedDCI3_iff_of_foundationZF {V : Type u}
     [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
-    zfPointedDCI3.Models (fun x y : V => x ∈ y) ↔
+    zfPointedDCI3.AssignmentValid (fun x y : V => x ∈ y) ↔
       Turing.Theory.ZF.Model (fun x y : V => x ∈ y) ∧
         PointedDC V ∧ HasI3 (fun x y : V => x ∈ y) := by
   rw [models_zfPointedDCI3_iff _ inferInstance]

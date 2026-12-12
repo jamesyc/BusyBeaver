@@ -192,6 +192,11 @@ theorem paDef_or {k : ℕ} {P Q : (Fin k → PAM M) → Prop} (hp : PADefN k P) 
 theorem paDef_imp {k : ℕ} {P Q : (Fin k → PAM M) → Prop} (hp : PADefN k P) (hq : PADefN k Q) :
     PADefN k (fun xs => P xs → Q xs) := .ofFinite (hp.toFinite.imp hq.toFinite)
 
+theorem paDef_iff {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
+    (hp : PADefN k P) (hq : PADefN k Q) : PADefN k (fun xs => P xs ↔ Q xs) :=
+  paDefN_congr (fun _ => iff_iff_implies_and_implies.symm)
+    (paDef_and (paDef_imp hp hq) (paDef_imp hq hp))
+
 theorem paDef_ex {k : ℕ} {P : (Fin (k + 1) → PAM M) → Prop} (h : PADefN (k + 1) P) :
     PADefN k (fun xs => ∃ a, P (Fin.snoc xs a)) :=
   .ofFinite (FiniteDefinable.ex (R := fun xs a => P (Fin.snoc xs a))

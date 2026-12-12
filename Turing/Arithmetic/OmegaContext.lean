@@ -8,7 +8,7 @@ namespace Turing.Logic.FirstOrder.Expanded
 
 open Turing.SquareRepresentation Turing.SetTheory.Membership
 
-variable {V : Type}
+variable {V : Type u}
 
 /-- Membership operations and an internal natural-number object supplied by a
 base. The class does not demand a projection to any named set theory. -/
@@ -21,14 +21,30 @@ instance {E : V → V → Prop} :
     GuardedArithmeticBase E (Operations E ∧ ∃ w, Turing.SetTheory.Arithmetic.Omega E w) :=
   ⟨fun h _ => h.1, fun h _ => h.2⟩
 
-/-- The base and the independently supplied expanded schemas used by the reading. -/
-abbrev GuardedArithmeticModel (E G : V → V → Prop) (base : Prop) :=
-  ModelWithSchemas base E (Binary E G)
+/-- A base and independent Separation/Replacement languages. The defaults give
+the full expanded-language specialization used by the square-based reading. -/
+abbrev GuardedArithmeticModel (E G : V → V → Prop) (base : Prop)
+    (separationLanguage : (V → V → Prop) → Prop := Binary E G)
+    (replacementLanguage : (V → V → Prop) → Prop := separationLanguage) :=
+  ModelWithSchemas base E separationLanguage replacementLanguage
 
 namespace GuardedArithmeticModel
 
-variable {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {E G : V → V → Prop} {base : Prop}
 
+/-- Restrict independently supplied schemas to the full expanded language only
+when both inclusions are available. A selected schema family alone is not
+silently promoted to the full square-context contract. -/
+theorem fullSchemas {S R : (V → V → Prop) → Prop}
+    (h : GuardedArithmeticModel E G base S R)
+    (separationIncluded : ∀ r, Binary E G r → S r)
+    (replacementIncluded : ∀ r, Binary E G r → R r) : GuardedArithmeticModel E G base :=
+  h.restrict separationIncluded replacementIncluded
+
+variable [GuardedArithmeticBase E base]
+
+/-- Construct the square for the full-language specialization. More restricted
+models first supply the explicit inclusions required by `fullSchemas`. -/
 noncomputable def squareContext (h : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
     SquareContext (ClassRelation.algebra E G) V :=
   Expanded.squareContext (GuardedArithmeticBase.operations h.ordinary inhabited) h.schemas

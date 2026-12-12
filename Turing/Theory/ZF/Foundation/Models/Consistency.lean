@@ -15,7 +15,7 @@ models. Completeness turns a source contradiction into a Foundation proof of
 bottom; no existence of a ZF model is separately assumed. -/
 theorem foundation_bot_of_source_bot
  (valid : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
-   Turing.Logic.Membership.Theory.Models Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
+   Turing.Logic.Membership.Theory.AssignmentValid Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
  (h : Turing.Theory.ZF.Provable Formula.bot) :
  (𝗭𝗙 : SetTheory) ⊢ (⊥ : SetTheorySentence) := by
  apply SetTheory.complete.{0}
@@ -26,13 +26,13 @@ theorem foundation_bot_of_source_bot
 
 theorem source_consistent_of_foundation_not_bot
  (valid : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
-   Turing.Logic.Membership.Theory.Models Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
+   Turing.Logic.Membership.Theory.AssignmentValid Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
  (hc : ¬ ((𝗭𝗙 : SetTheory) ⊢ (⊥ : SetTheorySentence))) :
  (¬ Turing.Theory.ZF.Provable Formula.bot) :=
  fun h => hc (foundation_bot_of_source_bot valid h)
 theorem source_consistent_of_foundation_consistent
  (valid : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
-   Turing.Logic.Membership.Theory.Models Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
+   Turing.Logic.Membership.Theory.AssignmentValid Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y))
  [FFL.Entailment.Consistent (𝗭𝗙 : SetTheory)] :
  (¬ Turing.Theory.ZF.Provable Formula.bot) :=
  source_consistent_of_foundation_not_bot valid FFL.Entailment.Consistent.not_bot

@@ -1,8 +1,9 @@
 module
 public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.Arithmetic.OmegaZFC
-public import Turing.SetTheory.Classes.ClassFormulaInterpretation
+public import Turing.SetTheory.Classes.ZFCFormulaInterpretation
 public import Turing.SetTheory.Forcing.UniformDensity
+public import Turing.SetTheory.Forcing.ForcingTruth
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -21,7 +22,7 @@ def arguments (x y : V) : Nat → V
   | 0 => x
   | _+1 => y
 
-theorem forced_binary_def (L : (K).OrderForcingLanguage) {p : Fragment V} (scope : p.bound 2)
+theorem forced_binary_def (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) {p : Fragment V} (scope : p.bound 2)
     {n c x y : Nat} (hc : c < n) (hx : x < n) (hy : y < n) :
     (K).square.Definable n (fun env => (K).Forces p (env c) (arguments (env x) (env y))) := by
   let slot : Nat → Nat
@@ -66,7 +67,7 @@ def Answered (p : Fragment V) (x q : V) : Prop :=
   (∃ y, (K).Forces p q (arguments x y)) ∨
     ¬∃ r y, (K).Refines r q ∧ (K).Forces p r (arguments x y)
 
-theorem answered_def (L : (K).OrderForcingLanguage) {p : Fragment V} (scope : p.bound 2)
+theorem answered_def (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) {p : Fragment V} (scope : p.bound 2)
     {n c x : Nat} (hc : c < n) (hx : x < n) :
     (K).square.Definable n (fun s => Answered h inh p (s x) (s c)) := by
   have positive := forced_binary_def h inh L scope (n := n+1) (c := c+1) (x := x+1) (y := 0)
@@ -90,7 +91,7 @@ theorem answered_monotone (p : Fragment V) (x q r : V) (hqr : (K).Refines r q)
   · exact Or.inl ⟨y,(K).force_refines p hqr _ witness⟩
   · exact Or.inr fun ⟨s,y,even,witness⟩ => absent ⟨s,y,(K).refines_trans even hqr,witness⟩
 
-theorem answered_set (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem answered_set (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {p : Fragment V} (scope : p.bound 2) (source : V) :
     ∃ q, G.filter q ∧ ∀ x, E x source → Answered h inh p x q := by
@@ -103,7 +104,7 @@ theorem answered_set (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   exact (K).meet_family omega regular (R := R) (key := start) definable valid
     (fun x _ => answered_dense h inh p x) (answered_monotone h inh p)
 
-theorem answered_iff_witness (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem answered_iff_witness (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {p : Fragment V} (scope : p.bound 2) {x q : V} (inside : G.filter q) (decision : Answered h inh p x q) :
     (∃ y, p.eval E G.order (arguments x y)) ↔ ∃ y, (K).Forces p q (arguments x y) := by
   constructor
@@ -116,7 +117,7 @@ theorem answered_iff_witness (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   · rintro ⟨y,witness⟩
     exact ⟨y,(G.forcing_truth L p scope (arguments x y)).mpr ⟨q,inside,witness⟩⟩
 
-theorem generic_separation (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem generic_separation (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {R : V → V → Prop} (defn : Binary E G.order R) (source anchor : V) :
     ∃ output, ∀ x, E x output ↔ E x source ∧ R x anchor := by
@@ -142,7 +143,7 @@ theorem generic_separation (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   refine (answered_iff_witness h inh L G scope qIn (decision x hx)).symm.trans ?_
   exact ⟨fun ⟨y,truth⟩ => (actual x y).mp truth,fun truth => ⟨anchor,(actual x anchor).mpr truth⟩⟩
 
-theorem generic_replacement (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem generic_replacement (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular)
     {R : V → V → Prop} (defn : Binary E G.order R)
     (functional : ∀ x y z, R x y → R x z → y = z) (source : V) :
@@ -172,7 +173,7 @@ theorem generic_replacement (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   refine ⟨output,fun y => (contents y).trans ⟨And.right,?_⟩⟩
   exact fun ⟨x,hx,hr⟩ => ⟨contains x y hx hr,x,hx,hr⟩
 
-theorem generic_class_axioms (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem generic_class_axioms (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular) : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G.order) :=
   ⟨h,fun _ => generic_separation h inh L G omega regular,
     fun _ => generic_replacement h inh L G omega regular⟩

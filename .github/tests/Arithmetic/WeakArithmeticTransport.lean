@@ -16,3 +16,12 @@ example {M : Type u} [PAStructure M] [ArithmeticLaws M] (a : PAM M) :
 
 example {M : Type u} [PAStructure M] (admitted : PAFormula → Prop)
     [FormulaInduction M admitted] : FormulaInduction (PAM M) admitted := inferInstance
+
+example {M : Type u} [PAStructure M] (a b : PAM M) : a ≤ a + b :=
+  PAM.le_add_right_pam a b
+
+example {M : Type u} [PAStructure M] [ArithmeticLaws M] (a : PAM M) :
+    a + 1 ≠ 0 := PAM.add_one_ne_zero a
+
+example {M : Type u} [PAStructure M] [ArithmeticLaws M] (a : PAM M) :
+    a < a + 1 := PAM.lt_succ_self_pam a

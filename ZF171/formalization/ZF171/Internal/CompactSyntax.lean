@@ -1,13 +1,13 @@
 module
-public import ZF171.Internal.PAEquivalence
+public import Turing.ClassicalProof.Arithmetic.Internal.Deduction
 
 /-! Decode the compact four-tag formula numbering in every internal arithmetic
 model, including inputs of nonstandard size. The Cantor pairing used here reads
 its arguments in the opposite order from the compact source's pairing. -/
 @[expose] public section
 namespace ZF171.CompactSyntax
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
 
 variable {M : Type} [PAStructure M] [PAModel M]
 
@@ -33,9 +33,11 @@ theorem div_four_lt {c : PAM M} (hc : c ≠ 0) : c / 4 < c := by
     exact le_add_right_pam _ _
   exact lt_of_lt_of_le h1 (h2.trans h3)
 
-theorem children_lt {c : PAM M} (h : c ≠ 0) : left c < c ∧ right c < c :=
-  ⟨lt_of_le_of_lt (mUnpair_snd_le _) (div_four_lt h),
-   lt_of_le_of_lt (mUnpair_fst_le _) (div_four_lt h)⟩
+theorem children_lt {c : PAM M} (h : c ≠ 0) : left c < c ∧ right c < c := by
+  let p := mUnpair (c / 4)
+  have bound : mPair p.1 p.2 < c := (mPair_mUnpair (c / 4)).symm ▸ div_four_lt h
+  exact ⟨lt_of_le_of_lt (le_mPair_right _ _) bound,
+    lt_of_le_of_lt (le_mPair_left _ _) bound⟩
 
 noncomputable def build (tag x y p q : PAM M) : PAM M :=
   if tag = 0 then fImpA p q else if tag = 1 then

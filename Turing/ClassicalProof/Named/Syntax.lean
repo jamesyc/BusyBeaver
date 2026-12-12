@@ -441,6 +441,25 @@ theorem freshAlpha_usesVar_false (B v : Nat) (φ : FOFormula) (hv : v < B)
   rw [usesVar_eq_hasFree_or_hasBound, freshAlpha_hasFree, hf, freshAlpha_hasBound_false B v φ hv]
   rfl
 
+
+abbrev top : FOFormula := .imp .bot .bot
+
+abbrev ne (x y : Nat) : FOFormula := .not (.eq x y)
+
+def relativize (P : Nat → FOFormula) : FOFormula → FOFormula
+  | .bot => .bot
+  | .eq x y => .eq x y
+  | .mem x y => .mem x y
+  | .imp φ ψ => .imp (φ.relativize P) (ψ.relativize P)
+  | .all x φ => .all x (.imp (P x) (φ.relativize P))
+
+def interp (EqF MemF : Nat → Nat → FOFormula) : FOFormula → FOFormula
+  | .bot => .bot
+  | .eq x y => EqF x y
+  | .mem x y => MemF x y
+  | .imp φ ψ => .imp (φ.interp EqF MemF) (ψ.interp EqF MemF)
+  | .all x φ => .all x (φ.interp EqF MemF)
+
 end FOFormula
 
 /-! ## 2. Minimal 14-Rule Constructive Natural Deduction (`ND Ax Γ φ`) -/
@@ -721,6 +740,184 @@ theorem exE_free {Γ : List FOFormula} {x : Nat} {φ θ : FOFormula}
       | tail _ ht => exact List.Mem.tail _ (List.Mem.tail _ ht)) dbody)
 
 /-! ### Tarski `S₂` Derived Axioms (All Constructive, Unrestricted) -/
+
+
+theorem hyp3 {Γ : List FOFormula} {a b c φ : FOFormula} : ND Ax (a :: b :: c :: φ :: Γ) φ :=
+  .hyp (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
+
+theorem mapAx {Ax₁ Ax₂ : FOFormula → Prop} {Γ : List FOFormula} {φ : FOFormula}
+    (h : ∀ ψ, Ax₁ ψ → ND Ax₂ [] ψ) (d : ND Ax₁ Γ φ) : ND Ax₂ Γ φ := by
+  induction d with
+  | ax ha => exact weakenNil (h _ ha)
+  | hyp hm => exact .hyp hm
+  | weaken hsub _ ih => exact .weaken hsub ih
+  | impI _ ih => exact .impI ih
+  | impE _ _ ih1 ih2 => exact .impE ih1 ih2
+  | efq => exact .efq
+  | dne => exact .dne
+  | allI hfr _ ih => exact .allI hfr ih
+  | allE hbx hby _ ih => exact .allE hbx hby ih
+  | allDist => exact .allDist
+  | eqRefl x => exact .eqRefl x
+  | eqTrans x y z => exact .eqTrans x y z
+  | eqMemL x y z => exact .eqMemL x y z
+  | eqMemR x y z => exact .eqMemR x y z
+
+theorem topI {Γ : List FOFormula} : ND Ax Γ .top :=
+  id .bot
+
+theorem mt {Γ : List FOFormula} {φ ψ : FOFormula}
+    (h : ND Ax Γ (.imp φ ψ)) (hn : ND Ax Γ (.not ψ)) : ND Ax Γ (.not φ) :=
+  notI (notE (weaken1 hn) (.impE (weaken1 h) hyp0))
+
+theorem em {Γ : List FOFormula} (φ : FOFormula) : ND Ax Γ (.or φ (.not φ)) :=
+  .impI hyp0
+
+theorem byCases {Γ : List FOFormula} {φ ψ : FOFormula}
+    (d1 : ND Ax (φ :: Γ) ψ) (d2 : ND Ax ((.not φ) :: Γ) ψ) : ND Ax Γ ψ :=
+  orE (em φ) d1 d2
+
+theorem iffSymm {Γ : List FOFormula} {φ ψ : FOFormula} (d : ND Ax Γ (.iff φ ψ)) :
+    ND Ax Γ (.iff ψ φ) :=
+  iffI (iffER d) (iffEL d)
+
+theorem allCongr {Γ : List FOFormula} {x : Nat} {φ ψ : FOFormula}
+    (h : ND Ax Γ (.all x (.iff φ ψ))) : ND Ax Γ (.iff (.all x φ) (.all x ψ)) := by
+  have h1 : ND Ax Γ (.all x (.imp φ ψ)) :=
+    .impE (.impE .allDist (weakenNil (.allI (fun _ hm => nomatch hm) (.impI (iffEL hyp0))))) h
+  have h2 : ND Ax Γ (.all x (.imp ψ φ)) :=
+    .impE (.impE .allDist (weakenNil (.allI (fun _ hm => nomatch hm) (.impI (iffER hyp0))))) h
+  exact iffI (.impE .allDist h1) (.impE .allDist h2)
+
+theorem allSwap {Γ : List FOFormula} (x y : Nat) (φ : FOFormula) :
+    ND Ax Γ (.imp (.all x (.all y φ)) (.all y (.all x φ))) := by
+  refine weakenNil (.impI (allI_free (fun ψ hψ => ?_) (allI_free (fun ψ hψ => ?_) ?_)))
+  · cases hψ with
+    | head => simp [FOFormula.hasFree]
+    | tail _ ht => cases ht
+  · cases hψ with
+    | head => simp [FOFormula.hasFree]
+    | tail _ ht => cases ht
+  · exact allE_same_any (allE_same_any hyp0)
+
+theorem b6c {Γ : List FOFormula} (x : Nat) (φ : FOFormula) :
+    ND Ax Γ (.imp (.ex x (.all x φ)) φ) := by
+  refine weakenNil (.impI (allE_same_any (x := x) (byContra (notE hyp1 ?_))))
+  refine allI_free (fun ψ hψ => ?_) hyp0
+  cases hψ with
+  | head => simp [FOFormula.hasFree]
+  | tail _ ht =>
+    cases ht with
+    | head => simp [FOFormula.hasFree]
+    | tail _ ht2 => cases ht2
+
+theorem eqSubstIff {Γ : List FOFormula} {x y : Nat} :
+    ∀ (φ : FOFormula), φ.hasBound x = false → φ.hasBound y = false →
+      ND Ax Γ (.imp (.eq x y) (.iff φ (φ.subst x y)))
+  | .bot, _, _ => .impI (iffRefl .bot)
+  | .eq a b, _, _ => by
+    simp only [FOFormula.subst]
+    if ha : a = x then
+      subst ha
+      if hb : b = a then
+        subst hb
+        rw [ite_eq_left rfl]
+        exact .impI (iffI (.impI (.eqRefl y)) (.impI (.eqRefl b)))
+      else
+        rw [ite_eq_left rfl, ite_eq_right hb]
+        exact .impI (iffI (.impI (eqTrans' (eqSymm hyp1) hyp0)) (.impI (eqTrans' hyp1 hyp0)))
+    else if hb : b = x then
+      subst hb
+      rw [ite_eq_right ha, ite_eq_left rfl]
+      exact .impI (iffI (.impI (eqTrans' hyp0 hyp1)) (.impI (eqTrans' hyp0 (eqSymm hyp1))))
+    else
+      rw [ite_eq_right ha, ite_eq_right hb]
+      exact .impI (iffRefl (.eq a b))
+  | .mem a b, _, _ => by
+    simp only [FOFormula.subst]
+    if ha : a = x then
+      subst ha
+      if hb : b = a then
+        subst hb
+        rw [ite_eq_left rfl]
+        exact .impI (iffI (.impI (eqMemRE hyp1 (eqMemLE hyp1 hyp0)))
+          (.impI (eqMemRE (eqSymm hyp1) (eqMemLE (eqSymm hyp1) hyp0))))
+      else
+        rw [ite_eq_left rfl, ite_eq_right hb]
+        exact .impI (iffI (.impI (eqMemLE hyp1 hyp0)) (.impI (eqMemLE (eqSymm hyp1) hyp0)))
+    else if hb : b = x then
+      subst hb
+      rw [ite_eq_right ha, ite_eq_left rfl]
+      exact .impI (iffI (.impI (eqMemRE hyp1 hyp0)) (.impI (eqMemRE (eqSymm hyp1) hyp0)))
+    else
+      rw [ite_eq_right ha, ite_eq_right hb]
+      exact .impI (iffRefl (.mem a b))
+  | .imp φ ψ, hbx, hby => by
+    simp only [FOFormula.hasBound, Bool.or_eq_false_iff] at hbx hby
+    exact .impI (impCongr (.impE (weaken1 (eqSubstIff φ hbx.1 hby.1)) hyp0)
+      (.impE (weaken1 (eqSubstIff ψ hbx.2 hby.2)) hyp0))
+  | .all z φ, hbx, hby => by
+    simp only [FOFormula.hasBound, Bool.or_eq_false_iff, natEq_eq_false] at hbx hby
+    simp only [FOFormula.subst, ite_eq_right (Ne.symm hbx.1)]
+    refine weakenNil (.impI (allCongr (allI_free (fun ψ hψ => ?_) ?_)))
+    · cases hψ with
+      | head =>
+        simp [FOFormula.hasFree, natEq_false_of_ne (Ne.symm hbx.1),
+          natEq_false_of_ne (Ne.symm hby.1)]
+      | tail _ ht => cases ht
+    · exact .impE (eqSubstIff φ hbx.2 hby.2) hyp0
+
+theorem eqSubst {Γ : List FOFormula} {x y : Nat} {φ : FOFormula}
+    (hbx : φ.hasBound x = false) (hby : φ.hasBound y = false)
+    (heq : ND Ax Γ (.eq x y)) (hφ : ND Ax Γ φ) : ND Ax Γ (φ.subst x y) :=
+  .impE (iffEL (.impE (eqSubstIff φ hbx hby) heq)) hφ
+
+theorem eqSubstRev {Γ : List FOFormula} {x y : Nat} {φ : FOFormula}
+    (hbx : φ.hasBound x = false) (hby : φ.hasBound y = false)
+    (heq : ND Ax Γ (.eq x y)) (hφ : ND Ax Γ (φ.subst x y)) : ND Ax Γ φ :=
+  .impE (iffER (.impE (eqSubstIff φ hbx hby) heq)) hφ
+
+theorem exI_same {Γ : List FOFormula} {x : Nat} {φ : FOFormula}
+    (d : ND Ax Γ φ) : ND Ax Γ (.ex x φ) :=
+  notI (notE (allE_same_any hyp0) (weaken1 d))
+
+theorem exE_fresh {Γ : List FOFormula} {x : Nat} {φ θ : FOFormula}
+    (hbx : φ.hasBound x = false) (dex : ND Ax Γ (.ex x φ))
+    (dbody : ∀ z : Nat,
+      (∀ ψ ∈ Γ, ψ.usesVar z = false) → θ.usesVar z = false →
+      φ.usesVar z = false → ND Ax ((φ.subst x z) :: Γ) θ) : ND Ax Γ θ := by
+  let z := max (max (x + 1) (max φ.freshVar θ.freshVar)) (FOFormula.freshVarList Γ)
+  have hzΓ : ∀ ψ ∈ Γ, ψ.usesVar z = false :=
+    FOFormula.usesVar_mem_of_ge_freshVarList (Nat.le_max_right _ _)
+  have hzθ : θ.usesVar z = false := FOFormula.usesVar_of_ge_freshVar θ (by omega)
+  have hzφ : φ.usesVar z = false := FOFormula.usesVar_of_ge_freshVar φ (by omega)
+  have hexz : ND Ax Γ (.ex z (φ.subst x z)) :=
+    .impE (weakenNil (iffEL (notCongr (alphaRename_nil (φ := .not φ)
+      (by simp [FOFormula.hasBound, hbx]) (by simp [FOFormula.usesVar, hzφ]))))) dex
+  exact exE_free (fun ψ hψ => FOFormula.hasFree_eq_false_of_usesVar (hzΓ ψ hψ))
+    (FOFormula.hasFree_eq_false_of_usesVar hzθ) hexz (dbody z hzΓ hzθ hzφ)
+
+theorem exCongr {Γ : List FOFormula} {x : Nat} {φ ψ : FOFormula}
+    (h : ND Ax Γ (.all x (.iff φ ψ))) : ND Ax Γ (.iff (.ex x φ) (.ex x ψ)) :=
+  notCongr (allCongr (.impE (.impE .allDist
+    (weakenNil (.allI (fun _ hm => nomatch hm) (.impI (notCongr hyp0))))) h))
+
+theorem b1 {Γ : List FOFormula} (φ ψ χ : FOFormula) :
+    ND Ax Γ (.imp (.imp φ ψ) (.imp (.imp ψ χ) (.imp φ χ))) :=
+  .impI (.impI (impTrans hyp1 hyp0))
+
+theorem b2 {Γ : List FOFormula} (φ : FOFormula) :
+    ND Ax Γ (.imp (.imp (.not φ) φ) φ) :=
+  .impI (byContra (notE hyp0 (.impE hyp1 hyp0)))
+
+theorem b3 {Γ : List FOFormula} (φ ψ : FOFormula) :
+    ND Ax Γ (.imp φ (.imp (.not φ) ψ)) :=
+  .impI (.impI (absurd hyp1 hyp0))
+
+theorem b7 {Γ : List FOFormula} (x y : Nat) : ND Ax Γ (.ex x (.eq x y)) := by
+  have heq : ((FOFormula.eq x y).subst x y) = .eq y y := by
+    simp [FOFormula.subst]
+  exact exI (x := x) (y := y) (φ := .eq x y) rfl rfl (heq ▸ .eqRefl y)
 
 end ND
 

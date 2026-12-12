@@ -13,12 +13,9 @@ from library_graph import graph as library_imports, imports as source_imports
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR = Path("Vendor")
-PORT = VENDOR / "CryptidsPort"
-BRIDGE = PORT / "Bridge"
 CI = Path(".github/ci")
 BENCHMARKS = Path(".github/benchmarks")
 TESTS = Path(".github/tests")
-BRIDGE_TESTS = TESTS / "Bridge"
 AUDIT = Path(".github/audit")
 LAKE_FILES = ("lakefile.toml", "lakefile.lean", "lake-manifest.json", "lean-toolchain")
 
@@ -87,7 +84,7 @@ def dependent_modules(edges, changed):
 
 
 def affected_consumers(paths, projects, project_deps):
-    """Narrow source-only changes using the actual shared and bridge import graph.
+    """Narrow source-only changes using the actual library import graph.
 
     Deleted or unrecognized modules deliberately fail this analysis. Selecting
     every consumer of that dependency tier covers old import edges without
@@ -97,29 +94,23 @@ def affected_consumers(paths, projects, project_deps):
     changed = {".".join(path.with_suffix("").parts) for path in paths}
     if not changed or not changed <= core_edges.keys():
         raise ValueError("changed component is absent from the current source graph")
-    bridge_edges = {".".join(path.relative_to(ROOT / BRIDGE).with_suffix("").parts):
-                    set(source_imports(path.read_text()))
-                    for path in lean_sources(ROOT / BRIDGE / "TuringCryptids")}
-    affected = dependent_modules(core_edges | bridge_edges, changed)
-    bridge_imports = set(bridge_edges)
-    for bridge_fixture in (ROOT / BRIDGE_TESTS).rglob("*.lean"):
-        bridge_imports.update(source_imports(bridge_fixture.read_text()))
+    affected = dependent_modules(core_edges, changed)
     machines = set()
     for machine, project in projects.items():
         deps = project_deps[machine]
-        if not deps & {Path("."), VENDOR, PORT, BRIDGE}:
+        if not deps & {Path("."), VENDOR}:
             continue
         try:
             # Manifests include transitive local packages. Shared providers are
             # already represented by their graph; inspect each remaining source
             # package independently to avoid collisions such as `Solution`.
-            roots = (deps | {project}) - {Path("."), VENDOR, PORT, BRIDGE}
+            roots = (deps | {project}) - {Path("."), VENDOR}
             imports = set().union(*(project_imports(root) for root in roots))
             if imports & affected:
                 machines.add(machine)
         except (OSError, ValueError, TypeError):
             machines.add(machine)
-    return machines, bool(bridge_imports & affected)
+    return machines
 
 
 def machine_projects():
@@ -143,7 +134,7 @@ def route(paths):
     project_deps = {name: dependencies(project) for name, project in projects.items()}
     # Missing bases, manual dispatch and unknown inputs exercise every project.
     broad = paths is None
-    core = core_broad = bridge = bridge_fixture = ownership = contracts = consumers = False
+    core = core_broad = ownership = contracts = consumers = False
     changed_components = set()
     fixtures = set()
     machines = set()
@@ -153,8 +144,6 @@ def route(paths):
             continue
         if top in projects:
             machines.add(top)
-        elif path.is_relative_to(PORT) or path.is_relative_to(VENDOR / "Cryptids"):
-            bridge = True
         elif top == "Turing":
             core = True
             if path.suffix == ".lean" and path.name != "lakefile.lean":
@@ -163,8 +152,6 @@ def route(paths):
                 core_broad = True
         elif top in {"Vendor", *LAKE_FILES}:
             core = core_broad = True
-        elif path.is_relative_to(BRIDGE_TESTS):
-            bridge_fixture = True
         elif path.suffix == ".lean" and (path.is_relative_to(TESTS) or path.is_relative_to(BENCHMARKS)):
             # The package job checks for dangling consumer references after deletions.
             if (ROOT / path).is_file():
@@ -178,28 +165,24 @@ def route(paths):
         elif path.is_relative_to(AUDIT):
             contracts = True
         elif path == CI / "check_consumers.py":
-            consumers = bridge_fixture = True
+            consumers = True
         else:
             broad = True
     core |= broad
     core_broad |= broad
     if core:
         fixtures = {p.relative_to(ROOT) for directory in (TESTS, BENCHMARKS)
-                    for p in (ROOT / directory).rglob("*.lean")
-                    if not p.is_relative_to(ROOT / BRIDGE_TESTS)}
+                    for p in (ROOT / directory).rglob("*.lean")}
     changed_packages = {path for machine in machines
                         for path in (Path(machine), projects[machine])}
-    source_bridge = False
     if changed_components and not core_broad:
         try:
-            source_machines, source_bridge = affected_consumers(changed_components, projects, project_deps)
+            source_machines = affected_consumers(changed_components, projects, project_deps)
             machines.update(source_machines)
         except (OSError, ValueError, TypeError):
             core_broad = True
     if core_broad:
         changed_packages.update({Path("."), VENDOR})
-    if bridge:
-        changed_packages.update({PORT, BRIDGE})
     # Manifests supply transitive path requirements. Apply the same reverse
     # package routing to each tier, including any local machine package.
     for machine, deps in project_deps.items():
@@ -217,9 +200,7 @@ def route(paths):
         "contracts": core or contracts,
         "consumers": cases,
         "fixtures": sorted(map(str, fixtures)),
-        "bridge": core_broad or source_bridge or bridge or bridge_fixture,
-        "machines": [{"name": m, "project": str(projects[m]),
-                      "bridge": bool(project_deps[m] & {PORT, BRIDGE})} for m in sorted(machines)],
+        "machines": [{"name": m, "project": str(projects[m])} for m in sorted(machines)],
     }
 
 
@@ -234,9 +215,6 @@ def plan(base):
             paths = {Path(os.fsdecode(p)) for p in git("diff", "--no-renames", "--name-only",
                                                        "-z", base, "HEAD").split(b"\0") if p}
     jobs = route(paths)
-    machines = jobs["machines"]
-    jobs["machines"] = [m for m in machines if not m["bridge"]]
-    jobs["bridge_machines"] = [m for m in machines if m["bridge"]]
     for key, value in jobs.items():
         print(f"{key}={json.dumps(value, separators=(',', ':'))}")
 
@@ -247,11 +225,9 @@ def layers(project):
     if deps & {Path("."), VENDOR}:
         groups["core"] = ([Path("Turing"), VENDOR / "Foundation", *map(Path, LAKE_FILES),
                            *(VENDOR / name for name in LAKE_FILES)], [Path("."), VENDOR])
-    if deps & {BRIDGE, PORT}:
-        groups["bridge"] = ([PORT, VENDOR / "Cryptids"], [PORT, BRIDGE])
-    if project not in {Path("."), BRIDGE}:
+    if project != Path("."):
         machine = Path(project.parts[0])
-        local = sorted(deps - {Path("."), VENDOR, PORT, BRIDGE})
+        local = sorted(deps - {Path("."), VENDOR})
         inputs = [machine, *(dep for dep in local if not dep.is_relative_to(machine))]
         groups["machine"] = (inputs, local)
     return groups
@@ -259,7 +235,7 @@ def layers(project):
 
 def cache_keys(project, role="build"):
     # Only a completed build of the layer's own project can publish its cache.
-    owner = {Path("."): "core", BRIDGE: "bridge"}.get(project, "machine")
+    owner = "core" if project == Path(".") else "machine"
     if role == "consumer":
         return  # External consumers build their own isolated source copies.
 
@@ -302,9 +278,6 @@ def fetch_mathlib(project):
     roots = []
     if "core" in groups:
         roots += [Path("Turing"), VENDOR / "Foundation", TESTS, AUDIT, BENCHMARKS]
-    if "bridge" in groups:
-        subprocess.run(["python3", str(PORT / "prepare.py")], cwd=ROOT, check=True)
-        roots += [PORT / ".lake/config/prepared/Cryptids", BRIDGE / "TuringCryptids"]
     if "machine" in groups:
         roots.append(Path(project.parts[0]))
     modules = {module for root in roots for path in lean_sources(ROOT / root)

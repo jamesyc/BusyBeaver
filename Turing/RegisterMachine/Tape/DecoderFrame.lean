@@ -7,53 +7,120 @@ namespace Turing.RegisterMachine.DecoderFrame
 
 open Turing.Machine.Tape
 
+/-- Checked text input reports the first invalid character or an insufficient width. -/
+inductive FrameError where
+  | invalidBit (position : Nat) (character : Char)
+  | controlTooWide (actual width : Nat)
+  deriving DecidableEq, Repr
+
+/-- Parse only binary digits, retaining the position of the first invalid character. -/
+def parseBits (text : String) : Except FrameError (List Bool) :=
+  loop text.toList 0
+where
+  loop : List Char → Nat → Except FrameError (List Bool)
+    | [], _ => .ok []
+    | ch :: rest, position => do
+      let bit ← if ch = '0' then .ok false else if ch = '1' then .ok true
+        else .error (.invalidBit position ch)
+      return bit :: (← loop rest (position + 1))
+
+/-- A binary control word whose encoded length is bounded by its declared width. -/
+structure ControlWord (width : Nat) where
+  bits : List Bool
+  fits : bits.length ≤ width
+  deriving Repr
+
+def ControlWord.check (bits : List Bool) (width : Nat) : Except FrameError (ControlWord width) :=
+  if fits : bits.length ≤ width then .ok ⟨bits, fits⟩
+  else .error (.controlTooWide bits.length width)
+
+def ControlWord.parse (text : String) (width : Nat) : Except FrameError (ControlWord width) := do
+  ControlWord.check (← parseBits text) width
+
+/-- The tape schema is independent of register naming, order, orientation and
+separator conventions. Registers may be sparse or use any caller-owned type. -/
+structure Schema (Reg : Type u) where
+  root : Nat
+  right : Bool
+  rear : List Atom
+  beforeControl : List Atom
+  padding : Bool
+  afterControl : List Atom
+  registers : List Reg
+  beforeRegister : Reg → List Atom
+  afterRegister : Reg → List Atom
+  suffix : List Atom
+
+/-- Assemble already encoded control cells. This lower-level operation imposes no
+control-width interpretation and can also serve nonbinary control encodings. -/
+def Schema.assemble (schema : Schema Reg) (control : List Atom) (rs : Reg → List Atom) : WordConfig :=
+  ⟨schema.root, schema.right, schema.rear,
+    schema.beforeControl ++ control ++ schema.afterControl ++
+      schema.registers.flatMap (fun r => schema.beforeRegister r ++ rs r ++ schema.afterRegister r) ++
+      schema.suffix⟩
+
+/-- Construct a frame from a width-checked binary control word. -/
+def Schema.frame (schema : Schema Reg) {width : Nat} (pc : ControlWord width)
+    (rs : Reg → List Atom) : WordConfig :=
+  schema.assemble (pc.bits.map Atom.bit ++ List.replicate (width - pc.bits.length) (.bit schema.padding)) rs
+
+def Schema.frameBits (schema : Schema Reg) (pc : List Bool) (width : Nat)
+    (rs : Reg → List Atom) : Except FrameError WordConfig := do
+  return schema.frame (← ControlWord.check pc width) rs
+
+def Schema.frameText (schema : Schema Reg) (pc : String) (width : Nat)
+    (rs : Reg → List Atom) : Except FrameError WordConfig := do
+  return schema.frame (← ControlWord.parse pc width) rs
+
 abbrev Registers := Nat → List Atom
 
 def variables : Registers := fun r => [.rep r]
 
-def bitsOf (pc : String) : List Atom := pc.toList.map (fun ch => .bit (ch == '1'))
-
-/-- The control state, rear tape and register order of a right-facing unary decoder. -/
-structure Layout where
+/-- The concrete right-facing unary decoder protocol: contiguous register numbers,
+a padding variable after the register variables, and its fixed separators. -/
+structure UnaryLayout where
   root : Nat
-  rear : String
+  rear : List Bool
   count : Nat
   descending : Bool
 
-def Layout.registers (layout : Layout) : List Nat :=
+def UnaryLayout.registers (layout : UnaryLayout) : List Nat :=
   if layout.descending then (List.range layout.count).reverse else List.range layout.count
 
-theorem Layout.mem_registers {layout : Layout} {r : Nat} (h : r ∈ layout.registers) :
+theorem UnaryLayout.mem_registers {layout : UnaryLayout} {r : Nat} (h : r ∈ layout.registers) :
     r < layout.count := by
-  unfold Layout.registers at h
+  unfold UnaryLayout.registers at h
   split at h <;> simpa using h
 
-def Layout.frameNames (layout : Layout) (pc : List Char) (width : Nat) (rs : Registers) :
-    WordConfig :=
-  let file := layout.registers.flatMap fun i => [.bit false,.bit true] ++ rs i
-  ⟨layout.root,true,bitsOf layout.rear,pc.map (fun ch => .bit (ch == '1')) ++
-    List.replicate (width - pc.length) (.bit true) ++ [.rep layout.count,.bit false] ++
-    file ++ List.replicate 4 (.bit false)⟩
+def UnaryLayout.schema (layout : UnaryLayout) : Schema Nat where
+  root := layout.root
+  right := true
+  rear := layout.rear.map Atom.bit
+  beforeControl := []
+  padding := true
+  afterControl := [.rep layout.count, .bit false]
+  registers := layout.registers
+  beforeRegister _ := [.bit false, .bit true]
+  afterRegister _ := []
+  suffix := List.replicate 4 (.bit false)
 
-def Layout.frame (layout : Layout) (pc : String) (width : Nat) (rs : Registers) : WordConfig :=
-  layout.frameNames pc.toList width rs
+/-- Format a control word with a minimum width. A longer word is retained in full.
+Use `schema.frame`, `schema.frameBits`, or `schema.frameText` when width is a limit. -/
+def UnaryLayout.frameAtLeast (layout : UnaryLayout) (pc : List Bool) (width : Nat)
+    (rs : Registers) : WordConfig :=
+  layout.schema.assemble (pc.map Atom.bit ++ List.replicate (width - pc.length) (.bit true)) rs
 
-theorem Layout.frameNames_eq (layout : Layout) (pc : List Char) (width : Nat) (rs : Registers) :
-    layout.frameNames pc width rs = layout.frame (String.ofList pc) width rs := by
-  simp [Layout.frame]
-
-theorem Layout.first_bit (layout : Layout) (pc : String) {width : Nat} (positive : 0 < width)
-    (rs : Registers) : ∃ b xs, (layout.frame pc width rs).front = .bit b :: xs := by
-  unfold Layout.frame Layout.frameNames
-  cases pc.toList with
+theorem UnaryLayout.first_bit (layout : UnaryLayout) (pc : List Bool) {width : Nat} (positive : 0 < width)
+    (rs : Registers) : ∃ b xs, (layout.frameAtLeast pc width rs).front = .bit b :: xs := by
+  cases pc with
   | nil =>
     cases width with
     | zero => omega
-    | succ width => exact ⟨true,_,rfl⟩
-  | cons a xs => exact ⟨_,_,rfl⟩
+    | succ width => exact ⟨true, _, rfl⟩
+  | cons a xs => exact ⟨_, _, rfl⟩
 
-/-- The padding variable follows the register variables. -/
-def Layout.values (layout : Layout) (rs : Nat → α) (extra : α) (i : Nat) : α :=
+/-- The padding variable follows the register variables in this concrete protocol. -/
+def UnaryLayout.values (layout : UnaryLayout) (rs : Nat → α) (extra : α) (i : Nat) : α :=
   if i = layout.count then extra else rs i
 
 end Turing.RegisterMachine.DecoderFrame

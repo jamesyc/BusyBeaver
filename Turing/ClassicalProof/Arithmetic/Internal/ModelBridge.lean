@@ -5,7 +5,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 module
 
 public import Turing.ClassicalProof.Arithmetic.Models
-public import Turing.ClassicalProof.Arithmetic.Translation
+public import Turing.ClassicalProof.Arithmetic.ModelTheory
 public import Turing.Arithmetic.Model.PA.Coding
 
 /-! Read the nominal arithmetic carrier as a first-order PA model with the same arithmetic
@@ -34,80 +34,9 @@ variable {M : Type*} [PAStructure M] [PAModel M]
   | succ k ih =>
     simp only [ofNatA, succA_pam, ih, Nat.cast_succ]
 
-private theorem realize_axInd_pam {n : ℕ} (φ : L_arith.BoundedFormula Empty (n + 1)) :
-    PAM M ⊨ axInd φ := by
-  rw [Sentence.Realize, axInd, BoundedFormula.realize_alls]
-  intro ps
-  simp only [BoundedFormula.realize_imp, BoundedFormula.realize_ex, BoundedFormula.realize_inf,
-    BoundedFormula.realize_all, realize_reindex, eqFA, BoundedFormula.realize_bdEqual, bvarA,
-    Term.realize_var, Sum.elim_inr, realize_tZero, realize_tSucc]
-  intro h0_ex hstep x
-  have h0 : φ.Realize default (Fin.snoc ps (zeroA (PAM M))) := by
-    rcases h0_ex with ⟨z, hz, hφ⟩
-    simp only [Fin.snoc_last] at hz
-    rwa [← hz]
-  have hs : ∀ a : PAM M, φ.Realize default (Fin.snoc ps a) →
-      φ.Realize default (Fin.snoc ps (succA (PAM M) a)) := by
-    intro a ha
-    have h' := hstep a ha (succA (PAM M) a) (by simp [Fin.snoc])
-    have hcomp : Fin.snoc (Fin.snoc ps a) (succA (PAM M) a) ∘ indStepIdx n =
-        Fin.snoc ps (succA (PAM M) a) := by
-      funext i
-      refine Fin.lastCases ?_ (fun j => ?_) i
-      · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_last]
-        exact (Fin.snoc_last (α := fun _ => PAM M) _ _).trans
-          (Fin.snoc_last (α := fun _ => PAM M) _ _).symm
-      · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_castSucc, Fin.snoc_castSucc]
-        have hj2 : j.val < n := j.isLt
-        simp [Fin.snoc, hj2]
-    rwa [hcomp] at h'
-  let v : ℕ → PAM M := fun k => if hk : k < n then ps ⟨k, hk⟩ else 0
-  have hupd : ∀ a : PAM M, ∀ i : Fin (n + 1),
-      Function.update v n a i.val = Fin.snoc (α := fun _ => PAM M) ps a i := by
-    intro a i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp
-    · simp only [Fin.val_castSucc, Fin.snoc_castSucc, Function.update_of_ne (Nat.ne_of_lt j.isLt),
-        v, j.isLt, ↓reduceDIte]
-  have hv0 : PAFormula.HoldsIn (Function.update v n PAStructure.zero) (bfToPA φ) :=
-    (holdsIn_bfToPA φ (Function.update v n 0) (Fin.snoc ps 0) (hupd 0)).mpr h0
-  have hvs : ∀ a : PAM M,
-      PAFormula.HoldsIn (Function.update v n a) (bfToPA φ) →
-      PAFormula.HoldsIn (Function.update v n (PAStructure.succ a)) (bfToPA φ) := fun a ha =>
-    (holdsIn_bfToPA φ (Function.update v n (PAM.succ a)) (Fin.snoc ps (PAM.succ a))
-      (hupd (PAM.succ a))).mpr
-        (hs a ((holdsIn_bfToPA φ (Function.update v n a) (Fin.snoc ps a) (hupd a)).mp ha))
-  exact (holdsIn_bfToPA φ (Function.update v n x) (Fin.snoc ps x) (hupd x)).mp
-    (FormulaInduction.ind (admitted := fun _ => True) n (bfToPA φ) trivial v hv0 hvs x)
-
-/-- **Every the nominal `PAModel M` induces a `Turing.Arithmetic.Model.PA` model on `PAM M`**. -/
-theorem pam_models_PA : PAM M ⊨ Turing.Arithmetic.Model.PA := by
-  rw [Theory.model_iff]
-  intro φ hφ
-  cases hφ with
-  | inl elementary =>
-    cases elementary with
-    | succNeZero =>
-      intro x hx
-      exact ArithmeticLaws.zero_ne_succ x.raw (congrArg PAM.raw hx)
-    | succInj =>
-      intro x y hxy
-      exact PAM.ext (ArithmeticLaws.succ_inj (congrArg PAM.raw hxy))
-    | addZero =>
-      intro x
-      exact PAM.pam_add_zero x
-    | addSucc =>
-      intro x y
-      exact ArithmeticLaws.add_succ x y
-    | mulZero =>
-      intro x
-      exact PAM.pam_mul_zero x
-    | mulSucc =>
-      intro x y
-      exact ArithmeticLaws.mul_succ x y
-  | inr induction =>
-    obtain ⟨_, ψ, _, rfl⟩ := induction
-    exact realize_axInd_pam ψ
+/-- Full PA is the specialization admitting every translated induction formula. -/
+theorem pam_models_PA : PAM M ⊨ Turing.Arithmetic.Model.PA :=
+  models_withInduction_pam (admitted := fun _ => True) (fun _ _ => True) (fun _ _ _ => trivial)
 
 /-! ## 2. Exact Dictionary Between `PAM M` and `Turing.Arithmetic.Model` Arithmetic -/
 

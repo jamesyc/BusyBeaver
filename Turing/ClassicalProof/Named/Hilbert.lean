@@ -2191,4 +2191,270 @@ theorem nd_gb2_hull {Γ : List FOFormula} (φ : FOFormula) (c d h : Nat)
   exact ND.weakenNil (.impE (ND.iffEL (ND.notCongr (ND.allCongr_nil (ND.notCongr hFinal))))
     hex_mid_c)
 
+
+theorem four_le_cI (a b : Nat) : 4 ≤ cI a b := by unfold cI; omega
+
+theorem four_le_cQ (x a : Nat) : 4 ≤ cQ x a := by unfold cQ; omega
+
+theorem four_le_cM (a b : Nat) : 4 ≤ cM a b := by unfold cM; omega
+
+theorem four_le_cE (a b : Nat) : 4 ≤ cE a b := by unfold cE; omega
+
+theorem cI_ne_cF (a b : Nat) : cI a b ≠ cF := by unfold cI; show _ ≠ 2; omega
+
+theorem cQ_ne_cF (x a : Nat) : cQ x a ≠ cF := by unfold cQ; show _ ≠ 2; omega
+
+theorem cM_ne_cF (a b : Nat) : cM a b ≠ cF := by unfold cM; show _ ≠ 2; omega
+
+theorem cE_ne_cF (a b : Nat) : cE a b ≠ cF := by unfold cE; show _ ≠ 2; omega
+
+def cBoundIn (v : Nat) (c : Nat) : Bool :=
+  if _hc : c < 4 then false
+  else
+    match (c - 4) % 4 with
+    | 0 => cBoundIn v (Cantor.unpair ((c - 4) / 4)).1 || cBoundIn v (Cantor.unpair ((c - 4) / 4)).2
+    | 1 => natEq v (Cantor.unpair ((c - 4) / 4)).2 || cBoundIn v (Cantor.unpair ((c - 4) / 4)).1
+    | _ => false
+termination_by c
+decreasing_by
+  all_goals
+    first
+    | exact cUnpair_dec_fst_lt (by assumption)
+    | exact cUnpair_dec_snd_lt (by assumption)
+
+def cSubst (x y : Nat) (c : Nat) : Nat :=
+  if _hc : c < 4 then c
+  else
+    match (c - 4) % 4 with
+    | 0 => cI (cSubst x y (Cantor.unpair ((c - 4) / 4)).1) (cSubst x y (Cantor.unpair ((c - 4) / 4)).2)
+    | 1 => if (Cantor.unpair ((c - 4) / 4)).2 = x then c
+        else cQ (Cantor.unpair ((c - 4) / 4)).2 (cSubst x y (Cantor.unpair ((c - 4) / 4)).1)
+    | 2 => cM (if (Cantor.unpair ((c - 4) / 4)).1 = x then y else (Cantor.unpair ((c - 4) / 4)).1)
+        (if (Cantor.unpair ((c - 4) / 4)).2 = x then y else (Cantor.unpair ((c - 4) / 4)).2)
+    | _ => cE (if (Cantor.unpair ((c - 4) / 4)).1 = x then y else (Cantor.unpair ((c - 4) / 4)).1)
+        (if (Cantor.unpair ((c - 4) / 4)).2 = x then y else (Cantor.unpair ((c - 4) / 4)).2)
+termination_by c
+decreasing_by
+  all_goals
+    first
+    | exact cUnpair_dec_fst_lt (by assumption)
+    | exact cUnpair_dec_snd_lt (by assumption)
+
+theorem cBoundIn_lt4 (v : Nat) {c : Nat} (hc : c < 4) : cBoundIn v c = false := by
+  rw [cBoundIn, dite_eq_left hc]
+
+theorem cBoundIn_cI (v a b : Nat) : cBoundIn v (cI a b) = (cBoundIn v a || cBoundIn v b) := by
+  rw [cBoundIn, dite_eq_right (not_lt4_cI a b)]
+  simp [(dec_cI a b).1, (dec_cI a b).2]
+
+theorem cBoundIn_cQ (v x a : Nat) : cBoundIn v (cQ x a) = (natEq v x || cBoundIn v a) := by
+  rw [cBoundIn, dite_eq_right (not_lt4_cQ x a)]
+  simp [(dec_cQ x a).1, (dec_cQ x a).2]
+
+theorem cBoundIn_cM (v a b : Nat) : cBoundIn v (cM a b) = false := by
+  rw [cBoundIn, dite_eq_right (not_lt4_cM a b)]
+  simp [(dec_cM a b).2]
+
+theorem cBoundIn_cE (v a b : Nat) : cBoundIn v (cE a b) = false := by
+  rw [cBoundIn, dite_eq_right (not_lt4_cE a b)]
+  simp [(dec_cE a b).2]
+
+theorem cBoundIn_cF (v : Nat) : cBoundIn v cF = false := cBoundIn_lt4 v (by decide)
+
+theorem cSubst_lt4 (x y : Nat) {c : Nat} (hc : c < 4) : cSubst x y c = c := by
+  rw [cSubst, dite_eq_left hc]
+
+theorem cSubst_cI (x y a b : Nat) : cSubst x y (cI a b) = cI (cSubst x y a) (cSubst x y b) := by
+  rw [cSubst, dite_eq_right (not_lt4_cI a b)]
+  simp [(dec_cI a b).1, (dec_cI a b).2]
+
+theorem cSubst_cQ (x y z a : Nat) :
+    cSubst x y (cQ z a) = if z = x then cQ z a else cQ z (cSubst x y a) := by
+  rw [cSubst, dite_eq_right (not_lt4_cQ z a)]
+  simp [(dec_cQ z a).1, (dec_cQ z a).2]
+
+theorem cSubst_cM (x y a b : Nat) :
+    cSubst x y (cM a b) = cM (if a = x then y else a) (if b = x then y else b) := by
+  rw [cSubst, dite_eq_right (not_lt4_cM a b)]
+  simp [(dec_cM a b).1, (dec_cM a b).2]
+
+theorem cSubst_cE (x y a b : Nat) :
+    cSubst x y (cE a b) = cE (if a = x then y else a) (if b = x then y else b) := by
+  rw [cSubst, dite_eq_right (not_lt4_cE a b)]
+  simp [(dec_cE a b).1, (dec_cE a b).2]
+
+theorem cSubst_cF (x y : Nat) : cSubst x y cF = cF := cSubst_lt4 x y (by decide)
+
+theorem cBoundIn_eq_false_of_usesVar {v c : Nat} (h : cUsesVar v c = false) :
+    cBoundIn v c = false := by
+  revert h
+  refine code_rec (P := fun c => cUsesVar v c = false → cBoundIn v c = false) ?_ ?_ ?_ ?_ ?_ c
+  · intro c hc _; exact cBoundIn_lt4 v hc
+  · intro a b iha ihb h
+    rw [cUsesVar_cI, Bool.or_eq_false_iff] at h
+    rw [cBoundIn_cI, iha h.1, ihb h.2]; rfl
+  · intro x a iha h
+    rw [cUsesVar_cQ, Bool.or_eq_false_iff] at h
+    rw [cBoundIn_cQ, h.1, iha h.2]; rfl
+  · intro a b _; exact cBoundIn_cM v a b
+  · intro a b _; exact cBoundIn_cE v a b
+
+theorem cPureMem_cSubst (x y : Nat) : ∀ c :
+    Nat, cPureMem c = true → cPureMem (cSubst x y c) = true := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc hp; rw [cSubst_lt4 x y hc]; exact hp
+  · intro a b iha ihb hp
+    rw [cPureMem_cI, Bool.and_eq_true] at hp
+    rw [cSubst_cI, cPureMem_cI, iha hp.1, ihb hp.2]; rfl
+  · intro z a iha hp
+    rw [cPureMem_cQ] at hp
+    rw [cSubst_cQ]
+    if hzx : z = x then
+      rw [ite_eq_left hzx, cPureMem_cQ]; exact hp
+    else
+      rw [ite_eq_right hzx, cPureMem_cQ]; exact iha hp
+  · intro a b _; rw [cSubst_cM]; exact cPureMem_cM _ _
+  · intro a b hp; rw [cPureMem_cE] at hp; cases hp
+
+theorem cBoundIn_cSubst (v x y : Nat) : ∀ c : Nat, cBoundIn v (cSubst x y c) = cBoundIn v c := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc; rw [cSubst_lt4 x y hc]
+  · intro a b iha ihb; rw [cSubst_cI, cBoundIn_cI, cBoundIn_cI, iha, ihb]
+  · intro z a iha
+    rw [cSubst_cQ]
+    if hzx : z = x then rw [ite_eq_left hzx]
+    else rw [ite_eq_right hzx, cBoundIn_cQ, cBoundIn_cQ, iha]
+  · intro a b; rw [cSubst_cM, cBoundIn_cM, cBoundIn_cM]
+  · intro a b; rw [cSubst_cE, cBoundIn_cE, cBoundIn_cE]
+
+private theorem ite_var_ne {a x y : Nat} (hxy : x ≠ y) : (if a = x then y else a) ≠ x := by
+  if h : a = x then rw [ite_eq_left h]; exact Ne.symm hxy
+  else rw [ite_eq_right h]; exact h
+
+theorem cUsesVar_cSubst_self {x y : Nat} (hxy : x ≠ y) :
+    ∀ c : Nat, cBoundIn x c = false → cUsesVar x (cSubst x y c) = false := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc _; rw [cSubst_lt4 x y hc]; exact cUsesVar_lt4 x hc
+  · intro a b iha ihb hb
+    rw [cBoundIn_cI, Bool.or_eq_false_iff] at hb
+    rw [cSubst_cI, cUsesVar_cI, iha hb.1, ihb hb.2]; rfl
+  · intro z a iha hb
+    rw [cBoundIn_cQ, Bool.or_eq_false_iff, natEq_eq_false] at hb
+    rw [cSubst_cQ, ite_eq_right (Ne.symm hb.1), cUsesVar_cQ, natEq_false_of_ne hb.1, iha hb.2]; rfl
+  · intro a b _
+    rw [cSubst_cM, cUsesVar_cM, natEq_false_of_ne (Ne.symm (ite_var_ne hxy)),
+      natEq_false_of_ne (Ne.symm (ite_var_ne hxy))]; rfl
+  · intro a b _
+    rw [cSubst_cE, cUsesVar_cE, natEq_false_of_ne (Ne.symm (ite_var_ne hxy)),
+      natEq_false_of_ne (Ne.symm (ite_var_ne hxy))]; rfl
+
+private theorem ite_self (a x : Nat) : (if a = x then x else a) = a := by
+  if h : a = x then rw [ite_eq_left h, h] else rw [ite_eq_right h]
+
+theorem cSubst_self (x : Nat) : ∀ c : Nat, cSubst x x c = c := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc; exact cSubst_lt4 x x hc
+  · intro a b iha ihb; rw [cSubst_cI, iha, ihb]
+  · intro z a iha
+    rw [cSubst_cQ]
+    if hzx : z = x then rw [ite_eq_left hzx] else rw [ite_eq_right hzx, iha]
+  · intro a b; rw [cSubst_cM, ite_self, ite_self]
+  · intro a b; rw [cSubst_cE, ite_self, ite_self]
+
+theorem cSubst_noop {x y : Nat} : ∀ c : Nat, cUsesVar x c = false → cSubst x y c = c := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc _; exact cSubst_lt4 x y hc
+  · intro a b iha ihb h
+    rw [cUsesVar_cI, Bool.or_eq_false_iff] at h
+    rw [cSubst_cI, iha h.1, ihb h.2]
+  · intro z a iha h
+    rw [cUsesVar_cQ, Bool.or_eq_false_iff, natEq_eq_false] at h
+    rw [cSubst_cQ, ite_eq_right (Ne.symm h.1), iha h.2]
+  · intro a b h
+    rw [cUsesVar_cM, Bool.or_eq_false_iff, natEq_eq_false, natEq_eq_false] at h
+    rw [cSubst_cM, ite_eq_right (Ne.symm h.1), ite_eq_right (Ne.symm h.2)]
+  · intro a b h
+    rw [cUsesVar_cE, Bool.or_eq_false_iff, natEq_eq_false, natEq_eq_false] at h
+    rw [cSubst_cE, ite_eq_right (Ne.symm h.1), ite_eq_right (Ne.symm h.2)]
+
+private theorem ite_cancel {a x z : Nat} (h : a ≠ z) :
+    (if (if a = x then z else a) = z then x else if a = x then z else a) = a := by
+  if h1 : a = x then rw [ite_eq_left h1, ite_eq_left rfl, h1]
+  else rw [ite_eq_right h1, ite_eq_right h]
+
+theorem cSubst_cSubst_cancel {x z : Nat} :
+    ∀ c : Nat, cUsesVar z c = false → cSubst z x (cSubst x z c) = c := by
+  refine code_rec ?_ ?_ ?_ ?_ ?_
+  · intro c hc _; rw [cSubst_lt4 x z hc, cSubst_lt4 z x hc]
+  · intro a b iha ihb h
+    rw [cUsesVar_cI, Bool.or_eq_false_iff] at h
+    rw [cSubst_cI, cSubst_cI, iha h.1, ihb h.2]
+  · intro w a iha h
+    rw [cUsesVar_cQ, Bool.or_eq_false_iff, natEq_eq_false] at h
+    rw [cSubst_cQ]
+    if hwx : w = x then
+      rw [ite_eq_left hwx]
+      have huse : cUsesVar z (cQ w a) = false := by
+        rw [cUsesVar_cQ, natEq_false_of_ne h.1, h.2]; rfl
+      exact cSubst_noop _ huse
+    else
+      rw [ite_eq_right hwx, cSubst_cQ, ite_eq_right (Ne.symm h.1), iha h.2]
+  · intro a b h
+    rw [cUsesVar_cM, Bool.or_eq_false_iff, natEq_eq_false, natEq_eq_false] at h
+    rw [cSubst_cM, cSubst_cM, ite_cancel (Ne.symm h.1), ite_cancel (Ne.symm h.2)]
+  · intro a b h
+    rw [cUsesVar_cE, Bool.or_eq_false_iff, natEq_eq_false, natEq_eq_false] at h
+    rw [cSubst_cE, cSubst_cE, ite_cancel (Ne.symm h.1), ite_cancel (Ne.symm h.2)]
+
+theorem cgb2Inconsistent_of_cF (h : CGB2Proof cF) : CGB2Inconsistent :=
+  CGB2Proof.mp (gb2_cExFalso 1) h
+
+theorem cGB2ProvL_mono {L₁ L₂ : List Nat} {φ : Nat} (hsub : ∀ x ∈ L₁, x ∈ L₂) (h : cGB2ProvL L₁ φ) :
+    cGB2ProvL L₂ φ := by
+  induction L₁ generalizing φ with
+  | nil => exact cGB2ProvL_of_proof h
+  | cons a L₁ ih =>
+    have h1 : cGB2ProvL L₂ (cI a φ) :=
+      ih (fun x hx => hsub x (List.Mem.tail a hx)) (cGB2ProvL_imp_intro h)
+    exact cGB2ProvL_mp h1 (cGB2ProvL_mem (hsub a (List.Mem.head _)))
+
+theorem gb2_cAnd_intro2 (a b : Nat) : CGB2Proof (cI a (cI b (cAnd a b))) :=
+  @cGB2ProvL_imp_intro [] a _ (cGB2ProvL_imp_intro (gb2_cAnd_intro
+    (cGB2ProvL_mem (List.Mem.tail _ (List.Mem.head _))) (cGB2ProvL_head b [a])))
+
+theorem nd_to_cgb2 {Ax : FOFormula → Prop}
+    (hAx : ∀ φ, Ax φ → CGB2Proof (toCGB2 φ))
+    {Γ : List FOFormula} {φ : FOFormula} (d : ND Ax Γ φ) :
+    cGB2ProvL (Γ.map toCGB2) (toCGB2 φ) := by
+  induction d with
+  | ax ha => exact cGB2ProvL_of_proof (hAx _ ha)
+  | hyp hm => exact cGB2ProvL_mem (List.mem_map.mpr ⟨_, hm, rfl⟩)
+  | weaken hsub _ ih =>
+    exact cGB2ProvL_mono (fun x hx => by
+      rcases List.mem_map.mp hx with ⟨ψ, hψ, rfl⟩
+      exact List.mem_map.mpr ⟨ψ, hsub ψ hψ, rfl⟩) ih
+  | impI _ ih => exact cGB2ProvL_imp_intro ih
+  | impE _ _ ih1 ih2 => exact cGB2ProvL_mp ih1 ih2
+  | efq => exact cGB2ProvL_of_proof (gb2_cExFalso _)
+  | dne => exact cGB2ProvL_of_proof (gb2_cDne _)
+  | @allI Γ x φ hfr _ ih =>
+    have hgen : cGB2ProvL ((Γ.map toCGB2).map (cQ x)) (cQ x (toCGB2 φ)) := cGB2ProvL_gen_list x ih
+    have hvac : ∀ c ∈ Γ.map toCGB2, CGB2Proof (cI c (cQ x c)) := by
+      intro c hc
+      rcases List.mem_map.mp hc with ⟨ψ, hψ, rfl⟩
+      exact gb2_vacQuant_form x ψ (hfr ψ hψ)
+    exact cGB2ProvL_discharge x _ _ hvac hgen
+  | @allE Γ x y φ hbx hby _ ih =>
+    exact cGB2ProvL_mp (cGB2ProvL_of_proof (gb2_allElim_form x y φ hbx hby)) ih
+  | @allDist Γ x φ ψ =>
+    exact cGB2ProvL_of_proof (CGB2Proof.mp (gb2_cSwap (cQ x (toCGB2 φ))
+      (cQ x (cI (toCGB2 φ) (toCGB2 ψ))) (cQ x (toCGB2 ψ))) (gb2_cAxA1 (toCGB2 φ) x (toCGB2 ψ)))
+  | eqRefl x => exact cGB2ProvL_of_proof (gb2_cEqM_refl x)
+  | eqTrans x y z => exact cGB2ProvL_of_proof (gb2_cEqM_trans x y z)
+  | eqMemL x y z => exact cGB2ProvL_of_proof (gb2_cEqM_memL x y z)
+  | eqMemR x y z => exact cGB2ProvL_of_proof (gb2_cEqM_memR x y z)
+
+theorem cgb2Inconsistent_of_nd_bot (d : ND CGB2Ax [] .bot) : CGB2Inconsistent :=
+  cgb2Inconsistent_of_cF (nd_to_cgb2 cgb2Ax_sound d)
+
 end Turing.ClassicalProof.Named

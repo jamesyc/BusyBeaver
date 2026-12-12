@@ -72,4 +72,23 @@ def compositional : shared.CheckedProgram cached 1 (fun _ => true) :=
 #guard (match compositional.program ⟨0, by decide⟩ with | .halt => true | _ => false)
 #guard (match compositional.program ⟨1, by decide⟩ with | .halt => true | _ => false)
 
+-- Zero-depth continuation denotes the same self-loop in both representations.
+def selfLoop : IndexedDAG 1 1 where
+  node _ := .leaf (.continueTo 0)
+
+#guard (selfLoop.prepare.toOption.bind fun cache =>
+    (selfLoop.checkProgram cache 0 id).toOption.map fun checked =>
+      match checked.program ⟨0, cache.positive selfLoop 0⟩ with
+      | .jmp target => target.val == 0
+      | _ => false) == some true
+
+example : (selfLoop.unfoldTree 0).resolutionError? = none := by
+  rw [IndexedDAG.unfoldTree]
+  rfl
+
+example (cache : selfLoop.CheckedCounts)
+    (checked : selfLoop.CheckedProgram cache 0 id) :
+    (selfLoop.unfoldTree 0).resolutionError? = none :=
+  checked.unfold_resolved selfLoop
+
 end IndexedRegisterDAG

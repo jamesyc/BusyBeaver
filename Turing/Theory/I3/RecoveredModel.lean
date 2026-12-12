@@ -1,7 +1,7 @@
 module
 public import Turing.SetTheory.Rank.LimitEmbedding
 public import Turing.Theory.I3.Witness
-public import Turing.SetTheory.Embeddings.ClassGraph
+public import Turing.SetTheory.Embeddings.CriticalPoint
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -17,7 +17,7 @@ open Turing.Logic.FirstOrder SetContextWithChoice
 variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
 
 noncomputable def classGraphEmbedding :
-    Turing.SetTheory.Embeddings.ClassGraphEmbedding N.mem N.square.activePoint N.square.activePoint
+    Turing.SetTheory.Embeddings.ClassGraphEmbedding N.mem N.mem N.square.activePoint N.square.activePoint
       (N.square.rel (M.constant .J)) :=
   Turing.SetTheory.Embeddings.ClassGraphEmbedding.ofTotalEnvironment N.embedding
     (by
@@ -66,7 +66,7 @@ theorem recovered_i3 : Internal.HasI3 N.mem :=
   Turing.Theory.I3.hasI3_iff_witness.mpr N.recovered_witness
 
 theorem recovered_model : ZFCI3Model N.mem :=
-  (Theory.models_adjoin_iff _ _ N.mem).mpr
+  (Theory.assignmentValid_adjoin_iff _ _ N.mem).mpr
     ⟨N.recovered_zfc, fun _ => UncheckedSetFormula.holds_i3.mpr N.recovered_i3⟩
 
 end Turing.SquareRepresentation.NamedModel

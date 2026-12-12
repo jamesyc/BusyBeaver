@@ -3,6 +3,7 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
+public import Turing.Arithmetic.OperationLaws
 public import Turing.FirstOrder.FiniteParameters
 public import Turing.Arithmetic.Model.Semantics
 
@@ -42,13 +43,8 @@ def axMulSucc : L_arith.Sentence :=
     eqFA (tMul (bvarA 0) (tSucc (bvarA 1))) (tAdd (tMul (bvarA 0) (bvarA 1)) (bvarA 0))
 
 /-- The elementary arithmetic laws required by a caller, without any induction assumption. -/
-structure BasicLaws (A : Type*) [L_arith.Structure A] : Prop where
-  succ_ne_zero : ∀ x : A, succA A x ≠ zeroA A
-  succ_inj : ∀ {x y : A}, succA A x = succA A y → x = y
-  add_zero : ∀ x : A, addA A x (zeroA A) = x
-  add_succ : ∀ x y : A, addA A x (succA A y) = succA A (addA A x y)
-  mul_zero : ∀ x : A, mulA A x (zeroA A) = zeroA A
-  mul_succ : ∀ x y : A, mulA A x (succA A y) = addA A (mulA A x y) x
+abbrev BasicLaws (A : Type*) [L_arith.Structure A] : Prop :=
+  Turing.Arithmetic.OperationLaws (zeroA A) (succA A) (addA A) (mulA A)
 
 /-- The six elementary arithmetic sentences. Additional axioms are supplied separately. -/
 inductive IsBasicAxiom : L_arith.Sentence → Prop
@@ -83,6 +79,33 @@ theorem of_model (model : A ⊨ basicTheory) : BasicLaws A := by
   · intro x y; simpa [Fin.snoc] using h₄ x y
   · intro x; simpa [Fin.snoc] using h₅ x
   · intro x y; simpa [Fin.snoc] using h₆ x y
+
+/-- Assemble the elementary theory from its operation laws, without induction. -/
+theorem to_model (laws : BasicLaws A) : A ⊨ basicTheory := by
+  rw [Theory.model_iff]
+  intro φ member
+  cases member with
+  | succNeZero =>
+    simpa [Sentence.Realize, Formula.Realize, axSuccNeZero, eqFA, bvarA, Fin.snoc]
+      using laws.succ_ne_zero
+  | succInj =>
+    simpa [Sentence.Realize, Formula.Realize, axSuccInj, eqFA, bvarA, Fin.snoc]
+      using (fun (x y : A) => laws.succ_inj (x := x) (y := y))
+  | addZero =>
+    simpa [Sentence.Realize, Formula.Realize, axAddZero, eqFA, bvarA, Fin.snoc]
+      using laws.add_zero
+  | addSucc =>
+    simpa [Sentence.Realize, Formula.Realize, axAddSucc, eqFA, bvarA, Fin.snoc]
+      using laws.add_succ
+  | mulZero =>
+    simpa [Sentence.Realize, Formula.Realize, axMulZero, eqFA, bvarA, Fin.snoc]
+      using laws.mul_zero
+  | mulSucc =>
+    simpa [Sentence.Realize, Formula.Realize, axMulSucc, eqFA, bvarA, Fin.snoc]
+      using laws.mul_succ
+
+theorem models_iff : A ⊨ basicTheory ↔ BasicLaws A :=
+  ⟨of_model, to_model⟩
 
 end BasicLaws
 end Turing.Arithmetic.Model

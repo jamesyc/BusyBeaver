@@ -19,14 +19,15 @@ open Turing.Arithmetic.Interpretation
 open Turing.FirstOrder (DirectTranslation)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Independence Turing.GateModel Turing.OmegaInterpretation
+open Turing.FirstOrder.MembershipInterpretation
 
 /-- The three layers, marker last. -/
 def lay {k : ℕ} (F : Semisentence ℒₛₑₜ k) : Semisentence ℒₛₑₜ (k + 1) :=
-  rel0 dNQ (rel1 dQ (rel0 dWF F))
+  translate dNQ (translate dQ (translate dWF F))
 
 /-- The first two layers, marker last. -/
 def lay2 {k : ℕ} (F : Semisentence ℒₛₑₜ k) : Semisentence ℒₛₑₜ (k + 1) :=
-  rel0 dNQ (rel1 dQ F)
+  translate dNQ (translate dQ F)
 
 /-- `x` lies in the three layers at marker `e`. -/
 def goodF : Semisentence ℒₛₑₜ 2 := “x e. e ∈ x ∧ !(lay2 isWFF) x e”
@@ -112,11 +113,11 @@ lemma cls_comp_snoc {k : ℕ} (b : Fin k → W) :
 
 lemma eval_lay {k : ℕ} (F : Semisentence ℒₛₑₜ k) (b : Fin k → W) (hb : ∀ i, Good he (b i)) :
     W ⊧/(Fin.snoc b e) (lay F) ↔ (WFPart (Q he')) ⊧/(fun i => lp he (b i)) F := by
-  have h₁ := eval_rel0 (sem_dNQ (W := W)) (rel1 dQ (rel0 dWF F)) (Fin.snoc b e) Empty.elim
+  have h₁ := eval_translate_noParameters (sem_dNQ (W := W)) (translate dQ (translate dWF F)) (Fin.snoc b e) Empty.elim
     (fun _ => by simp [dNQ]) (fun x => x.elim)
-  have h₂ := eval_rel1 (sem_dQ he') (rel0 dWF F) (cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
+  have h₂ := eval_translate_oneParameter (sem_dQ he') (translate dWF F) (cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
     (fun i => by simpa [dQ] using (cls_mem (mem := fun x y : W => x ∈ y)).mpr (hb i).1) (fun x => x.elim)
-  have h₃ := eval_rel0 (sem_dWF he') F (Q.cls he' ∘ cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
+  have h₃ := eval_translate_noParameters (sem_dWF he') F (Q.cls he' ∘ cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
     (fun i => by simpa [dWF] using (hb i).2) (fun x => x.elim)
   have hE₁ : (cls (fun x y : W => x ∈ y) ∘ (Empty.elim : Empty → W)) = Empty.elim :=
     funext (·.elim)
@@ -130,9 +131,9 @@ lemma eval_lay {k : ℕ} (F : Semisentence ℒₛₑₜ k) (b : Fin k → W) (hb
 
 lemma eval_lay2 {k : ℕ} (F : Semisentence ℒₛₑₜ k) (b : Fin k → W) (hb : ∀ i, e ∈ b i) :
     W ⊧/(Fin.snoc b e) (lay2 F) ↔ (Q he') ⊧/(fun i => Q.cls he' (cls (fun x y : W => x ∈ y) (b i))) F := by
-  have h₁ := eval_rel0 (sem_dNQ (W := W)) (rel1 dQ F) (Fin.snoc b e) Empty.elim
+  have h₁ := eval_translate_noParameters (sem_dNQ (W := W)) (translate dQ F) (Fin.snoc b e) Empty.elim
     (fun _ => by simp [dNQ]) (fun x => x.elim)
-  have h₂ := eval_rel1 (sem_dQ he') F (cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
+  have h₂ := eval_translate_oneParameter (sem_dQ he') F (cls (fun x y : W => x ∈ y) ∘ b) Empty.elim
     (fun i => by simpa [dQ] using (cls_mem (mem := fun x y : W => x ∈ y)).mpr (hb i)) (fun x => x.elim)
   have hE₁ : (cls (fun x y : W => x ∈ y) ∘ (Empty.elim : Empty → W)) = Empty.elim :=
     funext (·.elim)

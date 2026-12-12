@@ -4,13 +4,15 @@ public import Turing.Arithmetic.Offset.Window
 
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
+
+variable {format : Turing.Machine.Packed.RowFormat}
 open Turing.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem totalRun_of_run {table : Table} {n : Nat} {first last : Config}
+private theorem totalRun_of_run {table : Table format} {n : Nat} {first last : Config}
     (ran : Turing.PartialRun.advance (Turing.Machine.Offset.step table) first n = some last) : totalRun table n first = last := by
   induction n generalizing first with
   | zero => exact Option.some.inj ran
@@ -21,13 +23,13 @@ private theorem totalRun_of_run {table : Table} {n : Nat} {first last : Config}
       simpa [totalRun,totalStep,edge] using ih (show Turing.PartialRun.advance (Turing.Machine.Offset.step table) next n = some last by
         simpa [Turing.PartialRun.advance,edge] using ran)
 
-private theorem checkpoint_eval (table : Table) (state n : V) :
+private theorem checkpoint_eval (table : Table format) (state n : V) :
     (machineBlueprint table).resultDef.val.Evalb ![state,n] ↔ state = atTime table n := by
   have empty : (fun _ : Fin 0 => n) = (![] : Fin 0 → V) := Subsingleton.elim _ _
   simp [(machineConstruction (V := V) table).result_defined_iff,atTime,empty]
 
 /-- Lift a finite run from the blank tape to any arithmetic model. -/
-theorem replay_of_run {table : Table} {n : Nat} {c : Config}
+theorem replay_of_run {table : Table format} {n : Nat} {c : Config}
     (ran : Turing.PartialRun.advance (Turing.Machine.Offset.step table) (blank 0) n = some c) :
     atTime table (n : V) = modelConfig c.state (c.left : V) (c.right : V) := by
   let code : Nat := encodeConfig c

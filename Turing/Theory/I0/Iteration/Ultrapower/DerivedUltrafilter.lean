@@ -246,7 +246,7 @@ theorem canonical_seed_recovers (γ : Ordinal V) (closed : ∀ β < γ, β.succ 
     exact meaning
   apply mem_ext_iff.mpr
   intro t
-  rw [mem_boundedPreimage]
+  rw [mem_boundedPreimage_at]
   constructor
   · rintro ⟨within, u, atU, fromSeed⟩
     exact (reflects t within u fromSeed).mpr atU

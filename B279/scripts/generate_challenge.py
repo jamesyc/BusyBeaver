@@ -13,7 +13,7 @@ PROJECT = MACHINE / "formalization"
 # of the Challenge, while preserving the exact source spelling of each definition.
 LIBRARY = {
     "Turing/Logic/AxiomSet": "AxiomSet extend adjoin",
-    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent Models",
+    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent AssignmentValid",
     "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
     "Turing/SetTheory/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema",
     "Turing/Theory/ZF/Axioms": "FixedAxiom Axiom",

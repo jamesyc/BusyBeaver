@@ -18,7 +18,7 @@ private theorem escape_ne_halt (n : Nat) : Flow.escape n ≠ .halt := by intro h
 private theorem repeatAt_ne_halt (n : Nat) : Flow.repeatAt n ≠ .halt := by intro h; cases h
 
 def LeavesAt (root : (Program Reg)) (start : (PathState V Reg)) (boundary : List Bool) (flow : Flow) (final : (Store V Reg)) : Prop :=
-  if flow = .halt then Terminates (step root) start
+  if flow = .halt then Turing.PartialRun.HaltsWith (step root) start (fun terminal => terminal.registers = final)
   else Turing.PartialRun.Positive (step root) start (atPath (destination boundary flow) final)
 
 theorem LeavesAt.prepend {root : (Program Reg)} {start next : (PathState V Reg)} {boundary : List Bool}
@@ -29,8 +29,8 @@ theorem LeavesAt.prepend {root : (Program Reg)} {start next : (PathState V Reg)}
   · exact first.trans rest
   · exact first.trans rest
   · exact first.trans rest
-  · obtain ⟨u, eq, path⟩ := first
-    exact (Turing.PartialRun.Moves.edge eq path).prepend_halt rest
+  · obtain ⟨n, _, run⟩ := Turing.PartialRun.Positive.iff_advance.mp first
+    exact rest.prepend run
 
 private theorem leave_left {root : (Program Reg)} {start : (PathState V Reg)} {flow out : Flow} {t : (Store V Reg)}
     (p : List Bool) (hOut : flow.fromLeft = some out)
@@ -102,7 +102,10 @@ theorem Executes.realizes {root subtree : (Program Reg)} {s t : (Store V Reg)} {
       rw [effect] at h
       by_cases stopped : out = .halt
       · simp only [stopped, LeavesAt, ↓reduceIte] at h ⊢
-        exact .stop h
+        have finalStore : final = s := by
+          have unchanged := op.halt_preserves s (by rw [effect]; exact stopped)
+          simpa only [effect] using unchanged
+        exact ⟨0, atPath p s, rfl, h, finalStore.symm⟩
       · simp only [stopped, LeavesAt, ↓reduceIte] at h ⊢
         exact ⟨_, h, .refl⟩
   | leftExit execution previous ih =>

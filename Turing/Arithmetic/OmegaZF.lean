@@ -8,7 +8,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type} {E : V → V → Prop}
+variable {V : Type u} {E : V → V → Prop}
 
 instance : GuardedArithmeticBase E (ZFModel E) where
   operations h inhabited := h.operations (fun _ => Classical.choice inhabited)

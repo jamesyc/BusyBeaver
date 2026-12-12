@@ -164,8 +164,10 @@ def Derives (T : Theory) (p : Formula) : Prop :=
 
 def Consistent (T : Theory) : Prop := ¬T.Derives .bot
 
-/-- Satisfaction by an unbundled membership structure, including an empty carrier. -/
-def Models {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
+/-- Validity under every total variable assignment. This formula-level predicate is
+vacuous on an empty carrier: use `SentenceTheory.Models` for closed sentences on
+possibly empty structures, or `Theory.Model` for an inhabited model. -/
+def AssignmentValid {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
   ∀ p, T p → ∀ s : Nat → V, eval E p s
 
 end Theory

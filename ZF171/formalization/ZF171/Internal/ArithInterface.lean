@@ -4,21 +4,23 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Cryptids.Zf173.Core.ArithInterface
+public import Turing.Arithmetic.Model.BinaryHistory
+public import Turing.Arithmetic.Model.Curried
+public import Turing.RegisterMachine.ModelArithmetic
 public import ZF171.VM.TreeData
 
 @[expose] public section
 
-namespace ZfcIndependentTm.Sigma1
+namespace ZF171.Internal
 
 open ZF171.VM.TreeData
 
 open FirstOrder.Language
-open ZfcIndependentTm.VMCorrectness
+open Turing.RegisterMachine Turing.Arithmetic.Model
 
-/-- Initial canonical `ArithRMState` of `logicalRegisterProgram` inside `A`. -/
+/-- Initial canonical `ArithRMState` of `nativeLogicalRegisterProgram` inside `A`. -/
 def arithRecordCanonicalState (A : Type) [L_arith.Structure A] :
     ArithRMState A registerCount registerProgramSize :=
   ArithRMState.ofNat A ⟨21, fun r => if r.val = 0 then 2 else 0⟩
 
-end ZfcIndependentTm.Sigma1
+end ZF171.Internal

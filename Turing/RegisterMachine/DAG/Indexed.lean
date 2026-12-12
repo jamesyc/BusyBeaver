@@ -290,19 +290,40 @@ theorem instruction?_eq_unfoldTree {Reg : Type u} (cache : graph.CheckedCounts) 
   simp only [locate_eq_unfoldTree]
   exact resolveBind_size _ _ sizes _ _ _
 
-/-- Branches always have the right cached counts. Leaf primitive validity
-suffices to validate the entire unfolding. -/
-theorem unfold_wellFormed
-    (valid : ∀ index op, graph.node index = .leaf op → ProgramTree.primValid op = true)
-    (index : Fin count) : (graph.unfoldTree index).wellFormed = true := by
+/-- DAG unfolding always computes valid cached counts. Control targets are
+checked by the shared resolver, including the meaningful zero-depth forms. -/
+theorem unfold_wellFormed (index : Fin count) : (graph.unfoldTree index).wellFormed = true := by
   rw [unfoldTree]
   cases h : graph.node index with
-  | leaf op => exact valid index op h
+  | leaf op => rfl
   | branch left right =>
-    simp only [ProgramTree.branch_wellFormed, unfold_wellFormed valid (earlier index left),
-      unfold_wellFormed valid (earlier index right), Bool.and_self]
+    simp only [ProgramTree.branch_wellFormed, unfold_wellFormed (earlier index left),
+      unfold_wellFormed (earlier index right), Bool.and_self]
 termination_by index.val
 decreasing_by all_goals first | exact left.isLt | exact right.isLt
+
+private theorem isSome_eq_of_heq {F : Nat → Type u} {left right : Nat}
+    (sizes : left = right) {a : Option (F left)} {b : Option (F right)}
+    (same : HEq a b) : a.isSome = b.isSome := by
+  cases sizes
+  cases eq_of_heq same
+  rfl
+
+/-- A checked DAG and its tree representation enforce the same resolution
+contract. This proof does not run the unfolded tree's checker. -/
+theorem CheckedProgram.unfold_resolved {cache : graph.CheckedCounts} {index : Fin count}
+    (checked : graph.CheckedProgram cache index (id : Fin R → Fin R)) :
+    (graph.unfoldTree index).resolutionError? = none := by
+  apply ((graph.unfoldTree index).resolutionError?_eq_none_iff (fun _ => true)).mpr
+  refine ⟨graph.unfold_wellFormed index, ?_⟩
+  intro pc _
+  have sizes : cache.atNode index = (graph.unfoldTree index).size :=
+    (cache.eq_leafCount graph index).trans (graph.unfold_size index).symm
+  have fits : pc.val < cache.atNode index := by rw [sizes]; exact pc.isLt
+  have same := isSome_eq_of_heq (F := fun n => Instruction (Fin R) (Fin n)) sizes
+    (graph.instruction?_eq_unfoldTree cache index id pc.val)
+  rw [← same]
+  exact checked.resolves ⟨pc.val, fits⟩
 
 end IndexedDAG
 end Turing.RegisterMachine

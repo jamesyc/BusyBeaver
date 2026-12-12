@@ -49,9 +49,6 @@ def nand (r s : ClassRelation E G) : ClassRelation E G :=
 def product (r s : ClassRelation E G) : ClassRelation E G :=
   ⟨fun x y => ∃ z, r.holds x z ∧ s.holds z y,r.definable.product s.definable⟩
 
-def formulaArguments (a b : Argument V) (i : Nat) : Argument V :=
-  if i = 0 then a else b
-
 noncomputable def formula (r : ClassRelation E G) : Formula V :=
   Classical.choose r.definable
 
@@ -63,17 +60,17 @@ theorem formula_eval (r : ClassRelation E G) (env : Nat → V) :
   (Classical.choose_spec r.definable).2 env
 
 noncomputable def reference (r : ClassRelation E G) (a b : Argument V) : Formula V :=
-  r.formula.substitute (formulaArguments a b)
+  r.formula.substitute (binaryArguments a b)
 
 theorem reference_bound (r : ClassRelation E G) {a b : Argument V} {n : Nat}
     (ha : a.bound n) (hb : b.bound n) : Bound (r.reference a b) n :=
   substitute_bound r.formula r.formula_scope fun i _ => by
-    simp only [formulaArguments]
+    simp only [binaryArguments]
     split <;> assumption
 
 theorem reference_eval (r : ClassRelation E G) (a b : Argument V) (env : Nat → V) :
     eval E G id (r.reference a b) env ↔ r.holds (a.value id env) (b.value id env) :=
-  (eval_substitute E G id r.formula (formulaArguments a b) env).trans (r.formula_eval _)
+  (eval_substitute E G id r.formula (binaryArguments a b) env).trans (r.formula_eval _)
 
 def algebra (E G : V → V → Prop) : Algebra (ClassRelation E G) where
   constant

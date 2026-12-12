@@ -1,31 +1,26 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.RecordDAGExecution
-public import Cryptids.Zf173.Core.CProofArith
+public import Turing.Calculus.CGB2.BeforeAX.Internal.Completeness
 
 /-! Arithmetic execution of ZF171 enumerator fragments. -/
 
 @[expose] public section
 
-namespace ZfcIndependentTm.Sigma1
+namespace ZF171.Internal
+open Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
 open Turing.Calculus.CGB2
 
 open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
-open ZF171.Interop.RegisterMachine (treeProgram)
-
 
 open _root_.FirstOrder _root_.FirstOrder.Language
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
-open ZF171.Verification
-open ZF171.Interop.RegisterMachine.DAG
 
 section RecordDAGA
-
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
@@ -42,13 +37,13 @@ theorem packFinA_mkRegsA (np t w a d h s1 s2 pl : A) :
 omit hPA in
 def SubReachesRegsA (A : Type) [L_arith.Structure A] (k₀ tgt : Fin registerDAG.size)
     (r₀ r₁ : Fin registerCount → A) : Prop :=
-  ArithRMReachesExistsCode A (treeProgram registerDAG)
+  ArithRMReachesExistsCode A ((registerDAG.programWithFallback id (fun _ => .halt)))
     (cPairA A (ofNatA A k₀.val) (packFinA A r₀))
     (cPairA A (ofNatA A tgt.val) (packFinA A r₁))
 
 theorem subReachesRegsA_iff {k₀ tgt : Fin registerDAG.size} {r₀ r₁ : Fin registerCount → A} :
     SubReachesRegsA A k₀ tgt r₀ r₁ ↔
-      ∃ len a b : A, ArithRMReaches A (treeProgram registerDAG) len a b ⟨k₀, r₀⟩ ⟨tgt, r₁⟩ := by
+      ∃ len a b : A, ArithRMReaches A ((registerDAG.programWithFallback id (fun _ => .halt))) len a b ⟨k₀, r₀⟩ ⟨tgt, r₁⟩ := by
   constructor
   · rintro ⟨s₁, s₂, len, a, b, h1, h2, hreach⟩
     have hs1 : s₁ = ⟨k₀, r₀⟩ := pa_encodeRMState_inj hPA h1.symm
@@ -63,7 +58,7 @@ theorem subReachesRegsA_trans {k₀ k₁ k₂ : Fin registerDAG.size} {r₀ r₁
     SubReachesRegsA A k₀ k₂ r₀ r₂ := by
   rcases (subReachesRegsA_iff hPA).mp h1 with ⟨len1, a1, b1, hr1⟩
   rcases (subReachesRegsA_iff hPA).mp h2 with ⟨len2, a2, b2, hr2⟩
-  rcases arithRMReaches_trans hPA (treeProgram registerDAG) hr1 hr2 with ⟨a, b, hr⟩
+  rcases arithRMReaches_trans hPA ((registerDAG.programWithFallback id (fun _ => .halt))) hr1 hr2 with ⟨a, b, hr⟩
   exact (subReachesRegsA_iff hPA).mpr ⟨addA A len1 len2, a, b, hr⟩
 
 theorem subReachesRegsA_of_subExecA {u : Turing.RegisterMachine.ProgramTree registerCount} {ex : ProgramTree.Exit}
@@ -108,7 +103,7 @@ private theorem pa_definable1_subReachesRegsA (k₀ tgt : Fin registerDAG.size)
             (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg6 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg7
               (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg8 (DefinableFun1.const (zeroA A)))))))))))
   refine Definable1.equiv (fun x => ?_)
-    (Definable1.comp2 (pa_definable2_arithRMReachesExists hPA (treeProgram registerDAG)) hmc0 hmc1)
+    (Definable1.comp2 (pa_definable2_arithRMReachesExists hPA ((registerDAG.programWithFallback id (fun _ => .halt)))) hmc0 hmc1)
   simp only [SubReachesRegsA, packFinA_mkRegsA]
 
 omit hPA in
@@ -200,7 +195,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (DefinableFun1.const a)
         (DefinableFun1.const d) (DefinableFun1.const (zeroA A)) (DefinableFun1.const (zeroA A))
         (DefinableFun1.const s2) (DefinableFun1.const pl)
-    refine (pa_induction hPA hP ?_ ?_) n
+    refine (Definable1.induction hPA hP ?_ ?_) n
     · exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
     · intro m ih
@@ -237,7 +232,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (DefinableFun1.const a)
         (DefinableFun1.const d) (DefinableFun1.const (zeroA A)) (DefinableFun1.const d1)
         (DefinableFun1.const s2) (DefinableFun1.const pl)
-    refine (pa_induction hPA hP ?_ ?_) n
+    refine (Definable1.induction hPA hP ?_ ?_) n
     · rw [pa_zero_add hPA]
       exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
@@ -280,7 +275,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (DefinableFun1.const a)
         (DefinableFun1.const d) (DefinableFun1.const d1) (DefinableFun1.const (zeroA A))
         (DefinableFun1.const s2) (DefinableFun1.const pl)
-    refine (pa_induction hPA hP ?_ ?_) n
+    refine (Definable1.induction hPA hP ?_ ?_) n
     · rw [pa_zero_add hPA]
       have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A d1) (zeroA A) s2 pl) .norm
           (ZF171.VM.registers np t w a d d1 (zeroA A) s2 pl) := by
@@ -339,7 +334,7 @@ private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
         (DefinableFun1.const a)
       (DefinableFun1.const d) (DefinableFun1.const (zeroA A)) (DefinableFun1.const s1)
       (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) h
+  refine (Definable1.induction hPA hP ?_ ?_) h
   · exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih
@@ -376,7 +371,7 @@ private theorem registerNode_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
         (DefinableFun1.const a)
       (DefinableFun1.const d) (DefinableFun1.const (zeroA A)) (DefinableFun1.const (zeroA A))
       (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s1 h
+  refine (Definable1.induction hPA hP ?_ ?_) s1 h
   · intro h_curr
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqBrk hPA (by decide) (registerNode_9_runsA hPA np t w a d (zeroA A) s2 pl h_curr)
@@ -447,9 +442,9 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
       (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s2 s1
+  refine (Definable1.induction hPA hP ?_ ?_) s2 s1
   · intro s1'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
@@ -472,7 +467,7 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_18 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
@@ -493,9 +488,9 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const s1) (DefinableFun1.const (zeroA A)) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s2 w
+  refine (Definable1.induction hPA hP ?_ ?_) s2 w
   · intro w'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih w'
@@ -518,7 +513,7 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_24 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A w')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
@@ -540,9 +535,9 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
       (DefinableFun1.const d)
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s1 h
+  refine (Definable1.induction hPA hP ?_ ?_) s1 h
   · intro h'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih h'
@@ -565,7 +560,7 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_27 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A h')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 -- Cantor unpairing `registerNode_23` (on `w`)
@@ -638,11 +633,11 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
       (pa_definableFun1_sub_f hPA hfc hfk) (pa_definableFun1_add_f hfs2 hfk)
         (DefinableFun1.const pl)
     exact pa_definable1_all' hPA (hle_def.imp hr)
-  have hmain := (pa_induction hPA hP ?_ ?_) k (cPairA A c s2)
+  have hmain := (Definable1.induction hPA hP ?_ ?_) k (cPairA A c s2)
   · simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at hmain
     exact hmain hle
   · intro cs _
-    rw [pa_sub_zero hPA, pa_add_zero hPA]
+    rw [pa_sub_zero hPA, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨2, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih cs hle'
@@ -652,7 +647,7 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
     · rw [hzc] at hlt_c; exact absurd hlt_c (pa_not_lt_zero hPA _)
     · have hle'' : leA A m c'' := by
         rcases hle' with ⟨d', hd'⟩
-        exact ⟨d', pa_succ_inj hPA (by rw [← pa_succ_add hPA, hd', hc''])⟩
+        exact ⟨d', (basicLaws_of_model hPA).succ_inj (by rw [← pa_succ_add hPA, hd', hc''])⟩
       have hdec2 :
         SubExecA A registerNode_14 (ZF171.VM.registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
           (ZF171.VM.registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
@@ -681,7 +676,7 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
           rw [pa_succ_add hPA, pa_add_sub_of_le hle'']
         exact pa_sub_eq_of_add_eq hPA hs1
       have hadd_eq : addA A (succA A (cSndA A cs)) m = addA A (cSndA A cs) (succA A m) := by
-        rw [pa_succ_add hPA, pa_add_succ hPA]
+        rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
       rw [hsub_eq, ← hadd_eq]
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
@@ -731,13 +726,13 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
       (DefinableFun1.const a) (DefinableFun1.const d_r) (DefinableFun1.const h)
       (DefinableFun1.const r1) (DefinableFun1.const r2) (DefinableFun1.const pl)
     exact pa_definable1_all' hPA (h_next.imp h_cur)
-  have hmain := (pa_induction hPA hP ?_ ?_) c (cPairA A s2 k')
+  have hmain := (Definable1.induction hPA hP ?_ ?_) c (cPairA A s2 k')
   · simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at hmain
     exact hmain hnext'
   · intro u hnx
     have hadd_eq : addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1)) = succA A (cSndA A u) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     have hdec2 : SubExecA A registerNode_14
         (ZF171.VM.registers np t (addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1))) a d_r h (zeroA A)
           (cFstA A u) pl) .norm
@@ -748,8 +743,8 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t (cSndA A u) a d_r h (cFstA A u) pl
     have hsuc_eq : succA A (cFstA A u) = addA A (addA A (zeroA A) (cFstA A u)) (ofNatA A 1) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     rw [hsuc_eq] at h23
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -763,7 +758,7 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
   · intro m ih u hnx
     have hadd_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
         succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))) := by
-      rw [pa_succ_add hPA, pa_add_succ hPA]
+      rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
     have hdec2 : SubExecA A registerNode_14
         (ZF171.VM.registers np t (addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1))) a d_r h (succA A m)
           (cFstA A u) pl) .norm
@@ -786,7 +781,7 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     let u' := cPairA A (succA A (cFstA A u)) (cSndA A u)
     have hcs' : addA A m (succA A (cFstA A u)) = addA A (succA A m) (cFstA A u) := by
-      rw [pa_add_succ hPA, pa_succ_add hPA]
+      rw [(basicLaws_of_model hPA).add_succ, pa_succ_add hPA]
     have ih' := ih u' (by
       simp only [u', cFstA, cSndA, pa_cUnpair_cPair hPA] at hnx hcs' ⊢
       rw [hcs']
@@ -825,11 +820,11 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
       (DefinableFun1.const a) (DefinableFun1.const d_r) (DefinableFun1.const h)
       (DefinableFun1.const x) (DefinableFun1.const y) (DefinableFun1.const pl)
     exact pa_definable1_all' hPA (heq.imp hr)
-  have hmain := (pa_induction hPA hP ?_ ?_) (addA A x y) (zeroA A) (pa_zero_add hPA _)
+  have hmain := (Definable1.induction hPA hP ?_ ?_) (addA A x y) (zeroA A) (pa_zero_add hPA _)
   · simpa [pa_tri_zero hPA, pa_sub_zero hPA, hxy] using hmain
   · intro d hd
-    rw [pa_add_zero hPA] at hd
-    rw [hd, pa_sub_eq_of_add_eq hPA (pa_add_zero hPA (triA A (addA A x y))), pa_zero_add hPA]
+    rw [(basicLaws_of_model hPA).add_zero] at hd
+    rw [hd, pa_sub_eq_of_add_eq hPA ((basicLaws_of_model hPA).add_zero (triA A (addA A x y))), pa_zero_add hPA]
     have hle : leA A y (addA A x y) := ⟨x, by rw [pa_add_comm hPA]⟩
     have h24le := registerNode_23_leA hPA np t a d_r h pl y (addA A x y) (zeroA A) hle
     have hsub_xy : subA A (addA A x y) y = x := pa_sub_eq_of_add_eq hPA (pa_add_comm hPA y x)
@@ -837,7 +832,7 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
     exact subReachesRegsA_of_subExecA hPA h24le hsub hloc htgt
   · intro m ih d hd
     have hd_succ : addA A (succA A d) m = addA A x y := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hd
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hd
     have hle_succ : leA A (succA A d) (addA A x y) := ⟨m, hd_succ⟩
     have htri_le : leA A (triA A (succA A d)) (triA A (addA A x y)) := pa_tri_mono hPA hle_succ
     let rem := subA A (triA A (addA A x y)) (triA A (succA A d))
@@ -849,15 +844,15 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
     have hk_eq : addA A (subA A (triA A (addA A x y)) (triA A d)) y =
         addA A (addA A rem y) (addA A d (ofNatA A 1)) := by
       have hsuc : succA A d = addA A d (ofNatA A 1) := by
-        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
+        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
       rw [hsub_d, hsuc, pa_add_assoc hPA, pa_add_comm hPA (addA A d (ofNatA A 1)) (addA A rem y)]
     have hih : SubReachesRegsA A k₀ tgt
         (ZF171.VM.registers np t (addA A rem y) a d_r h (addA A (addA A d (zeroA A)) (ofNatA A 1))
           (zeroA A) pl)
         (ZF171.VM.registers np t (zeroA A) a d_r h x y pl) := by
       have hs1 : addA A (addA A d (zeroA A)) (ofNatA A 1) = succA A d := by
-        rw [pa_add_zero hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-          pa_add_zero hPA]
+        rw [(basicLaws_of_model hPA).add_zero, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+          (basicLaws_of_model hPA).add_zero]
       rw [hs1]
       exact ih (succA A d) hd_succ
     rw [hk_eq]
@@ -948,9 +943,9 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const t) (DefinableFun1.const w)
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f hs1 hm) (pa_definableFun1_add_f hpl hm) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) np s1 s2
+  refine (Definable1.induction hPA hP ?_ ?_) np s1 s2
   · intro s1' s2'
-    rw [pa_add_zero hPA, pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨0, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1' s2'
@@ -981,7 +976,7 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_33 registerNode_35 3 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1') (succA A s2')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
@@ -1002,9 +997,9 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
       (DefinableFun1.const t) (DefinableFun1.const w) (DefinableFun1.const a)
       (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s1 np
+  refine (Definable1.induction hPA hP ?_ ?_) s1 np
   · intro np'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     have hinc0 : SubExecA A registerNode_37 (ZF171.VM.registers np' t w a d h (zeroA A) s2 pl) .norm
         (ZF171.VM.registers (succA A np') t w a d h (zeroA A) s2 pl) := by
       dsimp only [ZF171.VM.registers]
@@ -1033,7 +1028,7 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_37 registerNode_38 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A np')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 open Classical in
@@ -1054,8 +1049,8 @@ private theorem registerNode_41_runsA (np t w a d h pl : A) :
   · have hsub_one : subA A (succA A p) (ofNatA A 1) = p := by
       apply pa_sub_eq_of_add_eq hPA
       rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_comm hPA (succA A (zeroA A)) p,
-        pa_add_succ hPA, pa_add_zero hPA]
-    simp only [pa_succ_ne_zero hPA p, ↓reduceIte, hsub_one]
+        (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
+    simp only [(basicLaws_of_model hPA).succ_ne_zero p, ↓reduceIte, hsub_one]
     have hdec : SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) (succA A p)) .norm
         (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) p) := by
       dsimp only [ZF171.VM.registers]
@@ -1096,6 +1091,7 @@ private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
     (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
   exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
 
+set_option maxHeartbeats 500000 in
 private theorem registerNode_42_leA (np t w a d h : A) :
     ∀ k c s2 : A, leA A k c →
       SubExecA A registerNode_42 (ZF171.VM.registers np t w a d h c s2 k) .norm
@@ -1112,30 +1108,30 @@ private theorem registerNode_42_leA (np t w a d h : A) :
       (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
     have hfs2 : DefinableFun1 A (fun u => cSndA A (cSndA A u)) :=
       (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
-    exact (Definable1.le_funs hfk hfc).imp
-      (pa_definable1_subReachesRegsA hPA k₀ tgt
+    have reach := pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h) hfc hfs2 hfk
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
         (pa_definableFun1_sub_f hPA hfc hfk) (pa_definableFun1_add_f hfs2 hfk)
-        (DefinableFun1.const (zeroA A)))
-  have hmain := (pa_induction hPA hP ?_ ?_) k (cPairA A c s2)
+        (DefinableFun1.const (zeroA A))
+    exact (Definable1.le_funs hfk hfc).imp reach
+  have hmain := (Definable1.induction hPA hP ?_ ?_) k (cPairA A c s2)
   · have hk' : leA A k (cFstA A (cPairA A c s2)) := by
       simpa only [cFstA, cSndA, pa_cUnpair_cPair hPA] using hk
     simpa only [cFstA, cSndA, pa_cUnpair_cPair hPA] using hmain hk'
   · intro cs _
-    rw [pa_sub_zero hPA, pa_add_zero hPA]
+    rw [pa_sub_zero hPA, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (registerNode_42_zeroA hPA np t w a d h (cFstA A cs) (cSndA A cs)) hsub hloc htgt
   · intro m ih cs hm
     rcases pa_cases hPA (cFstA A cs) with hcz | ⟨c', hc'⟩
     · exfalso
       rw [hcz] at hm
-      exact pa_succ_ne_zero hPA m (pa_le_antisymm hPA hm (pa_zero_le hPA _))
+      exact (basicLaws_of_model hPA).succ_ne_zero m (pa_le_antisymm hPA hm (pa_zero_le hPA _))
     · have hm' : leA A m c' := by
         rcases hm with ⟨d', hd'⟩
-        exact ⟨d', pa_succ_inj hPA (by rw [← pa_succ_add hPA, hd', hc'])⟩
+        exact ⟨d', (basicLaws_of_model hPA).succ_inj (by rw [← pa_succ_add hPA, hd', hc'])⟩
       have ih' := ih (cPairA A c' (succA A (cSndA A cs)))
       simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at ih'
       have ih'' := ih' hm'
@@ -1151,7 +1147,7 @@ private theorem registerNode_42_leA (np t w a d h : A) :
           rw [pa_succ_add hPA, pa_add_sub_of_le hm']
         exact pa_sub_eq_of_add_eq hPA hs1
       have hadd_eq : addA A (succA A (cSndA A cs)) m = addA A (cSndA A cs) (succA A m) := by
-        rw [pa_succ_add hPA, pa_add_succ hPA]
+        rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
       rw [hsub_eq, ← hadd_eq]
       exact ih''
 
@@ -1210,7 +1206,7 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
         (DefinableFun1.const r1) (DefinableFun1.const r2) (DefinableFun1.const (zeroA A))
     exact h1.imp h2
-  have hrun := (pa_induction hPA hP ?_ ?_) c (cPairA A s2 k')
+  have hrun := (Definable1.induction hPA hP ?_ ?_) c (cPairA A s2 k')
   · have hnext'' : SubReachesRegsA A k₀ tgt
         (ZF171.VM.registers np t w a d h (addA A (addA A c (cFstA A (cPairA A s2 k'))) (ofNatA A 1))
           (zeroA A) (cSndA A (cPairA A s2 k')))
@@ -1219,11 +1215,11 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     simpa only [cFstA, cSndA, pa_cUnpair_cPair hPA] using hrun hnext''
   · intro u hu
     have h01 : addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1)) = succA A (cSndA A u) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     have h02 : addA A (addA A (zeroA A) (cFstA A u)) (ofNatA A 1) = succA A (cFstA A u) := by
-      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-        pa_add_zero hPA]
+      rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+        (basicLaws_of_model hPA).add_zero]
     rw [h01]
     rw [h02] at hu
     have hdec8 :
@@ -1245,10 +1241,10 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
   · intro m ih u hm_next
     have hk_eq : addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1)) =
         succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))) := by
-      rw [pa_succ_add hPA, pa_add_succ hPA]
+      rw [pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
     have hsum_eq : addA A (addA A (succA A m) (cFstA A u)) (ofNatA A 1) =
         addA A (addA A m (succA A (cFstA A u))) (ofNatA A 1) := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]
     rw [hk_eq]
     rw [hsum_eq] at hm_next
     refine registerNode_42_step_succA hPA np t w a d h m (cFstA A u)
@@ -1292,11 +1288,11 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const x) (DefinableFun1.const y) (DefinableFun1.const (zeroA A))
     exact heq.imp hr
-  have hmain := (pa_induction hPA hP ?_ ?_) (addA A x y) (zeroA A) (pa_zero_add hPA _)
+  have hmain := (Definable1.induction hPA hP ?_ ?_) (addA A x y) (zeroA A) (pa_zero_add hPA _)
   · simpa [pa_tri_zero hPA, pa_sub_zero hPA, hxy] using hmain
   · intro d_loop hd
-    rw [pa_add_zero hPA] at hd
-    rw [hd, pa_sub_eq_of_add_eq hPA (pa_add_zero hPA (triA A (addA A x y))), pa_zero_add hPA]
+    rw [(basicLaws_of_model hPA).add_zero] at hd
+    rw [hd, pa_sub_eq_of_add_eq hPA ((basicLaws_of_model hPA).add_zero (triA A (addA A x y))), pa_zero_add hPA]
     have hle : leA A y (addA A x y) := ⟨x, by rw [pa_add_comm hPA]⟩
     have h43le := registerNode_42_leA hPA np t w a d h y (addA A x y) (zeroA A) hle
     have hsub_xy : subA A (addA A x y) y = x := pa_sub_eq_of_add_eq hPA (pa_add_comm hPA y x)
@@ -1304,7 +1300,7 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
     exact subReachesRegsA_of_subExecA hPA h43le hsub hloc htgt
   · intro m ih d_loop hd
     have hd_succ : addA A (succA A d_loop) m = addA A x y := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hd
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hd
     have hle_succ : leA A (succA A d_loop) (addA A x y) := ⟨m, hd_succ⟩
     have htri_le : leA A (triA A (succA A d_loop)) (triA A (addA A x y)) := pa_tri_mono hPA hle_succ
     let rem := subA A (triA A (addA A x y)) (triA A (succA A d_loop))
@@ -1316,7 +1312,7 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
     have hk_eq : addA A (subA A (triA A (addA A x y)) (triA A d_loop)) y =
         addA A (addA A rem y) (addA A d_loop (ofNatA A 1)) := by
       have hsuc : succA A d_loop = addA A d_loop (ofNatA A 1) := by
-        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
+        rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
       rw [hsub_d, hsuc, pa_add_assoc hPA,
         pa_add_comm hPA (addA A d_loop (ofNatA A 1)) (addA A rem y)]
     have hih : SubReachesRegsA A k₀ tgt
@@ -1324,8 +1320,8 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
           (addA A rem y))
         (ZF171.VM.registers np t w a d h x y (zeroA A)) := by
       have hs1 : addA A (addA A d_loop (zeroA A)) (ofNatA A 1) = succA A d_loop := by
-        rw [pa_add_zero hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
-          pa_add_zero hPA]
+        rw [(basicLaws_of_model hPA).add_zero, show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ,
+          (basicLaws_of_model hPA).add_zero]
       rw [hs1]
       exact ih (succA A d_loop) hd_succ
     rw [hk_eq]
@@ -1349,9 +1345,9 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const s1) (DefinableFun1.const (zeroA A))
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
-  refine (pa_induction hPA hP ?_ ?_) s2 pl
+  refine (Definable1.induction hPA hP ?_ ?_) s2 pl
   · intro pl'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih pl'
@@ -1374,7 +1370,7 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_17 registerNode_43 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A pl')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_45_runsA (np t w a d h pl : A) :
@@ -1402,9 +1398,9 @@ private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s1 a
+  refine (Definable1.induction hPA hP ?_ ?_) s1 a
   · intro a'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih a'
@@ -1427,7 +1423,7 @@ private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_46 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A a')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 open Classical in
@@ -1447,12 +1443,12 @@ theorem registerNode_49_runsA (np t w d h pl : A) :
     simp only [code, np', ↓reduceIte, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
     exact subExecA_nodeSeqNorm hPA h42
       (subExecA_nodeSeqNorm hPA (subExecA_nodeSeqNorm hPA h43 h45) h48)
-  · simp only [pa_succ_ne_zero hPA p, ↓reduceIte] at h42
+  · simp only [(basicLaws_of_model hPA).succ_ne_zero p, ↓reduceIte] at h42
     let k := subA A (succA A p) (ofNatA A 1)
     have h46 := registerNode_45_runsA hPA np t w (zeroA A) d h k
     have h48 := registerNode_47_runsA hPA np t w d h (zeroA A) (sndC A k) (zeroA A) (fstC A k)
     rw [pa_zero_add hPA] at h48
-    simp only [code, np', pa_succ_ne_zero hPA p, ↓reduceIte]
+    simp only [code, np', (basicLaws_of_model hPA).succ_ne_zero p, ↓reduceIte]
     exact subExecA_nodeSeqNorm hPA h42 (subExecA_nodeSeqNorm hPA h46 h48)
 
 -- `registerNode_51 .. registerNode_59`: `PAIR_CORE_5` (`decCont1`-based Cantor pairing) & `p0`
@@ -1473,9 +1469,9 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) w s1
+  refine (Definable1.induction hPA hP ?_ ?_) w s1
   · intro s1'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨2, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
@@ -1498,7 +1494,7 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_14 registerNode_18 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_54_runsA (np w a d h s2 pl : A) :
@@ -1518,9 +1514,9 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) t s1
+  refine (Definable1.induction hPA hP ?_ ?_) t s1
   · intro s1'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨1, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
@@ -1543,7 +1539,7 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_53 registerNode_18 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_56_step_succA (np t w ar d h c s2 pl : A) :
@@ -1556,7 +1552,7 @@ private theorem registerNode_56_zero_zeroA (np w ar d h k pl : A) :
     SubExecA A registerNode_56 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) (.contBrk 1)
       (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) := by
   have h54 := registerNode_54_runsA hPA np w ar d h k pl (zeroA A) (zeroA A)
-  rw [pa_add_zero hPA] at h54
+  rw [(basicLaws_of_model hPA).add_zero] at h54
   have h55 : SubExecA A registerNode_55 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) .norm
       (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) :=
     subExecA_nodeSeqNorm hPA (registerNode_16_zeroA hPA np (zeroA A) w ar d h k pl) h54
@@ -1607,9 +1603,9 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
       (DefinableFun1.const ar) (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const r_s2) (DefinableFun1.const pl)
     exact heq.imp (hr1.imp hr2)
-  refine (pa_induction hPA hP ?_ ?_) c t_c k_c hsum hnext
+  refine (Definable1.induction hPA hP ?_ ?_) c t_c k_c hsum hnext
   · intro t' k' htc hnx
-    rw [pa_add_zero hPA] at htc hnx
+    rw [(basicLaws_of_model hPA).add_zero] at htc hnx
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w ar d h (zeroA A) k' pl) .norm
         (ZF171.VM.registers np (succA A t') w ar d h (zeroA A) k' pl) := by
       dsimp only [ZF171.VM.registers]
@@ -1658,11 +1654,11 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
       (ProgramTree.subtree_append_node registerDAG registerNode_52 registerNode_56 6 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have htc' : addA A (succA A t') c' = succA A m := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact htc
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact htc
     have hnx' : SubReachesRegsA A k₀ tgt
         (ZF171.VM.registers np (zeroA A) w ar d h m (succA A (addA A (succA A k') c')) pl)
         (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
-      rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hnx
+      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hnx
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 (ihc (succA A t')
       (succA A k') htc' hnx'))
 
@@ -1700,7 +1696,7 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
       (DefinableFun1.const ar) (DefinableFun1.const d) (DefinableFun1.const h)
       (DefinableFun1.const (zeroA A)) (pa_definableFun1_add_f hfk hpc) (DefinableFun1.const pl)
     exact heq.imp hr
-  refine (pa_induction hPA hP ?_ ?_) (addA A t s1) t s1 k rfl
+  refine (Definable1.induction hPA hP ?_ ?_) (addA A t s1) t s1 k rfl
   · intro t0 s10 k0 h0
     rcases (pa_add_eq_zero_iff hPA).mp h0 with ⟨rfl, rfl⟩
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
@@ -1720,8 +1716,8 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
       exact subExecA_decCont1_succ hPA rfl
     have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
       change cPairA A (zeroA A) (zeroA A) = zeroA A
-      simp [cPairA, pa_add_zero hPA, pa_tri_zero hPA]
-    rw [hcp0, pa_add_zero hPA]
+      simp [cPairA, (basicLaws_of_model hPA).add_zero, pa_tri_zero hPA]
+    rw [hcp0, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrk1 hPA hinc1
         (subExecA_nodeSeqContLoop hPA h55 hdec6 (registerNode_56_zero_zeroA hPA np w ar d h k0 pl)))
@@ -1732,11 +1728,11 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
         addA A k0 (pairC A t0 s10) := by
       change addA A (succA A (addA A k0 s10)) (addA A (triA A (addA A m (zeroA A))) m) =
         addA A k0 (addA A (triA A (addA A s10 t0)) s10)
-      rw [pa_add_zero hPA, pa_add_comm hPA s10 t0, hsum, pa_tri_succ hPA]
+      rw [(basicLaws_of_model hPA).add_zero, pa_add_comm hPA s10 t0, hsum, pa_tri_succ hPA]
       calc addA A (succA A (addA A k0 s10)) (addA A (triA A m) m)
           = succA A (addA A (addA A k0 s10) (addA A (triA A m) m)) := pa_succ_add hPA _ _
-        _ = addA A (addA A k0 s10) (succA A (addA A (triA A m) m)) := (pa_add_succ hPA _ _).symm
-        _ = addA A (addA A k0 s10) (addA A (triA A m) (succA A m)) := by rw [← pa_add_succ hPA]
+        _ = addA A (addA A k0 s10) (succA A (addA A (triA A m) m)) := ((basicLaws_of_model hPA).add_succ _ _).symm
+        _ = addA A (addA A k0 s10) (addA A (triA A m) (succA A m)) := by rw [← (basicLaws_of_model hPA).add_succ]
         _ = addA A k0 (addA A s10 (addA A (triA A m) (succA A m))) := pa_add_assoc hPA _ _ _
         _ = addA A k0 (addA A (addA A (triA A m) (succA A m)) s10) := by
             rw [pa_add_comm hPA s10 _]
@@ -1773,9 +1769,9 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
       (DefinableFun1.const np) (pa_definableFun1_add_f ht hm) (DefinableFun1.const w)
       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const (zeroA A))
       (pa_definableFun1_add_f hs1 hm) (DefinableFun1.const (zeroA A)) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) h t s1
+  refine (Definable1.induction hPA hP ?_ ?_) h t s1
   · intro t' s1'
-    rw [pa_add_zero hPA, pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
@@ -1806,7 +1802,7 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_60 3 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_62_runsA (np t w a d h s1 pl : A) :
@@ -1846,9 +1842,9 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
       (DefinableFun1.const np) (pa_definableFun1_add_f ht hm) (DefinableFun1.const w)
       (DefinableFun1.const a) (DefinableFun1.const (zeroA A)) (DefinableFun1.const h)
       (pa_definableFun1_add_f hs1 hm) (DefinableFun1.const (zeroA A)) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) d t s1
+  refine (Definable1.induction hPA hP ?_ ?_) d t s1
   · intro t' s1'
-    rw [pa_add_zero hPA, pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨4, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
@@ -1879,7 +1875,7 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_60 3 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
@@ -1900,9 +1896,9 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const h) (DefinableFun1.const (zeroA A)) (DefinableFun1.const s2)
       (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) s1 d
+  refine (Definable1.induction hPA hP ?_ ?_) s1 d
   · intro d'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih d'
@@ -1925,7 +1921,7 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_1 registerNode_66 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A d')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_69_runsA (np t w a d h pl : A) :
@@ -1964,10 +1960,10 @@ private theorem registerNode_71_runsA (np w a d h s2 pl : A) (t : A) :
     SubExecA A registerNode_52 (ZF171.VM.registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
       (ZF171.VM.registers np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
     have hs4 : succA A (succA A (succA A (succA A t))) = addA A t (ofNatA A 4) := by
-      rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA,
-        show ofNatA A 3 = succA A (ofNatA A 2) from rfl, pa_add_succ hPA,
-        show ofNatA A 2 = succA A (ofNatA A 1) from rfl, pa_add_succ hPA,
-        show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
+      rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 3 = succA A (ofNatA A 2) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 2 = succA A (ofNatA A 1) from rfl, (basicLaws_of_model hPA).add_succ,
+        show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
     dsimp only [ZF171.VM.registers]
     rw [← hs4, ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
@@ -1996,10 +1992,10 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
       (DefinableFun1.const w) (DefinableFun1.const a) (DefinableFun1.const d)
       (DefinableFun1.const h) (DefinableFun1.const (zeroA A)) (DefinableFun1.const (zeroA A))
       (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) m t
+  refine (Definable1.induction hPA hP ?_ ?_) m t
   · intro t'
     have hm1 : mulA A (ofNatA A 4) (succA A (zeroA A)) = ofNatA A 4 := by
-      rw [pa_mul_succ hPA, pa_mul_zero hPA, pa_zero_add hPA]
+      rw [(basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_zero, pa_zero_add hPA]
     rw [hm1]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrkEsc hPA (registerNode_71_runsA hPA np w a d h (zeroA A) pl t')
@@ -2025,7 +2021,7 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
     have ih' := ih (addA A t' (ofNatA A 4))
     have hmul4 : addA A (addA A t' (ofNatA A 4)) (mulA A (ofNatA A 4) (succA A m')) =
         addA A t' (mulA A (ofNatA A 4) (succA A (succA A m'))) := by
-      rw [pa_mul_succ hPA (ofNatA A 4) (succA A m'), pa_add_assoc hPA,
+      rw [(basicLaws_of_model hPA).mul_succ (ofNatA A 4) (succA A m'), pa_add_assoc hPA,
         pa_add_comm hPA (ofNatA A 4) (mulA A (ofNatA A 4) (succA A m'))]
     rw [hmul4] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
@@ -2038,7 +2034,7 @@ theorem registerNode_75_runsA (np t w a d h pl : A) :
   have h73 := registerNode_73_runsA hPA np (sndC A w) a d h pl (pairC A t (fstC A w)) (zeroA A)
   simp only [pa_zero_add hPA] at h57 h73
   have hci : mulA A (ofNatA A 4) (succA A (pairC A t (fstC A w))) = cISwA A (fstC A w) t :=
-    pa_mul_succ hPA (ofNatA A 4) (pairC A t (fstC A w))
+    (basicLaws_of_model hPA).mul_succ (ofNatA A 4) (pairC A t (fstC A w))
   rw [hci] at h73
   have h74 : SubExecA A registerNode_74 (ZF171.VM.registers np t (sndC A w) a d h (fstC A w) (zeroA A) pl) .norm
       (ZF171.VM.registers np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) :=
@@ -2093,9 +2089,9 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
       (DefinableFun1.const np) (pa_definableFun1_add_f ht hm) (DefinableFun1.const w)
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f hs1 hm) (DefinableFun1.const (zeroA A)) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) a t s1
+  refine (Definable1.induction hPA hP ?_ ?_) a t s1
   · intro t' s1'
-    rw [pa_add_zero hPA, pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨3, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
@@ -2126,7 +2122,7 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_60 3 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A t') (succA A s1')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_83_runsA (np t w a d h pl : A) :
@@ -2163,9 +2159,9 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
       (DefinableFun1.const (zeroA A)) (DefinableFun1.const d) (DefinableFun1.const h)
       (pa_definableFun1_add_f hs1 hm) (pa_definableFun1_add_f hs2 hm) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) a s1 s2
+  refine (Definable1.induction hPA hP ?_ ?_) a s1 s2
   · intro s1' s2'
-    rw [pa_add_zero hPA, pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨3, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1' s2'
@@ -2196,7 +2192,7 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_50 registerNode_140 3 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A s1') (succA A s2')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 open Classical in
@@ -2232,9 +2228,9 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
       (DefinableFun1.const a) (DefinableFun1.const (zeroA A))
       (pa_definableFun1_add_f (pa_definableFun1_cSnd hPA) (pa_definableFun1_cFst hPA))
       (DefinableFun1.const s1) (DefinableFun1.const s2) (DefinableFun1.const pl)
-  refine (pa_induction hPA hP ?_ ?_) d h
+  refine (Definable1.induction hPA hP ?_ ?_) d h
   · intro h'
-    rw [pa_add_zero hPA]
+    rw [(basicLaws_of_model hPA).add_zero]
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨4, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih h'
@@ -2257,7 +2253,7 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_64 registerNode_27 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     have ih' := ih (succA A h')
-    rw [pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+    rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ] at ih'
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 open Classical in
@@ -2290,4 +2286,4 @@ theorem registerNode_148_runsA (np t w d h a pl : A) :
 
 end RecordDAGA
 
-end ZfcIndependentTm.Sigma1
+end ZF171.Internal

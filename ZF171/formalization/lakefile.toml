@@ -7,14 +7,6 @@ defaultTargets = ["ZF171", "Challenge", "Solution"]
 name = "Turing"
 path = "../.."
 
-[[require]]
-name = "Cryptids"
-path = "../../Vendor/CryptidsPort"
-
-[[require]]
-name = "TuringCryptids"
-path = "../../Vendor/CryptidsPort/Bridge"
-
 [[lean_lib]]
 name = "ZF171"
 

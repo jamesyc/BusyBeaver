@@ -10,8 +10,9 @@ of the source proof. The reserve remains fixed across all proof steps. -/
 namespace ZF171.CompactProof
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding ZF171.FFLArithmetic
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 open Turing.Halting
 open ZF171.FFLCompactCodes
 variable {A : Type} [ORingStructure A] [A↓[ℒₒᵣ] ⊧* 𝗣𝗔]

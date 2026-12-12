@@ -7,6 +7,6 @@ assert_not_imported Turing.Theory.I3.Model Turing.Theory.ZF.Axioms Turing.SetThe
 open Turing.Logic.Membership
 
 example (base : Theory) {V : Type u} (E : V → V → Prop) :
-    (Turing.SetTheory.Choice.Membership.withPointedDC base).Models E ↔
-      base.Models E ∧ ∀ env, eval E Turing.SetTheory.Choice.Membership.pointedDCAxiom env :=
-  Theory.models_adjoin_iff base Turing.SetTheory.Choice.Membership.pointedDCAxiom E
+    (Turing.SetTheory.Choice.Membership.withPointedDC base).AssignmentValid E ↔
+      base.AssignmentValid E ∧ ∀ env, eval E Turing.SetTheory.Choice.Membership.pointedDCAxiom env :=
+  Theory.assignmentValid_adjoin_iff base Turing.SetTheory.Choice.Membership.pointedDCAxiom E

@@ -13,26 +13,41 @@ namespace Turing.Logic.FirstOrder.Expanded
 open Turing.SquareRepresentation
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
-variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
+variable {V : Type u} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 
-/-- The natural numbers of an ordinary or expanded membership model. -/
-structure OmegaDomain (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) where
+/-- An internal omega object. Merely choosing its carrier does not require full
+schemas; arithmetic operations below use the full-language specialization. -/
+structure OmegaDomain {S R : (V → V → Prop) → Prop}
+    (L : Turing.SetTheory.Membership.ModelWithSchemas base E S R) (inhabited : Nonempty V) where
   omega : V
   specification : Turing.SetTheory.Arithmetic.Omega E omega
 
 namespace OmegaDomain
 
 /-- Construct the natural-number domain from the base's supplied existence capability. -/
-noncomputable def ofModel (L : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
+noncomputable def ofModel {S R : (V → V → Prop) → Prop}
+    (L : Turing.SetTheory.Membership.ModelWithSchemas base E S R) (inhabited : Nonempty V) :
     OmegaDomain L inhabited :=
   let omega := GuardedArithmeticBase.omega_exists L.ordinary inhabited
   ⟨Classical.choose omega, Classical.choose_spec omega⟩
 
+/-- The carrier depends on the chosen omega, independently of admitted schemas. -/
+def Points {S R : (V → V → Prop) → Prop} {L : Turing.SetTheory.Membership.ModelWithSchemas base E S R}
+    {inhabited : Nonempty V} (D : OmegaDomain L inhabited) := {x : V // E x D.omega}
+
+/-- Keep the same omega object when supplying the full schemas needed for the
+existing arithmetic construction. -/
+def withFullSchemas {S R : (V → V → Prop) → Prop} {L : Turing.SetTheory.Membership.ModelWithSchemas base E S R}
+    {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+    (separationIncluded : ∀ r, Binary E G r → S r)
+    (replacementIncluded : ∀ r, Binary E G r → R r) :
+    OmegaDomain (GuardedArithmeticModel.fullSchemas (G := G) L
+      separationIncluded replacementIncluded) inhabited :=
+  ⟨D.omega, D.specification⟩
+
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 
 local notation "K" => (L.squareContext inhabited)
-
-def Points := {x : V // E x D.omega}
 
 noncomputable instance : Zero D.Points := ⟨⟨(K).empty,(K).omega_zero D.specification⟩⟩
 

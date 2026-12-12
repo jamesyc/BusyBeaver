@@ -2,14 +2,14 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-  echo "Usage: bash Turing/export.sh {--library|--bridge|MACHINE} NEW_DIRECTORY" >&2
+  echo "Usage: bash Turing/export.sh {--library|MACHINE} NEW_DIRECTORY" >&2
   exit 2
 fi
 
 machine="$1"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 destination="$2"
-if [[ $machine != --library && $machine != --bridge && ( $machine == */* || ! -f "$repo/$machine/formalization/lakefile.toml" ) ]]; then
+if [[ $machine != --library && ( $machine == */* || ! -f "$repo/$machine/formalization/lakefile.toml" ) ]]; then
   echo "No machine formalization found for $machine" >&2
   exit 2
 fi
@@ -22,12 +22,8 @@ fi
 # of Turing. Take the snapshot before creating the destination to avoid recursion.
 sources=(LICENSE lakefile.toml lake-manifest.json lean-toolchain Turing Vendor
   .github/ci .github/audit .github/tests .github/benchmarks)
-manifest="$repo/lake-manifest.json"
-if [[ $machine == --bridge ]]; then
-  manifest="$repo/Vendor/CryptidsPort/Bridge/lake-manifest.json"
-elif [[ $machine != --library ]]; then
+if [[ $machine != --library ]]; then
   sources+=("$machine/README.md" "$machine/formalization")
-  manifest="$repo/$machine/formalization/lake-manifest.json"
   for directory in data docs licenses paper provenance scripts; do
     if [[ -d "$repo/$machine/$directory" ]]; then
       sources+=("$machine/$directory")
@@ -43,28 +39,8 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-vendor_excludes=()
-dependencies=$(python3 - "$manifest" <<'PYTHON'
-import json
-from pathlib import Path
-import sys
-
-manifest = json.loads(Path(sys.argv[1]).read_text())
-# The selected package may itself be the optional bridge. A manifest lists
-# dependencies separately from its own name.
-print(manifest["name"])
-for package in manifest["packages"]:
-    print(package["name"])
-PYTHON
-)
-if ! grep -Fxq Cryptids <<< "$dependencies"; then
-  vendor_excludes+=(--exclude=Vendor/Cryptids --exclude=Vendor/CryptidsPort
-    --exclude=.github/tests/Bridge)
-elif ! grep -Fxq TuringCryptids <<< "$dependencies"; then
-  vendor_excludes+=(--exclude=Vendor/CryptidsPort/Bridge)
-fi
 # The publication planner and its routing tests require the full machine inventory.
-COPYFILE_DISABLE=1 tar --no-xattrs -cf "$archive" -C "$repo" ${vendor_excludes[@]+"${vendor_excludes[@]}"} \
+COPYFILE_DISABLE=1 tar --no-xattrs -cf "$archive" -C "$repo" \
   --exclude=.github/ci/publication.py --exclude=.github/ci/tests/test_ci.py --exclude=.github/ci/tests/test_distribution.py \
   --exclude=.git --exclude=.lake --exclude=__pycache__ --exclude=.DS_Store \
   --exclude='*.olean' --exclude='*.olean.*' --exclude='*.ilean' --exclude='*.trace' \
@@ -74,9 +50,6 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf "$archive" -C "$repo" ${vendor_excludes[@
 destination="${destination%/}"
 stage=$(mktemp -d -- "$(dirname -- "$destination")/.turing-export.XXXXXXXX")
 tar -xf "$archive" -C "$stage"
-if grep -Fxq Cryptids <<< "$dependencies"; then
-  python3 "$stage/Vendor/CryptidsPort/prepare.py"
-fi
 if [[ $OSTYPE == darwin* ]]; then
   # BSD mv lacks the no-target-directory option. Never nest a staged export.
   python3 - "$stage" "$destination" <<'PYTHON'

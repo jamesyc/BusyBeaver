@@ -1,14 +1,14 @@
 module
-public import Cryptids.Semantics.PA.Zf173.InternalCGB2Compile
-import all Cryptids.Semantics.PA.Zf173.InternalCGB2Compile
+public import Turing.Theory.ZF.ORear.Internal.CGB2Compile
 
 /-! Structural rules for the well-founded interpretation of an arbitrary
 internally coded named formula. Each free variable has its own domain
 hypothesis. These rules operate in arbitrary models of first-order PA. -/
 @[expose] public section
 namespace ZF171.CompactProof
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 variable {M : Type} [PAStructure M] [PAModel M]
 
 /-- A proof of the relativized formula from the well-foundedness hypotheses

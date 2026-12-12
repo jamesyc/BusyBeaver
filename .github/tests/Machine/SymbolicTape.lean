@@ -3,7 +3,7 @@ import Turing.Machine.Tape.SymbolicRun
 import Turing.Machine.Tape.ModelReplay
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Zf173.Core.TuringMachine I3_276.Literal
+assert_not_imported I3_276.Literal
 
 open Turing.Machine.Packed Turing.Machine.Tape Turing.ArithmeticMachine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

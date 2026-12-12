@@ -4,8 +4,9 @@ public import ZF171.Calibration.Hull
 public import Turing.Calculus.SevenHead.Generic.Logic
 @[expose] public section
 namespace ZF171.Calibration
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 open Turing.Calculus.SevenHead.Generic
 variable {M : Type} [PAStructure M] [PAModel M]
 local notation "N" => PAM M
@@ -43,7 +44,7 @@ structure Expression (K : N) where
   correct : Der 0 (fIffA (relKA K (D.decode raw)) normalized)
 
 noncomputable def atom (K : N) (v : V) : D.Expression K :=
-  ⟨v,_,ndProvA_iffRefl _ _⟩
+  ⟨v,_,ndProvA_iffRefl _ _ _⟩
 
 private theorem relMemCode (K x y : N) :
     relKA K (CraigHeads.memCode x y) = CraigHeads.memCode x y := by
@@ -55,14 +56,14 @@ noncomputable def terms (K : N) : Codes (D.Expression K) where
     ndProvA_iffTrans (D.imp_congr K a.raw b.raw) (ndProvA_impCongr a.correct b.correct)⟩
   all a b := ⟨ops.all a.raw b.raw, Hull.qall K (D.label a.raw) b.normalized, by
     rw [D.all_eq,relKA_all]
-    exact ndProvA_allCongr (ctxFreshA_zero _) (ndProvA_impCongr (ndProvA_iffRefl _ _) b.correct)⟩
+    exact ndProvA_allCongr (ctxFreshA_zero _) (ndProvA_impCongr (ndProvA_iffRefl _ _ _) b.correct)⟩
   mem a b := ⟨ops.mem a.raw b.raw, CraigHeads.memCode (D.label a.raw) (D.label b.raw), by
     rw [D.mem_eq,relMemCode]
-    exact ndProvA_iffRefl _ _⟩
+    exact ndProvA_iffRefl _ _ _⟩
   eq a b := ⟨ops.eq a.raw b.raw,fEqA (D.label a.raw) (D.label b.raw),by
     rw [D.eq_eq,relKA_eq]
-    exact ndProvA_iffRefl _ _⟩
-  bot := ⟨ops.bot,fBotA M,by rw [D.bot_eq,relKA_bot]; exact ndProvA_iffRefl _ _⟩
+    exact ndProvA_iffRefl _ _ _⟩
+  bot := ⟨ops.bot,fBotA M,by rw [D.bot_eq,relKA_bot]; exact ndProvA_iffRefl _ _ _⟩
 
 end Decoding
 end ZF171.Calibration

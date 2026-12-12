@@ -98,7 +98,7 @@ def choose (keys : List (Option Instruction)) (branches : Option Instruction →
 truncating a word. The underlying implementation is shared by arbitrary key and
 instruction types. -/
 def trie (fuel : Nat) (words : List (List Instruction))
-    (enough : ∀ word ∈ words, word.length ≤ fuel) : List (Program Reg) :=
+    (enough : ∀ word ∈ words, word.length < fuel) : List (Program Reg) :=
   Source.PrefixTree.compileWordsWithin instruction choose fuel words enough
 
 def rows : List (Program Reg) :=

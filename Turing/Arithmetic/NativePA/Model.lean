@@ -80,7 +80,7 @@ theorem formula_eval {n : Nat} (p : PAFormula) (terms : Nat → ArithmeticSemite
 the entire named-formula induction scheme. -/
 theorem model [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel V := by
   refine {
-    zero_ne_succ := ?_
+    succ_ne_zero := ?_
     succ_inj := ?_
     add_zero := ?_
     add_succ := ?_

@@ -2,6 +2,8 @@ module
 
 public import ZF171.Verification.RegisterEquivalence
 public import Turing.RegisterMachine.Checkpoints
+public import Turing.RegisterMachine.Bypass
+public import Turing.RegisterMachine.Renaming
 
 /-!
 # The canonical entry to the command-word enumerator
@@ -17,90 +19,69 @@ namespace ZF171.Verification
 
 open ZF171.VM.TreeData
 
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
+open Turing.Machine.Binary.Terminal Turing.RegisterMachine
 
-def canonicalState : RMState registerCount registerProgramSize :=
+def canonicalState : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨21, fun r => if r.val = 0 then 2 else 0⟩
 
-def physicalCanonical : RMState registerCount registerProgramSize :=
+def physicalCanonical : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨canonicalState.pc, fun r => canonicalState.regs (logicalRegister r)⟩
 
 open Turing.PartialRun (Schedule)
-open TuringCryptids.RegisterMachine (state encodeState)
-
-private theorem prefixCheck {k : Nat} {x y : RMState registerCount registerProgramSize}
-    (ran : Turing.PartialRun.advance (Turing.RegisterMachine.step nativeInlineRegisterProgram) (state x) k = some (state y)) :
-    ((rmSteps program k x).map (rmStateEq · y)).getD false = true := by
-  have mapped := TuringCryptids.RegisterMachine.run_map program k x
-  rw [program, inlineRegisterProgram, TuringCryptids.RegisterMachine.program_encodeProgram,
-    ran] at mapped
-  change (rmSteps program k x).map state = some (state y) at mapped
-  have steps : rmSteps program k x = some y := by
-    cases ran : rmSteps program k x with
-    | none => simp [ran] at mapped
-    | some finish =>
-      have equal := Option.some.inj (show some (state finish) = some (state y) by
-        simpa only [ran, Option.map_some] using mapped)
-      have decoded := congrArg encodeState equal
-      cases finish
-      cases y
-      exact congrArg some decoded
-  simp [steps, rmStateEq]
-
-private def checkpoint_16 : RMState registerCount registerProgramSize :=
+private def checkpoint_16 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨12, fun r => [2, 0, 2, 0, 0, 0, 0, 0, 7].getD r.val 0⟩
 
-private def checkpoint_32 : RMState registerCount registerProgramSize :=
+private def checkpoint_32 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨19, fun r => [3, 0, 2, 0, 0, 0, 0, 0, 4].getD r.val 0⟩
 
-private def checkpoint_48 : RMState registerCount registerProgramSize :=
+private def checkpoint_48 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨38, fun r => [3, 0, 2, 0, 0, 0, 1, 4, 0].getD r.val 0⟩
 
-private def checkpoint_64 : RMState registerCount registerProgramSize :=
+private def checkpoint_64 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨2621, fun r => [3, 0, 3, 0, 0, 0, 1, 0, 5].getD r.val 0⟩
 
-private def checkpoint_80 : RMState registerCount registerProgramSize :=
+private def checkpoint_80 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨2625, fun r => [3, 0, 4, 0, 0, 0, 1, 6, 0].getD r.val 0⟩
 
-private def checkpoint_96 : RMState registerCount registerProgramSize :=
+private def checkpoint_96 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨14, fun r => [2, 0, 4, 0, 0, 0, 1, 0, 0].getD r.val 0⟩
 
-private def checkpoint_112 : RMState registerCount registerProgramSize :=
+private def checkpoint_112 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨20, fun r => [0, 0, 4, 0, 0, 0, 1, 1, 0].getD r.val 0⟩
 
-private def checkpoint_128 : RMState registerCount registerProgramSize :=
+private def checkpoint_128 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨38, fun r => [0, 0, 4, 1, 0, 0, 2, 2, 0].getD r.val 0⟩
 
-private def checkpoint_144 : RMState registerCount registerProgramSize :=
+private def checkpoint_144 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨2620, fun r => [0, 0, 2, 1, 0, 0, 2, 0, 6].getD r.val 0⟩
 
-private def checkpoint_160 : RMState registerCount registerProgramSize :=
+private def checkpoint_160 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨1, fun r => [0, 0, 2, 1, 0, 0, 2, 5, 1].getD r.val 0⟩
 
-private def checkpoint_176 : RMState registerCount registerProgramSize :=
+private def checkpoint_176 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨22, fun r => [0, 0, 2, 0, 0, 0, 2, 0, 0].getD r.val 0⟩
 
-private def checkpoint_192 : RMState registerCount registerProgramSize :=
+private def checkpoint_192 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨2625, fun r => [0, 0, 0, 0, 0, 0, 2, 2, 0].getD r.val 0⟩
 
 private def bootSchedule :
     Schedule (Turing.RegisterMachine.State (Fin registerCount) (Fin registerProgramSize)) := [
-  (16, state checkpoint_16),
-  (16, state checkpoint_32),
-  (16, state checkpoint_48),
-  (16, state checkpoint_64),
-  (16, state checkpoint_80),
-  (16, state checkpoint_96),
-  (16, state checkpoint_112),
-  (16, state checkpoint_128),
-  (16, state checkpoint_144),
-  (16, state checkpoint_160),
-  (16, state checkpoint_176),
-  (16, state checkpoint_192),
-  (13, state physicalCanonical)]
+  (16, checkpoint_16),
+  (16, checkpoint_32),
+  (16, checkpoint_48),
+  (16, checkpoint_64),
+  (16, checkpoint_80),
+  (16, checkpoint_96),
+  (16, checkpoint_112),
+  (16, checkpoint_128),
+  (16, checkpoint_144),
+  (16, checkpoint_160),
+  (16, checkpoint_176),
+  (16, checkpoint_192),
+  (13, physicalCanonical)]
 
 private theorem bootSchedule_valid :
-    Schedule.Valid (Turing.RegisterMachine.step nativeInlineRegisterProgram) (state bootState)
+    Schedule.Valid (Turing.RegisterMachine.step nativeInlineRegisterProgram) bootState
       bootSchedule := by
   -- Check each short run separately so kernel evaluation stays bounded.
   repeat' first
@@ -108,42 +89,46 @@ private theorem bootSchedule_valid :
     | refine .cons (Schedule.checkSegment_sound Turing.RegisterMachine.State.checkEq_sound
         (by decide +kernel)) ?_
 
-theorem starts_canonical : RMHalts program bootState ↔ RMHalts program physicalCanonical := by
-  have h (s : RMState registerCount registerProgramSize) :=
-    TuringCryptids.RegisterMachine.halts_iff program s
-  simp only [program, inlineRegisterProgram,
-    TuringCryptids.RegisterMachine.program_encodeProgram] at h
-  exact (h bootState).trans (bootSchedule_valid.halts_iff.trans (h physicalCanonical).symm)
+
+theorem starts_canonical :
+    Turing.PartialRun.Halts (Turing.RegisterMachine.step program) bootState ↔
+      Turing.PartialRun.Halts (Turing.RegisterMachine.step program) physicalCanonical :=
+  bootSchedule_valid.halts_iff
 
 /-- Each verified segment can also be replayed in an arbitrary model of PA. -/
-theorem lift_boot_segments {Q : RMState registerCount registerProgramSize → Prop}
-    (lift : ∀ {k : Nat} {x y : RMState registerCount registerProgramSize},
-      ((rmSteps program k x).map (rmStateEq · y)).getD false = true → Q y → Q x)
-    (goal : Q physicalCanonical) : Q bootState := by
-  refine bootSchedule_valid.backward (P := fun s => Q (encodeState s)) ?_ goal
-  intro k x y ran hy
-  exact lift (prefixCheck (by simpa only [TuringCryptids.RegisterMachine.state_encodeState]
-    using ran)) hy
+theorem lift_boot_segments {Q : State (Fin registerCount) (Fin registerProgramSize) → Prop}
+    (lift : ∀ {k : Nat} {x y : State (Fin registerCount) (Fin registerProgramSize)},
+      Turing.PartialRun.advance (Turing.RegisterMachine.step program) x k = some y → Q y → Q x)
+    (goal : Q physicalCanonical) : Q bootState :=
+  bootSchedule_valid.backward (fun ran h => lift ran h) goal
 
-theorem recordBypass_valid (pc : Fin registerProgramSize) :
-    isBypassStep physicalRegisterProgram inlineRegisterProgram pc = true :=
-  TuringCryptids.RegisterMachine.encodeProgram_bypass_valid
-    (registerDAG.inline_bypasses physicalRegister (fun _ => .halt) (by intros pc target impossible; cases impossible)) (pc.cast registerDAG_size.symm)
+theorem recordBypass_valid : Bypasses nativePhysicalRegisterProgram nativeInlineRegisterProgram :=
+  fun pc => registerDAG.inline_bypasses physicalRegister (fun _ => .halt)
+    (by intros pc target impossible; cases impossible) (pc.cast registerDAG_size.symm)
 
 theorem recordPermProg_eq (pc : Fin registerProgramSize) :
-    physicalRegisterProgram pc = mapRMInstr physicalRegister (logicalRegisterProgram pc) := by
-  let index := pc.cast registerDAG_size.symm
-  have mapped := registerDAG.program_map physicalRegister (fun _ => .halt) index
-  exact (congrArg TuringCryptids.RegisterMachine.encodeInstruction mapped).trans
-    (TuringCryptids.RegisterMachine.encodeInstruction_map (registerDAG.programWithFallback id (fun _ => .halt) index) physicalRegister)
+    nativePhysicalRegisterProgram pc = (nativeLogicalRegisterProgram pc).map physicalRegister id :=
+  registerDAG.program_map physicalRegister (fun _ => .halt) (pc.cast registerDAG_size.symm)
 
-theorem halts_iff_canonical : candidate.Halts ↔ RMHalts logicalRegisterProgram canonicalState := by
-  have h1 := TuringCryptids.RegisterMachine.halts_bypass_iff
-    physicalRegisterProgram inlineRegisterProgram recordBypass_valid physicalCanonical
-  have h2 := rmHalts_congr_prog physicalRegisterProgram
-    (fun pc => mapRMInstr physicalRegister (logicalRegisterProgram pc)) recordPermProg_eq physicalCanonical
-  have h3 := rmHalts_perm_iff physicalRegister logicalRegister registerPermutation_left_inv registerPermutation_right_inv
-    logicalRegisterProgram canonicalState
-  exact halts_iff_register_program.trans (starts_canonical.trans (h1.symm.trans (h2.trans h3)))
+def registerPermutation : Fin registerCount ≃ Fin registerCount where
+  toFun := physicalRegister
+  invFun := logicalRegister
+  left_inv r := of_decide_eq_true
+    ((List.all_eq_true.mp registerPermutation_left_inv) r (List.mem_finRange r))
+  right_inv r := of_decide_eq_true
+    ((List.all_eq_true.mp registerPermutation_right_inv) r (List.mem_finRange r))
+
+theorem halts_iff_canonical :
+    ZF171.Halts ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step nativeLogicalRegisterProgram) canonicalState := by
+  have bypass := halts_bypass_iff nativePhysicalRegisterProgram nativeInlineRegisterProgram
+    recordBypass_valid physicalCanonical
+  have renamed : nativeLogicalRegisterProgram.rename registerPermutation (Equiv.refl _) =
+      nativePhysicalRegisterProgram := (funext recordPermProg_eq).symm
+  have permutation := Turing.PartialRun.halts_map_iff
+    (fun s => s.rename registerPermutation (Equiv.refl _))
+    (step_rename nativeLogicalRegisterProgram registerPermutation (Equiv.refl _)) canonicalState
+  rw [renamed] at permutation
+  exact halts_iff_register_program.trans
+    (starts_canonical.trans (bypass.symm.trans permutation.symm))
 
 end ZF171.Verification

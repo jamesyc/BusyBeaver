@@ -10,7 +10,7 @@ namespace Turing.SquareRepresentation
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace Definable
 

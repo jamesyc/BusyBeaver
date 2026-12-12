@@ -22,6 +22,7 @@ section CodeAndAxioms
 
 variable {M : Type*} [PAStructure M] [PAModel M]
 
+private theorem pam_cast_0' : (0 : PAM M) = ((0 : ℕ) : PAM M) := by simp
 private theorem pam_cast_1' : (1 : PAM M) = ((1 : ℕ) : PAM M) := by simp
 private theorem pam_cast_2' : (2 : PAM M) = ((2 : ℕ) : PAM M) := by simp
 private theorem pam_cast_3' : (3 : PAM M) = ((3 : ℕ) : PAM M) := by simp
@@ -102,12 +103,12 @@ private theorem tag_cases_six'' {t : PAM M} (ht : t < 6) :
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
 
-/-! ### Canonical pure-membership equality and diagonal-safe membership (`CGB2Core` §5) -/
+/-! ### Canonical pure-membership equality and diagonal-safe membership -/
 
-/-- `cEqMA x y := cEqMuA (max x y + 1) x y` (matches `CGB2Core.cEqM`). -/
+/-- `cEqMA x y := cEqMuA (max x y + 1) x y` (matches `Turing.ClassicalProof.Named.cEqM`). -/
 noncomputable def cEqMA (x y : PAM M) : PAM M := cEqMuA (max x y + 1) x y
 
-/-- `cMemA a b := cMemWA (max a b + 1) (max a b + 2) a b` (matches `CGB2Core.cMem`). -/
+/-- `cMemA a b := cMemWA (max a b + 1) (max a b + 2) a b` (matches `Turing.ClassicalProof.Named.cMem`). -/
 noncomputable def cMemA (a b : PAM M) : PAM M := cMemWA (max a b + 1) (max a b + 2) a b
 
 theorem paFun_cEqMA {k : ℕ} {fx fy : (Fin k → PAM M) → PAM M}
@@ -374,6 +375,19 @@ theorem paFun_toCGB2A {k : ℕ} {fφ : (Fin k → PAM M) → PAM M} (hφ : PAFun
       (by simpa only [Nat.cast_ofNat] using ht))
   · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
 
+@[simp] theorem toCGB2A_neg (φ : PAM M) :
+    toCGB2A (fNegA φ) = cIA (PAM M) (toCGB2A φ) (cFA (PAM M)) := by
+  simp [fNegA]
+
+@[simp] theorem toCGB2A_and (φ ψ : PAM M) :
+    toCGB2A (fAndA φ ψ) = cAndA (toCGB2A φ) (toCGB2A ψ) := by
+  simp [fAndA, cAndA]
+
+@[simp] theorem toCGB2A_ex (x φ : PAM M) :
+    toCGB2A (fExA x φ) =
+      cIA (PAM M) (cQA (PAM M) x (cIA (PAM M) (toCGB2A φ) (cFA (PAM M)))) (cFA (PAM M)) := by
+  simp [fExA]
+
 /-! ### Internal Formula Depth (`cFormDepthA`) -/
 
 def cFormDepthStep (L : PAM M → PAM M → PAM M → Prop) (c _arg res : PAM M) : Prop :=
@@ -569,6 +583,135 @@ theorem cFormDepthA_substA (x y φ : PAM M) : cFormDepthA (substA x y φ) = cFor
     · rw [cFormDepthA_all, ih _ hlt₂ x₀ y₀]
 
 /-! ### Internal `CGB2AxA` and `paDef_cgb2AxA` -/
+
+noncomputable def foHullBA (φ c d : PAM M) : PAM M :=
+  fAllA d (fImpA φ (fNegA (fAllA d (fImpA φ (fNegA (fMemA d c))))))
+
+noncomputable def foSubA (c d h : PAM M) : PAM M :=
+  fAllA c (fImpA (fMemA c h) (fMemA c d))
+
+noncomputable def foHullSA (φ c d h : PAM M) : PAM M :=
+  fAllA h (fImpA (foSubA c d h) (foHullBA φ c d))
+
+noncomputable def foHullPA (φ c d h : PAM M) : PAM M :=
+  fAllA d (fImpA (fAllA h (fImpA (foHullSA φ c d h) (fNegA φ))) (fNegA (fMemA d c)))
+
+theorem paFun_foHullBA {k : ℕ} {fφ fc fd : (Fin k → PAM M) → PAM M}
+    (hφ : PAFunN k fφ) (hc : PAFunN k fc) (hd : PAFunN k fd) :
+    PAFunN k (fun xs ↦ foHullBA (fφ xs) (fc xs) (fd xs)) :=
+  paFun_fAllA hd (paFun_fImpA hφ (paFun_fNegA
+    (paFun_fAllA hd (paFun_fImpA hφ (paFun_fNegA (paFun_fMemA hd hc))))))
+
+theorem paFun_foSubA {k : ℕ} {fc fd fh : (Fin k → PAM M) → PAM M}
+    (hc : PAFunN k fc) (hd : PAFunN k fd) (hh : PAFunN k fh) :
+    PAFunN k (fun xs ↦ foSubA (fc xs) (fd xs) (fh xs)) :=
+  paFun_fAllA hc (paFun_fImpA (paFun_fMemA hc hh) (paFun_fMemA hc hd))
+
+theorem paFun_foHullSA {k : ℕ} {fφ fc fd fh : (Fin k → PAM M) → PAM M}
+    (hφ : PAFunN k fφ) (hc : PAFunN k fc) (hd : PAFunN k fd) (hh : PAFunN k fh) :
+    PAFunN k (fun xs ↦ foHullSA (fφ xs) (fc xs) (fd xs) (fh xs)) :=
+  paFun_fAllA hh (paFun_fImpA (paFun_foSubA hc hd hh) (paFun_foHullBA hφ hc hd))
+
+theorem paFun_foHullPA {k : ℕ} {fφ fc fd fh : (Fin k → PAM M) → PAM M}
+    (hφ : PAFunN k fφ) (hc : PAFunN k fc) (hd : PAFunN k fd) (hh : PAFunN k fh) :
+    PAFunN k (fun xs ↦ foHullPA (fφ xs) (fc xs) (fd xs) (fh xs)) :=
+  paFun_fAllA hd (paFun_fImpA (paFun_fAllA hh (paFun_fImpA (paFun_foHullSA hφ hc hd hh)
+    (paFun_fNegA hφ)))
+    (paFun_fNegA (paFun_fMemA hd hc)))
+
+/-- Internal `FOFormula`-level hull axiom predicate (matching `the witness-hull schema`: `hullRaw` only). -/
+def CGB2AxA (ψ : PAM M) : Prop :=
+  ∃ φ d h : PAM M, toCGB2A φ ≠ d ∧ toCGB2A φ ≠ h ∧
+    ψ = fExA (toCGB2A φ) (fAndA (foHullPA φ (toCGB2A φ) d h) (foHullBA φ (toCGB2A φ) d))
+
+theorem paDef_cgb2AxA : PADef1 (fun ψ : PAM M ↦ CGB2AxA ψ) := by
+  have pψ := paFun_proj (M := M) (0 : Fin 4)
+  have pφ := paFun_proj (M := M) (Fin.last 1).castSucc.castSucc
+  have pd := paFun_proj (M := M) (Fin.last 2).castSucc
+  have ph := paFun_proj (M := M) (Fin.last 3)
+  have ha := paFun_toCGB2A pφ
+  have hbdy : PADefN 4 (fun zs : Fin 4 → PAM M ↦
+      toCGB2A (zs (Fin.last 1).castSucc.castSucc) ≠ zs (Fin.last 2).castSucc ∧
+      toCGB2A (zs (Fin.last 1).castSucc.castSucc) ≠ zs (Fin.last 3) ∧
+      zs 0 = fExA (toCGB2A (zs (Fin.last 1).castSucc.castSucc))
+        (fAndA (foHullPA (zs (Fin.last 1).castSucc.castSucc)
+          (toCGB2A (zs (Fin.last 1).castSucc.castSucc))
+                  (zs (Fin.last 2).castSucc) (zs (Fin.last 3)))
+               (foHullBA (zs (Fin.last 1).castSucc.castSucc)
+                 (toCGB2A (zs (Fin.last 1).castSucc.castSucc))
+                  (zs (Fin.last 2).castSucc)))) :=
+    paDef_and (paDef_not (paDef_eq ha pd)) (paDef_and (paDef_not (paDef_eq ha ph))
+      (paDef_eq pψ (paFun_fExA ha (paFun_fAndA (paFun_foHullPA pφ ha pd ph)
+        (paFun_foHullBA pφ ha pd)))))
+  refine paDefN_congr (fun xs ↦ ?_) (paDef_ex (paDef_ex (paDef_ex hbdy)))
+  simp only [Fin.snoc_last, Fin.snoc_castSucc]; exact Iff.rfl
+
+private theorem h3_lt_add_nat (m : PAM M) {j k : ℕ} (h : j < k) :
+    m + (j : PAM M) < m + (k : PAM M) :=
+  add_lt_add_left_pam (natCast_lt_iff.mpr h) m
+
+private theorem h3_ne_add1 {t m : PAM M} (h : t ≤ m) : m + 1 ≠ t :=
+  (ne_of_lt (lt_of_le_of_lt h (lt_succ_self_pam m))).symm
+
+private theorem h3_ne_add2 {t m : PAM M} (h : t ≤ m) : m + 2 ≠ t := by
+  have h2 : m < m + 2 := by simpa using h3_lt_add_nat m (j := 0) (k := 2) (by decide)
+  exact (ne_of_lt (lt_of_le_of_lt h h2)).symm
+
+private theorem h3_add1_ne_add2 (m : PAM M) : m + 1 ≠ m + 2 :=
+  ne_of_lt (by simpa using h3_lt_add_nat m (j := 1) (k := 2) (by decide))
+
+private theorem h3_add1_ne_self (m : PAM M) : m + 1 ≠ m := (ne_of_lt (lt_succ_self_pam m)).symm
+
+/-- `p ∈ q` as `cMtA p q` versus the canonical `cMemA p q`. -/
+private theorem h3_mt_mem (p q : PAM M) (hpq : p ≠ q) :
+    CProofA (PAM M) (cIA (PAM M) (cMtA p q) (cMemA p q)) ∧
+    CProofA (PAM M) (cIA (PAM M) (cMemA p q) (cMtA p q)) := by
+  let m := max p q
+  have hp : p ≤ m := le_max_left _ _
+  have hq : q ≤ m := le_max_right _ _
+  have hS : m + 1 ≠ m + 1 + 1 := (h3_add1_ne_self (m + 1)).symm
+  have hSp : m + 1 ≠ p := h3_ne_add1 hp
+  have hSq : m + 1 ≠ q := h3_ne_add1 hq
+  have hUp : m + 1 + 1 ≠ p := h3_ne_add1 (le_trans hp (le_of_lt (lt_succ_self_pam m)))
+  have hUq : m + 1 + 1 ≠ q := h3_ne_add1 (le_trans hq (le_of_lt (lt_succ_self_pam m)))
+  have hmw : CProofA (PAM M) (cIA (PAM M) (cMemWA (m + 1) (m + 1 + 1) p q) (cMemA p q)) :=
+    tA_memW_rename (m + 1) (m + 1 + 1) (m + 1) (m + 2) p q hS (h3_add1_ne_add2 m) hSp hSq hUp hUq
+      hSp hSq (h3_ne_add2 hp) (h3_ne_add2 hq)
+  have hwm : CProofA (PAM M) (cIA (PAM M) (cMemA p q) (cMemWA (m + 1) (m + 1 + 1) p q)) :=
+    tA_memW_rename (m + 1) (m + 2) (m + 1) (m + 1 + 1) p q (h3_add1_ne_add2 m) hS hSp hSq
+      (h3_ne_add2 hp) (h3_ne_add2 hq) hSp hSq hUp hUq
+  exact ⟨cProof_cComp (tA_mt_to_memW (m + 1) (m + 1 + 1) p q hpq hS hSp hSq hUp hUq) hmw,
+    cProof_cComp hwm (tA_memW_to_mt (m + 1) (m + 1 + 1) p q hpq hS hSp hSq hUp hUq)⟩
+
+theorem cgb2AxA_sound {ψ : PAM M} (hψ : CGB2AxA ψ) : CProofA (PAM M) (toCGB2A ψ) := by
+  rcases hψ with ⟨φ, d, h, had, hah, rfl⟩
+  simp only [toCGB2A_ex, toCGB2A_and, foHullPA, foHullSA, foSubA, foHullBA, toCGB2A_all,
+    toCGB2A_imp, toCGB2A_neg, toCGB2A_mem]
+  generalize toCGB2A φ = a at had hah ⊢
+  have hda : d ≠ a := Ne.symm had
+  let F := cFA (PAM M)
+  let Bc := cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M)
+    (cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M) (cMemA d a) F))) F))
+  let Subc := cQA (PAM M) a (cIA (PAM M) (cMemA a h) (cMemA a d))
+  let Sc := cQA (PAM M) h (cIA (PAM M) Subc Bc)
+  let Pc := cQA (PAM M) d (cIA (PAM M) (cQA (PAM M) h (cIA (PAM M) Sc (cIA (PAM M) a F)))
+    (cIA (PAM M) (cMemA d a) F))
+  have hB : CProofA (PAM M) (cIA (PAM M) (tBA a a d) Bc) := by
+    refine cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr ?_))
+    exact cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr
+      (h3_mt_mem d a hda).1))
+  have hSub : CProofA (PAM M) (cIA (PAM M) Subc (tSubA a d h)) :=
+    cProof_cRM a _ _ (cProof_cImpCongr (h3_mt_mem a h hah).1 (h3_mt_mem a d had).2)
+  have hS : CProofA (PAM M) (cIA (PAM M) (tSA a a d h) Sc) :=
+    cProof_cRM h _ _ (cProof_cImpCongr hSub hB)
+  have hP : CProofA (PAM M) (cIA (PAM M) (tPA a a d h) Pc) :=
+    cProof_cRM d _ _ (cProof_cImpCongr (cProof_cRM h _ _ (cProof_cImpCongr hS (cProof_cId _)))
+      (cProof_cNegCongr (h3_mt_mem d a hda).2))
+  have hcore : CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) a (cIA (PAM M)
+      (cIA (PAM M) (cIA (PAM M) Pc (cIA (PAM M) Bc F)) F) F)) (tCoreA a a d h)) := by
+    refine cProof_cRM a _ _ (cProof_cComp (cProof_cDne _) ?_)
+    exact cProof_cImpCongr hP (cProof_cNegCongr hB)
+  exact cProof_mp (cProof_cNegCongr hcore) (tA_GB2 a d h had hah)
 
 end CodeAndAxioms
 
@@ -1166,6 +1309,34 @@ theorem cProof_vacQuant_hasFree (v φ : PAM M) (hv : hasFreeA v φ = 0) :
 
 /-! ### Variable bounds for `cEqMuA` / `cMemWA` / `cEqMA` / `cMemA` -/
 
+theorem left_lt_cEqMuA (u x y : PAM M) : x < cEqMuA u x y := by
+  refine lt_of_cUsesVarA (fun h0 ↦ ?_)
+  simp [cEqMuA, cAndA, cIffA, cMtA, cUsesVarA_cQA, cUsesVarA_cIA, cUsesVarA_cMA,
+    cUsesVarA_cFA] at h0
+
+theorem right_lt_cEqMuA (u x y : PAM M) : y < cEqMuA u x y := by
+  refine lt_of_cUsesVarA (fun h0 ↦ ?_)
+  simp [cEqMuA, cAndA, cIffA, cMtA, cUsesVarA_cQA, cUsesVarA_cIA, cUsesVarA_cMA,
+    cUsesVarA_cFA] at h0
+
+theorem left_lt_cMemWA (w u a b : PAM M) : a < cMemWA w u a b := by
+  refine lt_of_cUsesVarA (fun h0 ↦ ?_)
+  simp [cMemWA, cEqMuA, cAndA, cIffA, cMtA, cUsesVarA_cQA, cUsesVarA_cIA, cUsesVarA_cMA,
+    cUsesVarA_cFA] at h0
+
+theorem right_lt_cMemWA (w u a b : PAM M) : b < cMemWA w u a b := by
+  refine lt_of_cUsesVarA (fun h0 ↦ ?_)
+  simp [cMemWA, cEqMuA, cAndA, cIffA, cMtA, cUsesVarA_cQA, cUsesVarA_cIA, cUsesVarA_cMA,
+    cUsesVarA_cFA] at h0
+
+theorem lt_cEqMA_left (x y : PAM M) : x < cEqMA x y := left_lt_cEqMuA _ _ _
+
+theorem lt_cEqMA_right (x y : PAM M) : y < cEqMA x y := right_lt_cEqMuA _ _ _
+
+theorem lt_cMemA_left (a b : PAM M) : a < cMemA a b := left_lt_cMemWA _ _ _ _
+
+theorem lt_cMemA_right (a b : PAM M) : b < cMemA a b := right_lt_cMemWA _ _ _ _
+
 /-! ### Equality rules for `cEqMA` / `cMemA` -/
 
 theorem cProof_cEqM_refl (x : PAM M) : CProofA (PAM M) (cEqMA x x) := tA_eqm_refl _ x
@@ -1226,7 +1397,7 @@ theorem cProof_cEqM_memR (x y z : PAM M) :
 
 end Quantifiers
 
-/-! ## 4. Nonstandard Context Compiler `ctxCGB2ImpA` and `ndProvA_cgb2_to_cInconsistentA` -/
+/-! ## 4. Nonstandard Context Compiler `ctxCGB2ImpA` and `ndProvA_cgb2_refutation` -/
 
 section Compiler
 
@@ -1461,6 +1632,45 @@ theorem cctx_allI {x Γ w : PAM M} (hfr : CtxFreshA x Γ)
     have hvac := cProof_vacQuant_hasFree x₀ (fListHeadA Γ₀) hfr₀.1
     exact cctx_map (cProof_mp (cProof_cB (toCGB2A (fListHeadA Γ₀))
       (cQA (PAM M) x₀ (toCGB2A (fListHeadA Γ₀))) (cQA (PAM M) x₀ w₀)) hvac) ha1
+
+/-- **Internal `nd_to_cgb2` compiler**: every `NDProvA CGB2AxA Γ φ` compiles to `CProofA (PAM M)
+(ctxCGB2ImpA Γ (toCGB2A φ))`. -/
+theorem ndProvA_cgb2_to_cProofA {Γ φ : PAM M} (hd : NDProvA CGB2AxA Γ φ) :
+    CProofA (PAM M) (ctxCGB2ImpA Γ (toCGB2A φ)) := by
+  refine ndProvA_strong_ind paDef_cgb2AxA
+    (P := fun Γ₀ φ₀ ↦ CProofA (PAM M) (ctxCGB2ImpA Γ₀ (toCGB2A φ₀)))
+    (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_toCGB2A (paFun_proj 1))))
+    (fun Γ₀ φ₀ hs ↦ ?_) hd
+  rcases hs with h1 | h2 | ⟨Γ', hsub, hl⟩ | ⟨ψ, χ, rfl, hl⟩ | ⟨ψ, h1, h2⟩ | ⟨ψ, rfl⟩ |
+      ⟨ψ, rfl⟩ | ⟨x, ψ, rfl, hfr, hl⟩ | ⟨x, y, ψ, rfl, hbx, hby, hl⟩ | ⟨x, ψ, χ, rfl⟩ |
+      ⟨x, rfl⟩ | ⟨x, y, z, rfl⟩ | ⟨x, y, z, rfl⟩ | ⟨x, y, z, rfl⟩ |
+      ⟨x, y, p, xs, idx, _, _, rfl⟩
+  · exact cctx_ax (cgb2AxA_sound h1)
+  · exact cctx_hyp h2
+  · exact cctx_weaken hsub hl
+  · rw [toCGB2A_imp, ← ctxCGB2ImpA_cons]; exact hl
+  · rw [toCGB2A_imp] at h1; exact cctx_mp h1 h2
+  · rw [toCGB2A_imp, toCGB2A_bot]; exact cctx_ax (cProof_cExFalso _)
+  · simp only [fNegA, toCGB2A_imp, toCGB2A_bot]; exact cctx_ax (cProof_cDne _)
+  · rw [toCGB2A_all]; exact cctx_allI hfr hl
+  · exact cctx_map (cProof_allElim_form x y ψ hbx hby) (by rw [toCGB2A_all] at hl; exact hl)
+  · simp only [toCGB2A_imp, toCGB2A_all]
+    exact cctx_ax (cProof_mp (cProof_cSwap (cQA (PAM M) x (toCGB2A ψ))
+      (cQA (PAM M) x (cIA (PAM M) (toCGB2A ψ) (toCGB2A χ))) (cQA (PAM M) x (toCGB2A χ)))
+      (cProof_cAxA1 (toCGB2A ψ) x (toCGB2A χ)))
+  · rw [toCGB2A_eq]; exact cctx_ax (cProof_cEqM_refl x)
+  · simp only [toCGB2A_imp, toCGB2A_eq]; exact cctx_ax (cProof_cEqM_trans x y z)
+  · simp only [toCGB2A_imp, toCGB2A_eq, toCGB2A_mem]; exact cctx_ax (cProof_cEqM_memL x y z)
+  · simp only [toCGB2A_imp, toCGB2A_eq, toCGB2A_mem]; exact cctx_ax (cProof_cEqM_memR x y z)
+  · simp only [toCGB2A_imp, toCGB2A_eq, toCGB2A_pred]
+    exact cctx_ax (cProof_mp (cProof_cK _ _) (cProof_cId _))
+
+/-- Compile an internal natural-deduction refutation to a Hilbert refutation. -/
+theorem ndProvA_cgb2_refutation (h : NDProvA CGB2AxA (0 : PAM M) (fBotA M)) :
+    CProofA (PAM M) (ofNatA (PAM M) 1) := by
+  have h1 := ndProvA_cgb2_to_cProofA h
+  rw [ctxCGB2ImpA_zero, toCGB2A_bot] at h1
+  exact cProof_mp (cProof_cExFalso (ofNatA (PAM M) 1)) h1
 
 end Compiler
 

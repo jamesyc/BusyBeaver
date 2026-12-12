@@ -17,7 +17,7 @@ variable {V : Type} {E : V → V → Prop} (h : ZFCModel E) (inh : Nonempty V)
 
 local notation "K" => underlying h inh
 
-theorem generic_minimum (L : (K).OrderForcingLanguage) (G : GenericOrder K)
+theorem generic_minimum (L : Turing.SetTheory.Forcing.Language (K).forcingSemantics) (G : GenericOrder K)
     {w : V} (omega : Turing.SetTheory.Arithmetic.Omega E w) (regular : (K).Regular) :
     ClassMinimum E G.order := by
   let N := underlying h inh
@@ -29,7 +29,7 @@ theorem generic_minimum (L : (K).OrderForcingLanguage) (G : GenericOrder K)
     exact Turing.SetTheory.Membership.WellOrderOn.asymm valid.order xIn yIn connected other
   · intro r described x inhabited
     obtain ⟨y,hy⟩ := inhabited
-    obtain ⟨p,pIn,a,s,relation,valid,containsY⟩ := G.covers L omega regular y
+    obtain ⟨p,pIn,a,s,relation,valid,containsY⟩ := G.covers omega regular y (covers_ground_definable h inh y)
     obtain ⟨subset,spec⟩ := generic_separation h inh L G omega regular described.converse s x
     have sub : Turing.SetTheory.Membership.Subset N.mem subset s := fun z hz => ((spec z).mp hz).1
     obtain ⟨z,hz,least⟩ := valid.order.least subset sub ⟨y,(spec y).mpr ⟨containsY,hy⟩⟩
@@ -39,7 +39,7 @@ theorem generic_minimum (L : (K).OrderForcingLanguage) (G : GenericOrder K)
     by_cases inner : E t s
     · exact (least t ((spec t).mpr ⟨inner,ht⟩)).elim Or.inl
         (fun e => Or.inr ((G.order_agrees pIn valid zIn inner).mpr e))
-    · obtain ⟨q,qIn,cover⟩ := G.covers L omega regular t
+    · obtain ⟨q,qIn,cover⟩ := G.covers omega regular t (covers_ground_definable h inh t)
       obtain ⟨p',p'In,toP,toQ⟩ := G.directed p q pIn qIn
       obtain ⟨b,larger,g,cond,tIn⟩ := N.covers_larger toQ cover
       have extension := N.refines_transport valid cond toP

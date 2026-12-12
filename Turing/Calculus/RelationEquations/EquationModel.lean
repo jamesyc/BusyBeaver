@@ -126,9 +126,9 @@ noncomputable def algebra (stage j : V) : Algebra R :=
       | .T => .subset
       | .S => stages L inhabited
     choice := select L inhabited
-    localRel := fun r => LocalTree.relation stage (LocalTree.decode (K) r)
-    node := fun r s t => LocalTree.encode (K)
-      (.node (LocalTree.decode (K) r) (LocalTree.decode (K) s) (LocalTree.decode (K) t))
+    localRel := fun r => LocalTree.relation stage (LocalTree.decode (K).toSquareContext r)
+    node := fun r s t => LocalTree.encode (K).toSquareContext
+      (.node (LocalTree.decode (K).toSquareContext r) (LocalTree.decode (K).toSquareContext s) (LocalTree.decode (K).toSquareContext t))
   }
 
 end EquationModel

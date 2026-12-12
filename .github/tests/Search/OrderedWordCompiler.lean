@@ -15,5 +15,15 @@ example : compileWords id markChoices ([] : List (List Nat)) = [] := rfl
 -- Repeated terminal alternatives do not introduce duplicate choices.
 example : compileWords id markChoices [[], [], [2]] = [0, 102, 2] := rfl
 
-example (words : List (List Nat)) : ∀ word ∈ words, word.length ≤ wordFuel words :=
+example (words : List (List Nat)) : ∀ word ∈ words, word.length < wordFuel words :=
   wordFuel_sufficient words
+
+-- Terminal-only alternatives are compiled at every permitted depth.
+example : compileWordsWithin id markChoices 1 [[], []] (by simp) = [0] := rfl
+example : compileWordsWithin id markChoices 2 [[], []] (by simp) = [0] := rfl
+example (fuel other : Nat) (words : List (List Nat))
+    (first : ∀ word ∈ words, word.length < fuel)
+    (second : ∀ word ∈ words, word.length < other) :
+    compileWordsWithin id markChoices fuel words first =
+      compileWordsWithin id markChoices other words second :=
+  compileWordsWithin_fuel_independent id markChoices fuel other words first second

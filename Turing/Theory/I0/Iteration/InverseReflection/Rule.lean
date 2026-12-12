@@ -37,7 +37,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 private noncomputable def row (W u i : V) := boundedPreimage W u ({i} : V)
 
 private theorem row_mem {W u i w : V} : w ∈ row W u i ↔ w ∈ W ∧ (⟨w,i⟩ₖ : V) ∈ u := by
-  simp [row,mem_boundedPreimage,at_iff_mem_kpair]
+  simp [row,mem_boundedPreimage_at,at_iff_mem_kpair]
 
 private theorem row_bound (W u i : V) : row W u i ∈ ℘ W :=
   mem_power_iff.mpr (fun _ h => (row_mem.mp h).1)

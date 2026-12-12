@@ -3,7 +3,7 @@ import Turing.RegisterMachine.Tree.Execution
 import Turing.RegisterMachine.Tree.Tokens
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Zf173.Core.RMDefs ZfThirdParty.Tree
+assert_not_imported Turing.RegisterMachine.ModelArithmetic
 
 open Turing.RegisterMachine
 

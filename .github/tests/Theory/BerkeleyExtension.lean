@@ -14,5 +14,5 @@ example (base : Theory) (p : Formula) :
 
 -- The carrier may live above Type 0; no universe lowering is required.
 example (base : Theory) (E : Type u → Type u → Prop) :
-    (Turing.Theory.Berkeley.Membership.withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta :=
+    (Turing.Theory.Berkeley.Membership.withBerkeley base).AssignmentValid E ↔ base.AssignmentValid E ∧ ∃ omega delta, IsBerkeley E omega delta :=
   Turing.Theory.Berkeley.Membership.models_withBerkeley_iff (E := E) base ⟨PUnit.{u + 1}⟩

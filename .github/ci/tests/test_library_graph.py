@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from check_library import caller_import_errors
-from library_graph import closure, graph, import_entries, imports, std_modules
+from library_graph import closure, graph, import_entries, imports
 
 
 class ImportScanner(unittest.TestCase):
@@ -42,7 +42,6 @@ def raw := r##"\nimport False.Raw\n"##
         edges = {"Turing.A": {"Std"}, "Turing.B": {"Turing.A"},
                  "Turing.C": {"Turing.B", "Mathlib.Data.Nat.Basic"}}
         self.assertEqual(closure(edges, ["Turing.B"]), {"Turing.A", "Turing.B", "Std"})
-        self.assertEqual(std_modules(edges), ["Turing.A", "Turing.B"])
         self.assertEqual(closure(edges, ["Turing.C"]),
                          {"Turing.A", "Turing.B", "Turing.C", "Std", "Mathlib.Data.Nat.Basic"})
 

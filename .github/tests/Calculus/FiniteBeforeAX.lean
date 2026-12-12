@@ -2,7 +2,7 @@ module
 import Turing.Calculus.CGB2.BeforeAX.Completeness
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Zf173.Core.TuringMachine Cryptids.Semantics.Zf173.CGB2Core
+assert_not_imported Turing.ClassicalProof.Arithmetic.CertificateVerification
 
 open Turing.Calculus.CGB2
 open Turing.Encoding.Pairing

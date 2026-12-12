@@ -132,6 +132,8 @@ def validate_report(report):
         for name, declaration in module["declarations"].items():
             location = f"declaration {name!r}"
             _object(declaration, location)
+            if "type_text" in declaration:
+                _string(declaration["type_text"], f"{location}.type_text")
             kind = declaration.get("kind")
             if not isinstance(kind, str) or kind not in _DECLARATION_KINDS:
                 raise ValueError(f"{location}.kind is not a recognized declaration kind")

@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
@@ -12,21 +12,18 @@ public import Turing.Calculus.CGB2.AxiomProgram.Blocks
 
 @[expose] public section
 
-namespace ZfcIndependentTm.Sigma1
+namespace ZF171.Internal
+open Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
 open Turing.Calculus.CGB2
 
 open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open FirstOrder FirstOrder.Language
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
-open ZF171.Verification
-open ZF171.Interop.RegisterMachine.DAG
 
 open ZF171.Enumeration ZF171.Enumeration.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
 
 section AxSymArith
-
 
 private abbrev AxSymA (A : Type) := AxState A
 
@@ -82,7 +79,7 @@ private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     dsimp only [AxSymA.toRegs]
     dsimp only [ZF171.VM.registers]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
-          rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA],
+          rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero],
         ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
@@ -404,7 +401,7 @@ theorem registerNode_164_runsA (np t w a d h pl : A) :
     let p2 := unpairC A p1.2
     let d2 := addA A d p2.1
     let h2 := addA A h p1.1
-    let mem' := (cStepCmdA A (.ax a p2.1 p1.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A,
+    let mem' := (stepCommand (arithmeticOperations A) ⟨[]⟩ (.ax a p2.1 p1.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A,
       zeroA A⟩
     SubExecA A registerNode_164 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl)
       (if a = d2 then .norm else .brk 1)
@@ -413,11 +410,11 @@ theorem registerNode_164_runsA (np t w a d h pl : A) :
   have hex := axSymExecA_brk_of_ax hPA np t w a d h pl
   have hd := parseAxAtoms_soundA hPA registerNode_164 axTokensGate _ _ _
     parseAxAtoms_registerNode_164 hex
-  simpa [AxSymA.toRegs, List.foldr_cons, List.foldr_nil, cStepCmdA] using hd
+  simpa [AxSymA.toRegs, List.foldr_cons, List.foldr_nil, stepCommand, arithmeticOperations, axOutput] using hd
 
 theorem registerNode_168_runsA (np t w d h pl : A) :
     let p := unpairC A pl
-    let mem' := (cStepCmdA A (.mp p.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
+    let mem' := (stepCommand (arithmeticOperations A) ⟨[]⟩ (.mp p.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
     SubExecA A registerNode_168 (ZF171.VM.registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
       (ZF171.VM.registers np mem'.t mem'.w (zeroA A) mem'.d mem'.h (zeroA A) (zeroA A) p.2) := by
   set x := fstC A pl
@@ -448,7 +445,7 @@ theorem registerNode_168_runsA (np t w d h pl : A) :
           (zeroA A) (zeroA A) (zeroA A) pl') :=
       subExecA_nodeSeqNorm hPA h93 h177
     dsimp only [x, pl', fstC, sndC] at heq
-    dsimp only [cStepCmdA, fstC, sndC]
+    dsimp only [stepCommand, arithmeticOperations, fstC, sndC]
     rw [ite_eq_left heq]
     exact h178
   · have h11' := h11.2 heq
@@ -466,7 +463,7 @@ theorem registerNode_168_runsA (np t w d h pl : A) :
         (ZF171.VM.registers np (zeroA A) w (zeroA A) (addA A d x) (zeroA A) (zeroA A) (zeroA A) pl') :=
       subExecA_nodeSeqNorm hPA h93 h177
     dsimp only [x, pl', fstC, sndC] at heq
-    dsimp only [cStepCmdA, fstC, sndC]
+    dsimp only [stepCommand, arithmeticOperations, fstC, sndC]
     rw [ite_eq_right heq]
     exact h178
 
@@ -478,7 +475,6 @@ theorem registerNode_173_runsA (np t w d h pl : A) :
   rw [pa_zero_add hPA] at h53 h69
   exact subExecA_nodeSeqNorm hPA h53 h69
 
-
 end AxSymArith
 
-end ZfcIndependentTm.Sigma1
+end ZF171.Internal

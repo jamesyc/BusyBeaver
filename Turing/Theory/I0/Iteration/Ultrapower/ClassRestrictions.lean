@@ -73,7 +73,7 @@ private theorem Witness.proper_seed_recovers {height κ W X U graph : V} (w : Wi
     class_mem (base_in_class X) (w.carrier_eq_power_lower.symm ▸ self_mem_power W)
   apply mem_ext_iff.mpr
   intro t
-  rw [mem_boundedPreimage]
+  rw [mem_boundedPreimage_at]
   have reads {y : V} (ht : t ∈ W) (edge : At E graph t y) :
       t ∈ a.val ↔ y ∈ (w.classMap a).val :=
     w.map_mem_iff (class_mem lowerIn ht) a.property ((w.restriction.2 t ht y).mp edge) (w.classMap_at a)
@@ -118,7 +118,7 @@ theorem Witness.proper_seed_represents_carrier {height κ W X U graph : V}
     have value := IsFunction.unique edge (original.2 t inside)
     have inPower : y.val ∈ ℘ W := by
       rw [value, class_preimage_val, lowerVal, mem_power_iff]
-      exact fun _ hit => (mem_boundedPreimage.mp hit).1
+      exact fun _ hit => (mem_boundedPreimage_at.mp hit).1
     change y.val ∈ X
     exact w.carrier_eq_power_lower.symm ▸ inPower
   refine ⟨p, into, ?_⟩

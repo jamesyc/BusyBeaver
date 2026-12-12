@@ -16,3 +16,20 @@ noncomputable example {V : Type} {E G : V → V → Prop}
   GuardedArithmeticModel.squareContext
     (⟨⟨ops, omega⟩, schemas⟩ : GuardedArithmeticModel E G
       (Operations E ∧ ∃ w, Turing.SetTheory.Arithmetic.Omega E w)) inhabited
+
+/- The schema families may differ; neither is silently enlarged. -/
+example {V : Type u} {E G : V → V → Prop} {base : Prop}
+    {separationLanguage replacementLanguage : (V → V → Prop) → Prop}
+    (ordinary : base) (schemas : Schemas E separationLanguage replacementLanguage) :
+    GuardedArithmeticModel E G base separationLanguage replacementLanguage :=
+  ⟨ordinary, schemas⟩
+
+noncomputable example {V : Type u} {E G : V → V → Prop} {base : Prop}
+    [GuardedArithmeticBase E base]
+    {separationLanguage replacementLanguage : (V → V → Prop) → Prop}
+    (model : GuardedArithmeticModel E G base separationLanguage replacementLanguage)
+    (separationIncluded : ∀ r, Binary E G r → separationLanguage r)
+    (replacementIncluded : ∀ r, Binary E G r → replacementLanguage r)
+    (inhabited : Nonempty V) :
+    Turing.SquareRepresentation.SquareContext (ClassRelation.algebra E G) V :=
+  (model.fullSchemas separationIncluded replacementIncluded).squareContext inhabited

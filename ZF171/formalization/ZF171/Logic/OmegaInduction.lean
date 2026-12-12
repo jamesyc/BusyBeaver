@@ -1,7 +1,7 @@
 module
 
 public import ZF171.Logic.OmegaLanguage
-import all Cryptids.Zf173.Core.ArithInterface
+public import Turing.Arithmetic.Model.Curried
 
 open Turing.SetTheory.Axioms
 
@@ -15,7 +15,7 @@ and the ZF schemas. All parameters of the arithmetic formula are retained. -/
 namespace ZF171.Logic.OmegaPresentation
 
 open Turing.Theory.ZF
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 open Turing.SetTheory.Arithmetic Turing.Theory.ZF ScopedFormula
 
 variable {A : Type} [L_arith.Structure A] {V : Type u} {E : V → V → Prop}
@@ -24,6 +24,8 @@ variable (I : OmegaPresentation A E)
 private theorem id_graph_restricted {P : A → Prop} (hp : Definable1 A P) :
     Turing.SetTheory.Membership.PureBinary E (fun x y => x = y ∧ ∃ a, I.val a = x ∧ P a) := by
   obtain ⟨k,ps,p,mean⟩ := hp
+  have means (a : A) : P a ↔ p.Realize default (Fin.snoc ps a) := by
+    simpa only [Fin.append_right_eq_snoc, Matrix.cons_val_zero] using mean ![a]
   let ρ : Fin (k+1) → Fin (k+2) := Fin.snoc (α := fun _ => Fin (k+2))
     (fun i => (⟨i.val+2,by omega⟩ : Fin (k+2))) 0
   let env : Nat → V := fun i => if h : i < k then I.val (ps ⟨i,h⟩) else I.val (zeroA A)
@@ -42,9 +44,9 @@ private theorem id_graph_restricted {P : A → Prop} (hp : Definable1 A P) :
   constructor
   · rintro ⟨hn,h⟩
     obtain ⟨a,rfl⟩ := (I.naturals _).mp hn
-    exact ⟨a,rfl,(mean a).mpr ((I.formulaGraph_correct p ρ _ _ (he a)).mp h)⟩
+    exact ⟨a,rfl,(means a).mpr ((I.formulaGraph_correct p ρ _ _ (he a)).mp h)⟩
   · rintro ⟨a,rfl,ha⟩
-    exact ⟨(I.naturals _).mpr ⟨a,rfl⟩,(I.formulaGraph_correct p ρ _ _ (he a)).mpr ((mean a).mp ha)⟩
+    exact ⟨(I.naturals _).mpr ⟨a,rfl⟩,(I.formulaGraph_correct p ρ _ _ (he a)).mpr ((means a).mp ha)⟩
 
 include I
 
@@ -83,19 +85,10 @@ theorem models_PA (M : Model E)
     (has : ∀ a b, addA A a (succA A b) = succA A (addA A a b))
     (hm0 : ∀ a, mulA A a (zeroA A) = zeroA A)
     (hms : ∀ a b, mulA A a (succA A b) = addA A (mulA A a b) a) : A ⊨ PA := by
-  rw [Theory.model_iff]
-  intro p hp
-  cases hp with
-  | succNeZero => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axSuccNeZero,Fin.snoc] using hn
-  | succInj => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axSuccInj,Fin.snoc] using hi
-  | addZero => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axAddZero,Fin.snoc] using ha0
-  | addSucc => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axAddSucc,Fin.snoc] using has
-  | mulZero => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axMulZero,Fin.snoc] using hm0
-  | mulSucc => simpa [Sentence.Realize,FirstOrder.Language.Formula.Realize,axMulSucc,Fin.snoc] using hms
-  | @ind n φ =>
-    rw [ZfcIndependentTm.Sigma1.realize_axInd_iff]
-    intro ps h0 hs a
+  apply model_of_capabilities (family := fun _ _ => True)
+  · exact ⟨hn, fun e => hi _ _ e, ha0, has, hm0, hms⟩
+  · intro n φ _ ps h0 hs a
     exact I.definable_induction M (P := fun x => φ.Realize default (Fin.snoc ps x))
-      ⟨n,ps,φ,fun _ => Iff.rfl⟩ h0 hs a
+      ⟨n, ps, φ, fun xs => by rw [Fin.append_right_eq_snoc]⟩ h0 hs a
 
 end ZF171.Logic.OmegaPresentation

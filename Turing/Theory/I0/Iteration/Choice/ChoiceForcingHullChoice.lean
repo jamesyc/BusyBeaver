@@ -1,6 +1,6 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyColumn
-public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
+public import Turing.SetTheory.Rank.TaggingLogic
 
 public section
 

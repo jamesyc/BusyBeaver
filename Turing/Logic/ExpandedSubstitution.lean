@@ -9,6 +9,10 @@ namespace Turing.Logic.FirstOrder.Expanded
 universe u v
 variable {Name : Type u} {V : Type v}
 
+/-- Supply the two free slots of a binary formula. Unused later slots share the second value. -/
+def binaryArguments (a b : Argument Name) (i : Nat) : Argument Name :=
+  if i = 0 then a else b
+
 def Argument.substitute (f : Nat → Argument Name) : Argument Name → Argument Name
   | .variable i => f i
   | .named p => .named p

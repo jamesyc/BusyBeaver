@@ -1,15 +1,15 @@
 module
 
-public import Cryptids.Semantics.PA.Zf173.InternalStagesAndHull
-import all Cryptids.Semantics.PA.Zf173.InternalCGB2Compile
+public import Turing.Theory.ZF.ORear.Internal.StagesAndHull
 
 /-! Relativized proofs of all ordinary logical heads of the old verifier.
 Formula and variable codes range over the full carrier of each PA model. -/
 
 @[expose] public section
 namespace ZF171.CraigHeads
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173 ZfcIndependentTm.Sigma1
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal Turing.Arithmetic.Model
 variable {M : Type} [PAStructure M] [PAModel M]
 
 noncomputable abbrev quant (K x φ : PAM M) := fAllA x (fImpA (fWFA K x) φ)

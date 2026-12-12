@@ -10,7 +10,7 @@ namespace Turing.Equational
 open Turing.Calculus.RelationEquations.Guarded.Templates
 
 /-- Ground derivability for the ten equations of the guarded calculus. -/
-abbrev Derives := DerivesFrom equations
+abbrev Derives := Turing.Calculus.RelationEquations.Guarded.DerivesFrom equations
 
 theorem Derives.sound {A : Type} {M : NativeAlgebra A} (model : M.Models) {s t : RawTerm}
     (h : Derives s t) : M.evalRaw s = M.evalRaw t := by

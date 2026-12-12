@@ -146,7 +146,7 @@ private theorem generated_on_carrier {j : Point → Point} (elementary : Element
   have recovered : boundedPreimage D seed (j a) = a := by
     apply mem_ext_iff.mpr
     intro t
-    rw [mem_boundedPreimage]
+    rw [mem_boundedPreimage_at]
     constructor
     · rintro ⟨inD, y, belongs, edge⟩
       have same := IsFunction.unique ((at_iff_mem_kpair _ _ _).mp edge)

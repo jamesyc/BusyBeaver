@@ -3,7 +3,7 @@ public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.FixedOmega
 public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 public import Turing.SetTheory.Rank.CodedEmbedding
-public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
+public import Turing.SetTheory.Rank.TaggingLogic
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerWellFounded
 
 public section

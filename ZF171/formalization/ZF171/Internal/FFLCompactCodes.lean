@@ -10,7 +10,8 @@ whole arithmetic model, using the defining quadratic equation. -/
 namespace ZF171.FFLCompactCodes
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic ZF171.FFLArithmetic
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
 
 variable {V : Type}
 
@@ -42,7 +43,7 @@ local instance : PAModel V := FFLArithmetic.namedModel
   simpa only [Nat.cast_ofNat] using raw_nat (V := V) 4
 
 theorem wrap_le {a b : V} : wrap a ≤ wrap b ↔ a ≤ b := by
-  rw [PAM.le_def]
+  change (∃ k : PAM V, wrap a + k = wrap b) ↔ a ≤ b
   constructor
   · rintro ⟨k, hk⟩
     have h := congrArg PAM.raw hk
@@ -54,7 +55,8 @@ theorem wrap_le {a b : V} : wrap a ≤ wrap b ↔ a ≤ b := by
 
 theorem wrap_lt {a b : V} : wrap a < wrap b ↔ a < b := by
   have h : wrap a + 1 = wrap (a+1) := by apply PAM.ext; simp only [raw_add, raw_one, wrap_raw]
-  rw [PAM.lt_def, h, wrap_le, Arithmetic.succ_le_iff_lt]
+  change wrap a + 1 ≤ wrap b ↔ a < b
+  rw [h, wrap_le, Arithmetic.succ_le_iff_lt]
 
 theorem raw_cantor (a b : V) :
     (mPair (wrap b) (wrap a)).raw = Turing.Internal.cantor a b := by

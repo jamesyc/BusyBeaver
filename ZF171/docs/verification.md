@@ -4,6 +4,15 @@
 
 The four-root Solution states and proves `ZF171.halts_iff_refutation`, `ZF171.nonhalting`, `ZF171.unprovable_halting_sentence`, and `ZF171.two_sided_independence`. Its witness for both unprovability directions is the explicit closed first-order set-theory formula `ZF171.Logic.H171`. The default build checks the first-order PA equivalence and the proof compiler as well. [Solution](../formalization/Solution.lean) · [Final fixed-sentence theorem](../formalization/ZF171/Calibration/Independence.lean)
 
+## Native Turing migration
+
+Lean 4.36.0 checked the nonhalting proof, PA equivalence, omega interpretation
+and independence calibration in targeted builds. Selected axiom checks matched
+the reference. In a fresh export the statement adapter and register tree
+compiled, and the Lean printer reproduced the digest for all 2,626 decoder sites.
+The full build, 29-declaration audit and Comparator replay remain pending for
+this revision.
+
 ## Previous revision
 
 Lean checked Challenge, Solution, and Audit on the previous revision. All 29 axiom

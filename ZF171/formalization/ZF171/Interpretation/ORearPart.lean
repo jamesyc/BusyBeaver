@@ -1,15 +1,16 @@
 module
 
 public import ZF171.Interpretation.NamedSemantics
-public import Cryptids.Semantics.Zf173.CGB2ToZFFinal
-public import Cryptids.Semantics.Zf173.ZFDecode
+public import ZF171.StatementORear
+public import Turing.Theory.ZF.ORear.ToZF.Result
+public import Turing.Calculus.ORear.Decode
 
 /-! The cumulative-stage domain in an arbitrary model of O'Rear's five
 structured set-theory axioms. The model can be externally ill-founded. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation.ORear
-open ConjectureMachines ConjectureMachines.Zf173.Logic ConjectureMachines.Semantics.Zf173
+open Turing.Calculus.ORear Turing.ClassicalProof.Named Turing.Theory.ZF.ORear
 
 variable {V : Type u} (E : V → V → Prop)
 
@@ -89,7 +90,7 @@ theorem source_code_eval (s : Nat → V) (p : FOFormula) :
 structured axioms, including every replacement instance. -/
 theorem model_of_hilbert
     (sound : ∀ c, ConjectureMachines.ZFProvable c → ∀ s : Nat → V, Holds E s (decodeZF c)) :
-    Model E := fun p hp s => (source_code_eval E s p).mp (sound _ (zfAx_sound p hp) s)
+    Model E := fun p hp s => (source_code_eval E s p).mp (sound _ (ZF171.orear_provable_iff.mp (zfAx_sound p hp)) s)
 
 private theorem valid {p : FOFormula} (M : Model E) (d : ND ZFAx [] p) (s : Nat → V) :
     Holds E s p := nd_sound E M d s (by simp)
@@ -112,7 +113,7 @@ theorem hilbert_sound (M : Model E) {c : Nat} (hc : ConjectureMachines.ZFProvabl
     (by simpa [interp_identity, axPow, foAxPow] using (ND.ax (Γ := []) ZFAx.pow))
     (by simpa [interp_identity, axUni, foAxUni] using (ND.ax (Γ := []) ZFAx.uni))
     (by simpa [interp_identity, axInf, axInfSingleton, foAxInf, foAxInfSingleton]
-         using (ND.ax (Γ := []) ZFAx.inf)) hc
+         using (ND.ax (Γ := []) ZFAx.inf)) (ZF171.orear_provable_iff.mpr hc)
   simp only [interp_identity] at d
   exact valid E M d s
 

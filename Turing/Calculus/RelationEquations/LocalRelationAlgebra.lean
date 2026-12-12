@@ -1,5 +1,4 @@
 module
-public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.ClassModel
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
 public import Turing.Encoding.Pairing.Cantor
@@ -13,7 +12,7 @@ namespace Turing.Logic.FirstOrder.Expanded
 
 open Turing.SquareRepresentation
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type u} {E G : V → V → Prop}
 
 namespace ClassRelation
 
@@ -63,7 +62,7 @@ theorem code_injective : Function.Injective code := by
       simp only [Function.comp_apply,Turing.Encoding.Pairing.Cantor.unpair_pair] at inside
       rw [ir (congrArg Prod.fst paired),is (congrArg Prod.fst inside),it (congrArg Prod.snd inside)]
 
-variable (N : SetContextWithChoice (ClassRelation.algebra E G) V)
+variable (N : SquareContext (ClassRelation.algebra E G) V)
 
 noncomputable def encode : LocalTree → ClassRelation E G
   | .leaf => .one
@@ -185,7 +184,9 @@ theorem formula_eval {stage : V} (closed : Internal.Transitive E stage)
       have hx := (supported closed r left).2
       exact ⟨x,hx,(compare x hx).mpr (by simpa only [ea,eb,ec] using And.intro left right)⟩
 
-theorem preserves (L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)) (inhabited : Nonempty V) {w stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
+theorem preserves (operations : Turing.SetTheory.Membership.Operations E)
+    (schemas : Turing.SetTheory.Membership.Schemas E (Binary E G))
+    {w stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)
     (mapping : Internal.FunctionInto E j stage stage)
     (elementary : Internal.InternallyElementaryOn E w stage j)
     (closed : Internal.Transitive E stage) (t : LocalTree) {a b x y : V}
@@ -200,7 +201,7 @@ theorem preserves (L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E)
   have moved (i : Fin 3) : Turing.SetTheory.Arithmetic.At E j (source i) (target i) := by
     by_cases h : i = 0 <;> simp [source,target,h,left,right]
   have before := (formula_eval (G := G) closed t 0 1 source aIn bIn).mpr edge
-  have after := ((L.contextWithChoice inhabited).embedding_preserves_local omega mapping elementary _ source target good moved).mp before
+  have after := ((squareContext operations schemas).embedding_preserves_local omega mapping elementary _ source target good moved).mp before
   exact (formula_eval (G := G) closed t 0 1 target
     (mapping.2 a aIn x left) (mapping.2 b bIn y right)).mp after
 

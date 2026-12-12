@@ -10,7 +10,7 @@ namespace Turing.Logic.FirstOrder.Expanded
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type u} {E G : V → V → Prop}
 
 def allNaturalArguments (omega : V) : Nat → Formula V
   | 0 => .imp .bot .bot
@@ -36,21 +36,30 @@ theorem allNaturalArguments_eval (omega : V) (n : Nat) (env : Nat → V) :
       exact ⟨fun i hi => all i (Nat.lt_trans hi (Nat.lt_succ_self n)),
         all n (Nat.lt_succ_self n)⟩
 
-variable {base : Prop} [GuardedArithmeticBase E base]
-variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+section Syntax
 
-def guardedArithmetic {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n) (params : ξ → D.Points) :
+variable {base : Prop} {S R : (V → V → Prop) → Prop}
+variable {L : Turing.SetTheory.Membership.ModelWithSchemas base E S R}
+variable {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+
+/-- Forming the guarded syntax only needs the chosen omega domain. -/
+def guardedArithmetic {ξ : Type v} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n) (params : ξ → D.Points) :
     Formula V :=
   .and (allNaturalArguments D.omega n)
     (translateFormula φ (.named D.omega) (fun i => .variable i.val) (fun j => .named (params j).val))
 
-theorem guardedArithmetic_scope {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n) (params : ξ → D.Points) :
+theorem guardedArithmetic_scope {ξ : Type v} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n) (params : ξ → D.Points) :
     Bound (guardedArithmetic D φ params) n :=
   ⟨allNaturalArguments_scope D.omega n,translateFormula_scope φ trivial (fun i => i.isLt) (fun _ => trivial)⟩
 
+end Syntax
+
+variable {base : Prop} [GuardedArithmeticBase E base]
+variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
+
 /-- Arithmetic syntax gives a membership predicate on the actual
 model's natural numbers, with parameters and an explicit domain guard. -/
-theorem guardedArithmetic_eval {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n)
+theorem guardedArithmetic_eval {ξ : Type v} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n)
     (params : ξ → D.Points) (env : Nat → V) :
     eval E G id (guardedArithmetic D φ params) env ↔
       ∃ v : Fin n → D.Points, (∀ i, (v i).val = env i.val) ∧ φ.Eval v params := by
@@ -70,7 +79,7 @@ theorem guardedArithmetic_eval {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ
     intro i hi
     exact same ⟨i,hi⟩ ▸ (v ⟨i,hi⟩).property
 
-theorem OmegaDomain.separate_arithmetic {ξ : Type} (p : Semiformula ℒₒᵣ ξ 1) (params : ξ → D.Points) :
+theorem OmegaDomain.separate_arithmetic {ξ : Type v} (p : Semiformula ℒₒᵣ ξ 1) (params : ξ → D.Points) :
     ∃ subset : V, ∀ x, E x subset ↔ ∃ n : D.Points, n.val = x ∧ p.Eval ![n] params := by
   let form := guardedArithmetic D p params
   let pred := fun (x _ : V) => eval E G id form (fun _ => x)
@@ -95,7 +104,7 @@ theorem OmegaDomain.separate_arithmetic {ξ : Type} (p : Semiformula ℒₒᵣ �
     have zero : i = 0 := Subsingleton.elim _ _
     simpa only [zero,Matrix.cons_val_zero] using represent
 
-theorem arithmeticBinary {ξ : Type} (p : Semiformula ℒₒᵣ ξ 2) (params : ξ → D.Points) :
+theorem arithmeticBinary {ξ : Type v} (p : Semiformula ℒₒᵣ ξ 2) (params : ξ → D.Points) :
     Binary E G (fun x y => ∃ a b : D.Points, a.val = x ∧ b.val = y ∧ p.Eval ![a,b] params) := by
   refine ⟨guardedArithmetic D p params,guardedArithmetic_scope D p params,fun env => ?_⟩
   rw [guardedArithmetic_eval D p params env]

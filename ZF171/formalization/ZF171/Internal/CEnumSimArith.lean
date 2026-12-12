@@ -1,46 +1,44 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.RecordAxioms
 public import ZF171.Internal.ArithVM
+public import Turing.Calculus.CGB2.BeforeAX.Internal.Empty
 
 /-! Full arithmetic simulation of the concrete ZF171 enumerator. -/
 
 @[expose] public section
 
-namespace ZfcIndependentTm.Sigma1
-open Turing.Calculus.CGB2
+namespace ZF171.Internal
+open Turing.Arithmetic.Model.BinaryHistory ZF171.Verification
+open Turing.Calculus.CGB2.BeforeAX.Internal
+open Turing.Calculus.CGB2 Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
 
 open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
-open ZF171.Interop.RegisterMachine (treeProgram)
-
 
 open _root_.FirstOrder _root_.FirstOrder.Language
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
-open ZF171.Verification
-open ZF171.Interop.RegisterMachine.DAG
 
 section
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-noncomputable def storeToRegsA (A : Type) [L_arith.Structure A] (st : CStoreA A) :
+noncomputable def storeToRegsA (A : Type) [L_arith.Structure A] (st : EnumeratorState A) :
     Fin registerCount → A :=
   ZF171.VM.registers st.np st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A) st.pl
 
 open Classical in
-theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
-    match cEnumStepA A st with
+theorem cEnumStep_sim_recordProgA (st : EnumeratorState A) :
+    match stepEnumerator (arithmeticOperations A) ⟨[]⟩ st with
     | none =>
-      ArithRMHalts A (treeProgram registerDAG) ⟨⟨21, by decide⟩, storeToRegsA A st⟩
+      ArithRMHalts A (nativeLogicalRegisterProgram) ⟨⟨21, by decide⟩, storeToRegsA A st⟩
     | some st' =>
       ∃ len a b : A,
-        ArithRMReaches A (treeProgram registerDAG) len a b
+        ArithRMReaches A (nativeLogicalRegisterProgram) len a b
           ⟨⟨21, by decide⟩, storeToRegsA A st⟩ ⟨⟨21, by decide⟩, storeToRegsA A st'⟩ := by
   have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
   have hloc_31 : registerDAG.locate [false] 0 = some 0 := rfl
@@ -69,7 +67,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
   rcases h50 [true, false, false] ⟨21, by decide⟩ hsub_50 hloc_50 ⟨38, by decide⟩ htgt_50 with
     ⟨l50, a50, b50, hr50⟩
   rcases pa_cases hPA (fstC A code) with hc0 | ⟨k, hck⟩
-  · have hr50_0 : ArithRMReaches A (treeProgram registerDAG) l50 a50 b50
+  · have hr50_0 : ArithRMReaches A (nativeLogicalRegisterProgram) l50 a50 b50
         ⟨⟨21, by decide⟩, storeToRegsA A st⟩
         ⟨⟨38, by decide⟩, ZF171.VM.registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h
           (zeroA A) (zeroA A) (sndC A code)⟩ := by
@@ -112,49 +110,25 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
     have h31 := registerNode_30_runsA hPA np' st.mem.h st.mem.w (zeroA A) st.mem.d
       (addA A st.mem.t st.mem.h) (ofNatA A 1) (sndC A code)
     by_cases hsum : addA A st.mem.t st.mem.h = ofNatA A 1
-    · have hcstep : cEnumStepA A st = none := by
-        have hdec : cDecodeStepA A code = (.shift, sndC A code) := by
-          unfold cDecodeStepA; rw [ite_eq_left hc0]
-        unfold cEnumStepA cStepPlA
-        change (match (match (cDecodeStepA A code).1 with
-          | .ax a x y =>
-            match cStepCmdA A (.ax a x y) st.mem with
-            | none => none
-            | some mem' =>
-              if a = addA A st.mem.d x then some (sndC A (cDecodeStepA A code).2, ⟨zeroA A, mem'.w,
-                fstC A (cDecodeStepA A code).2, zeroA A⟩)
-              else some ((cDecodeStepA A code).2, mem')
-          | cmd =>
-            match cStepCmdA A cmd st.mem with
-            | none => none
-            | some mem' => some ((cDecodeStepA A code).2, mem')) with
-          | none => none
-          | some (pl', mem') => (some ⟨np', pl', mem'⟩ : Option (CStoreA A))) = none
-        rw [hdec]; simp [cStepCmdA, hsum]
+    · have hcstep : stepEnumerator (arithmeticOperations A) ⟨[]⟩ st = none := by
+        have hdec : decodeStep (arithmeticOperations A) code = (.shift, sndC A code) := by
+          simp only [decodeStep]; rw [ite_eq_left hc0]
+        change Option.map (fun res : A × Memory A => (⟨np', res.1, res.2⟩ : EnumeratorState A))
+          (stepWord (arithmeticOperations A) ⟨[]⟩ code st.mem) = _
+        simp only [stepWord, hdec, stepCommand, arithmeticOperations, hsum, ↓reduceIte]
+        rfl
       rw [hcstep]
       rcases h31.1 hsum [false] ⟨0, by decide⟩ hsub_31 hloc_31 with ⟨l31, a31, b31, sk, hr31, hhalt⟩
       rcases arithRMReaches_trans hPA _ hra3 hr31 with ⟨aa4, bb4, hra4⟩
       exact ⟨_, aa4, bb4, sk, hra4, hhalt⟩
-    · have hcstep : cEnumStepA A st = some ⟨np', sndC A code,
+    · have hcstep : stepEnumerator (arithmeticOperations A) ⟨[]⟩ st = some ⟨np', sndC A code,
           ⟨st.mem.h, sndC A st.mem.w, st.mem.d, fstC A st.mem.w⟩⟩ := by
-        have hdec : cDecodeStepA A code = (.shift, sndC A code) := by
-          unfold cDecodeStepA; rw [ite_eq_left hc0]
-        unfold cEnumStepA cStepPlA
-        change (match (match (cDecodeStepA A code).1 with
-          | .ax a x y =>
-            match cStepCmdA A (.ax a x y) st.mem with
-            | none => none
-            | some mem' =>
-              if a = addA A st.mem.d x then some (sndC A (cDecodeStepA A code).2, ⟨zeroA A, mem'.w,
-                fstC A (cDecodeStepA A code).2, zeroA A⟩)
-              else some ((cDecodeStepA A code).2, mem')
-          | cmd =>
-            match cStepCmdA A cmd st.mem with
-            | none => none
-            | some mem' => some ((cDecodeStepA A code).2, mem')) with
-          | none => none
-          | some (pl', mem') => (some ⟨np', pl', mem'⟩ : Option (CStoreA A))) = _
-        rw [hdec]; simp [cStepCmdA, hsum]
+        have hdec : decodeStep (arithmeticOperations A) code = (.shift, sndC A code) := by
+          simp only [decodeStep]; rw [ite_eq_left hc0]
+        change Option.map (fun res : A × Memory A => (⟨np', res.1, res.2⟩ : EnumeratorState A))
+          (stepWord (arithmeticOperations A) ⟨[]⟩ code st.mem) = _
+        simp only [stepWord, hdec, stepCommand, arithmeticOperations, hsum, ↓reduceIte]
+        rfl
       rw [hcstep]
       rcases h31.2 hsum [false] ⟨0, by decide⟩ hsub_31 hloc_31 ⟨21, by decide⟩ htgt_31 with
         ⟨l31, a31, b31, hr31⟩
@@ -162,7 +136,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
       exact ⟨_, aa4, bb4, hra4⟩
   · rcases pa_cases hPA k with rfl | ⟨a, rfl⟩
     · have hfc1 : fstC A code = ofNatA A 1 := hck
-      have hr50_1 : ArithRMReaches A (treeProgram registerDAG) l50 a50 b50
+      have hr50_1 : ArithRMReaches A (nativeLogicalRegisterProgram) l50 a50 b50
           ⟨⟨21, by decide⟩, storeToRegsA A st⟩
           ⟨⟨38, by decide⟩, ZF171.VM.registers np' st.mem.t st.mem.w (ofNatA A 1) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)⟩ := by
@@ -183,7 +157,7 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           (ZF171.VM.registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code)) :=
         subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨3, by decide⟩ rfl)
-      set mem_mp := (cStepCmdA A (.mp (fstC A (sndC A code))) st.mem).getD
+      set mem_mp := (stepCommand (arithmeticOperations A) ⟨[]⟩ (.mp (fstC A (sndC A code))) st.mem).getD
         ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
       have h178 := registerNode_168_runsA hPA np' st.mem.t st.mem.w st.mem.d st.mem.h (sndC A code)
       have h179 : SubExecA A registerNode_169
@@ -211,35 +185,23 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
         false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
         ⟨l181, a181, b181, hr181⟩
       rcases arithRMReaches_trans hPA _ hr50_1 hr181 with ⟨aa, bb, hra⟩
-      have hmp : cEnumStepA A st = some ⟨np', sndC A (sndC A code), mem_mp⟩ := by
-        have hdec : cDecodeStepA A code = (.mp (fstC A (sndC A code)), sndC A (sndC A code)) := by
+      have hmp : stepEnumerator (arithmeticOperations A) ⟨[]⟩ st = some ⟨np', sndC A (sndC A code), mem_mp⟩ := by
+        have hdec : decodeStep (arithmeticOperations A) code = (.mp (fstC A (sndC A code)), sndC A (sndC A code)) := by
           have hfc0 : fstC A code ≠ zeroA A := by
-            rw [hfc1]; exact pa_succ_ne_zero hPA (zeroA A)
-          unfold cDecodeStepA
+            rw [hfc1]; exact (basicLaws_of_model hPA).succ_ne_zero (zeroA A)
+          simp only [decodeStep]
           rw [ite_eq_right hfc0, ite_eq_left hfc1]
-        unfold cEnumStepA cStepPlA
-        change (match (match (cDecodeStepA A code).1 with
-          | .ax a x y =>
-            match cStepCmdA A (.ax a x y) st.mem with
-            | none => none
-            | some mem' =>
-              if a = addA A st.mem.d x then some (sndC A (cDecodeStepA A code).2, ⟨zeroA A, mem'.w,
-                fstC A (cDecodeStepA A code).2, zeroA A⟩)
-              else some ((cDecodeStepA A code).2, mem')
-          | cmd =>
-            match cStepCmdA A cmd st.mem with
-            | none => none
-            | some mem' => some ((cDecodeStepA A code).2, mem')) with
-          | none => none
-          | some (pl', mem') => (some ⟨np', pl', mem'⟩ : Option (CStoreA A))) = _
-        rw [hdec]; dsimp only [mem_mp, cStepCmdA]; split_ifs <;> rfl
+        change Option.map (fun res : A × Memory A => (⟨np', res.1, res.2⟩ : EnumeratorState A))
+          (stepWord (arithmeticOperations A) ⟨[]⟩ code st.mem) = _
+        simp only [stepWord, hdec, mem_mp, stepCommand, arithmeticOperations]
+        split_ifs <;> rfl
       rw [hmp]
       exact ⟨_, aa, bb, hra⟩
     · have ha_sub : subA A (fstC A code) (ofNatA A 2) = a := by
         apply pa_sub_eq_of_add_eq hPA
         rw [hck, show ofNatA A 2 = succA A (ofNatA A 1) from rfl, pa_succ_add hPA,
           show ofNatA A 1 = succA A (zeroA A) from rfl, pa_succ_add hPA, pa_zero_add hPA]
-      have hr50_a : ArithRMReaches A (treeProgram registerDAG) l50 a50 b50
+      have hr50_a : ArithRMReaches A (nativeLogicalRegisterProgram) l50 a50 b50
           ⟨⟨21, by decide⟩, storeToRegsA A st⟩
           ⟨⟨38, by decide⟩, ZF171.VM.registers np' st.mem.t st.mem.w (succA A (succA A a)) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)⟩ := by
@@ -263,18 +225,18 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
         rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A a), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ a)]
         exact subExecA_decSucc hPA rfl
       set mem_ax :=
-        (cStepCmdA A (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code))) st.mem).getD
+        (stepCommand (arithmeticOperations A) ⟨[]⟩ (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code))) st.mem).getD
         ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
       set rest := sndC A (sndC A (sndC A code))
-      have hne0 : fstC A code ≠ zeroA A := by rw [hck]; exact pa_succ_ne_zero hPA _
+      have hne0 : fstC A code ≠ zeroA A := by rw [hck]; exact (basicLaws_of_model hPA).succ_ne_zero _
       have hne1 : fstC A code ≠ ofNatA A 1 := by
         intro heq1
         rw [hck, show ofNatA A 1 = succA A (zeroA A) from rfl] at heq1
-        exact pa_succ_ne_zero hPA a (pa_succ_inj hPA heq1)
+        exact (basicLaws_of_model hPA).succ_ne_zero a ((basicLaws_of_model hPA).succ_inj heq1)
       have hdec :
-        cDecodeStepA A code = (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code)),
+        decodeStep (arithmeticOperations A) code = (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code)),
         rest) := by
-        unfold cDecodeStepA; rw [ite_eq_right hne0, ite_eq_right hne1, ha_sub]
+        simp only [decodeStep]; rw [ite_eq_right hne0, ite_eq_right hne1, ha_sub]
       have h174 := registerNode_164_runsA hPA np' st.mem.t st.mem.w a st.mem.d st.mem.h (sndC A code)
       by_cases had : a = addA A st.mem.d (fstC A (sndC A (sndC A code)))
       · set t_mid := if a = addA A st.mem.h (fstC A (sndC A code)) then zeroA A
@@ -298,15 +260,15 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
         have hmp_ne : ∀ v : A, zeroA A ≠ cISwA A t_mid v := by
           intro v heq
           unfold cISwA at heq
-          rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA] at heq
-          exact pa_succ_ne_zero hPA _ heq.symm
+          rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, (basicLaws_of_model hPA).add_succ] at heq
+          exact (basicLaws_of_model hPA).succ_ne_zero _ heq.symm
         have h168_raw := registerNode_168_runsA hPA np' t_mid mem_ax.w (zeroA A) (zeroA A) rest
         have h168 : SubExecA A registerNode_168
             (ZF171.VM.registers np' t_mid mem_ax.w (zeroA A) (zeroA A) (zeroA A) (zeroA A)
               (zeroA A) rest) .norm
             (ZF171.VM.registers np' (zeroA A) mem_ax.w (zeroA A) (fstC A rest) (zeroA A) (zeroA A) (zeroA A)
               (sndC A rest)) := by
-          simpa [cStepCmdA, hmp_ne, pa_zero_add hPA, unpairC, fstC, sndC] using h168_raw
+          simpa [stepCommand, axOutput, arithmeticOperations, hmp_ne, pa_zero_add hPA, unpairC, fstC, sndC] using h168_raw
         have h179 : SubExecA A registerNode_169
             (ZF171.VM.registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h (zeroA A) (zeroA A)
               (sndC A code)) .norm
@@ -329,30 +291,18 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
           ⟨l181, a181, b181, hr181⟩
         rcases arithRMReaches_trans hPA _ hr50_a hr181 with ⟨aa, bb, hra⟩
-        have hax : cEnumStepA A st = some ⟨np', sndC A rest, ⟨zeroA A, mem_ax.w, fstC A rest,
+        have hax : stepEnumerator (arithmeticOperations A) ⟨[]⟩ st = some ⟨np', sndC A rest, ⟨zeroA A, mem_ax.w, fstC A rest,
           zeroA A⟩⟩ := by
-          unfold cEnumStepA cStepPlA
-          change (match (match (cDecodeStepA A code).1 with
-            | .ax a x y =>
-              match cStepCmdA A (.ax a x y) st.mem with
-              | none => none
-              | some mem' =>
-                if a = addA A st.mem.d x then some (sndC A (cDecodeStepA A code).2,
-                  ⟨zeroA A, mem'.w, fstC A (cDecodeStepA A code).2, zeroA A⟩)
-                else some ((cDecodeStepA A code).2, mem')
-            | cmd =>
-              match cStepCmdA A cmd st.mem with
-              | none => none
-              | some mem' => some ((cDecodeStepA A code).2, mem')) with
-            | none => none
-            | some (pl', mem') => (some ⟨np', pl', mem'⟩ : Option (CStoreA A))) = _
-          rw [hdec]; dsimp only [mem_ax, cStepCmdA]; rw [ite_eq_left had]; rfl
+          change Option.map (fun res : A × Memory A => (⟨np', res.1, res.2⟩ : EnumeratorState A))
+            (stepWord (arithmeticOperations A) ⟨[]⟩ code st.mem) = _
+          simp only [stepWord, hdec, stepCommand, Option.map_some, parsedOutput, arithmeticOperations]
+          simp [mem_ax, stepCommand, axOutput, rest, had]
         rw [hax]
         exact ⟨_, aa, bb, hra⟩
       · have ht_eq : (if a = addA A st.mem.h (fstC A (sndC A code)) then zeroA A
             else cAxGSwA A a (addA A st.mem.d (fstC A (sndC A (sndC A code)))) (addA A st.mem.h
               (fstC A (sndC A code)))) = mem_ax.t := by
-          dsimp only [mem_ax, cStepCmdA, Option.getD_some]
+          dsimp only [mem_ax, stepCommand, axOutput, arithmeticOperations, Option.getD_some]
           by_cases hah : a = addA A st.mem.h (fstC A (sndC A code)) <;> simp [had, hah]
         have hmd : mem_ax.d = zeroA A := rfl
         have hmh : mem_ax.h = zeroA A := rfl
@@ -393,58 +343,40 @@ theorem cEnumStep_sim_recordProgA (st : CStoreA A) :
           false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
           ⟨l181, a181, b181, hr181⟩
         rcases arithRMReaches_trans hPA _ hr50_a hr181 with ⟨aa, bb, hra⟩
-        have hax : cEnumStepA A st = some ⟨np', rest, mem_ax⟩ := by
-          unfold cEnumStepA cStepPlA
-          change (match (match (cDecodeStepA A code).1 with
-            | .ax a x y =>
-              match cStepCmdA A (.ax a x y) st.mem with
-              | none => none
-              | some mem' =>
-                if a = addA A st.mem.d x then some (sndC A (cDecodeStepA A code).2,
-                  ⟨zeroA A, mem'.w, fstC A (cDecodeStepA A code).2, zeroA A⟩)
-                else some ((cDecodeStepA A code).2, mem')
-            | cmd =>
-              match cStepCmdA A cmd st.mem with
-              | none => none
-              | some mem' => some ((cDecodeStepA A code).2, mem')) with
-            | none => none
-            | some (pl', mem') => (some ⟨np', pl', mem'⟩ : Option (CStoreA A))) = _
-          rw [hdec]; dsimp only [mem_ax, cStepCmdA]; rw [ite_eq_right had]; rfl
+        have hax : stepEnumerator (arithmeticOperations A) ⟨[]⟩ st = some ⟨np', rest, mem_ax⟩ := by
+          change Option.map (fun res : A × Memory A => (⟨np', res.1, res.2⟩ : EnumeratorState A))
+            (stepWord (arithmeticOperations A) ⟨[]⟩ code st.mem) = _
+          simp only [stepWord, hdec, stepCommand, Option.map_some, parsedOutput, arithmeticOperations]
+          simp [mem_ax, stepCommand, axOutput, rest, had]
         rw [hax]
         exact ⟨_, aa, bb, hra⟩
 
 omit hPA in
-private theorem arithRecordCanonicalState_eq_storeToRegsA :
+theorem arithRecordCanonicalState_eq_storeToRegsA :
     arithRecordCanonicalState A =
       ⟨(⟨21, by decide⟩ : Fin registerDAG.size).cast registerDAG_size,
-        storeToRegsA A (cInitStoreA A)⟩ := by
+        storeToRegsA A (initialState (arithmeticOperations A))⟩ := by
   unfold arithRecordCanonicalState ArithRMState.ofNat
   congr 1
   funext i
   match i with
   | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ | ⟨7, _⟩ | ⟨8, _⟩ => rfl
 
-private theorem pa_definableFun1_beta_left' (a b : A) :
-    DefinableFun1 A (fun i => betaA A a b i) :=
-  DefinableFun1.app2 (g := modA A) (pa_definableFun2_mod hPA) (DefinableFun1.const a)
-    (DefinableFun1.comp DefinableFun1.succ
-      (DefinableFun1.app2 DefinableFun2.mul DefinableFun1.succ (DefinableFun1.const b)))
-
-private theorem subReaches22_iff (st₁ st₂ : CStoreA A) :
+private theorem subReaches22_iff (st₁ st₂ : EnumeratorState A) :
     SubReachesRegsA A ⟨21, by decide⟩ ⟨21, by decide⟩
       (storeToRegsA A st₁) (storeToRegsA A st₂) ↔
-      ∃ len a b : A, ArithRMReaches A (treeProgram registerDAG) len a b
+      ∃ len a b : A, ArithRMReaches A (nativeLogicalRegisterProgram) len a b
         ⟨⟨21, by decide⟩, storeToRegsA A st₁⟩ ⟨⟨21, by decide⟩, storeToRegsA A st₂⟩ :=
   subReachesRegsA_iff hPA
 
 set_option maxHeartbeats 600000 in
 -- large proof term elaboration
-theorem arithRMHalts_of_cEnumHaltsA (hc : ArithCEnumHalts A) :
-    ArithRMHalts A logicalRegisterProgram (arithRecordCanonicalState A) := by
+theorem arithRMHalts_of_cEnumHaltsA (hc : Turing.Calculus.CGB2.BeforeAX.Internal.Halts (A := A) ⟨[]⟩) :
+    ArithRMHalts A nativeLogicalRegisterProgram (arithRecordCanonicalState A) := by
   rcases hc with ⟨k, a, b, stₖ, ⟨h0, hsteps, hk⟩, hnone⟩
   have hP : Definable1 A (fun i => leA A i k →
       SubReachesRegsA A ⟨21, by decide⟩ ⟨21, by decide⟩
-        (storeToRegsA A (cInitStoreA A)) (storeToRegsA A (decodeCStoreA A (betaA A a b i)))) := by
+        (storeToRegsA A (initialState (arithmeticOperations A))) (storeToRegsA A (decodeEnumeratorState A (betaA A a b i)))) := by
     have hfi : DefinableFun1 A (fun i => i) := DefinableFun1.id
     have hle : Definable1 A (fun i => leA A i k) :=
       Definable1.le_funs hfi (DefinableFun1.const k)
@@ -456,7 +388,7 @@ theorem arithRMHalts_of_cEnumHaltsA (hc : ArithCEnumHalts A) :
     let fw : A → A := fun i => cFstA A (cSndA A (fm i))
     let fd : A → A := fun i => cFstA A (cSndA A (cSndA A (fm i)))
     let fh : A → A := fun i => cSndA A (cSndA A (cSndA A (fm i)))
-    have hbi : DefinableFun1 A fbi := pa_definableFun1_beta_left' hPA a b
+    have hbi : DefinableFun1 A fbi := DefinableFun1.beta hPA a b
     have hnp : DefinableFun1 A fnp := (pa_definableFun1_cFst hPA).comp hbi
     have hpl : DefinableFun1 A fpl :=
       (pa_definableFun1_cFst hPA).comp ((pa_definableFun1_cSnd hPA).comp hbi)
@@ -472,14 +404,14 @@ theorem arithRMHalts_of_cEnumHaltsA (hc : ArithCEnumHalts A) :
       (pa_definableFun1_cSnd hPA).comp
         ((pa_definableFun1_cSnd hPA).comp ((pa_definableFun1_cSnd hPA).comp hm))
     have hst_code : DefinableFun1 A (fun i =>
-        cPairA A (ofNatA A 21) (packFinA A (storeToRegsA A (decodeCStoreA A (betaA A a b i))))) :=
+        cPairA A (ofNatA A 21) (packFinA A (storeToRegsA A (decodeEnumeratorState A (betaA A a b i))))) :=
           by
       have heq : (fun i => cPairA A (ofNatA A 21)
-            (packFinA A (storeToRegsA A (decodeCStoreA A (betaA A a b i))))) =
+            (packFinA A (storeToRegsA A (decodeEnumeratorState A (betaA A a b i))))) =
           (fun i => cPairA A (ofNatA A 21) (mkRegsCodeA A (fnp i) (ft i) (fw i) (zeroA A)
             (fd i) (fh i) (zeroA A) (zeroA A) (fpl i))) := by
         funext i
-        dsimp only [storeToRegsA, decodeCStoreA, decodeCMemA, fnp, ft, fw, fd, hh, fm, fpl, fbi]
+        dsimp only [storeToRegsA, decodeEnumeratorState, decodeMemory, fnp, ft, fw, fd, hh, fm, fpl, fbi]
         rw [packFinA_mkRegsA]
       rw [heq]
       exact DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _)
@@ -491,49 +423,49 @@ theorem arithRMHalts_of_cEnumHaltsA (hc : ArithCEnumHalts A) :
                   (DefinableFun1.const (zeroA A)) (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hpl
                     (DefinableFun1.const (zeroA A)))))))))))
     exact hle.imp (Definable1.comp2 (pa_definable2_arithRMReachesExists hPA
-      (treeProgram registerDAG))
+      (nativeLogicalRegisterProgram))
       (DefinableFun1.const _) hst_code)
   have hreach_k : SubReachesRegsA A ⟨21, by decide⟩ ⟨21, by decide⟩
-      (storeToRegsA A (cInitStoreA A)) (storeToRegsA A stₖ) := by
-    have hind := (pa_induction hPA hP ?_ ?_) k (pa_le_refl hPA k)
-    · simpa only [hk, pa_decodeCStoreA_encode hPA] using hind
+      (storeToRegsA A (initialState (arithmeticOperations A))) (storeToRegsA A stₖ) := by
+    have hind := (Definable1.induction hPA hP ?_ ?_) k (pa_le_refl hPA k)
+    · simpa only [hk, pa_decodeEnumeratorState_encode hPA] using hind
     · intro _
-      rw [h0, pa_decodeCStoreA_encode hPA]
+      rw [h0, pa_decodeEnumeratorState_encode hPA]
       rcases pa_beta_extend hPA (zeroA A) (zeroA A) (zeroA A)
           (encodeRMStateA A (⟨(⟨21, by decide⟩ : Fin registerDAG.size),
-            storeToRegsA A (cInitStoreA A)⟩ :
+            storeToRegsA A (initialState (arithmeticOperations A))⟩ :
             ArithRMState A registerCount registerDAG.size)) with ⟨a₀, b₀, _, h0'⟩
-      exact (subReaches22_iff hPA (cInitStoreA A) (cInitStoreA A)).mpr
+      exact (subReaches22_iff hPA (initialState (arithmeticOperations A)) (initialState (arithmeticOperations A))).mpr
         ⟨zeroA A, a₀, b₀, h0', (fun i hi => absurd hi (pa_not_lt_zero hPA i)), h0'⟩
     · intro m ih hm_le
       have hm_lt : ltA A m k := by
         rcases hm_le with ⟨d, hd⟩
-        exact ⟨d, by rw [pa_add_succ hPA, ← pa_succ_add hPA, hd]⟩
+        exact ⟨d, by rw [(basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA, hd]⟩
       have hm_le' : leA A m k := by
         rcases hm_le with ⟨d, hd⟩
-        exact ⟨succA A d, by rw [pa_add_succ hPA, ← pa_succ_add hPA, hd]⟩
-      rcases (subReaches22_iff hPA (cInitStoreA A) (decodeCStoreA A (betaA A a b m))).mp
+        exact ⟨succA A d, by rw [(basicLaws_of_model hPA).add_succ, ← pa_succ_add hPA, hd]⟩
+      rcases (subReaches22_iff hPA (initialState (arithmeticOperations A)) (decodeEnumeratorState A (betaA A a b m))).mp
           (ih hm_le') with ⟨l1, a1, b1, hr1⟩
       have hstep := hsteps m hm_lt
-      have hsim := cEnumStep_sim_recordProgA hPA (decodeCStoreA A (betaA A a b m))
-      have hce : cEnumStepA A (decodeCStoreA A (betaA A a b m)) =
-          some (decodeCStoreA A (betaA A a b (succA A m))) := by
-        simpa only [ArithCEnumStepCode, pa_decodeCStoreA_encode hPA] using hstep
+      have hsim := cEnumStep_sim_recordProgA hPA (decodeEnumeratorState A (betaA A a b m))
+      have hce : stepEnumerator (arithmeticOperations A) ⟨[]⟩ (decodeEnumeratorState A (betaA A a b m)) =
+          some (decodeEnumeratorState A (betaA A a b (succA A m))) := by
+        simpa only [StepCode, pa_decodeEnumeratorState_encode hPA] using hstep
       rw [hce] at hsim
       rcases hsim with ⟨l2, a2, b2, hr2⟩
       rcases arithRMReaches_trans hPA _ hr1 hr2 with ⟨aa, bb, hra⟩
-      exact (subReaches22_iff hPA (cInitStoreA A) (decodeCStoreA A (betaA A a b (succA A m)))).mpr
+      exact (subReaches22_iff hPA (initialState (arithmeticOperations A)) (decodeEnumeratorState A (betaA A a b (succA A m)))).mpr
         ⟨addA A l1 l2, aa, bb, hra⟩
-  rcases (subReaches22_iff hPA (cInitStoreA A) stₖ).mp hreach_k with ⟨l_all, a_all, b_all, hr_all⟩
+  rcases (subReaches22_iff hPA (initialState (arithmeticOperations A)) stₖ).mp hreach_k with ⟨l_all, a_all, b_all, hr_all⟩
   have hsim_none := cEnumStep_sim_recordProgA hPA stₖ
   rw [hnone] at hsim_none
   rcases hsim_none with ⟨l_end, a_end, b_end, sk, hr_end, hhalt⟩
   rcases arithRMReaches_trans hPA _ hr_all hr_end with ⟨aa, bb, hfin⟩
-  have htree_halts : ArithRMHalts A (treeProgram registerDAG)
-      ⟨⟨21, by decide⟩, storeToRegsA A (cInitStoreA A)⟩ :=
+  have htree_halts : ArithRMHalts A (nativeLogicalRegisterProgram)
+      ⟨⟨21, by decide⟩, storeToRegsA A (initialState (arithmeticOperations A))⟩ :=
     ⟨addA A l_all l_end, aa, bb, sk, hfin, hhalt⟩
   rw [arithRecordCanonicalState_eq_storeToRegsA]
-  exact arithRMHalts_recordLogicalProg_of_treeProg htree_halts
+  exact htree_halts
 
 set_option maxHeartbeats 400000 in
 -- large proof term elaboration
@@ -543,8 +475,8 @@ for any first-order model `A ⊨ PA`. -/
 theorem sigma1Halts_of_cInconsistentA (hinc : CInconsistentA A) :
     A ⊨ sigma1Halts candidate :=
   zf171_sigma1Halts_of_rmHalts hPA
-    (arithRMHalts_of_cEnumHaltsA hPA (cEnumHaltsA_of_cInconsistentA hPA hinc))
+    (arithRMHalts_of_cEnumHaltsA hPA (halts_of_cProof hPA (Reset.empty hPA) hinc))
 
 end
 
-end ZfcIndependentTm.Sigma1
+end ZF171.Internal

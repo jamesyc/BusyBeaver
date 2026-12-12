@@ -37,7 +37,7 @@ theorem inc (pc dst : String) (r : Nat) (hr : r < 11) (len : dst.length ≤ 64)
     At dst (setReg rs r (rs r + 1)) := by
   obtain ⟨e, reached⟩ := atPC
   have edge := verifySite_model checked (value rs e)
-  rw [layout.increment (M := M) dst 64 len r hr rs e] at edge
+  rw [layout.increment (M := M) (controlBits dst) 64 (by simpa using len) r hr rs e] at edge
   exact ⟨e+1,reached.trans edge⟩
 
 theorem jump {pc dst : String} (checked : verifySite pc (.jmp dst) = true)
@@ -50,7 +50,7 @@ theorem dec_zero (pc nz dst : String) (r : Nat) (hr : r < 11)
     (atPC : At pc rs) : At dst rs := by
   obtain ⟨e,reached⟩ := atPC
   have edge := (verifySite_model checked).1 (value rs e)
-  rw [layout.empty pc 64 r hr rs e zero, layout.empty dst 64 r hr rs e zero] at edge
+  rw [layout.empty (controlBits pc) 64 r hr rs e zero, layout.empty (controlBits dst) 64 r hr rs e zero] at edge
   exact ⟨e,reached.trans edge⟩
 
 theorem dec_pos (pc dst z : String) (r : Nat) (hr : r < 11) (len : dst.length ≤ 64)
@@ -61,7 +61,7 @@ theorem dec_pos (pc dst z : String) (r : Nat) (hr : r < 11) (len : dst.length �
   have edge := (verifySite_model checked).2 (value next e)
   have added : rs r - 1 + 1 = rs r :=
     tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_of_ne_zero nonzero))
-  rw [layout.decrement_source pc 64 r hr rs e (rs r-1) added, layout.grow dst 64 len next e] at edge
+  rw [layout.decrement_source (controlBits pc) 64 r hr rs e (rs r-1) added, layout.grow (controlBits dst) 64 (by simpa using len) next e] at edge
   exact ⟨e+1,reached.trans edge⟩
 
 theorem stop {pc : String} (checked : verifySite pc .halt = true) (rs : Nat → M) (atPC : At pc rs) :
@@ -82,7 +82,7 @@ theorem scheduler : At "" (fun _ => (0 : M)) := by
     rfl
   have eqv : value (fun _ => (0 : M)) 134 = fun i => (v i : M) := by
     funext i
-    by_cases isPad : i = 11 <;> simp [v,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,isPad]
+    by_cases isPad : i = 11 <;> simp [v,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,isPad]
   refine ⟨134,((106890 : Nat) : M),?_⟩
   unfold registerCode
   rw [eqv,layout.frame_cast,std]
@@ -119,9 +119,9 @@ theorem at_definable (pc : String) (mapping : Nat → (Fin 12)) :
   let vals (i : Nat) (v : Fin 2 → M) := value (fun j => Store.ofCode (v 1) (mapping j)) (v 0) i
   have hv (i : Nat) : 𝚺ᴬ₁.DefinableFunction (vals i) := by
     by_cases pad : i = 11
-    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte] using (by definability : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 0))
+    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte] using (by definability : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 0))
     · letI := Store.read_definable (M := M) (mapping i)
-      simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte] using
+      simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte] using
         (Bounding.HierarchySymbol.DefinableFunction₁.comp (F := fun w : M => Store.ofCode w (mapping i)) (by definability : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 1)))
   let c := frame pc 64 «variables»
   have rear := word_definable c.rear vals hv

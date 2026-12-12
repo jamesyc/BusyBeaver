@@ -4,7 +4,7 @@ public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 public import Turing.SetTheory.Rank.CodedFiniteFixes
 public import Turing.SetTheory.Rank.SuccessorClosure
-public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
+public import Turing.SetTheory.Rank.TaggingLogic
 public import Turing.SetTheory.Classes.Coded.SetOperations
 public import Foundation.FirstOrder.SetTheory.Recursion.Seq
 public import Foundation.FirstOrder.Syntax.Classical.BinderNotation

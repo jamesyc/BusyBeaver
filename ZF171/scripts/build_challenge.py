@@ -31,7 +31,6 @@ def published_history() -> str:
 
 
 def statement() -> str:
-    propositions = "../Vendor/Cryptids/Cryptids/Propositions.lean"
     chunks = [
         """module
 
@@ -59,10 +58,8 @@ and both unprovability directions in ordinary first-order ZF.
         "end ZF171\n",
         published_theory(),
         published_history(),
-        "namespace ConjectureMachines\n",
-        declarations(propositions, "/-- The Cantor pairing function", "/-- Well-formed formulas"),
-        declarations(propositions, "/-- Axiom scheme `B1`", "/-! ### 3b.") + "\n",
-        "end ConjectureMachines\n",
+        declarations("formalization/ZF171/StatementORear.lean", "namespace ConjectureMachines",
+                     "namespace ZF171"),
         """namespace ZF171
 open ZF171.Statement.Theory
 
@@ -92,7 +89,10 @@ theorem two_sided_independence :
 end ZF171
 """,
     ]
-    return "\n".join(chunks)
+    result = "\n".join(chunks)
+    if hashlib.sha256(result.encode()).hexdigest() != "4092e811594f7cce2fdef3a0a2c671c720a39aaa585541c591259e7a6ecd0203":
+        raise SystemExit("Generated Challenge differs from the published statement")
+    return result
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

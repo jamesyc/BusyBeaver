@@ -1,5 +1,6 @@
 module
-public import Turing.SetTheory.Forcing.ForcingTruth
+public import Turing.Calculus.RelationEquations.ClassAlgebra
+public import Turing.SetTheory.Definable
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -51,17 +52,3 @@ theorem interpret_formula (p : Formula V) {n : Nat} (scope : Bound p n) :
   | ex a ih => exact Definable.ex (ih scope)
 
 end Turing.Logic.FirstOrder.Expanded.ClassRelation
-
-namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
-
-open Turing.Calculus.RelationEquations
-
-open Turing.Logic.FirstOrder
-variable {V : Type v} {E : V → V → Prop} (h : ZFCModel E) (inhabited : Nonempty V)
-
-theorem base_definition {n : Nat} (f : Expanded.Formula V) (scope : Expanded.Bound f n) :
-    (underlying h inhabited).square.Definable n
-      (fun s => Expanded.eval E (fun _ _ => False) id f s) :=
-  Expanded.ClassRelation.interpret_formula f scope
-
-end Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext

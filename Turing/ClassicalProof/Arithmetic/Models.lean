@@ -20,7 +20,7 @@ section Model
 variable {M : Type*} [PAStructure M] [PAModel M]
 
 instance : PAModel (PAM M) where
-  toArithmeticLaws := inferInstance
+  toOperationLaws := inferInstance
   toFormulaInduction := inferInstance
 
 /-- First-order induction on `PAM M` for any predicate equivalent to a `PAFormula`. -/
@@ -164,10 +164,6 @@ theorem eq_zero_or_exists_succ (a : PAM M) : a = 0 ∨ ∃ b : PAM M, a = b + 1 
       fun _ ↦ 0, fun c ↦ ?_⟩ (Or.inl rfl) (fun c _ ↦ Or.inr ⟨c, rfl⟩) a
   simp [PAFormula.HoldsIn]
 
-theorem add_one_ne_zero (a : PAM M) : a + 1 ≠ 0 := by
-  rw [← succ_eq_add_one]
-  exact ArithmeticLaws.zero_ne_succ a
-
 theorem add_right_inj_pam {a b : PAM M} (c : PAM M) : a + c = b + c ↔ a = b := by
   refine ⟨?_, fun h ↦ h ▸ rfl⟩
   refine ind_pred (P := fun d ↦ a + d = b + d → a = b)
@@ -178,7 +174,7 @@ theorem add_right_inj_pam {a b : PAM M} (c : PAM M) : a + c = b + c ↔ a = b :=
   · have h' : succ (a + d) = succ (b + d) := by
       rw [succ_eq_add_one, succ_eq_add_one, add_assoc, add_assoc]
       exact h
-    exact ih (ArithmeticLaws.succ_inj h')
+    exact ih ((inferInstance : ArithmeticLaws (PAM M)).succ_inj h')
 
 theorem add_left_inj_pam {a b : PAM M} (c : PAM M) : c + a = c + b ↔ a = b := by
   rw [add_comm c a, add_comm c b]
@@ -193,32 +189,6 @@ theorem add_eq_zero_iff_pam {a b : PAM M} : a + b = 0 ↔ a = 0 ∧ b = 0 := by
     exact absurd h (add_one_ne_zero (a + b'))
 
 /-! ## Section 2: Total Linear Order, Truncated Subtraction, and `ℕ` Embedding -/
-
-
-omit [PAModel M] in
-private theorem evalIn_update_of_freshVar_le (v : ℕ → PAM M) {t : PATerm} {x : ℕ} (a : PAM M)
-    (h : t.freshVar ≤ x) : PATerm.evalIn (Function.update v x a) t = PATerm.evalIn v t :=
-  evalIn_update_of_hasVar_false v a (hasVar_false_of_freshVar_le h)
-
-omit [PAModel M] in
-private theorem paLe_holdsIn_iff (v : ℕ → PAM M) (a b : PATerm) :
-    PAFormula.HoldsIn v (paLe a b) ↔ PATerm.evalIn v a ≤ PATerm.evalIn v b := by
-  unfold paLe
-  set k := max a.freshVar b.freshVar
-  have ha : a.freshVar ≤ k := Nat.le_max_left _ _
-  have hb : b.freshVar ≤ k := Nat.le_max_right _ _
-  simp only [PAFormula.HoldsIn, evalIn_add, evalIn_var,
-    evalIn_update_of_freshVar_le v _ ha, evalIn_update_of_freshVar_le v _ hb,
-    Function.update_self]
-  rfl
-
-private theorem paLt_holdsIn_iff (v : ℕ → PAM M) (a b : PATerm) :
-    PAFormula.HoldsIn v (paLt a b) ↔ PATerm.evalIn v a < PATerm.evalIn v b := by
-  unfold paLt
-  rw [paLe_holdsIn_iff, evalIn_succ]
-  rfl
-
-theorem pam_le_refl (a : PAM M) : a ≤ a := ⟨0, add_zero a⟩
 
 theorem pam_le_trans {a b c : PAM M} : a ≤ b → b ≤ c → a ≤ c := by
   rintro ⟨k₁, rfl⟩ ⟨k₂, rfl⟩
@@ -290,10 +260,6 @@ private theorem pos_iff_ne_zero_pam {a : PAM M} : 0 < a ↔ a ≠ 0 := by
     · exact absurd rfl h
     · exact ⟨b, by ring⟩
 
-@[simp]
-theorem lt_succ_self_pam (a : PAM M) : a < a + 1 :=
-  ⟨0, add_zero (a + 1)⟩
-
 theorem lt_add_one_iff_le {a b : PAM M} : a < b + 1 ↔ a ≤ b := by
   constructor
   · rintro ⟨k, hk⟩
@@ -312,12 +278,15 @@ private theorem le_add_one_iff {a b : PAM M} : a ≤ b + 1 ↔ a ≤ b ∨ a = b
     · exact ⟨k + 1, by ring⟩
     · exact le_rfl
 
+theorem add_le_add_pam {a b c d : PAM M} (h₁ : a ≤ b) (h₂ : c ≤ d) : a + c ≤ b + d := by
+  rcases h₁ with ⟨i, rfl⟩
+  rcases h₂ with ⟨j, rfl⟩
+  exact ⟨i + j, by ring⟩
+
 theorem add_lt_add_left_pam {a b : PAM M} (h : a < b) (c : PAM M) : c + a < c + b := by
   rcases h with ⟨k, rfl⟩
   exact ⟨k, by ring⟩
 
-omit [PAModel M] in
-theorem le_add_right_pam (a b : PAM M) : a ≤ a + b := ⟨b, rfl⟩
 private theorem le_add_left_pam (a b : PAM M) : a ≤ b + a := ⟨b, add_comm a b⟩
 
 private theorem mul_le_mul_pam {a b c d : PAM M} (h₁ : a ≤ b) (h₂ : c ≤ d) : a * c ≤ b * d := by
@@ -634,7 +603,7 @@ theorem mPair_zero_zero : mPair (0 : PAM M) 0 = 0 := by
   rw [two_mul_mPair]
   ring
 
-private theorem paCantorPairEq_holdsIn_iff (v : ℕ → PAM M) (x y z : PATerm) :
+theorem paCantorPairEq_holdsIn_iff (v : ℕ → PAM M) (x y z : PATerm) :
     PAFormula.HoldsIn v (paCantorPairEq x y z) ↔
       PATerm.evalIn v z = mPair (PATerm.evalIn v x) (PATerm.evalIn v y) := by
   unfold paCantorPairEq

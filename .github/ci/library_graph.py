@@ -95,10 +95,3 @@ def closure(edges, roots):
         result.add(name)
         pending.extend(edges.get(name, ()))
     return result
-
-
-def std_modules(edges):
-    """Modules whose complete source closure uses only the Lean distribution."""
-    return sorted(name for name in edges if all(
-        dep in edges or dep.split(".")[0] in {"Init", "Std", "Lean"}
-        for dep in closure(edges, [name])))

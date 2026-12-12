@@ -3,7 +3,7 @@ public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierRepresentatives
 public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 public import Turing.SetTheory.Rank.CodedEmbedding
-public import Turing.Theory.I0.Iteration.Rank.RankWitnessLogic
+public import Turing.SetTheory.Rank.WitnessLogic
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 
 public section
@@ -128,7 +128,7 @@ theorem rank_preimage_on_large (γ : Ordinal V) (limit : Turing.SetTheory.Rank.S
   let bPoint := pt b hb
   let eventArgs : Fin 7 → Point D := ![eventPoint, relPoint, carrier, lower, bPoint, zero, one]
   have pickX (t b : V) : boundedPreimage W t b ∈ X :=
-    powX.symm ▸ mem_power_iff.mpr (fun _ h => (mem_boundedPreimage.mp h).1)
+    powX.symm ▸ mem_power_iff.mpr (fun _ h => (mem_boundedPreimage_at.mp h).1)
   have beforeEvent : preimageEventFormula.eval (domainMem D) eventArgs := by
     apply (preimageEventFormula_eval transitive eventArgs (fun t _ => pickX t b)
       (fun t ht => tagsKnown t ht _ (pickX t b))).mpr

@@ -7,19 +7,23 @@ open Turing.Machine.Offset
 private def entry : Window := ⟨0, [], [false]⟩
 private def exit : Window := ⟨1, [false], []⟩
 
-example : entry.stepFast ⟨7⟩ = some exit := by decide
+example : entry.stepFast (⟨7⟩ : Table Turing.Machine.Packed.RowFormat.standard) = some exit := by decide
 
 example (left right : Nat) :
-    Turing.PartialRun.advance (Turing.Machine.Offset.step ⟨7⟩) (entry.extend left right) 1 = some (exit.extend left right) :=
+    Turing.PartialRun.advance (Turing.Machine.Offset.step (⟨7⟩ : Table Turing.Machine.Packed.RowFormat.standard)) (entry.extend left right) 1 = some (exit.extend left right) :=
   Window.run_extend (by decide) left right
 
-example : transition true true 511 = none := by decide
-example : (transition false true 511).map Fin.val = some 2047 := by decide
-example : (transition true false 511).map Fin.val = some 2046 := by decide
-example : transition false false 512 = none := by decide
+example : transition (format := Turing.Machine.Packed.RowFormat.standard) true true 511 = none := by decide
+example : (transition (format := Turing.Machine.Packed.RowFormat.standard) false true 511).map Fin.val = some 2047 := by decide
+example : (transition (format := Turing.Machine.Packed.RowFormat.standard) true false 511).map Fin.val = some 2046 := by decide
+example : transition (format := Turing.Machine.Packed.RowFormat.standard) false false 512 = none := by decide
 example : transitionCode true false 17 = 70 := by decide
-example : digit ⟨2048⟩ 0 = 0 ∧ digit ⟨2048⟩ 1 = 1 := by decide
-example : digit (Table.ofRows [⟨2047, by decide⟩, ⟨7, by decide⟩]) 1 = 7 := by decide
+example : digit (⟨2048⟩ : Table Turing.Machine.Packed.RowFormat.standard) 0 = 0 ∧ digit (⟨2048⟩ : Table Turing.Machine.Packed.RowFormat.standard) 1 = 1 := by decide
+example : digit (Table.ofRows (format := Turing.Machine.Packed.RowFormat.standard) [⟨2047, by decide⟩, ⟨7, by decide⟩]) 1 = 7 := by decide
 example : True := by
-  fail_if_success have accidentallyUntagged : Table := (7 : Nat)
+  fail_if_success have accidentallyUntagged : Table Turing.Machine.Packed.RowFormat.standard := (7 : Nat)
+  trivial
+
+example : True := by
+  fail_if_success have wrongFormat : Table ⟨12⟩ := Table.ofBits (format := ⟨0⟩) 3
   trivial

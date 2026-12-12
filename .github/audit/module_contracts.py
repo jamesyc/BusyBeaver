@@ -95,17 +95,29 @@ def compare(previous, current):
             changes[module] = {"status": "removed"}
         elif old[module] != new[module]:
             before, after = old[module]["declarations"], new[module]["declarations"]
-            changed_declarations = {
-                name: sorted(key for key in before[name].keys() | after[name].keys()
-                             if before[name].get(key) != after[name].get(key))
-                for name in sorted(before.keys() & after.keys()) if before[name] != after[name]
-            }
+            # Pretty printing depends on the elaboration environment. Format 4
+            # baselines may omit readable types entirely.
+            changed_declarations = {}
+            for name in sorted(before.keys() & after.keys()):
+                a, b = before[name], after[name]
+                fields = sorted(key for key in (a.keys() | b.keys()) - {"type_text"}
+                                if a.get(key) != b.get(key))
+                if fields:
+                    changed_declarations[name] = fields
+            changed_exports = sorted(key for key in (old[module].keys() | new[module].keys()) - {"declarations"}
+                                     if old[module].get(key) != new[module].get(key))
+            if before.keys() == after.keys() and not changed_declarations and not changed_exports:
+                continue
             changes[module] = {
                 "status": "changed", "added_declarations": sorted(after.keys() - before.keys()),
                 "removed_declarations": sorted(before.keys() - after.keys()),
                 "changed_declarations": changed_declarations,
-                "changed_exports": sorted(key for key in old[module].keys() | new[module].keys()
-                                          if key != "declarations" and old[module].get(key) != new[module].get(key)),
+                "readable_changes": {
+                    name: {"before": before.get(name, {}).get("type_text"),
+                           "after": after.get(name, {}).get("type_text"),
+                           "fields": changed_declarations.get(name, [])}
+                    for name in sorted((before.keys() ^ after.keys()) | changed_declarations.keys())},
+                "changed_exports": changed_exports,
             }
     return {"status": "compared", "toolchain_changed": previous["lean_toolchain"] != current["lean_toolchain"],
             "previous_coverage": previous["coverage"], "current_coverage": current["coverage"],
@@ -143,10 +155,32 @@ def summary(diff):
                     if change["changed_exports"]:
                         detail += "; " + ", ".join(change["changed_exports"])
                 lines.append(f"| `{module}` | {detail} |")
+            for module, change in changes.items():
+                for name, declaration in change.get("readable_changes", {}).items():
+                    lines += ["", f"### `{name}`", "", f"Owner: `{module}`.", ""]
+                    if declaration["fields"]:
+                        lines += ["Changed fields: " + ", ".join(declaration["fields"]) + ".", ""]
+                    for label, field in (("Before", "before"), ("After", "after")):
+                        if declaration[field] is not None:
+                            lines += [f"{label}:", "", "```lean", declaration[field], "```", ""]
     else:
         lines += ["No comparable baseline: " + diff["status"].replace("_", " ") + ".", "",
                   "The current report remains available as the baseline for the next comparison."]
     lines += ["", "See `public-contract-diff.json` for declaration names and changed fields.", ""]
+    return "\n".join(lines)
+
+
+def catalog(report):
+    """A readable inventory of every audited component, without a facade."""
+    lines = ["# Turing component contracts", "", f"Coverage: {report['coverage']}.", "",
+             f"Lean toolchain: `{report['lean_toolchain']}`.", "",
+             "This audit reads compiled artifacts; the documented prior Lake build establishes source freshness.", "",
+             "Types show caller obligations; axiom lists describe Lean's metatheory, not object-theoretic Choice.", ""]
+    for name, module in report["modules"].items():
+        lines += [f"## `{name}`", ""]
+        for declaration, data in module["declarations"].items():
+            lines += [f"### `{declaration}`", "", "```lean", data.get("type_text", "-- type unavailable"), "```", "",
+                      "Lean axioms: " + (", ".join(f"`{a}`" for a in data["axioms"]) or "none") + ".", ""]
     return "\n".join(lines)
 
 
@@ -164,6 +198,7 @@ def main(argv=None):
                         help="report reviewed API changes without requiring backwards compatibility")
     parser.add_argument("--diff-output", type=Path, default=Path(".lake/reports/public-contract-diff.json"))
     parser.add_argument("--summary", type=Path, default=Path(".lake/reports/public-contract-diff.md"))
+    parser.add_argument("--catalog", type=Path, help="also write a Markdown inventory to this path")
     args = parser.parse_args(argv)
     if args.baseline and args.baseline_if_available:
         parser.error("choose one baseline option")
@@ -183,6 +218,9 @@ def main(argv=None):
     validate_report(report)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if args.catalog:
+        args.catalog.parent.mkdir(parents=True, exist_ok=True)
+        args.catalog.write_text(catalog(report))
     baseline = args.baseline or args.baseline_if_available
     if baseline and baseline.is_file():
         diff = compare_baseline(baseline, report)

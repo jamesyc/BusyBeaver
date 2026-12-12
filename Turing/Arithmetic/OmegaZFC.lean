@@ -6,7 +6,7 @@ public import Turing.SetTheory.ExpandedZFCContext
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type} {E : V → V → Prop}
+variable {V : Type u} {E : V → V → Prop}
 
 /-- The ZFC preset supplies the same arithmetic capabilities as its ZF reduct. -/
 instance : GuardedArithmeticBase E (ZFCModel E) where

@@ -12,7 +12,7 @@ open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 /-- Pure source-theory calibration, with no Rosser engine or self-binding import. -/
 theorem all_source_zf_axioms_valid (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
- Turing.Logic.Membership.Theory.Models Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y) := by
+ Turing.Logic.Membership.Theory.AssignmentValid Turing.Theory.ZF.Axiom (fun x y : V => x ∈ y) := by
  intro p hp s
  rcases hp with hf | ⟨n, b, _, rfl⟩ | ⟨n, b, _, rfl⟩
  · exact source_fixed_valid hf s

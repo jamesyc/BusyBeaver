@@ -47,16 +47,15 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
   [object-theory and Lean axiom reports](Turing/Assumptions.md) and their audit when assumptions change.
 - Import Foundation under its own name and publish local declarations under Turing. Check public
   declarations and aliases with `lake env lean --run .github/audit/NamespaceOwnership.lean`. Compile
-  public consumer examples with their actual imports. Put Lean examples under `.github/tests/<area>/`
-  and optional Cryptids consumers under `.github/tests/Bridge/`. CI runs each file in a separate Lean
-  process. Register isolated package builds in `.github/ci/check_consumers.py`.
-- Keep modified dependencies, licenses, original validation records, and pinned provenance in `Vendor/`.
-  Mirror the complete upstream Cryptids module folder in `Vendor/Cryptids/Cryptids/`. Keep compatibility
-  patches in `Vendor/CryptidsPort/` and optional translations in its `Bridge/` package. Core Turing must
-  build without Cryptids.
-- When a vendor pin changes, update source hashes, subtree and license IDs, and patch notes. Compare the
-  prepared port from the mirror and upstream checkout. Where adapted code originated in this repo, check
-  both versions’ semantics and retain contributor notices.
+  public consumer examples with their actual imports. Put Lean examples under `.github/tests/<area>/`.
+  CI runs each file in a separate Lean process. Register isolated package builds in
+  `.github/ci/check_consumers.py`.
+- Keep the pinned Foundation sources, validation records, and license in `Vendor/`. When changing
+  the pin, update the provenance, source hashes, and patch notes. Preserve upstream notices on
+  adapted code and record the revision and license in `Turing/NOTICE.md`.
+- Reuse the native terminal machine, register simulation, CGB2, and O’Rear APIs. Keep published
+  namespaces and frozen statement definitions in the machine package. Check both the standard
+  and model-internal proof translations when changing a code convention.
 
 ## Portability and verification
 

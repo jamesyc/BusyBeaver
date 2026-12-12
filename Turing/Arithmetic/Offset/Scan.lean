@@ -15,6 +15,8 @@ and the full length fixed throughout the induction. -/
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open Turing.Machine.Offset
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -85,7 +87,7 @@ theorem modelRepeat_push (b : Bool) (n tail : V) :
 
 /-- Verify an internally finite sequence of configurations by checking its
 definable formula for the configuration at each clock value. -/
-theorem trace_follows (table : Table) (limit : V) (path : V → V)
+theorem trace_follows (table : Table format) (limit : V) (path : V → V)
     (defined : 𝚺ᴬ₁-Function₁[V] path)
     (advance : ∀ j < limit, modelTick table (path j) = path (j + 1)) :
     ∀ j ≤ limit, trace table j (path 0) = path j := by
@@ -102,7 +104,7 @@ private theorem remaining_succ {j limit : V} (before : j < limit) :
     limit - j = (limit - (j + 1)) + 1 := by
   simpa only [zero_add, add_zero] using (sub_succ_add_succ before (0 : V)).symm
 
-theorem model_scan_right {table : Table} {q : Nat} {read write : Bool}
+theorem model_scan_right {table : Table format} {q : Nat} {read write : Bool}
     (edge : row table q read = transitionCode write true q) (n l r : V) :
     trace table n (modelConfig q l (modelRepeat read n r)) =
       modelConfig q (modelRepeat write n l) r := by
@@ -129,14 +131,14 @@ noncomputable def modelFromLeft (q : Nat) (l r : V) : V :=
   rw [modelFromLeft, modelDiv_push, modelRem_push]
   rfl
 
-theorem model_move_left {table : Table} {q t : Nat} {read write : Bool}
+theorem model_move_left {table : Table format} {q t : Nat} {read write : Bool}
     (edge : row table q read = transitionCode write false t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       modelFromLeft t l (modelPush write r) := by
   obtain ⟨a, split⟩ := modelPush_split l
   rw [← split, model_step_left edge a, modelFromLeft_push]
 
-theorem model_scan_left {table : Table} {q : Nat} {read write : Bool}
+theorem model_scan_left {table : Table format} {q : Nat} {read write : Bool}
     (edge : row table q read = transitionCode write false q) (n l r : V) :
     trace table n (modelFromLeft q (modelRepeat read n l) r) =
       modelFromLeft q l (modelRepeat write n r) := by

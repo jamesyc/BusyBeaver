@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Classes.RelativeConstructibleGraphs
-public import Turing.SetTheory.Rank.FoundationPairCodes
+public import Turing.SetTheory.Rank.TaggedPairs
 public import Turing.SetTheory.Recursion.FoundationSequences
 
 /-! The successor carrier at a limit rank maps onto its square in its
@@ -15,7 +15,7 @@ open Turing.SetTheory.Recursion (functionFromRelation)
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank Turing.SetTheory.Recursion
+open Turing.SetTheory.Rank Turing.SetTheory.RankStage Turing.SetTheory.Recursion
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

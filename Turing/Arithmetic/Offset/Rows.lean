@@ -14,6 +14,8 @@ literal row value on all arithmetic tapes, including nonstandard ones. -/
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open Turing.Machine.Offset
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -21,7 +23,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem modelDigit_standard_bit (table : Table) (q : Nat) (read : Bool) :
+private theorem modelDigit_standard_bit (table : Table format) (q : Nat) (read : Bool) :
     modelDigit table (q : V) (read.toNat : V) = (Turing.Machine.Offset.row table q read : V) := by
   let d := Turing.Machine.Offset.row table q read
   have old : (rowDef table).val.Evalb (![d, q, read.toNat] : Fin 3 → Nat) := by
@@ -33,7 +35,7 @@ private theorem modelDigit_standard_bit (table : Table) (q : Nat) (read : Bool) 
     simpa [numeral_eq_natCast, Function.comp_def, Matrix.comp_vecCons', Matrix.vec_single_eq_const] using lifted
   exact ((rowDef_eval table (d : V) (q : V) (read.toNat : V)).mp exactValues).symm
 
-theorem modelDigit_literal_row (table : Table) (q : Nat) (tape : V) (read : Bool)
+theorem modelDigit_literal_row (table : Table format) (q : Nat) (tape : V) (read : Bool)
     (h : modelRem tape 2 = (read.toNat : V)) :
     modelDigit table (q : V) tape = (Turing.Machine.Offset.row table q read : V) := by
   have small : modelRem (read.toNat : V) 2 = (read.toNat : V) := by
@@ -43,7 +45,7 @@ theorem modelDigit_literal_row (table : Table) (q : Nat) (tape : V) (read : Bool
     rw [h, small]
   exact same.trans (modelDigit_standard_bit table q read)
 
-theorem modelDigit_has_literal_read (table : Table) (q : Nat) (tape : V) :
+theorem modelDigit_has_literal_read (table : Table format) (q : Nat) (tape : V) :
     ∃ read : Bool, modelRem tape 2 = (read.toNat : V) ∧
       modelDigit table (q : V) tape = (Turing.Machine.Offset.row table q read : V) := by
   rcases mod_two tape with low | high

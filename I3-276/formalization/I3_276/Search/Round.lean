@@ -16,7 +16,7 @@ def withScratch (s : Enumeration.State) (v : Nat) : Scheduler :=
 
 theorem begin_withScratch (s : Enumeration.State) (v : Nat) :
     (withScratch s v).begin = withScratch s.begin v := by
-  by_cases z : s.pending = 0 <;> simp [Scheduler.begin,Enumeration.State.begin,Turing.Search.Scheduler.State.begin,withScratch,z]
+  by_cases z : s.pending = 0 <;> simp [Scheduler.begin,Enumeration.State.begin,Turing.Search.NatSentinelScheduler.State.begin,withScratch,z]
 
 /-- A complete trial, including all context iterations, selector forks, the
 residual comparison, and the physical program's halt or return to entry. -/

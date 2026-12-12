@@ -9,7 +9,7 @@ https://opensource.org/licenses/MIT.
 SPDX-License-Identifier: MIT
 
 Adapted from the upstream Cryptids parametric binary-tree program resolver.
-The original MIT notice is preserved in the Cryptids port's license records.
+See Turing/NOTICE.md for attribution and the repository LICENSE for the MIT terms.
 -/
 module
 
@@ -53,12 +53,11 @@ def size {R : Nat} : ProgramTree R → Nat
   | .leaf _ => 1
   | .node n _ _ => n
 
-def primValid {R : Nat} : DAGPrim R → Bool
-  | .inc _ | .dec _ | .clrDec _ | .decCont1 _ | .jmpSib | .jmpLR | .jmpRZ | .halt => true
-  | .breakTo d | .continueTo d | .incContinue _ d | .incBreak _ d => 0 < d
-
+/-- Structural validity checks cached counts. Jump validity is determined by
+resolution: depth zero is meaningful (continue at this site, or advance to its
+successor), and a jump beyond the available context is rejected by the resolver. -/
 def wellFormed {R : Nat} : ProgramTree R → Bool
-  | .leaf op => primValid op
+  | .leaf _ => true
   | .node n l r => (n == size l + size r) && wellFormed l && wellFormed r
 
 def nthSiteAux {R : Nat} (t : ProgramTree R) (i : Nat) (revPre : List Bool) :
@@ -181,7 +180,7 @@ inductive ResolutionError where
   | unresolved (pc : Nat) (path : List Bool)
   deriving DecidableEq, Repr
 
-/-- Check cached counts and primitive depths, then resolve the selected sites in PC order.
+/-- Check cached counts, then resolve the selected sites in PC order.
 The default checks the whole program. Reachability of a selected set is a separate obligation. -/
 def resolutionError? {R : Nat} (t : ProgramTree R) (selected : Fin t.size → Bool := fun _ => true) :
     Option ResolutionError :=

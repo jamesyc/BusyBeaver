@@ -12,7 +12,7 @@ open Turing.Compiler.Source.PrefixTree
 open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
 structure TrieResult (fuel : Nat) (table : List (List Instruction))
-    (covers : ∀ row ∈ table, row.length ≤ fuel) (s : (Store Nat Reg)) where
+    (covers : ∀ row ∈ table, row.length < fuel) (s : (Store Nat Reg)) where
   row : List Instruction
   finish : (Store Nat Reg)
   listed : row ∈ table
@@ -27,17 +27,14 @@ a declared branch, and the selected scratch counters cannot change the
 proof fronts. -/
 theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat Reg))
     (ready : Scratch s) (nonempty : table ≠ [])
-    (covers : ∀ row ∈ table, row.length ≤ fuel) :
+    (covers : ∀ row ∈ table, row.length < fuel) :
     Nonempty (TrieResult fuel table covers s) := by
   induction fuel generalizing table s with
   | zero =>
     cases table with
     | nil => exact (nonempty rfl).elim
     | cons w words =>
-      have len := covers w List.mem_cons_self
-      have empty : w = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero len)
-      subst w
-      exact ⟨⟨[],s,List.mem_cons_self,.nil,ready,FrontBounds.refl s,Nat.le_refl _⟩⟩
+      exact (Nat.not_lt_zero _ (covers w List.mem_cons_self)).elim
   | succ fuel ih =>
     cases table with
     | nil => exact (nonempty rfl).elim
@@ -86,7 +83,7 @@ theorem trie_runs (fuel : Nat) (table : List (List Instruction)) (s : (Store Nat
               apply List.mem_map.mpr
               exact ⟨row,List.mem_filter.mpr ⟨mem,beq_iff_eq.mpr head⟩,rfl⟩
             exact fun impossible => by simp [impossible] at fits
-          have length (row : List Instruction) (listed : row ∈ tail) : row.length ≤ fuel := by
+          have length (row : List Instruction) (listed : row ∈ tail) : row.length < fuel := by
             have known := covers (i::row) (wordTail_mem listed)
             simp only [List.length_cons] at known
             omega

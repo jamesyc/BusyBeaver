@@ -10,14 +10,13 @@ namespace ZF171.Verification
 
 open ZF171.VM.TreeData
 
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
-open ConjectureMachines.Zf171 Turing.Calculus.CGB2
+open ZF171.Enumeration Turing.Calculus.CGB2
 
 /-- From the explicit all-blank Turing machine, through its register, command, and proof layers. -/
-theorem halts_iff_cgb2 : candidate.Halts ↔ CGB2Inconsistent := by
+theorem halts_iff_cgb2 : ZF171.Halts ↔ CGB2Inconsistent := by
   have canon : canonicalState =
       (⟨(⟨21, by decide⟩ : Fin registerDAG.size).cast registerDAG_size,
-        storeToRegs (initialState nativeOperations)⟩ : RMState registerCount registerProgramSize) := by
+        storeToRegs (initialState nativeOperations)⟩ : Turing.RegisterMachine.State (Fin registerCount) (Fin registerProgramSize)) := by
     unfold canonicalState
     congr 1
     funext i

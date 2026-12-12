@@ -32,7 +32,7 @@ def ofDomain {S : Type v} (closed : S → Prop) (standard : S → (Nat → Nat) 
 variable {S : Type v} (R : ArithmeticReading.{u, v, w} S) (T : Theory)
 
 def Represents (φ : S) (ψ : Formula) : Prop :=
-  Closed ψ ∧ ∀ (V : Type u) (E : V → V → Prop), Nonempty V → T.Models E →
+  Closed ψ ∧ ∀ (V : Type u) (E : V → V → Prop), Nonempty V → T.AssignmentValid E →
     ∀ s (env : R.Assignment V E), eval E ψ s ↔ R.internal φ env
 
 def Sound : Prop := ∀ φ, R.closed φ → ∀ ψ, R.Represents T φ ψ →

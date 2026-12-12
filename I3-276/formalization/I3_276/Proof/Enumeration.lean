@@ -2,7 +2,7 @@ module
 public import I3_276.Proof.Selector
 public import I3_276.Proof.TokenTrial
 public import Turing.Calculus.GuardedEquations.Search.TrialInput
-public import Turing.Search.Scheduler
+public import Turing.Search.NatSentinelScheduler
 public import Turing.Machine.Packed
 public import Turing.Machine.Simulation
 
@@ -84,9 +84,9 @@ private theorem choose_tail (dict codes : Nat) : (choose dict codes).2 ≤ codes
   exact Turing.Compiler.Source.SelectorTree.run_tail_le unpair _ _ remainder_le
     (choice := (choose dict codes).1) (tail := (choose dict codes).2) picked
 
-abbrev State := Turing.Search.Scheduler.State
+abbrev State := Turing.Search.NatSentinelScheduler.State
 
-abbrev State.begin (s : State) : State := Turing.Search.Scheduler.State.begin s 4
+abbrev State.begin (s : State) : State := Turing.Search.NatSentinelScheduler.State.begin s 4
 
 def trial (input old : Nat) : Nat × Nat :=
   let h := TrialHeader.decode input
@@ -95,7 +95,7 @@ def trial (input old : Nat) : Nat × Nat :=
   let marker := if accepted h.position old h.proposal wordPair.1 wordPair.2 then h.proposal else 0
   (marker,tail)
 
-abbrev next := Turing.Search.Scheduler.next 4 1 trial
+abbrev next := Turing.Search.NatSentinelScheduler.next 4 1 trial
 
 theorem trial_properties (old input : Nat) :
     (trial input old).2 ≤ input ∧
@@ -133,7 +133,7 @@ open Relation (ReflTransGen)
 /-- Blank-initialized search halts precisely on a finite chain of compressed
 template trials from D to J. -/
 theorem terminates_iff : Terminates next ⟨0,0,0⟩ ↔ ReflTransGen NumericStep 4 1 :=
-  Turing.Search.Scheduler.terminates_iff (by decide) (by decide)
+  Turing.Search.NatSentinelScheduler.terminates_iff (by decide) (by decide)
     (fun old input => (trial_properties old input).1)
     (fun old input => (trial_properties old input).2)
     TokenTrial.no_step_zero encode_trial

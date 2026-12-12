@@ -153,7 +153,7 @@ theorem preimage_modulo_member (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
   let lower := rankLower γ
   obtain ⟨fixed, lowerFixed⟩ := rank_anchors_fixed γ elementary
   have inX (t p : V) : boundedPreimage W t p ∈ X :=
-    XPower.symm ▸ mem_power_iff.mpr (fun _ h => (mem_boundedPreimage.mp h).1)
+    XPower.symm ▸ mem_power_iff.mpr (fun _ h => (mem_boundedPreimage_at.mp h).1)
   let C := rankSubset γ eventSet.val (event_subset compares defined)
   let A := rankElement γ a.val ha
   let B := rankElement γ b.val hb

@@ -11,8 +11,9 @@ supplies an internal O'Rear natural deduction in the same PA model. -/
 namespace ZF171.Calibration
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic ZF171.FFLArithmetic
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 open ZF171.FFLCompactCodes Turing.Halting
 variable {A : Type} [ORingStructure A] [A↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel A := FFLArithmetic.namedModel

@@ -79,7 +79,7 @@ theorem decode_row (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed �
   have zBound := mem_power_iff.mp (Turing.SetTheory.Rank.level_succ γ ▸ hz)
   apply mem_ext_iff.mpr
   intro w
-  simp only [mem_boundedPreimage, mem_singleton_iff, exists_eq_left, at_iff_mem_kpair, mem_membershipTable]
+  simp only [mem_boundedPreimage_at, mem_singleton_iff, exists_eq_left, at_iff_mem_kpair, mem_membershipTable]
   constructor
   · rintro ⟨_, _, j, w', y, edge, member, eq⟩
     obtain ⟨wp, same⟩ := kpair_inj eq
@@ -154,7 +154,7 @@ theorem carrier_enumerates_histories_decoding (γ : Ordinal V) (closed : Turing.
     change (reads code i).val ∈ X.val
     change (boundedPreimage lower code ({i} : Point)).val ∈ X.val
     rw [power, class_preimage_val, mem_power_iff]
-    exact fun _ h => (mem_boundedPreimage.mp h).1
+    exact fun _ h => (mem_boundedPreimage_at.mp h).1
   let Decodes (code n f : Point) := f ∈ X ^ n ∧ ∀ i ∈ n, (⟨i, reads code i⟩ₖ : Point) ∈ f
   have readDef : ℒₛₑₜ-function₂ reads := by unfold reads; definability
   have decoderDef : ℒₛₑₜ-relation₃ Decodes := by

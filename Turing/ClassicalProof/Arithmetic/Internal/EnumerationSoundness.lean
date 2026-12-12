@@ -269,20 +269,4 @@ theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A
 
 end CProofAClosure
 
-section CProofSwAClosure
-
-variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
-include hPA
-
-end CProofSwAClosure
-
-/-! ## 2. Proof-Stack Invariant `CStackAllProofA` & `CStoreProofInv` (Swapped `OP_4P`) -/
-
-section StoreProofInv
-
-variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
-include hPA
-
-end StoreProofInv
-
 end Turing.Arithmetic.Model

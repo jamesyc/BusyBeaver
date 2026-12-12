@@ -21,7 +21,12 @@ theorem induction_of_model {A : Type*} [L_arith.Structure A] {family : Induction
 
 theorem models_withInduction_iff {A : Type*} [L_arith.Structure A]
     (family : InductionFamily) :
-    A ⊨ withInduction family ↔ A ⊨ basicTheory ∧ A ⊨ family.theory :=
-  Theory.model_union_iff
+    A ⊨ withInduction family ↔ BasicLaws A ∧ family.Holds A :=
+  Theory.model_union_iff.trans (and_congr BasicLaws.models_iff (family.models_iff))
+
+/-- Build a theory model from independently supplied laws and selected induction. -/
+theorem model_of_capabilities {A : Type*} [L_arith.Structure A] {family : InductionFamily}
+    (laws : BasicLaws A) (induction : family.Holds A) : A ⊨ withInduction family :=
+  (models_withInduction_iff family).mpr ⟨laws, induction⟩
 
 end Turing.Arithmetic.Model

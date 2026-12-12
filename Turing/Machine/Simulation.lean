@@ -170,4 +170,45 @@ theorem comp {D : Type w} {next : D → Option D} {output : C → D → Prop}
     exact ⟨k, out, Nat.lt_of_lt_of_le positive bound, lifted, b, related, represented⟩
 
 end SegmentSimulation
+/-- Segment refinement with an explicit relation between source and target
+terminal results. The nonterminal frame may differ from the terminal relation. -/
+structure ResultSimulation {S : Type u} {C : Type v}
+    (source : S → Option S) (target : C → Option C)
+    (frame result : S → C → Prop) : Prop where
+  halt : ∀ {s c}, frame s c → source s = none → HaltsWith target c (result s)
+  advance : ∀ {s t c}, frame s c → source s = some t →
+    ∃ n d, 0 < n ∧ PartialRun.advance target c n = some d ∧ frame t d
+
+namespace ResultSimulation
+
+variable {result : S → C → Prop}
+
+/-- Forgetting a result guarantee gives the ordinary segment simulation. -/
+theorem toSegmentSimulation (sim : ResultSimulation source target frame result) :
+    SegmentSimulation source target frame :=
+  ⟨fun related stopped => (sim.halt related stopped).halts, sim.advance⟩
+
+/-- Transfer any source postcondition while retaining the terminal result relation. -/
+theorem transfer (sim : ResultSimulation source target frame result)
+    {s : S} {c : C} {post : S → Prop} (related : frame s c)
+    (run : HaltsWith source s post) :
+    HaltsWith target c (fun finish => ∃ terminal, post terminal ∧ result terminal finish) := by
+  obtain ⟨n, terminal, ran, stopped, output⟩ := run
+  obtain ⟨k, intermediate, _, targetRun, terminalFrame⟩ :=
+    sim.toSegmentSimulation.lift_run related ran
+  exact ((sim.halt terminalFrame stopped).mono (fun finish value => ⟨terminal, output, value⟩)).prepend targetRun
+
+/-- Compose result-preserving refinements through a shared intermediate state. -/
+theorem comp {D : Type w} {next : D → Option D} {middleFrame middleResult : C → D → Prop}
+    (first : ResultSimulation source target frame result)
+    (second : ResultSimulation target next middleFrame middleResult) :
+    ResultSimulation source next
+      (fun s d => ∃ c, frame s c ∧ middleFrame c d)
+      (fun s d => ∃ c, result s c ∧ middleResult c d) where
+  halt := by
+    rintro s d ⟨c, left, right⟩ stopped
+    exact second.transfer right (first.halt left stopped)
+  advance := (first.toSegmentSimulation.comp second.toSegmentSimulation).advance
+
+end ResultSimulation
 end Turing.Machine.Simulation

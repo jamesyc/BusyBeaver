@@ -11,7 +11,6 @@ public import ZF171.Enumeration.AxiomTokens
 public import Turing.Calculus.CGB2.AxiomProgram.Nat
 public import Turing.Machine.Simulation
 public import Turing.Calculus.CGB2.BeforeAX.Execution
-public import Cryptids.Zf173.Core.TuringMachine
 public import Mathlib.Tactic.Set
 public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Data.List.Basic
@@ -29,13 +28,10 @@ open Turing.Encoding.Pairing
 
 @[expose] public section
 
-namespace ConjectureMachines.Zf171
+namespace ZF171.Enumeration
 
 open ZF171.VM.TreeData
 
-open ConjectureMachines
-open ZfcIndependentTm
-open ZfcIndependentTm.VMCorrectness
 open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing
 open Turing.Calculus.CGB2
@@ -1512,18 +1508,6 @@ private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
         rw [hax]
         exact rmReachesPos_trans hr50 hr181
 
-private theorem terminates_iff_cryptids {S : Type*} {next : S → Option S} {s : S} :
-    Turing.Machine.Simulation.Terminates next s ↔ TM.Terminates next s := by
-  constructor
-  · intro h
-    induction h with
-    | stop h => exact .halt h
-    | advance edge _ tail => exact .step edge tail
-  · intro h
-    induction h with
-    | halt h => exact .stop h
-    | step edge _ tail => exact .advance edge tail
-
 private def enumeratorFrame (st : (EnumeratorState Nat)) : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size) :=
   ⟨⟨21, by decide⟩, storeToRegs st⟩
 
@@ -1539,20 +1523,12 @@ private theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulati
     obtain ⟨k, positive, run⟩ := segment
     exact ⟨k, enumeratorFrame st', positive, run, rfl⟩
 
-theorem rmHalts_tree_iff_terminates (st : (EnumeratorState Nat)) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨⟨21, by decide⟩, storeToRegs st⟩ ↔
-      ZfcIndependentTm.TM.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) st :=
-  (enumeratorSimulation.halts_iff (s := st) rfl).trans
-    ((Turing.Machine.Simulation.Terminates.iff_halts _ _).symm.trans terminates_iff_cryptids)
-
 /-- Register-machine semantics from any enumerator store, including the canonical store. -/
 theorem logicalHalts_iff_enumerator (st : (EnumeratorState Nat)) :
-    RMHalts logicalRegisterProgram
+    Turing.PartialRun.Halts (RegisterMachine.step nativeLogicalRegisterProgram)
       ⟨(⟨21, by decide⟩ : Fin registerDAG.size).cast registerDAG_size, storeToRegs st⟩ ↔
-      Turing.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) st := by
-  rw [TuringCryptids.RegisterMachine.halts_iff, logicalRegisterProgram,
-    TuringCryptids.RegisterMachine.program_encodeProgram]
-  exact (enumeratorSimulation.halts_iff (s := st) rfl).trans
+      Turing.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) st :=
+  (enumeratorSimulation.halts_iff (s := st) rfl).trans
     (Turing.Machine.Simulation.Terminates.iff_halts _ _).symm
 
-end ConjectureMachines.Zf171
+end ZF171.Enumeration

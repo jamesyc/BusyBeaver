@@ -13,7 +13,9 @@ open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Rank Turing.FirstOrder.MembershipFragment
+open Turing.SetTheory Turing.SetTheory.Classes Turing.SetTheory.Rank Turing.FirstOrder.MembershipFragment
+open Turing.SetTheory.RankStage
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {X U : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -68,7 +70,7 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
     ∀ [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {a b : ConstructiblePoint X}
       (_ha : a.val ∈ X) (_hb : b.val ∈ X),
       Large (rankDerivedMeasure X g seed)
-        (fun t => rankPreimage (rankLowerPoint γ) t a ∈ rankPreimage (rankLowerPoint γ) t b) ↔ a ∈ b := by
+        (fun t => boundedPreimage (rankLowerPoint γ) t a ∈ boundedPreimage (rankLowerPoint γ) t b) ↔ a ∈ b := by
   dsimp only
   intro _ a b ha hb
   let W := cumulativeLevel γ.val
@@ -81,10 +83,10 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have lowerIn : W ∈ X := xShape.symm ▸ mem_power_iff.mpr (subset_refl W)
   let lowerClass := rankLowerPoint γ
-  let pred (t : ConstructiblePoint X) := rankPreimage lowerClass t a ∈ rankPreimage lowerClass t b
+  let pred (t : ConstructiblePoint X) := boundedPreimage lowerClass t a ∈ boundedPreimage lowerClass t b
   have predDef : ℒₛₑₜ-predicate pred :=
     Language.DefinableRel.comp (P := Membership.mem)
-      (rankPreimage_definable lowerClass b) (rankPreimage_definable lowerClass a)
+      (boundedPreimage_section_definable lowerClass b) (boundedPreimage_section_definable lowerClass a)
   let E := sep (basePoint X) pred predDef
   have bounded : E.val ⊆ X := by
     intro t ht
@@ -99,18 +101,18 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
   have fixedC := graphMap_fixes_previous_level γ fn elementary c.property
   have union : W = ⋃ˢ X := by rw [xShape,union_powerset]
   have fixedW := graphMap_fixes_union tr fn elementary w c union fixedC
-  have preIn (t y : V) : rankPreimage W t y ∈ X :=
-    xShape.symm ▸ mem_power_iff.mpr (fun _ inside => (mem_rankPreimage.mp inside).1)
+  have preIn (t y : V) : boundedPreimage W t y ∈ X :=
+    xShape.symm ▸ mem_power_iff.mpr (fun _ inside => (mem_boundedPreimage.mp inside).1)
   let args : Fin 5 → StagePoint D := ![e,c,w,p,q]
-  have before : preimageMemEventFormula.eval (rankStageMem D) args := by
+  have before : preimageMemEventFormula.eval (domainMem D) args := by
     apply (preimageMemEventFormula_eval tr args (fun t _ => preIn t a.val)
       (fun t _ => preIn t b.val)).mpr
     intro t ht
     let s : ConstructiblePoint X := ⟨t,class_mem (base_in_class X) ht⟩
-    change t ∈ E.val ↔ rankPreimage W t a.val ∈ rankPreimage W t b.val
+    change t ∈ E.val ↔ boundedPreimage W t a.val ∈ boundedPreimage W t b.val
     have read : s ∈ E ↔ s ∈ basePoint X ∧ pred s := mem_sep_iff
     refine (read.trans (and_iff_right ht)).trans ?_
-    change (rankPreimage lowerClass s a).val ∈ (rankPreimage lowerClass s b).val ↔ _
+    change (boundedPreimage lowerClass s a).val ∈ (boundedPreimage lowerClass s b).val ↔ _
     rw [class_preimage_val,class_preimage_val]
     rfl
   have mapped : j ∘ args = ![j e,c,w,j p,j q] := by
@@ -122,9 +124,9 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
   rw [mapped] at after
   have test := (preimageMemEventFormula_eval tr ![j e,c,w,j p,j q] (fun t _ => preIn t (j p).val)
     (fun t _ => preIn t (j q).val)).mp after seed seedIn
-  change seed ∈ (j e).val ↔ rankPreimage W seed (j p).val ∈ rankPreimage W seed (j q).val at test
-  rw [rankPreimage_of_seed γ fn elementary seedFn lookup ha (graphMap_entry fn p),
-    rankPreimage_of_seed γ fn elementary seedFn lookup hb (graphMap_entry fn q)] at test
+  change seed ∈ (j e).val ↔ boundedPreimage W seed (j p).val ∈ boundedPreimage W seed (j q).val at test
+  rw [boundedPreimage_of_seed γ fn elementary seedFn lookup ha (graphMap_entry fn p),
+    boundedPreimage_of_seed γ fn elementary seedFn lookup hb (graphMap_entry fn q)] at test
   exact (large_iff_event_measured (rank_derived_ultrafilter γ fn elementary seedIn) predDef).trans
     ((rankDerivedMeasure_test γ fn bounded E.property).trans test)
 
@@ -139,7 +141,7 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
     let X := cumulativeLevel γ.succ.val
     ∀ [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {a b : ConstructiblePoint X}
       (_ha : a.val ∈ X) (_hb : b.val ∈ X) (_edge : (⟨a.val,b.val⟩ₖ : V) ∈ g),
-      Large (rankDerivedMeasure X g seed) (fun t => a = rankPreimage (rankLowerPoint γ) t b) := by
+      Large (rankDerivedMeasure X g seed) (fun t => a = boundedPreimage (rankLowerPoint γ) t b) := by
   dsimp only
   intro _ a b ha hb edge
   let W := cumulativeLevel γ.val
@@ -152,10 +154,10 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
   have xd : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have lowerIn : W ∈ X := xShape.symm ▸ mem_power_iff.mpr (subset_refl W)
   let lowerClass := rankLowerPoint γ
-  let pred (t : ConstructiblePoint X) := a = rankPreimage lowerClass t b
+  let pred (t : ConstructiblePoint X) := a = boundedPreimage lowerClass t b
   have predDef : ℒₛₑₜ-predicate pred :=
     Language.DefinableRel.comp (P := Eq)
-      (DefinableFunction.const a) (rankPreimage_definable lowerClass b)
+      (DefinableFunction.const a) (boundedPreimage_section_definable lowerClass b)
   let E := sep (basePoint X) pred predDef
   have bounded : E.val ⊆ X := by
     intro t ht
@@ -171,14 +173,14 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
   have union : W = ⋃ˢ X := by rw [xShape,union_powerset]
   have fixedW := graphMap_fixes_union tr fn elementary w c union fixedC
   let args : Fin 5 → StagePoint D := ![e,c,w,q,p]
-  have before : preimageConstantEventFormula.eval (rankStageMem D) args := by
+  have before : preimageConstantEventFormula.eval (domainMem D) args := by
     apply (preimageConstantEventFormula_eval tr args).mpr
     intro t ht
     let input : ConstructiblePoint X := ⟨t,class_mem (base_in_class X) ht⟩
-    change t ∈ E.val ↔ a.val = rankPreimage W t b.val
+    change t ∈ E.val ↔ a.val = boundedPreimage W t b.val
     have read : input ∈ E ↔ input ∈ basePoint X ∧ pred input := mem_sep_iff
     refine (read.trans (and_iff_right ht)).trans ?_
-    change a = rankPreimage lowerClass input b ↔ _
+    change a = boundedPreimage lowerClass input b ↔ _
     rw [Subtype.ext_iff, class_preimage_val]
     rfl
   have mapped : j ∘ args = ![j e,c,w,j q,j p] := by
@@ -189,8 +191,8 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
   change preimageConstantEventFormula.eval _ (j ∘ args) at after
   rw [mapped] at after
   have test := (preimageConstantEventFormula_eval tr ![j e,c,w,j q,j p]).mp after seed seedIn
-  change seed ∈ (j e).val ↔ (j p).val = rankPreimage W seed (j q).val at test
-  rw [rankPreimage_of_seed γ fn elementary seedFn lookup hb (graphMap_entry fn q)] at test
+  change seed ∈ (j e).val ↔ (j p).val = boundedPreimage W seed (j q).val at test
+  rw [boundedPreimage_of_seed γ fn elementary seedFn lookup hb (graphMap_entry fn q)] at test
   have image : (j p).val = b.val :=
     (exists_unique_of_mem_function fn a.val p.property).unique (graphMap_entry fn p) edge
   exact (large_iff_event_measured (rank_derived_ultrafilter γ fn elementary seedIn) predDef).mpr

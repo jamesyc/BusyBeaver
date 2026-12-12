@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
+public import Turing.Arithmetic.OperationLaws
 public import Turing.ClassicalProof.Arithmetic.Terms
 public import Mathlib.Logic.Function.Basic
 
@@ -87,15 +88,9 @@ theorem PAFormula.holdsIn_rename {M : Type*} [PAStructure M] {σ : Nat → Nat} 
 /-- Successor and arithmetic recursion laws, independently of induction.
 This interface intentionally does not claim to be Robinson Q: it does not
 include the predecessor axiom. -/
-class ArithmeticLaws (M : Type*) [PAStructure M] : Prop where
-  zero_ne_succ : ∀ a : M, PAStructure.succ a ≠ PAStructure.zero
-  succ_inj : ∀ {a b : M}, PAStructure.succ a = PAStructure.succ b → a = b
-  add_zero : ∀ a : M, PAStructure.add a PAStructure.zero = a
-  add_succ : ∀ a b : M, PAStructure.add a (PAStructure.succ b) =
-    PAStructure.succ (PAStructure.add a b)
-  mul_zero : ∀ a : M, PAStructure.mul a PAStructure.zero = PAStructure.zero
-  mul_succ : ∀ a b : M, PAStructure.mul a (PAStructure.succ b) =
-    PAStructure.add (PAStructure.mul a b) a
+abbrev ArithmeticLaws (M : Type*) [PAStructure M] : Prop :=
+  Turing.Arithmetic.OperationLaws (PAStructure.zero : M) PAStructure.succ PAStructure.add PAStructure.mul
+
 /-- First-order induction for a caller-selected class of formulas. -/
 class FormulaInduction (M : Type*) [PAStructure M] (admitted : PAFormula → Prop) : Prop where
   ind : ∀ (x : Nat) (φ : PAFormula), admitted φ → ∀ (v : Nat → M),
@@ -106,7 +101,8 @@ class FormulaInduction (M : Type*) [PAStructure M] (admitted : PAFormula → Pro
 
 /-- Full PA is the named specialization using every formula for induction. -/
 class PAModel (M : Type*) [PAStructure M] : Prop extends
-    ArithmeticLaws M, FormulaInduction M (fun _ => True)
+    Turing.Arithmetic.OperationLaws (PAStructure.zero : M) PAStructure.succ PAStructure.add PAStructure.mul,
+    FormulaInduction M (fun _ => True)
 
 /-- Restrict the induction language independently of the arithmetic laws. -/
 theorem FormulaInduction.restrict {M : Type*} [PAStructure M]

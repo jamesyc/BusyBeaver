@@ -1,6 +1,5 @@
 """Regression checks for export failure and consumer artifact validation."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -8,6 +7,7 @@ import unittest
 from unittest import mock
 
 import check_consumers as consumers
+from check_library import check_document_links
 
 ROOT = consumers.ROOT
 
@@ -21,36 +21,26 @@ class DistributionTests(unittest.TestCase):
         self.addCleanup(workspace.cleanup)
         self.work = Path(workspace.name)
 
-    def test_failed_bridge_export_can_retry_and_repairs_changed_provider(self):
-        export = self.work / "export"
-        command = ["bash", str(ROOT / "Turing/export.sh"), "--bridge", str(export)]
-        env = os.environ.copy()
-        env["CRYPTIDS_UPSTREAM"] = str(self.work / "missing")
-        result = subprocess.run(command, env=env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(export.exists())
-        self.assertEqual(list(self.work.iterdir()), [])
+    def test_host_git_combination_fails_before_building(self):
+        result = subprocess.run(["python3", str(ROOT / ".github/ci/check_consumers.py"),
+                                 "--group", "host", "--git-ref", "a" * 40],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("local exported snapshot", result.stderr)
 
-        del env["CRYPTIDS_UPSTREAM"]
-        subprocess.run(command, env=env, capture_output=True, text=True, check=True)
-        provider = export / "Vendor/CryptidsPort"
-        prepared = provider / ".lake/config/prepared/Cryptids"
-        source = next(prepared.rglob("*.lean"))
-        original = source.read_bytes()
-        source.write_bytes(original + b"\n-- modified generated copy\n")
-        extra = prepared / "Added.lean"
-        extra.write_text("module\n")
-        ready = ["python3", str(provider / "prepare.py")]
-        result = subprocess.run(ready, env=env, capture_output=True, text=True, check=True)
-        self.assertIn("provider prepared", result.stdout)
-        self.assertEqual(source.read_bytes(), original)
-        self.assertFalse(extra.exists())
-        result = subprocess.run(ready, env=env, capture_output=True, text=True, check=True)
-        self.assertIn("provider ready", result.stdout)
+    def test_library_export_is_self_contained(self):
+        export = self.work / "library"
+        subprocess.run(["bash", str(ROOT / "Turing/export.sh"), "--library", str(export)],
+                       capture_output=True, text=True, check=True)
+        self.assertGreater(check_document_links(export), 0)
+        self.assertTrue((export / "Vendor/Foundation").is_dir())
+        (export / "Turing/README.md").write_text("[missing](missing.lean)")
+        with self.assertRaisesRegex(ValueError, "missing.lean"):
+            check_document_links(export)
 
-    def test_bridge_cannot_pass_with_missing_source_or_build_roots(self):
+    def test_consumer_cannot_pass_with_missing_source_or_build_roots(self):
         directories = {}
-        for package in ("Consumer", "Turing", "TuringCryptids"):
+        for package in ("Consumer", "Turing"):
             root = self.work / package
             root.mkdir()
             build = root / "build"
@@ -58,14 +48,14 @@ class DistributionTests(unittest.TestCase):
             directories[package] = (str(root), str(build))
         packages = json.dumps([[pkg, *paths] for pkg, paths in directories.items()])
         source = self.work / "Consumer/Consumer.lean"
-        source.write_text("module\nimport TuringCryptids.CGB2\n")
+        source.write_text("module\nimport Turing.Calculus.CGB2.Codes\n")
         (self.work / "Consumer/build/Consumer.olean").touch()
         with mock.patch.object(consumers.subprocess, "check_output", return_value=packages):
             with self.assertRaisesRegex(RuntimeError, "no Turing source modules"):
-                consumers.check_artifacts(self.work, source, "bridge", "bridge", {})
+                consumers.check_artifacts(self.work, source, "library", "CGB2", {})
             (self.work / "Turing/build").rmdir()
             with self.assertRaisesRegex(RuntimeError, "missing source or build root"):
-                consumers.check_artifacts(self.work, source, "bridge", "bridge", {})
+                consumers.check_artifacts(self.work, source, "library", "CGB2", {})
 
 
 if __name__ == "__main__":

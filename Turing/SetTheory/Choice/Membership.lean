@@ -30,9 +30,9 @@ theorem pointedDCAxiom_eval {V : Type u} [SetStructure V] [Nonempty V] (env : Na
 used in the semantic formulation of pointed dependent choice. -/
 theorem models_withPointedDC_iff_of_foundationZ {V : Type u}
     [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] (base : Turing.Logic.Membership.Theory) :
-    (withPointedDC base).Models (fun x y : V => x ∈ y) ↔
-      base.Models (fun x y : V => x ∈ y) ∧ PointedDC V := by
-  rw [withPointedDC, Turing.Logic.Membership.Theory.models_adjoin_iff]
+    (withPointedDC base).AssignmentValid (fun x y : V => x ∈ y) ↔
+      base.AssignmentValid (fun x y : V => x ∈ y) ∧ PointedDC V := by
+  rw [withPointedDC, Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff]
   exact and_congr Iff.rfl
     (Turing.Logic.Membership.Theory.valid_iff_of_eval_iff (inferInstance : Nonempty V)
       (fun env => (pointedDCAxiom_eval env).trans models_iff_pointed))

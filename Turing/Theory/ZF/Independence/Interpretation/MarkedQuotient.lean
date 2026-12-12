@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.GateModel.CodeBridge
-public import Turing.Theory.ZF.Independence.Interpretation.Relativization
+public import Turing.FirstOrder.MembershipInterpretation
 
 @[expose] public section
 /-! # The marked interpretation of ZF
@@ -9,6 +9,7 @@ The interpretation uses the membership-indiscernibility quotient, the marked
 bisimilarity quotient at an empty object, and its well-founded part. -/
 namespace Turing.Independence
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel
+open Turing.FirstOrder.MembershipInterpretation
 
 /-! ## Formulas for the marked quotient (read in any set structure) -/
 
@@ -75,14 +76,14 @@ end Defined2
 
 /-! ## The three interpretations -/
 
-def dNQ : RelData0 := ⟨“x. ⊤”, “x y. x ∈ y”, indiscF⟩
-def dQ : RelData1 := ⟨“x e. e ∈ x”, “x y e. !qmemF e x y”, “x y e. !eqvF e x y”⟩
-def dWF : RelData0 := ⟨isWFF, “x y. x ∈ y”, “x y. x = y”⟩
+def dNQ : Description 0 := ⟨“x. ⊤”, “x y. x ∈ y”, indiscF⟩
+def dQ : Description 1 := ⟨“x e. e ∈ x”, “x y e. !qmemF e x y”, “x y e. !eqvF e x y”⟩
+def dWF : Description 0 := ⟨isWFF, “x y. x ∈ y”, “x y. x = y”⟩
 
 section Meaning
 variable {W : Type*} [SetStructure W] [Nonempty W]
 
-lemma sem_dNQ : Sem0 dNQ (cls (fun x y : W => x ∈ y)) where
+lemma sem_dNQ : Semantics dNQ ![] (cls (fun x y : W => x ∈ y)) where
   surj y := let ⟨x, hx⟩ := cls_surj _ y; ⟨x, by simp [dNQ], hx⟩
   mem x y _ _ := by simp [dNQ]; rfl
   eq x y _ _ := by
@@ -92,7 +93,7 @@ lemma sem_dNQ : Sem0 dNQ (cls (fun x y : W => x ∈ y)) where
 variable [GateHull (NQ (fun x y : W => x ∈ y))]
 
 lemma sem_dQ {e : NQ (fun x y : W => x ∈ y)} (he : SetTheory.IsEmpty e) :
-    Sem1 dQ e (Q.cls he) := by
+    Semantics dQ ![e] (Q.cls he) := by
   have hdom : ∀ z, (NQ (fun x y : W => x ∈ y)) ⊧/![z, e] dQ.dom ↔ e ∈ z := fun z => by simp [dQ]
   have hmem : ∀ x y, (NQ (fun x y : W => x ∈ y)) ⊧/![x, y, e] dQ.mem ↔ QMem e x y :=
     fun x y => by simp [dQ]
@@ -105,7 +106,7 @@ lemma sem_dQ {e : NQ (fun x y : W => x ∈ y)} (he : SetTheory.IsEmpty e) :
   · rw [heq]; exact (qInterp he).eq_iff x y ((hdom x).mp hx) ((hdom y).mp hy)
 
 lemma sem_dWF {e : NQ (fun x y : W => x ∈ y)} (he : SetTheory.IsEmpty e) :
-    Sem0 dWF (wfInterp (M := Q he)).π := by
+    Semantics dWF ![] (wfInterp (M := Q he)).π := by
   have hdom : ∀ z : Q he, (Q he) ⊧/![z] dWF.dom ↔ IsWF z := fun z => by simp [dWF]
   have hmem : ∀ x y : Q he, (Q he) ⊧/![x, y] dWF.mem ↔ x ∈ y := fun x y => by simp [dWF]
   have heq : ∀ x y : Q he, (Q he) ⊧/![x, y] dWF.eq ↔ x = y := fun x y => by simp [dWF]
@@ -130,9 +131,9 @@ private theorem quotient_pullback {R : N → N → Prop} (hR : ℒₛₑₜ-rela
   obtain ⟨φ, hφ⟩ := hR.definable
   let rep : N → W := fun p => (cls_surj _ p).choose
   have hrep : q ∘ rep = id := funext fun p => (cls_surj _ p).choose_spec
-  refine ⟨⟨rel0 dNQ (Rew.rewriteMap rep ▹ φ), ?_⟩⟩
+  refine ⟨⟨translate dNQ (Rew.rewriteMap rep ▹ φ), ?_⟩⟩
   intro v
-  have sem := eval_rel0 (sem_dNQ (W := W)) (Rew.rewriteMap rep ▹ φ) v id
+  have sem := eval_translate_noParameters (sem_dNQ (W := W)) (Rew.rewriteMap rep ▹ φ) v id
     (fun i => by simp [dNQ]) (fun x => by simp [dNQ])
   rw [Semiformula.eval_rewriteMap, Function.comp_id] at sem
   change _ ↔ φ.Eval (q ∘ v) (q ∘ rep) at sem

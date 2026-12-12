@@ -111,6 +111,61 @@ theorem advance_preserves {next : α → Option α} {step : β → Option β}
 def Halts (next : α → Option α) (start : α) : Prop :=
   ∃ n finish, advance next start n = some finish ∧ next finish = none
 
+/-- Termination together with a property of the final configuration. The final
+state remains observable even though the next transition is undefined. -/
+def HaltsWith (next : α → Option α) (start : α) (post : α → Prop) : Prop :=
+  ∃ n finish, advance next start n = some finish ∧ next finish = none ∧ post finish
+
+theorem HaltsWith.halts {next : α → Option α} {start : α} {post : α → Prop}
+    (result : HaltsWith next start post) : Halts next start := by
+  obtain ⟨n, finish, ran, stopped, _⟩ := result
+  exact ⟨n, finish, ran, stopped⟩
+
+theorem HaltsWith.mono {next : α → Option α} {start : α} {post result : α → Prop}
+    (run : HaltsWith next start post) (implies : ∀ s, post s → result s) :
+    HaltsWith next start result := by
+  obtain ⟨n, finish, ran, stopped, output⟩ := run
+  exact ⟨n, finish, ran, stopped, implies finish output⟩
+
+@[simp] theorem haltsWith_true {next : α → Option α} {start : α} :
+    HaltsWith next start (fun _ => True) ↔ Halts next start := by
+  constructor
+  · exact HaltsWith.halts
+  · rintro ⟨n, finish, ran, stopped⟩
+    exact ⟨n, finish, ran, stopped, trivial⟩
+
+/-- Prepending a run retains the same result postcondition. -/
+theorem HaltsWith.prepend {next : α → Option α} {start middle : α} {post : α → Prop}
+    {n : Nat} (front : advance next start n = some middle)
+    (rest : HaltsWith next middle post) : HaltsWith next start post := by
+  obtain ⟨k, finish, ran, stopped, output⟩ := rest
+  exact ⟨n + k, finish, advance_join front ran, stopped, output⟩
+
+theorem haltsWith_iff_of_advance {next : α → Option α} {start middle : α}
+    {n : Nat} (front : advance next start n = some middle) (post : α → Prop) :
+    HaltsWith next start post ↔ HaltsWith next middle post := by
+  constructor
+  · rintro ⟨total, finish, ran, stopped, output⟩
+    exact ⟨total - n, finish, (remaining_of_halted_run front ran stopped).2, stopped, output⟩
+  · exact HaltsWith.prepend front
+
+/-- A commuting projection transports terminal results as well as termination. -/
+theorem haltsWith_map_iff {next : α → Option α} {step : β → Option β} (project : α → β)
+    (commutes : ∀ s, (next s).map project = step (project s)) (start : α) (post : β → Prop) :
+    HaltsWith next start (fun finish => post (project finish)) ↔
+      HaltsWith step (project start) post := by
+  constructor
+  · rintro ⟨n, finish, ran, stopped, output⟩
+    refine ⟨n, project finish, ?_, ?_, output⟩
+    · rw [← advance_map project commutes, ran]; rfl
+    · rw [← commutes, stopped]; rfl
+  · rintro ⟨n, finish, ran, stopped, output⟩
+    rw [← advance_map project commutes] at ran
+    obtain ⟨original, sourceRun, same⟩ := Option.map_eq_some_iff.mp ran
+    refine ⟨n, original, sourceRun, ?_, by simpa only [same] using output⟩
+    have mapped : (next original).map project = none := by rw [commutes, same, stopped]
+    exact Option.map_eq_none_iff.mp mapped
+
 /-- Removing a successful prefix preserves and reflects eventual halting. -/
 theorem halts_iff_of_advance {next : α → Option α} {start middle : α} {n : Nat}
     (front : advance next start n = some middle) : Halts next start ↔ Halts next middle := by

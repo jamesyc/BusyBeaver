@@ -36,6 +36,20 @@ def Op.effect {V : Type v} {Reg : Type u} [DecidableEq Reg] [OfNat V 0] [OfNat V
   | .continue_ n, s => (.repeatAt n, s)
   | .halt, s => (.halt, s)
 
+/-- A terminal instruction retains the store that witnesses its terminal result. -/
+theorem Op.halt_preserves {V : Type v} {Reg : Type u} [DecidableEq Reg]
+    [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
+    (op : Op Reg) (s : Store V Reg) (stopped : (op.effect s).1 = .halt) :
+    (op.effect s).2 = s := by
+  cases op with
+  | inc r => cases stopped
+  | decNZ r =>
+    simp only [Op.effect] at stopped ⊢
+    split at stopped <;> cases stopped
+  | break_ depth => cases depth <;> cases stopped
+  | continue_ depth => cases stopped
+  | halt => rfl
+
 def Flow.fromLeft : Flow → Option Flow
   | .normal => none
   | .escape 0 => some .normal

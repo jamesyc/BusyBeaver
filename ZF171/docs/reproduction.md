@@ -17,7 +17,7 @@ Install [elan](https://github.com/leanprover/elan) and put its executables on `P
 bash scripts/check.sh --full
 ```
 
-The Mathlib cache is optional. Lake builds Foundation, Turing, and the Lean 4.36 port of Cryptids from source. By default, the port uses the pinned mirror. To use a Git checkout containing the pinned revision, run `CRYPTIDS_UPSTREAM=/path/to/cryptids bash scripts/check.sh --full`. Both providers use the same compatibility patch. [Vendor sources and pin](../../Vendor/README.md)
+The Mathlib cache is optional. Lake uses the local [Turing library](../../Turing/README.md) and [Foundation sources](../../Vendor/README.md). The Challenge generator reads the published O’Rear definitions from [StatementORear.lean](../formalization/ZF171/StatementORear.lean).
 
 The full check audits 29 declarations, including all four Comparator roots, against [the recorded axiom output](axioms.txt). It also compares the decoder graph extracted from Lean with the graph independently obtained from the exact table. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. [Verification record](verification.md)
 

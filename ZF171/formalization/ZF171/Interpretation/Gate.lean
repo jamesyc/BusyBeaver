@@ -18,7 +18,7 @@ are reserved for binders so the compiler avoids variable capture. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation
-open ConjectureMachines.Zf173.Logic
+open Turing.ClassicalProof.Named
 variable {V : Type u} {E : V → V → Prop} {R : V → V → Prop}
 
 open Turing.Theory.ZF

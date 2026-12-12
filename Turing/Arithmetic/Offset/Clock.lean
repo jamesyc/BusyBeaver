@@ -7,6 +7,8 @@ public import Turing.Machine.Offset
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open Turing.Machine.Offset
 
 section Syntax
@@ -14,12 +16,12 @@ section Syntax
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-def rowDef (table : Table) : 𝚺ᴬ₁.Semisentence 3 :=
+def rowDef (table : Table format) : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “d q r. ∃ b, !remDef b r 2 ∧ ∃ p,
-    !expDef p (11 * (2 * q + b)) ∧ ∃ a,
-      !divDef a ↑(table.bits) p ∧ !remDef d a 2048”
+    !expDef p (↑(format.width) * (2 * q + b)) ∧ ∃ a,
+      !divDef a ↑(table.bits) p ∧ !remDef d a ↑(format.radix)”
 
-def tickDef (table : Table) : 𝚺ᴬ₁.Semisentence 2 :=
+def tickDef (table : Table format) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “after before.
     ∃ q, ∃ l, ∃ r, !pair₃Def before q l r ∧ ∃ d, !(rowDef table) d q r ∧
     ((d = 0 ∧ after = before) ∨
@@ -30,11 +32,11 @@ def tickDef (table : Table) : 𝚺ᴬ₁.Semisentence 2 :=
       (dr = 0 ∧ ∃ lt, !divDef lt l 2 ∧ ∃ v, !remDef v l 2 ∧
         !pair₃Def after k lt (4 * rt + 2 * w + v))))”
 
-def machineBlueprint (table : Table) : PR.Blueprint 0 where
+def machineBlueprint (table : Table format) : PR.Blueprint 0 where
   zero := .mkSigma “x. x = 0”
   succ := .mkSigma “y x t. !(tickDef table) y x”
 
-def haltsDef (table : Table) : 𝚺ᴬ₁.Semisentence 0 :=
+def haltsDef (table : Table format) : 𝚺ᴬ₁.Semisentence 0 :=
   .mkSigma “∃ t, ∃ x, !((machineBlueprint table).resultDef) x t ∧
     ∃ q, ∃ l, ∃ r, !pair₃Def x q l r ∧ !(rowDef table) 0 q r”
 
@@ -46,14 +48,14 @@ noncomputable def modelDiv (a b : V) : V := a / b
 noncomputable def modelSub (a b : V) : V := a - b
 noncomputable def modelRem (a b : V) : V := a % b
 
-noncomputable def modelDigit (table : Table) (q r : V) : V :=
-  modelRem (modelDiv (ORingStructure.numeral table.bits : V) (Exp.exp (11 * (2 * q + modelRem r 2)))) 2048
+noncomputable def modelDigit (table : Table format) (q r : V) : V :=
+  modelRem (modelDiv (ORingStructure.numeral table.bits : V) (Exp.exp ((format.width : V) * (2 * q + modelRem r 2)))) (format.radix : V)
 
-theorem rowDef_eval (table : Table) (d q r : V) :
+theorem rowDef_eval (table : Table format) (d q r : V) :
     (rowDef table).val.Evalb ![d, q, r] ↔ d = modelDigit table q r := by
   simp [rowDef, modelDigit, modelDiv, modelRem, rem_defined.iff, exp_defined_deltaZero.iff, div_defined.iff, numeral_eq_natCast]
 
-noncomputable def modelTick (table : Table) (state : V) : V := by
+noncomputable def modelTick (table : Table format) (state : V) : V := by
   classical
   exact
     let q := π₁ state
@@ -68,7 +70,7 @@ noncomputable def modelTick (table : Table) (state : V) : V := by
       if modelRem (modelDiv c 2) 2 = 1 then ⟪next, 2*l+w, modelDiv r 2⟫
       else ⟪next, modelDiv l 2, 4*modelDiv r 2+2*w+modelRem l 2⟫
 
-theorem tickDef_unpack (table : Table) (after before : V) :
+theorem tickDef_unpack (table : Table format) (after before : V) :
     (tickDef table).val.Evalb ![after, before] ↔
       ∃ q l r, before = ⟪q, l, r⟫ ∧
         ((modelDigit table q r = 0 ∧ after = before) ∨
@@ -80,7 +82,7 @@ theorem tickDef_unpack (table : Table) (after before : V) :
 private theorem triple_eta (x : V) : x = ⟪π₁ x, π₁ (π₂ x), π₂ (π₂ x)⟫ := by
   simp
 
-theorem tickDef_eval (table : Table) (after before : V) :
+theorem tickDef_eval (table : Table format) (after before : V) :
     (tickDef table).val.Evalb ![after, before] ↔ after = modelTick table before := by
   classical
   rw [tickDef_unpack]
@@ -116,7 +118,7 @@ theorem tickDef_eval (table : Table) (after before : V) :
         dsimp [c, digit, q, r] at dir
         simp [modelTick, modelDiv, modelRem, modelSub, q, l, r, c, digit, zero, dir]
 
-noncomputable def machineConstruction (table : Table) :
+noncomputable def machineConstruction (table : Table format) :
     PR.Construction V (machineBlueprint table) where
   zero := fun _ => 0
   succ := fun _ _ x => modelTick table x
@@ -124,17 +126,17 @@ noncomputable def machineConstruction (table : Table) :
   succ_defined := .mk fun v => by
     simpa [machineBlueprint] using tickDef_eval table (v 0) (v 1)
 
-noncomputable def atTime (table : Table) (t : V) : V :=
+noncomputable def atTime (table : Table format) (t : V) : V :=
   (machineConstruction table).result ![] t
 
-@[simp] theorem atTime_zero (table : Table) : atTime table (0 : V) = 0 := by
+@[simp] theorem atTime_zero (table : Table format) : atTime table (0 : V) = 0 := by
   simp [atTime, machineConstruction]
 
-@[simp] theorem atTime_succ (table : Table) (t : V) :
+@[simp] theorem atTime_succ (table : Table format) (t : V) :
     atTime table (t + 1) = modelTick table (atTime table t) := by
   simp [atTime, machineConstruction]
 
-theorem haltsDef_eval (table : Table) :
+theorem haltsDef_eval (table : Table format) :
     (haltsDef table).val.Evalb (![] : Fin 0 → V) ↔
       ∃ t : V, modelDigit table (π₁ (atTime table t)) (π₂ (π₂ (atTime table t))) = 0 := by
   simp [haltsDef, rowDef_eval, pair₃_defined.iff, (machineConstruction (V := V) table).result_defined_iff]

@@ -1,4 +1,4 @@
-/- Scheduler arithmetic adapted from Cryptids CProofArith at the pinned vendor revision.
+/- Scheduler arithmetic adapted from Cryptids CProofArith at the revision in Turing/NOTICE.md.
 Copyright (c) 2026 Google LLC. Released under Apache 2.0. -/
 module
 public import Turing.Calculus.CGB2.BeforeAX.Internal.SchedulerBase

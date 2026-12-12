@@ -22,6 +22,6 @@ def ZFCI3Provable (p : Formula) : Prop :=
 def ZFCI3Consistent : Prop := ¬ ZFCI3Provable .bot
 
 def ZFCI3Model {V : Type u} (E : V → V → Prop) : Prop :=
-  Turing.Logic.Membership.Theory.Models ZFCI3Axiom E
+  Turing.Logic.Membership.Theory.AssignmentValid ZFCI3Axiom E
 
 end Turing.Theory.I3

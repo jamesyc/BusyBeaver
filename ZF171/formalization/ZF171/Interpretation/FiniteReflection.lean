@@ -23,8 +23,8 @@ separate assertion.
 @[expose] public section
 namespace ZF171.HullInterpretation.FiniteReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open ConjectureMachines.Zf173.Logic
-open ConjectureMachines.Semantics.Zf173
+open Turing.ClassicalProof.Named
+open Turing.Theory.ZF.ORear Turing.Calculus.ORear
 open Turing.Theory.ZF
 
 /-- Replace named binders by de Bruijn indices in the target formula. -/
@@ -108,7 +108,7 @@ theorem finite_refutation (hZF : Provable .bot) :
   obtain ⟨d⟩ := refutation_of_ordinary_refutation hZF
   exact ⟨d.axioms, d.axioms_mem, ⟨d.derivation⟩⟩
 
-open Turing.GateModel Turing.Independence
+open Turing.GateModel Turing.Independence Turing.FirstOrder.MembershipInterpretation
 
 def stageSentence : Semisentence ℒₛₑₜ 1 :=
   “x. ∃ h, ((∀ s, (∀ z, z ∈ s → z ∈ h) → (∃ z, z ∈ s) →
@@ -121,7 +121,7 @@ private theorem stage_eval {V : Type u} [SetStructure V] (x : V) :
   simp [stageSentence, ORear.WF,
     ORear.Hierarchy, ORear.RegularOn, ORear.Sub]
 
-def dStage : RelData0 := ⟨stageSentence, “x y. x ∈ y”, “x y. x = y”⟩
+def dStage : Description 0 := ⟨stageSentence, “x y. x ∈ y”, “x y. x = y”⟩
 
 private noncomputable def stageProjection {V : Type u} [SetStructure V]
     [Nonempty (ORear.Part (fun a b : V => a ∈ b))] (x : V) :
@@ -137,7 +137,7 @@ private theorem project_of_stage {V : Type u} [SetStructure V]
 
 private theorem semantics_stage {V : Type u} [SetStructure V]
     [Nonempty (ORear.Part (fun a b : V => a ∈ b))] :
-    Sem0 dStage (stageProjection (V := V)) where
+    Semantics dStage ![] (stageProjection (V := V)) where
   surj y := ⟨y.val, (stage_eval _).mpr y.property, project_of_stage _ y.property⟩
   mem x y hx hy := by
     rw [project_of_stage x ((stage_eval _).mp hx), project_of_stage y ((stage_eval _).mp hy)]
@@ -146,21 +146,21 @@ private theorem semantics_stage {V : Type u} [SetStructure V]
     rw [project_of_stage x ((stage_eval _).mp hx), project_of_stage y ((stage_eval _).mp hy)]
     simp [dStage]
 
-private theorem sentence_rel0 {M N : Type u} [SetStructure M] [SetStructure N]
-    [Nonempty M] [Nonempty N] {D : RelData0} {π : M → N}
-    (sem : Sem0 D π) (σ : Sentence ℒₛₑₜ) :
-    M↓[ℒₛₑₜ] ⊧ rel0 D σ ↔ N↓[ℒₛₑₜ] ⊧ σ := by
-  have h := eval_rel0 sem σ (![] : Fin 0 → M) Empty.elim
+private theorem sentence_noParameters {M N : Type u} [SetStructure M] [SetStructure N]
+    [Nonempty M] [Nonempty N] {D : Description 0} {π : M → N}
+    (sem : Semantics D ![] π) (σ : Sentence ℒₛₑₜ) :
+    M↓[ℒₛₑₜ] ⊧ translate D σ ↔ N↓[ℒₛₑₜ] ⊧ σ := by
+  have h := eval_translate_noParameters sem σ (![] : Fin 0 → M) Empty.elim
     (fun i => Fin.elim0 i) (fun i => i.elim)
-  change (rel0 D σ).Eval (![] : Fin 0 → M) Empty.elim ↔ σ.Eval (![] : Fin 0 → N) Empty.elim
+  change (translate D σ).Eval (![] : Fin 0 → M) Empty.elim ↔ σ.Eval (![] : Fin 0 → N) Empty.elim
   simpa only [Subsingleton.elim (π ∘ ![]) (![] : Fin 0 → N),
     Subsingleton.elim (π ∘ Empty.elim) (Empty.elim : Empty → N)] using h
 
-private theorem sentence_rel1 {M N : Type u} [SetStructure M] [SetStructure N]
-    [Nonempty M] [Nonempty N] {D : RelData1} {e : M} {π : M → N}
-    (sem : Sem1 D e π) (σ : Sentence ℒₛₑₜ) :
-    M ⊧/![e] (rel1 D σ) ↔ N↓[ℒₛₑₜ] ⊧ σ := by
-  have h := eval_rel1 sem σ (![] : Fin 0 → M) Empty.elim
+private theorem sentence_oneParameter {M N : Type u} [SetStructure M] [SetStructure N]
+    [Nonempty M] [Nonempty N] {D : Description 1} {e : M} {π : M → N}
+    (sem : Semantics D ![e] π) (σ : Sentence ℒₛₑₜ) :
+    M ⊧/![e] (translate D σ) ↔ N↓[ℒₛₑₜ] ⊧ σ := by
+  have h := eval_translate_oneParameter sem σ (![] : Fin 0 → M) Empty.elim
     (fun i => Fin.elim0 i) (fun i => i.elim)
   have he : Fin.snoc (![] : Fin 0 → M) e = ![e] := by
     funext i; have hi : i = 0 := Fin.ext (by omega); rw [hi]; rfl
@@ -172,7 +172,7 @@ private theorem sentence_rel1 {M N : Type u} [SetStructure M] [SetStructure N]
 domain's indiscernibility quotient interprets the supplied closed formula
 in its marked quotient's well-founded part. -/
 def interpret (σ : Sentence ℒₛₑₜ) : Sentence ℒₛₑₜ :=
-  rel0 dStage (rel0 dNQ (∀¹ (emptyF 🡒 rel1 dQ (rel0 dWF σ))))
+  translate dStage (translate dNQ (∀¹ (emptyF 🡒 translate dQ (translate dWF σ))))
 
 /-- A standard ZF proof of any formula, open or closed, gives a finite
 pure sequent proof of its explicit first-order translation from the five
@@ -191,16 +191,16 @@ theorem proof_transfer {p : Formula} (hZF : Provable p) :
   let W := ORear.Part E
   let _ : GateHull (NQ (fun a b : W => a ∈ b)) := gateHull_of_ambient (ORear.part_gate E m)
   unfold interpret
-  rw [sentence_rel0 (semantics_stage (V := V)), sentence_rel0 (sem_dNQ (W := W))]
+  rw [sentence_noParameters (semantics_stage (V := V)), sentence_noParameters (sem_dNQ (W := W))]
   change ∀ (e : NQ (fun a b : W => a ∈ b)), _ 
   intro e
-  change _ ⊧/![e] (emptyF 🡒 rel1 dQ (rel0 dWF σ))
+  change _ ⊧/![e] (emptyF 🡒 translate dQ (translate dWF σ))
   rw [LogicalConnective.HomClass.map_imply]
   intro empty
   have he : SetTheory.IsEmpty e := by simpa [emptyF, SetTheory.IsEmpty] using empty
-  change (NQ (fun a b : W => a ∈ b)) ⊧/![e] (rel1 dQ (rel0 dWF σ))
+  change (NQ (fun a b : W => a ∈ b)) ⊧/![e] (translate dQ (translate dWF σ))
   let _ : Nonempty (Q he) := ⟨Q.cls he e⟩
-  rw [sentence_rel1 (sem_dQ he), sentence_rel0 (sem_dWF he)]
+  rw [sentence_oneParameter (sem_dQ he), sentence_noParameters (sem_dWF he)]
   let _ : (WFPart (Q he))↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := gate_interprets_zf he
   exact models_of_provable inferInstance hσ
 
@@ -208,14 +208,14 @@ theorem proof_transfer {p : Formula} (hZF : Provable p) :
 Consequently the marker quantifier used by `interpret` has witnesses in
 every model of the O'Rear presentation. -/
 theorem marker_exists :
-    oRearTheory ⊢ rel0 dStage (rel0 dNQ (∃¹ emptyF)) := by
+    oRearTheory ⊢ translate dStage (translate dNQ (∃¹ emptyF)) := by
   apply SetTheory.complete.{0}
   intro V _ _ hT
   let E := fun x y : V => x ∈ y
   have m : ORear.Model E := models_iff.mp hT
   let _ := ORear.part_nonempty E m
   let W := ORear.Part E
-  rw [sentence_rel0 (semantics_stage (V := V)), sentence_rel0 (sem_dNQ (W := W))]
+  rw [sentence_noParameters (semantics_stage (V := V)), sentence_noParameters (sem_dNQ (W := W))]
   obtain ⟨e, he⟩ := Foundation.contains_empty (ORear.part_models_cgb2 E m)
   change ∃ y : NQ (fun a b : W => a ∈ b), _
   refine ⟨cls _ e, ?_⟩

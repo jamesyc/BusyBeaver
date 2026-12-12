@@ -15,7 +15,8 @@ namespace ZF171.Logic.CraigCalibration
 open Turing.FirstOrder (DirectTranslation)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.OmegaInterpretation
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 open scoped ZF171.FFLArithmetic
 variable (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "A" => arithmeticTranslation.Model V

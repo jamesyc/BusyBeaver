@@ -50,14 +50,14 @@ def permutation (arity : Nat) : Equiv.Perm Nat :=
 def relabeledEquations := equations.map (Relabel.equation tag)
 
 theorem relabeled_derivation_iff (s t : RawTerm) :
-    Turing.Equational.DerivesFrom relabeledEquations (term s) (term t) ↔
+    Turing.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (term s) (term t) ↔
       Turing.Equational.Derives s t :=
   Relabel.derives_iff permutation tag_guard equations s t
 
 /-- Calibration of the relabeled ten-equation calculus when its variables
 are independently instantiable. -/
 theorem relabeled_underivability_iff_consistency :
-    (¬ Turing.Equational.DerivesFrom relabeledEquations (.app 1 []) (.app 0 [])) ↔
+    (¬ Turing.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (.app 1 []) (.app 0 [])) ↔
       Turing.Theory.I3.ZFCI3Consistent := by
   simpa [tag] using (not_congr (relabeled_derivation_iff (.app 1 []) (.app 0 []))).trans
     Turing.Equational.guarded_underivability_iff_consistency

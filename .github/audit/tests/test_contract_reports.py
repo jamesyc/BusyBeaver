@@ -31,6 +31,52 @@ def report():
 
 
 class ContractReportTests(unittest.TestCase):
+    def test_readable_types_are_only_for_display(self):
+        before = report()
+        declaration = dict(kind="definition", unsafe=False, partial=False, exposed_body=True,
+                           universes=[], axioms=[], private_type_dependencies=[],
+                           type_sha256="0" * 64, exposed_definition_sha256=None,
+                           type_text="Nat → Nat")
+        before["modules"]["Turing.Example"]["declarations"]["Turing.example"] = declaration
+        after = copy.deepcopy(before)
+        after["modules"]["Turing.Example"]["declarations"]["Turing.example"].update(
+            type_sha256="1" * 64, type_text="Bool → Nat")
+        diff = driver.compare(before, after)
+        detail = diff["modules"]["Turing.Example"]["readable_changes"]["Turing.example"]
+        self.assertEqual(detail["before"], "Nat → Nat")
+        self.assertEqual(detail["after"], "Bool → Nat")
+        self.assertIn("Nat → Nat", driver.summary(diff))
+        self.assertIn("Bool → Nat", driver.summary(diff))
+        self.assertIn("Turing.example", driver.catalog(after))
+        self.assertEqual(detail["fields"], ["type_sha256"])
+
+        current = copy.deepcopy(before)
+        declaration["type_text"] = "Nat →\n  Nat"
+        self.assertEqual(driver.compare(before, current)["modules"], {})
+        del declaration["type_text"]
+        self.assertEqual(before["format"], 4)
+        self.assertEqual(driver.compare(before, current)["modules"], {})
+        declaration["axioms"] = ["Classical.choice"]
+        change = driver.compare(before, current)["modules"]["Turing.Example"]
+        self.assertEqual(change["changed_declarations"], {"Turing.example": ["axioms"]})
+        self.assertIsNone(change["readable_changes"]["Turing.example"]["before"])
+        self.assertEqual(driver.compare(current, report())["modules"]["Turing.Example"]["removed_declarations"],
+                         ["Turing.example"])
+        self.assertTrue(driver.compare(current, dict(current, lean_toolchain="other"))["toolchain_changed"])
+
+    def test_catalog_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory), \
+                mock.patch.object(driver, "modules", return_value={"Turing.Example"}), \
+                mock.patch.object(driver, "audit", return_value=report()), \
+                contextlib.redirect_stdout(io.StringIO()):
+            existing = Path(".lake/reports/component-contracts.md")
+            existing.parent.mkdir(parents=True)
+            existing.write_text("preserve this report")
+            self.assertEqual(driver.main([]), 0)
+            self.assertEqual(existing.read_text(), "preserve this report")
+            self.assertEqual(driver.main(["--catalog", "custom/catalog.md"]), 0)
+            self.assertEqual(Path("custom/catalog.md").read_text(), driver.catalog(report()))
+
     def test_invalid_shapes(self):
         malformed = [7, [], {}, {"format": True}, {"format": 0}, {"format": "3"},
                      {"format": FORMAT, "lean_toolchain": "test", "modules": []}]
@@ -47,11 +93,12 @@ class ContractReportTests(unittest.TestCase):
             "kind": "definition", "unsafe": False, "partial": False, "exposed_body": True,
             "universes": [], "axioms": [], "private_type_dependencies": [],
             "type_sha256": "0" * 64, "exposed_definition_sha256": "1" * 64,
+            "type_text": "Nat → Nat",
         }
         current["modules"]["Turing.Example"]["declarations"]["Turing.example"] = declaration
         validate_report(current)
         for field, value in [("kind", []), ("unsafe", 0), ("universes", {}),
-                             ("type_sha256", "invalid"), ("exposed_definition_sha256", [])]:
+                             ("type_sha256", "invalid"), ("type_text", 42), ("exposed_definition_sha256", [])]:
             with self.subTest(field=field):
                 malformed = copy.deepcopy(current)
                 malformed["modules"]["Turing.Example"]["declarations"]["Turing.example"][field] = value

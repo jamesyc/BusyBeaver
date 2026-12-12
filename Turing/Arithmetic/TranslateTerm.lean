@@ -14,7 +14,7 @@ open Turing.SquareRepresentation
 
 attribute [local irreducible] additionAt multiplicationAt
 
-variable {V : Type} {ξ : Type} {E G : V → V → Prop} {n : Nat}
+variable {V : Type u} {ξ : Type v} {E G : V → V → Prop} {n : Nat}
 
 def Argument.up (a : Argument V) : Argument V := a.rename Nat.succ
 

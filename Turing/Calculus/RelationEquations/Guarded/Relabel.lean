@@ -7,7 +7,7 @@ public import Mathlib.Logic.Equiv.Defs
 
 namespace Turing.Calculus.RelationEquations.Guarded.Relabel
 
-open Turing.Rewriting Turing.Encoding.Words Turing.Equational
+open Turing.Rewriting Turing.Encoding.Words
 open Turing.Calculus.RelationEquations.Guarded.Templates
 
 variable (rename : Nat → Nat → Nat)

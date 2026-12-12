@@ -2,6 +2,7 @@ module
 
 public import ZF171.Internal.ProjectedRun
 public import ZF171.Logic.ModelGraphs
+public import Turing.Arithmetic.Model.Curried
 
 open Turing.Logic.Membership
 
@@ -13,7 +14,8 @@ structure whose internal natural numbers and operations are given. -/
 namespace ZF171.Logic
 
 open Turing.Theory.ZF
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 open Turing.SetTheory.Arithmetic Turing.Theory.ZF
 
 /-- A presentation of the natural numbers of a membership model, with the
@@ -121,6 +123,10 @@ theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty 
 theorem lift_definable {f : A → A} (df : DefinableFun1 A f) :
     Turing.SetTheory.Membership.PureBinary E (fun x y => ∃ a : A, I.val a = x ∧ I.val (f a) = y) := by
   obtain ⟨k,ps,p,hp⟩ := df
+  have means (a b : A) :
+      f a = b ↔ p.Realize default (Fin.snoc (Fin.snoc ps a) b) := by
+    simpa only [Fin.append_snoc, Fin.append_right_eq_snoc, Fin.init_snoc, Fin.snoc_last,
+      Matrix.cons_val_zero] using hp (Fin.snoc ![a] b)
   let base (i : Fin k) : Fin (k+2) := ⟨i.val+2,by omega⟩
   let ρ : Fin (k+2) → Fin (k+2) :=
     Fin.snoc (α := fun _ => Fin (k+2)) (Fin.snoc (α := fun _ => Fin (k+2)) base 0) 1
@@ -141,11 +147,11 @@ theorem lift_definable {f : A → A} (df : DefinableFun1 A f) :
   · rintro ⟨hx,hy,h⟩
     obtain ⟨a,rfl⟩ := (I.naturals _).mp hx
     obtain ⟨b,rfl⟩ := (I.naturals _).mp hy
-    have eq := (hp a b).mpr ((I.formulaGraph_correct p ρ _ _ (he a b)).mp h)
+    have eq := (means a b).mpr ((I.formulaGraph_correct p ρ _ _ (he a b)).mp h)
     exact ⟨a,rfl,congrArg I.val eq⟩
   · rintro ⟨a,rfl,rfl⟩
     exact ⟨(I.naturals _).mpr ⟨_,rfl⟩,(I.naturals _).mpr ⟨_,rfl⟩,
-      (I.formulaGraph_correct p ρ _ _ (he a (f a))).mpr ((hp _ _).mp rfl)⟩
+      (I.formulaGraph_correct p ρ _ _ (he a (f a))).mpr ((means _ _).mp rfl)⟩
 
 end OmegaPresentation
 end ZF171.Logic

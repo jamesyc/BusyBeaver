@@ -93,7 +93,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : Turing.SetTheory.
     rw [preimageRepresentative_value W p t ht, Representative.constant_value C t ht]
     change boundedPreimage (cumulativeLevel (γ : V)) t.val a ∈ cumulativeLevel (γ.succ : V)
     rw [Turing.SetTheory.Rank.level_succ γ, mem_power_iff]
-    exact fun _ h => (mem_boundedPreimage.mp h).1
+    exact fun _ h => (mem_boundedPreimage_at.mp h).1
   obtain ⟨g, function, entry⟩ := Turing.SetTheory.Graphs.relation_graph_exists X Y P defined total bounded
   have reflectsMem {a b y z : V} (ay : (⟨a, y⟩ₖ : V) ∈ g) (bz : (⟨b, z⟩ₖ : V) ∈ g) :
       a ∈ b ↔ y ∈ z := by

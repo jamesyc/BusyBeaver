@@ -17,7 +17,8 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.OmegaInterpretation
 open Turing.SetTheory.Arithmetic
 open _root_.FirstOrder _root_.FirstOrder.Language
-open ZfcIndependentTm.Sigma1
+open Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 
 variable (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

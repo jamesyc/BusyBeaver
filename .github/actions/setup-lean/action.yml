@@ -33,13 +33,6 @@ runs:
         key: lean-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.core_key }}
         restore-keys: lean-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.core_prefix }}
 
-    - name: Restore Cryptids and its bridge
-      if: steps.keys.outputs.bridge_key != ''
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-      with:
-        path: ${{ steps.keys.outputs.bridge_paths }}
-        key: lean-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.bridge_key }}
-        restore-keys: lean-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.bridge_prefix }}
 
     - name: Restore and save the build owned by this project
       if: steps.keys.outputs.owned_key != ''

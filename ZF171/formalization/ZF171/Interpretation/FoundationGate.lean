@@ -46,7 +46,7 @@ theorem defRel_of_foundation [Nonempty V] {R : V → V → Prop} (h : ℒₛₑ�
   rw [List.getElem?_idxOf ha']
   rfl
 
-open ConjectureMachines.Zf173.Logic Turing.GateModel
+open Turing.ClassicalProof.Named Turing.GateModel
 
 section Models
 variable {V : Type u} [SetStructure V] [Nonempty V]

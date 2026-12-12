@@ -17,5 +17,5 @@ example {V : Type} {E : V → V → Prop} (h : ZFCI3Model E) : ZFI3Model E :=
 
 open Turing.Logic.Membership in
 example (futureAxioms : Theory) {V : Type} (E : V → V → Prop) :
-    Theory.Models (Turing.Logic.AxiomSet.extend ZFI3Axiom futureAxioms) E ↔ ZFI3Model E ∧ futureAxioms.Models E :=
-  Theory.models_extend_iff _ _ E
+    Theory.AssignmentValid (Turing.Logic.AxiomSet.extend ZFI3Axiom futureAxioms) E ↔ ZFI3Model E ∧ futureAxioms.AssignmentValid E :=
+  Theory.assignmentValid_extend_iff _ _ E

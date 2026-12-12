@@ -7,9 +7,9 @@ public import Turing.Verification.VerifyInterval
 namespace ZF171.Verification
 
 open ZF171.VM.TreeData
-open ZF171.Interop.RegisterMachine.Tape
+open Turing.RegisterMachine.UnaryDecoder
 
-open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
+open Turing.Machine.Binary.Terminal Turing.RegisterMachine
 
 /-- The physical decoder check at an index in the recovered program. -/
 def siteCheck (i : Nat) : Bool :=

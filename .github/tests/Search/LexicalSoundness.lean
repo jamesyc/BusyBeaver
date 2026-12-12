@@ -2,7 +2,7 @@ module
 import Turing.Search.Arithmetic.LexicalPlacement
 
 set_option warningAsError true in
-assert_not_imported I3_276.Search.Compile Cryptids.Zf173.Core.TuringMachine
+assert_not_imported I3_276.Search.Compile
 
 open Turing.Compiler Turing.Compiler.Lexical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

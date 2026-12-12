@@ -5,14 +5,15 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-! Read ordinary Peano-arithmetic formulas on the carrier of a Foundation arithmetic
 model. Bound variables in Foundation count inwards from the most recent binder.
-The environment below keeps this convention independent of Cryptids' named binders. -/
+The environment below keeps this convention independent of named binders. -/
 
 @[expose] public section
 namespace ZF171.FFLArithmetic
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
-open ConjectureMachines ConjectureMachines.Semantics.PA
-open ZfcIndependentTm.Sigma1
+open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
+open Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 
 scoped instance named (M : Type*) [ORingStructure M] : PAStructure M :=
   ⟨0, (· + 1), (· + ·), (· * ·)⟩
@@ -75,14 +76,14 @@ theorem formula_correct {n : Nat} (ρ : Nat → Tm ξ n) (b : Fin n → M) (v : 
 /-- Native Peano induction applies to the translation of each named formula, preserving
 all parameters, including nonstandard ones. -/
 theorem namedModel [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel M where
-  zero_ne_succ := by intro a; change a + 1 ≠ 0; simp
+  succ_ne_zero := by intro a; change a + 1 ≠ 0; simp
   succ_inj := by intro a b h; change a + 1 = b + 1 at h; simpa using h
   add_zero := by intro a; exact add_zero a
   add_succ := by intro a b; exact (add_assoc a b 1).symm
   mul_zero := by intro a; exact mul_zero a
   mul_succ := by intro a b; change a * (b + 1) = a * b + a; rw [mul_add, mul_one]
   ind := by
-    intro i φ v h0 hs
+    intro i φ _ v h0 hs
     let ρ : Nat → Tm Nat 1 := fun j => if j = i then #0 else &j
     have he (x : M) : (fun j => (ρ j).val ![x] v) = Function.update v i x := by
       funext j
@@ -97,7 +98,8 @@ theorem namedModel [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel M where
 
 section Mathlib
 open _root_.FirstOrder _root_.FirstOrder.Language
-open ConjectureMachines.Semantics.PA.Zf173 ConjectureMachines.Semantics.PA.PAM
+open ZF171.Internal
+open Turing.Theory.ZF.ORear.Internal Turing.ClassicalProof.Arithmetic.Internal Turing.ClassicalProof.Arithmetic.PAM
 
 scoped instance arithmetic (A : Type) [ORingStructure A] : L_arith.Structure A where
   funMap
@@ -109,7 +111,7 @@ scoped instance arithmetic (A : Type) [ORingStructure A] : L_arith.Structure A w
 
 variable (A : Type) [ORingStructure A]
 
-/-- The arithmetic wrapper used by Cryptids is isomorphic to the original carrier. -/
+/-- The named arithmetic wrapper is isomorphic to the original carrier. -/
 def unwrap : PAM A ≃[L_arith] A where
   toFun := PAM.raw
   invFun := PAM.mk
@@ -118,7 +120,7 @@ def unwrap : PAM A ≃[L_arith] A where
   map_fun' := by intro n f v; cases f <;> rfl
   map_rel' := by intro n r; exact _root_.Empty.elim r
 
-theorem peano [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] : A ⊨ ZfcIndependentTm.Sigma1.PA := by
+theorem peano [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] : A ⊨ Turing.Arithmetic.Model.PA := by
   have : PAModel A := namedModel
   exact (StrongHomClass.elementarilyEquivalent (L := L_arith) (unwrap A)).theory_model_iff.mp (pam_models_PA (M := A))
 
@@ -150,7 +152,8 @@ theorem halts_of_refutation [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] (h : refutation.Eval
 theorem refutation_iff_halts [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     refutation.Evalb (M := A) ![] ↔ A ⊨ sigma1Halts ZF171.Verification.candidate := by
   have : PAModel A := namedModel
-  exact (refutation_iff_cgb2 A).trans <| (sigma1Halts_iff_cInconsistentA (pam_models_PA (M := A))).symm.trans <|
+  exact (refutation_iff_cgb2 A).trans <| (sigma1Halts_iff_cInconsistentA (pam_models_PA (M := A))
+    (paDef_cProofA (paFun_proj 0)).toFinite).symm.trans <|
     (StrongHomClass.elementarilyEquivalent (L := L_arith) (unwrap A)).realize_sentence _
 
 /-- The first k named variables select arguments and all later names retain

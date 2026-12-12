@@ -17,7 +17,7 @@ example : Turing.Theory.I3.ZFI3Axiom = ZFI3Axiom := rfl
 
 example {V : Type} (E : V → V → Prop) :
     ZFI3Model E ↔ Turing.Theory.ZF.Model E ∧ (∀ env, eval E i3Axiom env) := by
-  rw [show ZFI3Model E = (Turing.Theory.I3.Membership.withI3 Turing.Theory.ZF.Axiom).Models E from rfl,
-    Turing.Theory.I3.Membership.withI3, Turing.Logic.AxiomSet.adjoin, Theory.models_extend_iff]
+  rw [show ZFI3Model E = (Turing.Theory.I3.Membership.withI3 Turing.Theory.ZF.Axiom).AssignmentValid E from rfl,
+    Turing.Theory.I3.Membership.withI3, Turing.Logic.AxiomSet.adjoin, Theory.assignmentValid_extend_iff]
   exact and_congr_right fun _ =>
     ⟨fun h => h i3Axiom rfl, fun h _ hp => hp ▸ h⟩

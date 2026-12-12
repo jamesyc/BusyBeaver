@@ -11,7 +11,7 @@ namespace Turing.Logic.FirstOrder.Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.SquareRepresentation
 
-variable {V : Type} {ξ : Type} {E G : V → V → Prop} {n : Nat}
+variable {V : Type u} {ξ : Type v} {E G : V → V → Prop} {n : Nat}
 
 def arithmeticAtom (less : Bool) (terms : Fin 2 → FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
     (bound : Fin n → Argument V) (free : ξ → Argument V) : Formula V :=

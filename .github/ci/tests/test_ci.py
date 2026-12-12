@@ -14,10 +14,10 @@ from library_graph import graph
 
 
 class PublicationRouting(unittest.TestCase):
-    def check_route(self, paths, machines=(), *, public=False, bridge=False):
+    def check_route(self, paths, machines=(), *, public=False):
         result = ci.route({Path(p) for p in paths})
         self.assertEqual({m["name"] for m in result["machines"]}, set(machines))
-        self.assertEqual((result["public"], result["bridge"]), (public, bridge))
+        self.assertEqual(result["public"], public)
         return result
 
     def test_documentation_and_audit_baseline(self):
@@ -33,23 +33,15 @@ class PublicationRouting(unittest.TestCase):
 
     def test_shared_dependencies_follow_manifests(self):
         projects = ci.route(None)["machines"]
-        for source, dependency, public in [
-            ("Vendor/Foundation/Proof.lean", ci.VENDOR, True),
-            ("Vendor/CryptidsPort/lean436.patch", ci.PORT, False),
-        ]:
-            consumers = [m["name"] for m in projects
-                         if dependency in ci.dependencies(Path(m["project"]))]
-            self.assertIn("ZF171", consumers)
-            if dependency == ci.VENDOR:
-                self.assertIn("B279", consumers)
-            else:
-                self.assertNotIn("B279", consumers)
-            self.check_route([source], consumers, public=public, bridge=True)
+        consumers = [m["name"] for m in projects
+                     if ci.VENDOR in ci.dependencies(Path(m["project"]))]
+        self.assertIn("ZF171", consumers)
+        self.assertIn("B279", consumers)
+        self.check_route(["Vendor/Foundation/Proof.lean"], consumers, public=True)
 
     def test_fixtures(self):
         fixture = ".github/tests/RegisterMachine/Register.lean"
         self.assertEqual(self.check_route([fixture], public=True)["fixtures"], [fixture])
-        self.check_route([".github/tests/Bridge/CryptidsRegister.lean"], bridge=True)
         self.assertTrue(self.check_route([".github/audit/tests/OwnershipFixtures/Foreign.lean"],
                                          public=True)["ownership"])
 
@@ -63,9 +55,9 @@ class PublicationRouting(unittest.TestCase):
         benchmark = ".github/benchmarks/Replay.lean"
         self.assertEqual(self.check_route([benchmark], public=True)["fixtures"], [benchmark])
         self.check_route([".github/tests/Machine/Removed.lean", ".github/ci/tests/test_ci.py"])
-        self.check_route([".github/ci/check_consumers.py"], bridge=True)
+        self.check_route([".github/ci/check_consumers.py"])
         self.assertEqual(set(ci.route(None)["consumers"]),
-                         {name for group in ("minimal", "library") for name, _ in CASES[group]})
+                         {name for group in ci.PUBLIC_GROUPS for name, _ in CASES[group]})
 
     def test_palomar_pins_and_project_choices(self):
         workflows = ci.ROOT / ".github/workflows"
@@ -86,8 +78,7 @@ class PublicationRouting(unittest.TestCase):
                 with self.subTest(group=group, case=name):
                     path = ci.TESTS / fixture
                     self.assertTrue((ci.ROOT / path).is_file(), path)
-                    self.assertEqual(path.is_relative_to(ci.BRIDGE_TESTS), group == "bridge")
-                    self.assertEqual(str(path) in public, group != "bridge")
+                    self.assertIn(str(path), public)
 
     def test_minimal_consumers_use_only_the_lean_distribution(self):
         edges = graph(ci.ROOT)
@@ -104,28 +95,18 @@ class PublicationRouting(unittest.TestCase):
         core = keys(".")["owned"]
         self.assertEqual(keys(".", "reader"), {"core": core})
         self.assertEqual(keys(".", "consumer"), {})
-        bridge = keys(ci.BRIDGE)
-        self.assertEqual(bridge["core"], core)
-        self.assertTrue(bridge["owned"].startswith("bridge-"))
         machine = keys("ZF171/formalization")
         self.assertEqual(machine["core"], core)
-        self.assertEqual(machine["bridge"], bridge["owned"])
         self.assertTrue(machine["owned"].startswith("ZF171-"))
         self.assertEqual(set(keys("B279/formalization")), {"core", "owned"})
         self.assertEqual(set(keys("I3-380")), {"owned"})
 
-    def test_split_matrices_cover_all_machines_once(self):
+    def test_matrix_covers_all_machines_once(self):
         with redirect_stdout(StringIO()) as output:
             ci.plan("")
         plan = {key: json.loads(value) for key, value in
                 (line.split("=", 1) for line in output.getvalue().splitlines())}
-        names = []
-        for matrix in ("machines", "bridge_machines"):
-            for machine in plan[matrix]:
-                needs_bridge = ci.dependencies(Path(machine["project"])) & {ci.PORT, ci.BRIDGE}
-                self.assertEqual(bool(needs_bridge), matrix == "bridge_machines")
-                names.append(machine["name"])
-        self.assertCountEqual(names, ci.machine_projects().keys())
+        self.assertCountEqual([m["name"] for m in plan["machines"]], ci.machine_projects().keys())
 
     def test_unknown_input_and_dispatch(self):
         result = ci.route(None)
@@ -148,12 +129,9 @@ class ImportAffectedRouting(unittest.TestCase):
         self.write("Turing/Derived.lean", "module\npublic import Turing.Base\n")
         self.write("Turing/Unrelated.lean", "module\nimport Std\n")
         self.write("Turing/Unused.lean", "module\nimport Std\n")
-        self.write("Vendor/CryptidsPort/Bridge/TuringCryptids/Adapter.lean",
-                   "module\npublic import Turing.Derived\n")
         self.write(".github/tests/Logic/Interface.lean", "module\nimport Turing.Base\n")
-        self.write(".github/tests/Bridge/CryptidsRegister.lean", "module\nimport TuringCryptids.Adapter\n")
         self.machine("Direct", "Turing.Derived")
-        self.machine("ViaBridge", "TuringCryptids.Adapter", bridge=True)
+        self.machine("Second", "Turing.Base")
         self.machine("Separate", "Turing.Unrelated")
         self.machine("Independent", "Std", core=False)
 
@@ -162,30 +140,26 @@ class ImportAffectedRouting(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(contents)
 
-    def machine(self, name, imported, *, core=True, bridge=False):
+    def machine(self, name, imported, *, core=True):
         self.write(f"{name}/scripts/check.sh", "#!/bin/sh\n")
         self.write(f"{name}/formalization/comparator.json", "{}")
         self.write(f"{name}/formalization/lakefile.toml", f'name = "{name}"\n[[lean_lib]]\nname = "Consumer"\n')
         packages = []
         if core:
             packages += [{"type": "path", "dir": "../.."}, {"type": "path", "dir": "../../Vendor"}]
-        if bridge:
-            packages += [{"type": "path", "dir": "../../Vendor/CryptidsPort"},
-                         {"type": "path", "dir": "../../Vendor/CryptidsPort/Bridge"}]
         self.write(f"{name}/formalization/lake-manifest.json", json.dumps({"packages": packages}))
         self.write(f"{name}/formalization/Consumer.lean", f"module\nimport {imported}\n")
 
-    def check_change(self, *paths, machines=(), bridge=False):
+    def check_change(self, *paths, machines=()):
         result = ci.route({Path(path) for path in paths})
         self.assertEqual({machine["name"] for machine in result["machines"]}, set(machines))
         self.assertTrue(result["public"])
         self.assertTrue(result["ownership"])
-        self.assertEqual(result["bridge"], bridge)
         self.assertEqual(result["fixtures"], [".github/tests/Logic/Interface.lean"])
         return result
 
-    def test_indirect_machine_and_optional_bridge_imports(self):
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge"}, bridge=True)
+    def test_direct_and_indirect_machine_imports(self):
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second"})
         self.check_change("Turing/Unrelated.lean", machines={"Separate"})
 
     def test_missing_script_or_comparator_cannot_drop_a_machine(self):
@@ -209,7 +183,7 @@ class ImportAffectedRouting(unittest.TestCase):
 
     def test_escaped_import_keeps_affected_machine(self):
         self.write("Separate/formalization/Consumer.lean", "module\nimport «Turing».«Base»\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge", "Separate"}, bridge=True)
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_direct_local_package_change_reaches_its_consumers(self):
         manifest = self.root / "Separate/formalization/lake-manifest.json"
@@ -231,25 +205,25 @@ class ImportAffectedRouting(unittest.TestCase):
         self.write("Turing/Base.lean", "module\nimport Turing.Derived\n")
         self.write("Separate/formalization/Consumer.lean",
                    'module\nimport Turing.Unrelated\n/- import Turing.Base -/\ndef note := "import Turing.Derived"\n')
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge"}, bridge=True)
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second"})
 
     def test_deleted_unknown_and_build_input_fallbacks(self):
-        consumers = {"Direct", "ViaBridge", "Separate"}
+        consumers = {"Direct", "Second", "Separate"}
         for changed in ("Turing/Deleted.lean", "Turing/settings.json", "lakefile.toml", "lean-toolchain"):
-            self.check_change(changed, machines=consumers, bridge=True)
+            self.check_change(changed, machines=consumers)
         # Cached bytecode cannot make a removed source module safe to narrow.
         self.write(".lake/build/lib/lean/Turing/Deleted.olean", "stale")
-        self.check_change("Turing/Deleted.lean", machines=consumers, bridge=True)
+        self.check_change("Turing/Deleted.lean", machines=consumers)
 
     def test_both_sides_of_component_rename_trigger_fallback(self):
         self.check_change("Turing/OldName.lean", "Turing/Derived.lean",
-                          machines={"Direct", "ViaBridge", "Separate"}, bridge=True)
+                          machines={"Direct", "Second", "Separate"})
 
     def test_declared_source_directory_outside_project(self):
         self.write("Separate/formalization/lakefile.toml",
                    'name = "Separate"\n[[lean_lib]]\nname = "Extra"\nsrcDir = "../source"\n')
         self.write("Separate/source/Extra.lean", "module\nimport Turing.Base\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge", "Separate"}, bridge=True)
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_transitive_local_package_imports(self):
         manifest = self.root / "Separate/formalization/lake-manifest.json"
@@ -258,7 +232,7 @@ class ImportAffectedRouting(unittest.TestCase):
         manifest.write_text(json.dumps(data))
         self.write("LocalSupport/lakefile.toml", 'name = "LocalSupport"\n[[lean_lib]]\nname = "Support"\n')
         self.write("LocalSupport/Support.lean", "module\nimport Turing.Base\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge", "Separate"}, bridge=True)
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_dynamic_or_unreadable_layout_keeps_its_consumer(self):
         self.write("Separate/formalization/lakefile.lean", "import Lake\n")
@@ -269,7 +243,7 @@ class ImportAffectedRouting(unittest.TestCase):
 
     def test_unreadable_shared_graph_falls_back(self):
         self.write("Turing/Derived.lean", "/- unfinished import")
-        self.check_change("Turing/Base.lean", machines={"Direct", "ViaBridge", "Separate"}, bridge=True)
+        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_changed_machine_is_kept_when_shared_component_is_unrelated(self):
         self.check_change("Turing/Unused.lean", "Direct/formalization/Consumer.lean", machines={"Direct"})

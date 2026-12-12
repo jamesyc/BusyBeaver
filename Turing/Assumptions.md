@@ -30,7 +30,8 @@ The representative exact-axiom checks above remain a separate regression check.
 [Audit driver](../.github/audit/module_contracts.py) ·
 [Lean metadata inspection](../.github/audit/ModuleContracts.lean)
 
-The report records declaration kinds, universe parameters, structural type
+The report records the defining module and readable Lean type of every exported
+declaration, as well as declaration kinds, universe parameters, structural type
 hashes, exposed definition hashes, unsafe/partial flags, alias targets, and private
 constants appearing in public types. It also records each module's actual exported
 imports, instance registrations and priorities (including scoped instances), simp
@@ -38,6 +39,12 @@ sets, reducibility attributes, and syntax registrations. Metadata comes from the
 owning module, so unrelated imports in an audit batch cannot register an instance
 on its behalf. The report detects changes to these exported contracts; it is not a
 proof of behavioral equivalence for arbitrary elaborators or opaque implementations.
+
+The audit reads compiled artifacts. Build the selected components before running
+it. The review diff uses structural hashes to detect type changes and shows the
+old and new Lean types when available. Format 4 baselines without readable types
+remain comparable. Pass `--catalog PATH` to write a Markdown catalog of the
+selected declarations and their Lean axioms.
 [Metadata regression tests](../.github/audit/tests/check_module_contracts.py)
 
 The `kind` field describes the exported `ConstantInfo` form, not the source keyword.
@@ -62,7 +69,7 @@ expired, inaccessible, or differently versioned baseline is reported explicitly;
 it does not count as an unchanged interface. Full compilation and axiom audits
 still run. Generated snapshots are build artifacts, not checked-in source files.
 [Baseline retrieval](../.github/audit/contract_baseline.py) ·
-[Publication workflow](../.github/workflows/check.yml)
+[Publication workflow](https://github.com/jamesyc/Turing/blob/main/.github/workflows/check.yml)
 
 `python3 .github/ci/check_library.py` checks every component's source imports,
 including missing modules, cycles, external providers, and declared dependency
@@ -140,6 +147,18 @@ From that witness, `HasProperUltrapower.class_map` proves totality, unique image
 
 ### Capabilities below full PA
 
+The six operation laws have one backend-independent owner,
+`Turing.Arithmetic.OperationLaws`; the named-syntax `ArithmeticLaws` and mathlib
+`BasicLaws` are specializations of this record. `model_of_capabilities` constructs
+the selected-induction model from elementary laws and precisely that induction
+family. `ClassicalProof.Arithmetic.ModelTheory` transfers named-syntax capabilities
+without importing the full-PA algebra or coding modules. The empty-induction
+fixture needs no `FormulaInduction` instance, and the induction-only transfer
+needs no elementary-law instance. [Shared operation laws](Arithmetic/OperationLaws.lean) ·
+[Weak model assembly](Arithmetic/Model/Theory.lean) ·
+[Named bridge](ClassicalProof/Arithmetic/ModelTheory.lean) ·
+[Consumer](../.github/tests/Arithmetic/WeakModelAssembly.lean)
+
 `ClassicalProof.Arithmetic.ArithmeticLaws` provides successor injectivity, nonzero
 successors, and the addition/multiplication recursion equations. It does not
 include a predecessor axiom and is not labelled Robinson Q.
@@ -186,6 +205,36 @@ Calibration to `PointedDC` in either backend explicitly assumes a nonempty
 Foundation model of Z for the internal functions and omega objects.
 [Foundation sentence](SetTheory/Choice/PointedSentence.lean) ·
 [Membership translation and calibration](SetTheory/Choice/Membership.lean)
+
+`GuardedArithmeticModel` accepts independent Separation and Replacement families.
+Selecting the omega domain and quoting guarded syntax work with those supplied
+families. The current square-based arithmetic operations still use the full
+expanded language: `fullSchemas` requires an explicit inclusion into each
+supplied family before this construction is available. These interfaces do not
+claim that arbitrary selected schemas prove total arithmetic. The carrier and
+parameter universes are independent. [Guarded model](Arithmetic/OmegaContext.lean) ·
+[Domain](Arithmetic/OmegaDomain.lean) ·
+[Higher-universe consumer](../.github/tests/Arithmetic/GuardedUniverses.lean)
+
+`Forcing.Semantics` supplies membership, refinement and a condition-indexed
+edge relation. `Forcing.Language` gives scoped formulas for refinement and
+edges. The formulas use expanded syntax with ground parameters and an empty
+extra predicate. The scope and evaluation theorems require neither Choice nor
+coverage. For the amenable order construction, `GenericOrder.covers` requires
+the class of conditions covering a given parameter to be ground definable.
+The ZFC adapter proves this separately in `covers_ground_definable`. The
+amenable order theorem still assumes a countable ZFC model.
+[Forcing descriptors](SetTheory/Forcing/Language.lean) ·
+[Translation](SetTheory/Forcing/ForcingTranslation.lean) ·
+[Class adapter](SetTheory/Forcing/ClassForcing.lean) ·
+[ZFC adapter](SetTheory/Forcing/ZFC.lean)
+
+`FirstOrder.MembershipInterpretation.Description k` supports an arbitrary finite
+parameter context. Its one translation recursion and evaluation theorem allow
+interpreted equality to identify distinct ambient points. No injectivity of the
+representative projection is assumed. The owner requires a membership structure,
+not a named ZF theory. [Generic interpretation](FirstOrder/MembershipInterpretation.lean) ·
+[Two-parameter quotient consumer](../.github/tests/FirstOrder/MembershipInterpretation.lean)
 
 `Membership.ScopedFormula.eval` uses only a finite assignment and does not assume
 a nonempty carrier. The optional Foundation model comparisons do require

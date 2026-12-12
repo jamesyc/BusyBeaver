@@ -50,19 +50,30 @@ git = "https://github.com/jamesyc/Turing.git"
 rev = "FULL_COMMIT_SHA"
 ```
 
-The root package declares the pinned Foundation and mathlib dependencies. Each
-component builds the modules in its own import closure.
+The root package requires vendored Foundation, which pins mathlib. Individual
+imports build only their module dependencies. Lightweight components can use
+Lean alone even though Lake resolves the dependencies of the whole package.
+
+A host may declare the supported Foundation and mathlib snapshots itself before
+requiring Turing. The `host` consumer group checks that configuration using the
+vendored Foundation path and the root manifest's mathlib revision. These checks
+do not establish compatibility with arbitrary replacement versions or patches;
+build the desired components and run their consumers when changing a provider.
 
 For an isolated source bundle, run `bash Turing/export.sh --library NEW_DIRECTORY`
-from the checkout root. Use `--bridge` to include the optional Cryptids provider.
+from the checkout root.
 CI checks individual imports in fresh consuming projects and exercises the Git
 installation recipe at the checked commit.
 
 Run `python3 .github/ci/check_consumers.py` for the public cases. Select
 `--group minimal` for imports that use only Lean, Std and Init outside Turing,
-`--group library` for the remaining public cases, or `--group bridge` for Cryptids.
+`--group library` for the remaining public cases, or `--group host` for predeclared
+providers.
 Use `--case NAME` one or more times to select individual cases. The case names and
 their imports are defined by the [consumer matrix](../.github/ci/check_consumers.py).
+With `--git-ref`, the default public selection runs the Git-installable groups;
+the host-provider case uses a local exported snapshot and is selected separately
+without that option.
 
 ## Choose an entry point
 
@@ -140,6 +151,18 @@ Choose whether to execute exactly `n` transitions, search from the initial state
 
 **Register runs in a model of PA.** For a finite native program, use the coded-step and reachability definability theorems and the register permutation law in [ModelReachability](RegisterMachine/ModelReachability.lean). The guarded-equation backend takes a caller-defined `RegisterLayout Reg` assigning distinct registers to algorithmic roles; finite model coding takes a caller-selected `Fin count`. For a compiled register DAG, supply its well-formedness and use the leaf and subtree execution rules in [ModelTree](RegisterMachine/ModelTree.lean). These rules compose model-coded runs at the resolved instruction targets.
 
+**Unary register machines with explicit terminal transitions.** Use
+[Terminal](Machine/Binary/Terminal.lean) for a final write and move into a halted
+state. [UnaryDecoder](RegisterMachine/Tape/UnaryDecoder.lean) takes the checked
+window exits, instruction paths and tape layout. [BinaryHistory](Arithmetic/Model/BinaryHistory.lean)
+interprets the run inside PA. [Progress](Arithmetic/Model/BinaryHistory/Progress.lean)
+tracks positive steps and remaining trace lengths. Use
+[ModelTransfer](RegisterMachine/ModelTransfer.lean) and [ModelReflection](RegisterMachine/ModelReflection.lean)
+for register renaming, bypasses and startup segments. The
+[forward](RegisterMachine/Tape/UnaryDecoderArithmetic.lean) and
+[reverse](RegisterMachine/Tape/UnaryDecoderReflection.lean) simulation proofs
+connect the register program to the tape in that same model.
+
 ## From a calculus to a searching machine
 
 1. **Define the objects and rules.** Reuse raw terms, one-hole contexts, filling, and folds for tree syntax. Work with token lists for prefix comparisons. Switch to Cantor words at an interface requiring a numerical code: repeated pairing can make even short words expensive to reduce. For guarded equations with your own capture type, give `GuardedPattern.DerivesUnder` a list of templates and an admissibility predicate on substitutions. The four-slot table specializes this to `DerivesFrom`, which guards the term at slot three. If an encoding renumbers the operators, give `Relabel.derives_iff` a tag permutation at each arity and a proof that it preserves the guard. [Terms and contexts](Rewriting.lean) · [Encoded matching](Rewriting/Encoded.lean) · [Cantor words](Encoding/Words/Cantor.lean) · [Generic guarded patterns](Rewriting/Encoded/GuardedPattern.lean) · [Four-slot derivations](Calculus/RelationEquations/Guarded/Signature.lean) · [Tag permutations](Calculus/RelationEquations/Guarded/Relabel.lean) · [Custom-rule example](../.github/tests/Calculus/GuardedRelabel.lean)
@@ -160,7 +183,7 @@ Choose whether to execute exactly `n` transitions, search from the initial state
 
 **Guarded equations with correlated captures.** Give `Dictionary.Coverage` a function from your word type to four raw terms. Prove that the first three slots jointly cover all triples, that every guarded term occurs in the fourth slot, and that the fourth slot is always guarded. The witnesses for the two coverage proofs may differ. For the library's ten equations, `proves_iff_derives` then identifies dictionary proofs with ordinary ground derivability. For your own rule list, import the [dictionary derivation module](Calculus/RelationEquations/Guarded/Dictionary/Derivation.lean). `ProvesFrom` keeps every substitution tied to one entry. `relabel_iff` transports rules, dictionary entries, and endpoints together through a tag permutation at each arity. For another context-closed equivalence on raw terms, `TermCongruence.termAlgebra` supplies the quotient algebra and its evaluation theorem. [Dictionary](Calculus/RelationEquations/Guarded/Dictionary.lean) · [Quotient algebra](Calculus/RelationEquations/Guarded/TermAlgebra.lean) · [Consumer](../.github/tests/Calculus/GuardedDictionary.lean)
 
-**The three-command C_NEQ + G_B2 enumerator.** The [Interpreter](Calculus/CGB2/Interpreter.lean) owns universe-polymorphic `Command`, `Memory`, `EnumeratorState`, and the single decoder, command step, parser, and scheduler. An explicit `Operations Value` supplies equality, arithmetic, pairing, and formula constructors; execution itself assumes no arithmetic theory. `AxiomPrefix Value` is the caller-selected finite extension, and the empty prefix uses the same interpreter. Import [Native](Calculus/CGB2/Native.lean) for executable `nativeOperations` and numerical decoding laws, or [Internal.Operations](Calculus/CGB2/Internal/Operations.lean) for `arithmeticOperations A` and model-valued codecs without loading certificate verification or elimination. [FiniteExecution](Calculus/CGB2/FiniteExecution.lean) runs external finite command lists over any interpretation. Model-internal coded traces retain their model-valued lengths and use [BetaTraces](Arithmetic/BetaTraces.lean); they are not identified with external finite lists. The native unextended scheduler is `stepEnumerator nativeOperations ⟨[]⟩` from `initialState nativeOperations`. Native soundness and completeness remain separate imports: `BeforeAX.enumeratorHalts_iff_inconsistent BeforeAX.Reset.empty`, composed with `BeforeAX.Derives.empty_iff`, relates termination to a base derivation of code 1. Import [formula codes](Calculus/CGB2/Codes.lean) alone for Hilbert derivability. Use [CGB2Iso](ClassicalProof/CGB2Iso.lean) for the native/named coordinate involution, and the optional `TuringCryptids.CGB2` bridge for Cryptids derivability. Pairing operations and their projection laws come from [Cantor](Encoding/Pairing/Cantor.lean).
+**The three-command C_NEQ + G_B2 enumerator.** The [Interpreter](Calculus/CGB2/Interpreter.lean) owns universe-polymorphic `Command`, `Memory`, `EnumeratorState`, and the single decoder, command step, parser, and scheduler. An explicit `Operations Value` supplies equality, arithmetic, pairing, and formula constructors; execution itself assumes no arithmetic theory. `AxiomPrefix Value` is the caller-selected finite extension, and the empty prefix uses the same interpreter. Import [Native](Calculus/CGB2/Native.lean) for executable `nativeOperations` and numerical decoding laws, or [Internal.Operations](Calculus/CGB2/Internal/Operations.lean) for `arithmeticOperations A` and model-valued codecs without loading certificate verification or elimination. [FiniteExecution](Calculus/CGB2/FiniteExecution.lean) runs external finite command lists over any interpretation. Model-internal coded traces retain their model-valued lengths and use [BetaTraces](Arithmetic/BetaTraces.lean); they are not identified with external finite lists. The native unextended scheduler is `stepEnumerator nativeOperations ⟨[]⟩` from `initialState nativeOperations`. Native soundness and completeness remain separate imports: `BeforeAX.enumeratorHalts_iff_inconsistent BeforeAX.Reset.empty`, composed with `BeforeAX.Derives.empty_iff`, relates termination to a base derivation of code 1. Import [formula codes](Calculus/CGB2/Codes.lean) alone for Hilbert derivability. Use [CGB2Iso](ClassicalProof/CGB2Iso.lean) for the involution between the native and named operand orders. Pairing operations and their projection laws come from [Cantor](Encoding/Pairing/Cantor.lean).
 
 **Fair search inside an arithmetic model.** Supply the coded state and word functions, definable normal and halt relations, and the totality, exact execution, and input encoding of one trial. With distinct seed and goal words, `terminates_of_trial_chain` turns an internal chain between their representatives into termination from the all-zero scheduler state. The chain length can be nonstandard. [Model scheduler](Search/ModelScheduler.lean)
 
@@ -193,6 +216,25 @@ It can be imported without the compiler or scheduler. Stack insertion, trace pre
 continuations and scheduler predicates use the shared finite-arity definability
 operations; trace witnesses are quantified directly as finite tuples.
 
+**O’Rear’s numerical Hilbert calculus.** Start with [Codes](Calculus/ORear/Codes.lean)
+for the raw axiom schemes and derivability, or [Decode](Calculus/ORear/Decode.lean)
+for their interpretation. The first coordinate in `cantorPair x y` is the second
+in `Cantor.pair y x`. Use `cantorPair_eq` to cross that boundary.
+[Equiconsistency](Theory/ZF/ORear/Equiconsistency.lean) transports refutations
+between the named CGB2 calculus and O’Rear’s presentation in both directions.
+Use `nativeInconsistent_iff_zfInconsistent` for the interpreter’s operand order.
+[StandardSoundness](Theory/ZF/ORear/StandardSoundness.lean) separately interprets
+the named calculus in the standard cumulative hierarchy.
+
+For nonstandard proofs, [Refutation](Theory/ZF/ORear/Internal/Refutation.lean)
+relates the PA sentence to a model-internal proof certificate.
+[ZFToCGB2](Theory/ZF/ORear/Internal/ZFToCGB2.lean) and
+[StagesAndHull](Theory/ZF/ORear/Internal/StagesAndHull.lean) give the two
+internal translations. For the unextended interpreter use
+[Reset.empty](Calculus/CGB2/BeforeAX/Internal/Empty.lean) with `halts_of_cProof`.
+The [stack invariant](Calculus/CGB2/BeforeAX/Internal/Soundness.lean) supplies
+the converse step. Induction on a coded run needs definability of the proof predicate.
+
 **Arithmetic in a coded proof.** Use [arithmetic terms](ClassicalProof/Arithmetic/Terms.lean)
 for named variables, the `freeFor` predicate and substitution, and [semantics](ClassicalProof/Arithmetic/Syntax.lean)
 to evaluate a formula in a supplied `PAStructure`. Elementary laws and the selected
@@ -205,6 +247,11 @@ division, pairing, and sequence-coding development. The
 equips the internal arithmetic carrier with a first-order PA structure. For programs acting on proof codes,
 [register arithmetic](RegisterMachine/ModelArithmetic.lean) specializes the ordinary
 register-machine instructions to finite register and label types.
+
+For arithmetic derivations import [Hilbert](ClassicalProof/Arithmetic/Hilbert.lean).
+[Completeness](ClassicalProof/Arithmetic/Completeness.lean) converts validity in all
+PA models to a Hilbert proof. [PairingTerms](ClassicalProof/Arithmetic/PairingTerms.lean)
+represents nested pairing with fresh variables instead of expanding numeral codes.
 
 `PATerm.rename` and `PAFormula.rename` own variable renaming in the syntax layer.
 Term evaluation commutes with any renaming; formula satisfaction commutes with
@@ -239,13 +286,13 @@ Foundation's initial coordinate in one general permutation proof.
 | Take the internally well-founded part of a model | `ZFWithoutFoundationWithTransitiveSupersets` includes Power Set and the stated schemas. `InternallyWellFoundedSet` tests the subset objects available in the model. External well-foundedness or standard natural numbers require their own hypotheses. [Well-founded part](SetTheory/GateModel/WellFounded.lean) |
 | Construct a rank at an internal ordinal | Use `ZFModel.rank_exists` in ordinary ZF or `SquareContext.rank_exists` for a recovered square. Both use `Membership.rank_exists_of_successor`: supply membership operations, pure Separation and Replacement, and minima for internal subsets of the successor. For a single update, `allPowers_exists` only needs operations and pure Replacement. [Construction](SetTheory/Membership/RankExistence.lean) · [Ordinary ZF client](../.github/tests/SetTheory/ZFRank.lean) · [Square client](../.github/tests/SetTheory/SquareRankHierarchy.lean) |
 | Add an order or class embedding | Choose which predicates may occur in the schemas. Use `PureBinary E` for membership with set parameters, `Expanded.Binary E G` to admit the binary predicate or function graph `G`, or pass a restricted class. `ModelWithSchemas` keeps that decision separate from the base theory. For a named ZFC base with full expanded schemas, use `ModelWithSchemas (ZFCModel E) E (Expanded.Binary E G)` explicitly. [Schema examples](../.github/tests/Logic/SchemaLanguages.lean) |
-| Supply a membership model | Use `Theory.Models` for satisfaction on a supplied carrier and binary relation. Use `Theory.Model` when the construction also needs a nonempty carrier. Both interfaces, and the basic I₃ model predicates, work at arbitrary carrier universes. [Membership models](Logic/Membership/TheorySemantics.lean) · [Higher-universe I₃ client](../.github/tests/Theory/I3ModelUniverse.lean) |
+| Supply a membership model | `SentenceTheory.Models` evaluates closed scoped formulas with finite assignments, including on an empty carrier. `Theory.AssignmentValid` is the separate universal-assignment notion for raw, possibly open formulas; on an empty carrier it is vacuous. `Theory.Model` bundles a nonempty carrier with this raw validity. The two readings agree for closed theories when a nonempty carrier is supplied. [Sentence models](Logic/Membership/SentenceTheory.lean) · [Nonempty raw models](Logic/Membership/TheorySemantics.lean) · [Higher-universe I₃ client](../.github/tests/Theory/I3ModelUniverse.lean) |
 | Use Choice or dependent choice | Supply `ChoiceFunctions E` explicitly to obtain a well-order from a `SquareContext`. `SetContextWithChoice` records that additional capability by name. The Foundation-language `pointedSentence` expresses dependent choice for an ω-sequence with a specified start. The set-length class-recursion proof uses a well-order of the bounding set. [Well-ordering](SetTheory/Order/WellOrdering.lean) · [Pointed ω-DC](SetTheory/Choice/DependentChoice.lean) · [Class recursion](SetTheory/Choice/ClassRecursion.lean) |
 | Choose a base theory for I₃ or I₀ | `Turing.Theory.I3.Membership.withI3 base` adjoins the standalone I₃ sentence in the membership calculus. `ZFI3Model` and `ZFCI3Model` are named presentations. `Turing.Theory.I0.Foundation.withI0 base` adjoins the proper-ultrapower sentence in Foundation, with `zfI0` and `zfcI0` as specializations. The optional adapters below express each extension in the other backend. Additional choice sentences belong in the base theory in its own language. The published machine consistency transfers use their stated ZFC theories. [I₃ model equivalence](Theory/I3/Model.lean) · [I₀ extension](Theory/I0/Extension.lean) · [ZF preset](Theory/I0/ZF.lean) · [ZFC preset](Theory/I0/ZFC.lean) |
 
 A `SquareContext` can construct ranks at internal ordinals. A well-order of the individual set suffices for its initial ordinal, and well-orders on the bounding stages suffice for bounded class recursion. Ordinary ZF also supports recursion from a definable selector for the next output. [Choice-free square client](../.github/tests/SetTheory/SquareRankHierarchy.lean) See the [assumption guide](Assumptions.md) for the precise hypotheses, Lean axiom dependencies and I₀ calibration.
 
-`Turing.Logic.AxiomSet` is a predicate on caller-selected syntax. `AxiomSet.extend base extra` forms its union, `adjoin base sentence` adds one sentence, and `map translate axioms` takes the image under a supplied translation. Membership derivation-inclusion lemmas and `Theory.models_extend_iff` operate on this neutral union. They apply again when the base is itself an extension. The mapping operation alone supplies no semantic or proof-preservation theorem. [Axiom sets](Logic/AxiomSet.lean) · [Membership extension laws](Logic/Membership/Extensions.lean)
+`Turing.Logic.AxiomSet` is a predicate on caller-selected syntax. `AxiomSet.extend base extra` forms its union, `adjoin base sentence` adds one sentence, and `map translate axioms` takes the image under a supplied translation. Membership derivation-inclusion lemmas and `Theory.assignmentValid_extend_iff` operate on this neutral union. They apply again when the base is itself an extension. The mapping operation alone supplies no semantic or proof-preservation theorem. [Axiom sets](Logic/AxiomSet.lean) · [Membership extension laws](Logic/Membership/Extensions.lean)
 
 Individual set axioms and the Separation and Replacement constructors belong to `Turing.SetTheory.Axioms`. Import its [scope proofs](SetTheory/Axioms/Scope.lean) or [semantics](SetTheory/Axioms/Semantics.lean) separately. [`Theory.ZF.Axioms`](Theory/ZF/Axioms.lean) selects those ingredients for the named ZF predicate. A custom theory selects its own subset and schema language. For membership completeness and Henkin quotient models, provide `Theory.EqualityDerivations`: derivations of reflexivity, symmetry, transitivity, and membership congruence. `of_axioms` constructs this evidence when the four sentences are literal axioms; `mono` transports it to an extension. [Neutral set axioms](SetTheory/Axioms.lean) · [Equality evidence](Logic/Membership/EqualityDerivations.lean) · [Completeness contract](Logic/Completeness.lean)
 
@@ -351,6 +398,7 @@ For proof search, supply an `EffectivePresentation` of the intended theory in an
 | Bound witnesses in a Foundation model of ZF | [FoundationCollection](SetTheory/Rank/FoundationCollection.lean) proves cumulative hierarchy coverage and bounded collection. [PowerHull](SetTheory/PowerHull.lean) constructs transitive containers closed under powersets. [FoundationStageFamilies](SetTheory/Rank/FoundationStageFamilies.lean) identifies represented stages with cumulative levels. |
 | Check finite type games and arity inside a Foundation model | [TypeTower](SetTheory/Classes/TypeTower.lean) and [TypeBasis](SetTheory/Classes/TypeBasis.lean) build internally finite back-and-forth layers. [ArityPromotion](SetTheory/Classes/ArityPromotion.lean) promotes preservation using definable pair projections. [StageFinite](SetTheory/Rank/StageFinite.lean) supplies pairing for nontrivial rank embeddings. |
 | Interpret an internal back-and-forth game with custom positions | Supply a definable reading of each position, monotonicity under extension, an atomic base layer and a predecessor operation. [InternalGame](SetTheory/Classes/InternalGame.lean) constructs the layers using pointed dependent choice and proves preservation for model-coded formulas. |
+| Translate forcing for an expanded membership formula | Supply membership, refinement and a condition-indexed edge relation, plus formulas for the last two evaluated with the extra predicate empty. [ForcingTranslation](SetTheory/Forcing/ForcingTranslation.lean) proves scope and evaluation without Choice or coverage. The [ZFC adapter](SetTheory/Forcing/ZFC.lean) separately proves coverage definability for the amenable order construction. [Consumer example](../.github/tests/SetTheory/ForcingTranslation.lean) |
 | Pass to a generic extension of a countable ZF model | Give the ground set of conditions, its reflexive and transitive refinement relation, and a greatest condition. `ground_generic_exists` produces a filter through a chosen condition. `generic_extension_zf` builds the name quotient as a model of ZF. `check_arithmetic_iff` preserves every arithmetic sentence across the extension, including sentences evaluated on nonstandard naturals. [Elementary lifts](SetTheory/Forcing/ElementaryLift.lean) extend ground self-embeddings that send the generic filter into itself. [Generic filters](SetTheory/Forcing/GroundGeneric.lean) · [Extension theorem](SetTheory/Forcing/Extension.lean) · [Arithmetic for a transitive submodel](SetTheory/Omega/TransitiveSubtype.lean) · [Consumer example](../.github/tests/SetTheory/ForcingExtension.lean) |
 | Find the assumptions of a particular proof family | For ZF start at [axioms](Theory/ZF/Axioms.lean), [generic extension consistency](Logic/Membership/ExtensionModels.lean), or [soundness](Logic/Membership/Soundness.lean). For I3 start at the [axiom](Theory/I3/Extension.lean), [model](Theory/I3/Model.lean), or [arithmetic soundness](Theory/I3/ArithmeticSoundness.lean). |
 | Use the proper-ultrapower formulation of I₀ | Import [`Turing.Theory.I0.Axiom`](Theory/I0/Axiom.lean) for the closed Foundation sentence `Turing.Theory.I0.properUltrapowerSentence`. [`Turing.Theory.I0.Extension`](Theory/I0/Extension.lean) provides `I0.Foundation.withI0 base`; [`Turing.Theory.I0.Membership`](Theory/I0/Membership.lean) provides `I0.Membership.withI0 base` in the membership calculus. The separate [`ZF`](Theory/I0/ZF.lean) and [`ZFC`](Theory/I0/ZFC.lean) modules define the explicit `zfI0` and `zfcI0` presets. |
@@ -362,7 +410,6 @@ For proof search, supply an `EffectivePresentation` of the intended theory in an
 | Normalize a coded rank self-embedding | [Least rank and seed](Theory/I0/ReverseRank.lean) finds a successor-closed least base and its lower graph. [Critical point](Theory/I0/ReverseCritical.lean) locates the first moved ordinal. [Cofinality](Theory/I0/ReverseCofinality.lean) proves its internal critical orbit is cofinal at the least base. [Rank-derived measure](Theory/I0/ReverseMeasure.lean) builds the corresponding ultrafilter on constructible subsets. [Bounded selection](Theory/I0/ReverseSelection.lean) selects constructible representatives for relations bounded by the carrier. [Ordinal covers](Theory/I0/ReverseCoveredSelection.lean) extend this to definable existential relations when the carrier covers every nonempty set. [Carrier comparisons](Theory/I0/ReverseCarrierEvents.lean) read membership and constant-value equality for preimage representatives modulo the rank-derived measure. |
 | Interpret rank embeddings and dependent choice | [Rank and choice theory](SetTheory/Rank/FoundationRankChoice.lean) combines pointed dependent choice with an internally elementary rank self-embedding. At a double-successor rank, [`exists_moved_superset_of_rank_embedding`](SetTheory/Rank/MovedSuperset.lean) supplies a moved set containing the base level. Use [directed families](SetTheory/Choice/DirectedFamilies.lean) when the source gives the equivalent directed-family axiom. [Arithmetic unprovability](SetTheory/Rank/FoundationIncompleteness.lean) applies Gödel II once a consistent effective companion, arithmetic proof transport, and calibration have been established. |
 | Carry choice or an I₀ witness into a larger model | For nested transitive classes, use `subclass_preservesSubsets_iff` to express agreement at the carrier. Given charts for pairs and finite tuples and an ordinal cover of each nonempty set, `pointed_of_preserved_carrier` transports dependent choice. For a history collapse, `exists_collapse_model` takes a ground witness and dense decisions for subsets of the lower rank and produces a ZFC + I₀ model with the same arithmetic. [Class inclusion](SetTheory/Classes/Subclass.lean) · [Dependent choice](SetTheory/Choice/EndEmbedding.lean) · [History collapse](Theory/I0/HistoryCollapse.lean) |
-| Reuse a Cryptids program | Require the optional bridge package. Import `TuringCryptids.RegisterMachine` for the register translation and run and halting equivalences. Use the native register-tree resolver for register renaming and jump inlining. [Bridge setup and provider selection](https://github.com/jamesyc/Turing/blob/main/Vendor/CryptidsPort/Bridge/README.md) |
 
 ## Names, scopes, and semantic carriers
 

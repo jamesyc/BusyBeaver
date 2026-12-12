@@ -10,7 +10,7 @@ be a standard external natural number. -/
 @[expose] public section
 
 namespace ZF171.Internal
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Machine.Binary.Terminal Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
@@ -40,7 +40,7 @@ private theorem accepts_at_halt_arm {z z' : A} (hs : ArithStepA A candidate z z'
     | none => rfl
     | some w =>
       rw [he] at hn
-      exact (pa_succ_ne_zero hPA _ (hn.symm.trans stopped)).elim
+      exact ((basicLaws_of_model hPA).succ_ne_zero _ (hn.symm.trans stopped)).elim
   have tableNone : table q b = none := by
     rw [table_eq_port]
     simp [portAction,undef]
@@ -68,7 +68,7 @@ theorem exists_pre_halt_of_sigma1 (h : A ⊨ sigma1Halts candidate) :
   have nzero : ¬ P (zeroA A) := by
     change cFstA A (betaA A a b (zeroA A)) ≠ zeroA A
     rw [hi,initZConfigA,cFstA,pa_cUnpair_cPair hPA]
-    exact pa_succ_ne_zero hPA _
+    exact (basicLaws_of_model hPA).succ_ne_zero _
   rcases pa_cases hPA first with rfl | ⟨stop,rfl⟩
   · exact (nzero hfirst).elim
   · have active (i : A) (hi : leA A i stop) : ¬ P i :=

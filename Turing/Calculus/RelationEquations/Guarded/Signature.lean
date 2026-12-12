@@ -127,10 +127,10 @@ theorem template_shape :
 
 end Turing.Calculus.RelationEquations.Guarded.Templates
 
-namespace Turing.Equational
+namespace Turing.Calculus.RelationEquations.Guarded
 
 /-- Ground derivability for a supplied table with the fourth-slot guard. -/
 abbrev DerivesFrom := Turing.Rewriting.GuardedPattern.DerivesUnder
   Turing.Calculus.RelationEquations.Guarded.Templates.admissible
 
-end Turing.Equational
+end Turing.Calculus.RelationEquations.Guarded

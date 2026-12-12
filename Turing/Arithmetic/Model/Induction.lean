@@ -105,5 +105,21 @@ theorem holds_of_model (family : InductionFamily) {A : Type*} [L_arith.Structure
   apply (realize_axInd_iff φ).mp
   exact @Theory.realize_sentence_of_mem _ A _ family.theory model _ ⟨n, φ, admitted, rfl⟩
 
+/-- Assemble exactly the selected induction sentences from their semantic laws. -/
+theorem model_of_holds (family : InductionFamily) {A : Type*} [L_arith.Structure A]
+    (holds : family.Holds A) : A ⊨ family.theory := by
+  rw [Theory.model_iff]
+  rintro _ ⟨n, φ, admitted, rfl⟩
+  exact (realize_axInd_iff φ).mpr (holds n φ admitted)
+
+theorem models_iff (family : InductionFamily) {A : Type*} [L_arith.Structure A] :
+    A ⊨ family.theory ↔ family.Holds A :=
+  ⟨family.holds_of_model, family.model_of_holds⟩
+
+/-- Restrict semantic induction independently of the elementary arithmetic laws. -/
+theorem Holds.restrict {P Q : InductionFamily} {A : Type*} [L_arith.Structure A]
+    (holds : Q.Holds A) (included : ∀ n φ, P n φ → Q n φ) : P.Holds A :=
+  fun n φ allowed => holds n φ (included n φ allowed)
+
 end InductionFamily
 end Turing.Arithmetic.Model

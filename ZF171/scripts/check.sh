@@ -6,7 +6,6 @@ if [[ $# -gt 1 || ( $# -eq 1 && $1 != --full ) ]]; then
   exit 2
 fi
 
-python3 ../Vendor/CryptidsPort/prepare.py
 python3 scripts/check_table.py
 python3 scripts/audit_decoder.py
 python3 scripts/build_challenge.py --check
@@ -14,7 +13,6 @@ python3 scripts/build_challenge.py --check
 if [[ $# -eq 1 ]]; then
   cd formalization
   lake build
-  lake env lean -j1 -M4096 ../scripts/CryptidsInterop.lean
   lake build +Turing.Machine.Packed.BinaryTable
   lake env lean -j1 -M4096 ../scripts/PackedConversion.lean
   work=$(mktemp -d)

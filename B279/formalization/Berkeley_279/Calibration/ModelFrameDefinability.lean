@@ -17,10 +17,10 @@ theorem at_definable (pc : String) (fields : Nat → M → M)
   let vals (i : Nat) (v : Fin 2 → M) := value (fun j => fields j (v 1)) (v 0) i
   have hv (i : Nat) : 𝚺ᴬ₁.DefinableFunction (vals i) := by
     by_cases pad : i = 9
-    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte] using
+    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte] using
         (by definability : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 0))
     · letI := defined i
-      simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte] using
+      simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte] using
         (Bounding.HierarchySymbol.DefinableFunction₁.comp (F := fields i)
           (by definability : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 1)))
   let c := frame pc 55 «variables»

@@ -2,7 +2,8 @@ module
 
 public import ZF171.Logic.InterpretedRun
 public import ZF171.Internal.PAImplication
-import all Cryptids.Semantics.PA.Completeness
+public import Turing.ClassicalProof.Arithmetic.Completeness
+public import Turing.Arithmetic.Model.Curried
 
 open Turing.Logic.Membership
 
@@ -12,9 +13,10 @@ bounded arithmetic formulas and the ordinary membership-only set language. -/
 @[expose] public section
 
 namespace ZF171.Logic.NamedPA
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
-open ConjectureMachines ConjectureMachines.Semantics.PA
-open ConjectureMachines.Semantics.PA.Zf173
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
+open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
+open Turing.Theory.ZF.ORear.Internal
 
 variable {A : Type} [L_arith.Structure A]
 local instance namedStructure : PAStructure A := ⟨zeroA A,succA A,addA A,mulA A⟩
@@ -81,8 +83,9 @@ private theorem definable_named (φ : PAFormula) (j : Nat) (v : Nat → A) :
   let ps : Fin k → A := fun i => v i.val
   let ρ : Nat → Tm (k+1) := fun i =>
     if i=j then bvarA (Fin.last k) else if hi : i<k then bvarA (Fin.castSucc ⟨i,hi⟩) else tZero
-  refine ⟨k,ps,bounded ρ φ,fun a => ?_⟩
-  rw [bounded_correct]
+  refine ⟨k, ps, bounded ρ φ, fun xs => ?_⟩
+  rw [Fin.append_right_eq_snoc, bounded_correct]
+  symm
   apply holdsIn_congr
   intro i hfree
   have hi : i < k := lt_maxVar_of_hasFree hfree
@@ -90,16 +93,11 @@ private theorem definable_named (φ : PAFormula) (j : Nat) (v : Nat → A) :
   · subst i
     simp [ρ,bvarA]
   · simp [ρ,bvarA,e,hi,ps]
-    exact (Fin.snoc_castSucc (α := fun _ => A) a ps ⟨i,hi⟩).symm
+    exact Fin.snoc_castSucc (α := fun _ => A) (xs 0) ps ⟨i,hi⟩
 
 private theorem model (hPA : A ⊨ PA) : PAModel A where
-  zero_ne_succ := pa_succ_ne_zero hPA
-  succ_inj := pa_succ_inj hPA
-  add_zero := pa_add_zero hPA
-  add_succ := pa_add_succ hPA
-  mul_zero := pa_mul_zero hPA
-  mul_succ := pa_mul_succ hPA
-  ind := fun j φ v hz hs a => pa_induction hPA (definable_named φ j v) hz hs a
+  toOperationLaws := basicLaws_of_model hPA
+  ind := fun j φ _ v hz hs a => pa_induction hPA (definable_named φ j v) hz hs a
 
 private theorem to_named_term {n : Nat} (t : Tm n) (v : Nat → A) (xs : Fin n → A)
     (h : ∀ i : Fin n, v i.val = xs i) :
@@ -165,7 +163,8 @@ theorem halts_of_refutation (hPA : A ⊨ PA) (h : A ⊨ refutationBF) :
 end ZF171.Logic.NamedPA
 
 namespace ZF171.Logic
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 open Turing.Theory.ZF
 
 def orearRefutation : Turing.Logic.Membership.Formula :=

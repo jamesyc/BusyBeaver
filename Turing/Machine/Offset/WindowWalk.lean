@@ -4,6 +4,8 @@ public import Turing.Machine.Offset.Window
 @[expose] public section
 namespace Turing.Machine.Offset.Window
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 /-- A right edge returns a usable boundary, while a missing left cell blocks a move. -/
 inductive WalkOutcome where
   | stopped (window : Window)
@@ -20,7 +22,7 @@ def WalkOutcome.forget : WalkOutcome → Option Window
 /-- Inspect the initial window and at most `fuel` transitions. The scalar
 loop carries the tape halves directly and builds a window only when it stops.
 Use `WalkOutcome.forget` when only a usable stopping boundary is needed. -/
-def runUntil (table : Table) (stopState : Nat → Bool) (fuel : Nat) (w : Window) : WalkOutcome :=
+def runUntil (table : Table format) (stopState : Nat → Bool) (fuel : Nat) (w : Window) : WalkOutcome :=
   loop fuel w.state w.left w.right
 where
   loop : Nat → Nat → List Bool → List Bool → WalkOutcome
@@ -42,7 +44,7 @@ where
           | x :: xs => loop n (code / 4) xs (x :: bit code :: rs)
 
 /-- A successful bounded walk gives an exact run of the ordinary window semantics. -/
-theorem runUntil_sound {table : Table} {stopState : Nat → Bool} {fuel : Nat} {w v : Window}
+theorem runUntil_sound {table : Table format} {stopState : Nat → Bool} {fuel : Nat} {w v : Window}
     (h : (runUntil table stopState fuel w).forget = some v) :
     ∃ n ≤ fuel, Turing.PartialRun.advance (Turing.Machine.Offset.Window.step table) w n = some v := by
   induction fuel generalizing w with

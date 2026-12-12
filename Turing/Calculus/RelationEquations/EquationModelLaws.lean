@@ -82,7 +82,7 @@ private theorem preserves_law {w height stage j : V} (omega : Turing.SetTheory.A
   change ((∃ b, (∃ a, Turing.SetTheory.Arithmetic.At E j a x ∧ (LocalTree.relation (G := G) stage t).holds a b) ∧
     Turing.SetTheory.Arithmetic.At E j b y) ∧ ¬(LocalTree.relation (G := G) stage t).holds x y) ↔ ¬True
   refine ⟨fun ⟨⟨_,⟨_,left,edge⟩,right⟩,bad⟩ _ => ?_,fun h => (h trivial).elim⟩
-  exact bad (LocalTree.preserves L inhabited omega mapping elementary ((K).rank_transitive rank)
+  exact bad (LocalTree.preserves (K).operations L.schemas omega mapping elementary ((K).rank_transitive rank)
     t edge left right)
 
 private theorem complement_nand (r s : R) : (r.nand s).complement = r.meet s := by
@@ -172,13 +172,13 @@ theorem models_preceding {w height stage j : V} (omega : Turing.SetTheory.Arithm
   · exact domain_law L inhabited mapping
   · exact stages_law L inhabited
   · exact closed_law L inhabited rank limit
-  · change LocalTree.relation stage (LocalTree.decode (K) (LocalTree.encode (K) .leaf)) = _
+  · change LocalTree.relation stage (LocalTree.decode (K).toSquareContext (LocalTree.encode (K).toSquareContext .leaf)) = _
     rw [LocalTree.decode_encode]
     rfl
-  · change LocalTree.relation stage (LocalTree.decode (K) (LocalTree.encode (K) _)) = _
+  · change LocalTree.relation stage (LocalTree.decode (K).toSquareContext (LocalTree.encode (K).toSquareContext _)) = _
     rw [LocalTree.decode_encode]
     rfl
-  · exact preserves_law L inhabited omega rank mapping elementary (LocalTree.decode (K) (v 0))
+  · exact preserves_law L inhabited omega rank mapping elementary (LocalTree.decode (K).toSquareContext (v 0))
 
 include L inhabited in
 theorem underivability {w height stage j x y : V} (omega : Turing.SetTheory.Arithmetic.Omega E w)

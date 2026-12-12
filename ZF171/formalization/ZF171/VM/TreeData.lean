@@ -16,7 +16,8 @@ See `ZF171/docs/provenance.md` for the contribution and license records.
 -/
 module
 
-public import ZF171.Interop.RegisterMachine.Tree
+public import Turing.RegisterMachine.Tree
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # ZF171 Program DAG, adapted from the `zf_173` Binary-Tree Data (`ZfThirdParty.TreeData`)
@@ -30,7 +31,6 @@ while `registerNode_14..177` encode Google's 5-axiom `C_NEQ + G_B2` proof enumer
 
 namespace ZF171.VM.TreeData
 
-open ZfcIndependentTm.VMCorrectness
 open Turing.RegisterMachine
 
 abbrev registerCount : ℕ := 9
@@ -261,15 +261,6 @@ def nativePhysicalRegisterProgram : Program (Fin registerCount) (Fin registerPro
 
 def nativeInlineRegisterProgram : Program (Fin registerCount) (Fin registerProgramSize) :=
   fun pc => registerDAG.inlineWithFallback physicalRegister (fun _ => .halt) (pc.cast registerDAG_size.symm)
-
-def logicalRegisterProgram : RMProg registerCount registerProgramSize :=
-  TuringCryptids.RegisterMachine.encodeProgram nativeLogicalRegisterProgram
-
-def physicalRegisterProgram : RMProg registerCount registerProgramSize :=
-  TuringCryptids.RegisterMachine.encodeProgram nativePhysicalRegisterProgram
-
-def inlineRegisterProgram : RMProg registerCount registerProgramSize :=
-  TuringCryptids.RegisterMachine.encodeProgram nativeInlineRegisterProgram
 
 def registerSitePath (pc : Fin registerProgramSize) : List Bool :=
   (registerDAG.sitePath? pc.val).getD []

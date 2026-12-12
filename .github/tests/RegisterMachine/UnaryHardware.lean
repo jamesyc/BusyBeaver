@@ -2,7 +2,7 @@ module
 import Turing.RegisterMachine.Tape.UnaryHardware
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Zf173.Core.TuringMachine
+assert_not_imported Turing.RegisterMachine.ModelArithmetic
 
 open Turing.RegisterMachine.UnaryProtocol
 

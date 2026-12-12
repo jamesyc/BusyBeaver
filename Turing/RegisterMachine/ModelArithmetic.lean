@@ -23,6 +23,11 @@ structure ArithRMState (A : Type*) (R P : ℕ) where
   pc : Fin P
   regs : Fin R → A
 
+/-- Interpret a standard register file in the arithmetic structure. -/
+def ArithRMState.ofNat (A : Type*) [L_arith.Structure A] {R P : Nat}
+    (s : Turing.RegisterMachine.State (Fin R) (Fin P)) : ArithRMState A R P :=
+  ⟨s.pc, fun r => ofNatA A (s.regs r)⟩
+
 /-- Pack a finite tuple `Fin n → A` into a single element of `A` using right-nested `cPairA`. -/
 noncomputable def packFinA (A : Type*) [L_arith.Structure A] : {n : ℕ} → (Fin n → A) → A
   | 0, _ => zeroA A
@@ -96,6 +101,14 @@ theorem arithRMStep_single_step {A : Type*} [L_arith.Structure A] (hPA : A ⊨ P
     (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) {s₀ s₁ : ArithRMState A R P} (h : ArithRMStep A prog s₀ s₁) :
     ∃ a b : A, ArithRMReaches A prog (ofNatA A 1) a b s₀ s₁ := by
   exact Turing.Arithmetic.BetaTraces.single hPA ⟨s₀, s₁, rfl, rfl, h⟩
+
+theorem arithRMReaches_trans {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {R P : Nat}
+    (p : Turing.RegisterMachine.Program (Fin R) (Fin P))
+    {n a b m c d : A} {start middle finish : ArithRMState A R P}
+    (first : ArithRMReaches A p n a b start middle)
+    (last : ArithRMReaches A p m c d middle finish) :
+    ∃ e f, ArithRMReaches A p (addA A n m) e f start finish :=
+  Turing.Arithmetic.BetaTraces.trans hPA first last
 
 end RMArith
 

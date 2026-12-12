@@ -25,9 +25,85 @@ section CProofCombinators
 variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem pam_cast_0' : (0 : PAM M) = ((0 : ℕ) : PAM M) := by simp
+private theorem pam_cast_1' : (1 : PAM M) = ((1 : ℕ) : PAM M) := by simp
+private theorem pam_cast_2' : (2 : PAM M) = ((2 : ℕ) : PAM M) := by simp
+private theorem pam_cast_3' : (3 : PAM M) = ((3 : ℕ) : PAM M) := by simp
+private theorem pam_cast_4' : (4 : PAM M) = ((4 : ℕ) : PAM M) := by simp
+private theorem pam_cast_5' : (5 : PAM M) = ((5 : ℕ) : PAM M) := by simp
 
 private theorem pne_nat' {a b : ℕ} (h : a ≠ b) : ((a : ℕ) : PAM M) ≠ ((b : ℕ) : PAM M) :=
   fun e ↦ h (natCast_inj_pam.mp e)
+
+private theorem pne01' : (0 : PAM M) ≠ 1 := by
+  simpa only [Nat.cast_zero, Nat.cast_one] using pne_nat' (M := M) (by decide : 0 ≠ 1)
+private theorem pne02' : (0 : PAM M) ≠ 2 := by
+  simpa only [Nat.cast_zero, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 0 ≠ 2)
+private theorem pne03' : (0 : PAM M) ≠ 3 := by
+  simpa only [Nat.cast_zero, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 0 ≠ 3)
+private theorem pne04' : (0 : PAM M) ≠ 4 := by
+  simpa only [Nat.cast_zero, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 0 ≠ 4)
+private theorem pne05' : (0 : PAM M) ≠ 5 := by
+  simpa only [Nat.cast_zero, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 0 ≠ 5)
+private theorem pne12' : (1 : PAM M) ≠ 2 := by
+  simpa only [Nat.cast_one, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 1 ≠ 2)
+private theorem pne13' : (1 : PAM M) ≠ 3 := by
+  simpa only [Nat.cast_one, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 1 ≠ 3)
+private theorem pne14' : (1 : PAM M) ≠ 4 := by
+  simpa only [Nat.cast_one, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 1 ≠ 4)
+private theorem pne15' : (1 : PAM M) ≠ 5 := by
+  simpa only [Nat.cast_one, Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 1 ≠ 5)
+private theorem pne23' : (2 : PAM M) ≠ 3 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 2 ≠ 3)
+private theorem pne24' : (2 : PAM M) ≠ 4 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 2 ≠ 4)
+private theorem pne25' : (2 : PAM M) ≠ 5 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 2 ≠ 5)
+private theorem pne34' : (3 : PAM M) ≠ 4 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 3 ≠ 4)
+private theorem pne35' : (3 : PAM M) ≠ 5 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 3 ≠ 5)
+private theorem pne45' : (4 : PAM M) ≠ 5 := by
+  simpa only [Nat.cast_ofNat] using pne_nat' (M := M) (by decide : 4 ≠ 5)
+
+private theorem fTag_absurd'' {c : PAM M} (a b : ℕ)
+    (ha : fTagA c = ((a : ℕ) : PAM M)) (hb : fTagA c = ((b : ℕ) : PAM M))
+    (hab : a ≠ b := by decide) : False :=
+  hab (natCast_inj_pam.mp (ha.symm.trans hb))
+
+private theorem pam_1_le_3' : (1 : PAM M) ≤ 3 := by
+  rw [pam_cast_1', pam_cast_3', natCast_le_iff]; decide
+
+private theorem pam_2_le_3' : (2 : PAM M) ≤ 3 := by
+  rw [pam_cast_2', pam_cast_3', natCast_le_iff]; decide
+
+private theorem pam_le3_ne4' {t : PAM M} (h : t ≤ 3) (h4 : t = 4) : False := by
+  rw [h4, pam_cast_4', pam_cast_3', natCast_le_iff] at h; omega
+
+private theorem pam_le3_ne5' {t : PAM M} (h : t ≤ 3) (h5 : t = 5) : False := by
+  rw [h5, pam_cast_5', pam_cast_3', natCast_le_iff] at h; omega
+
+private theorem tag_cases_six'' {t : PAM M} (ht : t < 6) :
+    t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 := by
+  have h5 : t ≤ 5 := lt_add_one_iff_le.mp (by simpa [show (6 : PAM M) = 5 + 1 by ring] using ht)
+  rcases le_iff_lt_or_eq.mp h5 with hlt5 | rfl
+  · have h4 : t ≤ 4 := lt_add_one_iff_le.mp (by simpa [show (5 : PAM M) = 4 + 1 by ring] using hlt5)
+    rcases le_iff_lt_or_eq.mp h4 with hlt4 | rfl
+    · have h3 : t ≤ 3 :=
+        lt_add_one_iff_le.mp (by simpa [show (4 : PAM M) = 3 + 1 by ring] using hlt4)
+      rcases le_iff_lt_or_eq.mp h3 with hlt3 | rfl
+      · have h2 : t ≤ 2 :=
+          lt_add_one_iff_le.mp (by simpa [show (3 : PAM M) = 2 + 1 by ring] using hlt3)
+        rcases le_iff_lt_or_eq.mp h2 with hlt2 | rfl
+        · have h1 : t ≤ 1 :=
+            lt_add_one_iff_le.mp (by simpa [show (2 : PAM M) = 1 + 1 by ring] using hlt2)
+          rcases le_iff_lt_or_eq.mp h1 with hlt1 | rfl
+          · exact Or.inl (le_zero_iff_pam.mp (lt_add_one_iff_le.mp
+              (by simpa only [zero_add] using hlt1)))
+          · exact Or.inr (Or.inl rfl)
+        · exact Or.inr (Or.inr (Or.inl rfl))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
 
 /-! ### `PAFunN` and `PADefN` for `cIA`, `cQA`, `cMA`, `cEA`, `CProofA` -/
 
@@ -342,11 +418,18 @@ theorem cProof_gen (d : PAM M) {a : PAM M} (ha : CProofA (PAM M) a) :
     CProofA (PAM M) (cQA (PAM M) d a) :=
   cProofA_gen pam_models_PA d ha
 
+
 theorem left_le_cIP (a b : PAM M) : a ≤ cIA (PAM M) a b :=
   (leA_pam_iff a _).mp (pa_left_le_cI pam_models_PA a b)
 
 theorem right_le_cIP (a b : PAM M) : b ≤ cIA (PAM M) a b :=
   (leA_pam_iff b _).mp (pa_right_le_cI pam_models_PA a b)
+
+theorem left_le_cQP (x a : PAM M) : x ≤ cQA (PAM M) x a :=
+  (leA_pam_iff x _).mp (pa_left_le_cQ pam_models_PA x a)
+
+theorem right_le_cQP (x a : PAM M) : a ≤ cQA (PAM M) x a :=
+  (leA_pam_iff a _).mp (pa_right_le_cQ pam_models_PA x a)
 
 theorem left_lt_cMP (a b : PAM M) : a < cMA (PAM M) a b := by
   have h4 : ltA (PAM M) (zeroA (PAM M)) (ofNatA (PAM M) 4) :=
@@ -689,6 +772,7 @@ theorem cProof_cExFalso (x : PAM M) : CProofA (PAM M) (cIA (PAM M) (cFA (PAM M))
     cProof_mp (cProof_axA16 x T 0) (cProof_gen 0 h1)
   exact cProof_cComp (cProof_cK (cFA (PAM M)) (cQA (PAM M) 0 T)) h2
 
+
 theorem cProof_cDne (x : PAM M) :
     CProofA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) x (cFA (PAM M))) (cFA (PAM M))) x) :=
   cProof_cComp (cProof_mp (cProof_cB' (cIA (PAM M) x (cFA (PAM M))) (cFA (PAM M)) x)
@@ -755,7 +839,7 @@ theorem cProofLP_imp_elim {L : List (PAM M)} {a b : PAM M} (h : CProofLP L (cIA 
     CProofLP (a :: L) b :=
   cProofLP_mp (cProofLP_tail h) (cProofLP_head a L)
 
-/-! ### Quantifier basics from `A16`, `A5'`, `A2` (`CGB2Core` §4.1) -/
+/-! ### Quantifier basics from `A16`, `A5'`, `A2` -/
 
 theorem cProof_cAxA16 (a d h : PAM M) :
     CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) d (cIA (PAM M) (cIA (PAM M) (cQA (PAM M) d a)
@@ -861,12 +945,21 @@ theorem cProof_cDomainD (x : PAM M) :
   cProof_cComp (cProof_cRM x (cFA (PAM M)) (cEA (PAM M) 0 x) (cProof_cExFalso (cEA (PAM M) 0 x)))
     (cProof_axA2 0 x)
 
+theorem cProofLP_mono {L₁ L₂ : List (PAM M)} {φ : PAM M} (hsub : ∀ x ∈ L₁, x ∈ L₂)
+    (h : CProofLP L₁ φ) : CProofLP L₂ φ := by
+  induction L₁ generalizing φ with
+  | nil => exact cProofLP_of_proof h
+  | cons a L₁ ih =>
+    have h1 : CProofLP L₂ (cIA (PAM M) a φ) :=
+      ih (fun x hx ↦ hsub x (List.Mem.tail a hx)) (cProofLP_imp_intro h)
+    exact cProofLP_mp h1 (cProofLP_mem (hsub a (List.Mem.head _)))
+
 /-- Double-negation introduction `x → ¬¬x`. -/
 theorem cProof_cDni (x : PAM M) :
     CProofA (PAM M) (cIA (PAM M) x (cIA (PAM M) (cIA (PAM M) x (cFA (PAM M))) (cFA (PAM M)))) :=
   cluk29 x (cFA (PAM M))
 
-/-! ### Conjunction combinators (`cAndA a b := ¬(a → ¬b)`, `CGB2Core` §4.2) -/
+/-! ### Conjunction combinators (`cAndA a b := ¬(a → ¬b)`) -/
 
 /-- Coded conjunction `a ∧ b := ¬(a → ¬b)`. -/
 noncomputable def cAndA (a b : PAM M) : PAM M :=
@@ -913,7 +1006,12 @@ theorem cProof_cAnd_elimR (a b : PAM M) : CProofA (PAM M) (cIA (PAM M) (cAndA a 
   @cProofLP_imp_intro M _ _ [] (cAndA a b) b (cProof_cAnd_right (a := a) (cProofLP_head (cAndA a b)
     []))
 
-/-! ### Extraction of `VM`, `A34Q`, and `¬Core` from the gated `G` (`CGB2Core` §4.3) -/
+theorem cProof_cAnd_intro2 (a b : PAM M) :
+    CProofA (PAM M) (cIA (PAM M) a (cIA (PAM M) b (cAndA a b))) :=
+  @cProofLP_imp_intro M _ _ [] a _ (cProofLP_imp_intro (cProof_cAnd_intro
+    (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))) (cProofLP_head b [a])))
+
+/-! ### Extraction of `VM`, `A34Q`, and `¬Core` from the gated `G` -/
 
 theorem cProof_cVM (a d h : PAM M) (had : a ≠ d) (hah : a ≠ h) :
     CProofA (PAM M) (cIA (PAM M) (cMA (PAM M) d h) (cQA (PAM M) a (cMA (PAM M) d h))) := by
@@ -1285,7 +1383,7 @@ noncomputable def cPureMemSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRec
             (Or.inr (Or.inr (Or.inr (Or.inr ⟨hcpos, hm3, rfl⟩))))
         exact ⟨n, a, d, res, htr, hb⟩
 
-/-- `cPureMemA c = 1` iff `c` is a pure-`{M'}` code (mirrors `CGB2Core.cPureMem`). -/
+/-- `cPureMemA c = 1` iff `c` is a pure-`{M'}` code (mirrors `Turing.ClassicalProof.Named.cPureMem`). -/
 noncomputable def cPureMemA (c : PAM M) : PAM M :=
   (cPureMemSpec M).eval c 0
 
@@ -1535,7 +1633,7 @@ noncomputable def cUsesVarSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRec
         exact ⟨n, a, d, res, htr, hb⟩
 
 /-- `cUsesVarA v c = 0` iff the variable `v` does not occur in the raw code `c`
-(`CGB2Core.cUsesVar`). -/
+(`Turing.ClassicalProof.Named.cUsesVar`). -/
 noncomputable def cUsesVarA (v c : PAM M) : PAM M :=
   (cUsesVarSpec M).eval c v
 
@@ -1658,6 +1756,9 @@ theorem cUsesVarA_cEA (v a b : PAM M) :
 theorem cUsesVarA_cFA (v : PAM M) : cUsesVarA v (cFA (PAM M)) = 0 :=
   cUsesVarA_lt4 v (by rw [cFA_pam_eqR]; simpa using rc_lt4 (M := M) 2 (by decide))
 
+theorem cUsesVarA_zero (v : PAM M) : cUsesVarA v 0 = 0 :=
+  cUsesVarA_lt4 v (by simpa using rc_lt4 (M := M) 0 (by decide))
+
 theorem left_lt_cIP (a b : PAM M) : a < cIA (PAM M) a b := by
   rw [cIA_pam_eqR]
   have hle : a ≤ 4 * pairC (PAM M) a b :=
@@ -1701,9 +1802,13 @@ theorem cUsesVarA_of_le {v c : PAM M} (h : c ≤ v) : cUsesVarA v c = 0 := by
     exact (cUsesVarA_cEA _ _ _).mpr ⟨ne_of_gt (lt_of_lt_of_le (left_lt_cEP a b) hv),
       ne_of_gt (lt_of_lt_of_le (right_lt_cEP a b) hv)⟩
 
+theorem lt_of_cUsesVarA {v c : PAM M} (h : cUsesVarA v c ≠ 0) : v < c := by
+  by_contra hvc
+  exact h (cUsesVarA_of_le (le_of_not_gt hvc))
+
 end RawCodes
 
-/-! ## 3. Vacuous Quantification and Self-Instantiation for Pure Codes (`CGB2Core` §4.4–4.5) -/
+/-! ## 3. Vacuous Quantification and Self-Instantiation for Pure Codes -/
 
 section VacQuant
 

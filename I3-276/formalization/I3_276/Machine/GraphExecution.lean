@@ -29,7 +29,7 @@ def PositiveReach (a b : Configuration) : Prop := ∃ n, 0 < n ∧ Turing.Partia
 
 theorem positive_edge {pc rs dst} (h : FirstTrace (frame pc 64 rs) dst)
     (v : Nat → Nat) : PositiveReach (decode (frame pc 64 rs) v) (decode dst v) := by
-  obtain ⟨b,xs,hfront⟩ := layout.first_bit pc (show 0 < 64 by decide) rs
+  obtain ⟨b,xs,hfront⟩ := layout.first_bit (controlBits pc) (show 0 < 64 by decide) rs
   have positive : 0 < symStepCost v (frame pc 64 rs) := by
     simp [symStepCost, Turing.Machine.Tape.symStepCost, hfront]
   obtain ⟨n, progress, path⟩ := Turing.Machine.Tape.FirstTrace.costed_positive h positive
@@ -39,13 +39,13 @@ private theorem inc_target (s : CounterState) (r : Nat) (hr : r < 11)
     (dst : String) (len : dst.length ≤ 64) :
     decode (frame dst 65 (Turing.Store.set «variables» r [.bit true,.rep r])) s.values =
       (s.update dst r (s.regs r+1)).config :=
-  layout.decode_eq (layout.increment dst 64 len r hr s.regs s.extra)
+  layout.decode_eq (layout.increment (controlBits dst) 64 (by simpa using len) r hr s.regs s.extra)
 
 private theorem zero_frame (s : CounterState) (r : Nat) (hr : r < 11)
     (zero : s.regs r = 0) (pc : String) :
     decode (frame pc 64 (Turing.Store.set «variables» r [])) s.values =
     decode (frame pc 64 «variables») s.values :=
-  layout.decode_eq (layout.empty pc 64 r hr s.regs s.extra zero)
+  layout.decode_eq (layout.empty (controlBits pc) 64 r hr s.regs s.extra zero)
 
 private def residual (s : CounterState) (r : Nat) : Nat → Nat :=
   layout.values (Turing.Store.set s.regs r (s.regs r-1)) s.extra
@@ -53,13 +53,13 @@ private def residual (s : CounterState) (r : Nat) : Nat → Nat :=
 private theorem dec_source (s : CounterState) (r : Nat) (hr : r < 11)
     (pos : s.regs r ≠ 0) :
     decode (frame s.pc 64 (Turing.Store.set «variables» r [.bit true,.rep r])) (residual s r) = s.config :=
-  layout.decode_eq (layout.decrement_source s.pc 64 r hr s.regs s.extra (s.regs r-1) (by omega))
+  layout.decode_eq (layout.decrement_source (controlBits s.pc) 64 r hr s.regs s.extra (s.regs r-1) (by omega))
 
 private theorem dec_target (s : CounterState) (r : Nat) (dst : String)
     (len : dst.length ≤ 64) :
     decode (frame dst 65 «variables») (residual s r) =
     (s.update dst r (s.regs r-1)).config :=
-  layout.decode_eq (layout.grow dst 64 len _ s.extra)
+  layout.decode_eq (layout.grow (controlBits dst) 64 (by simpa using len) _ s.extra)
 
 def Valid : Instruction → Prop
   | .inc r dst => r < 11 ∧ dst.length ≤ 64

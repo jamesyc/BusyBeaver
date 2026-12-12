@@ -18,7 +18,7 @@ schemas for formulas with arbitrary finite parameter lists.
 
 namespace ZF171.HullInterpretation.ORear
 
-open ConjectureMachines.Zf173.Logic ConjectureMachines.Semantics.Zf173
+open Turing.ClassicalProof.Named Turing.Calculus.ORear
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.GateModel
 

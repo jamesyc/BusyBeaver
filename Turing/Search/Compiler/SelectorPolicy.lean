@@ -37,14 +37,24 @@ theorem forPair_suffix_iff [BEq Key] [LawfulBEq Key] (left right : Key) (keys : 
 
 variable (policy : SelectorPolicy Key)
 
-/-- A node with one arm emits the head directly. Multiple arms dispatch in their original order. -/
+/-- A terminal at an internal prefix is an explicit first stream alternative.
+Otherwise a single arm emits its head directly, and multiple arms use the
+selected policy in their original order. A dictionary policy applies only to
+token alternatives, never to a mixed terminal/token choice. -/
 def node {Result : Type (max u w)} (terminal : List Label → Result)
     (emit : Key → Result → Result) (dispatch : SelectorSource → List Result → Result)
     (labels : List Label) (arms : List (Key × Result)) : Result :=
   match arms with
   | [] => terminal labels
-  | [(key, child)] => emit key child
-  | _ :: _ :: _ => dispatch (policy.source (arms.map Prod.fst)) (arms.map fun (key, child) => emit key child)
+  | [(key, child)] =>
+    match labels with
+    | [] => emit key child
+    | _ :: _ => dispatch .stream [terminal labels, emit key child]
+  | _ :: _ :: _ =>
+    let children := arms.map fun (key, child) => emit key child
+    match labels with
+    | [] => dispatch (policy.source (arms.map Prod.fst)) children
+    | _ :: _ => dispatch .stream (terminal labels :: children)
 
 /-- Compile with the selected interpretation of terminals, emitted keys, and selector sources. -/
 def compile {Result : Type (max u w)} (exhausted : Result) (terminal : List Label → Result)
@@ -52,11 +62,15 @@ def compile {Result : Type (max u w)} (exhausted : Result) (terminal : List Labe
     (tree : PrefixTree Key Label) : Result :=
   tree.fold exhausted terminal (policy.node terminal emit dispatch)
 
-/-- A projection can ignore emitted payloads while retaining selector sources and terminal labels.
-For the row selector, a terminal must identify one row. Outgoing edges take priority at forks. -/
+/-- Ignore emitted payloads while retaining every terminal label. Multiple
+labels at one terminal are stream alternatives in input order; labels at an
+internal prefix precede its outgoing token alternatives. -/
 def project (tree : PrefixTree Key Label) : SelectorTree Label :=
   (policy.compile (Result := ULift.{u} (SelectorTree Label)) ⟨.fail⟩
-    (fun labels => ⟨match labels with | [label] => .leaf label | _ => .fail⟩)
+    (fun labels => ⟨match labels with
+      | [] => .fail
+      | [label] => .leaf label
+      | _ => SelectorTree.branch .stream (labels.map SelectorTree.leaf)⟩)
     (fun _ child => child)
     (fun source children => ⟨SelectorTree.branch source (children.map ULift.down)⟩) tree).down
 
@@ -79,9 +93,11 @@ theorem compile_map {A : Type (max u w)} {B : Type (max u x)} (f : A → B)
   | nil => exact leaf_agrees labels
   | cons head rest =>
     cases rest with
-    | nil => exact emit_agrees head.1 head.2
+    | nil =>
+      cases labels <;> simp [node, dispatch_agrees, leaf_agrees, emit_agrees]
     | cons next tail =>
-      simp [node, dispatch_agrees, List.map_map, Function.comp_def, emit_agrees]
+      cases labels <;>
+        simp [node, dispatch_agrees, leaf_agrees, List.map_map, Function.comp_def, emit_agrees]
 
 end SelectorPolicy
 end Turing.Compiler.Source

@@ -16,6 +16,8 @@ window run gives uniform identities for all choices of the two tails. -/
 @[expose] public section
 namespace Turing.ArithmeticMachine.Offset
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 open Turing.Machine.Offset
 
 private theorem transition_decode (code : Nat) :
@@ -83,7 +85,7 @@ private theorem move_code_fields (q : Nat) (w d : Bool) :
   · rw [div_w]
     exact modelRem_push _ _
 
-private theorem apply_move {table : Table} {q t : Nat} {read write dir : Bool}
+private theorem apply_move {table : Table format} {q t : Nat} {read write dir : Bool}
     (edge : row table q read = transitionCode write dir t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       if dir then modelConfig t (modelPush write l) r
@@ -108,13 +110,13 @@ private theorem apply_move {table : Table} {q t : Nat} {read write dir : Bool}
     rw [h, fields.2.1, fields.2.2.1]
     rfl
 
-theorem model_step_right {table : Table} {q t : Nat} {read write : Bool}
+theorem model_step_right {table : Table format} {q t : Nat} {read write : Bool}
     (edge : row table q read = transitionCode write true t) (l r : V) :
     modelTick table (modelConfig q l (modelPush read r)) =
       modelConfig t (modelPush write l) r := by
   simpa only [ite_true] using apply_move edge l r
 
-theorem model_step_left {table : Table} {q t : Nat} {read write : Bool}
+theorem model_step_left {table : Table format} {q t : Nat} {read write : Bool}
     (edge : row table q read = transitionCode write false t) (a : Bool) (l r : V) :
     modelTick table (modelConfig q (modelPush a l) (modelPush read r)) =
       modelConfig t l (modelPush a (modelPush write r)) := by
@@ -126,7 +128,7 @@ theorem model_step_left {table : Table} {q t : Nat} {read write : Bool}
 noncomputable def modelWindow (w : Window) (l r : V) : V :=
   modelConfig w.state (w.left.foldr modelPush l) (w.right.foldr modelPush r)
 
-theorem model_window_step {table : Table} {first last : Window}
+theorem model_window_step {table : Table format} {first last : Window}
     (step : first.step table = some last) (l r : V) :
     modelTick table (modelWindow first l r) = modelWindow last l r := by
   obtain ⟨q, left, right⟩ := first
@@ -153,7 +155,7 @@ theorem model_window_step {table : Table} {first last : Window}
         rw [dir] at edge
         exact model_step_right edge _ _
 
-theorem model_window_run {table : Table} {first last : Window} {n : Nat}
+theorem model_window_run {table : Table format} {first last : Window} {n : Nat}
     (ran : Turing.PartialRun.advance (Window.step table) first n = some last) (l r : V) :
     trace table (n : V) (modelWindow first l r) = modelWindow last l r := by
   induction n generalizing first with

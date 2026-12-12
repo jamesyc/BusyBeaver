@@ -80,6 +80,10 @@ noncomputable def CertC (A : Type*) [L_arith.Structure A] (n φ : A) : Prop :=
 def CProofA (A : Type*) [L_arith.Structure A] (φ : A) : Prop :=
   ∃ n : A, CertC A n φ
 
+/-- A certificate for the distinguished contradiction code in the internal calculus. -/
+def CInconsistentA (A : Type*) [L_arith.Structure A] : Prop :=
+  CProofA A (ofNatA A 1)
+
 end CodedCalculusA
 
 /-! ## 3. 3-Command Proof-Word Enumerator (`SHIFT`, `MP`, `AX`) and Proof Compilation in `A ⊨ PA` -/

@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Forcing.ForcingTranslation
+public import Turing.SetTheory.Forcing.ClassForcing
 public import Turing.Logic.FormulaListing
 
 open Turing.Logic.Membership
@@ -14,10 +14,6 @@ variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V
 
 def Dense (class_ : V → Prop) : Prop :=
   ∀ p, N.OrderCondition p → ∃ q, N.Refines q p ∧ class_ q
-
-def GroundUnary (class_ : V → Prop) : Prop :=
-  ∃ formula : Expanded.Formula V, Expanded.Bound formula 1 ∧
-    ∀ env, Expanded.eval N.mem (fun _ _ => False) id formula env ↔ class_ (env 0)
 
 structure GenericOrder (N : SetContextWithChoice M V) where
   filter : V → Prop
@@ -107,12 +103,10 @@ variable {N : SetContextWithChoice M V} (G : GenericOrder N)
 
 def order (x y : V) : Prop := ∃ p, G.filter p ∧ N.OrderEdge p x y
 
-theorem covers (L : N.OrderForcingLanguage) {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
-    (regular : N.Regular) (x : V) : ∃ p, G.filter p ∧ N.Covers p x :=
-  G.meets (fun _p => N.Covers _p x)
-    ⟨L.coverTest (.variable 0) (.named x), L.coverTest_scope (Nat.zero_lt_succ 0) trivial,
-      fun env => L.coverTest_eval _ _ env⟩
-    (fun _p hp => N.orders_cover omega regular hp x)
+theorem covers {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
+    (regular : N.Regular) (x : V) (ground : N.GroundUnary (fun p => N.Covers p x)) :
+    ∃ p, G.filter p ∧ N.Covers p x :=
+  G.meets _ ground (fun _p hp => N.orders_cover omega regular hp x)
 
 theorem order_agrees {p a s r x y : V} (onPath : G.filter p)
     (condition : N.RankOrder p a s r) (hx : N.mem x s) (hy : N.mem y s) :

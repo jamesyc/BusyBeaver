@@ -2,7 +2,7 @@ module
 
 public import ZF171.Internal.PAImplication
 public import ZF171.Internal.CEnumSoundnessArith
-public import Cryptids.Semantics.PA.Zf173.InternalStagesAndHull
+public import Turing.Theory.ZF.ORear.Internal.StagesAndHull
 
 /-!
 # The exact ZF171 equivalence as a theorem of Peano arithmetic
@@ -17,9 +17,10 @@ models, including nonstandard models. Completeness yields a PA derivation.
 namespace ZF171.Internal
 
 open FirstOrder FirstOrder.Language
-open ConjectureMachines ConjectureMachines.Semantics.PA
-open ConjectureMachines.Semantics.PA.Zf173
-open ZfcIndependentTm.Sigma1
+open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
+open Turing.Theory.ZF.ORear.Internal Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
 theorem pa_proves_halting_iff_inconsistent :
@@ -35,7 +36,8 @@ theorem pa_proves_halting_iff_inconsistent :
       (fun i => Fin.elim0 i)]
     simp only [Sentence.Realize, Formula.Realize, Subsingleton.elim
       (fun i : Fin 0 => (Fin.elim0 i : PAM M)) default]
-  have h := hH.trans ((sigma1Halts_iff_cInconsistentA (pam_models_PA (M := M))).trans
+  have h := hH.trans ((sigma1Halts_iff_cInconsistentA (pam_models_PA (M := M))
+      (paDef_cProofA (PAM.paFun_proj 0)).toFinite).trans
     ((Iff.intro cInconsistentA_to_mzfInconsistent mzfInconsistent_to_cInconsistentA).trans
       (paZFInconsistent_holdsIn_iff w).symm))
   exact ⟨h.mp, h.mpr⟩

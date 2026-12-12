@@ -32,9 +32,9 @@ theorem models_adjoinFoundation_iff {V : Type u} [SetStructure V] [Nonempty V]
 
 theorem models_adjoinMembership_iff {V : Type u} [SetStructure V] [Nonempty V]
     (base : Turing.Logic.Membership.Theory) (p : SetTheorySentence) :
-    (adjoinMembership base p).Models (fun x y : V => x ∈ y) ↔
-      base.Models (fun x y : V => x ∈ y) ∧ V↓[ℒₛₑₜ] ⊧ p := by
-  exact Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base
+    (adjoinMembership base p).AssignmentValid (fun x y : V => x ∈ y) ↔
+      base.AssignmentValid (fun x y : V => x ∈ y) ∧ V↓[ℒₛₑₜ] ⊧ p := by
+  exact Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff_of_eval_iff base
     (fromFoundation p).formula (fun x y : V => x ∈ y) (inferInstance : Nonempty V)
     (fromFoundation_models p)
 

@@ -104,6 +104,22 @@ theorem bEqA_eq_one_iff (a b : PAM M) : bEqA a b = 1 ↔ a = b := by
   unfold bEqA
   split_ifs with hab <;> simp [*, one_ne_zero_pam.symm]
 
+omit [PAModel M] in
+theorem paDef_const {k : ℕ} (P : Prop) : PADefN k (fun _ : Fin k → PAM M ↦ P) := by
+  have hEq : PADefN k (fun _ : Fin k → PAM M ↦ (0 : PAM M) = 0) :=
+    paDef_eq (paFun_const 0) (paFun_const 0)
+  by_cases hP : P
+  · exact paDefN_congr (fun _ ↦ iff_of_true rfl hP) hEq
+  · exact paDefN_congr (fun _ ↦ iff_of_false (fun h ↦ h rfl) hP) (paDef_not hEq)
+
+theorem bNotA_eq_one_iff (a : PAM M) : bNotA a = 1 ↔ a = 0 := by
+  unfold bNotA
+  split_ifs with ha <;> simp [*, one_ne_zero_pam.symm]
+
+theorem bAndA_eq_one_iff (a b : PAM M) : bAndA a b = 1 ↔ a ≠ 0 ∧ b ≠ 0 := by
+  unfold bAndA
+  split_ifs with ha hb <;> simp [*, one_ne_zero_pam.symm]
+
 end Helpers
 
 /-! ## 1. Internal Variable Lists (`fNilA`, `fConsA`, `fListHasA`, `fListFreshA`) -/
@@ -349,6 +365,21 @@ theorem fListHasA_eq_zero_of_ge {v c : PAM M} (hv : fListFreshA c ≤ v) :
       exact not_lt_of_ge hfr.1 (lt_succ_self_pam _)
     have htail := ih (fListTailA c₀) (fListTailA_lt hc) v₀ hfr.2
     exact (bOrA_zero_iff _ _).mpr ⟨(bEqA_zero_iff _ _).mpr hne, htail⟩
+
+abbrev fNilA (M : Type*) [PAStructure M] : PAM M := 0
+
+theorem fConsA_inj {x₁ xs₁ x₂ xs₂ : PAM M} (h : fConsA x₁ xs₁ = fConsA x₂ xs₂) :
+    x₁ = x₂ ∧ xs₁ = xs₂ :=
+  mPair_injective ((add_right_inj_pam 1).mp h)
+
+theorem lt_fConsA_left (x xs : PAM M) : x < fConsA x xs :=
+  lt_of_le_of_lt (le_mPair_left x xs) (lt_succ_self_pam _)
+
+@[simp] theorem fListFreshA_zero : fListFreshA (0 : PAM M) = 0 := by
+  have h := (listFreshSpec M).spec 0 0
+  rcases h with ⟨_, hr⟩ | ⟨h0, _⟩
+  · exact hr
+  · exact absurd rfl h0
 
 end VarLists
 
@@ -596,6 +627,32 @@ theorem fCasesA (φ : PAM M) :
   · exact Or.inr (Or.inr (Or.inr (Or.inl (by unfold fPredA; rw [← h3, hrecon]))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by unfold fImpA; rw [← h4, hrecon])))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by unfold fAllA; rw [← h5, hrecon])))))
+
+theorem fEqA_inj {x₁ y₁ x₂ y₂ : PAM M} (h : fEqA x₁ y₁ = fEqA x₂ y₂) :
+    x₁ = x₂ ∧ y₁ = y₂ :=
+  ⟨by rw [← fArg1A_eq x₁ y₁, h, fArg1A_eq], by rw [← fArg2A_eq x₁ y₁, h, fArg2A_eq]⟩
+
+theorem fMemA_inj {x₁ y₁ x₂ y₂ : PAM M} (h : fMemA x₁ y₁ = fMemA x₂ y₂) :
+    x₁ = x₂ ∧ y₁ = y₂ :=
+  ⟨by rw [← fArg1A_mem x₁ y₁, h, fArg1A_mem], by rw [← fArg2A_mem x₁ y₁, h, fArg2A_mem]⟩
+
+theorem fPredA_inj {i₁ xs₁ i₂ xs₂ : PAM M} (h : fPredA i₁ xs₁ = fPredA i₂ xs₂) :
+    i₁ = i₂ ∧ xs₁ = xs₂ :=
+  ⟨by rw [← fArg1A_pred i₁ xs₁, h, fArg1A_pred], by rw [← fArg2A_pred i₁ xs₁, h, fArg2A_pred]⟩
+
+theorem fImpA_inj {φ₁ ψ₁ φ₂ ψ₂ : PAM M} (h : fImpA φ₁ ψ₁ = fImpA φ₂ ψ₂) :
+    φ₁ = φ₂ ∧ ψ₁ = ψ₂ :=
+  ⟨by rw [← fArg1A_imp φ₁ ψ₁, h, fArg1A_imp], by rw [← fArg2A_imp φ₁ ψ₁, h, fArg2A_imp]⟩
+
+theorem fAllA_inj {x₁ φ₁ x₂ φ₂ : PAM M} (h : fAllA x₁ φ₁ = fAllA x₂ φ₂) :
+    x₁ = x₂ ∧ φ₁ = φ₂ :=
+  ⟨by rw [← fArg1A_all x₁ φ₁, h, fArg1A_all], by rw [← fArg2A_all x₁ φ₁, h, fArg2A_all]⟩
+
+theorem lt_fAllA_left (x φ : PAM M) : x < fAllA x φ := by
+  have h := (fArg_lt_of_fTag_ne_zero (φ := fAllA x φ) (by
+    rw [fTagA_all]
+    simpa using tag_ne (M := M) (by decide : 5 ≠ 0))).1
+  simpa [fArg1A_all] using h
 
 end FormulaAST
 
@@ -995,6 +1052,31 @@ theorem usesVarA_eq_zero_of_ge {v φ : PAM M} (hv : freshVarA φ ≤ v) :
 theorem hasFreeA_eq_zero_of_ge {v φ : PAM M} (hv : freshVarA φ ≤ v) :
     hasFreeA v φ = 0 :=
   hasFreeA_eq_zero_of_usesVarA (usesVarA_eq_zero_of_ge hv)
+
+@[simp] theorem usesVarA_bot (v : PAM M) : usesVarA v (fBotA M) = 0 :=
+  usesVarA_of_fTag_zero fTagA_zero
+
+theorem usesVarA_bit (v φ : PAM M) : usesVarA v φ = 0 ∨ usesVarA v φ = 1 := by
+  rcases fCasesA φ with hz | h | h | h | h | h
+  · rw [usesVarA_of_fTag_zero hz]; exact Or.inl rfl
+  · rw [h, usesVarA_eq]; unfold bOrA; split_ifs <;> simp
+  · rw [h, usesVarA_mem]; unfold bOrA; split_ifs <;> simp
+  · rw [h, usesVarA_pred]; exact fListHasA_bit v _
+  · rw [h, usesVarA_imp]; unfold bOrA; split_ifs <;> simp
+  · rw [h, usesVarA_all]; unfold bOrA; split_ifs <;> simp
+
+@[simp] theorem hasFreeA_bot (v : PAM M) : hasFreeA v (fBotA M) = 0 :=
+  hasFreeA_of_fTag_zero fTagA_zero
+
+@[simp] theorem hasBoundA_bot (v : PAM M) : hasBoundA v (fBotA M) = 0 :=
+  hasBoundA_of_fTag_le_three (Or.inl fTagA_zero)
+
+@[simp] theorem freshVarA_bot : freshVarA (fBotA M) = 0 :=
+  freshVarA_of_fTag_zero fTagA_zero
+
+theorem hasBoundA_eq_zero_of_ge {v φ : PAM M} (hv : freshVarA φ ≤ v) :
+    hasBoundA v φ = 0 :=
+  hasBoundA_eq_zero_of_usesVarA (usesVarA_eq_zero_of_ge hv)
 
 end Vars
 

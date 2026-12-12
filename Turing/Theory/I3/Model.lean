@@ -54,9 +54,9 @@ variable {V : Type u} {E : V → V → Prop}
 
 /-- The semantic contribution of I₃ is independent of the chosen base theory. -/
 theorem Membership.models_withI3_iff (base : Turing.Logic.Membership.Theory) (inh : Nonempty V) :
-    Turing.Logic.Membership.Theory.Models (Membership.withI3 base) E ↔
-      base.Models E ∧ Turing.Logic.FirstOrder.Internal.HasI3 E :=
-  Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base i3Axiom E inh
+    Turing.Logic.Membership.Theory.AssignmentValid (Membership.withI3 base) E ↔
+      base.AssignmentValid E ∧ Turing.Logic.FirstOrder.Internal.HasI3 E :=
+  Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff_of_eval_iff base i3Axiom E inh
     (fun _ => UncheckedSetFormula.holds_i3)
 
 end Turing.Theory.I3

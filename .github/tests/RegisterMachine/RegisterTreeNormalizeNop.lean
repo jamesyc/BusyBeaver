@@ -2,7 +2,7 @@ module
 import Turing.RegisterMachine.Tree.NormalizeNop
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Zf173.Core.RMDefs ZfThirdParty.Tree
+assert_not_imported Turing.RegisterMachine.ModelArithmetic
 
 open Turing.RegisterMachine
 

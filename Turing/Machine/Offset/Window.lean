@@ -12,6 +12,8 @@ public import Turing.Machine.Offset
 @[expose] public section
 namespace Turing.Machine.Offset
 
+variable {format : Turing.Machine.Packed.RowFormat}
+
 theorem push_bit_pop (n : Nat) : push (bit n) (n / 2) = n := by
   have parity : (bit n).toNat = n % 2 := by
     cases h : bit n
@@ -42,17 +44,17 @@ def Window.stepBy (lookup : Nat → Bool → Nat) (window : Window) : Option Win
     let (cell :: left) := window.left | none
     return ⟨code / 4, left, cell :: bit code :: right⟩
 
-def Window.step (table : Table) (window : Window) : Option Window :=
+def Window.step (table : Table format) (window : Window) : Option Window :=
   window.stepBy (row table)
 
-def Window.stepFast (table : Table) (window : Window) : Option Window :=
+def Window.stepFast (table : Table format) (window : Window) : Option Window :=
   window.stepBy (rowFast table)
 
-@[simp] theorem Window.stepFast_eq (table : Table) (w : Window) :
+@[simp] theorem Window.stepFast_eq (table : Table format) (w : Window) :
     w.stepFast table = w.step table := by
   simp only [Window.stepFast, Window.step, funext (fun q => funext (rowFast_eq table q))]
 
-theorem Window.step_extend {table : Table} {a b : Window}
+theorem Window.step_extend {table : Table format} {a b : Window}
     (result : a.step table = some b) (left right : Nat) :
     Turing.Machine.Offset.step table (a.extend left right) = some (b.extend left right) := by
   obtain ⟨q, l, r⟩ := a
@@ -73,7 +75,7 @@ theorem Window.step_extend {table : Table} {a b : Window}
         subst b
         simp [Window.extend, Turing.Machine.Offset.step, h, move, direction]
 
-theorem Window.run_extend {table : Table} {a b : Window} {n : Nat}
+theorem Window.run_extend {table : Table format} {a b : Window} {n : Nat}
     (result : Turing.PartialRun.advance (Window.step table) a n = some b) (left right : Nat) :
     Turing.PartialRun.advance (Turing.Machine.Offset.step table) (a.extend left right) n = some (b.extend left right) := by
   exact Turing.PartialRun.advance_preserves (fun window => window.extend left right)

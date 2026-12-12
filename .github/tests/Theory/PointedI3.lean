@@ -14,7 +14,7 @@ example : Turing.Logic.Membership.Closed pointedDCAxiom :=
   pointedDCAxiom_closed
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
-    zfPointedDCI3.Models (fun x y : V => x ∈ y) ↔
+    zfPointedDCI3.AssignmentValid (fun x y : V => x ∈ y) ↔
       Turing.Theory.ZF.Model (fun x y : V => x ∈ y) ∧
         Turing.SetTheory.Choice.PointedDC V ∧
         Turing.Logic.FirstOrder.Internal.HasI3 (fun x y : V => x ∈ y) :=

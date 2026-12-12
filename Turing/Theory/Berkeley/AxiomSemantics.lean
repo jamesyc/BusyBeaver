@@ -90,8 +90,8 @@ theorem eval_berkeleyAxiom :
 
 /-- The meaning of the added sentence is independent of the base theory. -/
 theorem Membership.models_withBerkeley_iff (base : Turing.Logic.Membership.Theory) (inhabited : Nonempty V) :
-    (Membership.withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta :=
-  Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base berkeleyAxiom E inhabited
+    (Membership.withBerkeley base).AssignmentValid E ↔ base.AssignmentValid E ∧ ∃ omega delta, IsBerkeley E omega delta :=
+  Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff_of_eval_iff base berkeleyAxiom E inhabited
     (fun _ => eval_berkeleyAxiom)
 
 end Turing.Theory.Berkeley

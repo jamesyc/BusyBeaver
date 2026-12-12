@@ -2,6 +2,7 @@ module
 public import Turing.Theory.I0.WitnessEvaluation
 public import Turing.Theory.I0.Seed
 public import Turing.SetTheory.Rank.FoundationRankMap
+public import Turing.SetTheory.Graphs.BoundedPreimage
 
 /-! The lower restriction generates the proper ultrapower. -/
 @[expose] public section
@@ -15,30 +16,11 @@ open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Rank
+open Turing.SetTheory Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Rank
 
 attribute [local irreducible] MapAt
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-noncomputable def boundedPreimage (D g a : V) : V :=
-  sep D (fun t => ∃ y ∈ a, (⟨t,y⟩ₖ : V) ∈ g) (by
-    refine ⟨“t. ∃ y ∈ &a, !(Rewriting.emb atDef) &g t y”, fun v => ?_⟩
-    simp [at_defines.iff, Function.comp_def, Matrix.comp_vecCons', Matrix.vec_single_eq_const])
-
-theorem mem_boundedPreimage (D g a t : V) :
-    t ∈ boundedPreimage D g a ↔ t ∈ D ∧ ∃ y ∈ a, (⟨t,y⟩ₖ : V) ∈ g := mem_sep_iff
-
-def preimageDef : SetTheorySemisentence 4 :=
-  “p d g a. ∀ t, t ∈ p ↔ (t ∈ d ∧ ∃ y ∈ a, !atDef g t y)”
-
-theorem preimage_defines :
-    DefinedFunction (fun v : Fin 3 → V => boundedPreimage (v 0) (v 1) (v 2)) preimageDef := by
-  refine .mk fun v => ?_
-  change preimageDef.Evalb v ↔ v 0 = boundedPreimage (v 1) (v 2) (v 3)
-  rw [mem_ext_iff]
-  simp [preimageDef, at_defines.iff, mem_boundedPreimage,
-    Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
-
 attribute [local irreducible] boundedPreimage Witness.classMap
 
 variable {height κ lower X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -47,11 +29,11 @@ local notation "W" => ConstructiblePoint X
 local notation "C" => basePoint X
 
 private def preimageGraphDef : SetTheorySemisentence 4 :=
-  “c d a g. ∀ t ∈ c, ∃ p, !preimageDef p d t a ∧ !atDef g t p”
+  “c d a g. ∀ t ∈ c, ∃ p, !boundedPreimageDef p d t a ∧ !atDef g t p”
 
 private theorem preimage_graph_read (c D a g : W) :
     preimageGraphDef.Evalb ![c,D,a,g] ↔ ∀ t ∈ c, (⟨t, boundedPreimage D t a⟩ₖ : W) ∈ g := by
-  simp [preimageGraphDef, preimage_defines.iff, at_defines.iff,
+  simp [preimageGraphDef, boundedPreimage_defines.iff, at_defines.iff,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
@@ -123,12 +105,12 @@ theorem Witness.proper_seed_represents_carrier (w : Witness height κ lower X U 
   let D := ⋃ˢ (C : W)
   let F (t : W) := boundedPreimage D t a
   have defined : ℒₛₑₜ-function₁[W] F := by
-    let : ℒₛₑₜ-function₃[W] boundedPreimage := preimage_defines.to_definable
+    let : ℒₛₑₜ-function₃[W] boundedPreimage := boundedPreimage_defines.to_definable
     exact DefinableFunction₃.comp (F := boundedPreimage) (DefinableFunction.const D)
       (DefinableFunction.projection 0) (DefinableFunction.const a)
   have within (t : W) : F t ∈ (C : W) := by
     have sub : (F t).val ⊆ D.val :=
-      (TransitiveClass.subset_iff (F t) D).mp (fun z hz => ((mem_boundedPreimage D t a z).mp hz).1)
+      (TransitiveClass.subset_iff (F t) D).mp (fun _ hz => (mem_boundedPreimage.mp hz).1)
     have subset : (F t).val ⊆ lower :=
       Eq.mp (congrArg (fun d : V => (F t).val ⊆ d) w.lowerPoint_val) sub
     have inside : (F t).val ∈ ℘ lower := mem_power_iff.mpr subset

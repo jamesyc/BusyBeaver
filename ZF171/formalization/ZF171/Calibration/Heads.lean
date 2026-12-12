@@ -1,14 +1,14 @@
 module
 public import ZF171.Calibration.Decoding
 public import ZF171.Internal.CompactLine
-import all Cryptids.Semantics.PA.Zf173.InternalCGB2Compile
 
 /-! Each old axiom head compiles to a proof of the decoded formula. The
 fixed scratch-variable bound is common to all lines in the input trace. -/
 @[expose] public section
 namespace ZF171.Calibration.Decoding
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173 Turing.Calculus.SevenHead.Generic
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal Turing.Calculus.SevenHead.Generic
 variable {M : Type} [PAStructure M] [PAModel M] {V : Type} {ops : Codes V}
 variable (D : Decoding M V ops)
 local notation "N" => PAM M

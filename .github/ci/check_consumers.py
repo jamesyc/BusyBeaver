@@ -11,9 +11,13 @@ import tempfile
 from library_graph import closure, graph, imports
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC_GROUPS = ("minimal", "library")
+PUBLIC_GROUPS = ("minimal", "library", "host")
 CASES = {
     "minimal": [("run", "Machine/PartialRun.lean"), ("membership", "Logic/Membership.lean"),
+             ("scoped-formula", "Logic/ScopedFormula.lean"),
+             ("sentence-theory", "Logic/SentenceTheory.lean"),
+             ("class-embedding", "SetTheory/ClassGraphEmbedding.lean"),
+             ("forcing-language", "SetTheory/ForcingTranslation.lean"),
              ("finite-prefix", "Calculus/FiniteBeforeAX.lean"),
              ("counter-expressions", "Calculus/CounterExpressions.lean"),
              ("expanded-names", "Logic/ExpandedNames.lean"),
@@ -26,6 +30,11 @@ CASES = {
                 ("generic-compiler", "Search/GenericCompiler.lean"),
                 ("weak-laws", "Arithmetic/ArithmeticLaws.lean"),
                 ("weak-transport", "Arithmetic/WeakArithmeticTransport.lean"),
+                ("weak-model-assembly", "Arithmetic/WeakModelAssembly.lean"),
+                ("guarded-universes", "Arithmetic/GuardedUniverses.lean"),
+                ("membership-interpretation", "FirstOrder/MembershipInterpretation.lean"),
+                ("bounded-preimage", "SetTheory/BoundedPreimage.lean"),
+                ("i0-class-graph", "SetTheory/I0ClassGraph.lean"),
                 ("finite-symbols", "Logic/FiniteSymbolData.lean"),
                 ("finite-definability", "Logic/FiniteDefinability.lean"),
                 ("gate-validity", "Calculus/GenericGateValidity.lean"),
@@ -44,7 +53,7 @@ CASES = {
                 ("calibration-theory", "Theory/CalibrationTheory.lean"),
                 ("i3", "Theory/I3Extension.lean"), ("berkeley", "Theory/BerkeleyExtension.lean"),
                 ("i0", "Theory/I0Extension.lean")],
-    "bridge": [("bridge", "Bridge/CryptidsRegister.lean")],
+    "host": [("host-dependencies", "Integration/HostDependencies.lean")],
 }
 
 
@@ -52,7 +61,7 @@ PACKAGE_PATHS = """
 script packagePaths do
   let workspace ← getWorkspace
   let mut paths := #[]
-  for name in [`Consumer, `Turing, `TuringCryptids] do
+  for name in [`Consumer, `Turing, `Foundation, `mathlib] do
     if let some pkg := workspace.findPackageByName? name then
       paths := paths.push #[name.toString, pkg.dir.toString, pkg.leanLibDir.toString]
   IO.println (Lean.toJson paths).compress
@@ -76,8 +85,6 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     packages = {package: (Path(directory), Path(build))
                 for package, directory, build in json.loads(result)}
     required = {"Consumer", "Turing"}
-    if group == "bridge":
-        required.add("TuringCryptids")
     if missing := required - packages.keys():
         raise RuntimeError(f"{group}/{name}: Lake workspace missing packages {sorted(missing)}")
     for package in required:
@@ -88,22 +95,19 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     if not (packages["Consumer"][1] / "Consumer.olean").is_file():
         raise RuntimeError(f"{group}/{name}: missing compiled consumer")
     library, build = packages["Turing"]
+    if group == "host":
+        if not {"Foundation", "mathlib"} <= packages.keys():
+            raise RuntimeError(f"{group}/{name}: missing host-declared providers")
+        if packages["Foundation"][0].resolve() != (library / "Vendor").resolve():
+            raise RuntimeError(f"{group}/{name}: Foundation was not resolved to the host-selected snapshot")
     if edges is None:
         edges = graph(library)
         if not edges:
             raise RuntimeError(f"{group}/{name}: no Turing source modules under {library}")
-        if group == "bridge":
-            bridge, _ = packages["TuringCryptids"]
-            bridge_edges = {".".join(path.relative_to(bridge).with_suffix("").parts):
-                            set(imports(path.read_text()))
-                            for path in (bridge / "TuringCryptids").rglob("*.lean")}
-            if not bridge_edges:
-                raise RuntimeError(f"{group}/{name}: no bridge source modules under {bridge}")
-            edges.update(bridge_edges)
     core_modules = expected_modules(edges, source, group == "minimal")
     for module in closure(edges, imports(source.read_text())):
         package = module.split(".")[0]
-        if package in {"Turing", "TuringCryptids"} and (
+        if package == "Turing" and (
             module not in edges or package not in packages or
             not packages[package][1].joinpath(*module.split(".")).with_suffix(".olean").is_file()
         ):
@@ -119,25 +123,28 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     return edges
 
 
-def check_group(work, cases, bridge, dependency_cache, git_ref, git_url):
-    package_name = "TuringCryptids" if bridge else "Turing"
-    subdir = "Vendor/CryptidsPort/Bridge" if bridge else "."
+def check_group(work, cases, dependency_cache, git_ref, git_url):
     library = work / "library"
     edges = None
     if not git_ref:
-        mode = "--bridge" if bridge else "--library"
-        subprocess.run(["bash", str(ROOT / "Turing/export.sh"), mode, str(library)], check=True)
+        subprocess.run(["bash", str(ROOT / "Turing/export.sh"), "--library", str(library)], check=True)
     for kind, name, fixture in cases:
         consumer = work / name
         consumer.mkdir()
         shutil.copyfile(ROOT / "lean-toolchain", consumer / "lean-toolchain")
         if git_ref:
             url = git_url or "https://github.com/jamesyc/Turing.git"
-            requirement = f'require {package_name} from git {json.dumps(url)} @ "{git_ref}"'
-            if subdir != ".":
-                requirement += f' / "{subdir}"'
+            requirement = f'require Turing from git {json.dumps(url)} @ "{git_ref}"'
         else:
-            requirement = f'require {package_name} from "../library/{subdir}"'
+            requirement = 'require Turing from "../library"'
+        if kind == "host":
+            if git_ref:
+                raise ValueError("Host-provider integration uses the local exported snapshot; omit --git-ref")
+            manifest = json.loads((ROOT / "lake-manifest.json").read_text())
+            mathlib = next(package for package in manifest["packages"] if package["name"] == "mathlib")
+            requirement = (f'require Foundation from "../library/Vendor"\n'
+                           f'require mathlib from git {json.dumps(mathlib["url"])} @ {json.dumps(mathlib["rev"])}\n'
+                           + requirement)
         (consumer / "lakefile.lean").write_text(
             f'module\nimport Lake\nopen Lean Lake DSL\npackage Consumer\n'
             f'{requirement}\nlean_lib Consumer\n{PACKAGE_PATHS}')
@@ -153,9 +160,7 @@ def check_group(work, cases, bridge, dependency_cache, git_ref, git_url):
         if not git_ref:
             # Dependencies may retain builds from this exported source, but each
             # case starts without any compiled Turing component.
-            shutil.rmtree(library / subdir / ".lake/build", ignore_errors=True)
-            if bridge:
-                shutil.rmtree(library / ".lake/build", ignore_errors=True)
+            shutil.rmtree(library / ".lake/build", ignore_errors=True)
         env = os.environ.copy()
         env.pop("LEAN_PATH", None)
         env.pop("LEAN_SRC_PATH", None)
@@ -167,7 +172,7 @@ def check_group(work, cases, bridge, dependency_cache, git_ref, git_url):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dependency-cache", type=Path)
-    parser.add_argument("--group", choices=["minimal", "library", "bridge", "public"], default="public")
+    parser.add_argument("--group", choices=[*PUBLIC_GROUPS, "public"], default="public")
     parser.add_argument("--git-url", help="URL for the tested Git checkout (defaults to the published repository)")
     parser.add_argument("--git-ref", help="test the documented Git requirement at an immutable commit")
     parser.add_argument("--case", action="append", dest="cases",
@@ -179,7 +184,11 @@ if __name__ == "__main__":
         parser.error("--git-ref must be a full commit SHA")
     if args.git_url and not args.git_ref:
         parser.error("--git-url requires --git-ref")
+    if args.git_ref and (args.group == "host" or "host-dependencies" in (args.cases or ())):
+        parser.error("host integration uses a local exported snapshot; omit --git-ref")
     groups = PUBLIC_GROUPS if args.group == "public" else (args.group,)
+    if args.git_ref:
+        groups = tuple(group for group in groups if group != "host")
     cases = [(kind, name, fixture) for kind in groups for name, fixture in CASES[kind]
              if not args.cases or name in args.cases]
     unknown = set(args.cases or ()) - {name for _, name, _ in cases}
@@ -189,4 +198,4 @@ if __name__ == "__main__":
     if temp_root.is_relative_to(ROOT):
         temp_root = ROOT.parent
     with tempfile.TemporaryDirectory(prefix="turing-consumers-", dir=temp_root) as tmp:
-        check_group(Path(tmp), cases, args.group == "bridge", args.dependency_cache, args.git_ref, args.git_url)
+        check_group(Path(tmp), cases, args.dependency_cache, args.git_ref, args.git_url)

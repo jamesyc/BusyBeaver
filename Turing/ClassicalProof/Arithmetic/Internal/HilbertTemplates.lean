@@ -120,6 +120,7 @@ theorem cProof_cA4f (a d h : PAM M) (had : a ≠ d) (hah : a ≠ h) :
     cProof_cT a (cIA (PAM M) (cMA (PAM M) h a) (cMA (PAM M) d a)) (pmA_cI (pmA_cM _ _) (pmA_cM _ _))
   exact cProof_cComp hsub hT
 
+
 /-! ### 4.7 Membership-style view: `cMtA p q := ¬M'(q, p)` (`p ∈ q`) -/
 
 /-- Positive membership `p ∈ q` as the code `¬M'(q, p)`. -/
@@ -240,6 +241,7 @@ theorem tA_GB2 (φ d h : PAM M) (hd : φ ≠ d) (hh : φ ≠ h) :
       (cProofLP_mp (cProofLP_of_proof (tA_HB_to_tB φ d)) (cProofLP_mem (List.Mem.tail _
         (List.Mem.head _))))
   exact cProof_cComp hcore (cProof_cHull φ h d hh hd)
+
 
 /-! ### 4.9 Template derivations: `P → ∀d(¬φ → d ∉ a)`, antimonotone renaming, quantifier-free
 elimination -/
@@ -443,6 +445,7 @@ theorem tA_qf_elim_core (w u Aw Bw Au Bu φ hh : PAM M)
   refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
   exact cProofLP_mp (cProofLP_of_proof (cProof_cDne Bu)) (cProofLP_imp_intro hbot)
 
+
 /-- Padded quantifier-free elimination `∀w(Aw → Bw) → (Au → Bu)` for pure atoms `Aw, Bw, Au, Bu`
 with all variables `< N`, given the two transports under `¬E`. -/
 theorem tA_qf_elim (w u Aw Bw Au Bu N : PAM M)
@@ -562,6 +565,7 @@ theorem tA_exFwd (w h d : PAM M) (hwh : w ≠ h) (hwd : w ≠ d) :
     cProof_cComp (cProof_cDne _) (tA_A34Qraw w d h hwd hwh)
   exact cProof_cComp (cProof_cRM d _ _ h1) (cProof_axA2 h d)
 
+
 /-- Template `FwdM_A3_fwd(w, h, d, u)`: `Fwd(w,h,d) → (u ∈ h → u ∈ d)` (`h, d, u` distinct, `w ∉ {h,
 d}`). -/
 theorem tA_Fwd_A3f (w h d u : PAM M) (_hhd : h ≠ d) (hhu : h ≠ u) (hdu : d ≠ u) (hwh : w ≠
@@ -613,6 +617,7 @@ theorem tA_Fwd_A4f (w h d u : PAM M) (_hhd : h ≠ d) (hhu : h ≠ u) (hdu : d �
       cUsesVarA_cMtA_false (ne_of_fresh (fr4_4 w u h d) hv) (ne_of_fresh (fr4_1 w u h d) hv),
       cUsesVarA_cMtA_false (ne_of_fresh (fr4_3 w u h d) hv) (ne_of_fresh (fr4_2 w u h d) hv),
       cUsesVarA_cMtA_false (ne_of_fresh (fr4_4 w u h d) hv) (ne_of_fresh (fr4_2 w u h d) hv)⟩
+
 
 /-- Template `prove_FwdM_rev` core: `Fwd(w,x,y) → (My → Mx)` from the transport `¬E(y,x) → (My →
 Mx)`,
@@ -823,6 +828,7 @@ theorem tA_b7 (w y x u : PAM M) (hyx : y ≠ x) (huy : u ≠ y) (hux : u ≠ x)
   cProof_cComp (cProof_cRM x _ _ (cProof_cNegCongr (tA_Fwd_to_EqM w y x u hyx huy hux hwy hwx hwu)))
     (tA_exFwd w y x hwy hwx)
 
+
 /-! ### 4.12 Quantifier-free instantiation for single `cMtA`-holes and `cEqMuA` theory -/
 
 /-- `∀w(w ∈ p → w ∈ q) → (u ∈ p → u ∈ q)` for `p, q ∉ {w, u}`. -/
@@ -1016,6 +1022,7 @@ theorem tA_ui_eq (x y u w Px Py : PAM M) (hxy : x ≠ y) (hux : u ≠ x) (huy : 
       h1
   exact cProofLP_mp (cProofLP_of_proof (tA_b7 w y x u (Ne.symm hxy) huy hux hwy hwx hwu)) h3
 
+
 /-! ### 4.14 Diagonal-safe membership `cMemWA w u a b := ∃w(w ≡_u a ∧ w ∈ b)` -/
 
 /-- `cMemWA w u a b := ¬∀w(cEqMuA u w a → M'(b, w))`. -/
@@ -1201,6 +1208,69 @@ theorem tA_memW_cong_t (w u x y s : PAM M) (hwu : w ≠ u) (hwx : w ≠ x) (hwy 
       (cIA (PAM M) (cEqMuA u w s) (cMA (PAM M) x w)))) (cProofLP_head _ _)) (cProofLP_tail
         (cProofLP_tail hq))
   exact cProofLP_mp (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))) hqx
+
+/-- `mem(d, c) → d ∈ c` (plain atom `cMtA d c = ¬M'(c, d)`) for `d ≠ c`. -/
+theorem tA_memW_to_mt (w u d c : PAM M) (hdc : d ≠ c) (hwu : w ≠ u) (hwd : w ≠ d) (hwc : w ≠ c)
+    (hud : u ≠ d) (_huc : u ≠ c) :
+    CProofA (PAM M) (cIA (PAM M) (cMemWA w u d c) (cMtA d c)) := by
+  -- M'(c,d) → ∀w(w ≡ d → M'(c,w))
+  have hb :
+    CProofA (PAM M) (cIA (PAM M) (cMA (PAM M) c d) (cIA (PAM M) (cEqMuA u w d)
+    (cMA (PAM M) c w))) := by
+    refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+    exact cProofLP_mp (cProofLP_mp (cProofLP_of_proof (cProof_cContraN (cMA (PAM M) c w)
+      (cMA (PAM M) c d)))
+      (cProofLP_mp (cProofLP_of_proof (tA_eqm_LF u w d c (Ne.symm hwu) hud (Ne.symm hwc)
+        (Ne.symm hdc)))
+        (cProofLP_head _ _))) (cProofLP_mem (List.Mem.tail _ (List.Mem.head _)))
+  have hvac : ∀ e ∈ [cMA (PAM M) c d], CProofA (PAM M) (cIA (PAM M) e (cQA (PAM M) w e)) := by
+    intro e he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    subst he
+    exact cProof_cVacQuant w _ (pmA_cM c d) (uvA_cM hwc hwd)
+  have hq :
+    CProofA (PAM M) (cIA (PAM M) (cMA (PAM M) c d) (cQA (PAM M) w (cIA (PAM M) (cEqMuA u w d)
+    (cMA (PAM M) c w)))) :=
+    cProofLP_imp_intro (cProofLP_gen_vac w hvac (cProofLP_imp_elim (L := []) hb))
+  -- contrapose: ¬Q_w(...) → ¬M'(c,d)
+  exact cProof_cNegCongr hq
+
+/-- `d ∈ c → mem(d, c)` for `d ≠ c` (uses `cEqMuA`-existence). -/
+theorem tA_mt_to_memW (w u d c : PAM M) (hdc : d ≠ c) (hwu : w ≠ u) (hwd : w ≠ d) (hwc : w ≠ c)
+    (hud : u ≠ d) (_huc : u ≠ c) :
+    CProofA (PAM M) (cIA (PAM M) (cMtA d c) (cMemWA w u d c)) := by
+  let w0 := max (max w u) (max d c) + 1
+  -- (w ≡ d → M'(c,w)) → (¬M'(c,d) → ¬(d ≡ w))
+  have hb :
+    CProofA (PAM M) (cIA (PAM M) (cIA (PAM M) (cEqMuA u w d) (cMA (PAM M) c w)) (cIA (PAM M)
+    (cMtA d c) (cIA (PAM M) (cEqMuA u d w) (cFA (PAM M))))) := by
+    refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro (cProofLP_imp_intro ?_))
+    -- context [d ≡ w, ¬M'(c,d), (w ≡ d → M'(c,w))]
+    have hwd' : CProofLP [cEqMuA u d w, cMtA d c,
+      cIA (PAM M) (cEqMuA u w d) (cMA (PAM M) c w)] (cEqMuA u w d) :=
+      cProofLP_mp (cProofLP_of_proof (tA_eqm_symm u d w)) (cProofLP_head _ _)
+    have hmw :=
+      cProofLP_mp (cProofLP_mem (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hwd'
+    have hnmw : CProofLP [cEqMuA u d w, cMtA d c,
+      cIA (PAM M) (cEqMuA u w d) (cMA (PAM M) c w)] (cMtA w c) :=
+      cProofLP_mp (cProofLP_mp (cProofLP_of_proof (tA_eqm_LF u d w c hud (Ne.symm hwu) (Ne.symm hdc)
+        (Ne.symm hwc))) (cProofLP_head _ _)) (cProofLP_mem (List.Mem.tail _ (List.Mem.head _)))
+    exact cProofLP_mp hnmw hmw
+  have hvn : CProofA (PAM M) (cIA (PAM M) (cMtA d c) (cQA (PAM M) w (cMtA d c))) :=
+    cProof_cVacQuant w _ (cPureMemA_cMtA d c) (cUsesVarA_cMtA_false hwd hwc)
+  refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  -- context [Q_w(w ≡ d → M'(c,w)), d ∈ c]
+  have h1 : CProofLP [cQA (PAM M) w (cIA (PAM M) (cEqMuA u w d) (cMA (PAM M) c w)),
+    cMtA d c] (cQA (PAM M) w (cIA (PAM M) (cMtA d c) (cIA (PAM M) (cEqMuA u d w) (cFA (PAM M))))) :=
+    cProofLP_mp (cProofLP_of_proof (cProof_cRM w _ _ hb)) (cProofLP_head _ _)
+  have h2 : CProofLP [cQA (PAM M) w (cIA (PAM M) (cEqMuA u w d) (cMA (PAM M) c w)),
+    cMtA d c] (cQA (PAM M) w (cMtA d c)) :=
+    cProofLP_mp (cProofLP_of_proof hvn) (cProofLP_mem (List.Mem.tail _ (List.Mem.head _)))
+  have h3 :=
+    cProofLP_mp (cProofLP_mp (cProofLP_of_proof (cProof_cAxA1 (cMtA d c) w (cIA (PAM M)
+    (cEqMuA u d w) (cFA (PAM M))))) h2) h1
+  exact cProofLP_mp (cProofLP_of_proof (tA_b7 w0 d w u (Ne.symm hwd) hud (Ne.symm hwu)
+    (ne_of_gt (fr4_3 w u d c)) (ne_of_gt (fr4_1 w u d c)) (ne_of_gt (fr4_2 w u d c)))) h3
 
 end Templates
 

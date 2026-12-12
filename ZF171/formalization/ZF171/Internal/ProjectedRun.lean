@@ -8,7 +8,7 @@ used by the set-language halting sentence. -/
 @[expose] public section
 
 namespace ZF171.Internal
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Machine.Binary.Terminal Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
 variable (A : Type) [L_arith.Structure A]
@@ -41,7 +41,7 @@ private theorem unoffset {q : Nat} {x : A} (hx : x = ofNatA A (q+1)) :
 private theorem div_split (x : A) : ∃ b : Bool,
     modA A x (ofNatA A 2) = ofNatA A (if b then 1 else 0) ∧
     StackCons A b (divA A x (ofNatA A 2)) x := by
-  have htwo : ofNatA A 2 ≠ zeroA A := pa_succ_ne_zero hPA _
+  have htwo : ofNatA A 2 ≠ zeroA A := (basicLaws_of_model hPA).succ_ne_zero _
   obtain ⟨n,hn,hv⟩ := pa_lt_ofNat_cases hPA (pa_mod_lt hPA x _ htwo)
   have eqn := pa_div_add_mod hPA x _ htwo
   rw [pa_add_comm hPA, hv] at eqn
@@ -67,26 +67,26 @@ theorem projected_transition {z z' : A} (h : ArithStepA A candidate z z')
     | none =>
       cases d <;> simp only at hs <;> rw [hs, fstPair hPA] at continues <;> exact (continues rfl).elim
     | some next =>
-      let a : Action (Fin 171) := ⟨w,match d with | .L=>.left | .R=>.right,next⟩
+      let a : Action (Fin 171) := ⟨w,match d with | .left=>.left | .right=>.right,next⟩
       have ht : table q b = some a := by rw [table_eq_port,htr]; cases d <;> rfl
       refine ⟨q,b,a,ht,unoffset hPA hq,?_,shiftedRight A z,?_,?_⟩
       · cases d <;> simp only at hs <;> rw [hs,projectedState,fstPair hPA] <;> exact unoffset hPA rfl
       · change bitStack A (scannedCode A z) _ = bitStack A _ _
         rw [show scannedCode A z = _ from hb]
       · cases d with
-        | L =>
+        | left =>
           rw [hs]
           simp only [a,projectedLeft,projectedRight,scannedCode,shiftedRight,
             sndPair hPA,fstPair hPA]
           obtain ⟨bit,hbit,hleft⟩ := div_split hPA (projectedLeft A z)
           exact ⟨bit,_,hleft,rfl,congrArg (fun x => bitStack A x _) hbit⟩
-        | R =>
+        | right =>
           rw [hs]
           simp only [a,projectedLeft,projectedRight,scannedCode,shiftedRight,
             sndPair hPA,fstPair hPA]
           refine ⟨rfl,?_⟩
           let x := shiftedRight A z
-          have hsplit := pa_div_add_mod hPA x (ofNatA A 2) (pa_succ_ne_zero hPA _)
+          have hsplit := pa_div_add_mod hPA x (ofNatA A 2) ((basicLaws_of_model hPA).succ_ne_zero _)
           rw [pa_add_comm hPA] at hsplit
           exact hsplit.symm
 
@@ -126,12 +126,12 @@ theorem numeric_run_of_sigma1 (h : A ⊨ sigma1Halts candidate) :
     exact unoffset (q := 0) hPA rfl
   · rw [hi,projectedLeft,initZConfigA,sndPair hPA,fstPair hPA]
   · simp only [hi,projectedRight,bitStack,scannedCode,shiftedRight,initZConfigA,
-      sndPair hPA,fstPair hPA,pa_mul_zero hPA,pa_add_zero hPA]
+      sndPair hPA,fstPair hPA,(basicLaws_of_model hPA).mul_zero,(basicLaws_of_model hPA).add_zero]
   · intro i hlt
     have hi' := ((pa_lt_iff_le_and_ne hPA).mp hlt).1
     have hsi : leA A (succA A i) k := by
       obtain ⟨d,hd⟩ := hlt
-      exact ⟨d, by rw [pa_succ_add hPA, ← pa_add_succ hPA, hd]⟩
+      exact ⟨d, by rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ, hd]⟩
     exact projected_transition hPA (hs i hlt) (act i hi') (act _ hsi)
   · exact unoffset (q := 120) hPA hq
   · exact ⟨_,congrArg (fun x => bitStack A x _) hb⟩

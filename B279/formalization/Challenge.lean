@@ -108,7 +108,7 @@ namespace Theory
 def Derives (T : Theory) (p : Formula) : Prop :=
   ∃ Γ : Context, (∀ q ∈ Γ, T q) ∧ ND (.seq Γ p)
 def Consistent (T : Theory) : Prop := ¬T.Derives .bot
-def Models {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
+def AssignmentValid {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
   ∀ p, T p → ∀ s : Nat → V, eval E p s
 end Theory
 end Turing.Logic.Membership
@@ -742,7 +742,7 @@ open Turing.Logic.Membership
 def Axiom : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.zfBerkeley
 def Provable (p : Formula) : Prop := Axiom.Derives p
 def Consistent : Prop := Axiom.Consistent
-def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.Models mem
+def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.AssignmentValid mem
 end Berkeley_279.Theory
 end
 

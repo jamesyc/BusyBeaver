@@ -101,8 +101,10 @@ private def contract (mod : Name) (env : Environment) : CoreM Json := do
         throwError "{mod}: {info.name} uses forbidden axioms {unexpected}"
       let privateDependencies := info.type.getUsedConstants.filter fun name =>
         name.toString.startsWith "_private."
+      let readableType ← (Meta.ppExpr info.type).run'
       declarations := declarations.push <| Json.mkObj [
         ("name", .str info.name.toString),
+        ("type_text", .str readableType.pretty),
         ("kind", .str (declarationKind info)),
         ("unsafe", toJson info.isUnsafe), ("partial", toJson info.isPartial),
         ("exposed_body", toJson (env.hasExposedBody info.name)),

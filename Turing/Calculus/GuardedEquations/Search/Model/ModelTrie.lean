@@ -201,7 +201,7 @@ theorem coded_choose_total (keys : List (Option Instruction)) (branches : Option
 
 theorem coded_trie_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (fuel : Nat) (table : List (List Instruction))
     (s : (Store M (Fin count))) (ready : Scratch s)
-    (covers : ∀ row ∈ table, row.length ≤ fuel) :
+    (covers : ∀ row ∈ table, row.length < fuel) :
     CodedTrieOutcome (trie fuel table covers) s := by
   induction fuel generalizing table s with
   | zero => exact ⟨s,.nil _,CodedFront.refl s ready⟩

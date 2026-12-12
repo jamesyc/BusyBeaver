@@ -4,7 +4,7 @@ import Turing.Calculus.RelationEquations.Guarded.Dictionary.Derivation
 set_option warningAsError true in
 assert_not_imported Turing.Theory.I3.GuardedConsistency Turing.Calculus.RelationEquations.Guarded.Ground
 
-open Turing.Rewriting Turing.Equational Turing.Calculus.RelationEquations.Guarded
+open Turing.Rewriting Turing.Calculus.RelationEquations.Guarded
 open Turing.Calculus.RelationEquations.Guarded.Templates
 
 private def rule : Equation := (.constant 7, .capture 3)

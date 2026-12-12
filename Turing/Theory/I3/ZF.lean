@@ -16,6 +16,6 @@ abbrev ZFI3Provable := Turing.Logic.Membership.Theory.Derives ZFI3Axiom
 abbrev ZFI3Consistent := Turing.Logic.Membership.Theory.Consistent ZFI3Axiom
 
 def ZFI3Model {V : Type u} (E : V → V → Prop) : Prop :=
-  ZFI3Axiom.Models E
+  ZFI3Axiom.AssignmentValid E
 
 end Turing.Theory.I3

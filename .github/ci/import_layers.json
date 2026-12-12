@@ -8,6 +8,63 @@
   ],
   "rules": [
     {
+      "name": "Shared arithmetic operation laws stay backend independent",
+      "from": ["Turing.Arithmetic.OperationLaws"],
+      "forbid": ["Foundation*", "Mathlib*", "Turing.ClassicalProof.*", "Turing.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "Generic interpretation and local-algebra owners do not acquire named model adapters",
+      "from": [
+        "Turing.Calculus.RelationEquations.LocalRelationAlgebra",
+        "Turing.SetTheory.Classes.ClassFormulaInterpretation",
+        "Turing.SetTheory.Forcing.ForcingTranslation",
+        "Turing.SetTheory.Forcing.Language",
+        "Turing.FirstOrder.MembershipInterpretation"
+      ],
+      "forbid": [
+        "Turing.Theory.*",
+        "Turing.Arithmetic.OmegaZFC",
+        "Turing.SetTheory.ExpandedZFC*",
+        "Turing.SetTheory.Forcing.ZFC",
+        "Turing.SetTheory.Classes.ZFCFormulaInterpretation"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Forcing descriptors and translation do not require a Choice context",
+      "from": [
+        "Turing.Logic.ExpandedFragment",
+        "Turing.SetTheory.Forcing.Language",
+        "Turing.SetTheory.Forcing.ForcingTranslation"
+      ],
+      "forbid": [
+        "Turing.SetTheory.Forcing.ClassForcing",
+        "Turing.SetTheory.Forcing.ForcingTruth",
+        "Turing.SetTheory.Choice.*",
+        "Turing.SetTheory.Square.ContextWithChoice",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Class formula interpretation is independent of forcing",
+      "from": ["Turing.SetTheory.Classes.ClassFormulaInterpretation"],
+      "forbid": ["Turing.SetTheory.Forcing.*"],
+      "transitive": true
+    },
+    {
+      "name": "Weak model assembly does not acquire full PA coding",
+      "from": ["Turing.ClassicalProof.Arithmetic.ModelTheory"],
+      "forbid": [
+        "Turing.ClassicalProof.Arithmetic.Models",
+        "Turing.ClassicalProof.Arithmetic.Internal*",
+        "Turing.Arithmetic.Model.PA.*",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
       "name": "Generic execution, syntax, encoding and compiler components do not depend on named theories",
       "from": [
         "Turing.Machine*",

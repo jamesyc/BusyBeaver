@@ -10,7 +10,8 @@ whenever arithmetic is interpreted in the model's own von Neumann naturals. -/
 @[expose] public section
 
 namespace ZF171.Logic.OmegaPresentation
-open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+open Turing.Arithmetic.Model.BinaryHistory
 open ZF171.Internal ZF171.Verification
 open Turing.SetTheory.Arithmetic Turing.Theory.ZF
 
@@ -82,7 +83,7 @@ theorem internalHalts_of_sigma1 (hPA : A ⊨ PA) (M : Model E) (h : A ⊨ sigma1
     obtain ⟨i,rfl,hi⟩ := (I.members _ _).mp hx
     have his : leA A (succA A i) k := by
       obtain ⟨d,hd⟩ := hi
-      exact ⟨d, by rw [pa_succ_add hPA,← pa_add_succ hPA,hd]⟩
+      exact ⟨d, by rw [pa_succ_add hPA,← (basicLaws_of_model hPA).add_succ,hd]⟩
     refine ⟨I.val (succA A i),(I.succ _ _).mpr rfl,
       (I.members _ _).mpr ⟨_,rfl,(pa_lt_succ_iff_le hPA).mpr his⟩,?_⟩
     simpa only [interpreted_val] using I.step_val (steps i hi)

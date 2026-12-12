@@ -17,13 +17,13 @@ open Turing.Logic.FirstOrder Turing.Logic.Membership
 variable {V : Type u} {E : V → V → Prop}
 
 theorem ZFCI3Model.zfc (h : ZFCI3Model E) : ZFCModel E :=
-  (Theory.models_adjoin_iff _ _ E).mp h |>.1
+  (Theory.assignmentValid_adjoin_iff _ _ E).mp h |>.1
 
 theorem ZFCI3Model.toZFI3 (h : ZFCI3Model E) : ZFI3Model E :=
-  (Theory.models_adjoin_iff _ _ E).mpr
-    ⟨h.zfc.zf, ((Theory.models_adjoin_iff _ _ E).mp h).2⟩
+  (Theory.assignmentValid_adjoin_iff _ _ E).mpr
+    ⟨h.zfc.zf, ((Theory.assignmentValid_adjoin_iff _ _ E).mp h).2⟩
 
 theorem ZFCI3Model.has_i3 (h : ZFCI3Model E) (env : Nat → V) : Internal.HasI3 E :=
-  UncheckedSetFormula.holds_i3.mp (((Theory.models_adjoin_iff _ _ E).mp h).2 env)
+  UncheckedSetFormula.holds_i3.mp (((Theory.assignmentValid_adjoin_iff _ _ E).mp h).2 env)
 
 end Turing.Theory.I3

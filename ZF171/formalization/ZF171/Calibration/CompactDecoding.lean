@@ -10,8 +10,9 @@ Foundation PA, including arithmetic structures with nonstandard elements. -/
 namespace ZF171.Calibration
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic ZF171.FFLArithmetic
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 open ZF171.FFLCompactCodes
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel V := FFLArithmetic.namedModel
@@ -37,7 +38,7 @@ private theorem imp_equiv (K a b : N) : NDProvA (ZFAxA (M := V)) 0
     rw [relKA_imp]
     exact ndProvA_iffI (ndProvA_impI (ndProvA_id _ _ _)) (ndProvA_impI (ndProvA_id _ _ _))
   · rw [CompactSyntax.decode_imp _ _ hc, relKA_imp]
-    exact ndProvA_iffRefl _ _
+    exact ndProvA_iffRefl _ _ _
 
 /-- The concrete, verified interpretation of all four old constructors. -/
 noncomputable def compactDecoding : Decoding V V ops where

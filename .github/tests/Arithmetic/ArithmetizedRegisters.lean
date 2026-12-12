@@ -3,7 +3,7 @@ import Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
 import Turing.RegisterMachine.Basic
 
 set_option warningAsError true in
-assert_not_imported Cryptids.Semantics.PA.Zf173.PAMBridge Cryptids.Zf173.Core.RMDefs
+assert_not_imported Turing.Theory.ZF.ORear.Internal.Refutation
 
 open FirstOrder Turing.ClassicalProof.Arithmetic Turing.Arithmetic.Model
 

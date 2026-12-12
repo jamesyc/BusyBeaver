@@ -1,14 +1,15 @@
 module
-public import Cryptids.Semantics.PA.Zf173.InternalStagesAndHull
-public import Cryptids.Semantics.PA.Zf173.InternalZFInterp
+public import Turing.Theory.ZF.ORear.Internal.StagesAndHull
+public import Turing.Theory.ZF.ORear.Internal.Interpretation
 
 /-! Compile the unpointed hull schema of the seven-head checker using the
 cumulative-stage hull theorem of the ZF173 formalization. All parameters,
 including the matrix syntax, are codes inside the given PA model. -/
 @[expose] public section
 namespace ZF171.Calibration.Hull
-open ConjectureMachines.Semantics.PA ConjectureMachines.Semantics.PA.PAM
-open ConjectureMachines.Semantics.PA.Zf173
+open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open Turing.ClassicalProof.Arithmetic.Internal
+open Turing.Theory.ZF.ORear.Internal
 
 variable {M : Type} [PAStructure M] [PAModel M]
 local notation "N" => PAM M
@@ -22,7 +23,7 @@ private theorem hyp₁ {Γ p q : N} : Der (fConsA p (fConsA q Γ)) q := lift₁ 
 private theorem hyp₂ {Γ p q r : N} : Der (fConsA p (fConsA q (fConsA r Γ))) r := lift₁ hyp₁
 
 private noncomputable abbrev EquivF (p q : N) := Der 0 (fIffA p q)
-private theorem reflF (p : N) : EquivF p p := ndProvA_iffRefl _ _
+private theorem reflF (p : N) : EquivF p p := ndProvA_iffRefl _ _ _
 private theorem quantCongr (K i : N) {p q : N} (e : EquivF p q) :
     EquivF (qall K i p) (qall K i q) :=
   ndProvA_allCongr (ctxFreshA_zero _) (ndProvA_impCongr (reflF _) e)

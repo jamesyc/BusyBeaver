@@ -11,7 +11,7 @@ namespace Turing.Logic.FirstOrder.Expanded.OmegaDomain
 
 open Turing.SquareRepresentation
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type u} {E G : V → V → Prop}
 variable {base : Prop} [GuardedArithmeticBase E base]
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
 

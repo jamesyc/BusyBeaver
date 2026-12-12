@@ -1,22 +1,21 @@
 module
 
 public import ZF171.Interpretation.NamedSemantics
-public import Cryptids.Semantics.Zf173.CGB2ToZFDecode
+public import Turing.Theory.ZF.ORear.ToZF.Decode
 
 /-! Correctness of the formula compiler on extensional membership structures. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation
 
-open ConjectureMachines.Zf173.Logic ConjectureMachines.Semantics.Zf173
+open Turing.ClassicalProof.Named Turing.Theory.ZF.ORear
 
 variable {V : Type u} (E : V → V → Prop)
 
 private theorem decode_and (s : Nat → V) (p q : Nat) :
     Holds E s (cgbDec (cAnd p q)) ↔ Holds E s (cgbDec p) ∧ Holds E s (cgbDec q) := by
   classical
-  simp only [cAnd, cgbDec_cI, cgbDec_cF, Holds]
-  tauto
+  simp [cAnd, cgbDec_cI, cgbDec_cF, Holds]
 
 private theorem decode_iff (s : Nat → V) (p q : Nat) :
     Holds E s (cgbDec (cIff p q)) ↔ (Holds E s (cgbDec p) ↔ Holds E s (cgbDec q)) := by
@@ -26,8 +25,7 @@ private theorem decode_iff (s : Nat → V) (p q : Nat) :
 private theorem decode_membership (s : Nat → V) (p q : Nat) :
     Holds E s (cgbDec (cMt p q)) ↔ E (s p) (s q) := by
   classical
-  simp only [cMt, cgbDec_cI, cgbDec_cM, cgbDec_cF, Holds]
-  tauto
+  simp [cMt, cgbDec_cI, cgbDec_cM, cgbDec_cF, Holds]
 
 variable (ext : ∀ x y : V, (∀ z, E z x ↔ E z y) → x = y)
 

@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Forcing.GenericOrder
+public import Turing.SetTheory.Forcing.ForcingTranslation
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -30,9 +31,15 @@ theorem GroundUnary.not {p : V → Prop} (first : N.GroundUnary p) : N.GroundUna
 def Compatible (N : SetContextWithChoice M V) (p q : V) : Prop :=
   ∃ r, N.Refines r p ∧ N.Refines r q
 
-namespace OrderForcingLanguage
+end Turing.SquareRepresentation.SetContextWithChoice
 
-variable (L : N.OrderForcingLanguage)
+namespace Turing.SetTheory.Forcing.Language
+
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
+open Turing.SquareRepresentation Turing.SquareRepresentation.SetContextWithChoice
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SetContextWithChoice M V}
+
+variable (L : Turing.SetTheory.Forcing.Language N.forcingSemantics)
 include L
 
 theorem force_unary (p : Fragment V) {n : Nat} (bounded : p.bound n) (values : Nat → V) :
@@ -92,11 +99,16 @@ theorem below_unary (p : V) : N.GroundUnary (fun q => N.Refines q p) :=
   ⟨L.strengthen (.variable 0) (.named p),L.strengthen_scope (Nat.zero_lt_succ _) trivial,fun env =>
     L.strengthen_eval _ _ env⟩
 
-end OrderForcingLanguage
+end Turing.SetTheory.Forcing.Language
+
+namespace Turing.SquareRepresentation.SetContextWithChoice
+
+open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SetContextWithChoice M V}
 
 namespace GenericOrder
 
-variable (G : GenericOrder N) (L : N.OrderForcingLanguage)
+variable (G : GenericOrder N) (L : Turing.SetTheory.Forcing.Language N.forcingSemantics)
 include L
 
 /-- Truth in the expanded language is witnessed by one condition of the

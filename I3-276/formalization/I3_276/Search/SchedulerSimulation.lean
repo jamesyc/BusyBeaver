@@ -55,7 +55,7 @@ theorem round_refines {c : Code} (placed : ∀ l, Layout c (program l) (labelPC 
   have entry : Path c (entryState s v) (stateOf (labelPC .context) loaded) := runs_refine e (placed .entry)
   have trace := Visits.refines placed ctx
   change Runs _ _ (if T.1 = 1 then .halt else .go .entry) _ at row
-  unfold Enumeration.next Turing.Search.Scheduler.next
+  unfold Enumeration.next Turing.Search.NatSentinelScheduler.next
   by_cases found : T.1 = 1
   · simp only [show (Enumeration.trial s.begin.pending s.begin.incumbent).1 = 1 from found, ↓reduceIte]
     rw [ite_eq_left found] at row

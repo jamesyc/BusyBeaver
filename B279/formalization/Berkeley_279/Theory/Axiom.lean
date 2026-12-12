@@ -15,7 +15,7 @@ def Provable (p : Formula) : Prop := Axiom.Derives p
 
 def Consistent : Prop := Axiom.Consistent
 
-def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.Models mem
+def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.AssignmentValid mem
 
 theorem model_is_ZF {V : Type} {mem : V → V → Prop} (h : Model mem) :
     Turing.Theory.ZF.Model mem := fun p hp => h p (Or.inl hp)

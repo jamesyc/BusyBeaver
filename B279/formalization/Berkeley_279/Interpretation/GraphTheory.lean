@@ -59,7 +59,7 @@ theorem consistent_of_model {V : Type} [SetStructure V] [Nonempty V]
   have graph := Interpretation.model_has_graphSentence model
   apply Turing.Logic.Membership.Theory.consistent_of_model (fun x y : V => x ∈ y)
     Axiom (inferInstance : Nonempty V)
-  exact (Turing.Logic.Membership.Theory.models_adjoin_iff Turing.Theory.ZF.Axiom sentence _).mpr
+  exact (Turing.Logic.Membership.Theory.assignmentValid_adjoin_iff Turing.Theory.ZF.Axiom sentence _).mpr
     ⟨zf, fun s => (eval_sentence _ s).mpr graph⟩
 
 end Berkeley_279.GraphTheory

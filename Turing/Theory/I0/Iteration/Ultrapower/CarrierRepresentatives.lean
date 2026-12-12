@@ -70,9 +70,9 @@ theorem preimageGraph_defines : ℒₛₑₜ-relation₄[V] IsPreimageGraph via 
     rw [← at_iff_mem_kpair]
     constructor
     · rintro ⟨y, members, edge⟩
-      have same : y = boundedPreimage W t b := mem_ext_iff.mpr fun x => (members x).trans mem_boundedPreimage.symm
+      have same : y = boundedPreimage W t b := mem_ext_iff.mpr fun x => (members x).trans mem_boundedPreimage_at.symm
       exact same ▸ edge
-    · exact fun edge => ⟨_, fun _ => mem_boundedPreimage, edge⟩
+    · exact fun edge => ⟨_, fun _ => mem_boundedPreimage_at, edge⟩
   simp [preimageGraphDef, IsPreimageGraph, at_defines.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, E, read]
 

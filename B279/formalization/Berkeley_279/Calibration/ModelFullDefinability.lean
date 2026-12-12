@@ -15,9 +15,9 @@ theorem at_fully_definable (pc : String) {n : Nat} (fields : Nat → (Fin n → 
   let vals (i : Nat) (v : Fin (n+1) → M) := value (fun j => fields j (v ·.succ)) (v 0) i
   have hv (i : Nat) : Language.DefinableFunction ℒₒᵣ (vals i) := by
     by_cases pad : i = 9
-    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte] using
+    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte] using
         (Language.DefinableFunction.projection (L := ℒₒᵣ) (M := M) (0 : Fin (n+1)))
-    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.Layout.values,layout,pad,↓reduceIte,Fin.cases_zero,Fin.cases_succ] using
+    · simpa only [vals,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,↓reduceIte,Fin.cases_zero,Fin.cases_succ] using
         ((defined i).retraction (Fin.cases 0 (fun j => j.succ.succ)))
   let c := frame pc 55 «variables»
   have rear := Turing.Machine.Tape.Model.word_fully_definable c.rear vals hv

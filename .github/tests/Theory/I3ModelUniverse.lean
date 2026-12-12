@@ -14,5 +14,5 @@ example (T : Theory) (M : Theory.Model.{u} T) : T.Consistent :=
   M.consistent
 
 example (T : Theory) (E : Type → Type → Prop) :
-    (Turing.Theory.I3.Membership.withI3 T).Models E ↔ T.Models E ∧ HasI3 E :=
+    (Turing.Theory.I3.Membership.withI3 T).AssignmentValid E ↔ T.AssignmentValid E ∧ HasI3 E :=
   Turing.Theory.I3.Membership.models_withI3_iff T ⟨Nat⟩
