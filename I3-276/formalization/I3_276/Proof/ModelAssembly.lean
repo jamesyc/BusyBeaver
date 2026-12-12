@@ -35,7 +35,7 @@ end Lexical
 assembly, with the halting goal fixed to the attached 276-state table. -/
 def ModelBackend (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : Prop :=
   ∃ R : Nat → M → Prop, Lexical.CodeMachine Search.sourceCode R
-    ((ArithmeticMachine.haltsDef machine).val.Evalb (![] : Fin 0 → M)) ∧
+    ((Arithmetic.Machine.haltsDef machine).val.Evalb (![] : Fin 0 → M)) ∧
     R Search.sourceCode.entry (schedulerCode (0 : M) 0 0 0)
 
 theorem codedCollapseAccepted_of_sourceProgram

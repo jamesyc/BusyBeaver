@@ -40,7 +40,7 @@ theorem fixedHullRead_defines : Defined (fun v : Fin 8 → V =>
   .mk fun v => by
     simp [fixedHullReadDef, FixedHullRead, relativeConstructibleStage_defines.iff, hullTupleRead_defines.iff,
       queryDetermines_defines.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const,
-      and_comm, and_assoc, and_left_comm]
+      and_comm, and_left_comm]
 
 theorem Witness.fixed_hull_has_description {height κ W X U graph history : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)

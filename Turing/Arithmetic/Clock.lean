@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.Exponential.Exp
 
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -99,7 +99,7 @@ theorem tickDef_eval (machine : Machine format) (after before : M) :
   rw [unpacked]
   constructor
   · rintro ⟨q,l,r,rfl,closed | ⟨working,move⟩⟩
-    · exact closed.2.trans (by simp [tick,divIn,remIn,encode,closed.1])
+    · exact closed.2.trans (by simp [tick,encode,closed.1])
     · rcases move with ⟨direction,eq⟩ | ⟨direction,eq⟩
       · simpa [tick,divIn,remIn,encode,working,direction] using eq
       · simpa [tick,divIn,remIn,encode,working,direction] using eq
@@ -113,7 +113,7 @@ theorem tickDef_eval (machine : Machine format) (after before : M) :
       rcases mod_two (digit machine.table q r) with low | high
       · exact Or.inr ⟨low,by simp [tick,divIn,remIn,q,l,r,working,low]⟩
       · exact Or.inl ⟨high,by simp [tick,divIn,remIn,q,l,r,working,high]⟩
-    · exact Or.inl ⟨working,by simp [tick,divIn,remIn,q,working]⟩
+    · exact Or.inl ⟨working,by simp [tick,q,working]⟩
 
 noncomputable def clockConstruction (machine : Machine format) :
     PR.Construction M (clockBlueprint machine) :=
@@ -191,4 +191,4 @@ theorem haltsDef_eval (machine : Machine format) :
   simpa [haltsDef] using haltsFromDef_eval (M := M) machine 0
 
 end Semantics
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

@@ -20,6 +20,7 @@ def inclusion : MembershipEndEmbedding Point V where
 theorem entry_iff (g a b : Point) : (⟨a,b⟩ₖ : Point) ∈ g ↔ (⟨a.val,b.val⟩ₖ : V) ∈ g.val :=
   (inclusion.edge_iff g a b).symm
 
+omit [Nonempty Point] in
 omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem pair_components (f : Point) {a b : V} (edge : (⟨a,b⟩ₖ : V) ∈ f.val) :
     P a ∧ P b := by

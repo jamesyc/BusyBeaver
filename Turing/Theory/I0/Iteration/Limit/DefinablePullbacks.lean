@@ -49,6 +49,7 @@ private theorem pullbackSet_definable (X : V) (φ : SetTheorySemisentence 2) : �
 private def sepFormula (φ : SetTheorySemisentence 2) : SetTheorySemisentence 3 :=
   “out C p. ∀ z, z ∈ out ↔ z ∈ C ∧ !φ z p”
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem sepFormula_eval (φ : SetTheorySemisentence 2) (B C p : V) :
     (sepFormula φ).Evalb ![B,C,p] ↔ ∀ z, z ∈ B ↔ z ∈ C ∧ φ.Evalb ![z,p] := by
   simp [sepFormula,← Semiformula.Evalb.eq_1,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]

@@ -53,6 +53,6 @@ theorem rankChoice_consistency_of_limit_models
     let := inhabited
     let := structureN
     have impossible : N↓[ℒₛₑₜ] ⊧ (⊥ : SetTheorySentence) := models_of_provable inner contradiction
-    simp [models_iff] at impossible
+    simp at impossible
 
 end Turing.Theory.I0

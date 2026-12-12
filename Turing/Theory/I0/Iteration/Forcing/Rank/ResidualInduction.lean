@@ -60,6 +60,7 @@ private theorem prefix_comparison {i : Ordinal V} (ai : a ≤ i) (ib : i ≤ b)
 
 variable [Countable V]
 
+omit [Countable V] in
 /-- Meet two decisions in the projected filter while staying below
 a prescribed condition of the longer filter. -/
 theorem refine_selected_prefix {i : Ordinal V} (ai : a ≤ i)
@@ -81,6 +82,7 @@ theorem refine_selected_prefix {i : Ordinal V} (ai : a ≤ i)
   have lep := base.2.1 _ (small hr) u (H.condition u hu) _ (H.condition _ sp) ru up
   exact ⟨r,kr,rg,leq,lep⟩
 
+omit [Countable V] in
 /-- Directedness in the intermediate generic gives one condition
 whose prefix makes both decisions. This passes the inductive comparison
 to the interpretation of the next row. -/

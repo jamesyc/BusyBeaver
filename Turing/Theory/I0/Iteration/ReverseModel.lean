@@ -99,6 +99,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
   obtain ⟨T,sub,E,ef,onto⟩ := table.successor_rank_chart full G hclosed ωh clock past groundDC ωclosed long bounded
   exact ⟨long,T,fun a ha => (congrArg (fun b : A => a ∈ b) rank).mpr (sub a ha),E,ef,onto⟩
 
+omit [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 /-- The reverse construction preserves every arithmetic sentence, including
 sentences evaluated on nonstandard naturals in the source model. -/
 theorem models_i0_preserving_arithmetic (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory) :

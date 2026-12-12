@@ -34,6 +34,7 @@ local notation "E" => (fun (x y : V) => x ∈ y)
 @[expose] def CodeMember (U a b : V) : Prop := ultrapowerMemDef.Evalb ![U, a, b]
 @[expose] def ValueAt (X U a y : V) : Prop := ultrapowerValueDef.Evalb ![X, U, a, y]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem code_definable (U : V) (form : SetTheorySemisentence 3) :
     ℒₛₑₜ-relation[V] (fun a b => form.Evalb ![U, a, b]) := by
   let args : Fin 3 → SetTheorySemiterm V 2 := ![&U, #0, #1]
@@ -43,13 +44,16 @@ private theorem code_definable (U : V) (form : SetTheorySemisentence 3) :
     simp [args, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
   rw [read]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem equal_definable (U : V) : ℒₛₑₜ-relation[V] (CodeEqual U) :=
   code_definable U ultrapowerEqDef
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem member_definable (U : V) : ℒₛₑₜ-relation[V] (CodeMember U) :=
   code_definable U ultrapowerMemDef
 
 set_option maxRecDepth 2048 in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem valueAt_definable (X U : V) : ℒₛₑₜ-relation[V] (ValueAt X U) := by
   let args : Fin 4 → SetTheorySemiterm V 2 := ![&X, &U, #0, #1]
   refine ⟨(Rew.embSubsts args) ▹ ultrapowerValueDef, fun e => ?_⟩
@@ -68,10 +72,12 @@ structure LocalCollapse (X U codes values graph : V) : Prop where
     At E graph a x → At E graph b y → ((x = y ↔ CodeEqual U a b) ∧ (x ∈ y ↔ CodeMember U a b))
   closed : ∀ b ∈ codes, ∀ a, Admissible X a → CodeMember U a b → ∃ r ∈ codes, CodeEqual U a r
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem eval_two (form : SetTheorySemisentence 2) (x y : V) :
     form.Eval (x :> fun _ : Fin 1 => y) Empty.elim ↔ form.Evalb ![x, y] :=
   Iff.of_eq (congrArg (fun env => form.Eval env Empty.elim) (by rw [Matrix.vec_single_eq_const]))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem eval_three (form : SetTheorySemisentence 3) (x y z : V) :
     form.Eval (x :> y :> fun _ : Fin 1 => z) Empty.elim ↔ form.Evalb ![x, y, z] :=
   Iff.of_eq (congrArg (fun env => form.Eval env Empty.elim) (by rw [Matrix.vec_single_eq_const]))
@@ -100,6 +106,7 @@ variable {X U : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 noncomputable def quotientOf (filter : UltrafilterOn X U) {a : V} (admissible : Admissible X a) :
     Ultrapower U filter := ofRepresentative filter (Classical.choose ((representative_eval X a).mp admissible))
 
+omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem quotientOf_representative (filter : UltrafilterOn X U) (f : Representative X) (ha : Admissible X f.graph.val) :
     quotientOf filter ha = ofRepresentative filter f := by
   unfold quotientOf
@@ -137,6 +144,7 @@ theorem raw_extensionality (filter : UltrafilterOn X U) (witnesses : Existential
   rw [← quotientOf_representative filter f belongs]
   exact (member_iff filter belongs ha).symm.trans ((members _ belongs).trans (member_iff filter belongs hb))
 
+omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem LocalCollapse.value_mem {codes values graph a x : V} (c : LocalCollapse X U codes values graph)
     (entry : At E graph a x) : x ∈ values :=
   (mem_of_mem_functions c.function ((at_iff_mem_kpair _ _ _).mp entry)).2
@@ -313,13 +321,13 @@ theorem realizes_ultrapower_eval (X U : V) : realizesUltrapowerDef.Evalb ![X, U]
       RelativeConstructible X y ∧ RelativeConstructible X z ∧
         ((y = z ↔ CodeEqual U f g) ∧ (y ∈ z ↔ CodeMember U f g))) := by
   have reads (X U a y : V) : ultrapowerValueDef.Eval (X :> U :> a :> fun _ : Fin 1 => y) Empty.elim ↔ ValueAt X U a y := by
-    simp only [ValueAt, Matrix.vec_single_eq_const] <;> rfl
+    simp only [ValueAt, Matrix.vec_single_eq_const]
   have eligible (X a : V) : constructibleFunctionDef.Eval (X :> fun _ : Fin 1 => a) Empty.elim ↔ Admissible X a := by
-    simp only [Admissible, Matrix.vec_single_eq_const] <;> rfl
+    simp only [Admissible, Matrix.vec_single_eq_const]
   have equal (U a b : V) : ultrapowerEqDef.Eval (U :> a :> fun _ : Fin 1 => b) Empty.elim ↔ CodeEqual U a b := by
-    simp only [CodeEqual, Matrix.vec_single_eq_const] <;> rfl
+    simp only [CodeEqual, Matrix.vec_single_eq_const]
   have member (U a b : V) : ultrapowerMemDef.Eval (U :> a :> fun _ : Fin 1 => b) Empty.elim ↔ CodeMember U a b := by
-    simp only [CodeMember, Matrix.vec_single_eq_const] <;> rfl
+    simp only [CodeMember, Matrix.vec_single_eq_const]
   simp [realizesUltrapowerDef, reads, eligible, equal, member, relativeConstructible_defines.iff,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 

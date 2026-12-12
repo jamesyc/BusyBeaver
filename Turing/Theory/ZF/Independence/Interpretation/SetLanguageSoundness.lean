@@ -50,6 +50,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "ev" => evalCode (fun a b : V => a ∈ b)
 
+omit [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma upd0 {s : Assignment V} {x : ℕ} (hx : x ≠ 0) (v : V) : Turing.Store.set s x v 0 = s 0 := by
   simp [Turing.Store.set, Ne.symm hx]
 
@@ -108,7 +109,7 @@ lemma ev_atomL1' (a b r₁ r₂ : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (h1 :
     obtain ⟨w, hw⟩ := hu
     have e2 : Turing.Store.set (Turing.Store.set s r₁ u) r₂ w 0 = ∅ := by rw [upd0 h2]; exact e1
     rw [ev_cand _ _ e2, ev_cand _ _ e2, ev_ceqv _ _ e2 ha0 h10, ev_ceqv _ _ e2 hb0 h20, ev_mem] at hw
-    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12, Ne.symm h12] at hw
+    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12] at hw
     obtain ⟨⟨e3, e4⟩, hm⟩ := hw
     rw [e3, e4]; exact hm
   · intro hm
@@ -118,11 +119,11 @@ lemma ev_atomL1' (a b r₁ r₂ : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (h1 :
     refine ⟨s b, ?_⟩
     have e2 : Turing.Store.set (Turing.Store.set s r₁ (s a)) r₂ (s b) 0 = ∅ := by rw [upd0 h2]; exact e1
     rw [ev_cand _ _ e2, ev_cand _ _ e2, ev_ceqv _ _ e2 ha0 h10, ev_ceqv _ _ e2 hb0 h20, ev_mem]
-    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12, Ne.symm h12, hm]
+    simp [Turing.Store.set, ha1, ha2, hb1, hb2, h12, hm]
 
 lemma ev_atomL1 (a b : ℕ) {s : Assignment V} (h0 : s 0 = ∅) (ha : NotRes a) (hb : NotRes b) :
     ev (atomL 1 a b) s ↔ s a ∈ s b := by
-  simp only [atomL, _root_.one_ne_zero, if_false]
+  simp only [atomL, _root_.one_ne_zero, ite_false]
   exact ev_atomL1' a b _ _ h0 (by simp [rlab]) (by simp [rlab]) (by simp [rlab]) (by simp [rlab])
     (by simp [rlab]) ha.1 hb.1 ha.2.1 ha.2.2 hb.2.1 hb.2.2
 
@@ -140,6 +141,7 @@ lemma notRes_ylab0 (j : ℕ) : NotRes (ylab j) := by
 /-- The environment invariant: bound labels are below the current depth. -/
 def EnvOK {n : ℕ} (e d : ℕ) : Prop := ∀ i : Fin n, ∃ d' < d, e.[(i : ℕ)] = xlab 0 d'
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma tlab_val {n : ℕ} (e : ℕ) (t : SyntacticSemiterm ℒₛₑₜ n) (s : Assignment V) :
     s (tlab e 0 t) = t.val (fun i => s (e.[(i : ℕ)])) (fun j => s (ylab j)) := by
   rcases t with i | j | ⟨f, _⟩
@@ -162,6 +164,7 @@ lemma env_step {n : ℕ} {e d : ℕ} (he : EnvOK (n := n) e d) :
   · obtain ⟨d', hd', h⟩ := he j
     exact ⟨d', Nat.lt_succ_of_lt hd', by simpa using h⟩
 
+omit [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma vec_step {n : ℕ} {e d : ℕ} (he : EnvOK (n := n) e d) (s : Assignment V) (v : V) :
     (fun i : Fin (n + 1) => Turing.Store.set s (xlab 0 d) v ((xlab 0 d ∷ e).[(i : ℕ)])) =
       v :> fun i => s (e.[(i : ℕ)]) := by
@@ -172,9 +175,10 @@ lemma vec_step {n : ℕ} {e d : ℕ} (he : EnvOK (n := n) e d) (s : Assignment V
     have hne : e.[(j : ℕ)] ≠ xlab 0 d := by rw [h]; exact xlab_ne_xlab (Nat.ne_of_lt hd')
     simp [Turing.Store.set, hne]
 
+omit [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma f_step (s : Assignment V) (v : V) (d : ℕ) :
     (fun j => Turing.Store.set s (xlab 0 d) v (ylab j)) = fun j => s (ylab j) := by
-  funext j; simp [Turing.Store.set, ylab_ne_xlab]
+  funext j; simp [Turing.Store.set]
 
 theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ) (s : Assignment V), s 0 = ∅ →
     EnvOK (n := n) e d →
@@ -194,7 +198,7 @@ theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ)
     | 2, .eq =>
       have key : ev (atomX e 0 (Language.Set.Rel.eq : (ℒₛₑₜ).Rel 2) v) s ↔
           (Semiformula.rel Language.Set.Rel.eq v).Eval (fun i => s (e.[(i : ℕ)])) (fun j => s (ylab j)) := by
-        simp only [atomX, atomL, if_true]
+        simp only [atomX, atomL, ite_true]
         rw [ev_ceqv _ _ h0 (tlab_notRes he _).1 (tlab_notRes he _).1, tlab_val e (v 0) s, tlab_val e (v 1) s]
         simp [Semiformula.eval_rel]; rfl
       simp only [trX]
@@ -214,7 +218,7 @@ theorem ev_trX {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀ (e d : ℕ)
     | 2, .eq =>
       have key : ev (atomX e 0 (Language.Set.Rel.eq : (ℒₛₑₜ).Rel 2) v) s ↔
           (Semiformula.rel Language.Set.Rel.eq v).Eval (fun i => s (e.[(i : ℕ)])) (fun j => s (ylab j)) := by
-        simp only [atomX, atomL, if_true]
+        simp only [atomX, atomL, ite_true]
         rw [ev_ceqv _ _ h0 (tlab_notRes he _).1 (tlab_notRes he _).1, tlab_val e (v 0) s, tlab_val e (v 1) s]
         simp [Semiformula.eval_rel]; rfl
       simp only [trX, Semiformula.eval_nrel]

@@ -12,7 +12,7 @@ open I3_276.Shared
 open Turing
 
 namespace I3_276.Search.ModelStep
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler Turing.ArithmeticMachine
+open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open VM

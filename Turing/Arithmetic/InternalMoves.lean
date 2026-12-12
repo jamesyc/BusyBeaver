@@ -9,7 +9,7 @@ open Turing
 
 namespace Turing.Logic.FirstOrder.Expanded.OmegaDomain
 
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -83,7 +83,7 @@ theorem move_eval (s t : Configuration D) (read write right : Bool) (next : Nat)
       have rightEq : t.right = divIn s.right 2 :=
         (Subtype.ext tailValue).trans tailEq.symm
       cases t
-      simp only [moveResult,Bool.true_eq,↓reduceIte] at *
+      simp only [moveResult,↓reduceIte] at *
       congr 1
   · rintro ⟨bit,rfl⟩
     let tail := divIn s.right 2

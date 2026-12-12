@@ -4,55 +4,29 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Turing.Arithmetic.Model.PA.Standard
-public import Turing.Arithmetic.Model.PA.Sequences
 public import Turing.Machine.Binary.Terminal
+public import Turing.Arithmetic.Model.PA.Standard
+public import Turing.Arithmetic.BetaTraces
+public import Turing.Arithmetic.Model.BinaryHistory.Syntax
+public import Turing.Encoding.Bits
 
 /-! Packed arithmetic histories for binary machines with explicit terminal rows.
 States and the two tape halves are coded by Cantor pairs. -/
 
 @[expose] public section
 namespace Turing.Arithmetic.Model.BinaryHistory
+open Turing.Encoding.Bits (bits bits_nil bits_cons bits_mod_two bits_div_two bits_append bits_replicate_true bits_lt_pow2)
 open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.Machine.Binary.Terminal
 open Turing.FirstOrder.ParameterVector
 
 section TMArith
 
-/-- Encode a list of booleans (`Zipper.left` or `Zipper.right`) in little-endian binary. -/
-def bitsToNat : List Bool → ℕ
-  | [] => 0
-  | b :: bs => (if b then 1 else 0) + 2 * bitsToNat bs
-
-@[simp] theorem bitsToNat_nil : bitsToNat [] = 0 := rfl
-@[simp] theorem bitsToNat_cons (b : Bool) (bs : List Bool) :
-    bitsToNat (b :: bs) = (if b then 1 else 0) + 2 * bitsToNat bs := rfl
-
-theorem bitsToNat_div_two (bs : List Bool) : bitsToNat bs / 2 = bitsToNat bs.tail := by
-  cases bs with
-  | nil => simp
-  | cons b bs =>
-    cases b
-    · simp [bitsToNat]
-    · simp [bitsToNat]; omega
-
-theorem bitsToNat_mod_two (bs : List Bool) :
-    bitsToNat bs % 2 = if bs.headD false then 1 else 0 := by
-  cases bs with
-  | nil => simp
-  | cons b bs =>
-    (cases b <;> simp [bitsToNat])
-
-/-- Encode an optional TM state as a natural number (`none ↦ 0`, `some q ↦ q + 1`). -/
-def stateToNat {N : ℕ} : Option (Fin N) → ℕ
-  | none => 0
-  | some q => q.val + 1
-
 /-- Encode a `ZConfig N` into a single `ℕ` via nested Cantor pairing `(q, (L, (c, R)))`. -/
 noncomputable def zConfigToNat {N : ℕ} (zc : ZConfig N) : ℕ :=
   cPairA ℕ (stateToNat zc.state)
-    (cPairA ℕ (bitsToNat zc.tape.left)
-      (cPairA ℕ (if zc.tape.cur then 1 else 0) (bitsToNat zc.tape.right)))
+    (cPairA ℕ (bits zc.tape.left)
+      (cPairA ℕ (if zc.tape.cur then 1 else 0) (bits zc.tape.right)))
 
 /-- Initial configuration code `cPair 1 (cPair 0 (cPair 0 0))` in any `L_arith`-structure. -/
 noncomputable def initZConfigA (A : Type) [L_arith.Structure A] : A :=
@@ -86,9 +60,7 @@ def ArithStepA {N : ℕ} (A : Type) [L_arith.Structure A] (M : TM N) (z z' : A) 
 /-- `k`-step reachability from `z₀` to `zₖ` via a Gödel `β`-sequence in `A`. -/
 def ArithReachesA {N : ℕ} (A : Type) [L_arith.Structure A] (M : TM N)
     (k a b z₀ zₖ : A) : Prop :=
-  betaA A a b (zeroA A) = z₀ ∧
-  (∀ i : A, ltA A i k → ArithStepA A M (betaA A a b i) (betaA A a b (succA A i))) ∧
-  betaA A a b k = zₖ
+  BetaTraces.Trace (ArithStepA A M) k a b z₀ zₖ
 
 /-- Witness `(k, a, b)` for a `Σ₁` halting history of `M` in `A`. -/
 def IsHaltingHistoryA {N : ℕ} (A : Type) [L_arith.Structure A] (M : TM N)
@@ -121,11 +93,11 @@ theorem arithStepA_nat_zstep {N : ℕ} (M : TM N) (zc : ZConfig N) :
     cases hd : (M.trans q zc.tape.cur).dir with
     | left =>
       simp only [Zipper.moveLeft, stateToNat, ofNatA_nat, divA_nat, modA_nat, addA_nat, mulA_nat,
-        bitsToNat_div_two, bitsToNat_mod_two, bitsToNat_cons]
+        bits_div_two, bits_mod_two, bits_cons]
       rfl
     | right =>
       simp only [Zipper.moveRight, stateToNat, ofNatA_nat, divA_nat, modA_nat, addA_nat, mulA_nat,
-        bitsToNat_div_two, bitsToNat_mod_two, bitsToNat_cons]
+        bits_div_two, bits_mod_two, bits_cons]
       rfl
 
 theorem arithStepA_nat_unique {N : ℕ} (M : TM N) (zc : ZConfig N) {z' : ℕ}
@@ -157,11 +129,11 @@ theorem arithStepA_nat_unique {N : ℕ} (M : TM N) (zc : ZConfig N) {z' : ℕ}
       | left =>
         rw [hd] at hstep; rw [hstep]
         simp [Zipper.moveLeft, stateToNat, ofNatA_nat, divA_nat, modA_nat, addA_nat, mulA_nat,
-          bitsToNat_div_two, bitsToNat_mod_two, bitsToNat_cons]
+          bits_div_two, bits_mod_two, bits_cons]
       | right =>
         rw [hd] at hstep; rw [hstep]
         simp [Zipper.moveRight, stateToNat, ofNatA_nat, divA_nat, modA_nat, addA_nat, mulA_nat,
-          bitsToNat_div_two, bitsToNat_mod_two, bitsToNat_cons]
+          bits_div_two, bits_mod_two, bits_cons]
 
 theorem nat_halts_iff_exists_history {N : ℕ} [NeZero N] (M : TM N) :
     M.Halts ↔ ∃ k a b : ℕ, IsHaltingHistoryA ℕ M k a b := by
@@ -224,11 +196,6 @@ end TMArithSound
 
 section Sigma1SentenceSyntax
 
-/-- Weaken free-variable indices of an `L_arith`-term from `Fin m` to `Fin n` (`m ≤ n`). -/
-def liftT {m n : ℕ} (h : m ≤ n) (t : L_arith.Term (Empty ⊕ Fin m)) :
-    L_arith.Term (Empty ⊕ Fin n) :=
-  t.relabel (Sum.map id (Fin.castLE h))
-
 theorem realize_liftT_succ {A : Type} [L_arith.Structure A] {n : ℕ}
     (t : L_arith.Term (Empty ⊕ Fin n)) (v : Empty → A) (xs : Fin n → A) (a : A) :
     Term.realize (Sum.elim v (Fin.snoc xs a)) (liftT (Nat.le_succ n) t) =
@@ -252,12 +219,6 @@ theorem realize_liftT_add {A : Type} [L_arith.Structure A] {n k : ℕ}
   · exact Empty.elim e
   · exact hys i
 
-/-- Syntactic `<` formula `t₁ < t₂` (`∃ d, t₁ + S d = t₂`). -/
-def fLt {n : ℕ} (t₁ t₂ : L_arith.Term (Empty ⊕ Fin n)) : L_arith.BoundedFormula Empty n :=
-  BoundedFormula.ex
-    (eqFA (tAdd (liftT (Nat.le_succ n) t₁) (tSucc (bvarA ⟨n, Nat.lt_succ_self n⟩)))
-      (liftT (Nat.le_succ n) t₂))
-
 theorem realize_fLt {A : Type} [L_arith.Structure A] {n : ℕ}
     (t₁ t₂ : L_arith.Term (Empty ⊕ Fin n)) (v : Empty → A) (xs : Fin n → A) :
     BoundedFormula.Realize (fLt t₁ t₂) v xs ↔
@@ -266,18 +227,6 @@ theorem realize_fLt {A : Type} [L_arith.Structure A] {n : ℕ}
     realize_tAdd, realize_tSucc, realize_liftT_succ, Term.realize_var, Sum.elim_inr,
     snoc_eq _ _ _ rfl]
   rfl
-
-/-- Syntactic Cantor-pairing graph `cPair x y = z`. -/
-def fCPair {n : ℕ} (x y z : L_arith.Term (Empty ⊕ Fin n)) : L_arith.BoundedFormula Empty n :=
-  let x' := liftT (Nat.le_add_right n 2) x
-  let y' := liftT (Nat.le_add_right n 2) y
-  let z' := liftT (Nat.le_add_right n 2) z
-  let s : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n, by omega⟩
-  let tr : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n + 1, by omega⟩
-  BoundedFormula.ex (BoundedFormula.ex (
-    eqFA s (tAdd x' y') ⊓
-    eqFA (tMul (numTerm 2) tr) (tMul s (tSucc s)) ⊓
-    eqFA z' (tAdd tr x')))
 
 theorem realize_fCPair {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : ℕ}
     (x y z : L_arith.Term (Empty ⊕ Fin n)) (v : Empty → A) (xs : Fin n → A) :
@@ -311,18 +260,6 @@ theorem realize_fCPair {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : �
     let vx := Term.realize (Sum.elim v xs) x
     let vy := Term.realize (Sum.elim v xs) y
     refine ⟨addA A vx vy, triA A (addA A vx vy), ⟨rfl, pa_mul_two_tri hPA _⟩, hc.symm⟩
-
-/-- Syntactic Gödel-`β` graph `betaA a b i = y`. -/
-def fBeta {n : ℕ} (a b i y : L_arith.Term (Empty ⊕ Fin n)) : L_arith.BoundedFormula Empty n :=
-  let a' := liftT (Nat.le_add_right n 2) a
-  let b' := liftT (Nat.le_add_right n 2) b
-  let i' := liftT (Nat.le_add_right n 2) i
-  let y' := liftT (Nat.le_add_right n 2) y
-  let m' := tSucc (tMul (tSucc i') b')
-  let q : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n, by omega⟩
-  let d : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n + 1, by omega⟩
-  BoundedFormula.ex (BoundedFormula.ex (
-    eqFA a' (tAdd (tMul m' q) y') ⊓ eqFA (tAdd y' (tSucc d)) m'))
 
 theorem realize_fBeta {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : ℕ}
     (a b i y : L_arith.Term (Empty ⊕ Fin n)) (v : Empty → A) (xs : Fin n → A) :
@@ -360,30 +297,12 @@ theorem realize_fBeta {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : ℕ
     rcases hlt with ⟨d, hd⟩
     exact ⟨d, by rw [← hbeta]; exact pa_div_add_mod hPA va m hm, hd⟩
 
-/-- Syntactic disjunction over a finite list of `L_arith` formulas. -/
-def fDisj {n : ℕ} : List (L_arith.BoundedFormula Empty n) → L_arith.BoundedFormula Empty n
-  | [] => ⊥
-  | φ :: φs => φ ⊔ fDisj φs
-
 theorem realize_fDisj {A : Type} [L_arith.Structure A] {n : ℕ}
     (l : List (L_arith.BoundedFormula Empty n)) (v : Empty → A) (xs : Fin n → A) :
     BoundedFormula.Realize (fDisj l) v xs ↔ ∃ φ ∈ l, BoundedFormula.Realize φ v xs := by
   induction l with
   | nil => simp [fDisj]
   | cons φ φs ih => simp [fDisj, ih]
-
-/-- Syntactic configuration unpacking `z = cPair q (cPair L (cPair c R))`. -/
-def fUnpack {n : ℕ} (z q L c R : L_arith.Term (Empty ⊕ Fin n)) :
-    L_arith.BoundedFormula Empty n :=
-  let z' := liftT (Nat.le_add_right n 2) z
-  let q' := liftT (Nat.le_add_right n 2) q
-  let L' := liftT (Nat.le_add_right n 2) L
-  let c' := liftT (Nat.le_add_right n 2) c
-  let R' := liftT (Nat.le_add_right n 2) R
-  let rest : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n, by omega⟩
-  let cr : L_arith.Term (Empty ⊕ Fin (n + 2)) := bvarA ⟨n + 1, by omega⟩
-  BoundedFormula.ex (BoundedFormula.ex (
-    fCPair q' rest z' ⊓ fCPair L' cr rest ⊓ fCPair c' R' cr))
 
 theorem realize_fUnpack {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : ℕ}
     (z q L c R : L_arith.Term (Empty ⊕ Fin n)) (v : Empty → A) (xs : Fin n → A) :
@@ -438,44 +357,6 @@ theorem realize_fUnpack {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {n : �
       rw [← hL]; exact pa_cPair_cUnpair hPA (cSndA A vz)
     · simp only [hsnoc, bvarA, Term.realize_var, Sum.elim_inr, hs1]
       rw [← hc, ← hR]; exact pa_cPair_cUnpair hPA (cSndA A (cSndA A vz))
-
-/-- Syntactic single-step TM transition formula `ArithStepA A M z z'`. -/
-def fStep {N : ℕ} (M : TM N) {n : ℕ} (z z' : L_arith.Term (Empty ⊕ Fin n)) :
-    L_arith.BoundedFormula Empty n :=
-  -- Quantify `q, L, c, R, q', L', c', R'` (8 variables: n .. n+7)
-  let z8 := liftT (Nat.le_add_right n 8) z
-  let z'8 := liftT (Nat.le_add_right n 8) z'
-  let q : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n, by omega⟩
-  let L : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 1, by omega⟩
-  let c : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 2, by omega⟩
-  let R : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 3, by omega⟩
-  let q' : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 4, by omega⟩
-  let L' : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 5, by omega⟩
-  let c' : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 6, by omega⟩
-  let R' : L_arith.Term (Empty ⊕ Fin (n + 8)) := bvarA ⟨n + 7, by omega⟩
-  let branches : List (L_arith.BoundedFormula Empty (n + 8)) :=
-    (List.finRange N).flatMap fun qi =>
-      [false, true].map fun b =>
-        let tr := M.trans qi b
-        let bNum : L_arith.Term (Empty ⊕ Fin (n + 8)) := numTerm (if b then 1 else 0)
-        let q'Num : L_arith.Term (Empty ⊕ Fin (n + 8)) := numTerm (stateToNat tr.next)
-        let wNum : L_arith.Term (Empty ⊕ Fin (n + 8)) := numTerm (if tr.write then 1 else 0)
-        let dirF : L_arith.BoundedFormula Empty (n + 8) :=
-          match tr.dir with
-          | .left =>
-            eqFA L (tAdd (tMul (numTerm 2) L') c') ⊓
-            (eqFA c' tZero ⊔ eqFA c' (numTerm 1)) ⊓
-            eqFA R' (tAdd wNum (tMul (numTerm 2) R))
-          | .right =>
-            eqFA L' (tAdd wNum (tMul (numTerm 2) L)) ⊓
-            eqFA R (tAdd (tMul (numTerm 2) R') c') ⊓
-            (eqFA c' tZero ⊔ eqFA c' (numTerm 1))
-        eqFA q (numTerm (qi.val + 1)) ⊓ eqFA c bNum ⊓ eqFA q' q'Num ⊓ dirF
-  let body : L_arith.BoundedFormula Empty (n + 8) :=
-    fUnpack z8 q L c R ⊓ fUnpack z'8 q' L' c' R' ⊓
-    ((eqFA q tZero ⊓ eqFA z'8 z8) ⊔ fDisj branches)
-  BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex
-    (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex body)))))))
 
 private theorem pa_divMod_two_iff {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) (x q r : A) :
     (q = divA A x (ofNatA A 2) ∧ r = modA A x (ofNatA A 2)) ↔
@@ -708,42 +589,6 @@ theorem realize_fStep {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {N : ℕ
               BoundedFormula.realize_bdEqual, realize_tAdd, realize_tMul, realize_tZero,
               Term.realize_var, Sum.elim_inr, hv1, hv3, hv5, hv6, hv7, realize_numTerm,
               hdm.1, hdm.2, hL'_eq, and_self]
-
-/-- Closed `Σ₁` sentence in `L_arith` expressing that `M` has a `β`-coded halting history. -/
-def sigma1Halts {N : ℕ} [NeZero N] (M : TM N) : L_arith.Sentence :=
-  -- Bound vars: k (0), a (1), b (2)
-  let k : L_arith.Term (Empty ⊕ Fin 3) := bvarA 0
-  let a : L_arith.Term (Empty ⊕ Fin 3) := bvarA 1
-  let b : L_arith.Term (Empty ⊕ Fin 3) := bvarA 2
-  -- Init: `∃ z₀ q L c R, fBeta a b 0 z₀ ∧ fUnpack z₀ q L c R ∧ q = 1 ∧ L = 0 ∧ c = 0 ∧ R = 0`
-  let fInit : L_arith.BoundedFormula Empty 3 :=
-    BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex
-      (let z0 := bvarA 3; let q := bvarA 4; let L := bvarA 5; let c := bvarA 6; let R := bvarA 7
-       fBeta (liftT (by omega) a) (liftT (by omega) b) tZero z0 ⊓
-       fUnpack z0 q L c R ⊓
-       eqFA q (numTerm 1) ⊓ eqFA L tZero ⊓ eqFA c tZero ⊓ eqFA R tZero)))))
-  -- Step: `∀ i, i < k → ∃ z₁ z₂, fBeta a b i z₁ ∧ fBeta a b (S i) z₂ ∧ fStep M z₁ z₂`
-  let fAllSteps : L_arith.BoundedFormula Empty 3 :=
-    BoundedFormula.all
-      (let i : L_arith.Term (Empty ⊕ Fin 4) := bvarA 3
-       let k' := liftT (Nat.le_succ 3) k
-       let a' := liftT (Nat.le_succ 3) a
-       let b' := liftT (Nat.le_succ 3) b
-       fLt i k' ⟹
-         BoundedFormula.ex (BoundedFormula.ex
-           (let z1 : L_arith.Term (Empty ⊕ Fin 6) := bvarA 4
-            let z2 : L_arith.Term (Empty ⊕ Fin 6) := bvarA 5
-            fBeta (liftT (by omega) a') (liftT (by omega) b') (liftT (by omega) i) z1 ⊓
-            fBeta (liftT (by omega) a') (liftT (by omega) b') (tSucc (liftT (by omega) i)) z2 ⊓
-            fStep M z1 z2)))
-  -- Halt: `∃ zₖ q L c R, fBeta a b k zₖ ∧ fUnpack zₖ q L c R ∧ q = 0`
-  let fHalt : L_arith.BoundedFormula Empty 3 :=
-    BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex
-      (let zk := bvarA 3; let q := bvarA 4; let L := bvarA 5; let c := bvarA 6; let R := bvarA 7
-       fBeta (liftT (by omega) a) (liftT (by omega) b) (liftT (by omega) k) zk ⊓
-       fUnpack zk q L c R ⊓
-       eqFA q tZero)))))
-  BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (fInit ⊓ fAllSteps ⊓ fHalt)))
 
 theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
     {N : ℕ} [NeZero N] (M : TM N) :

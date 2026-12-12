@@ -55,7 +55,7 @@ theorem omegaReader_reads (e : V) : Reads omegaReader e projectOmega := by
   · intro x
     simp [omegaReader]
   · intro x y
-    simp [omegaReader, numberValue_defines.iff, Subtype.ext_iff]
+    simp [omegaReader, numberValue_defines.iff]
   · intro x y
     simp [omegaReader, numberValue_defines.iff]
   · intro x
@@ -63,7 +63,7 @@ theorem omegaReader_reads (e : V) : Reads omegaReader e projectOmega := by
     rw [← model_zero_value (V := V)]
     exact ⟨DirectTranslation.Model.ext, congrArg DirectTranslation.Model.val⟩
   · intro x
-    simp [omegaReader, numberValue_defines.iff, empty.iff, succ.defined.iff, eq_comm]
+    simp [omegaReader, numberValue_defines.iff, empty.iff]
     rw [← model_one_value (V := V)]
     exact ⟨DirectTranslation.Model.ext, congrArg DirectTranslation.Model.val⟩
   · intro a b y

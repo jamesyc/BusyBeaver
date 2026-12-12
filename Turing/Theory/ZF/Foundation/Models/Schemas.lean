@@ -13,7 +13,7 @@ open Turing.Logic.Membership
 open Turing.Theory.ZF
 open Turing.Logic.Membership.Foundation
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type*} [SetStructure V]
 local notation "E" => (fun x y : V => x ∈ y)
 
 noncomputable def parameterFormula (n : Nat) (p : Formula) (s : Nat → V) : SetTheorySemiformula V n :=
@@ -50,8 +50,10 @@ theorem sep_eval (p : Formula) (s : Nat → V) (X Y x : V) :
  eval E p (pushValue s x) := by
  rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s X) Y) x) ∘ sepIndex = pushValue s x := by
-  funext i; cases i <;> simp [Function.comp_def,sepIndex,pushValue]
+  funext i; cases i <;> simp [sepIndex,pushValue]
  rw [he]
+
+variable [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 theorem separation_open_valid (p : Formula) (s : Nat → V) :
  eval E (separationFormula (rename sepIndex p)) s := by
@@ -67,6 +69,7 @@ theorem separation_open_valid (p : Formula) (s : Nat → V) :
  rw [parameter_one] at h
  exact ⟨h.mp,h.mpr⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem allPrefix_valid (p : Formula) (h : ∀ s : Nat → V, eval E p s) (n : Nat) (s : Nat → V) :
  eval E (allPrefix n p) s := by
  induction n generalizing s with
@@ -78,6 +81,7 @@ theorem separation_schema_valid (p : Formula) (n : Nat) (s : Nat → V) :
 noncomputable def sourceRelation (p : Formula) (s : Nat → V) (x y : V) : Prop :=
  eval E p (pushValue (pushValue s y) x)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem relation_definable (p : Formula) (s : Nat → V) : ℒₛₑₜ-relation (sourceRelation p s) := by
  refine ⟨parameterFormula 2 p s,?_⟩
  intro v
@@ -103,31 +107,34 @@ theorem partial_replacement_exists (R : V → V → Prop)
  · rintro ⟨x,hx,hr⟩; exact ⟨x,((hD x).mp hx).1,hr⟩
  · rintro ⟨x,hx,hr⟩; exact ⟨x,(hD x).mpr ⟨hx,y,hr⟩,hr⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem repA_eval (p : Formula) (s : Nat → V) (x y z : V) :
  eval E (rename repAIndex p) (pushValue (pushValue (pushValue s x) y) z) ↔ sourceRelation p s x y := by
  rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s x) y) z) ∘ repAIndex = pushValue (pushValue s y) x := by
   funext i; cases i with
-  | zero => simp [Function.comp_def,repAIndex,pushValue]
-  | succ i => cases i <;> simp [Function.comp_def,repAIndex,pushValue]
+  | zero => simp [repAIndex,pushValue]
+  | succ i => cases i <;> simp [repAIndex,pushValue]
  rw [he]; rfl
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem repB_eval (p : Formula) (s : Nat → V) (x y z : V) :
  eval E (rename repBIndex p) (pushValue (pushValue (pushValue s x) y) z) ↔ sourceRelation p s x z := by
  rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue s x) y) z) ∘ repBIndex = pushValue (pushValue s z) x := by
   funext i; cases i with
-  | zero => simp [Function.comp_def,repBIndex,pushValue]
-  | succ i => cases i <;> simp [Function.comp_def,repBIndex,pushValue]
+  | zero => simp [repBIndex,pushValue]
+  | succ i => cases i <;> simp [repBIndex,pushValue]
  rw [he]; rfl
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem repC_eval (p : Formula) (s : Nat → V) (X Y y x : V) :
  eval E (rename repCIndex p) (pushValue (pushValue (pushValue (pushValue s X) Y) y) x) ↔ sourceRelation p s x y := by
  rw [Turing.Logic.Membership.eval_rename]
  have he : (pushValue (pushValue (pushValue (pushValue s X) Y) y) x) ∘ repCIndex = pushValue (pushValue s y) x := by
   funext i; cases i with
-  | zero => simp [Function.comp_def,repCIndex,pushValue]
-  | succ i => cases i <;> simp [Function.comp_def,repCIndex,pushValue]
+  | zero => simp [repCIndex,pushValue]
+  | succ i => cases i <;> simp [repCIndex,pushValue]
  rw [he]; rfl
 
 theorem replacement_open_valid (p : Formula) (s : Nat → V) :

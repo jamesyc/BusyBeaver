@@ -180,6 +180,14 @@ theorem paFun_app {n m : ℕ} {f : (Fin m → PAM M) → PAM M} (h : PAFunN m f)
     PAFunN n (fun xs => f (fun i => gs i xs)) :=
   .ofFinite (h.toFinite.app (fun i => (defined i).toFinite))
 
+theorem paFun_apply_binary {k : ℕ} {g : PAM M → PAM M → PAM M}
+    (hg : PAFunN 2 (fun ys => g (ys 0) (ys 1)))
+    {f₁ f₂ : (Fin k → PAM M) → PAM M}
+    (hf₁ : PAFunN k f₁) (hf₂ : PAFunN k f₂) :
+    PAFunN k (fun xs => g (f₁ xs) (f₂ xs)) :=
+  paFun_app (gs := ![f₁, f₂]) hg
+    (Fin.cases hf₁ (fun i => Fin.cases hf₂ (fun j => nomatch j) i))
+
 theorem paDef_not {k : ℕ} {P : (Fin k → PAM M) → Prop} (h : PADefN k P) :
     PADefN k (fun xs => ¬ P xs) := .ofFinite h.toFinite.not
 

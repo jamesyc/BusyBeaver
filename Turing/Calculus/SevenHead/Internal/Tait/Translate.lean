@@ -147,7 +147,7 @@ instance vlab_defined : 𝚺ᴬ₁-Function₃ (vlab : V → V → V → V) via 
         · exact (add_right_cancel h').symm
         · simp at h'
       · rintro rfl; exact Or.inl rfl
-    by_cases ha : π₁ u = 0 <;> simp [h, vlab, ha, e, ylab_defined.iff]
+    by_cases ha : π₁ u = 0 <;> simp [h, vlab, ha, ylab_defined.iff]
 
 instance ceqv_defined : 𝚺ᴬ₁-Function₂ (ceqv : V → V → V) via ceqvDef := .mk fun v => by
   simp [ceqvDef, ceqv, rlab_defined.iff, ciff_defined.iff, cand_defined.iff]

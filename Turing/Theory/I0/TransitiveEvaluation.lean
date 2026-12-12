@@ -17,8 +17,8 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment
 open Turing.SetTheory.Classes
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V]
+variable {P : V → Prop} [TransitiveClass P]
 local notation "Point" => Subtype P
 
 private noncomputable def innerFormula : SetTheorySemiformula V 4 :=
@@ -45,6 +45,8 @@ private theorem innerValue_iff (X U a y : Point) : innerValue X U a.val y.val �
   rw [innerValue, and_iff_right a.property, and_iff_right y.property, innerFormula, ← slots,
     TransitiveClass.relativize_eval, lower_eval]
   simp only [Function.comp_id, Empty.eq_elim, ValueAt, env, Semiformula.Evalb.eq_1]
+
+variable [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Whenever the class contains every ordinal and the carrier is transitive,
 the outer model computes exactly the same ultrapower values. -/

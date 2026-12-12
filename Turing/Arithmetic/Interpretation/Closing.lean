@@ -38,6 +38,7 @@ lemma setShift_zero : setShift Target (0 : V) = 0 :=
 
 variable {U : Theory Target} [U.Δ₁]
 
+omit [FirstOrder.RelationalLanguage Target V] in
 /-- `{shift θ}` gives `{θ}`. -/
 lemma unshift₁ {θ : V} (hθ : IsFormula Target θ) (h : Derivable U (insert (shift Target θ) (0 : V))) :
     Derivable U (insert θ (0 : V)) := by
@@ -94,6 +95,7 @@ lemma markAt_free : free Target (neg Target (markAt ι (^#0 : V))) = neg Target 
     simp
   rw [free, substs1, shift_neg hm, e1, substs_neg hm hw, e2]
 
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- `¬Mark &x` descends to `¬Mark &0`. -/
 lemma mark_descend : ∀ x : V, Derivable U (insert (neg Target (markAt ι (^&x))) (0 : V)) →
     Derivable U (insert (neg Target (markAt ι (^&0 : V))) (0 : V)) := by
@@ -112,6 +114,7 @@ lemma mark_descend : ∀ x : V, Derivable U (insert (neg Target (markAt ι (^&x)
     by simp)]
   simpa using h
 
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- With a derivation of `∃e Mark e`, `¬Mark &x` refutes `U`. -/
 theorem refute_of_marker_proof {x : V} (hex : Derivable U (insert (^∃ (markAt ι (^#0 : V))) (0 : V)))
     (h : Derivable U (insert (neg Target (markAt ι (^&x))) (0 : V))) :
@@ -126,6 +129,7 @@ theorem refute_of_marker_proof {x : V} (hex : Derivable U (insert (^∃ (markAt 
   refine (internal_provable_iff_internal_derivable).mpr
     (Derivable.wk (singleton_formulaSet (by simp)) (fun y hy => by simp at hy) h₂)
 
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- With the axiom `∃e Mark e`, `¬Mark &x` refutes `U`. -/
 theorem refute_of_mark {x : V} (hM : ^∃ (markAt ι (^#0 : V)) ∈ U.Δ₁Class)
     (h : Derivable U (insert (neg Target (markAt ι (^&x))) (0 : V))) :

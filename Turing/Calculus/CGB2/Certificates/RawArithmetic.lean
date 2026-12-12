@@ -25,10 +25,15 @@ theorem modelsPA : (PAM V) ⊨ PA := Turing.ClassicalProof.Arithmetic.Internal.p
     change (ofNatA (PAM V) n).raw + 1 = ((n + 1 : Nat) : V)
     rw [ih, Nat.cast_succ]
 
+section
+omit [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+
 @[simp] lemma raw_zeroA : (zeroA (PAM V)).raw = (0 : V) := rfl
 @[simp] lemma raw_succA (a : PAM V) : (succA (PAM V) a).raw = a.raw + 1 := rfl
 @[simp] lemma raw_addA (a b : PAM V) : (addA (PAM V) a b).raw = a.raw + b.raw := rfl
 @[simp] lemma raw_mulA (a b : PAM V) : (mulA (PAM V) a b).raw = a.raw * b.raw := rfl
+
+end
 
 @[simp] lemma leA_raw (a b : PAM V) : leA (PAM V) a b ↔ a.raw ≤ b.raw := by
   constructor

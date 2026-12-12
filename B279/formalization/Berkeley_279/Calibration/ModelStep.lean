@@ -8,7 +8,7 @@ public import Turing.RegisterMachine.ModelArithmetic
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
-open Turing.RegisterMachine Turing.ArithmeticMachine
+open Turing.RegisterMachine Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Arithmetic.Model

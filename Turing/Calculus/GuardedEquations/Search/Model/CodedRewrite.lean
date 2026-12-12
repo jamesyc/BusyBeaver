@@ -1,6 +1,5 @@
 module
-public import Turing.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
-public import Turing.Calculus.RelationEquations.Guarded.Signature
+public import Turing.Calculus.GuardedEquations.Search.Model.CodedTemplate
 
 open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
 open Turing.Arithmetic.InternalTrace (Chain)
@@ -15,28 +14,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- Interpret the fixed templates on arithmetically coded ground words. -/
-noncomputable def modelTemplate (values : M) : Pattern → M
-  | .capture i => values.[(i.val : M)]
-  | .constant tag => modelApplication (tag : M) []
-  | .unary tag t => modelApplication (tag : M) [modelTemplate values t]
-  | .binary tag t u => modelApplication (tag : M) [modelTemplate values t,modelTemplate values u]
-
-theorem modelTemplate_definable (p : Pattern) : 𝚺ᴬ₁-Function₁ (fun v : M => modelTemplate v p) := by
-  induction p with
-  | capture slot =>
-    simp only [modelTemplate]
-    definability
-  | constant tag =>
-    simp only [modelTemplate]
-    definability
-  | unary tag p ih =>
-    simp only [modelTemplate,modelApplication,joinVectors,Arithmetic.CodedVector.appendVector_empty_suffix]
-    definability
-  | binary tag p q ip iq =>
-    simp only [modelTemplate,modelApplication,joinVectors,Arithmetic.CodedVector.appendVector_empty_suffix]
-    definability
-
 def ModelSubstitution (v : M) : Prop :=
   len v = 4 ∧ ClosedVector 0 v.[0] ∧ ClosedVector 0 v.[1] ∧
     ClosedVector 0 v.[2] ∧ ClosedVector 3 v.[3]
@@ -46,9 +23,6 @@ theorem modelSubstitution_definable : 𝚺ᴬ₁-Predicate (ModelSubstitution (M
   unfold ModelSubstitution
   definability
 
-noncomputable def contextWord (front word rest : M) : M :=
-  appendVector front (appendVector word rest)
-
 def modelMatch (p : Pattern) (values front rest word : M) : Prop :=
   word = contextWord front (modelTemplate values p) rest
 
@@ -56,10 +30,6 @@ def modelInstance (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equat
   ∃ values front rest : M, ModelSubstitution values ∧
     ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
       (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
-
-theorem contextWord_definable : 𝚺ᴬ₁-Function₃ (contextWord (M := M)) := by
-  unfold contextWord
-  definability
 
 theorem modelMatch_definable (p : Pattern) : 𝚺ᴬ₁-Relation₄ (modelMatch (M := M) p) := by
   letI : 𝚺ᴬ₁-Function₁ (fun v : M => modelTemplate v p) := modelTemplate_definable p

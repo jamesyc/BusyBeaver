@@ -185,7 +185,7 @@ theorem outer_capture_labels (height : Ordinal V)
     · obtain ⟨hist,_,read⟩ := woodin_history_of_rows len sw dom rows
       have h0 : i.val = ∅ := Subtype.ext (zero.trans e.map_empty.symm)
       have width : value (priorWidths w) i.val = seed :=
-        (read i.val i.lt_succ).1.trans (by simp only [widthAt,if_pos h0])
+        (read i.val i.lt_succ).1.trans (by simp only [widthAt,ite_eq_left h0])
       have outer : value (priorWidths W) x = (value (priorWidths w) i.val).val :=
         outer_width_agreement height seed fn atW sw len dom rows i.val i.lt_succ
       have ωeq := TransitiveClass.omega_val (P := U) ωIn

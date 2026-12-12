@@ -23,6 +23,7 @@ local notation "R[" i "]" => limitOrder S O cuts i
 @[expose] def PrefixFilter {P Q o v : V} (a : V) (G : GroundGeneric P (Refines o)) (H : GroundGeneric Q (Refines v)) :=
   ∀ x, H.holds x ↔ x ∈ Q ∧ ∃ r, G.holds r ∧ Refines v (r ↾ a) x
 
+omit [Countable V] in
 theorem History.levy_row {i : V} (hi : i ∈ height.val) :
     let A := rankLevyName (P[i]) (R[i]) (topThread i) (value widths i) (value ranks i)
     value S i = successorPoset (P[i]) (R[i]) A ∧ value O i = successorOrder (P[i]) (R[i]) A := by

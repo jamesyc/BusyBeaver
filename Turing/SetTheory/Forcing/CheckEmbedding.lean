@@ -66,7 +66,7 @@ theorem check_forced_equal (topIn : one ∈ Q) (top : ∀ p ∈ Q, Refines order
     obtain ⟨_,z',hz',rfl⟩ := (check_entry_iff topIn a child weight).mp entry
     exact (ih z' hz' z u related) ▸ hz'
 
-@[expose] noncomputable def check (one x : V) : GenericExtension trans G refl := Quotient.mk _ (checkName one x)
+noncomputable def check (one x : V) : GenericExtension trans G refl := Quotient.mk _ (checkName one x)
 
 theorem check_injective (topIn : one ∈ Q) (top : ∀ p ∈ Q, Refines order p one) :
     Function.Injective (check trans G refl one) := by

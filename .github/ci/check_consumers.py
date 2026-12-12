@@ -6,7 +6,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+from time import monotonic
 
 from library_graph import closure, graph, imports
 
@@ -14,6 +16,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_GROUPS = ("minimal", "library", "host")
 CASES = {
     "minimal": [("run", "Machine/PartialRun.lean"), ("membership", "Logic/Membership.lean"),
+             ("unary-simulation", "RegisterMachine/UnarySimulation.lean"),
+             ("observation-syntax", "Logic/ObservationSyntax.lean"),
+             ("grouped-syntax", "Logic/GroupedSyntax.lean"),
+             ("binary-table", "Machine/BinaryTable.lean"),
+             ("named-tautology", "Logic/NamedTautology.lean"),
              ("scoped-formula", "Logic/ScopedFormula.lean"),
              ("sentence-theory", "Logic/SentenceTheory.lean"),
              ("class-embedding", "SetTheory/ClassGraphEmbedding.lean"),
@@ -27,6 +34,8 @@ CASES = {
              ("cgb2-interpreter", "Calculus/CGB2Interpreter.lean"),
              ("cgb2-finite-execution", "Calculus/CGB2FiniteExecution.lean")],
     "library": [("machine", "Machine/NewMachine.lean"), ("language", "Arithmetic/ArithmeticLanguage.lean"),
+                ("history-syntax", "Arithmetic/HistorySyntax.lean"),
+                ("membership-closed", "SetTheory/MembershipClosed.lean"),
                 ("generic-compiler", "Search/GenericCompiler.lean"),
                 ("weak-laws", "Arithmetic/ArithmeticLaws.lean"),
                 ("weak-transport", "Arithmetic/WeakArithmeticTransport.lean"),
@@ -123,6 +132,37 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     return edges
 
 
+def lake_jobs(lines):
+    """Separate scheduled work (including cached jobs) from observed builds."""
+    scheduled = None
+    built = turing = 0
+    for line in lines:
+        if match := re.search(r"Build completed successfully \((\d+) jobs?\)", line):
+            scheduled = int(match[1])
+        if match := re.search(r"\[\d+/\d+\] Built (\S+)", line):
+            built += 1
+            turing += match[1].startswith("Turing.")
+    return scheduled, built, turing
+
+
+def measure_build(consumer, env, label):
+    command = ["lake", "build", "Consumer"]
+    if sys.platform == "linux" and Path("/usr/bin/time").exists() and os.getenv("GITHUB_ACTIONS"):
+        command = ["/usr/bin/time", "-f", f"{label}: %U s user, %S s system, %M KiB peak process RSS", *command]
+    start = monotonic()
+    with subprocess.Popen(command, cwd=consumer, env=env, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True) as process:
+        def stream():
+            for line in process.stdout:
+                print(line, end="")
+                yield line
+        scheduled, built, turing = lake_jobs(stream())
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
+    print(f"{label}: {monotonic() - start:.2f}s elapsed, {scheduled or 'unknown'} Lake jobs, "
+          f"{built} observed builds ({turing} Turing)", flush=True)
+
+
 def check_group(work, cases, dependency_cache, git_ref, git_url):
     library = work / "library"
     edges = None
@@ -165,8 +205,9 @@ def check_group(work, cases, dependency_cache, git_ref, git_url):
         env.pop("LEAN_PATH", None)
         env.pop("LEAN_SRC_PATH", None)
         env["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
-        subprocess.run(["lake", "build", "Consumer"], cwd=consumer, env=env, check=True)
+        measure_build(consumer, env, f"{kind}/{name} clean Turing")
         edges = check_artifacts(consumer, source, kind, name, env, edges)
+        measure_build(consumer, env, f"{kind}/{name} warm")
 
 
 if __name__ == "__main__":

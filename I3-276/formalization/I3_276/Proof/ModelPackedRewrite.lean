@@ -13,7 +13,7 @@ namespace I3_276.CodedPacked
 open Turing.Equational
 open Turing.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
 open Turing.Calculus.RelationEquations
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

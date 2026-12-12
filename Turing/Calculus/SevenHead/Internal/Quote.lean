@@ -68,21 +68,21 @@ theorem tr_quote (m f : V) {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) : ∀
     rename_i k
     match k, R with
     | 2, .eq =>
-      rw [Semiformula.quote_rel, tr_rel (by simp [GödelQuote.quote, encode_eqRel, encode_memRel]) (by simp)]
-      simp [trX, posPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, encode_memRel, Matrix.vecHead, Matrix.vecTail]
+      rw [Semiformula.quote_rel, tr_rel (by simp [GödelQuote.quote, encode_eqRel]) (by simp)]
+      simp [trX, posPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, Matrix.vecHead, Matrix.vecTail]
     | 2, .mem =>
-      rw [Semiformula.quote_rel, tr_rel (by simp [GödelQuote.quote, encode_eqRel, encode_memRel]) (by simp)]
-      simp [trX, posPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, encode_memRel, Matrix.vecHead, Matrix.vecTail]
+      rw [Semiformula.quote_rel, tr_rel (by simp [GödelQuote.quote, encode_memRel]) (by simp)]
+      simp [trX, posPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_memRel, Matrix.vecHead, Matrix.vecTail]
   | hnrel R v =>
     intro e d
     rename_i k
     match k, R with
     | 2, .eq =>
-      rw [Semiformula.quote_nrel, tr_nrel (by simp [GödelQuote.quote, encode_eqRel, encode_memRel]) (by simp)]
-      simp [trX, negPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, encode_memRel, Matrix.vecHead, Matrix.vecTail]
+      rw [Semiformula.quote_nrel, tr_nrel (by simp [GödelQuote.quote, encode_eqRel]) (by simp)]
+      simp [trX, negPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, Matrix.vecHead, Matrix.vecTail]
     | 2, .mem =>
-      rw [Semiformula.quote_nrel, tr_nrel (by simp [GödelQuote.quote, encode_eqRel, encode_memRel]) (by simp)]
-      simp [trX, negPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_eqRel, encode_memRel, Matrix.vecHead, Matrix.vecTail]
+      rw [Semiformula.quote_nrel, tr_nrel (by simp [GödelQuote.quote, encode_memRel]) (by simp)]
+      simp [trX, negPair, atomX, atom, ← vlab_quote, atomL, GödelQuote.quote, encode_memRel, Matrix.vecHead, Matrix.vecTail]
   | hand p q ihp ihq =>
     intro e d
     rw [Semiformula.quote_and, tr_and (Semiformula.quote_isSemiformula p).isUFormula

@@ -8,6 +8,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem parameter_function_definable (F : V → V → V) (defined : ℒₛₑₜ-function₂[V] F) (parameter : V) :
     ℒₛₑₜ-function₁[V] (F parameter) := by
   letI := defined

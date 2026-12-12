@@ -121,7 +121,7 @@ theorem eval_emitted {w stage sat : V} {full : List LocalFormula.Row}
           simpa [amended,Turing.Store.set,same] using known
       obtain ⟨changed,valid,seen⟩ := N.assignment_realize amended region
       have agrees := (N.assignments_agree typed valid reads seen i).mpr
-        (fun j h => by simp [amended,Turing.Store.set,h])
+        (fun j h => by simp [amended,h])
       exact ⟨changed,valid,agrees,(ih base (line :: tail) h valid seen).mpr truth⟩
 
 /-- A set-elementary embedding preserves each finite-variable

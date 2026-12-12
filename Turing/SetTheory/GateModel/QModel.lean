@@ -26,7 +26,7 @@ noncomputable def Q.cls (x : V) : Q he :=
   else Q.mk he _ (Classical.choose_spec (exists_marked_empty he)).1
 
 lemma Q.cls_of {x : V} (hx : e ∈ x) : Q.cls he x = Q.mk he x hx := by
-  unfold Q.cls; exact dif_pos hx
+  unfold Q.cls; exact dite_eq_left hx
 
 /-- The marked quotient as an interpretation in `V`. -/
 noncomputable def qInterp : Interp V (Q he) where
@@ -78,6 +78,7 @@ theorem Q.exists_trans (X : Q he) : ∃ T : Q he, X ∈ T ∧ ∀ Y ∈ T, ∀ Z
   have hyT := ((hC y).mp ⟨hyC, hy⟩).1
   exact (Q.mem_mk_iff he heC).mpr ⟨z, hz, ((hC z).mpr ⟨hT y hyT z hzy, hz, trivial⟩).1, rfl⟩
 
+omit [Nonempty V] in
 lemma exists_qsucc {u : V} (hu : e ∈ u) : ∃ v, QSucc e v u := by
   obtain ⟨T, huT, hT⟩ := exists_transitive_superset he u
   obtain ⟨C, heC, hC⟩ := select he T (fun t => t = u ∨ t ∈ u) (by definability)

@@ -34,8 +34,8 @@ theorem quote_term_value {n : Nat} (t : ClosedSemiterm GraphLanguage n) (v : Fin
   | bvar i =>
     simp only [FFL.FirstOrder.Semiterm.empty_quote_bvar,variableValue_bound,Semiterm.val_bvar,lookup]
     have fit : (i.val : D.Points) < len (boundVector D v) := by
-      simpa [boundVector,matrixToVec_len] using (show (i.val : D.Points) < (n : D.Points) from by exact_mod_cast i.isLt)
-    rw [if_pos fit]
+      simpa only [boundVector,matrixToVec_len] using (show (i.val : D.Points) < (n : D.Points) from by exact_mod_cast i.isLt)
+    rw [ite_eq_left fit]
     exact matrixToVec_nth _ _
   | fvar i => exact i.elim
   | func symbol _ => exact symbol.elim

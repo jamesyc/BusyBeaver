@@ -24,6 +24,7 @@ local notation "O" => orders h.graph
 local notation "P[" i "]" => limitPoset S cuts i
 local notation "R[" i "]" => limitOrder S O cuts i
 
+omit [Countable V] in
 private theorem closure_test (κ : Ordinal V) : ℒₛₑₜ-relation[V] (fun P o => ClosedChoice.ClosedThrough P o κ) := by
   let spec (P o : V) := ∀ p ∈ P, ∀ a : V, IsOrdinal a → a ⊆ κ.val → ∀ s ∈ P ^ a,
     (∀ i ∈ a, Refines o (value s i) p ∧ ∀ k ∈ i, Refines o (value s i) (value s k)) →

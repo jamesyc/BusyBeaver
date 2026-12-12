@@ -11,7 +11,7 @@ to the exact blank-tape prefix. All register values after this prefix remain
 model values; no standardness premise is introduced. -/
 namespace I0_387Native.Program
 open I0_387 Turing.RegisterMachine.Observable
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

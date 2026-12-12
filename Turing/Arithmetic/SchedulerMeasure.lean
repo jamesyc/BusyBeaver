@@ -35,6 +35,7 @@ theorem schedulerBudget_definable (target : M) : 𝚺ᴬ₁-Function₂ (schedul
   unfold schedulerBudget
   definability
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem definableAllCons {n k : Nat} {P : (Fin (n+1) → M) → Prop}
     (h : 𝚷ᴬ_[k+1].Definable P) : 𝚷ᴬ_[k+1].Definable (fun v => ∀ x, P (x :> v)) := by
   exact Bounding.HierarchySymbol.Definable.all (P := fun v x => P (x :> v)) (h.of_iff fun _ => by simp)

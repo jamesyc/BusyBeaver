@@ -25,10 +25,10 @@ theorem named_eval_definable {V : Type*} [SetStructure V]
    intro j
    by_cases he : j=i
    · subst j
-     simpa only [Turing.Store.set,if_pos] using
+     simpa only [Turing.Store.set,ite_eq_left] using
        (Language.DefinableFunction.projection (L := ℒₛₑₜ) (M := V) (k := k+1) 0)
    · change Language.DefinableFunction (L := Language.set) (fun v : Fin (k+1) → V => Turing.Store.set (fun j => s j (fun l => v l.succ)) i (v 0) j)
-     simp only [Turing.Store.set,he,if_neg]
+     simp only [Turing.Store.set,he]
      exact Language.DefinableFunction.substitution (hs j)
        (fun l => Language.DefinableFunction.projection l.succ)
 
@@ -39,7 +39,7 @@ theorem decoded_relation_definable {V : Type*} [SetStructure V]
  intro j
  by_cases hjh : j=h
  · subst j
-   simpa only [Turing.Store.set,if_pos] using
+   simpa only [Turing.Store.set,ite_eq_left] using
      (Language.DefinableFunction.projection (L := ℒₛₑₜ) (M := V) (k := 2) 1)
  · by_cases hjd : j=d
    · subst j

@@ -3,7 +3,7 @@ public import Turing.Arithmetic.TapeReflection
 public import Turing.Arithmetic.FiniteLookup
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 open Turing.Machine.Packed
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -60,4 +60,4 @@ theorem mapControl_tick {sourceFormat targetFormat : RowFormat}
       simpa only [mapControl,encode,Arithmetic.pi₁_pair] using mt (active (π₁ code)).mpr live
     simp only [tick,live,stopped,↓reduceIte]
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

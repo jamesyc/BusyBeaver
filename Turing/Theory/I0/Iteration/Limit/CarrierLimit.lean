@@ -124,8 +124,8 @@ theorem carrierRun_exists_from {X maps start initial : V} (initialIn : initial �
       by_cases step : start ⊆ n
       · obtain ⟨y, hy, edge⟩ := exists_of_mem_function (mapFunctions n hn step) (f n) earlier
         letI := IsFunction.of_mem (mapFunctions n hn step)
-        simpa only [action, if_pos step, value_of_entry edge] using hy
-      · simpa only [action, if_neg step] using earlier
+        simpa only [action, ite_eq_left step, value_of_entry edge] using hy
+      · simpa only [action, ite_eq_right step] using earlier
   let trace := functionGraphOver (ω : V) f defF
   have fn : trace ∈ X ^ (ω : V) := functionGraphOver_function _ _ _ _ bounded
   have domain := domain_eq_of_mem_function fn
@@ -138,10 +138,10 @@ theorem carrierRun_exists_from {X maps start initial : V} (initialIn : initial �
     exact (mem_of_mem_functions fn edge).2
   · intro n hn earlier
     rw [reads _ (ω_succ_closed hn), reads n hn, next n hn]
-    simp only [action, if_neg earlier]
+    simp only [action, ite_eq_right earlier]
   · intro n hn later
     rw [reads _ (ω_succ_closed hn), reads n hn, next n hn]
-    simp only [action, if_pos later]
+    simp only [action, ite_eq_left later]
 
 theorem carrierRun_exists {X maps start initial : V} (initialIn : initial ∈ X)
     (mapFunctions : ∀ n ∈ (ω : V), znth maps n ∈ X ^ X) :

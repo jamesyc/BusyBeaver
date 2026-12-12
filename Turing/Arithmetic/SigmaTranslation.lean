@@ -3,6 +3,7 @@ public import Turing.Arithmetic.SigmaSyntax
 public import Foundation.FirstOrder.Arithmetic.Basic.Hierarchy
 
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Turing.Logic.FirstOrder
 

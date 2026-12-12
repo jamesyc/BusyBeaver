@@ -35,6 +35,7 @@ def check : 𝚫ᴬ₁.Semisentence 2 := checkBounded.ofZero _
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem check_proper : check.ProperOn V := by
   intro e
   rfl

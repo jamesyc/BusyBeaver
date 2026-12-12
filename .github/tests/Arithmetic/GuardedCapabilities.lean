@@ -1,5 +1,5 @@
 module
-import Turing.Arithmetic.OmegaContext
+import Turing.Arithmetic.OmegaSquare
 
 set_option warningAsError true
 

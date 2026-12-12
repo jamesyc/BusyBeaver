@@ -7,7 +7,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-@[expose] def InternallyExtensional (W : V) (R : V → V → Prop) : Prop :=
+def InternallyExtensional (W : V) (R : V → V → Prop) : Prop :=
   ∀ x ∈ W, ∀ y ∈ W, (∀ p ∈ W, R p x ↔ R p y) → x = y
 
 structure MostowskiCollapse (W : V) (R : V → V → Prop) (values graph : V) : Prop where

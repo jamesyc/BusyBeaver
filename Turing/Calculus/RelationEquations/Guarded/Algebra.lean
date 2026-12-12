@@ -44,6 +44,25 @@ def operation (tag : Nat) (args : List A) : A :=
   | [x, y], 4 => M.product x y
   | _, _ => M.other tag args
 
+/-- Interpret the fixed operations and every other arity/tag pair by one evaluator. -/
+def ofOperation (applyTag : Nat → List A → A) : NativeAlgebra A where
+  domain := applyTag 1 []
+  embedding := applyTag 0 []
+  membership := applyTag 2 []
+  seed := applyTag 3 []
+  identity := applyTag 5 []
+  neg x := applyTag 3 [x]
+  converse x := applyTag 4 [x]
+  choice x := applyTag 1 [x]
+  nand x y := applyTag 3 [x,y]
+  product x y := applyTag 4 [x,y]
+  other := applyTag
+
+theorem operation_ofOperation (applyTag : Nat → List A → A) (tag : Nat) (args : List A) :
+    (ofOperation applyTag).operation tag args = applyTag tag args := by
+  unfold operation
+  split <;> rfl
+
 def evalRaw (t : RawTerm) : A := t.fold M.operation
 
 theorem evalRaw_app (tag : Nat) (children : List RawTerm) :

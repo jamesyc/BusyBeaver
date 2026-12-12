@@ -6,6 +6,7 @@ public import Turing.Arithmetic.SigmaTranslation
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Turing.Theory.ZF
 open Turing.Logic.FirstOrder

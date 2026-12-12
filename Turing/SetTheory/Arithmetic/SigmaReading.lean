@@ -6,6 +6,7 @@ public import Turing.SetTheory.Omega.ModelStructure
 
 
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 /-! Relational Σ₁ syntax in a Foundation model of ZF. -/
 namespace Turing.OmegaInterpretation

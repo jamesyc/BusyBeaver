@@ -29,6 +29,7 @@ local notation "Point" => ConstructiblePoint X
 private theorem value_definable (g : Point) : ℒₛₑₜ-function₁ (value g) :=
   DefinableFunction₂.comp (F := value) (DefinableFunction.const g) (DefinableFunction.projection 0)
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem Witness.representative_value_exists (w : Witness height κ lower X U graph) (f : Representative X) :
     ∃! y, RelativeConstructible X y ∧ ValueAt X U f.graph.val y :=
   ((realizes_ultrapower_eval X U).mp w.collapse).1 _ f.admissible
@@ -39,10 +40,12 @@ noncomputable def Witness.ultrapowerValue (w : Witness height κ lower X U graph
   let found := (w.representative_value_exists f).exists
   ⟨Classical.choose found, (Classical.choose_spec found).1⟩
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem Witness.ultrapowerValue_at (w : Witness height κ lower X U graph) (f : Representative X) :
     ValueAt X U f.graph.val (w.ultrapowerValue f).val :=
   (Classical.choose_spec (w.representative_value_exists f).exists).2
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem Witness.ultrapowerValue_onto (w : Witness height κ lower X U graph) :
     Function.Surjective w.ultrapowerValue := by
   intro z

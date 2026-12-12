@@ -39,7 +39,7 @@ theorem substitute_eq_eval (term : Turing.Calculus.RelationEquations.Term (Fin n
       groundAlgebra.eval args term := by
   induction term <;>
     simp_all [template,embedTerm,Algebra.eval,groundAlgebra,substitute_application,
-      Function.comp_def,Matrix.comp_vecCons',
+
       Matrix.empty_eq,Matrix.constant_eq_singleton]
   all_goals
     congr 1

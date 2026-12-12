@@ -1,6 +1,6 @@
 module
-import Turing.Search.Compiler.Costs
-import Turing.Search.Compiler.Factorization
+import Turing.Compiler.Costs
+import Turing.Compiler.Factorization
 
 open Turing.Compiler Turing.Machine.Packed
 open Turing.RegisterMachine (IndexedDAG)

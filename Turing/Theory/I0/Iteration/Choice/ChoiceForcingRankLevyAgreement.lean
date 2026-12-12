@@ -56,7 +56,7 @@ theorem rank_levy_agreement (γ X : Points height) :
   let box := (γ ×ˢ X) ×ˢ (⋃ˢ X)
   have boxEq : e.toEmbedding box = (γ.val ×ˢ X.val) ×ˢ ⋃ˢ X.val := by
     change e.toEmbedding ((γ ×ˢ X) ×ˢ (⋃ˢ X)) = _
-    rw [e.map_product,e.map_product,e.map_sUnion] <;> rfl
+    rw [e.map_product,e.map_product,e.map_sUnion]; rfl
   have member (p : Points height) : p ∈ levy γ X ↔ p.val ∈ levy γ.val X.val := by
     have shape : (p ⊆ box) ↔ p.val ⊆ (γ.val ×ˢ X.val) ×ˢ ⋃ˢ X.val := by
       rw [← boxEq]

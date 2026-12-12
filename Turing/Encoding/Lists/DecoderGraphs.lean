@@ -20,6 +20,7 @@ def listConsGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
  “n a b. ∃ p, !exactCantorGraph p a b ∧ n=p+1”
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 lemma predecessorGraph_eval (p n : M) : predecessorGraph.val.Evalb ![p,n] ↔
  (n=0 ∧ p=0) ∨ (n≠0 ∧ p+1=n) := by simp [predecessorGraph]
 

@@ -55,7 +55,7 @@ theorem namedMembership_eval {n : Nat} {φ : Turing.Logic.Membership.Formula} (b
         Turing.Logic.Membership.eval C.mem φ (fun i => if inside : i < n then C.asPoint (v ⟨i,inside⟩) else C.asPoint default) := by
     have values : ∀ i, i < n → (representativeTerms i).valb env = (extend v i).val.val := by
       intro i inside
-      simp [representativeTerms,extend,inside,Semiterm.valb,Semiterm.val,same]
+      simp [representativeTerms,extend,inside,Semiterm.valb,same]
     have h := interpretMembership_eval C φ bound representativeTerms env (extend v) values
     exact h.trans (Iff.of_eq (congrArg (Turing.Logic.Membership.eval C.mem φ) (funext fun i => by
       by_cases inside : i < n <;> simp [extend,inside])))

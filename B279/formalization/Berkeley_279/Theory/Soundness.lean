@@ -4,7 +4,7 @@ public import Turing.Logic.Membership.SigmaReading
 @[expose] public section
 
 namespace Berkeley_279.Theory
-open Turing.Logic.Membership Turing.Logic.FirstOrder
+open Turing.Logic.Membership Turing.Logic.FirstOrder Turing.Arithmetic.Syntax
 
 def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
   Closed sentence ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → Model E →

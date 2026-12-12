@@ -23,6 +23,7 @@ variable (full : OrderLaws (limitPoset (posets h.graph) cuts height.val)
 variable (G : GroundGeneric (limitPoset (posets h.graph) cuts height.val)
   (Refines (limitOrder (posets h.graph) (orders h.graph) cuts height.val)))
 
+omit [Countable V] in
 /-- Interpret bounded-prefix names in a common full generic, then take
 unions along a ground countable clock. The resulting chart presents
 every element of the new successor rank using checked old carrier codes. -/

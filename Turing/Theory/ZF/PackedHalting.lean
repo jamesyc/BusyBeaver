@@ -4,22 +4,23 @@ public import Turing.Arithmetic.PackedHalting
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Turing.Theory.ZF
 open Turing.Logic.FirstOrder
 open Turing.Machine.Packed
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 
 /-- The generated set-theoretic halting sentence reads the packed clock in
 every ZF model, using that model's own finite histories and natural numbers. -/
-theorem packedHalting_reads_clock (machine : StandardMachine) :
+theorem packedHalting_reads_clock {format : RowFormat} (machine : Machine format) :
     ReadsOnOmega (UncheckedSetFormula.packedBlankHalting machine) (haltsDef machine).val := by
   refine ⟨UncheckedSetFormula.packedHalting_closed machine 0,?_⟩
   intro V E inhabited model env D
   exact (UncheckedSetFormula.eval_binaryHalting (stateEncoding machine 0) (symbolicTable machine 0)
     (startLabel machine 0) E env).trans (InternalClock.history_iff_arithmetic machine D)
 
-theorem packedHalting_sigma1 (machine : StandardMachine) :
+theorem packedHalting_sigma1 {format : RowFormat} (machine : Machine format) :
     ∃ p : SigmaFormula, p.bound 0 ∧
       (∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)
         (s env : Nat → V), (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →

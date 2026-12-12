@@ -26,8 +26,8 @@ theorem tailOk_shift_step {cs : List (Command Nat)} {t x w d h : Nat} {out : (Me
     (ht : RunsToOrHalts nativeOperations E cs ⟨h, w, d, x⟩ out) :
     RunsToOrHalts nativeOperations E (.shift :: cs) ⟨t, Cantor.pair x w, d, h⟩ out := by
   by_cases h1 : t + h = 1
-  · left; simp [runCommands, stepCommand, shiftMemory, axOutput, h1]
-  · exact RunsToOrHalts.cons (by simp [stepCommand, shiftMemory, axOutput, h1]) ht
+  · left; simp [runCommands, stepCommand, h1]
+  · exact RunsToOrHalts.cons (by simp [stepCommand, shiftMemory, h1]) ht
 
 /-- An executable reset capability: save the old top and clear all working
 registers, uniformly over the existing stack. A concrete prefix must prove this
@@ -51,7 +51,7 @@ def Reset.empty : Reset ⟨[]⟩ where
       (tailOk_shift_step ?_))))
     refine RunsToOrHalts.cons (y := ⟨0, Cantor.pair t W, 0, 0⟩) ?_ (RunsToOrHalts.nil _)
     have different (a b x y : Nat) : cQ a b ≠ cI x y := by unfold cQ cI; omega
-    simp [stepCommand, shiftMemory, axOutput, different]
+    simp [stepCommand, different]
 
 theorem tailOk_shifts (n : Nat) (m : (Memory Nat)) :
     RunsToOrHalts nativeOperations E (List.replicate n .shift) m ((shiftMemoryRep nativeOperations) n m) := by
@@ -79,7 +79,7 @@ def Reset.ofSuffix (initial : List Nat) (antecedent hypothesis : Nat)
     rw [shiftMemoryRep_prefix nativeOperations Cantor.unpairLeft_pair Cantor.unpairRight_pair] at shifted
     have cleared : RunsToOrHalts nativeOperations E [.mp 0] ⟨antecedent, Cantor.pair t W, 0, hypothesis⟩
         ⟨0, Cantor.pair t W, 0, 0⟩ :=
-      RunsToOrHalts.cons (by simp [stepCommand, shiftMemory, axOutput, noncollision]) (RunsToOrHalts.nil _)
+      RunsToOrHalts.cons (by simp [stepCommand, noncollision]) (RunsToOrHalts.nil _)
     simpa [xs, axOutput, entries, List.foldr_append, Nat.add_comm,
       Nat.add_left_comm, Nat.add_assoc] using RunsToOrHalts.append shifted cleared
 

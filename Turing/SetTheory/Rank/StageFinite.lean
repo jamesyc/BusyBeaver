@@ -30,7 +30,7 @@ private theorem sub_eval (α : Ordinal V) {n} (x y : Fin n) (v : Fin n → Point
 private def emptyF : Formula 2 := allF (.imp (.mem 0 1) .bot)
 private theorem empty_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val)) :
     emptyF.eval (relation _) (two x y) ↔ x.val=∅ := by
-  simp only [emptyF,all_eval,Formula.eval,Fin.cases_zero,two,Fin.cases_succ,relation]
+  simp only [emptyF,all_eval,Formula.eval,Fin.cases_zero,relation]
   constructor
   · intro h
     exact mem_ext_iff.mpr (fun z => ⟨fun hz => (h ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ x.property z hz⟩ hz).elim,
@@ -41,7 +41,7 @@ private def powerF : Formula 2 := allF (andF
 private theorem power_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val)) :
     powerF.eval (relation _) (two x y) ↔ y.val=℘ x.val := by
   simp only [powerF,all_eval,and_eval,Formula.eval,sub_eval α,
-    Fin.cases_zero,two,Fin.cases_succ,relation]
+    Fin.cases_zero,relation]
   constructor
   · intro h
     apply mem_ext_iff.mpr

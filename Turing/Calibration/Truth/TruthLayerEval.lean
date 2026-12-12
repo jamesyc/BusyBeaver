@@ -19,9 +19,11 @@ variable (D : OmegaDomain L inhabited) (P : Presentation D)
 
 def pointValues {n : Nat} (v : Fin n → D.Points) : Fin n → V := fun i => (v i).val
 
+omit [GuardedArithmeticBase E base] in
 theorem pointValues_nil (v : Fin 0 → D.Points) : pointValues D v = ![] :=
   funext fun i => i.elim0
 
+omit [GuardedArithmeticBase E base] in
 theorem pointValues_cons {n : Nat} (a : D.Points) (tail : Fin n → D.Points) :
     pointValues D (a :> tail) = a.val :> pointValues D tail :=
   funext (Fin.cases rfl (fun _ => rfl))

@@ -7,7 +7,7 @@ scratch registers may initially hold any two model values. -/
 @[expose] public section
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program Closed)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

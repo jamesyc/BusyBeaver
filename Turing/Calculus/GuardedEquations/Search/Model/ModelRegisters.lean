@@ -9,7 +9,7 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (ifZeroElseDecrement decrementIfPositive whileDecrementing clear move inc coded_copy_with coded_unpair coded_move coded_clear coded_while coded_ifZeroElseDecrement_positive coded_ifZeroElseDecrement_zero coded_decrement_zero coded_decrement_positive coded_decrementIfPositive_zero coded_decrementIfPositive_pos_normal)
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -85,7 +85,7 @@ theorem coded_compare_prefix (s : (Store M (Fin count))) :
     by_cases mark : r = gues
     · simpa only [states,Store.set,mark,↓reduceIte] using markerDefinition
     · by_cases token : r = tok <;> by_cases expectedField : r = expected <;>
-        simp only [states,Store.set,token,expectedField,mark,↓reduceIte] <;> definability
+        simp only [Store.set,token,expectedField,mark,↓reduceIte] <;> definability
   have tokAt (i : M) : states i tok = s tok-i := by simp [states,Store.set,tok,expected,gues]
   have expAt (i : M) : states i expected = s expected-i := by simp [states,Store.set,expected,tok,gues]
   have guessAt (i : M) : states i gues = if s expected<i then 0 else s gues :=

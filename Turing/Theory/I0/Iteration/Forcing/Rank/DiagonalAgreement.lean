@@ -34,6 +34,7 @@ variable {P Q : V → Prop} [TransitiveClass P] [TransitiveClass Q]
   mem_image y x := ⟨fun hx => ⟨⟨y.val,TransitiveClass.mem x.property hx⟩,hx,rfl⟩,
     fun ⟨_,hx,eq⟩ => eq.symm ▸ hx⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem diagonalSubclass_val (included : ∀ {x}, P x → Q x) (x : Subtype P) :
     ((diagonalSubclass included).toEmbedding x).val = x.val := rfl
 

@@ -2,7 +2,7 @@ module
 public import Turing.Arithmetic.Numerals
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -131,4 +131,4 @@ theorem step_left {m : Machine format} {q target : Nat} {read write : Bool}
   simpa only [Bool.toNat_false,Nat.add_zero] using row
 
 end Reaches
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.TrialInput
-public import Turing.Search.Compiler.Commands
+public import Turing.Compiler.Commands
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
@@ -36,7 +36,7 @@ theorem run_output (s : (Store Nat Reg)) (ready : Scratch s) (frame : ClearedFra
     · intro role
       cases role <;>
         simp [checked,withRight,withLeft,cleared,gateStore,Scheduler.store,Store.set,
-          np,pl,goal,fr,gues,lv,dc,u,tmp,tok,expected,ready.auxiliaryEmpty]
+          np,pl,goal,fr,gues,lv,dc,tmp,tok,expected,ready.auxiliaryEmpty]
     · intro r outside
       simpa [checked,withRight,withLeft,cleared,gateStore,Scheduler.store,Store.set,
         np,pl,goal,fr,gues,lv,dc,u,tmp,tok,expected,outside] using frame r outside

@@ -18,6 +18,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "memRel" => (fun x y : V => x ∈ y)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem RestrictableEmbedding.restrict_critical {w D j M k : V}
     (h : RestrictableEmbedding w D j) (transD : IsTransitive D)
     (inside : M ∈ D) (transM : IsTransitive M) (fixed : Turing.SetTheory.Arithmetic.At memRel j M M)

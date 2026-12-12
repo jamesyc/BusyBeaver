@@ -41,6 +41,7 @@ end BasicOperations
 
 variable [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
+omit [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] in
 theorem image_succ (x : V) (z : W) : z ∈ f (succ x) ↔ z = f x ∨ z ∈ f x :=
   j.image_insert_of x x (succ x) (fun _ => mem_succ_iff) z
 
@@ -68,6 +69,7 @@ theorem models_infinity [Nonempty W] (ext : ∀ a b : W, (∀ z, z ∈ a ↔ z �
 
 variable [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭]
 
+omit [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] in
 theorem map_succ (x : V) : f (succ x) = succ (f x) :=
   mem_ext_iff.mpr fun z => (j.image_succ x z).trans mem_succ_iff.symm
 

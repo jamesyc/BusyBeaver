@@ -76,7 +76,7 @@ private theorem Witness.proper_seed_recovers {height κ W X U graph : V} (w : Wi
   rw [mem_boundedPreimage_at]
   have reads {y : V} (ht : t ∈ W) (edge : At E graph t y) :
       t ∈ a.val ↔ y ∈ (w.classMap a).val :=
-    w.map_mem_iff (class_mem lowerIn ht) a.property ((w.restriction.2 t ht y).mp edge) (w.classMap_at a)
+    w.map_mem_iff (class_mem lowerIn ht) a.property ((w.codedRestriction.2 t ht y).mp edge) (w.classMap_at a)
   constructor
   · rintro ⟨ht, y, hy, edge⟩
     exact (reads ht edge).mpr hy
@@ -290,7 +290,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
       have map := (entries p.val p.property (j p).val).mp atH
       refine ⟨z, (class_at_iff restriction (a ∩ d) z).mpr ?_, ?_⟩
       · rw [TransitiveClass.inter_val]
-        exact (w.restriction.2 _ intersect _).mpr map
+        exact (w.codedRestriction.2 _ intersect _).mpr map
       · exact RelativeSetOperations.preserves_inter XT elementary (out := p) (A := input) (B := dp) rfl
     have truth (b : ConstructiblePoint X) (hb : b ∈ lower) : b ∈ q ↔
         ∃ d ∈ lower, ∃ z, At (fun x y : ConstructiblePoint X => x ∈ y) restriction (a ∩ d) z ∧ b ∈ z := by
@@ -299,7 +299,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
         obtain ⟨d, inW, c, atC, inC⟩ := covered b.val hb
         let d' : ConstructiblePoint X := ⟨d, class_mem lower.property inW⟩
         obtain ⟨z, edge, shape⟩ := image d' inW
-        have atJ := (entries d (subset _ inW) c).mpr ((w.restriction.2 d inW c).mp atC)
+        have atJ := (entries d (subset _ inW) c).mpr ((w.codedRestriction.2 d inW c).mp atC)
         have value := (reads.at_iff ⟨d, subset _ inW⟩ c).mp atJ
         have found : b.val ∈ z.val := shape.symm ▸
           mem_inter_iff.mpr ⟨show b.val ∈ q.val from here, value.symm ▸ inC⟩
@@ -311,7 +311,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
           exact (mem_of_mem_functions w.restriction.1 ((at_iff_mem_kpair _ _ _).mp lift)).1
         have mapUnique := w.restriction.map_unique dIn
         have mapped (v : ConstructiblePoint X) (atV : At (fun x y : ConstructiblePoint X => x ∈ y) restriction (a ∩ d) v) :=
-          (w.restriction.2 _ dIn _).mp ((class_at_iff restriction (a ∩ d) v).mp atV)
+          (w.codedRestriction.2 _ dIn _).mp ((class_at_iff restriction (a ∩ d) v).mp atV)
         have same := mapUnique.unique (mapped z edge) (mapped a' another)
         have part : b.val ∈ a'.val := same ▸ (show b.val ∈ z.val from found)
         have joint : b.val ∈ q.val ∩ (j ⟨d.val, subset _ hd⟩).val := shape ▸ part

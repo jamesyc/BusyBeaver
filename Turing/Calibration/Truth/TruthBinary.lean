@@ -25,7 +25,7 @@ theorem binaryLayer_formula (laws : GuardedArithmeticModel E G base) (inhabited 
   let N := (laws.squareContext inhabited)
   have decode := arithmeticOn_definable (E := E) (G := G) (binaryInputDef (if conjunctive then 4 else 5)).val
     (scope := n+2) (omega := w+2) (arg := ![i+2,1,0]) (by omega)
-    (by intro j; fin_cases j <;> simp <;> omega)
+    (by intro j; fin_cases j <;> simp; omega)
   have decoded : N.square.Definable (n+2) _ := decode
   have left := N.familyTruth_definable (n := n+2) (i := f+2) (j := 1) (k := e+2)
     (by omega) (by omega) (by omega)

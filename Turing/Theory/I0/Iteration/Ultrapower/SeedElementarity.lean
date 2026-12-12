@@ -52,6 +52,7 @@ private def seedEventDef {n : Nat} (φ : Formula n) : SetTheorySemisentence (n +
   let evaluated := atGraphsDef φ
   “A C. ∀ t, t ∈ A ↔ t ∈ C ∧ !evaluated t ⋯”
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem seedEvent_eval {n : Nat} (φ : Formula n) (A C : V) (f : Fin n → V) :
     (seedEventDef φ).Evalb (A :> C :> f) ↔
     ∀ t, t ∈ A ↔ t ∈ C ∧ (atGraphsDef φ).Evalb (t :> f) := by

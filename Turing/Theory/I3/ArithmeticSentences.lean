@@ -9,6 +9,7 @@ public import Foundation.FirstOrder.Arithmetic.R0.Basic
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 open Turing.Theory.I3
 

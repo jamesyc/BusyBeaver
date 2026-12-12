@@ -168,7 +168,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
       change kpair.π₁ z = (⟨kpair.π₁ (kpair.π₁ z),kpair.π₂ (kpair.π₁ z)⟩ₖ : V)
       simp only [z,stageRecord,e.map_kpair,kpair.π₁_kpair,kpair.π₂_kpair]
     refine ⟨?_,?_,?_,?_,?_⟩
-    · rw [pair,p,o'] <;> rfl
+    · rw [pair,p,o']; rfl
     · have inner : IsOrdinal γ := (valid i.val i.lt_succ).2.1.1.1.of_mem (valid i.val i.lt_succ).2.1.2.1
       exact γEq.symm ▸ e.map_ordinal γ inner
     · have mapped := (e.mem_iff (∅ : Points height) γ).mpr ((naturals i i.lt_succ) _ empty_mem_ω)

@@ -8,5 +8,5 @@ example (h : Turing.Theory.ZF.Consistent) (D : Turing.Logic.DerivabilityData (Th
     ¬ Turing.Theory.ZF.Provable (.imp (D.box .bot) .bot) :=
   D.no_proof_of_internal_consistency h
 
-example : Turing.Logic.FirstOrder.SigmaFormula = Turing.Logic.FirstOrder.SigmaFormula := rfl
+example : Turing.Arithmetic.Syntax.SigmaFormula = Turing.Arithmetic.Syntax.SigmaFormula := rfl
 example : Turing.Logic.FirstOrder.sigmaReading = Turing.Logic.FirstOrder.sigmaReading := rfl

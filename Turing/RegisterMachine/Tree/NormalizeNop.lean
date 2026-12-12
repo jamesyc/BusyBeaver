@@ -100,7 +100,7 @@ private theorem normalize_resolveSite (tree : ProgramTree R) (mapReg : Fin R →
   cases tree <;> apply heq_of_eq
   all_goals
     cases op <;> try (simp only [normalizeOp, ProgramTree.resolveSite, ProgramTree.resolveWith, ← ProgramTree.afterPath_eq, normalizeNop_size,
-      normalizeNop_locate, normalizeNop_afterPath]; rfl)
+      normalizeNop_locate]; rfl)
     rename_i depth
     cases depth with
     | zero =>

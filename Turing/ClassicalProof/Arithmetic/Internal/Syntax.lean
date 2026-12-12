@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
+public import Turing.ClassicalProof.Arithmetic.Numerals
 public import Turing.ClassicalProof.Arithmetic.Internal.TreeRecursion.Algebra
 
 /-! Internal syntax for named formulas, occurrence tests, and coded constructors in arithmetic
@@ -540,28 +541,6 @@ private theorem fPay_tag_pack (a b : PAM M) {t : ℕ} (ht : t < 6) :
 
 theorem fTagA_lt_six (φ : PAM M) : fTagA φ < 6 :=
   mod_lt_pam φ (by simpa using (natCast_lt_iff (M := M) (m := 0) (n := 6)).mpr (by decide))
-
-private theorem tag_cases_six {t : PAM M} (ht : t < 6) :
-    t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 := by
-  have h5 : t ≤ 5 := lt_add_one_iff_le.mp (by simpa [show (6 : PAM M) = 5 + 1 by ring] using ht)
-  rcases le_iff_lt_or_eq.mp h5 with hlt5 | rfl
-  · have h4 : t ≤ 4 := lt_add_one_iff_le.mp (by simpa [show (5 : PAM M) = 4 + 1 by ring] using hlt5)
-    rcases le_iff_lt_or_eq.mp h4 with hlt4 | rfl
-    · have h3 : t ≤ 3 :=
-        lt_add_one_iff_le.mp (by simpa [show (4 : PAM M) = 3 + 1 by ring] using hlt4)
-      rcases le_iff_lt_or_eq.mp h3 with hlt3 | rfl
-      · have h2 : t ≤ 2 :=
-          lt_add_one_iff_le.mp (by simpa [show (3 : PAM M) = 2 + 1 by ring] using hlt3)
-        rcases le_iff_lt_or_eq.mp h2 with hlt2 | rfl
-        · have h1 : t ≤ 1 :=
-            lt_add_one_iff_le.mp (by simpa [show (2 : PAM M) = 1 + 1 by ring] using hlt2)
-          rcases le_iff_lt_or_eq.mp h1 with hlt1 | rfl
-          · exact Or.inl (le_zero_iff_pam.mp (lt_add_one_iff_le.mp (by simpa using hlt1)))
-          · exact Or.inr (Or.inl rfl)
-        · exact Or.inr (Or.inr (Or.inl rfl))
-      · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
 
 private theorem tag_ne {a b : ℕ} (hab : a ≠ b) : (a : PAM M) ≠ (b : PAM M) :=
   fun h ↦ hab (natCast_inj_pam.mp h)

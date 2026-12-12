@@ -3,6 +3,7 @@ public import Turing.Arithmetic.OmegaZF
 import Turing.Arithmetic.GuardedArithmetic
 import Turing.SetTheory.Arithmetic.OmegaAgreement
 
+open Turing.Arithmetic.Syntax
 open Turing.Logic.Membership
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory

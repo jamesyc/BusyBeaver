@@ -21,6 +21,7 @@ open Turing.SetTheory.Coding.SetElementarity (domainMem)
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 /-- On each old stage, every point in its check name comes from that
 stage. Consequently this particular sentence is absolute in both
 directions with the *ground* carrier as parameter. -/

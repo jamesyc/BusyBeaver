@@ -1,5 +1,5 @@
 module
-import Turing.SetTheory.ClassModel
+import Turing.SetTheory.Square.FromClassModel
 
 assert_not_imported Foundation Turing.Theory.ZF.Axioms Turing.SetTheory.Membership.ZFC
 

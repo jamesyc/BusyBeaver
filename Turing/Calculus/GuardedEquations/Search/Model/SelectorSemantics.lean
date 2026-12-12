@@ -93,7 +93,7 @@ theorem selectorNative_local {a : M} (good : ValidSelectorCode a) :
     (if decide (π₂ a ≠ 0) = true then modelClosedAlgebra.seed
       else if ModelSafe (selectorNative (π₁ a)).val then selectorNative (π₁ a) else modelClosedAlgebra.seed)
   by_cases bit : π₂ a = 0 <;> by_cases guard : SafeCode (π₁ a) <;>
-    simp [bit,guard,← safe,selectorNative_const,modelClosedAlgebra]
+    simp [bit, guard, ← safe, selectorNative_const] <;> rfl
 
 theorem selectorSubset_valid : ClosedVector 0 (selectorSubset (M := M)) :=
   selectorUnary_valid 3 (selectorBinary_valid 4 (selectorUnary_valid 4 (selectorConst_valid 2))
@@ -146,7 +146,7 @@ theorem selectorConstant_value (c : Constant) : selectorValue (selectorConstant 
     simp only [selectorConstant,selectorValue,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,
       NativeAlgebra.selectorExtension,NativeAlgebra.relationAlgebra,NativeAlgebra.selectorAlgebra,
       selectorNative_const,selectorNative_subset,selectorNative_stages,selectorNative_top]
-  all_goals first | rfl | simp [Arithmetic.one_ne_zero]
+  all_goals first | rfl | simp
 
 theorem selectorApplication_valid {n : Nat} (f : FunctionSymbol n) (a : Fin n → M)
     (good : ∀ i, ValidSelectorCode (a i)) : ValidSelectorCode (selectorApplication f a) := by
@@ -187,7 +187,7 @@ noncomputable def selectorAlgebraApply : {n : Nat} → FunctionSymbol n → (Fin
 
 private theorem bit_complement (b : M) : decide (1-b ≠ 0) = !(decide (b ≠ 0)) := by
   by_cases h : b = 0
-  · simp [h,Arithmetic.one_ne_zero]
+  · simp [h]
   · have bound : (1 : M) ≤ b := pos_iff_one_le.mp (lt_of_le_of_ne (Arithmetic.zero_le _) (Ne.symm h))
     simp [Arithmetic.sub_spec_of_le bound,h]
 

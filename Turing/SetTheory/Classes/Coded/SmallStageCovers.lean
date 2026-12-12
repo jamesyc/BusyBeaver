@@ -331,7 +331,7 @@ theorem carrier_chart_insert {C A added square source a b : V} (ha : a ∈ C) (h
     intro p hp
     obtain ⟨x, hx, y, _, rfl⟩ := mem_prod_iff.mp hp
     by_cases h : y = a
-    · simp only [out, kpair.π₁_kpair, kpair.π₂_kpair, if_pos h]
+    · simp only [out, kpair.π₁_kpair, kpair.π₂_kpair, ite_eq_left h]
       exact mem_insert.mpr (.inr (sourceOnto ▸ value_mem_range sourceFn hx))
     · simp [out, h])
   have onto : range f = insert added A := by

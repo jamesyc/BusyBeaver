@@ -1,9 +1,9 @@
 module
 public import Turing.Machine.Tape.Scans
-public import Turing.Search.Compiler.ControlWords
+public import Turing.Compiler.ControlWords
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -47,4 +47,4 @@ theorem repeatZero_slide (n tail : M) :
   rw [repeatBit_push,repeatBit_succ]
 
 end Reference
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

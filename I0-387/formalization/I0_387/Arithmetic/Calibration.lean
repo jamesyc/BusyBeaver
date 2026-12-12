@@ -8,7 +8,7 @@ public import Turing.Arithmetic.Offset.StandardRun
 namespace I0_387Native
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ArithmeticMachine.Offset
+open Turing.Arithmetic.Machine.Offset
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- The literal machine searches the revised proof calculus in every model of PA. -/

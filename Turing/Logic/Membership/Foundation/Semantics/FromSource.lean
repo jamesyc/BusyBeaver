@@ -1,4 +1,5 @@
 module
+public import Turing.Logic.ProofTransfer.Contracts
 public import Turing.Logic.Membership.Foundation.Syntax.FromSource
 public import Foundation.FirstOrder.SetTheory.Basic.Misc
 @[expose] public section
@@ -58,5 +59,11 @@ theorem certificate_ofSource_eval {V : Type*} [SetStructure V] (p : Turing.Logic
    apply exists_congr; intro x
    rw [ip,certificateAssignment_cons]
 
+/-- Truth at fixed assignments, independent of model axioms or completeness. -/
+theorem ofSource_semantics {V : Type*} [SetStructure V] (n : Nat) (b : Fin n → V) (s : Nat → V) :
+    Turing.Logic.ProofTransfer.SemanticPreservation (ofSource n)
+      (fun p => Turing.Logic.Membership.eval (fun x y : V => x ∈ y) p (certificateAssignment n b s))
+      (Semiformula.Eval b s) :=
+  fun p => certificate_ofSource_eval p n b s
 
 end Turing.Logic.Membership.Foundation

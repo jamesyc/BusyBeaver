@@ -9,6 +9,7 @@ public import Turing.Theory.I3.ArithmeticSoundness
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 open Turing.Theory.I3
 
@@ -17,7 +18,7 @@ open I3_276.Shared
 open Turing
 
 namespace I3_276.Clock
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
@@ -42,7 +43,7 @@ open Turing.Logic.FirstOrder.Internal (ConfigurationCode)
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 
 variable {V : Type} {E G : V → V → Prop}
 variable {L : Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G)} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
@@ -56,7 +57,7 @@ noncomputable def clockAt (i : W) : Configuration D :=
 
 theorem clockAt_zero : clockAt D 0 = ⟨0,0,0⟩ := by
   have code : (⟨0,0,0⟩ : Configuration D).code = 0 := by
-    simp [Configuration.code,ArithmeticMachine.encode,Arithmetic.pair]
+    simp [Configuration.code,Arithmetic.Machine.encode,Arithmetic.pair]
   rw [clockAt,clock_zero]
   exact (congrArg (Configuration.decode (D := D)) code.symm).trans (Configuration.decode_encode _)
 
@@ -98,7 +99,7 @@ theorem clockGraphFormula_eval (env : Nat → V) :
       eval E G id (translateFormula clockCoordinates (.named D.omega)
         ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim)
         (pushValue (pushValue (pushValue env q) l) r) ↔
-        clock (M := W) machine ⟨env 0,hi⟩ 0 = ArithmeticMachine.encode (M := W)
+        clock (M := W) machine ⟨env 0,hi⟩ 0 = Arithmetic.Machine.encode (M := W)
           (⟨q,hq⟩ : W) (⟨l,hl⟩ : W) (⟨r,hr⟩ : W) := by
     intro values
     have correct (i : Fin 4) :
@@ -156,19 +157,19 @@ theorem tick_move (s : Configuration D) (q : Fin 276) (read : Bool)
   have unfoldTick :
       tick machine s.code =
         if remIn (row : W) 2 = 1 then
-          ArithmeticMachine.encode (divIn (row : W) 4) (2*s.left+remIn (divIn (row : W) 2) 2) (divIn s.right 2)
+          Arithmetic.Machine.encode (divIn (row : W) 4) (2*s.left+remIn (divIn (row : W) 2) 2) (divIn s.right 2)
         else
-          ArithmeticMachine.encode (divIn (row : W) 4) (divIn s.left 2)
+          Arithmetic.Machine.encode (divIn (row : W) 4) (divIn s.left 2)
             (4*divIn s.right 2+2*remIn (divIn (row : W) 2) 2+remIn s.left 2) := by
     have working : machine.workingStates = 276 := rfl
-    simp only [tick,working,Configuration.code,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,
+    simp only [tick,working,Configuration.code,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,
       Nat.cast_ofNat,guard,↓reduceIte,lookup]
   rw [unfoldTick]
   change _ = D.moveResult s _ (Nat.mod row 2 == 1) _
   simp only [parity,next,write,moveResult,sourceWrites_eq,sourceTarget_eq,← show row = sourceRow q read from rfl,beq_iff_eq]
   split
-  · simp only [Configuration.decode,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,add_comm]
-  · simp only [Configuration.decode,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
+  · simp only [Configuration.decode,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,add_comm]
+  · simp only [Configuration.decode,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
     rw [mul_add,← mul_assoc,twice]
     rw [add_comm (2 * D.bitValue (Nat.mod (Nat.div row 2) 2 == 1)) (4 * divIn s.right 2)]
     rw [add_comm (4 * divIn s.right 2 + 2 * D.bitValue (Nat.mod (Nat.div row 2) 2 == 1)) (remIn s.left 2)]
@@ -282,14 +283,14 @@ def terminalAt : ArithmeticSemisentence 1 :=
 theorem terminalAt_eval (i : W) :
     terminalAt.Evalb ![i] ↔ ¬(clockAt D i).state < (276 : W) := by
   have readings : terminalAt.Evalb ![i] ↔
-      ∃ q l r : W, clock machine i 0 = ArithmeticMachine.encode q l r ∧ ¬q < (276 : W) := by
+      ∃ q l r : W, clock machine i 0 = Arithmetic.Machine.encode q l r ∧ ¬q < (276 : W) := by
     simp [terminalAt,clockCoordinates_eval,Semiformula.eval_rew,Function.comp_def,Matrix.comp_vecCons',
       Empty.eq_elim,Matrix.empty_eq,Matrix.constant_eq_singleton,numeral_eq_natCast,
       -not_lt,-exists_and_left,-exists_and_right]
   rw [readings]
   constructor
   · rintro ⟨q,l,r,eq,terminal⟩
-    simpa [clockAt,Configuration.decode,eq,ArithmeticMachine.encode] using terminal
+    simpa [clockAt,Configuration.decode,eq,Arithmetic.Machine.encode] using terminal
   · intro terminal
     let c := clockAt D i
     exact ⟨c.state,c.left,c.right,(Configuration.encode_decode _).symm,terminal⟩
@@ -379,7 +380,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 /-- The set-coded history in the public statement and the arithmetic clock
 describe the same run on the internal naturals of every source model. -/
 theorem haltingSentence_reads_clock : Turing.Theory.I3.ReadsOnOmega haltingSentence
-    (Turing.ArithmeticMachine.haltsDef machine).val :=
+    (Turing.Arithmetic.Machine.haltsDef machine).val :=
   ⟨haltingSentence_represents.1, fun V E inhabited model env D =>
     (haltingSentence_represents.2 V E inhabited model env).trans (Clock.internal_halts_iff_arithmetic D)⟩
 
@@ -387,8 +388,8 @@ theorem halting_is_sigma1 :
     ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic.{0} p haltingSentence ∧
       ∀ env : Nat → Nat, p.value env ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
   obtain ⟨p, scope, represents, means⟩ := haltingSentence_reads_clock.sigma_representation
-    (Turing.ArithmeticMachine.haltsDef machine).sigma_prop
-  exact ⟨p, scope, represents, fun env => (means env).trans (Turing.ArithmeticMachine.eval_blankHalting_iff_halts machine)⟩
+    (Turing.Arithmetic.Machine.haltsDef machine).sigma_prop
+  exact ⟨p, scope, represents, fun env => (means env).trans (Turing.Arithmetic.Machine.eval_blankHalting_iff_halts machine)⟩
 
 theorem halting_unprovable_of_nonhalting (soundness : ArithmeticSigma1Sound.{0})
     (nonhalting : ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank) : ¬ZFCI3Provable haltingSentence := by

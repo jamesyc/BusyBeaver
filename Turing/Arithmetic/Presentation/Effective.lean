@@ -1,4 +1,5 @@
 module
+public import Turing.Arithmetic.Presentation.Certified
 public import Turing.Arithmetic.Presentation.EnumeratedTheory
 @[expose] public section
 
@@ -17,6 +18,14 @@ namespace EffectivePresentation
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} (P : EffectivePresentation T)
 
+/-- Reuse the positive half of an existing Δ₁ definition. This needs a
+definition of the axiom set, even though the theory itself is just a predicate. -/
+noncomputable def ofDeltaOne (T : Theory L) [T.Δ₁] : EffectivePresentation T where
+  enumeration := T.Δ₁ch.sigma
+  correct p := by
+    rw [Bounding.HierarchySymbol.Semiformula.val_sigma]
+    exact (Δ₁Class.mem_iff' (T := T) (V := Nat) (φ := p)).symm
+
 noncomputable abbrev certificates := Craig.CertificateCheck.ofEnumeration P.enumeration
 
 noncomputable abbrev padded := Craig.Language.paddedTheory L P.certificates
@@ -25,58 +34,27 @@ theorem certified (p : FFL.FirstOrder.Sentence L) : p ∈ T ↔
     ∃ n : Nat, P.certificates.formula.val.Evalb ![(⌜p⌝ : Nat), n] :=
   (P.correct p).trans (Craig.certified_iff P.enumeration _)
 
-theorem proves_axiom {p : FFL.FirstOrder.Sentence L} (hp : p ∈ T) : P.padded ⊢ p := by
-  obtain ⟨n, h⟩ := (P.certified p).mp hp
-  exact Craig.Language.proves_of_certificate L _ _ n h
+/-- Enumeration is one source of certificates. A direct proof checker can
+instead instantiate the certificate interface without re-encoding evidence. -/
+noncomputable def toCertified : CertifiedPresentation T := ⟨P.certificates, P.certified⟩
 
-omit [L.Encodable] [L.LORDefinable] in
-private theorem models_verums (V : Type*) [Tarski.Structure L V] [Nonempty V] (n : Nat) :
-    V↓[L] ⊧ Craig.Language.verums L n := by
-  induction n with
-  | zero => simp [Craig.Language.verums]
-  | succ n ih => simpa [Craig.Language.verums, models_iff] using ih
+theorem proves_axiom {p : FFL.FirstOrder.Sentence L} (hp : p ∈ T) : P.padded ⊢ p :=
+  P.toCertified.proves_axiom hp
 
 theorem models_iff (V : Type*) [Tarski.Structure L V] [Nonempty V] :
-    V↓[L] ⊧* P.padded ↔ V↓[L] ⊧* T := by
-  constructor
-  · intro model
-    apply models_theory_iff.mpr
-    intro p hp
-    exact consequence_iff.mp (Theory.Proof.sound (P.proves_axiom hp)) V model
-  · intro model
-    apply models_theory_iff.mpr
-    intro p hp
-    obtain ⟨φ, n, rfl, ok⟩ := Craig.Language.unpad L P.certificates hp
-    simpa [FFL.FirstOrder.models_iff] using
-      And.intro (models_theory_iff.mp model φ ((P.certified φ).mpr ⟨n, ok⟩)) (models_verums (L := L) V n)
+    V↓[L] ⊧* P.padded ↔ V↓[L] ⊧* T :=
+  P.toCertified.models_iff V
 
-omit [L.Encodable] [L.LORDefinable] in
-private theorem proves_verums (T : Theory L) (n : Nat) : T ⊢ Craig.Language.verums L n := by
-  induction n with
-  | zero => exact verum
-  | succ n ih => exact K_intro verum ih
+theorem original_le_padded : T ⪯ P.padded := P.toCertified.original_le_padded
 
-/-- Replace each original axiom by its certified padded proof. Foundation's
-strong-cut operation splices those proofs into the input derivation. -/
-theorem original_le_padded : T ⪯ P.padded :=
-  WeakerThan.ofAxm! fun {_} hp => P.proves_axiom hp
+theorem padded_le_original : P.padded ⪯ T := P.toCertified.padded_le_original
 
-/-- Erase padding by proving each padded axiom from its original conjunct and
-the logical padding. This uses only proof composition. -/
-theorem padded_le_original : P.padded ⪯ T := by
-  apply WeakerThan.ofAxm!
-  intro p hp
-  obtain ⟨φ, n, rfl, accepted⟩ := Craig.Language.unpad L P.certificates hp
-  exact K_intro (by_axm ((P.certified φ).mpr ⟨n, accepted⟩)) (proves_verums T n)
-
-/-- Ordinary derivability agrees by syntactic axiom replacement in both directions. -/
 theorem padded_derives_iff (p : FFL.FirstOrder.Sentence L) : P.padded ⊢ p ↔ T ⊢ p :=
-  ⟨P.padded_le_original.pbl, P.original_le_padded.pbl⟩
+  P.toCertified.padded_derives_iff p
 
-/-- Two presentations of the same mathematical theory have the same ordinary theorems. -/
 theorem derives_iff (Q : EffectivePresentation T) (p : FFL.FirstOrder.Sentence L) :
     P.padded ⊢ p ↔ Q.padded ⊢ p :=
-  (P.padded_derives_iff p).trans (Q.padded_derives_iff p).symm
+  P.toCertified.derives_iff Q.toCertified p
 
 end EffectivePresentation
 end Turing.Arithmetic

@@ -131,7 +131,7 @@ theorem Witness.hull_parameter_chart {height κ W X U graph : V}
     · have value : hullParameterValue C p (⟨a,tag⟩ₖ : Point) = a := by simp [hullParameterValue, zero]
       exact value.symm ▸ mem_insert.mpr (.inr (mem_insert.mpr (.inr ha)))
     · by_cases one : tag = (1 : Point)
-      · have value : hullParameterValue C p (⟨a,tag⟩ₖ : Point) = C := by simp [hullParameterValue, zero, one]
+      · have value : hullParameterValue C p (⟨a,tag⟩ₖ : Point) = C := by simp [hullParameterValue, one]
         exact value.symm ▸ mem_insert.mpr (.inr (mem_insert.mpr (.inl rfl)))
       · have value : hullParameterValue C p (⟨a,tag⟩ₖ : Point) = p := by simp [hullParameterValue, zero, one]
         exact value.symm ▸ mem_insert.mpr (.inl rfl)

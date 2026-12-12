@@ -24,6 +24,7 @@ open Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
+omit [Countable V] in
 /-- At stage zero the width is the seed. Every later width includes
 the first inaccessible cutoff. -/
 theorem outer_widths_above_omega (height : Ordinal V)
@@ -44,7 +45,7 @@ theorem outer_widths_above_omega (height : Ordinal V)
     obtain ⟨_,_,read⟩ := woodin_history_of_rows z.succ sw dom rows
     have hz : z.val = ∅ := rfl
     have width : value (priorWidths w) z.val = seed.val :=
-      (read z.val z.lt_succ).1.trans (by simp only [widthAt,if_pos hz])
+      (read z.val z.lt_succ).1.trans (by simp only [widthAt,ite_eq_left hz])
     have outer := outer_width_agreement height seed.val fn atW sw z.succ dom rows z.val z.lt_succ
     rw [width] at outer
     have empty : z.val.val = (∅ : V) := e.map_empty
@@ -88,6 +89,7 @@ theorem History.full_omega_closed {height : Ordinal V} {W : V}
     let j := checkEmbedding law.2.1 H law.1 law.2.2.1 law.2.2.2
     exact ⟨(forcesRegular_iff law _).mp (regular i.val hi) H,(j.mem_iff _ _).mpr (strict i.val hi)⟩
 
+omit [Countable V] in
 /-- The original class orbit is itself a ground-coded, cofinal
 ω-sequence. Ordinary ground DC supplies history choice at ω. -/
 theorem class_orbit_ground_clock {height κ W X U graph s : V} (w : Witness height κ W X U graph)

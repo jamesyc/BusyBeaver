@@ -30,6 +30,7 @@ private theorem subset_in_rank (θ : Ordinal V) {x y : V} (hx : x ∈ cumulative
   obtain ⟨δ,hδ,bound⟩ := (mem_cumulativeLevel θ).mp hx
   exact (mem_cumulativeLevel θ).mpr ⟨δ,hδ,subset_trans sub bound⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem rank_map_ordinal {B T : V} (bt : IsTransitive B) (tt : IsTransitive T) (j : Point B → Point T)
     (elem : ∀ {n : Nat} (φ : Formula n) v, φ.eval (domainMem B) v ↔ φ.eval (domainMem T) (j ∘ v)) (a : Point B) :
     IsOrdinal a.val ↔ IsOrdinal (j a).val := by

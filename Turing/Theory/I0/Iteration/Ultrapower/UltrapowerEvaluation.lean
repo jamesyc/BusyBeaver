@@ -23,7 +23,7 @@ open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {height κ W X U graph : V}
 
 local notation "Point" => ConstructiblePoint X
 local notation "E" => (fun (a b : Point) => a ∈ b)
@@ -52,6 +52,8 @@ theorem Witness.ultrapowerValue_onto (w : Witness height κ W X U graph) :
   obtain ⟨r, rfl⟩ := (representative_eval X f).mp admissible
   exact ⟨r, Subtype.ext ((w.representative_value_exists r).unique
     ⟨(w.ultrapowerValue r).property, w.ultrapowerValue_at r⟩ ⟨z.property, value⟩)⟩
+
+variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem Witness.ultrapowerValues_compare (w : Witness height κ W X U graph) (f g : Representative X) :
     (w.ultrapowerValue f = w.ultrapowerValue g ↔ EqualModulo U f g) ∧

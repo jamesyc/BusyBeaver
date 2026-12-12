@@ -156,7 +156,7 @@ theorem rank_limit_order_agreement (i : Ordinal (Points height)) {S O C : Points
       apply (e.edge_iff (limitOrder S O C i.val) p' q').mpr
       exact mem_limitOrder.mpr ⟨p',hp',q',hq',rfl,fun k hk => (edge p' q' hp' hq' k hk).mpr (valid k.val hk)⟩
   · change e.toEmbedding (i.val ×ˢ ({∅} : Points height)) = i.val.val ×ˢ ({∅} : V)
-    rw [e.map_product,e.map_singleton,e.map_empty] <;> rfl
+    rw [e.map_product,e.map_singleton,e.map_empty]; rfl
 
 theorem outer_successor_columns_agreement (seed : Points height)
     {W : V} (fn : W ∈ cumulativeLevel height.val ^ height.val)

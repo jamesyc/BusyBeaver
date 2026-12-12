@@ -60,7 +60,7 @@ theorem Witness.theta_and_restrictions {height κ W X U graph : V} (w : Witness 
     let β := ((TransitiveClass.ordinal_iff a).mpr α.ordinal).toOrdinal
     have stepped := limit β (show β < least.1.toOrdinal from inside)
     have read : β.succ.val.val = α.succ.val := by
-      rw [Ordinal.succ_val, TransitiveClass.succ_val, Ordinal.succ_val] <;> rfl
+      rw [Ordinal.succ_val, TransitiveClass.succ_val, Ordinal.succ_val]; rfl
     exact read ▸ (show β.succ.val.val ∈ θ.val from stepped)
   have ordinal : IsOrdinal θ.val := (TransitiveClass.ordinal_iff θ).mp least.1
   have notSuccessor : θ.val ≠ SetTheory.succ (⋃ˢ θ.val) := by

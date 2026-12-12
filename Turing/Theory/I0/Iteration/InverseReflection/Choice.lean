@@ -153,7 +153,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
           rr.2.2.2.2.2.1 rr.2.2.2.2.2.2.1 computes extent))
   letI : Countable M := countable (inferInstance : Countable P)
   have acrossOne (φ : SetTheorySemisentence 1) (x : P) : φ.Evalb ![x] ↔ φ.Evalb ![e x] := by
-    have env : e ∘ (![x] : Fin 1 → P) = ![e x] := by funext i; fin_cases i <;> rfl
+    have env : e ∘ (![x] : Fin 1 → P) = ![e x] := by funext i; fin_cases i; rfl
     simpa only [env] using firstOrder_across e elementary φ ![x]
   have acrossTwo (φ : SetTheorySemisentence 2) (x y : P) : φ.Evalb ![x,y] ↔ φ.Evalb ![e x,e y] := by
     have env : e ∘ (![x,y] : Fin 2 → P) = ![e x,e y] := by funext i; fin_cases i <;> rfl

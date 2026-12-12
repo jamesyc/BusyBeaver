@@ -1,6 +1,6 @@
 module
 
-public import Turing.Search.Compiler.SelectorTree
+public import Turing.Compiler.SelectorTree
 
 /-! The selector branching order and the paths tested by the physical decoder. -/
 

@@ -26,6 +26,7 @@ local notation "E" => (fun (x y : V) => x ∈ y)
 private def largestFormula : Turing.FirstOrder.MembershipFragment.Formula 1 :=
   .universal (.universal (.imp (.mem 0 1) (.mem 0 2)))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem eval_largest {D : V} (trans : IsTransitive D) (p : Domain E D) :
     largestFormula.eval (fun (x y : Domain E D) => E x.val y.val) ![p] ↔
       ∀ x ∈ D, x ⊆ p.val := by

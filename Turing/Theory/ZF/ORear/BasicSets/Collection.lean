@@ -143,7 +143,7 @@ theorem infStmt : InfStmt := by
       (φ := .and (.mem 2 1) (.all (F + 3) (.iff (.mem (F + 3) 2) (.eq (F + 3) 0))))
       (by
         have e1 : (2 : Nat) ≠ F + 3 := by omega
-        simp [FOFormula.hasBound, natEq, e1])
+        simp [FOFormula.hasBound, natEq])
       (by
         have e1 : F + 2 ≠ 2 := by omega
         have e2 : F + 2 ≠ 1 := by omega
@@ -169,7 +169,7 @@ theorem infStmt : InfStmt := by
       (by
         have e1 : (0 : Nat) ≠ F + 2 := by omega
         have e2 : (0 : Nat) ≠ F + 3 := by omega
-        simp [FOFormula.hasBound, natEq, e1, e2])
+        simp [FOFormula.hasBound, natEq])
       (by
         have e1 : F + 1 ≠ 0 := by omega
         have e2 : F + 1 ≠ 1 := by omega
@@ -197,15 +197,14 @@ theorem infStmt : InfStmt := by
         have e1 : (1 : Nat) ≠ F + 1 := by omega
         have e2 : (1 : Nat) ≠ F + 2 := by omega
         have e3 : (1 : Nat) ≠ F + 3 := by omega
-        simp [FOFormula.hasBound, natEq, hF0, e1, e2, e3])
+        simp [FOFormula.hasBound, natEq, hF0])
       (by
         have e1 : F ≠ 0 := by omega
         have e2 : F ≠ 1 := by omega
         have e3 : F ≠ F + 1 := by omega
         have e4 : F ≠ F + 2 := by omega
         have e5 : F ≠ F + 3 := by omega
-        simp [hF0, hF1, FOFormula.usesVar, natEq,
-          e3, e4, e5])
+        simp [hF0, hF1, FOFormula.usesVar, natEq])
     have hs : (FOFormula.and (.mem 0 1) (.all (F + 1) (.imp (.mem (F + 1) 1) (.ex (F + 2)
         (.and (.mem (F + 2) 1) (.all (F + 3) (.iff (.mem (F + 3) (F + 2)) (.eq (F + 3) (F +
           1))))))))).subst 1 F =
@@ -230,7 +229,7 @@ theorem infStmt : InfStmt := by
       have e3 : (0 : Nat) ≠ F + 2 := by omega
       have e4 : (0 : Nat) ≠ F + 3 := by omega
       simp [infShape, FOFormula.hasBound, FOFormula.and, FOFormula.not, FOFormula.ex, FOFormula.iff,
-        natEq, e1, e2, e3, e4])
+        natEq, e1])
     (by
       have e1 : a ≠ F := by omega
       have e2 : a ≠ F + 1 := by omega
@@ -337,7 +336,7 @@ theorem pairStmt : PairStmt := by
       have hs : (FOFormula.all z (.imp R (.eq z (N + 4)))).subst (N + 4) x =
         .all z (.imp R (.eq z x)) := by
         simp [R, FOFormula.subst, FOFormula.and, FOFormula.not, show z ≠ N + 4 by omega,
-          show N ≠ N + 4 by omega, show x ≠ N + 4 by omega,
+          show x ≠ N + 4 by omega,
           show y ≠ N + 4 by omega]
       rw [hs]
       refine ND.allI_free (fun ψ hψ => ?_) (.impI (.impE (ND.andEL ND.hyp0) ND.hyp1))
@@ -352,7 +351,7 @@ theorem pairStmt : PairStmt := by
       have hs : (FOFormula.all z (.imp R (.eq z (N + 4)))).subst (N + 4) y =
         .all z (.imp R (.eq z y)) := by
         simp [R, FOFormula.subst, FOFormula.and, FOFormula.not, show z ≠ N + 4 by omega,
-          show N ≠ N + 4 by omega, show x ≠ N + 4 by omega,
+          show x ≠ N + 4 by omega,
           show y ≠ N + 4 by omega]
       rw [hs]
       refine ND.allI_free (fun ψ hψ => ?_) (.impI (.impE (ND.andER ND.hyp0) ND.hyp1))
@@ -389,8 +388,7 @@ theorem pairStmt : PairStmt := by
     have hs : (FOFormula.iff (.mem (N + 5) (N + 1)) (.all (N + 6) (.imp (.mem (N + 6) (N + 5))
         (.mem (N + 6) N)))).subst (N + 5) v =
         .iff (.mem v (N + 1)) (.all (N + 6) (.imp (.mem (N + 6) v) (.mem (N + 6) N))) := by
-      simp [FOFormula.subst, FOFormula.iff, FOFormula.and, FOFormula.not,
-        show N ≠ N + 5 by omega]
+      simp [FOFormula.subst, FOFormula.iff, FOFormula.and, FOFormula.not]
     rwa [hs] at h
   have hEi : ∀ (Γ' : List FOFormula) (v : Nat), E ∈ Γ' → ND ZFAx Γ' (.not (.mem v N)) := by
     intro Γ' v hmem
@@ -398,7 +396,7 @@ theorem pairStmt : PairStmt := by
       (by simp [FOFormula.hasBound]) (by simp [FOFormula.hasBound])
       (ND.hyp hmem)
     have hs : (FOFormula.not (.mem (N + 5) N)).subst (N + 5) v = .not (.mem v N) := by
-      simp [FOFormula.subst, FOFormula.not, show N ≠ N + 5 by omega]
+      simp [FOFormula.subst, FOFormula.not]
     rwa [hs] at h
   -- key equivalence
   let H0 : FOFormula := .all z (.iff (.mem z p) (.ex (N + 3) (.and (.mem (N + 3) (N + 2)) R)))
@@ -428,7 +426,7 @@ theorem pairStmt : PairStmt := by
             .and (.mem N (N +
               2)) (.and (.imp (.eq N N) (.eq z x)) (.imp (.not (.eq N N)) (.eq z y))) := by
           simp [R, FOFormula.subst, FOFormula.and, FOFormula.not,
-            show N ≠ N + 3 by omega, show z ≠ N + 3 by omega, show x ≠ N + 3 by omega,
+            show z ≠ N + 3 by omega, show x ≠ N + 3 by omega,
             show y ≠ N + 3 by omega]
         rw [hs]
         refine ND.andI ?_ (ND.andI (.impI ND.hyp1) (.impI (ND.absurd (.eqRefl N) ND.hyp0)))
@@ -453,7 +451,7 @@ theorem pairStmt : PairStmt := by
             .and (.mem (N + 1) (N + 2)) (.and (.imp (.eq (N + 1) N) (.eq z x))
               (.imp (.not (.eq (N + 1) N)) (.eq z y))) := by
           simp [R, FOFormula.subst, FOFormula.and, FOFormula.not,
-            show N ≠ N + 3 by omega, show z ≠ N + 3 by omega, show x ≠ N + 3 by omega,
+            show z ≠ N + 3 by omega, show x ≠ N + 3 by omega,
             show y ≠ N + 3 by omega]
         rw [hs]
         have hNs : ND ZFAx [FOFormula.eq (N + 1) N, .eq z y, .or (.eq z x) (.eq z y), H0, Td, Sd, E]

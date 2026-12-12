@@ -21,6 +21,7 @@ open Turing.Theory.I0.Iteration RankGround Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
+omit [Countable V] in
 private theorem orbit_mono {height critical s : V} {j : V → V}
     (elem : Elementary (· ∈ ·) j) (orbit : ClassOrbit height critical s j) :
     (∀ n ∈ (ω : V), znth s n ∈ znth s (SetTheory.succ n)) ∧

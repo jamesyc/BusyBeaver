@@ -29,7 +29,7 @@ theorem lookup_eval (out entries index fallback : M) :
     simp [lookupDef,lookup,len_defined.iff,nth_defined.iff,valid,not_le_of_gt,le_of_not_gt]
 
 theorem lookup_zero (x entries fallback : M) : lookup (x ∷ entries) 0 fallback=x := by
-  simp [lookup,len_adjoin,lt_add_one]
+  simp [lookup,len_adjoin]
 
 theorem lookup_succ (x entries index fallback : M) :
     lookup (x ∷ entries) (index+1) fallback = lookup entries index fallback := by
@@ -61,11 +61,11 @@ theorem variableValue_eval (out term assignment fallback : M) :
 
 @[simp] theorem variableValue_bound (i b f default : M) :
     variableValue (^#i) ⟪b,f⟫ default = lookup b i default := by
-  simp [variableValue,qqBvar,Arithmetic.add_sub_self]
+  simp [variableValue,qqBvar]
 
 @[simp] theorem variableValue_free (i b f default : M) :
     variableValue (^&i) ⟪b,f⟫ default = lookup f i default := by
-  simp [variableValue,qqFvar,Arithmetic.add_sub_self]
+  simp [variableValue,qqFvar]
 
 noncomputable def valuesDef : 𝚺ᴬ₁.Semisentence 4 :=
   .mkSigma “values terms env fallback. ∃ length,

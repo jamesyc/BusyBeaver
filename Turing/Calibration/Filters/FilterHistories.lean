@@ -67,7 +67,7 @@ theorem FilterHistory.extension {seed : CanonicalTerm M} {n trace : M}
   have old (i : M) (within : i ≤ n) : extended.[i] = trace.[i] :=
     concat_nth_lt _ _ (h.size.symm ▸ lt_succ_iff_le.mpr within)
   have new : extended.[n+1] = next.val := concat_nth_len' _ _ h.size
-  refine ⟨by simp [extended,h.size],(old 0 (Arithmetic.zero_le _)).trans h.initial,?_ ,?_⟩
+  refine ⟨by simp [h.size],(old 0 (Arithmetic.zero_le _)).trans h.initial,?_ ,?_⟩
   · intro i within
     rcases lt_or_eq_of_le within with earlier | rfl
     · have fits := lt_succ_iff_le.mp earlier

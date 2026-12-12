@@ -27,7 +27,7 @@ theorem clock_of_not_inaccessible (γ : Ordinal V) (pos : ⊥ < γ)
   have inf := γ.ordinal.toIsTransitive.transitive _ nγ _ nBig.2.1
   have bad : ¬∀ β ∈ γ.val, ∀ f ∈ γ.val ^ cumulativeLevel β, ∃ b ∈ γ.val, range f ⊆ b :=
     fun h => failure ⟨γ.ordinal,inf,h⟩
-  push_neg at bad
+  push Not at bad
   obtain ⟨β,hβ,f,fn,escapes⟩ := bad
   let D := cumulativeLevel β
   obtain ⟨μ,bμ,mγ,big⟩ := supply (γ.ordinal.of_mem hβ).toOrdinal hβ

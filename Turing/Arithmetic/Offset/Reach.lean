@@ -11,7 +11,7 @@ public import Turing.Arithmetic.Offset.Scan
 
 /-! Composition of literal tape runs of model-valued length. -/
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -127,4 +127,4 @@ theorem follow {table : Table format} {path : V → V} {limit : V}
 
 end ModelReaches
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

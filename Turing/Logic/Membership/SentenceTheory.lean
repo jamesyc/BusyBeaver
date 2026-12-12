@@ -22,7 +22,7 @@ def toTheory (T : SentenceTheory) : Theory :=
   AxiomSet.map ScopedFormula.formula T
 
 /-- A structure satisfying closed axioms; the carrier is allowed to be empty. -/
-structure Model (T : SentenceTheory) where
+structure SentenceStructure (T : SentenceTheory) where
   Carrier : Type u
   mem : Carrier → Carrier → Prop
   satisfies : T.Models mem

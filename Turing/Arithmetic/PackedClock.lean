@@ -10,9 +10,9 @@ open Turing.Logic.Membership
 The construction is uniform in the packed transition table and works in
 the internal natural numbers of an arbitrary ZF model. -/
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 variable {format : Turing.Machine.Packed.RowFormat} (machine : Turing.Machine.Packed.Machine format)
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
@@ -26,9 +26,9 @@ theorem clockCoordinates_eval {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧
   simp [clockCoordinates,clock_eval,pair₃_defined.iff,encode,Semiformula.eval_rew,Function.comp_def,
     Matrix.comp_vecCons',Empty.eq_elim,Matrix.empty_eq,Matrix.constant_eq_singleton]
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 variable {format : Turing.Machine.Packed.RowFormat} (machine : Turing.Machine.Packed.Machine format)
 
 open Turing.Machine.Packed hiding Configuration
@@ -39,7 +39,7 @@ open Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 
 variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : OmegaDomain L inhabited)
@@ -53,7 +53,7 @@ noncomputable def clockAt (i : W) : Configuration D :=
 
 theorem clockAt_zero : clockAt machine D 0 = ⟨0,0,0⟩ := by
   have code : (⟨0,0,0⟩ : Configuration D).code = 0 := by
-    simp [Configuration.code,ArithmeticMachine.encode,Arithmetic.pair]
+    simp [Configuration.code,Arithmetic.Machine.encode,Arithmetic.pair]
   rw [clockAt,clock_zero]
   exact (congrArg (Configuration.decode (D := D)) code.symm).trans (Configuration.decode_encode _)
 
@@ -95,7 +95,7 @@ theorem clockGraphFormula_eval (env : Nat → V) :
       eval E G id (translateFormula (clockCoordinates machine) (.named D.omega)
         ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim)
         (pushValue (pushValue (pushValue env q) l) r) ↔
-        clock (M := W) machine ⟨env 0,hi⟩ 0 = ArithmeticMachine.encode (M := W)
+        clock (M := W) machine ⟨env 0,hi⟩ 0 = Arithmetic.Machine.encode (M := W)
           (⟨q,hq⟩ : W) (⟨l,hl⟩ : W) (⟨r,hr⟩ : W) := by
     intro values
     have correct (i : Fin 4) :
@@ -138,4 +138,4 @@ theorem clock_graph_exists (n : W) :
     have inside := D.member_of_time_domain n i hi
     exact ⟨(clockAt machine D ⟨i,inside⟩).setCode,inside,rfl⟩
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock

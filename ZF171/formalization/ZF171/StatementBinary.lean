@@ -40,7 +40,7 @@ theorem execute_eq_advance {Q : Type} (δ : Transition Q) (start : Configuration
 
 /-- Interpret the published transition table in the reusable binary semantics. -/
 def Transition.toBinary {Q : Type} (δ : Transition Q) : Turing.Machine.Binary.Transition Q :=
-  fun q read => (δ q read).map fun a => ⟨a.write, a.direction, a.next⟩
+  fun q read => (δ q read).map fun a => ⟨a.write, .ofTape a.direction, a.next⟩
 
 def Configuration.toBinary {Q : Type} (c : Configuration Q) : Turing.Machine.Binary.Configuration Q :=
   ⟨c.state, c.tape⟩

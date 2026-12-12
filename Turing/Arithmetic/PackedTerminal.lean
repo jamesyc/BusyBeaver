@@ -5,12 +5,12 @@ public import Turing.Arithmetic.PackedColumns
 open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open Turing.SetTheory.Arithmetic
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -28,14 +28,14 @@ def terminalAt : ArithmeticSemisentence 1 :=
 theorem terminalAt_eval (i : W) :
     (terminalAt machine).Evalb ![i] ↔ ¬(clockAt machine D i).state < (machine.workingStates : W) := by
   have readings : (terminalAt machine).Evalb ![i] ↔
-      ∃ q l r : W, clock machine i 0 = ArithmeticMachine.encode q l r ∧ ¬q < (machine.workingStates : W) := by
+      ∃ q l r : W, clock machine i 0 = Arithmetic.Machine.encode q l r ∧ ¬q < (machine.workingStates : W) := by
     simp [terminalAt,clockCoordinates_eval,Semiformula.eval_rew,Function.comp_def,Matrix.comp_vecCons',
       Empty.eq_elim,Matrix.empty_eq,Matrix.constant_eq_singleton,numeral_eq_natCast,
       -not_lt,-exists_and_left,-exists_and_right]
   rw [readings]
   constructor
   · rintro ⟨q,l,r,eq,terminal⟩
-    simpa [clockAt,Configuration.decode,eq,ArithmeticMachine.encode] using terminal
+    simpa [clockAt,Configuration.decode,eq,Arithmetic.Machine.encode] using terminal
   · intro terminal
     let c := clockAt machine D i
     exact ⟨c.state,c.left,c.right,(Configuration.encode_decode _).symm,terminal⟩
@@ -83,4 +83,4 @@ theorem first_clock_label {first : W}
   unfold moveResult
   split <;> rfl
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock

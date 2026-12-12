@@ -88,6 +88,7 @@ def criticalBelowAt (w d : Nat) : UncheckedSetFormula :=
   every fun M => implies (both (transitive M) (mem d M))
     (someSet fun j => someIn d fun k => both (restrictionAt w M j) (criticalPoint j k))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem transitive_semantics (x : V) :
     Internal.Transitive E x ↔ IsTransitive x :=
   ⟨fun h => ⟨h⟩,fun h => h.transitive⟩
@@ -97,12 +98,14 @@ section Semantics
 open UncheckedSetFormula
 variable {n : Nat} {env : Nat → V} {default : V}
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem holds_embeddingAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n) :
     holds E (embeddingAt w D j) n env default ↔ CodedSelfEmbedding (env w) (env D) (env j) := by
   simp (disch := omega) only [embeddingAt, allOf, holds_both, holds_omegaSet, holds_functionInto,
     holds_internallyElementaryOn, holds_neg, holds_falsity, not_false_eq_true, and_true]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.omega,h.maps,h.elementary⟩⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem holds_restrictionAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n) :
     holds E (restrictionAt w D j) n env default ↔ RestrictableEmbedding (env w) (env D) (env j) := by
   simp (disch := omega) only [restrictionAt, holds_both, holds_embeddingAt, holds_every,
@@ -111,6 +114,7 @@ theorem holds_restrictionAt {w D j : Nat} (hw : w < n) (hD : D < n) (hj : j < n)
     Turing.Store.get_set_other, transitive_semantics, and_imp]
   exact ⟨fun ⟨a,b⟩ => ⟨a,b⟩,fun h => ⟨h.embedding,h.restricts⟩⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem holds_criticalBelowAt {w d : Nat} (hw : w < n) (hd : d < n) :
     holds E (criticalBelowAt w d) n env default ↔ CriticalBelow (env w) (env d) := by
   simp (disch := omega) only [criticalBelowAt, CriticalBelow, holds_every, holds_implies,
@@ -120,6 +124,7 @@ end Semantics
 
 open UncheckedSetFormula in
 set_option maxHeartbeats 1000000 in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem criticalBelow_definable (w : V) : ℒₛₑₜ-predicate (CriticalBelow w) := by
   let p := criticalBelowAt 0 1
   let s : Nat → V := fun _ => w

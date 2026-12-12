@@ -79,7 +79,6 @@ theorem coded_elementary_across_endEmbedding (e : MembershipEndEmbedding V W) {j
   obtain ⟨n,hn,rfl⟩ := (e.mem_image_iff _ _).mp inside
   have arity : lh args ∈ (ω : W) := tuple.2.1.symm ▸ (wf.2.2 _ hi).1
   have checkedTuple : args ∈ f (tupleUniverse D) := by
-    change args ∈ f (Turing.SetTheory.Coding.FormulaWords.tupleUniverse D)
     rw [e.map_tuple_universe]
     exact (mem_tupleUniverse _ _).mpr ⟨tuple.1,arity,tuple.2.2⟩
   obtain ⟨a,ha,rfl⟩ := (e.mem_image_iff _ _).mp checkedTuple

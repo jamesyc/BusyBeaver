@@ -54,6 +54,7 @@ theorem atom (family : TruthSets E D U C) (x y : Point D) : Trace C (fun f => (f
     rw [← (code.at_iff x a).mp ha, ← (code.at_iff y b).mp hb]
     exact holds
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem congr (h : Trace C P) (same : ∀ f, P f ↔ Q f) : Trace C Q := by
   obtain ⟨R, hR, spec⟩ := h
   exact ⟨R, hR, fun g f code => (spec g f code).trans (same f)⟩
@@ -102,6 +103,7 @@ theorem exists_at (family : TruthSets E D U C) (i : Point D) (a : Trace C P) : T
     rw [update] at codeK
     exact ⟨u, encodes_mem family codeK, fun _ => (specA u k codeK).mpr holds, agree⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem dependency_after_quantifier (i spare : Point D)
     (independent : Independent spare P) :
     Independent spare (fun f => ∃ k, SameAway i f k ∧ P k) := by
@@ -114,15 +116,16 @@ private theorem dependency_after_quantifier (i spare : Point D)
     · subst spare
       exact ⟨p, fun x hx => (same x hx).symm.trans (hp x hx), holds⟩
     · let q := Turing.Store.set k i (p i)
-      refine ⟨q, fun x hx => by simp [q, Turing.Store.set, hx], ?_⟩
+      refine ⟨q, fun x hx => by simp [q, hx], ?_⟩
       apply (independent p q ?_).mp holds
       intro x hx
       by_cases xi : x = i
       · subst x
-        simp [q, Turing.Store.set]
+        simp [q]
       · simpa [q, Turing.Store.set, xi] using (hp x xi).symm.trans (same x hx)
   exact ⟨forward f g fg, forward g f (fun x hx => (fg x hx).symm)⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem independent_not (i : Point D) (h : Independent i P) : Independent i (fun f => ¬ P f) :=
   fun f k same => not_congr (h f k same)
 

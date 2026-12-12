@@ -109,6 +109,7 @@ theorem Witness.inner_trace_onto {p : V} (node : AmbientLimitNode X history p) :
   exact ⟨_,w.trace_at_fixed_hull closed clock pairs onto start each a s t x ((TransitiveClass.ordinal_iff a).mpr δ.ordinal)
     ⟨seq,finite,ordinals⟩ fa.2 fs inside hx atPoint⟩
 
+omit start in
 /-- Both models read equality and membership from the same late
 values, independently of the two chosen hulls. -/
 theorem Witness.inner_limit_comparison (code other trace next : ConstructiblePoint X) (p q : V) :
@@ -131,6 +132,7 @@ theorem Witness.inner_limit_comparison (code other trace next : ConstructiblePoi
   exact ⟨(inner_hull_compare_iff first second).trans (equality.trans agreement.1.symm),
     (inner_hull_compare_iff first second).trans (membership.trans agreement.2.symm)⟩
 
+omit start in
 /-- A tail cannot read two distinct ambient limit points. -/
 theorem Witness.inner_trace_representative_unique (f p q : V)
     (left : ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth f n⟩ₖ : V) p)

@@ -40,5 +40,48 @@ def bits : List Bool → Nat
         ↓reduceIte, ih, Nat.mul_zero, Nat.add_zero]
   | cons b t ih => simp only [List.cons_append, bits, ih]
 
+@[simp] theorem bits_nil : bits [] = 0 := rfl
+
+/-- Use this orientation when appending the remaining tape to a low-order prefix. -/
+theorem bits_cons (b : Bool) (bs : List Bool) :
+    bits (b :: bs) = (if b then 1 else 0) + 2 * bits bs := Nat.add_comm ..
+
+theorem bits_div_two (bs : List Bool) : bits bs / 2 = bits bs.tail := by
+  cases bs with
+  | nil => rfl
+  | cons b bs => exact bits_div b bs
+
+theorem bits_mod_two (bs : List Bool) :
+    bits bs % 2 = if bs.headD false then 1 else 0 := by
+  cases bs with
+  | nil => rfl
+  | cons b bs => exact bits_mod b bs
+
+theorem bits_append (xs ys : List Bool) :
+    bits (xs ++ ys) = bits xs + 2 ^ xs.length * bits ys := by
+  induction xs with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [List.cons_append, bits_cons, List.length_cons, Nat.pow_succ, ih,
+      Nat.mul_add, Nat.add_assoc, Nat.mul_assoc]
+    rw [Nat.mul_left_comm 2 (2 ^ bs.length) (bits ys)]
+
+theorem bits_replicate_true (m : Nat) :
+    bits (List.replicate m true) = 2 ^ m - 1 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [List.replicate_succ, bits_cons, ih, Nat.pow_succ]
+    have hp : 1 ≤ 2 ^ m := Nat.one_le_pow m 2 (by decide)
+    rw [Nat.mul_sub_left_distrib, Nat.mul_one]
+    simp only [ite_true]
+    omega
+
+theorem bits_lt_pow2 (xs : List Bool) : bits xs < 2 ^ xs.length := by
+  induction xs with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [bits_cons, List.length_cons, Nat.pow_succ]
+    cases b <;> simp <;> omega
 
 end Turing.Encoding.Bits

@@ -11,8 +11,8 @@ open Turing Turing.Machine.Packed I3_276.VM
 open Turing.Machine.Simulation (SegmentSimulation)
 open Turing.PartialRun (advance advance_succ_left)
 
-def physical (s : State) (pc : String) (slack : Nat) : CounterState :=
-  ⟨pc, fun i => s.regs (role i), slack⟩
+def physical (s : State) (pc : String) (slack : Nat) : Configuration :=
+  (frame pc 64 «variables»).decode (layout.values (fun i => s.regs (role i)) slack)
 
 theorem role_inj {t : Nat} (ht : t < 11) (i : Nat) : role i = role t ↔ i = t := by
   have perms : ∀ (a b : Fin 11), role a.val = role b.val ↔ a.val = b.val := by decide +kernel
@@ -125,7 +125,7 @@ private theorem foldedSimulation : SegmentSimulation (sourceStep sourceCode) Dec
     | halt => simp [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map] at moved
 
 def SourceFrame (s : State) (cfg : Configuration) : Prop :=
-  s.pc < Decoder.count ∧ ∃ slack, cfg = (physical s (Decoder.addr s.pc) slack).config
+  s.pc < Decoder.count ∧ ∃ slack, cfg = physical s (Decoder.addr s.pc) slack
 
 private theorem sourceFrame_iff {s : State} {c : Configuration} :
     SourceFrame s c ↔ ∃ raw, RawFrame s raw ∧ raw.pc < Decoder.count ∧ Decoder.frame raw c := by

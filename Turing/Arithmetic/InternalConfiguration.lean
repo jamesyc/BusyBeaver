@@ -10,7 +10,7 @@ open Turing
 
 namespace Turing.Logic.FirstOrder.Expanded.OmegaDomain
 
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -30,6 +30,7 @@ theorem numeral_cast (n : Nat) : D.numeral n = (n : W) := by
     change D.successor (D.numeral n) = D.successor (n : W)
     rw [ih]
 
+omit [GuardedArithmeticBase E base] in
 theorem nat_object (n : W) : Turing.SetTheory.Arithmetic.NatObject E n.val :=
   ⟨D.omega,D.specification,n.property⟩
 
@@ -98,17 +99,17 @@ theorem encodes_set (c : Configuration D) (code : V) :
       (K).orderedPair_intro _ _,(K).orderedPair_intro _ _⟩
 
 noncomputable def code (c : Configuration D) : D.Points :=
-  ArithmeticMachine.encode c.state c.left c.right
+  Arithmetic.Machine.encode c.state c.left c.right
 
 noncomputable def decode (c : D.Points) : Configuration D :=
   ⟨π₁ c,π₁ (π₂ c),π₂ (π₂ c)⟩
 
 theorem decode_encode (c : Configuration D) : decode c.code = c := by
   cases c
-  simp [decode,code,ArithmeticMachine.encode]
+  simp [decode,code,Arithmetic.Machine.encode]
 
 theorem encode_decode (c : D.Points) : (decode c).code = c :=
-  ArithmeticMachine.encode_projections c
+  Arithmetic.Machine.encode_projections c
 
 end Configuration
 

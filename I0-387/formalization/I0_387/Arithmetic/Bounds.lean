@@ -6,7 +6,7 @@ observed at a checked source boundary. This supplies the numerical
 contradiction used by a proof-search scheduler with unbounded candidates. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset I0_387.Physical
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387.Physical
 open I0_387Native.Physical I0_387Native.Unary
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

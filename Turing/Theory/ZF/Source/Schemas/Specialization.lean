@@ -42,7 +42,7 @@ theorem restoreIndex_eq (n i : Nat) : restoreIndex n i = if i<n then i else i-n 
      · subst i
        simp [substMap, show ¬n+n<n by omega]
      · have hh : i-n = (i-n-1)+1 := by omega
-       rw [if_neg hi, hh, substMap]
+       rw [ite_eq_right hi, hh, substMap]
        split <;> split <;> omega
 
 theorem restoreParameters_rename (n : Nat) (a : Formula) :

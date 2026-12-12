@@ -27,6 +27,7 @@ private def witnessTest {n : Nat} (φ : Formula (n+1)) : Formula (n+2) :=
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem witnessTest_eval {n : Nat} (φ : Formula (n+1)) (small large : V) (params : Fin n → V) :
     (witnessTest φ).eval (fun x y : V => x ∈ y) (small :> large :> params) ↔
       ∃ y ∈ small, evalIn large φ (Fin.cases y params) := by

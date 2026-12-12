@@ -12,8 +12,8 @@ namespace I3_276.Physical
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational Turing.Calculus.RelationEquations.Guarded.Templates
 open Enumeration (Choice)
 open SearchProgram (modelTemplate modelMatch contextWord modelApplication joinVectors selectorConst)
-open Turing.ArithmeticMachine.SourceWords
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

@@ -17,6 +17,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 def guard {d : V} (C : PairCoding (fun x y : {x : V // x ∈ d} => x.val ∈ y.val)) : Formula 3 :=
   andF (C.left.rename (two 0 2)) (C.right.rename (two 0 1))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem guard_eval {d : V} (C : PairCoding (fun x y : {x : V // x ∈ d} => x.val ∈ y.val))
     (v : Fin 3 → {x : V // x ∈ d}) :
     boundedEval d (guard C) (fun i => (v i).val) ↔ v 0 = C.pair (v 2) (v 1) := by

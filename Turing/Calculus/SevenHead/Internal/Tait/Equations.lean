@@ -76,15 +76,15 @@ theorem tr_neg {p : V} (hp : IsUFormula ℒₛₑₜ p) : ∀ param : V,
   · intro param; simp [posPair, negPair]
   · intro param; simp [posPair, negPair]
   · intro p q hp hq ihp ihq param
-    simp [hp, hq, hp.neg, hq.neg, posPair, negPair, (ihp param).1, (ihp param).2,
-      (ihq param).1, (ihq param).2]
+    simp [hp, hq, hp.neg, hq.neg, posPair, negPair, (ihp param).2,
+      (ihq param).2]
   · intro p q hp hq ihp ihq param
-    simp [hp, hq, hp.neg, hq.neg, posPair, negPair, (ihp param).1, (ihp param).2,
-      (ihq param).1, (ihq param).2]
+    simp [hp, hq, hp.neg, hq.neg, posPair, negPair, (ihp param).1,
+      (ihq param).1]
   · intro p hp ih param
-    simp [hp, hp.neg, posPair, negPair, (ih (step param)).1, (ih (step param)).2]
+    simp [hp, hp.neg, posPair, negPair, (ih (step param)).2]
   · intro p hp ih param
-    simp [hp, hp.neg, posPair, negPair, (ih (step param)).1, (ih (step param)).2]
+    simp [hp, hp.neg, posPair, negPair, (ih (step param)).1]
 
 /-! ## Terms -/
 

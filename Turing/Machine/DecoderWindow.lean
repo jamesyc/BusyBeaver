@@ -90,11 +90,11 @@ theorem runToMatch_sound {m : Machine format} {w goal : DecoderWindow} {fuel ste
   induction fuel generalizing w steps with
   | zero =>
     by_cases heq : w = goal <;> simp [runToMatch, heq] at h
-    simp [h.symm, heq, Turing.PartialRun.advance]
+    simp [h.symm, heq]
   | succ fuel ih =>
     by_cases heq : w = goal
     · simp [runToMatch, heq] at h
-      simp [h.symm, heq, Turing.PartialRun.advance]
+      simp [h.symm, heq]
     · cases hs : next m w with
       | none => simp [runToMatch, heq, hs] at h
       | some w' =>

@@ -28,6 +28,7 @@ private def setAxiom (n : Nat) (σ : SetTheorySentence) : Formula (n+1) :=
 
 attribute [local instance] stageSetStructure
 
+omit [Nonempty V] in
 private theorem setAxiom_iff {n : Nat} (σ : SetTheorySentence) (t : V) (v : Fin n → V)
     [Nonempty (Domain (fun a b : V => a ∈ b) t)] :
     (setAxiom n σ).eval (· ∈ ·) (Fin.cases t v) ↔ (Domain (fun a b : V => a ∈ b) t)↓[ℒₛₑₜ] ⊧ σ := by

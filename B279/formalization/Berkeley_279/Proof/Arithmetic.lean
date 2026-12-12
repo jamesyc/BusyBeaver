@@ -4,13 +4,14 @@ public import Turing.Theory.ZF.PackedHalting
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Berkeley_279
 open Turing.Logic.FirstOrder
 open Turing.Machine.Packed
 
 theorem haltingSentence_reads_clock : Turing.Theory.ZF.ReadsOnOmega haltingSentence
-    (Turing.ArithmeticMachine.haltsDef Machine.machine).val :=
+    (Turing.Arithmetic.Machine.haltsDef Machine.machine).val :=
   Turing.Theory.ZF.packedHalting_reads_clock Machine.machine
 
 /-- Representation of the exact public sentence in every model of the

@@ -5,7 +5,7 @@ public import Turing.Machine.Simulation
 public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -114,4 +114,4 @@ theorem digit_at_row (m : Machine format) (q : Nat) (tape : M) :
     rw [match_] at lifted
     simpa only [Nat.cast_one,h,↓reduceIte] using lifted
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

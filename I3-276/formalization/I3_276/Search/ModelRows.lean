@@ -13,7 +13,7 @@ open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Equational.SearchProgram
 open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Search.RowPaths (Tree Event tree Gate Value Registers events literals update check certificate walks emits_row)
-open Turing.ArithmeticMachine.SourceWords Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -186,8 +186,8 @@ theorem one {f rs : Fin 4 → M} {stream init dict mark index unused : M} {a b s
         rcases Prod.mk.inj eq with ⟨left,right⟩
         change s 5 = _ at right
         have exactFront : modelLiteralEffect token s = (s.set fr l).set gues (s gues) := by
-          simp only [modelLiteralEffect,left,ArithmeticMachine.SourceWords.tail_cons,emitVector_arity,
-            ArithmeticMachine.SourceWords.decodeLeft_cons,ArithmeticMachine.SourceWords.decodeRight_cons,
+          simp only [modelLiteralEffect,left,Arithmetic.Machine.SourceWords.tail_cons,emitVector_arity,
+            Arithmetic.Machine.SourceWords.decodeLeft_cons,Arithmetic.Machine.SourceWords.decodeRight_cons,
             (decode_pairValue _ _).1,and_self,↓reduceIte]
         have run := coded_literalToken token s clean
         rw [exactFront] at run

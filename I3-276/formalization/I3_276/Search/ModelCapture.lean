@@ -9,7 +9,7 @@ open Turing
 namespace I3_276.ModelSearch
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Equational.SearchProgram
-open Turing.ArithmeticMachine.SourceWords Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords Turing.Arithmetic.Machine.SourceCantor
 open Source (CodedLines coded_clear coded_increment)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic

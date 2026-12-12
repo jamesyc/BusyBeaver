@@ -14,6 +14,7 @@ public import Turing.RegisterMachine.Tape.UnaryDecoder
 
 namespace Turing.RegisterMachine.UnaryDecoder
 
+open Turing.Encoding.Bits (bits bits_nil bits_cons bits_mod_two bits_div_two bits_append bits_replicate_true bits_lt_pow2)
 open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.Machine.Binary.Terminal Turing.RegisterMachine
 open Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
@@ -32,7 +33,7 @@ include hPA
 omit hPA in
 /-- Encode a concrete list of booleans `xs` concatenated with an arbitrary tail `tail : A`. -/
 noncomputable def listCodeA (A : Type) [L_arith.Structure A] (xs : List Bool) (tail : A) : A :=
-  addA A (ofNatA A (bitsToNat xs)) (mulA A (pow2A A (ofNatA A xs.length)) tail)
+  addA A (ofNatA A (bits xs)) (mulA A (pow2A A (ofNatA A xs.length)) tail)
 
 theorem listCodeA_nil (tail : A) : listCodeA A [] tail = tail := by
   simp [listCodeA, ofNat_zero_eq, pa_pow2_zero hPA, pa_one_mul hPA, pa_zero_add hPA]
@@ -41,7 +42,7 @@ theorem listCodeA_cons (b : Bool) (bs : List Bool) (tail : A) :
     listCodeA A (b :: bs) tail =
       addA A (ofNatA A (if b then 1 else 0)) (mulA A (ofNatA A 2) (listCodeA A bs tail)) := by
   unfold listCodeA
-  simp only [bitsToNat_cons, List.length_cons]
+  simp only [bits_cons, List.length_cons]
   have hp : pow2A A (ofNatA A (bs.length + 1)) =
     mulA A (ofNatA A 2) (pow2A A (ofNatA A bs.length)) := by
     change pow2A A (succA A (ofNatA A bs.length)) = _
@@ -56,7 +57,7 @@ theorem listCodeA_append (xs ys : List Bool) (tail : A) :
   | cons b bs ih => simp [listCodeA_cons hPA, ih]
 
 theorem listCodeA_ofNat (xs : List Bool) (n : ℕ) :
-    listCodeA A xs (ofNatA A n) = ofNatA A (bitsToNat xs + 2 ^ xs.length * n) := by
+    listCodeA A xs (ofNatA A n) = ofNatA A (bits xs + 2 ^ xs.length * n) := by
   unfold listCodeA
   rw [pa_pow2_ofNat hPA, pa_ofNat_mul hPA, pa_ofNat_add hPA]
 
@@ -298,18 +299,18 @@ theorem fileCodeA_append (xs ys : List A) (tail : A) :
   | cons v vs ih => simp [fileCodeA, ih]
 
 theorem fileCodeA_ofNat (vs : List ℕ) (X : List Bool) :
-    fileCodeA A (vs.map (ofNatA A)) (ofNatA A (bitsToNat X)) =
-      ofNatA A (bitsToNat (registerBits vs X)) := by
+    fileCodeA A (vs.map (ofNatA A)) (ofNatA A (bits X)) =
+      ofNatA A (bits (registerBits vs X)) := by
   induction vs with
   | nil => rfl
   | cons v vs ih =>
     simp only [List.map_cons, fileCodeA, ih, registerBits_cons]
     change onesCodeA A (ofNatA A (v +
-      1)) (mulA A (ofNatA A 2) (ofNatA A (bitsToNat (registerBits vs X)))) = _
+      1)) (mulA A (ofNatA A 2) (ofNatA A (bits (registerBits vs X)))) = _
     rw [pa_ofNat_mul hPA, onesCodeA_ofNat hPA,
-      show (2 * bitsToNat (registerBits vs X)) = bitsToNat (false :: registerBits vs X) from by
-        simp [bitsToNat_cons],
-      listCodeA_ofNat hPA, ← bitsToNat_append]
+      show (2 * bits (registerBits vs X)) = bits (false :: registerBits vs X) from by
+        simp [bits_cons],
+      listCodeA_ofNat hPA, ← bits_append]
 
 /-- Direct step helper on `cfgRC` when right bit is `addA (ofNatA bbit) (2 * R')`. -/
 theorem arithStepA_cfgRC_R {N : ℕ} {M : TM N} {q q' : Fin N} {b w : Bool} {L R : A}
@@ -1026,15 +1027,15 @@ theorem frameCodeA_ofNat {N R P : ℕ} (hw : LeftShiftArithHW N R)
   dsimp only
   simp only [stateToNat, ← pa_ofNat_cPair hPA]
   congr 2
-  · rw [← ofNat_zero_eq (A := A), ← bitsToNat_nil,
+  · rw [← ofNat_zero_eq (A := A), ← bits_nil,
       show (List.ofFn fun r => ofNatA A (s.regs r)) = (List.ofFn s.regs).map (ofNatA A) from
         (List.map_ofFn).symm,
       fileCodeA_ofNat hPA, pa_ofNat_mul hPA,
-      show 4 * bitsToNat (registerBits (List.ofFn s.regs) []) =
-        bitsToNat ([false, false] ++ registerBits (List.ofFn s.regs) []) from by
-        rw [bitsToNat_append]; simp [bitsToNat_cons],
-      onesCodeA_ofNat hPA, listCodeA_ofNat hPA, ← bitsToNat_append,
-      listCodeA_ofNat hPA, ← bitsToNat_append]
+      show 4 * bits (registerBits (List.ofFn s.regs) []) =
+        bits ([false, false] ++ registerBits (List.ofFn s.regs) []) from by
+        rw [bits_append]; simp [bits_cons],
+      onesCodeA_ofNat hPA, listCodeA_ofNat hPA, ← bits_append,
+      listCodeA_ofNat hPA, ← bits_append]
     simp only [List.append_assoc]
   · congr 1
     rw [← ofNat_zero_eq (A := A), listCodeA_ofNat hPA, Nat.mul_zero, Nat.add_zero]
@@ -1696,7 +1697,7 @@ theorem arith_haltsFrom_of_rmHalts {N R P : ℕ} (M : TM N) (hw : LeftShiftArith
         (DefinableFun2.const (ofNatA A (hw.root.val + 1)))
         (DefinableFun2.app2 (pa_definableFun2_cPair hPA)
           (DefinableFun2.app2 DefinableFun2.add
-            (DefinableFun2.const (ofNatA A (bitsToNat (treeWinL hw.winWidth (sitePath pc)))))
+            (DefinableFun2.const (ofNatA A (bits (treeWinL hw.winWidth (sitePath pc)))))
             (DefinableFun2.app2 DefinableFun2.mul
               (DefinableFun2.const (pow2A A (ofNatA A (treeWinL hw.winWidth (sitePath pc)).length)))
               (DefinableFun2.app2 (pa_definableFun2_onesCode hPA)

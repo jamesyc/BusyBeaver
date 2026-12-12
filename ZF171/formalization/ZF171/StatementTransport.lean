@@ -244,7 +244,9 @@ private theorem bitCons (b : Bool) (x y : V) :
 
 private theorem move (b : Bool) (a : Action (Fin 171)) (l r l' r' : V) :
     Logic.Move E b a l r l' r' ↔ Logic.RunSemantics.Move E b a l r l' r' := by
-  cases h : a.direction <;> simp only [Logic.Move, Logic.RunSemantics.Move, Turing.SetTheory.Arithmetic.TapeMove, bitCons, h]
+  cases h : a.direction <;>
+    simp only [Logic.Move, Logic.RunSemantics.Move, Turing.SetTheory.Arithmetic.TapeMove,
+      Turing.Machine.Binary.Direction.ofTape, bitCons, h]
 
 private theorem internalStep (q l r q' l' r' : V) :
     Logic.InternalStep E q l r q' l' r' ↔ Logic.RunSemantics.InternalStep E q l r q' l' r' := by

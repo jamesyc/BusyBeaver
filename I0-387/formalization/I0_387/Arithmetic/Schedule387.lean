@@ -9,7 +9,7 @@ the literal 387 source controller. All counters range over the PA model. -/
 @[expose] public section
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open I0_387.SourceControl (sourceStep)
 open Turing.Calculus.ProofCommands (ProofStore)
 open Turing.Search.ModelScheduler (pendingInput nextIndex)

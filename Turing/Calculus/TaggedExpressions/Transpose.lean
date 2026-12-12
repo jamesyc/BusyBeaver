@@ -51,7 +51,7 @@ private theorem convert_congr {n : V} {a b : V → V} (agrees : ∀ i < n, a i =
   by_cases zero : n = 0
   · simp [convert, zero]
   · obtain ⟨left, right⟩ := child_bounds zero
-    simp only [convert, if_neg zero, agrees _ left, agrees _ right]
+    simp only [convert, ite_eq_right zero, agrees _ left, agrees _ right]
 
 private noncomputable def bookStep (n history : V) : V := convert n (znth history)
 
@@ -64,6 +64,7 @@ private def bookStepDef : 𝚺ᴬ₁.Semisentence 3 :=
        (tag = 2 ∧ ∃ v, !znthDef v history a ∧ !(tagDef 4 2) out b v) ∨
        (tag ≠ 0 ∧ tag ≠ 1 ∧ tag ≠ 2 ∧ !(tagDef 4 3) out a b)))”
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private theorem operator_add (v : Fin 2 → V) :
     (Semiterm.Operator.Add.add (L := ℒₒᵣ)).val v = v 0 + v 1 := by
   rw [Matrix.fun_eq_vec_two v]
@@ -74,6 +75,7 @@ private theorem numeral_operator (v : Fin 0 → V) (n : Nat) :
   rw [show v = (![] : Fin 0 → V) from Subsingleton.elim _ _,
     Tarski.Structure.numeral_eq_numeral, numeral_eq_natCast]
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private theorem operator_mul (v : Fin 2 → V) :
     (Semiterm.Operator.Mul.mul (L := ℒₒᵣ)).val v = v 0 * v 1 := by
   rw [Matrix.fun_eq_vec_two v]
@@ -96,7 +98,7 @@ private theorem book_step_eval (out n history : V) : bookStepDef.val.Evalb ![out
     by_cases t0 : t = 0
     · have ordered := zeroTest.mp t0
       by_cases t1 : t = 1 <;> by_cases t2 : t = 2 <;>
-        simp [bookStep, convert, t, n0, t0, t1, t2, ordered, not_lt_of_ge ordered]
+        simp [bookStep, convert, t, n0, t0, ordered, not_lt_of_ge ordered]
     · have positive := lt_of_not_ge (fun ordered => t0 (zeroTest.mpr ordered))
       by_cases t1 : t = 1 <;> by_cases t2 : t = 2 <;>
         simp [bookStep, convert, t, n0, t0, t1, t2, positive, not_le_of_gt positive]
@@ -202,7 +204,7 @@ private theorem recode_tag (tag : Nat) (small : tag < 4) (a b : V)
   have is2 : ((tag : V) = 2) ↔ tag = 2 := by
     simpa only [Nat.cast_ofNat] using (nat_cast_inj : (tag : V) = ((2 : Nat) : V) ↔ tag = 2)
   rw [recode_eq (4 * cantor a b + (tag : V))]
-  simp only [convert, if_neg nonzero, unpack_tag tag small, cantorLeft_pair, cantorRight_pair, low, is0, is1, is2]
+  simp only [convert, ite_eq_right nonzero, unpack_tag tag small, cantorLeft_pair, cantorRight_pair, low, is0, is1, is2]
 
 @[simp] theorem recode_imp (a b : V) : recode (imp a b) = modelTag 4 0 (recode a) (recode b) := by
   have unfoldImp : imp a b = 4 * cantor a b + (0 : V) := by simp [imp]

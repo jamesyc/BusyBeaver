@@ -6,6 +6,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 public import Turing.ClassicalProof.Named.ArithmeticSimp
 public import Turing.ClassicalProof.Named.Tautology
+public import Turing.Theory.ZF.ORear.ToZF.Interfaces
 
 /-!
 # Hull infrastructure I: ND helpers, singletons, pairs (`Turing.Theory.ZF.ORear.Hull.Basic`)

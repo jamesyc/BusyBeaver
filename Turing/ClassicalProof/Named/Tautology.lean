@@ -4,7 +4,8 @@ module
 Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
-public import Turing.Theory.ZF.ORear.ToZF.Interfaces
+public import Turing.ClassicalProof.Propositional
+public import Turing.ClassicalProof.Named.Syntax
 public meta import Lean.Elab.Tactic
 
 /-!
@@ -20,58 +21,14 @@ tautology in its maximal non-propositional subformulas (`eq`, `mem`, `all`, opaq
 namespace Turing.ClassicalProof.Named
 
 
-/-- Propositional skeletons. -/
-inductive PF : Type where
-  | atom (i : Nat) : PF
-  | bot : PF
-  | imp (a b : PF) : PF
-
+open Turing.ClassicalProof (PF)
 namespace PF
+open Turing.ClassicalProof.PF
 
 def interp (as : List FOFormula) : PF → FOFormula
   | atom i => as.getD i .bot
   | bot => .bot
   | imp a b => .imp (interp as a) (interp as b)
-
-def eval (v : Nat → Bool) : PF → Bool
-  | atom i => v i
-  | bot => false
-  | imp a b => !(eval v a) || eval v b
-
-def atomsLt (n : Nat) : PF → Bool
-  | atom i => Nat.blt i n
-  | bot => true
-  | imp a b => atomsLt n a && atomsLt n b
-
-def upd (v : Nat → Bool) (k : Nat) (b : Bool) : Nat → Bool := fun i => if i = k then b else v i
-
-def check (p : PF) : Nat → (Nat → Bool) → Bool
-  | 0, v => eval v p
-  | k + 1, v => check p k (upd v k true) && check p k (upd v k false)
-
-theorem eval_congr {v v' : Nat → Bool} (h : ∀ i, v i = v' i) : ∀ p : PF, eval v p = eval v' p
-  | atom i => h i
-  | bot => rfl
-  | imp a b => by simp only [eval, eval_congr h a, eval_congr h b]
-
-theorem check_spec (p : PF) : ∀ (k : Nat) (v : Nat → Bool), check p k v = true →
-    ∀ v' : Nat → Bool, (∀ i, k ≤ i → v' i = v i) → eval v' p = true
-  | 0, v, hc, v', hv => by
-    have := eval_congr (fun i => hv i (Nat.zero_le i)) p
-    rw [this]; exact hc
-  | k + 1, v, hc, v', hv => by
-    simp only [check, Bool.and_eq_true] at hc
-    cases hk : v' k with
-    | true =>
-      refine check_spec p k _ hc.1 v' (fun i hi => ?_)
-      simp only [upd]
-      if hik : i = k then rw [ite_eq_left hik, hik, hk] else
-        rw [ite_eq_right hik]; exact hv i (by omega)
-    | false =>
-      refine check_spec p k _ hc.2 v' (fun i hi => ?_)
-      simp only [upd]
-      if hik : i = k then rw [ite_eq_left hik, hik, hk] else
-        rw [ite_eq_right hik]; exact hv i (by omega)
 
 def lit (as : List FOFormula) (i : Nat) (b : Bool) : FOFormula :=
   cond b (as.getD i .bot) (.not (as.getD i .bot))
@@ -94,10 +51,6 @@ theorem ctx_congr (as : List FOFormula) {v v' : Nat → Bool} :
   | k + 1, h => by
     simp only [ctx]
     rw [h k (Nat.lt_succ_self k), ctx_congr as k (fun i hi => h i (by omega))]
-
-theorem atomsLt_imp {n : Nat} {a b : PF} (h : atomsLt n (imp a b) = true) :
-    atomsLt n a = true ∧ atomsLt n b = true := by
-  simp only [atomsLt, Bool.and_eq_true] at h; exact h
 
 theorem kalmar {Ax : FOFormula → Prop} (as : List FOFormula) (v : Nat → Bool) (k : Nat) :
     ∀ p : PF, atomsLt k p = true →
@@ -181,9 +134,9 @@ meta def reifyPF : Nat → Expr → StateT (Array Expr) MetaM Expr
     if e.isAppOfArity ``FOFormula.imp 2 then
       let a ← reifyPF fuel (e.getArg! 0)
       let b ← reifyPF fuel (e.getArg! 1)
-      return mkApp2 (mkConst ``PF.imp) a b
+      return mkApp2 (mkConst ``Turing.ClassicalProof.PF.imp) a b
     else if e.isConstOf ``FOFormula.bot then
-      return mkConst ``PF.bot
+      return mkConst ``Turing.ClassicalProof.PF.bot
     else
       let atoms ← get
       let mut idx : Option Nat := none
@@ -192,10 +145,10 @@ meta def reifyPF : Nat → Expr → StateT (Array Expr) MetaM Expr
           if ← withReducible (isDefEq atoms[i]! e) then
             idx := some i
       match idx with
-      | some i => return mkApp (mkConst ``PF.atom) (mkNatLit i)
+      | some i => return mkApp (mkConst ``Turing.ClassicalProof.PF.atom) (mkNatLit i)
       | none =>
         set (atoms.push e)
-        return mkApp (mkConst ``PF.atom) (mkNatLit atoms.size)
+        return mkApp (mkConst ``Turing.ClassicalProof.PF.atom) (mkNatLit atoms.size)
 
 open Lean Meta Elab Tactic in
 scoped elab "taut" : tactic => do
@@ -211,8 +164,8 @@ scoped elab "taut" : tactic => do
     let n := atoms.size
     let asList ← mkListLit (mkConst ``FOFormula) atoms.toList
     let hTy ← mkEq (mkApp2 (mkConst ``Bool.and)
-        (mkApp2 (mkConst ``PF.atomsLt) (mkNatLit n) p)
-        (mkApp3 (mkConst ``PF.check) p (mkNatLit n)
+        (mkApp2 (mkConst ``Turing.ClassicalProof.PF.atomsLt) (mkNatLit n) p)
+        (mkApp3 (mkConst ``Turing.ClassicalProof.PF.check) p (mkNatLit n)
           (.lam `x (mkConst ``Nat) (mkConst ``Bool.false) .default)))
       (mkConst ``Bool.true)
     let hPf := mkApp2 (mkConst ``Eq.refl [Level.one]) (mkConst ``Bool) (mkConst ``Bool.true)

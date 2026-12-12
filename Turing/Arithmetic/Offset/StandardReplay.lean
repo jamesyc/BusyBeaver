@@ -3,7 +3,7 @@ public import Turing.Arithmetic.Offset.StandardRun
 public import Turing.Arithmetic.Offset.Window
 
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 open Turing.Machine.Offset
@@ -44,4 +44,4 @@ theorem replay_of_run {table : Table format} {n : Nat} {c : Config}
   have value := (checkpoint_eval table _ _).mp reads
   simpa [code,encodeConfig,modelConfig,nat_cast_pair] using value.symm
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

@@ -86,7 +86,7 @@ theorem run_scanLoop (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     cases pending : s goal with
     | zero =>
       have empty : scanRaw (bias slot) (s tmp) 0 = ([], s tmp) := by rw [scanRaw]
-      simp only [scanLoopEffect, pending, empty, scanMatch, Prod.fst, Prod.snd, markedIf, ↓reduceIte]
+      simp only [scanLoopEffect, pending, empty, scanMatch, markedIf, ↓reduceIte]
       have cleared : s.set goal 0 = s := by rw [← pending, Store.set_same]
       rw [cleared, Store.set_same, Store.set_same, Store.set_same]
       exact whileDecrementing_zero pending
@@ -122,12 +122,12 @@ theorem run_scanLoop (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
       have finish : scanLoopEffect slot next = scanLoopEffect slot s := by
         have full : scanRaw (bias slot) (s tmp) (s goal) = (d.1 :: scanned.1, scanned.2) := by
           rw [pending, scanRaw_cons]
-        simp only [scanLoopEffect,dict,left,target,mark,full,scanMatch,Prod.fst,Prod.snd,
+        simp only [scanLoopEffect,dict,left,target,mark,full,scanMatch,
           Bool.and_eq_true,decide_eq_true_eq,markedIf_and,aligns]
         funext i
         by_cases a : i = goal <;> by_cases b : i = tmp <;> by_cases c : i = fr <;>
           by_cases g : i = gues <;>
-          simp [fields,Store.set,a,b,c,g,goal,tmp,fr,gues,scanned,result,aligns,f]
+          simp [fields,Store.set,a,b,c,g,goal,tmp,fr,gues,scanned,aligns,f]
       rw [finish] at tail
       have decrement : s.set goal (s goal-1) = start := by simp [start,pending]
       have decremented : Executes (scanBody slot) (s.set goal (s goal-1)) .normal next := by

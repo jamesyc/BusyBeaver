@@ -1,7 +1,7 @@
 module
 public import Turing.SetTheory.Membership.ExpandedZF
 public import Turing.Theory.I3.Witness
-public import Turing.SetTheory.ClassModel
+public import Turing.SetTheory.Square.FromClassModel
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
 
 open Turing.Logic.Membership

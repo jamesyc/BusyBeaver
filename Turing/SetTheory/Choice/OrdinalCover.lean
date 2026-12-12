@@ -56,9 +56,9 @@ theorem compose_onto {A B f g : V} (right : g ∈ B ^ A)
     obtain ⟨d, atA⟩ := mem_range_iff.mp (leftOnto.symm ▸ (mem_of_mem_functions right atB).1)
     exact mem_range_of_kpair_mem (kpair_mem_compose_iff.mpr ⟨a, atA, atB⟩)
 
-@[expose] def OrdinalCover (C A : V) : Prop := ∃ α : Ordinal V, ∃ f ∈ A ^ (C ×ˢ (α : V)), range f = A
+def OrdinalCover (C A : V) : Prop := ∃ α : Ordinal V, ∃ f ∈ A ^ (C ×ˢ (α : V)), range f = A
 
-@[expose] def CoverCode (C A code : V) : Prop := IsOrdinal (kpair.π₁ code) ∧
+def CoverCode (C A code : V) : Prop := IsOrdinal (kpair.π₁ code) ∧
   kpair.π₂ code ∈ A ^ (C ×ˢ kpair.π₁ code) ∧ range (kpair.π₂ code) = A
 
 theorem coverCode_definable : ℒₛₑₜ-relation₃[V] (CoverCode : V → V → V → Prop) := by

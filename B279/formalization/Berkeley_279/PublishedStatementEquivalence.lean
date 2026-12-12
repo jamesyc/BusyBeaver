@@ -11,6 +11,7 @@ it is independent of Comparator's treatment of configured definition holes.
 -/
 
 @[expose] public section
+open Turing.Arithmetic.Syntax
 namespace Berkeley_279.Published
 
 open Turing.Logic.Membership Turing.Logic.FirstOrder

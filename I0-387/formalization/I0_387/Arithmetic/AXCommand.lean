@@ -18,7 +18,7 @@ the exact reordered constructor word, and both freshness guards. -/
 open Turing.Search.CounterExpressions
 namespace I0_387Native.Program
 open I0_387 I0_387.Source
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open I0_387.SourceControl (sourceStep)
 open CounterMacros (Glyph glyph alphabet)
 open Turing.Search.CounterExpressions (modelTag)

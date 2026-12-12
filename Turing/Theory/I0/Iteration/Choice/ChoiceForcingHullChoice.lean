@@ -34,7 +34,7 @@ private theorem successorTest_eval {S : V} (trans : IsTransitive S) (y Y r f : D
   have pair (p : Domain E S) : (rename RankStage.orderedPairFormula (![0,4,1] : Fin 3 → Fin 5)).eval
       (domainMem S) (Fin.cases p ![y,Y,r,f]) ↔ p.val = (⟨f.val,y.val⟩ₖ : V) := by
     have env : Fin.cases p (![y,Y,r,f] : Fin 4 → Domain E S) ∘ (![0,4,1] : Fin 3 → Fin 5) = ![p,f,y] := by
-      rw [Matrix.fun_eq_vec_three (Fin.cases p (![y,Y,r,f] : Fin 4 → Domain E S) ∘ (![0,4,1] : Fin 3 → Fin 5))] <;> rfl
+      rw [Matrix.fun_eq_vec_three (Fin.cases p (![y,Y,r,f] : Fin 4 → Domain E S) ∘ (![0,4,1] : Fin 3 → Fin 5))]; rfl
     rw [rename_eval,env]
     exact RankStage.orderedPairFormula_eval trans p f y
   simp only [successorTest,Formula.eval_conjunction,Formula.eval,pair]

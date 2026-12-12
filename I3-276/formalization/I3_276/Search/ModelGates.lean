@@ -8,7 +8,7 @@ namespace I3_276.ModelSearch
 open Turing.Calculus.RelationEquations Turing.Machine.Packed
 open I3_276.Search.RowPaths (Value Registers Gate gates routeGates levels gatesForSelector)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
-open Turing.ArithmeticMachine.SourceWords Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]

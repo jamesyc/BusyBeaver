@@ -80,7 +80,7 @@ theorem TruthTable.holds_negation (p : D.Points) (valid : IsUFormula GraphLangua
         rfl | rfl | ⟨a,b,ha,hb,rfl⟩ | ⟨a,b,ha,hb,rfl⟩ | ⟨a,ha,rfl⟩ | ⟨a,ha,rfl⟩
       · rw [neg_rel symbol terms,T.holds_nrel,T.holds_rel]
       · rw [neg_nrel symbol terms,T.holds_rel,T.holds_nrel,not_not]
-      · simp only [neg_verum,T.holds_true,T.holds_false,not_true_eq_false,iff_false]
+      · simp only [neg_verum,T.holds_true,T.holds_false,not_true_eq_false]
       · simp [neg_falsum,T.holds_true,T.holds_false]
       · rw [neg_and ha hb,T.holds_or,T.holds_and,
           ih a (show a<a ^⋏ b from by simp) ha e,ih b (show b<a ^⋏ b from by simp) hb e]

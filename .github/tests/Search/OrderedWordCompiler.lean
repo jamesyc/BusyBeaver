@@ -1,5 +1,5 @@
 module
-import Turing.Search.Compiler.PrefixTree.WordCompiler
+import Turing.Compiler.PrefixTree.WordCompiler
 
 open Turing.Compiler.Source.PrefixTree
 

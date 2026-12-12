@@ -63,7 +63,7 @@ private theorem move_iff_encode (code : Q ↪ Nat) (c : Configuration Q)
     Internal.Move memSet b a.write
       (match a.direction with | .right => true | .left => false) (code a.next)
       (encodeConfiguration code c) t ↔
-    b = c.tape.head ∧ t = encodeConfiguration code ⟨a.next, (c.tape.write a.write).move a.direction⟩ := by
+    b = c.tape.head ∧ t = encodeConfiguration code ⟨a.next, (c.tape.write a.write).move a.direction.toTape⟩ := by
   rcases c with ⟨q, h, l, r⟩
   rcases a with ⟨w, d, next⟩
   rcases t with ⟨state, left, right⟩

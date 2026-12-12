@@ -62,6 +62,7 @@ noncomputable def faithfulEquiv (h : DomainReads ι e pr) (injective : Function.
     (injective : Function.Injective pr) (x : DomainAt ι e) :
     h.faithfulEquiv injective x = pr x := rfl
 
+omit [ORingStructure A] in
 /-- In the faithful case equality of represented values is equality in the subtype. -/
 theorem faithful_represents (injective : Function.Injective pr) (out : W) (x : DomainAt ι e) :
     Represents pr out (pr x) ↔ out = x.val := by
@@ -97,6 +98,7 @@ noncomputable def quotientEquiv (h : DomainReads ι e pr) (s : Setoid (DomainAt 
     (kernel : ∀ x y, s.r x y ↔ pr x = pr y) (x : DomainAt ι e) :
     h.quotientEquiv s kernel (Quotient.mk s x) = pr x := rfl
 
+omit [ORingStructure A] in
 /-- Quotient equality of a candidate and a representative retains the ambient domain requirement. -/
 theorem quotient_represents (s : Setoid (DomainAt ι e))
     (kernel : ∀ x y, s.r x y ↔ pr x = pr y) (out : W) (x : DomainAt ι e) :
@@ -218,7 +220,7 @@ theorem eval_atomJx_onDomain (h : DomainReads ι e pr) {n : ℕ} (ε : Semiterm 
             simp [Semiformula.eval_rel]; rfl, ← hx, ← hy]
       exact h.lt x y
   simp only [atomJx, Semiformula.eval_ex, LogicalConnective.HomClass.map_and, eval_tpl,
-    Semiformula.eval_substs, eval_pushV (d := 2), cons_addNat (d := 2), cons_addNat (d := 1), cons_addNat (d := 0), Fin.addNat_zero, hv, eval_Gx_onDomain h _ _ b f he,
+    Semiformula.eval_substs, eval_pushV (d := 2), cons_addNat (d := 1), cons_addNat (d := 0), Fin.addNat_zero, hv, eval_Gx_onDomain h _ _ b f he,
     LogicalConnective.Prop.and_eq, Matrix.cons_val_one, Matrix.cons_val_zero]
   constructor
   · rintro ⟨_, _, ⟨⟨x, rfl, hx⟩, ⟨y, rfl, hy⟩⟩, observed⟩

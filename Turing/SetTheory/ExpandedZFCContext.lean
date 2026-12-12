@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Membership.ExpandedZF
-public import Turing.SetTheory.ClassModel
+public import Turing.SetTheory.Square.FromClassModel
 public import Turing.SetTheory.Membership.ZFC
 
 open Turing.Logic.Membership

@@ -347,6 +347,7 @@ variable (outer : DirectTranslation T L₂) (inner : DirectTranslation U L₃)
 first, taking a guest sentence to the intermediate language. -/
 def composeSentence (φ : Sentence L₃) : Sentence L₁ := outer.translate (inner.translate φ)
 
+omit [𝗘𝗤 L₂ ⪯ U] in
 /-- Discharge the intermediate model theory using provability of its translated axioms. -/
 theorem models_intermediate {M : Type*} [Nonempty M] [Tarski.Structure L₁ M]
     [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M]

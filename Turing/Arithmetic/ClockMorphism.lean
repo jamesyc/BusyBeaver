@@ -2,7 +2,7 @@ module
 public import Turing.Arithmetic.Clock
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 open Turing.Machine.Packed
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -35,4 +35,4 @@ theorem halts_of_clock_map {sourceFormat targetFormat : RowFormat}
   rw [blank] at same
   exact ⟨time,same ▸ terminal _ stop⟩
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

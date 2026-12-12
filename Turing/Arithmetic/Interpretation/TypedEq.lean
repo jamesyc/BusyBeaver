@@ -17,6 +17,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turi
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)
 
+omit [FirstOrder.RelationalLanguage Target V] in
 @[simp] lemma tmpl_shift {k : ℕ} (σ : Semisentence Target k) :
     (⌜σ⌝ : Bootstrapping.Semiformula V Target k).shift = ⌜σ⌝ := by
   ext; simp [tmpl_val]

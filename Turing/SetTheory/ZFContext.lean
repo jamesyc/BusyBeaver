@@ -1,6 +1,6 @@
 module
 public import Turing.Arithmetic.OmegaZF
-public import Turing.Arithmetic.OmegaContext
+public import Turing.Arithmetic.OmegaSquare
 public import Turing.Theory.ZF.Foundation.Models.ZF
 
 open Turing.Logic.Membership

@@ -7,7 +7,7 @@ namespace Turing.Logic.Membership
 variable {V : Type u} (mem : V → V → Prop)
 
 /-- A membership structure with a nonempty carrier that satisfies the theory. -/
-structure Theory.Model (T : Theory) where
+structure Theory.NonemptyModel (T : Theory) where
   Carrier : Type u
   mem : Carrier → Carrier → Prop
   nonempty : Nonempty Carrier
@@ -26,7 +26,7 @@ theorem Theory.consistent_of_model (T : Theory) (inhabited : Nonempty V)
   obtain ⟨point⟩ := inhabited
   exact (sound mem proof) (fun _ => point) (fun p hp => model p (axioms p hp) _)
 
-theorem Theory.Model.consistent {T : Theory} (M : T.Model) : T.Consistent :=
+theorem Theory.NonemptyModel.consistent {T : Theory} (M : T.NonemptyModel) : T.Consistent :=
   T.consistent_of_model M.mem M.nonempty M.satisfies
 
 end Turing.Logic.Membership

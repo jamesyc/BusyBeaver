@@ -38,7 +38,7 @@ theorem eval_binaryHalting_iff_run (labels : StateEncoding Q) (table : Transitio
     eval memSet (binaryHalting labels table start) valuation ↔
       ∃ n z, Turing.PartialRun.advance (Zipper.step table) (Zipper.blank start) n = some z ∧ table z.state z.head = none :=
   (eval_binaryHalting labels table start memSet valuation).trans
-    (blankHaltingHistory_iff_run labels.code table start)
+    (blankHaltingHistory_iff_run labels.embedding table start)
 
 /-- The generated sentence is true iff execution from the blank tape
 eventually has no configuration. -/
@@ -74,5 +74,14 @@ theorem eval_finBinaryHalting_iff_execute {n : Nat} (table : Transition (Fin n))
     eval memSet (finBinaryHalting table start) valuation ↔
       ∃ k, Turing.PartialRun.advance (Turing.Machine.Binary.step table) (Zipper.blank start).project k = none :=
   eval_binaryHalting_iff_execute (.fin n) table start valuation
+
+/-- A local row proof suffices for the same exact native halting contract. -/
+theorem eval_binaryHaltingWith_iff_execute {edge : HistoryEdge} {labels : StateEncoding Q}
+    {table : Transition Q} (rows : HistoryEdge.Reads edge labels table memSet)
+    (start : Q) (valuation : Nat → ZFSet.{0}) :
+    eval memSet (binaryHaltingSentenceWith edge labels table start).formula valuation ↔
+      ∃ n, Turing.PartialRun.advance (Turing.Machine.Binary.step table) (Zipper.blank start).project n = none :=
+  (binaryHaltingSentenceWith_congr rows (HistoryEdge.reads_flat labels table) start valuation).trans
+    (eval_binaryHalting_iff_execute labels table start valuation)
 
 end Turing.SetTheory.Standard

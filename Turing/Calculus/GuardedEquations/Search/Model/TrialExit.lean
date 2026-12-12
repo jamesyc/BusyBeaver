@@ -24,7 +24,7 @@ theorem coded_output (s : (Store M (Fin count))) (ready : Scratch s) (frame : Cl
   have h₁ := coded_clear goal s
   have h₂ : (move fr expected).Runs .normal s₁.code s₂.code := by
     have exp0 : s₁ expected = 0 := by simpa [s₁,Store.set,goal,expected] using ready.expectedEmpty
-    have front : s₁ fr = s fr := by simp [s₁,Store.set,goal,fr]
+    have front : s₁ fr = s fr := by simp [s₁,goal,fr]
     simpa only [exp0,front,zero_add,s₂] using coded_move (a := fr) (b := expected) (by simp) s₁
   have h₃ : (move lv tok).Runs .normal s₂.code s₃.code := by
     have tok0 : s₂ tok=0 := by simpa [s₂,s₁,Store.set,goal,fr,expected,tok] using ready.tokenEmpty
@@ -41,7 +41,7 @@ theorem coded_output (s : (Store M (Fin count))) (ready : Scratch s) (frame : Cl
     · intro role
       cases role <;>
         simp [s₄,s₃,s₂,s₁,gateStore,Scheduler.store,Store.set,
-          np,pl,goal,fr,gues,lv,dc,tok,expected,u,tmp,ready.auxiliaryEmpty]
+          np,pl,goal,fr,gues,lv,dc,tok,expected,tmp,ready.auxiliaryEmpty]
     · intro r outside
       simpa [s₄,s₃,s₂,s₁,gateStore,Scheduler.store,Store.set,
         np,pl,goal,fr,gues,lv,dc,tok,expected,u,tmp,outside] using frame r outside
@@ -107,7 +107,7 @@ theorem coded_accept (index pending marker scratchWord : M) :
     change (inc fr).Runs .normal one.code ((second.set fr 1).set fr 2).code at secondInc
     rw [Store.set_set] at secondInc
     have transfer := coded_move (a := gues) (b := fr) (by simp) two
-    have value : two gues = marker-1-1 := by simp [two,second,Store.set,fr,gues,tmp]
+    have value : two gues = marker-1-1 := by simp [two,second,Store.set,fr,gues]
     have sums : (2 : M)+(marker-1-1) = marker := by
       rw [Arithmetic.sub_sub,one_add_one_eq_two,add_comm]
       exact tsub_add_cancel_of_le (by simpa only [one_add_one_eq_two] using succ_le_iff_lt.mpr gt)

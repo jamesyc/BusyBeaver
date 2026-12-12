@@ -27,7 +27,7 @@ theorem arithmetic_formula_induction (p : Semiformula ℒₒᵣ Nat 1) (s : Nat 
  have hp : ℒₛₑₜ-predicate P := by
   refine ⟨(Rew.rewriteMap (fun i => (s i).val)) ▹ (arithmeticTranslation.translate p),?_⟩
   intro v
-  simp only [Semiformula.eval_rewriteMap,Function.comp_def,id_eq]
+  simp only [Semiformula.eval_rewriteMap,id_eq]
   rw [Matrix.fun_eq_vec_one v]
   rfl
  have hzero : P 0 := by

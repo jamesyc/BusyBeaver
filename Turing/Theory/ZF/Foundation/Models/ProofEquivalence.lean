@@ -1,4 +1,5 @@
 module
+public import Turing.Logic.ProofTransfer.Contracts
 public import Turing.Theory.ZF.Foundation.Models.ZF
 public import Turing.Theory.ZF.Foundation.Deduction.RoundTrip
 public import Turing.Theory.ZF.Foundation.Deduction.UniversalClosure
@@ -20,7 +21,7 @@ theorem source_proof_to_foundation {p : Formula}
  intro V _ _ _
  rw [models_iff_proposition]
  intro s
- apply (certificate_ofSource_eval p 0 ![] s).mpr
+ apply (ofSource_semantics 0 ![] s p).mpr
  exact Turing.Logic.Membership.Theory.provable_valid (fun x y : V => x ∈ y) (all_source_zf_axioms_valid V) hp _
 
 /-- Reverse external translation uses the already proved Foundation axiom
@@ -31,5 +32,17 @@ theorem foundation_proof_to_source {p : Formula}
  have hs := foundation_source_theorem hp foundation_zf_axiom_translation
  obtain ⟨Γ,hΓ,hd⟩ := foundation_source_declose (ofSource 0 p) hs
  exact ⟨Γ,hΓ,ND.ie (toSource_ofSource_equiv p 0 Γ).1 hd⟩
+
+/-- Universal closure preserves ordinary derivability. The forward proof
+uses completeness and supplies no algorithm on proof codes. -/
+theorem zfDerivationPreservation :
+    Turing.Logic.ProofTransfer.DerivationPreservation
+      (fun p : Formula => (ofSource 0 p).univCl) Turing.Theory.ZF.Provable
+      (fun p => (𝗭𝗙 : SetTheory) ⊢ p) :=
+  fun _ hp => source_proof_to_foundation hp
+
+theorem zfDerivation_iff (p : Formula) :
+    Turing.Theory.ZF.Provable p ↔ (𝗭𝗙 : SetTheory) ⊢ (ofSource 0 p).univCl :=
+  ⟨zfDerivationPreservation p, foundation_proof_to_source⟩
 
 end Turing.SetTheory.Representation.NDSemantics

@@ -490,7 +490,7 @@ theorem unionCoverCode_spec {C F : V} (D : Ordinal V)
     have input : (⟨c, t⟩ₖ : V) ∈ C ×ˢ (θ : V) :=
       mem_prod_iff.mpr ⟨c, hc, t, (mem_of_mem_functions enumerates atCode).1, rfl⟩
     exact mem_range_of_kpair_mem ((parameterGraph_apply unionCoverValue unionCoverValue_definable _ (⟨F, e⟩ₖ : V) _ _).mpr
-      ⟨input, by simp only [output, unionCoverValue, kpair.π₁_kpair, kpair.π₂_kpair, value_of_entry atCode, value_of_entry entry]⟩)
+      ⟨input, by simp only [unionCoverValue, kpair.π₁_kpair, kpair.π₂_kpair, value_of_entry atCode, value_of_entry entry]⟩)
 
 theorem _root_.Turing.SetTheory.Choice.OrdinalCover.indexedUnion {C F : V} (D : Ordinal V)
     (well : ∀ i ∈ (D : V), IsOrdinal (indexedLength F i) ∧

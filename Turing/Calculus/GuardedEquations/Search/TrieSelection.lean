@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.SearchInstructions
-public import Turing.Search.Compiler.Dispatch
+public import Turing.Compiler.Dispatch
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
@@ -153,8 +153,8 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
         have fields : FrontBounds s start := by
           constructor <;> simp [start,Store.set,tmp,fr,lv,dc,gues,np]
           intro r outside
-          simp [start,Store.set,tmp,outside]
-        have number : start pl ≤ s pl := by simp [start,Store.set,tmp,pl]
+          simp [outside]
+        have number : start pl ≤ s pl := by simp [start,tmp,pl]
         have member : key ∈ [first, second] := selectBranch_mem found
         refine ⟨⟨key,start,member,good,fields,number,?_⟩⟩
         intro t run
@@ -176,7 +176,7 @@ theorem choose_runs (keys : List (Option Instruction)) (branches : Option Instru
         have fields : FrontBounds s start := by
           constructor <;> simp [start,loaded,Store.set,goal,pl,fr,lv,dc,gues,np]
           intro r outside
-          simp [start,loaded,Store.set,goal,pl,outside]
+          simp [outside]
         have number : start pl ≤ s pl := by
           simpa [start,loaded,Store.set,goal,pl,field] using select_pending (s pl)
         refine ⟨⟨key,start,selectBranch_mem found,good,fields,number,?_⟩⟩

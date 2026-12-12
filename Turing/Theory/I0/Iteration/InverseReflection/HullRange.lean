@@ -31,6 +31,7 @@ variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
       obtain ⟨x,hx,eq⟩ := (j.mem_image_iff z.val D).mp z.property
       exact ⟨⟨x,hx⟩,Subtype.ext eq.symm⟩⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem checkSetEquiv_mem (j : MembershipEndEmbedding V M) (D : V)
     (a b : Domain (fun x y : V => x ∈ y) D) :
     domainMem D a b ↔ domainMem (j.toEmbedding D) (checkSetEquiv j D a) (checkSetEquiv j D b) :=

@@ -63,19 +63,19 @@ theorem bounded_certificate {Q order S p x y : V} (tr : IsTransitive S) (hx : x 
 
 /-- The forward comparison checks only potential children in the
 transitive name pool and potential conditions in the forcing set. -/
-@[expose] def forwardDef : SetTheorySemisentence 7 :=
+def forwardDef : SetTheorySemisentence 7 :=
   “S Q order R x y p. ∀ a ∈ S, ∀ u ∈ Q, !edgeDef x a u → ∀ q ∈ Q,
     !edgeDef order q p → !edgeDef order q u → ∃ t ∈ Q,
     !edgeDef order t q ∧ ∃ b ∈ S, ∃ v ∈ Q,
       !edgeDef y b v ∧ !edgeDef order t v ∧ !tripleDef R a b t”
 
-@[expose] def backwardDef : SetTheorySemisentence 7 :=
+def backwardDef : SetTheorySemisentence 7 :=
   “S Q order R x y p. ∀ b ∈ S, ∀ v ∈ Q, !edgeDef y b v → ∀ q ∈ Q,
     !edgeDef order q p → !edgeDef order q v → ∃ t ∈ Q,
     !edgeDef order t q ∧ ∃ a ∈ S, ∃ u ∈ Q,
       !edgeDef x a u ∧ !edgeDef order t u ∧ !tripleDef R a b t”
 
-@[expose] def certificateDef : SetTheorySemisentence 4 :=
+def certificateDef : SetTheorySemisentence 4 :=
   “S Q ord R. ∀ x ∈ S, ∀ y ∈ S, ∀ p ∈ Q, !tripleDef R x y p →
     !forwardDef S Q ord R x y p ∧ !backwardDef S Q ord R x y p”
 

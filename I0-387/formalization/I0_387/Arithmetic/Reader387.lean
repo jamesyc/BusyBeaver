@@ -7,7 +7,7 @@ public import I0_387.SourceControl
 @[expose] public section
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open I0_387.SourceControl (sourceStep)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

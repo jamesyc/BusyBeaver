@@ -31,7 +31,7 @@ theorem interpreted_structure_eq_standard :
  · funext k f v
    cases f
    all_goals try simp only [Arithmetic.standardModel,omegaORingStructure]
-   all_goals congr 1 <;> funext i
+   all_goals congr 1; funext i
    all_goals first | exact Fin.elim0 i | exact congrFun (Matrix.fun_eq_vec_two v) i
  · funext k r v
    cases r

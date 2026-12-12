@@ -30,6 +30,7 @@ structure RestrictableEmbedding (w domain graph : V) : Prop where
     ∃ smaller, CodedSelfEmbedding w M smaller ∧
       ∀ x y, Turing.SetTheory.Arithmetic.At memRel smaller x y ↔ x ∈ M ∧ y ∈ M ∧ Turing.SetTheory.Arithmetic.At memRel graph x y
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem RestrictableEmbedding.restrict {w D j : V} (h : RestrictableEmbedding w D j)
     (transD : IsTransitive D) {M : V} (inside : M ∈ D) (transM : IsTransitive M)
     (fixed : Turing.SetTheory.Arithmetic.At memRel j M M) :
@@ -57,9 +58,11 @@ noncomputable def image (x : {x : V // x ∈ domain}) : {y : V // y ∈ domain} 
   let read := emb.maps.1.1 x.val x.property
   ⟨Classical.choose read, emb.maps.2 x.val x.property _ (Classical.choose_spec read).1⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem image_at (x : {x : V // x ∈ domain}) : Turing.SetTheory.Arithmetic.At memRel graph x.val (emb.image x).val :=
   (Classical.choose_spec (emb.maps.1.1 x.val x.property)).1
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem image_eq_iff (x : {x : V // x ∈ domain}) (y : V) :
     (emb.image x).val = y ↔ Turing.SetTheory.Arithmetic.At memRel graph x.val y := by
   constructor
@@ -162,6 +165,7 @@ theorem preserves_successor (x y : {x : V // x ∈ domain}) :
   rw [maps] at preserved
   exact (meaning x y).symm.trans (preserved.trans (meaning _ _))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem absolute_pair (a b p : {x : V // x ∈ domain}) :
     Turing.SetTheory.Arithmetic.Pair (fun x y : {x : V // x ∈ domain} => x.val ∈ y.val) a b p ↔
       Turing.SetTheory.Arithmetic.Pair memRel a.val b.val p.val := by
@@ -180,6 +184,7 @@ theorem absolute_pair (a b p : {x : V // x ∈ domain}) :
   · intro h z
     exact (h z.val).trans (or_congr Subtype.ext_iff.symm Subtype.ext_iff.symm)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem absolute_orderedPair (a b p : {x : V // x ∈ domain}) :
     Turing.SetTheory.Arithmetic.OrderedPair (fun x y : {x : V // x ∈ domain} => x.val ∈ y.val) a b p ↔
       Turing.SetTheory.Arithmetic.OrderedPair memRel a.val b.val p.val := by

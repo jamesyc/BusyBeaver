@@ -12,8 +12,8 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (coded_increments CodedLines block inc dec break_ coded_decrement_zero coded_decrement_positive modelSelect modelSelect_exists modelSelect_map)
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords (tail)
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords (tail)
 open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
@@ -55,6 +55,7 @@ theorem coded_literalToken (token : Token) (s : (Store M (Fin count))) (clean : 
   simpa only [literalToken,List.append_assoc] using
     ((first.append (.cons check₁ (.nil _))).append (tag.append (.cons check₂ (.nil _)))).block
 
+omit [RegisterLayout (Fin count)] in
 theorem coded_dispatchBy (counter : (Fin count)) (ps : List (Program (Fin count))) (s : (Store M (Fin count)))
     {branch : (Program (Fin count))} {r finish : M}
     (selection : modelSelect ps (s counter) = some (branch,r))
@@ -111,7 +112,7 @@ theorem coded_instruction_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (i : Instruction
     simp [outside]
   | capture slot =>
     obtain ⟨t,run,good,_,keeps⟩ := coded_scan_total slot s ready
-    refine ⟨t,run,good,keeps np (by simp),?_,fun r outside => keeps r (by simp [np,pl,goal,fr,gues,lv,dc,u,tmp,tok,expected,outside])⟩
+    refine ⟨t,run,good,keeps np (by simp),?_,fun r outside => keeps r (by simp [goal,fr,gues,tmp,outside])⟩
     rw [keeps pl (by simp)]
   | reverse =>
     refine ⟨(s.set fr (s lv)).set lv (s fr),coded_exchange s ready.auxiliaryEmpty,?_⟩
@@ -139,7 +140,7 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (CodedLines block modelSelect_exists modelSelect_map)
 open Turing.Compiler.Source.PrefixTree
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic

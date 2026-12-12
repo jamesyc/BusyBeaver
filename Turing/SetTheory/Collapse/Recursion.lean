@@ -9,7 +9,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 /-- Each nonempty subset of the domain *in the set model* has a minimal
 element. This applies to models with externally ill-founded membership. -/
-@[expose] def InternallyWellFounded (W : V) (R : V → V → Prop) : Prop :=
+def InternallyWellFounded (W : V) (R : V → V → Prop) : Prop :=
   ∀ A, A ⊆ W → IsNonempty A → ∃ x ∈ A, ∀ p ∈ A, ¬R p x
 
 /-- A partial collapse, defined on a predecessor-closed part of the

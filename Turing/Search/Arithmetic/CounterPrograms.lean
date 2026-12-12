@@ -1,6 +1,6 @@
 module
 public import Turing.Search.Arithmetic.ProgramRuns
-public import Turing.Search.Compiler.Source
+public import Turing.Compiler.Source
 
 open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
@@ -145,17 +145,17 @@ theorem coded_transfer (source : (Fin count)) (targets : List (Fin count))
     apply matrixToVec_definable₁
     intro r
     by_cases same : r = source
-    · simp only [states,Store.set,same,↓reduceIte]
+    · simp only [Store.set,same,↓reduceIte]
       definability
     · by_cases member : r ∈ targets
-      · simp only [states,Store.set,increase,same,member,↓reduceIte]
+      · simp only [Store.set,increase,same,member,↓reduceIte]
         definability
-      · simp only [states,Store.set,increase,same,member,↓reduceIte]
+      · simp only [Store.set,increase,same,member,↓reduceIte]
         definability
   have done : states (s source) source = 0 := by simp [states]
   have base : states 0 = s := by
     funext r
-    by_cases same : r = source <;> simp [states,increase,Store.set,same]
+    by_cases same : r = source <;> simp [states,increase,same]
   have finish : states (s source) = (increase targets s (s source)).set source 0 :=
     by simp [states]
   have trace := coded_while source (block (targets.map inc)) states (s source) definition done

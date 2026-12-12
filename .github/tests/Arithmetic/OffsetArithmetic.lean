@@ -1,7 +1,7 @@
 module
 import Turing.Arithmetic.Offset.StandardReplay
 
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 example : (haltsDef (⟨7⟩ : Table Turing.Machine.Packed.RowFormat.standard)).val.Evalb (![] : Fin 0 → Nat) :=

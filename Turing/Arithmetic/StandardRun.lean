@@ -7,7 +7,7 @@ The corresponding clock inside a model is defined in `Turing.Arithmetic.Clock`. 
 
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -122,4 +122,4 @@ theorem eval_blankHalting_iff_halts (m : Machine format) :
   simpa [haltsDef] using haltsFromDef_nat m blank
 
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

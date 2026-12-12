@@ -8,6 +8,59 @@
   ],
   "rules": [
     {
+      "name": "Checking binary rows does not require an execution model",
+      "from": ["Turing.Machine.Binary.Transition", "Turing.Machine.Binary.Terminal.Transition",
+               "Turing.Machine.Packed.BinaryTable"],
+      "forbid": ["Mathlib*", "Foundation*", "Turing.Machine.Binary", "Turing.Machine.Tape.*"],
+      "transitive": true
+    },
+    {
+      "name": "Compiling table sentences does not require tape execution or a history interpretation",
+      "from": ["Turing.Machine.Packed.SymbolicTable", "Turing.Logic.BinaryHaltingFormula.Syntax",
+               "Turing.Logic.PackedHaltingFormula", "Turing.Logic.BinaryEndpoints.Syntax",
+               "Turing.Logic.GroupedBinaryStep.Syntax"],
+      "forbid": ["Mathlib*", "Foundation*", "Turing.Machine.Binary",
+                 "Turing.SetTheory.BinaryHistory", "Turing.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "The native unary simulation is independent of model arithmetic",
+      "from": ["Turing.RegisterMachine.Tape.UnarySimulation"],
+      "forbid": ["Mathlib*", "Foundation*", "Turing.Arithmetic.*", "Turing.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "Arithmetic formula builders are independent of machines and PA models",
+      "from": ["Turing.Arithmetic.Model.FormulaBuilders", "Turing.Arithmetic.Model.SigmaOne"],
+      "forbid": ["Turing.Machine.*", "Turing.Arithmetic.Model.PA*", "Foundation*", "Turing.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "Guarded arithmetic assumptions are independent of square recovery",
+      "from": ["Turing.Arithmetic.OmegaContext", "Turing.Arithmetic.OmegaDomain"],
+      "forbid": ["Turing.Calculus.*", "Turing.SetTheory.Square.*", "Turing.Theory.*", "Foundation*", "Mathlib*"],
+      "transitive": true
+    },
+    {
+      "name": "History syntax and complexity do not need a PA model",
+      "from": ["Turing.Arithmetic.Model.BinaryHistory.Syntax", "Turing.Arithmetic.Model.BinaryHistory.Complexity"],
+      "forbid": ["Turing.Arithmetic.Model.PA*", "Turing.Arithmetic.BetaTraces", "Turing.Theory.*", "Foundation*",
+                 "Turing.Machine.Binary.Terminal.Execution", "Turing.Machine.Tape.*"],
+      "transitive": true
+    },
+    {
+      "name": "Classical proofs do not import named set theories",
+      "from": ["Turing.ClassicalProof.*"],
+      "forbid": ["Turing.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "Membership closure does not require a model or definability",
+      "from": ["Turing.SetTheory.Classes.MembershipClosed"],
+      "forbid": ["Turing.SetTheory.*", "Turing.Logic.*", "Turing.Theory.*"],
+      "transitive": true
+    },
+    {
       "name": "Shared arithmetic operation laws stay backend independent",
       "from": ["Turing.Arithmetic.OperationLaws"],
       "forbid": ["Foundation*", "Mathlib*", "Turing.ClassicalProof.*", "Turing.Theory.*"],
@@ -72,7 +125,7 @@
         "Turing.Verification*",
         "Turing.Encoding*",
         "Turing.Rewriting*",
-        "Turing.Search.Compiler*",
+        "Turing.Compiler*",
         "Turing.FirstOrder*",
         "Turing.Logic*"
       ],
@@ -161,7 +214,7 @@
     {
       "name": "Native counter expressions stay independent of arithmetic model coding",
       "from": [
-        "Turing.Search.Compiler.CounterExpressions"
+        "Turing.Search.CounterExpressions"
       ],
       "forbid": [
         "Foundation.*",

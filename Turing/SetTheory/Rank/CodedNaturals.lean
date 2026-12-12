@@ -83,8 +83,8 @@ private theorem starterPoints_injective : Function.Injective (starterPoints (V :
     exact SetTheory.zero_ne_one (mem_singleton_iff.mp contained)
   intro i k same
   fin_cases i <;> fin_cases k <;>
-    simp_all [starterPoints, zeroSingleton, zeroSingleton.symm, zeroTwo, zeroTwo.symm,
-      oneSingleton, oneSingleton.symm, oneTwo, oneTwo.symm, singletonTwo, singletonTwo.symm]
+    simp_all [starterPoints, zeroSingleton.symm, zeroTwo.symm,
+      oneSingleton.symm, oneTwo.symm, singletonTwo.symm]
 
 private theorem starterPoints_mem (i : Fin 4) :
     starterPoints (V := V) i ∈ cumulativeLevel ((⊥ : Ordinal V).succ.succ.succ : V) := by

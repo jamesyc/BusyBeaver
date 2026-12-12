@@ -1,4 +1,5 @@
 module
+public import Turing.Machine.Packed.SymbolicExecution
 
 public import Turing.Logic.PackedHaltingFormula
 public import Turing.Machine.Packed

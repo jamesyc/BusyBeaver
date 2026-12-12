@@ -7,7 +7,7 @@ The clock counts steps inside the arithmetic model. -/
 
 namespace Turing.Arithmetic
 
-open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic Turing.ArithmeticMachine
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic Turing.Arithmetic.Machine
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 structure CodedTransition where

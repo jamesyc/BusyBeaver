@@ -3,7 +3,6 @@ Copyright (c) 2026 Google LLC. Released under Apache 2.0; see Turing/NOTICE.md.
 -/
 module
 public import Turing.RegisterMachine.Renaming
-public import Turing.FirstOrder.Definability.FiniteLists
 public import Turing.RegisterMachine.ModelArithmetic
 
 /-! Definability and register renaming for model-coded register-machine runs. -/
@@ -21,49 +20,6 @@ section RMReachesDefinability
 
 variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
-
-omit hPA in
-noncomputable def iterSndA (A : Type*) [L_arith.Structure A] : ℕ → A → A
-  | 0, z => z
-  | n + 1, z => iterSndA A n (cSndA A z)
-
-theorem pa_definableFun1_iterSndA (n : ℕ) : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (iterSndA A n) (arguments 0)) := by
-  induction n with
-  | zero => exact (FiniteDefinableFunction.proj 0)
-  | succ n ih => exact ih.comp (pa_definableFun1_cSnd hPA)
-
-theorem pa_definableFun1_unpackFinA {n : ℕ} (i : Fin n) :
-    FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fun z => unpackFinA A n z i) (arguments 0)) := by
-  induction n with
-  | zero => exact Fin.elim0 i
-  | succ n ih =>
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simpa [unpackFinA] using pa_definableFun1_cFst hPA
-    · simpa [unpackFinA] using (ih j).comp
-        (f := fun z => unpackFinA A n z j) (pa_definableFun1_cSnd hPA)
-
-theorem pa_packFinA_unpackFinA_iff :
-    ∀ {n : ℕ} (z : A), z = packFinA A (unpackFinA A n z) ↔ iterSndA A n z = zeroA A
-  | 0, z => by simp [packFinA, iterSndA]
-  | n + 1, z => by
-    simp only [packFinA, unpackFinA, Fin.cons_zero, Fin.cons_succ, iterSndA]
-    constructor
-    · intro h
-      have hpair := congrArg (cSndA A) h
-      have h2 : cSndA A z = packFinA A (unpackFinA A n (cSndA A z)) := by
-        calc cSndA A z
-            = cSndA A (cPairA A (cFstA A z) (packFinA A (unpackFinA A n (cSndA A z)))) := hpair
-          _ = packFinA A (unpackFinA A n (cSndA A z)) :=
-              (Prod.ext_iff.mp (pa_cUnpair_cPair hPA _ _)).2
-      exact (pa_packFinA_unpackFinA_iff (cSndA A z)).mp h2
-    · intro h
-      have hsnd := (pa_packFinA_unpackFinA_iff (cSndA A z)).mpr h
-      calc z = cPairA A (cFstA A z) (cSndA A z) := (pa_cPair_cUnpair hPA z).symm
-        _ = cPairA A (cFstA A z) (packFinA A (unpackFinA A n (cSndA A z))) := by rw [← hsnd]
-
-theorem pa_iterSndA_packFinA :
-    ∀ {n : ℕ} (f : Fin n → A), iterSndA A n (packFinA A f) = zeroA A :=
-  fun f => (pa_packFinA_unpackFinA_iff hPA _).mp (by rw [pa_unpackFin_packFin hPA])
 
 theorem pa_exists_encodeRMState_iff {R P : ℕ} (u : A) :
     (∃ s : ArithRMState A R P, u = encodeRMStateA A s) ↔

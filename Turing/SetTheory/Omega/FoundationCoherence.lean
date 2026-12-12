@@ -35,6 +35,7 @@ local notation "D" => foundationOmega model
 local notation "K" => GuardedArithmeticModel.squareContext (GuardedArithmeticModel.ofZF model) (inferInstance : Nonempty V)
 local notation "A" => arithmeticTranslation.Model V
 
+omit [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem foundation_mem : (K).mem = (fun x y : V => x ∈ y) := rfl
 
 theorem foundation_empty : (K).empty = (∅ : V) :=
@@ -48,11 +49,13 @@ theorem foundation_succ (x : V) : (K).succ x = succ x := by
   rw [mem_succ_iff, or_comm]
   exact (K).mem_succ x z
 
+omit model in
 /-- Reuse the shared relational arithmetic interpretation in the same ZF model. -/
 theorem foundation_add (a b : V) (ha : a ∈ (ω : V)) (hb : b ∈ (ω : V)) :
     Turing.SetTheory.Arithmetic.Add (fun x y : V => x ∈ y) a b (add a b) :=
   (Turing.SetTheory.Arithmetic.add_iff a b _).mpr ⟨ha, hb, rfl⟩
 
+omit model in
 theorem foundation_mul (a b : V) (ha : a ∈ (ω : V)) (hb : b ∈ (ω : V)) :
     Turing.SetTheory.Arithmetic.Mul (fun x y : V => x ∈ y) a b (mul a b) :=
   (Turing.SetTheory.Arithmetic.mul_iff a b _).mpr ⟨ha, hb, rfl⟩
@@ -80,12 +83,12 @@ theorem foundationOmega_structure :
         (foundationOmegaEquiv model).symm (v 1)) : (D).Points).val = (v 0 + v 1).val
       rw [val_add]
       exact (((D).add_result _ _ _).mp
-        (foundation_add model _ _ (model_mem_omega (v 0)) (model_mem_omega (v 1)))).symm
+        (foundation_add _ _ (model_mem_omega (v 0)) (model_mem_omega (v 1)))).symm
     · change (((foundationOmegaEquiv model).symm (v 0) *
         (foundationOmegaEquiv model).symm (v 1)) : (D).Points).val = (v 0 * v 1).val
       rw [val_mul]
       exact (((D).mul_result _ _ _).mp
-        (foundation_mul model _ _ (model_mem_omega (v 0)) (model_mem_omega (v 1)))).symm
+        (foundation_mul _ _ (model_mem_omega (v 0)) (model_mem_omega (v 1)))).symm
   · funext k r v
     apply propext
     cases r

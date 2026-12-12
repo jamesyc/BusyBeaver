@@ -71,7 +71,7 @@ private theorem traceEdge_eval {D : V} (transitive : IsTransitive D) (g i a : Po
         (fun x y : Point D => x ∈ y) (Fin.cases p ![g, i, a]) ↔
         p.val = (⟨i.val, a.val⟩ₖ : V) := by
     have args : Fin.cases p ![g, i, a] ∘ (![0, 2, 3] : Fin 3 → Fin 4) = ![p, i, a] := by
-      rw [Matrix.fun_eq_vec_three (Fin.cases p ![g, i, a] ∘ (![0, 2, 3] : Fin 3 → Fin 4))] <;> rfl
+      rw [Matrix.fun_eq_vec_three (Fin.cases p ![g, i, a] ∘ (![0, 2, 3] : Fin 3 → Fin 4))]; rfl
     rw [rename_eval, args]
     exact orderedPairFormula_eval transitive p i a
   rw [Formula.eval]
@@ -107,7 +107,7 @@ theorem trace_eval {D : V} (transitive : IsTransitive D) (g h W : Point D)
         ∀ z : Point D, z.val ∈ a.val ↔ ∃ k : Point D, k.val ∈ i.val ∧ ∃ b : Point D,
           b.val ∈ W.val ∧ (⟨k.val, b.val⟩ₖ : V) ∈ g.val ∧
             ∀ u : Point D, u.val ∈ z.val → u.val ∈ b.val) := by
-    simp [traceSentence, traceEdge_eval transitive, traceEdge_read transitive, -Subtype.forall, -Subtype.exists] <;> rfl
+    simp [traceSentence, traceEdge_eval transitive, -Subtype.forall, -Subtype.exists]; rfl
   rw [eval]
   let memberPoint (a : Point D) (x : V) (hx : x ∈ a.val) : Point D := ⟨x, transitive.transitive _ a.property _ hx⟩
   constructor
@@ -284,7 +284,7 @@ theorem Witness.lower_map_cofinal {height κ W X U graph : V} (w : Witness heigh
     (sub _ heightIn) heightAt (rank ▸ rankAt) below ζBelow atα
   have stageIn : cumulativeLevel (α : V) ∈ W := rank.symm ▸ level_in_level γ below
   have maps := (entries _ (sub _ (lowerIncluded _ stageIn)) _).mp stageImage
-  exact ⟨_, stageIn, _, (w.restriction.2 _ stageIn _).mpr maps, cumulativeLevel_mono loosen _ bIn⟩
+  exact ⟨_, stageIn, _, (w.codedRestriction.2 _ stageIn _).mpr maps, cumulativeLevel_mono loosen _ bIn⟩
 
 private theorem fixes_subset_of_fixed_members {D code : V} (transitive : IsTransitive D)
     (coded : CodedElementary D code) (S p : Point D) (fixed : At E code S.val S.val)
@@ -388,10 +388,10 @@ theorem even_of_succ_closed (γ : Ordinal V) (closed : Turing.SetTheory.Rank.Suc
           b = SetTheory.succ (SetTheory.succ a) := by
     simp [Turing.SetTheory.Rank.evenOrdinalDef, Semiformula.eval_nestFormulae, Semiformula.eval_nestFormulaeFunc, IsOrdinal.defined.iff,
       ω.defined.iff, empty.iff, seq.defined.iff, lh.defined.iff, succ.defined.iff, znth.defined.iff,
-      equality, Semiformula.eval_rel, Semiterm.val_bvar,
+      Semiterm.val_bvar,
       LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_imply,
       LogicalConnective.Prop.arrow_eq, Matrix.vecForall_iff, Matrix.vec_single_eq_const,
-      Matrix.comp₂, Matrix.comp_vecCons'', Function.comp_def, Fin.forall_fin_succ, eq_comm]
+      Function.comp_def, Fin.forall_fin_succ, eq_comm]
     intro _
     constructor
     · rintro ⟨n, hn, trace, seq, length, ends, ord, limit, moves⟩

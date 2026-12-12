@@ -3,10 +3,10 @@
 module
 public import Berkeley_279.Calibration.ModelReplay
 public import Berkeley_279.Machine.GraphHalting
-public import Turing.Machine.Tape.StandardReplay
+public import Turing.RegisterMachine.Tape.UnaryModelSimulation
 public import Turing.Search.Arithmetic.PackedFrame
 
-open Turing.ArithmeticMachine (replay_of_run)
+open Turing.Arithmetic.Machine (replay_of_run)
 @[expose] public section
 
 open Berkeley_279.Machine
@@ -14,7 +14,7 @@ open Berkeley_279.Machine
 open Turing
 
 namespace Berkeley_279.Native.Model
-open Turing.Machine.Packed Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -33,46 +33,30 @@ def At (pc : String) (rs : Nat → M) : Prop := ∃ slack : M, Reaches mirrorMac
 
 theorem inc (pc dst : String) (r : Nat) (hr : r < 9) (len : dst.length ≤ 55)
     (checked : verifySite pc (.inc r dst) = true) (rs : Nat → M) (atPC : At pc rs) :
-    At dst (setReg rs r (rs r + 1)) := by
-  obtain ⟨e, reached⟩ := atPC
-  have edge := verifySite_model checked (value rs e)
-  rw [layout.increment (M := M) (controlBits dst) 55 (by simpa using len) r hr rs e] at edge
-  exact ⟨e+1,reached.trans edge⟩
+    At dst (setReg rs r (rs r + 1)) :=
+  layout.inc mirrorMachine 55 (pc := controlBits pc) (dst := controlBits dst)
+    hr (by simpa using len) (verifySite_model checked) atPC
 
 theorem jump {pc dst : String} (checked : verifySite pc (.jmp dst) = true)
-    (rs : Nat → M) (atPC : At pc rs) : At dst rs := by
-  obtain ⟨e,reached⟩ := atPC
-  exact ⟨e, reached.trans (verifySite_model checked (value rs e))⟩
+    (rs : Nat → M) (atPC : At pc rs) : At dst rs :=
+  layout.jump mirrorMachine 55 (pc := controlBits pc) (dst := controlBits dst)
+    (verifySite_model checked) atPC
 
 theorem dec_zero (pc nz dst : String) (r : Nat) (hr : r < 9)
     (checked : verifySite pc (.decNZ r dst nz) = true) (rs : Nat → M) (zero : rs r = 0)
-    (atPC : At pc rs) : At dst rs := by
-  obtain ⟨e,reached⟩ := atPC
-  have edge := (verifySite_model checked).1 (value rs e)
-  rw [layout.empty (controlBits pc) 55 r hr rs e zero, layout.empty (controlBits dst) 55 r hr rs e zero] at edge
-  exact ⟨e,reached.trans edge⟩
+    (atPC : At pc rs) : At dst rs :=
+  layout.dec_zero mirrorMachine 55 (pc := controlBits pc) (dst := controlBits dst)
+    hr (verifySite_model checked).1 zero atPC
 
 theorem dec_pos (pc dst z : String) (r : Nat) (hr : r < 9) (len : dst.length ≤ 55)
     (checked : verifySite pc (.decNZ r z dst) = true) (rs : Nat → M) (nonzero : rs r ≠ 0)
-    (atPC : At pc rs) : At dst (setReg rs r (rs r - 1)) := by
-  obtain ⟨e,reached⟩ := atPC
-  let next := setReg rs r (rs r-1)
-  have edge := (verifySite_model checked).2 (value next e)
-  have added : rs r - 1 + 1 = rs r :=
-    tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_of_ne_zero nonzero))
-  rw [layout.decrement_source (controlBits pc) 55 r hr rs e (rs r-1) added, layout.grow (controlBits dst) 55 (by simpa using len) next e] at edge
-  exact ⟨e+1,reached.trans edge⟩
+    (atPC : At pc rs) : At dst (setReg rs r (rs r - 1)) :=
+  layout.dec_pos mirrorMachine 55 (pc := controlBits pc) (dst := controlBits dst)
+    hr (by simpa using len) (verifySite_model checked).2 nonzero atPC
 
 theorem stop {pc : String} (checked : verifySite pc .halt = true) (rs : Nat → M) (atPC : At pc rs) :
-    (haltsDef mirrorMachine).val.Evalb (![] : Fin 0 → M) := by
-  obtain ⟨e,reached⟩ := atPC
-  obtain ⟨out,q,edge⟩ := verifySite_model checked (value rs e)
-  obtain ⟨time,runTo⟩ := reached.trans edge
-  apply (haltsDef_eval mirrorMachine).mpr
-  refine ⟨time,?_⟩
-  change ¬π₁ (clock mirrorMachine time 0) < (282 : M)
-  rw [runTo]
-  cases dir : out.right <;> simp [code,pose,q,dir,fromLeft,encode]
+    (haltsDef mirrorMachine).val.Evalb (![] : Fin 0 → M) :=
+  layout.stop mirrorMachine 55 (pc := controlBits pc) (verifySite_model checked) atPC
 
 set_option maxRecDepth 16384 in
 theorem startup : At (Decoder.addr 21) (fun r => if r = 6 then (2 : M) else 0) := by

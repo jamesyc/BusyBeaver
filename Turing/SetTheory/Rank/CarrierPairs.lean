@@ -164,7 +164,7 @@ theorem class_carrier_square_decoding (C : Point) (γ : Ordinal V) (closed : ∀
       obtain ⟨rfl, rfl⟩ := taggedPair_injective (SetTheory.zero_ne_one (V := Point)) (eq.symm.trans other)
       rfl
     · have none (y : Point) : ¬decodes p y := fun h => present ⟨y, h⟩
-      simp [select, present, none, existsUnique_eq]
+      simp [select, none, existsUnique_eq]
   have bounded (p : Point) (_ : p ∈ C) (y : Point) (h : select p y) : y ∈ C ×ˢ C := by
     rcases h with ⟨a, ha, b, hb, _, rfl⟩ | ⟨_, rfl⟩
     · exact mem_prod_iff.mpr ⟨a, ha, b, hb, rfl⟩

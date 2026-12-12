@@ -1,5 +1,5 @@
 module
-import Turing.Search.Compiler.LexicalPlacement
+import Turing.Compiler.LexicalPlacement
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Basic I3_276.Search.Compile

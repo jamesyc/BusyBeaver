@@ -73,7 +73,7 @@ theorem OrdinalCover.union {C A B : V} (left : OrdinalCover C A) (right : Ordina
 
 theorem OrdinalCover.insert_point {C A : V} (cover : OrdinalCover C A)
     (inhabited : IsNonempty C) (x : V) : OrdinalCover C (insert x A) := by
-  have shape : ({x} : V) ∪ A = insert x A := mem_ext_iff.mpr fun _ => by simp [mem_insert, mem_union_iff]
+  have shape : ({x} : V) ∪ A = insert x A := mem_ext_iff.mpr fun _ => by simp [mem_insert]
   exact shape ▸ (OrdinalCover.singleton inhabited x).union cover
 
 end Turing.SetTheory.Choice

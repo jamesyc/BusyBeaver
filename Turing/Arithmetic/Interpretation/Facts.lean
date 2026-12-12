@@ -40,6 +40,7 @@ structure InterpFacts (ι : Interp Target) (U : Theory Target) : Prop where
   mul_cong₂ : U ⊢ “∀ e a b c y, !ι.eq e b c → !ι.mul e a b y → !ι.mul e a c y”
   mul_cong₃ : U ⊢ “∀ e a b y z, !ι.eq e y z → !ι.mul e a b y → !ι.mul e a b z”
 
+omit [Target.Encodable] [Target.LORDefinable] in
 /-- Interpretation facts transport along preservation of ordinary consequences. -/
 theorem InterpFacts.map {ι : Interp Target} {U W : Theory Target}
     (h : InterpFacts ι U) (lift : ∀ {p : Sentence Target}, U ⊢ p → W ⊢ p) :

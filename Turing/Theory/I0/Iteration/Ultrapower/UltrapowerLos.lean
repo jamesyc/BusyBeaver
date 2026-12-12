@@ -65,6 +65,7 @@ theorem ordinal_witness_on_large {U : V} (filter : UltrafilterOn X U) (P : Point
     have chosen := (reads t).resolve_right (fun h => h.1 witness)
     exact ⟨chosen.1, chosen.2.1⟩
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem ranges_in_stage {n : Nat} (v : Fin n → Representative X) :
     ∃ α : Ordinal V, ∀ i, range (v i).graph.val ⊆ relativeConstructibleStage X (α : V) := by
   induction n with
@@ -79,6 +80,7 @@ private theorem ranges_in_stage {n : Nat} (v : Fin n → Representative X) :
     | zero => exact subset_trans head (stages_subset X (le_max_right a b))
     | succ i => exact subset_trans (tail i) (stages_subset X (le_max_left a b))
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 /-- For each fixed formula and finite vector of representatives, one
 constructible stage contains witnesses at every point that has one. -/
 theorem pointwise_witness_stage {n : Nat} (φ : Formula (n + 1)) (v : Fin n → Representative X) :
@@ -122,12 +124,14 @@ theorem pointwise_witness_definable {n : Nat} (φ : Formula (n + 1)) (v : Fin n 
       exact DefinableFunction₁.comp (DefinableFunction.projection 0)
   exact Definable.substitution (f := values) base.to_definable parts
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem values_cons {n : Nat} (a : Representative X) (v : Fin n → Representative X) (t : Point) :
     (fun i : Fin (n + 1) => ((Fin.cases (motive := fun _ => Representative X) a v) i).value t) =
       Fin.cases (a.value t) (fun i => (v i).value t) := by
   funext i
   cases i using Fin.cases <;> rfl
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem quotients_cons {U : V} (filter : UltrafilterOn X U) {n : Nat}
     (a : Representative X) (v : Fin n → Representative X) :
     (fun i : Fin (n + 1) => ofRepresentative filter ((Fin.cases (motive := fun _ => Representative X) a v) i)) =
@@ -142,6 +146,7 @@ def ExistentialWitnesses (U : V) : Prop :=
     Large U (fun t => ∃ a : Point, φ.eval C (Fin.cases a (fun i => (v i).value t))) →
       ∃ g : Representative X, Large U (fun t => φ.eval C (Fin.cases (g.value t) (fun i => (v i).value t)))
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem ExistentialWitnesses.of_selection {U : V}
     (select : ∀ (n : Nat) (φ : Formula (n + 1)) (v : Fin n → Representative X),
       Large U (fun t => ∃ a : Point, φ.eval C (Fin.cases a (fun i => (v i).value t))) →

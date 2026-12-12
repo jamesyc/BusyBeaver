@@ -105,7 +105,7 @@ lemma disj_intro (s m : V) : ∀ n : V, ∀ p < n, p ∈ s → L.Pr (imp (chiS m
           Ctx.deduction (Ctx.orInr (chiS m n) (.mp Ctx.head (Ctx.head.up _)))
         simpa using (c.cut fun b hb => by rw [List.mem_singleton.mp hb]; exact .thm (by simpa using h)).empty
       · exact h
-    · rw [if_pos hps, pr_iff]
+    · rw [ite_eq_left hps, pr_iff]
       simpa using (Ctx.orInl (S := L.S.toLogic) (Γ := [chiS m p]) (disj s m p) Ctx.head).deduction.empty
 
 lemma disj_elim (s m G : V) : ∀ n : V, (∀ p < n, p ∈ s → L.Pr (imp (chiS m p) G)) →

@@ -5,7 +5,7 @@ public import Turing.Arithmetic.Clock
 public import Turing.Machine.Offset
 
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -164,4 +164,4 @@ end Models
 
 end Syntax
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

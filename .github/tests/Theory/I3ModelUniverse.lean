@@ -10,7 +10,7 @@ open Turing.Logic.FirstOrder.Internal (HasI3)
 
 universe u
 
-example (T : Theory) (M : Theory.Model.{u} T) : T.Consistent :=
+example (T : Theory) (M : Theory.NonemptyModel.{u} T) : T.Consistent :=
   M.consistent
 
 example (T : Theory) (E : Type → Type → Prop) :

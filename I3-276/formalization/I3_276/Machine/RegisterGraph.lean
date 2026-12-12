@@ -30,16 +30,7 @@ def verifySite (pc : String) : Instruction → Bool
   | .halt => checkStop (frame pc 64 variables)
 
 /-- Instruction interface shared by the literal-tape and arithmetic-model interpretations. -/
-def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig → Prop)
-    (pc : String) : Instruction → Prop
-  | .inc r dst =>
-    edge (frame pc 64 variables) (frame dst 65 (Turing.Store.set variables r [.bit true,.rep r]))
-  | .decNZ r z nz =>
-    let empty := Turing.Store.set variables r []
-    edge (frame pc 64 empty) (frame z 64 empty) ∧
-    edge (frame pc 64 (Turing.Store.set variables r [.bit true,.rep r])) (frame nz 65 variables)
-  | .jmp dst => edge (frame pc 64 variables) (frame dst 64 variables)
-  | .halt => stop (frame pc 64 variables)
+abbrev SiteSemantics := Turing.RegisterMachine.DecoderFrame.Site frame 64
 
 abbrev TracedSite := SiteSemantics Trace (fun c => checkStop c = true)
 abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) (c.decode v))
@@ -49,17 +40,17 @@ abbrev FirstSite := SiteSemantics FirstTrace (fun c => checkStop c = true)
 theorem verifySite_first {pc instr} (ok : verifySite pc instr = true) : FirstSite pc instr := by
   cases instr with
   | inc r dst =>
-    simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .inc) ok
   | decNZ r z nz =>
     obtain ⟨zero,pos⟩ := Bool.and_eq_true_iff.mp ok
     constructor
-    · simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    · simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .zero) zero
-    · simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    · simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .pos) pos
   | jmp dst =>
-    simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.jump_sound ok variables
   | halt => exact ok
 

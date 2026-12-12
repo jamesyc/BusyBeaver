@@ -28,19 +28,24 @@ local notation "E" => (fun x y : V => x ∈ y)
 attribute [local instance] stageSetStructure
 
 set_option maxHeartbeats 1000000 in
-/-- The fixed-sentence version of the generic hull comparison. The
-interpolation assumption asks for an actual tail parameter hit at each
-finite ground condition; it has no generic or stage-reflection clauses.
-The smaller stage index is recovered in the original model. -/
-theorem reflected_stage_from_family {A C D family chart γ : V}
+/-- Freeze the tower family and read a fixed formula in the collapsed hull. -/
+theorem reflect_test_from_family {A C D family chart γ : V}
     (small : IsTransitive A) (large : IsTransitive C) (tr : IsTransitive D) (cIn : C ∈ D)
     (omega : (ω : V) ∈ A) (γA : γ ∈ A) (γD : γ ∈ D) (chartFn : chart ∈ D ^ C) (live : IsNonempty family)
     (functions : ∀ k ∈ family, k ∈ C ^ A) (fixed : ∀ k ∈ family, value k γ = γ)
     (mem : ∀ k ∈ family, ∀ x ∈ A, ∀ y ∈ A, x ∈ y ↔ value k x ∈ value k y)
     (interpolation : PrefixInterpolation A C D family chart tr cIn)
     [Nonempty (Domain E D)] [(Domain E D)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (bad : (lower locatedBadDef id Empty.elim).eval (domainMem D) (![⟨C,cIn⟩,⟨γ,γD⟩] : Fin 2 → Domain E D)) :
-    ∃ ξ : Ordinal V, StageHasBadRule (⋃ˢ A) A γ (relativeConstructibleStage A ξ.val) := by
+    (φ : Formula 2) (bad : φ.eval (domainMem D) (![⟨C,cIn⟩,⟨γ,γD⟩] : Fin 2 → Domain E D))
+    {result : Prop}
+    (finish : ∀ (M : Type) [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+      (j : MembershipEndEmbedding V M),
+      (∀ ξ : Ordinal M, ∃ α : Ordinal V, j.toEmbedding α.val = ξ.val) →
+      ∀ (T : M), IsTransitive T → (ω : M) ∈ T →
+        ∀ (c a : Domain (fun x y : M => x ∈ y) T), c.val = j.toEmbedding A → a.val = j.toEmbedding γ →
+          (letI : Nonempty (Domain (fun x y : M => x ∈ y) T) := ⟨c⟩;
+            (Domain (fun x y : M => x ∈ y) T)↓[ℒₛₑₜ] ⊧* 𝗭𝗙) →
+          φ.eval (domainMem T) ![c,a] → result) : result := by
   classical
   let Q := freezingPoset A C family
   let O := extensionOrder Q
@@ -121,15 +126,35 @@ theorem reflected_stage_from_family {A C D family chart γ : V}
     rw [show (whole : Domain E D → _) ∘ (![] : Fin 0 → Domain E D) = ![] from Subsingleton.elim _ _] at law
     exact (closed_eval (V := Domain (fun a b : M => a ∈ b) (inc D)) σ).mp (law.mp ((closed_eval (V := Domain E D) σ).mpr (Theory.models _ 𝗭𝗙 hσ)))⟩
   let args : Fin 2 → Domain E D := ![⟨C,cIn⟩,⟨γ,γD⟩]
-  have trueIn := (Formula.eval_equiv whole _ _ matchMem (lower locatedBadDef id Empty.elim) args).mp bad
+  have trueIn := (Formula.eval_equiv whole _ _ matchMem φ args).mp bad
   have names : (whole : Domain E D → _) ∘ args = ![whole (args 0),whole (args 1)] := by funext i; fin_cases i <;> rfl
   rw [names] at trueIn
-  have upper := smaller_stage_of_hull (j.map_transitive tr) sub cH (j.map_transitive small) (j.map_transitive large)
-    (by rw [← j.map_omega]; exact (j.mem_iff _ _).mpr omega) ((j.mem_iff _ _).mpr γA) fn γFixed slice cmp gFn rfl truth
-    ((j.mem_iff _ _).mpr γD) trueIn
-  rw [← j.map_sUnion A] at upper
-  exact descend_reflected_bad_stage j (fun ξ => by
+  obtain ⟨T,trT,c,a,cA,aγ,om,zfT,holds⟩ := collapse_test_of_hull (j.map_transitive tr) sub cH
+    (j.map_transitive small) (j.map_transitive large) (by rw [← j.map_omega]; exact (j.mem_iff _ _).mpr omega)
+    ((j.mem_iff _ _).mpr γA) fn γFixed slice cmp gFn rfl truth φ ((j.mem_iff _ _).mpr γD) trueIn
+  exact finish M j (fun ξ => by
     obtain ⟨β,eq⟩ := generic_ordinal_is_ground trans refl top greatest G ξ.val ξ.ordinal
-    exact ⟨β,eq.symm⟩) small upper
+    exact ⟨β,eq.symm⟩) T trT om c a cA aγ zfT holds
+
+set_option maxHeartbeats 1000000 in
+/-- The fixed-sentence version of the generic hull comparison. The
+interpolation assumption asks for an actual tail parameter hit at each
+finite ground condition; it has no generic or stage-reflection clauses.
+The smaller stage index is recovered in the original model. -/
+theorem reflected_stage_from_family {A C D family chart γ : V}
+    (small : IsTransitive A) (large : IsTransitive C) (tr : IsTransitive D) (cIn : C ∈ D)
+    (omega : (ω : V) ∈ A) (γA : γ ∈ A) (γD : γ ∈ D) (chartFn : chart ∈ D ^ C) (live : IsNonempty family)
+    (functions : ∀ k ∈ family, k ∈ C ^ A) (fixed : ∀ k ∈ family, value k γ = γ)
+    (mem : ∀ k ∈ family, ∀ x ∈ A, ∀ y ∈ A, x ∈ y ↔ value k x ∈ value k y)
+    (interpolation : PrefixInterpolation A C D family chart tr cIn)
+    [Nonempty (Domain E D)] [(Domain E D)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+    (bad : (lower locatedBadDef id Empty.elim).eval (domainMem D) (![⟨C,cIn⟩,⟨γ,γD⟩] : Fin 2 → Domain E D)) :
+    ∃ ξ : Ordinal V, StageHasBadRule (⋃ˢ A) A γ (relativeConstructibleStage A ξ.val) := by
+  refine reflect_test_from_family small large tr cIn omega γA γD chartFn live functions fixed mem
+    interpolation (lower locatedBadDef id Empty.elim) bad ?_
+  intro M _ _ _ j ordinals T trT omegaT c a atC atγ zfT holds
+  have upper := bad_stage_of_test (j.map_transitive small) trT omegaT c a atC atγ zfT holds
+  rw [← j.map_sUnion A] at upper
+  exact descend_reflected_bad_stage j ordinals small upper
 
 end Turing.Theory.I0.Iteration.InverseReflection

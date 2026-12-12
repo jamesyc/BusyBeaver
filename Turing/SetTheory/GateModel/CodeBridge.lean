@@ -42,6 +42,7 @@ variable {W : Type u} [Nonempty W] {mem : W → W → Prop} {e : W} (he : ∀ y,
 
 include he
 
+omit [Nonempty W] in
 /-- The class of the empty object is empty. -/
 lemma nq_isEmpty : SetTheory.IsEmpty (cls mem e) := by
   intro Y hY

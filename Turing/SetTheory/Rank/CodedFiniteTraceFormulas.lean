@@ -24,16 +24,19 @@ local notation "Point" => Domain E
 
 variable {D U C : V}
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem independent_relation (R : V → V → Prop) {i x y : Point D} (hx : x ≠ i) (hy : y ≠ i) :
     Independent i (fun f => R (f x).val (f y).val) := by
   intro f k same
   change R (f x).val (f y).val ↔ R (k x).val (k y).val
   rw [same x hx, same y hy]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem independent_imp {i : Point D} {P Q : Map D → Prop}
     (p : Independent i P) (q : Independent i Q) : Independent i (fun f => P f → Q f) :=
   fun f k same => imp_congr (p f k same) (q f k same)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem independent_iff {i : Point D} {P Q : Map D → Prop}
     (p : Independent i P) (q : Independent i Q) : Independent i (fun f => P f ↔ Q f) :=
   fun f k same => ⟨fun h => (p f k same).symm.trans (h.trans (q f k same)),
@@ -52,7 +55,7 @@ theorem empty (family : TruthSets E D U C)
   constructor
   · intro quantified w
     let k := Turing.Store.set f i w
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
+    have same : SameAway i f k := fun j hj => by simp [k, hj]
     simpa [k, Turing.Store.set, xi] using quantified k same
   · intro emptyAt k same
     rw [← same x xi]
@@ -71,7 +74,7 @@ theorem subset (family : TruthSets E D U C) (transitive : IsTransitive D)
   · intro quantified z hz
     let z' : Point D := ⟨z, transitive.transitive _ (f x).property z hz⟩
     let k := Turing.Store.set f i z'
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
+    have same : SameAway i f k := fun j hj => by simp [k, hj]
     have test := quantified k same
     have inside : (k i).val ∈ (k x).val := by
       simpa [k, z', Turing.Store.set, xi] using hz
@@ -98,7 +101,7 @@ theorem relative_power (family : TruthSets E D U C) (transitive : IsTransitive D
   constructor
   · intro quantified w
     let k := Turing.Store.set f i w
-    have same : SameAway i f k := fun j hj => by simp [k, Turing.Store.set, hj]
+    have same : SameAway i f k := fun j hj => by simp [k, hj]
     simpa [k, Turing.Store.set, xi, yi] using quantified k same
   · intro powerSet k same
     rw [← same x xi, ← same y yi]

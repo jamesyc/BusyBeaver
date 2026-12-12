@@ -421,11 +421,11 @@ theorem nd_rep_core : ND CGB2Ax [] (.imp (bI (repHs Ψ)) (.ex 1 (bI (repBody Ψ)
       FOFormula.subst_noop _ (FOFormula.usesVar_subst_ne (by omega) Ψ (rep_Ψu Ψ N hNΨ (by omega)))
     have hs2 : (FOFormula.all 2 (.imp (Ψ.subst 3 (N + 3)) (.eq 2 (N + 4)))).subst (N + 4) 1 =
         .all 2 (.imp (Ψ.subst 3 (N + 3)) (.eq 2 1)) := by
-      simp [FOFormula.subst, show (2 : Nat) ≠ N + 4 by omega, hn]
+      simp [FOFormula.subst, hn]
     have hA : (Ψ.subst 3 (N + 3)).hasFree (N + 4) = false := by
       rw [FOFormula.hasFree_subst_ne (by omega) (by omega)]; exact rep_Ψf Ψ N hNΨ (by omega)
     have hc2 := iEq kB (N + 4) 1 (.all 2 (.imp (Ψ.subst 3 (N + 3)) (.eq 2 (N + 4))))
-      (by simp [FOFormula.freeFor, show (2 : Nat) ≠ N + 4 by omega, natEq,
+      (by simp [FOFormula.freeFor, natEq,
             FOFormula.freeFor_of_hasFree_false _ hA])
     rw [hs2, ← hθeq] at hc2
     exact ND.exI_via_eq (.impI hc2) (by frs) ND.hyp0
@@ -519,7 +519,7 @@ theorem nd_rep_core : ND CGB2Ax [] (.imp (bI (repHs Ψ)) (.ex 1 (bI (repBody Ψ)
             4))))).subst (N + 1) (N + 10) =
         .and (.mem (N + 10) 0) (.ex (N + 2) (.and ((Ψ.subst 3 (N + 10)).subst 2 (N + 2)) (.eq (N +
           2) (N + 4)))) := by
-      simp [FOFormula.subst, show (0 : Nat) ≠ N + 1 by omega,
+      simp [FOFormula.subst,
         hcs]
     rw [hsU] at hcU1
     refine ND.exI_via_eq (.impI hcU1) (by frs) (ND.andI (memQ_of_memS kB (ND.andEL ND.hyp3)) ?_)

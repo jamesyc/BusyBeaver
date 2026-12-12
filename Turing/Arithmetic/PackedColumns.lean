@@ -4,13 +4,13 @@ public import Turing.Arithmetic.PackedClock
 open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
 open Turing.SetTheory.Arithmetic (At FunctionOn)
 open Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -45,10 +45,10 @@ def component (j : Fin 3) (c : Configuration D) : W := ![c.state,c.left,c.right]
 theorem clockComponentFormula_eval (j : Fin 3) (i x : W) :
     (clockComponentFormula machine j).Evalb ![i,x] ↔ component D j (clockAt machine D i) = x := by
   have reading : (clockComponentFormula machine j).Evalb ![i,x] ↔
-      ∃ q l r : W, clock machine i 0 = ArithmeticMachine.encode q l r ∧ ![q,l,r] j = x := by
+      ∃ q l r : W, clock machine i 0 = Arithmetic.Machine.encode q l r ∧ ![q,l,r] j = x := by
     simp [clockComponentFormula,clockCoordinates_eval,componentTest_eval,
       Semiformula.eval_rew,Function.comp_def,Matrix.comp_vecCons',Empty.eq_elim,
-      Matrix.empty_eq,Matrix.constant_eq_singleton,-exists_and_left,-exists_and_right]
+      Matrix.constant_eq_singleton,-exists_and_left,-exists_and_right]
   rw [reading]
   constructor
   · rintro ⟨q,l,r,code,eq⟩
@@ -83,4 +83,4 @@ theorem clock_component_graph (j : Fin 3) (n : W) :
   obtain ⟨f,fn,lookup⟩ := (K).functionOf [] desc unique ((K).succ n.val) total
   exact ⟨f,fn,fun i hi => (lookup _ _).mpr ⟨hi,i.property,_,rfl⟩⟩
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock

@@ -14,7 +14,7 @@ public import Turing.Machine.Offset.Window
 /-! Literal tape transitions on model-valued tape contents. A finite
 window run gives uniform identities for all choices of the two tails. -/
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -175,4 +175,4 @@ theorem model_window_run {table : Table format} {first last : Window} {n : Nat}
       rw [first_step]
       exact ih (by simpa [Turing.PartialRun.advance, step] using ran)
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

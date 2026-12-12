@@ -58,17 +58,15 @@ theorem exactTable_bounded : ℬ[∈, ℒₛₑₜ].Closure exactTableDef := by
   have fw : ℬ[∈, ℒₛₑₜ].Closure forwardDef := by
     unfold forwardDef
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
-      apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      apply imp_bound | apply Bounding.Closure.and
   have bw : ℬ[∈, ℒₛₑₜ].Closure backwardDef := by
     unfold backwardDef
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
-      apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      apply imp_bound | apply Bounding.Closure.and
   unfold exactTableDef
   repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
-    apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-    exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+    apply imp_bound | apply Bounding.Closure.and
+
 
 theorem exactTable_exists (S Q o : V) (tr : IsTransitive S) : ∃ R, ExactTable S Q o R := by
   let body (z : V) := ForcesEqual Q o (kpair.π₂ z) (kpair.π₁ (kpair.π₁ z)) (kpair.π₂ (kpair.π₁ z))

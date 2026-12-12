@@ -150,16 +150,16 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 instance memberΔ_defined : 𝚫ᴬ₁-Relation (modelMember (M := M)) via memberΔ := .mk <| by
   constructor
-  · intro v; simp [memberΔ, Bounding.HierarchySymbol.Semiformula.val_sigma,
+  · intro v; simp [memberΔ,
       memberCodeGraph_defined.iff]
-  · intro v; simp [memberΔ, Bounding.HierarchySymbol.Semiformula.val_sigma,
+  · intro v; simp [memberΔ,
       memberCodeGraph_defined.iff, modelMember]
 
 instance cAxiomΔ_defined : 𝚫ᴬ₁-Predicate (cAxiom (M := M)) via cAxiomΔ := .mk <| by
   constructor
-  · intro v; simp [cAxiomΔ, Bounding.HierarchySymbol.Semiformula.val_sigma, head1Def_iff,
+  · intro v; simp [cAxiomΔ, head1Def_iff,
       head2Def_iff, head3Def_iff, head4Def_iff, head5Def_iff, head6Def_iff, bundleDef_iff]
-  · intro v; simp [cAxiomΔ, Bounding.HierarchySymbol.Semiformula.val_sigma, head1Def_iff,
+  · intro v; simp [cAxiomΔ, head1Def_iff,
       head2Def_iff, head3Def_iff, head4Def_iff, head5Def_iff, head6Def_iff, bundleDef_iff,
       cAxiom_iff_bounded, Turing.Calculus.SevenHead.Generic.Codes.rho8, codes]
 

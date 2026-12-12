@@ -18,8 +18,8 @@ open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Logic.FirstO
   276-state halting sentence in ZFC + I3. -/
 theorem halting_provable_of_halts (halted : Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank) :
     ZFCI3Provable haltingSentence :=
-  haltingSentence_reads_clock.provable_of_true (ArithmeticMachine.haltsDef machine).sigma_prop
-    ((ArithmeticMachine.eval_blankHalting_iff_halts machine).mpr halted)
+  haltingSentence_reads_clock.provable_of_true (Arithmetic.Machine.haltsDef machine).sigma_prop
+    ((Arithmetic.Machine.eval_blankHalting_iff_halts machine).mpr halted)
 
 /-- Arithmetic Σ₁-soundness gives both directions of the positive
   truth/provability calibration, without any comparison to another machine. -/

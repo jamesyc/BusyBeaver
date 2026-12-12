@@ -67,7 +67,7 @@ lemma func_defined : 𝚺ᴬ₁.DefinedFunction
   simp [(binG_defined (Target := Target) (V := V) _).iff, (un_defined (Target := Target) (V := V) _).iff, bs_defined.iff,
     numeral_eq_natCast]
   unfold funcG
-  split_ifs <;> simp_all <;> tauto
+  split_ifs <;> simp_all; tauto
 
 noncomputable def construction : Language.TermRec.Construction V (blueprint ι) :=
   CodedRelational.termConstruction ι.toRelationalTemplates.equality (fun p k g _ w => funcG ι (p 1) (p 0) k g w)

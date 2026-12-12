@@ -139,7 +139,7 @@ theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ
     let d' := (j.map_ordinal δ.val δ.ordinal).toOrdinal
     have mappedα : j.toEmbedding α.val = d'.succ.succ.succ.succ.succ.val := by
       change j.toEmbedding (succ (succ (succ (succ (succ δ.val))))) = _
-      simp only [j.map_succ] <;> rfl
+      simp only [j.map_succ]; rfl
     have cutRank (p : GenericExtension trans H refl) (hp : p ∈ levy g.val (cumulativeLevel d'.val)) :
         p ∈ cumulativeLevel (j.toEmbedding α.val) := by
       rw [mappedα,Turing.SetTheory.Rank.level_succ,mem_power_iff]

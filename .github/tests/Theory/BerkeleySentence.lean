@@ -5,7 +5,7 @@ open Turing.Logic.Membership
 
 set_option warningAsError true in
 assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.Berkeley.ZF
-  Turing.Theory.Berkeley.AxiomSemantics Turing.SetTheory.ClassModel
+  Turing.Theory.Berkeley.AxiomSemantics Turing.SetTheory.Square.FromClassModel
 
 open Turing.Theory.Berkeley
 

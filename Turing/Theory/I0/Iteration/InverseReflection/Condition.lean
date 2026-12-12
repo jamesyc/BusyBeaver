@@ -30,6 +30,7 @@ open Turing.OmegaInterpretation (add add_mem_omega)
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem stage_zf_of_eq {S T : V} (eq : S = T)
     (target : ∀ live : Nonempty (Domain (fun x y : V => x ∈ y) T),
       letI := live

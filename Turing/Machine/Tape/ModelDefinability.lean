@@ -4,7 +4,7 @@ public import Turing.Machine.Tape.ModelWords
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

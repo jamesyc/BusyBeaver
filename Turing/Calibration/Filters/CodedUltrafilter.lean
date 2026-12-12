@@ -15,6 +15,7 @@ noncomputable abbrev stagedAlgebra := (quotientAlgebra (M := M)).withStages
 
 def CodeLe (a b : M) : Prop := meetValueDef.val.Evalb ![a,a,b]
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem codeLe_defined : 𝚺ᴬ₁-Relation (CodeLe (M := M)) := by
   let Meet (out a b : M) := meetValueDef.val.Evalb ![out,a,b]
   have defined : 𝚺ᴬ₁-Relation₃ Meet via meetValueDef := .mk fun v => by
@@ -23,6 +24,7 @@ theorem codeLe_defined : 𝚺ᴬ₁-Relation (CodeLe (M := M)) := by
   have graph : 𝚺ᴬ₁-Relation₃ Meet := defined.to_definable
   exact graph.comp (.var 0) (.var 0) (.var 1)
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem codeLe_eval (a b : CanonicalTerm M) :
     CodeLe a.val b.val ↔ stagedAlgebra.le (canonicalClass a) (canonicalClass b) :=
   (meetValue_eval a a b).trans eq_comm

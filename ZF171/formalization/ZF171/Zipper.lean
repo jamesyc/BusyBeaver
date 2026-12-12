@@ -16,7 +16,7 @@ def Zipper.project (z : ZF171.Zipper) : Configuration (Fin 171) :=
   ⟨c.state, c.tape⟩
 
 def Zipper.applyAction (z : ZF171.Zipper) (a : Action (Fin 171)) : ZF171.Zipper :=
-  Turing.Machine.Binary.Zipper.applyAction z ⟨a.write, a.direction, a.next⟩
+  Turing.Machine.Binary.Zipper.applyAction z ⟨a.write, .ofTape a.direction, a.next⟩
 
 def Zipper.step (z : ZF171.Zipper) : Option ZF171.Zipper :=
   Turing.Machine.Binary.Zipper.step (Transition.toBinary table) z

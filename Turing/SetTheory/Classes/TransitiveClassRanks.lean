@@ -17,10 +17,11 @@ local notation "Point" => Subtype P
 private noncomputable def rankFormula : SetTheorySemiformula V 2 :=
   relativize P (lower cumulativeLevelDef id Empty.elim)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem rankFormula_eval (s a : Point) :
     (rankFormula (P := P)).Eval ![s.val, a.val] id ↔ s = cumulativeLevel a := by
   have eq : (fun i : Fin 2 => (![s, a] i).val) = ![s.val, a.val] := by
-    rw [Matrix.fun_eq_vec_two (fun i : Fin 2 => (![s, a] i).val)] <;> rfl
+    rw [Matrix.fun_eq_vec_two (fun i : Fin 2 => (![s, a] i).val)]; rfl
   have steps : (lower cumulativeLevelDef id Empty.elim).eval (· ∈ ·) ![s, a] ↔
       cumulativeLevelDef.Evalb ![s, a] := by
     simpa only [Semiformula.Evalb.eq_1, Function.comp_id, Empty.eq_elim] using
@@ -34,7 +35,7 @@ private theorem rank_predicate (bound : V) :
       (rankFormula (P := P)).Eval ![s, a] id → s = cumulativeLevel a) := by
   have bounds : ℒₛₑₜ-predicate[V] (fun a => a ⊆ bound) := by definability
   have ranks : ℒₛₑₜ-relation[V] (fun s a => (rankFormula (P := P)).Eval ![s, a] id) :=
-    ⟨rankFormula, fun env => by rw [Matrix.fun_eq_vec_two env] <;> rfl⟩
+    ⟨rankFormula, fun env => by rw [Matrix.fun_eq_vec_two env]; rfl⟩
   have classDef := TransitiveClass.defined (P := P)
   exact bounds.imp (Definable.all (R := fun e s =>
     P s → (rankFormula (P := P)).Eval ![s, e 0] id → s = cumulativeLevel (e 0))

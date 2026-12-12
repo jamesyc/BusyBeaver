@@ -9,7 +9,8 @@ The table records the exact transitive Lean axiom dependencies expected by the r
 | `DerivabilityData.no_proof_of_internal_consistency`, `ArithmeticReading.Represents.extension` | None |
 | `Pairing.mem_pair`, `Unions.mem_union` | `Classical.choice` |
 | `SquareContext.rank_exists`, `SquareContext.cardinal_exists_of_wellOrder`, `ClassUpdate.class_recursion_of_wellOrdering` | `propext`, `Classical.choice`, `Quot.sound` |
-| `ZFModel.pureSchemas` | `propext`, `Quot.sound` |
+| `TransitiveClass.subset_iff`, `TransitiveClass.transitive_iff` | None |
+| `BinaryHistory.sigma1Halts_isSigmaOne`, `ZFModel.pureSchemas` | `propext`, `Quot.sound` |
 | `Membership.allPowers_exists`, `Membership.hierarchy_agreement`, `ZFModel.rank_exists`, `ZFModel.rank_unique` | `propext`, `Classical.choice`, `Quot.sound` |
 | `initialOrdinal_of_wellOrder`, `recursion_of_definable_selector` | `propext`, `Classical.choice`, `Quot.sound` |
 | `I3.Membership.models_withI3_iff`, `I0.models_properUltrapower_iff`, `ArithmeticCalibration.neg_unprovable` | `propext`, `Classical.choice`, `Quot.sound` |
@@ -121,8 +122,12 @@ enumeration interface and is not an extra hypothesis of a machine theorem.
 [Effective interface](Calculus/SevenHead/Internal/Tait/EffectiveTheory.lean)
 
 `Arithmetic.EffectivePresentation` specifies an enumeration correct on standard
-sentence codes. Its original and Craig-padded theories have the same ordinary
-derivations by syntactic axiom replacement through Foundation's strong-cut
+sentence codes. `ofDeltaOne` requires an existing Δ₁ definition of the axiom
+set and uses its positive half. [CertifiedPresentation](Arithmetic/Presentation/Certified.lean)
+instead takes a Δ₁ checker with a properness proof over IΣ₁ models and an
+equivalence on standard sentence codes. The arithmetic companion uses a proof of
+the translated sentence as its witness. Both presentations give the same ordinary
+derivations before and after Craig padding by syntactic axiom replacement through Foundation's strong-cut
 operation (`original_le_padded`, `padded_le_original`, and `padded_derives_iff`).
 These declarations do not by themselves implement proof-code validation or
 decoding. The separate `ProofCompiler.bySearch` construction takes an executable
@@ -144,6 +149,10 @@ theorems under IΣ₁; these are distinct from an internal proof-code translatio
 Over a Foundation model of ZF, `models_properUltrapower_iff` identifies truth of the encoded sentence with the existence of a `HasProperUltrapower` witness, in both directions. The witness gives an even ordinal λ, an ordinal κ ∈ λ, the lower level $V_\lambda$ and the carrier $X = V_{\lambda+1}$. An ultrafilter on the constructible subsets of the carrier and its local collapses represent the class map on L(X) by the relation `MapAt`. The map fixes X, λ and every ordinal below κ, and moves κ. Properness requires the graph of its restriction to $V_\lambda$ to belong to L(X). The stage clause checks elementary restrictions using the model’s own codes.
 
 From that witness, `HasProperUltrapower.class_map` proves totality, unique images in L(X), and the critical-point action. On the resulting class of constructible points, `Witness.classMap_elementary` proves preservation and reflection of each ordinary first-order formula with parameters. Its proof uses cofinality and bounded elementarity. The converse in the sentence calibration starts from the full witness, including its properness, collapse and stage data. Recovering those data from other presentations of an external elementary class embedding would require a further theorem. [Calibration](Theory/I0/ProperUltrapower.lean) · [Witness fields](Theory/I0/Witness.lean) · [Class action](Theory/I0/ClassMap.lean)
+
+[Iteration](Theory/I0/Iteration/Witness.lean) uses the same witness. The theorem
+`restricts_iff` relates the two graph encodings, so iteration adds no second
+properness assumption.
 
 ### Capabilities below full PA
 
@@ -248,13 +257,18 @@ claim that every downstream proof uses a weak arithmetic or set theory.
 [Arithmetic recognition](FirstOrder/FiniteSymbolTable/Arithmetic.lean)
 
 `CounterExpr inputs`, natural evaluation, and syntactic closedness are available
-from `Search.Compiler.CounterExpressions`, whose only Turing import is native
+from `Search.CounterExpressions`, whose only Turing import is native
 Cantor pairing. `Search.Arithmetic.CounterExpressions` separately supplies
 arithmetic graphs and evaluation in an IΣ₁ model. The shared syntax imposes no
-model or induction hypothesis. [Native syntax](Search/Compiler/CounterExpressions.lean) ·
+model or induction hypothesis. [Native syntax](Search/CounterExpressions.lean) ·
 [Arithmetic adapter](Search/Arithmetic/CounterExpressions.lean)
 
 ### Generic membership laws and shared coding
+
+[`MembershipClosed`](SetTheory/Classes/MembershipClosed.lean) gives the subset and
+transitivity equivalences from closure under membership alone. Neither nonemptiness
+nor a model of ZF is needed. The [history complexity proof](Arithmetic/Model/BinaryHistory/Complexity.lean)
+checks a syntactic grammar, independently of any model or induction scheme.
 
 `Membership.Subset.refl`, `Membership.Subset.trans`, `WellOrderOn.restrict`,
 `WellOrderOn.asymm`, and the value/function/nesting laws of `Membership.Restricts`

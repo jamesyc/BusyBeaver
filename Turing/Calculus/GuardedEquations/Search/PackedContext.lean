@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.SearchInstructions
-public import Turing.Search.Compiler.ContextScan
+public import Turing.Compiler.ContextScan
 @[expose] public section
 
 open Turing.Rewriting.Encoded Turing.Encoding.Words Turing.Encoding.Words.Cantor

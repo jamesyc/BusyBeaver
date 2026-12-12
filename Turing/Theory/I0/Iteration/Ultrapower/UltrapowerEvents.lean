@@ -76,6 +76,7 @@ theorem binaryEvent_subset (g h : Representative X) (R : Point → Point → Pro
     (binaryEvent g h R defined).val ⊆ X :=
   event_subset _ _
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem values_equal (g h : Representative X) (t : Point) (inside : t.val ∈ X) :
     (∃ y, At E g.graph.val t.val y ∧ At E h.graph.val t.val y) ↔ g.value t = h.value t := by
   constructor
@@ -85,6 +86,7 @@ private theorem values_equal (g h : Representative X) (t : Point) (inside : t.va
   · intro same
     exact ⟨(g.value t).val, (g.value_at t _ inside).mp rfl, (h.value_at t _ inside).mp same⟩
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem values_member (g h : Representative X) (t : Point) (inside : t.val ∈ X) :
     (∃ x y, At E g.graph.val t.val x ∧ At E h.graph.val t.val y ∧ x ∈ y) ↔ g.value t ∈ h.value t := by
   constructor

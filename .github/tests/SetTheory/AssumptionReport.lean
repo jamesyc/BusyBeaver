@@ -1,5 +1,7 @@
 module
 import Lean
+import Turing.SetTheory.Classes.MembershipClosed
+import Turing.Arithmetic.Model.BinaryHistory.Complexity
 import Turing.SetTheory.Membership.ZFRank
 import Turing.SetTheory.Order.Cardinal
 import Turing.SetTheory.Recursion.BoundedSelection
@@ -22,10 +24,13 @@ run_cmd do
   let classical := `Classical.choice :: kernel
   let groups : List (List Name × List Name) := [
     ([], [`Turing.Logic.DerivabilityData.no_proof_of_internal_consistency,
+      `Turing.SetTheory.Classes.TransitiveClass.subset_iff,
+      `Turing.SetTheory.Classes.TransitiveClass.transitive_iff,
       `Turing.Theory.I3.hasI3_iff_witness,
       `Turing.Logic.Membership.ArithmeticReading.Represents.extension]),
     ([`Classical.choice], [`Turing.SetTheory.Membership.Pairing.mem_pair, `Turing.SetTheory.Membership.Unions.mem_union]),
-    (kernel, [`Turing.Logic.FirstOrder.ZFModel.pureSchemas]),
+    (kernel, [`Turing.Logic.FirstOrder.ZFModel.pureSchemas,
+      `Turing.Arithmetic.Model.BinaryHistory.sigma1Halts_isSigmaOne]),
     (classical, [`Turing.SquareRepresentation.SquareContext.rank_exists,
       `Turing.SquareRepresentation.SquareContext.cardinal_exists_of_wellOrder,
       `Turing.SquareRepresentation.SquareContext.ClassUpdate.class_recursion_of_wellOrdering,

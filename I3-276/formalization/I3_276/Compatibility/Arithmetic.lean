@@ -7,13 +7,13 @@ open Turing.Logic.Membership
 
 namespace I3_276.Compatibility.toStatement
 
-open Turing.Logic.FirstOrder (ArithTerm SigmaFormula)
+open Turing.Arithmetic.Syntax (ArithTerm SigmaFormula)
 
 def term : ArithTerm → PalomarI3380.Logic.ArithTerm :=
-  Turing.Logic.FirstOrder.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
+  Turing.Arithmetic.Syntax.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
 
 def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
-  Turing.Logic.FirstOrder.SigmaFormula.fold term ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
+  Turing.Arithmetic.Syntax.SigmaFormula.fold term ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
 
 @[simp] theorem term_bound (t : ArithTerm) (n : Nat) : (term t).bound n ↔ t.bound n := by
   induction t <;> simp_all only [term, ArithTerm.fold, ArithTerm.bound, PalomarI3380.Logic.ArithTerm.bound]

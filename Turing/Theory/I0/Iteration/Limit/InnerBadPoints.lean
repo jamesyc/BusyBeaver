@@ -63,7 +63,7 @@ theorem Witness.inner_bad_point_iff {height κ W X U graph history square p : V}
   let Rep := TraceCorresponds X history graph
   let R (a b : V) := ∃ q r, Rep a q ∧ Rep b r ∧ AmbientCompare E X history q r
   have unique {a q r : V} (l : Rep a q) (h : Rep a r) : q = r :=
-    w.correspondence_unique closed clock pairs onto start each l h
+    w.correspondence_unique closed clock pairs onto each l h
   have compare (a b : Point) : InnerHullCompare (fun u v : Point => u ∈ v) C seed a b ↔ R a.val b.val :=
     w.correspondence_membership closed clock pairs onto start each a b
   constructor

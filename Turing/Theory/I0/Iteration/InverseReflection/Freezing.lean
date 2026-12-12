@@ -21,7 +21,7 @@ enumeration may have nonstandard finite length. -/
 private theorem finiteSupport_definable : ℒₛₑₜ-predicate[V] FiniteSupport := by unfold FiniteSupport; definability
 
 private theorem finite_empty : FiniteSupport (∅ : V) := by
-  exact ⟨∅,by simp,by simp [zero_def],by simp⟩
+  exact ⟨∅,by simp,by simp,by simp⟩
 
 private theorem FiniteSupport.insert {p : V} (finite : FiniteSupport p) (e : V) : FiniteSupport (insert e p) := by
   obtain ⟨f,seq,len,rangeEq⟩ := finite

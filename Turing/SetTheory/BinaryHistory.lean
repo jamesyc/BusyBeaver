@@ -1,7 +1,6 @@
 module
-public import Mathlib.Logic.Embedding.Basic
 public import Turing.Logic.History
-public import Turing.Machine.Binary
+public import Turing.Machine.Binary.Transition
 public import Turing.SetTheory.Arithmetic.Internal
 
 
@@ -16,14 +15,14 @@ open Turing.Machine.Binary (Transition)
 
 variable {V : Type u} (E : V → V → Prop)
 
-def TapeMove (read write : Bool) (direction : Turing.Dir) (l r l' r' : V) : Prop :=
+def TapeMove (read write : Bool) (direction : Turing.Machine.Binary.Direction) (l r l' r' : V) : Prop :=
   ∃ t, BitCons E read t r ∧
     match direction with
     | .right => BitCons E write l l' ∧ r' = t
     | .left => ∃ bit : Bool, ∃ middle,
         BitCons E bit l' l ∧ BitCons E write t middle ∧ BitCons E bit middle r'
 
-theorem move_iff (read write : Bool) (direction : Turing.Dir) (next : Nat)
+theorem move_iff (read write : Bool) (direction : Turing.Machine.Binary.Direction) (next : Nat)
     (s t : Internal.Configuration V) :
     Internal.Move E read write (match direction with | .right => true | .left => false) next s t ↔
       Numeral E next t.state ∧ TapeMove E read write direction s.left s.right t.left t.right := by
@@ -44,7 +43,7 @@ theorem move_iff (read write : Bool) (direction : Turing.Dir) (next : Nat)
     · rintro ⟨stateOk, tail, readOk, bit, middle, leftOk, rest⟩
       exact ⟨tail, readOk, stateOk, t.left, bit, middle, leftOk, rfl, rest⟩
 
-def BinaryStep {Q : Type*} (code : Q ↪ Nat) (table : Transition Q)
+def BinaryStep {Q : Type v} (code : Q → Nat) (table : Transition Q)
     (s t : Internal.Configuration V) : Prop :=
   ∃ q : Q, ∃ b : Bool, ∃ action, table q b = some action ∧ Numeral E (code q) s.state ∧
     Internal.Move E b action.write

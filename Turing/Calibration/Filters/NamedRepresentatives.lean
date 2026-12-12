@@ -33,6 +33,7 @@ abbrev Representative := {r : LocalFunction C.filter // C.square.Named (point C.
 
 def asPoint (f : C.Representative) : C.Domain := ⟨point C.relationLaws C.filter f.val,f.property⟩
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem asPoint_onto (p : C.Domain) : ∃ f, C.asPoint f = p := by
   obtain ⟨f,eq⟩ := Quotient.exists_rep p.val
   have exactPoint : point C.relationLaws C.filter f = p.val := eq
@@ -43,6 +44,7 @@ theorem asPoint_onto (p : C.Domain) : ∃ f, C.asPoint f = p := by
 
 def mem (p q : C.Domain) : Prop := C.square.rel ((M).constant .E) p.val q.val
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem matches_membership (p q : C.Representative) :
     membershipOp.sentence.Evalb ![p.val.val,q.val.val] ↔ C.mem (C.asPoint p) (C.asPoint q) := by
   refine (membershipOp_eval (A := A) p.val.val q.val.val).trans ?_
@@ -50,11 +52,13 @@ theorem matches_membership (p q : C.Representative) :
     C.filter.member (witness (M) ((M).constant .E) p.val.val q.val.val)
   exact Iff.of_eq (congrFun C.predicate _).symm
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem point_eq_iff (x y : LocalFunction C.filter) :
     C.filter.member (support (M) ((M).inf x.val y.val)) ↔
       point C.relationLaws C.filter x = point C.relationLaws C.filter y :=
   ⟨fun h => Quotient.sound (show agrees C.filter x y from h),fun h => Quotient.exact h⟩
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem matches_equality (p q : C.Representative) :
     agreementOp.sentence.Evalb ![p.val.val,q.val.val] ↔ C.asPoint p = C.asPoint q := by
   refine (agreementOp_eval ..).trans ?_

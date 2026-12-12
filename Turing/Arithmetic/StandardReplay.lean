@@ -1,10 +1,10 @@
 module
 public import Turing.Arithmetic.StandardRun
 
-open Turing.ArithmeticMachine (clock_nat)
+open Turing.Arithmetic.Machine (clock_nat)
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -28,4 +28,4 @@ theorem replay_of_run (m : Machine format) {n : Nat} {start stop : Configuration
     clock m (n : M) (encodeLiteral start : M) = (encodeLiteral stop : M) := by
   rw [clock_cast,clock_nat,totalRun_of_run _ runTo]
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

@@ -55,23 +55,12 @@ theorem applyApp_map (c : TermCongruence) (tag : Nat) (children before : List Ra
     simpa only [List.append_assoc, List.singleton_append] using ih (before ++ [i])
 
 /-- Interpret each operator on equivalence classes of raw terms. -/
-def termAlgebra (c : TermCongruence) : NativeAlgebra (Classes c) where
-  domain := classOf c (.app 1 [])
-  embedding := classOf c (.app 0 [])
-  membership := classOf c (.app 2 [])
-  seed := classOf c (.app 3 [])
-  identity := classOf c (.app 5 [])
-  neg x := applyApp (c := c) 3 [x] []
-  converse x := applyApp (c := c) 4 [x] []
-  choice x := applyApp (c := c) 1 [x] []
-  nand x y := applyApp (c := c) 3 [x, y] []
-  product x y := applyApp (c := c) 4 [x, y] []
-  other tag args := applyApp (c := c) tag args []
+def termAlgebra (c : TermCongruence) : NativeAlgebra (Classes c) :=
+  .ofOperation fun tag args => applyApp (c := c) tag args []
 
 theorem operation_termAlgebra (c : TermCongruence) (tag : Nat) (args : List (Classes c)) :
-    (termAlgebra c).operation tag args = applyApp (c := c) tag args [] := by
-  unfold NativeAlgebra.operation
-  split <;> rfl
+    (termAlgebra c).operation tag args = applyApp (c := c) tag args [] :=
+  NativeAlgebra.operation_ofOperation (fun i ts => applyApp (c := c) i ts []) tag args
 
 theorem evalRaw_termAlgebra (c : TermCongruence) (t : RawTerm) : (termAlgebra c).evalRaw t = classOf c t := by
   obtain ⟨tag, children⟩ := t

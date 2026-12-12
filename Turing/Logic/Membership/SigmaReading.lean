@@ -4,6 +4,7 @@ public import Turing.SetTheory.Arithmetic.SigmaEvaluation
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Turing.Logic.FirstOrder
 

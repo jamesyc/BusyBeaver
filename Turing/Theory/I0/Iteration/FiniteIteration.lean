@@ -53,14 +53,14 @@ theorem witnessData_defines :
     Defined (fun v : Fin 6 → V => Witness (v 0) (v 1) (v 2) (v 3) (v 4) (v 5)) witnessDataDef := by
   refine .mk fun v => ?_
   have reading (X U D graph : V) : ultrapowerRestrictionDef.Eval (X :> U :> D :> D :> fun _ : Fin 1 => graph) Empty.elim ↔
-      Restricts X U D D graph := by
-    simpa only [Matrix.vec_single_eq_const] using restriction_eval X U D D graph
+      I0.Restricts X U D D graph := by
+    simpa only [Matrix.vec_single_eq_const] using I0.restriction_eval X U D D graph
   have exactFields : witnessDataDef.Evalb v ↔
       evenOrdinalDef.Evalb ![v 0] ∧ IsOrdinal (v 1) ∧ v 1 ∈ v 0 ∧ v 2 = cumulativeLevel (v 0) ∧
       v 3 = cumulativeLevel (SetTheory.succ (v 0)) ∧ constructibleUltrafilterDef.Evalb ![v 3, v 4] ∧
       realizesUltrapowerDef.Evalb ![v 3, v 4] ∧ MapAt (v 3) (v 4) (v 3) (v 3) ∧
       MapAt (v 3) (v 4) (v 0) (v 0) ∧ ¬MapAt (v 3) (v 4) (v 1) (v 1) ∧
-      (∀ i ∈ v 1, MapAt (v 3) (v 4) i i) ∧ Restricts (v 3) (v 4) (v 2) (v 2) (v 5) ∧
+      (∀ i ∈ v 1, MapAt (v 3) (v 4) i i) ∧ I0.Restricts (v 3) (v 4) (v 2) (v 2) (v 5) ∧
       RelativeConstructible (v 3) (v 5) ∧ elementaryOnConstructibleStagesDef.Evalb ![v 3, v 4] := by
     simp [witnessDataDef, reading, MapAt, IsOrdinal.defined.iff, cumulativeLevel_defines.iff,
       succ.defined.iff, relativeConstructible_defines.iff, Matrix.vec_single_eq_const,

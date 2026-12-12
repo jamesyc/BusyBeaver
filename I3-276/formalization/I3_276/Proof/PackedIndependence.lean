@@ -21,7 +21,7 @@ open FFL.FirstOrder.Arithmetic
 /-- In each PA model the collapse of the coded ground algebra yields a
 halting computation of the exact 276-state clock within that same model. -/
 def CodedCollapseAccepted : Prop :=
-  Turing.Theory.I3.CollapseForces (ArithmeticMachine.haltsDef machine).val
+  Turing.Theory.I3.CollapseForces (Arithmetic.Machine.haltsDef machine).val
 
 /-- If an internal refutation forces an accepted computation, the concrete
 nonhalting sentence implies the upstream arithmetized consistency assertion. -/

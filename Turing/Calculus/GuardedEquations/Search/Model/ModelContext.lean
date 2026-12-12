@@ -11,8 +11,8 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Turing.Compiler.Source (dec continue_ coded_decrement_positive coded_decrement_zero coded_continue)
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords (cons tail emitVector)
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords (cons tail emitVector)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -29,6 +29,7 @@ private theorem contextState_code (s : (Store M (Fin count))) (remaining a b gue
       Store.writeCode gues (Store.writeCode lv (Store.writeCode fr (Store.writeCode goal s.code remaining) a) b) guess := by
   simp [contextState,replaceFronts,Store.writeCode]
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private theorem contextState_clean (s : (Store M (Fin count))) (ready : Scratch s) (q a b g : M) :
     Scratch (contextState s q a b g) := by
   simpa [Scratch.iff_fields,contextState,replaceFronts,Store.set,goal,fr,lv,gues,tok,u,expected]
@@ -131,7 +132,7 @@ theorem coded_context_invariant (s : (Store M (Fin count))) (ready : Scratch s)
             exact Arithmetic.add_sub_self
       simp only [before,contextState,replaceFronts,Store.set,goal,fr,lv,gues,RegisterLayout.register_eq_iff,reduceIte]
       rw [debit,mul_add,mul_one]
-      simp [remaining,add_assoc,add_comm,add_left_comm]
+      simp [remaining,add_comm,add_left_comm]
     have positive : before goal ≠ 0 := by rw [pair]; simp
     have midCount : mid goal = remaining+1 := by
       simp only [mid,Store.get_set,pair]
@@ -197,9 +198,9 @@ namespace Turing.Equational.SearchProgram
 variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
-open Turing.ArithmeticMachine (pushBit_split pushBit divIn)
-open Turing.ArithmeticMachine.SourceWords (cons tail emitVector)
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine (pushBit_split pushBit divIn)
+open Turing.Arithmetic.Machine.SourceWords (cons tail emitVector)
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -236,13 +237,13 @@ theorem coded_context_shared (s : (Store M (Fin count))) (ready : Scratch s)
     · simpa using positive
     · refine ⟨rest,?_,?_,?_,?_⟩
       · rw [← Arithmetic.sub_sub, ← remaining, len_adjoin, Arithmetic.add_sub_self]
-      · rw [aEq,ArithmeticMachine.SourceWords.emitVector_cons,ArithmeticMachine.SourceWords.tail_cons]
-      · rw [bEq,ArithmeticMachine.SourceWords.emitVector_cons,ArithmeticMachine.SourceWords.tail_cons]
+      · rw [aEq,Arithmetic.Machine.SourceWords.emitVector_cons,Arithmetic.Machine.SourceWords.tail_cons]
+      · rw [bEq,Arithmetic.Machine.SourceWords.emitVector_cons,Arithmetic.Machine.SourceWords.tail_cons]
       · simp [contextMarker,contextState,replaceFronts,Store.set,fr,lv,gues,aEq,bEq,gEq,decode_pairValue]
   obtain ⟨a,b,g,h,result⟩ := coded_context_invariant s ready (len tokens) reverse encoded P graph began next
   obtain ⟨rest,length,outA,outB,outMark⟩ := h
   rw [Arithmetic.sub_self] at length
   have empty : rest = 0 := len_zero_iff_eq_nil.mp length
-  simpa only [outA,outB,outMark,empty,ArithmeticMachine.SourceWords.emitVector_nil] using result
+  simpa only [outA,outB,outMark,empty,Arithmetic.Machine.SourceWords.emitVector_nil] using result
 
 end Turing.Equational.SearchProgram

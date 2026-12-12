@@ -12,7 +12,7 @@ open Turing.Search.CounterExpressions
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Closed)
 open I0_387.SourceControl (sourceStep)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open Turing.Calculus.ProofCommands (Command ProofStore packModelCommand)
 open Turing.Search.CounterExpressions (modelTag)
 open Turing.Search.ModelScheduler (pendingInput nextIndex)

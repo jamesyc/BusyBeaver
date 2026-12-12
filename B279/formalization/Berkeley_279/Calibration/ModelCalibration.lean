@@ -12,7 +12,7 @@ open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.RegisterMachine.ModelReachability
 open Turing.Arithmetic.Model
 open Turing.Arithmetic.NativePA Turing.RegisterMachine.ArithmeticBypass
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V

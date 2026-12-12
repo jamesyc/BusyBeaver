@@ -12,7 +12,7 @@ open Turing.Calculus.RelationEquations
 open Turing.Calibration (FilterLanguage FunctionSymbol)
 open Turing.Calibration.TermWords
 open Turing.Compiler.Source (definableAllCons)
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -76,7 +76,7 @@ theorem selectorStackApply_append_matrix {n : Nat} (f : FunctionSymbol n) (value
     simp only [appendVector_length,matrixToVec_len]
     exact le_add_of_nonneg_right (Arithmetic.zero_le _)
   unfold selectorStackApply
-  rw [if_pos enough,popStack_append_matrix]
+  rw [ite_eq_left enough,popStack_append_matrix]
   have agrees : (fun i : Fin n => (appendVector (matrixToVec values) stack).[(i.val : M)]) = values :=
     funext (nth_append_matrix values stack)
   rw [agrees]
@@ -159,7 +159,7 @@ theorem pushesSelectorValue (t : GroundTerm M) : PushesSelectorValue t.val := by
         (show FilterLanguage.Func 0 from FunctionSymbol.constant .D)) : M)⟫ : M) ∷ 0
       rw [tag,Nat.cast_zero,Nat.cast_one]
     rw [token,selectorFold_cons,selectorFold_nil]
-    simp [selectorStackApply,popStack,selectorApplication,Arithmetic.zero_le]
+    simp [selectorStackApply,popStack,selectorApplication]
   · obtain ⟨n,symbol,rfl,rfl⟩ := filterFunction_of_code known
     obtain ⟨args,codeForm⟩ := termArguments valid
     have app : (^func (n : M) (⌜(show FilterLanguage.Func n from symbol)⌝ : M) children) =

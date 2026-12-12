@@ -4,15 +4,15 @@ public import Turing.Arithmetic.OmegaSigma
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 namespace Turing.OmegaInterpretation
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Logic.FirstOrder
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [inh : Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {G : V → V → Prop} {base : Prop}
     [Expanded.GuardedArithmeticBase (fun x y : V => x ∈ y) base]
     {laws : Expanded.GuardedArithmeticModel (fun x y : V => x ∈ y) G base}
-    {inh : Nonempty V}
 
 /-- Both readings evaluate the same relational arithmetic formula on
 the same underlying sets, including nonstandard model naturals. -/

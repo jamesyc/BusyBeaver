@@ -45,7 +45,7 @@ theorem encode_mem {a b : V} (nonzero : a ≠ 0 ∨ b ≠ 0) :
     encode (mem a b) = cMtA (label a) (label b) := by
   apply PAM.ext
   simp [encode,CGB2Recode.recode_mem nonzero,cMtA,raw_falsum,raw_cIA,raw_cMA,
-    CGB2Recode.node,Turing.Calculus.CGB2.Certificates.Formula.node,cantor_modelCantor,raw_ofNatA,label]
+    CGB2Recode.node,Turing.Calculus.CGB2.Certificates.Formula.node,cantor_modelCantor,label]
 
 /-- The sole non-homomorphic source implication, `0 → 0 = 0`, maps to
 provably equivalent native theorems. All other constructors commute exactly. -/
@@ -55,7 +55,7 @@ noncomputable def codeMap (P : Extension V) : CodeMap (codes : Codes V) (logic P
   imp a b := by
     by_cases nonzero : a ≠ 0 ∨ b ≠ 0
     · exact (Ctx.iffOfEq (encode_imp nonzero)).empty
-    · push_neg at nonzero
+    · push Not at nonzero
       obtain ⟨rfl,rfl⟩ := nonzero
       have zero := (CGB2Recode.imp_zero_iff (0 : V) 0).mpr ⟨rfl,rfl⟩
       change (logic P).Prov ((logic P).iff (encode (imp 0 0))
@@ -102,6 +102,7 @@ theorem encode_equality (P : Extension V) (a b : V) :
     (Ctx.thm joined).iffSymm
 
 
+omit [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem label_ne {a b : V} (h : a ≠ b) : label a ≠ label b :=
   fun equal => h (congrArg PAM.raw equal)
 
@@ -144,7 +145,7 @@ theorem membership_vacuous (P : Extension V) (a b c : V)
   · rw [encode_mem nonzero]
     exact P.base (cProof_cVacQuant (label c) _ (cPureMemA_cMtA _ _)
       (cUsesVarA_cMtA_false (label_ne hca) (label_ne hcb)))
-  · push_neg at nonzero
+  · push Not at nonzero
     obtain ⟨rfl,rfl⟩ := nonzero
     rw [show mem (0 : V) 0 = 1 by simp only [mem, (CGB2Recode.cantor_zero_iff (0 : V) 0).mpr ⟨rfl,rfl⟩, mul_zero,zero_add],encode_one]
     exact (logic P).botVacuity (label c)

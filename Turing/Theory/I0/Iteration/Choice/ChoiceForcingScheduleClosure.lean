@@ -43,7 +43,7 @@ theorem initial_width_below_critical (height : Ordinal V) {κ s : V} {j : V → 
       refine .mk fun v => ?_
       rw [Matrix.fun_eq_vec_one v]
       exact OrdinalChoice.formula_eval _
-    simp [φ,IsOrdinal.defined.iff,choice.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
+    simp [φ,IsOrdinal.defined.iff,choice.iff,Function.comp_def,Matrix.vec_single_eq_const]
   let K := o.criticalOrdinal.toOrdinal
   obtain ⟨b,hb,found⟩ := small_witness elem height K o.below o.fixed o.fixedHeight o.first o.shift o.stages o.cofinal body
     (![] : Fin 0 → V) (fun i => i.elim0) ⟨γ.val.val,γ.val.property,(read γ.val).mpr ⟨γ.ordinal,bad⟩⟩
@@ -63,6 +63,7 @@ private def closedRowsDef : SetTheorySemisentence 4 :=
   let row := toFormula rowFormula.restrictTo
   “D seed k B. ∀ i ∈ k, ∀ r ∈ D, !row r i seed D → r ∈ B”
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem closedRows_defined : ℒₛₑₜ-relation₄[V] ClosedRows via closedRowsDef := by
   have test : Defined (fun v : Fin 4 → V => rowFormula.restrictTo.eval (· ∈ ·) v) (toFormula rowFormula.restrictTo) := .mk (toFormula_eval _)
   refine .mk fun v => ?_
@@ -77,7 +78,7 @@ theorem rank_schedule_row_read (height : Ordinal V)
     evalIn (cumulativeLevel height.val) rowFormula ![r.val,i.val,seed.val] ↔ r = scheduleRow seed i := by
   let D := cumulativeLevel height.val
   have slots : Subtype.val ∘ (![r,i,seed] : Fin 3 → Points height) = ![r.val,i.val,seed.val] := by
-    rw [Matrix.fun_eq_vec_three (Subtype.val ∘ (![r,i,seed] : Fin 3 → Points height))] <;> rfl
+    rw [Matrix.fun_eq_vec_three (Subtype.val ∘ (![r,i,seed] : Fin 3 → Points height))]; rfl
   rw [← slots,evalIn_points]
   apply Iff.trans _ (scheduleRow_defines.iff ![r,i,seed])
   simpa only [rowFormula,Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1,Turing.Theory.I0.Iteration.stage_mem] using

@@ -76,6 +76,7 @@ private def levelWithNames (σ : SetTheorySentence) : SetTheorySemisentence 6 :=
   let test := levelAxiom σ
   “t C a θ z p. !test t C”
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem levelWithNames_eval (σ : SetTheorySentence) (v : Fin 6 → V) :
     (levelWithNames σ).Evalb v ↔ (levelAxiom σ).Evalb ![v 0,v 1] := by
   simp [levelWithNames,Semiformula.Evalb.eq_1,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
@@ -149,6 +150,7 @@ private theorem finite_reserve {height κ W X U seed : V} (w : Witness height κ
 
 attribute [local irreducible] levelAxiom levelWithNames packedRecordDef
 
+omit [Nonempty V] in
 private theorem firstTwo_axiom (σ : SetTheorySentence) (t c a θ z aux : V) :
     (levelWithNames σ).Evalb (Fin.cases (motive := fun _ => V) t (![c,a,θ,z,aux] : Fin 5 → V)) ↔ (levelAxiom σ).Evalb ![t,c] := by
   let env : Fin 6 → V := Fin.cases t ![c,a,θ,z,aux]
@@ -165,6 +167,7 @@ private theorem finite_test {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧
 private def guardedRecord (aux : SetTheorySemisentence 2) : SetTheorySemisentence 6 :=
   “t C a θ z p. !packedRecordDef t C a θ z ∧ !aux t p”
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem guardedRecord_eval (aux : SetTheorySemisentence 2) (t c a θ z par : V) :
     (guardedRecord aux).Evalb ![t,c,a,θ,z,par] ↔
       packedRecordDef.Evalb ![t,c,a,θ,z] ∧ aux.Evalb ![t,par] := by

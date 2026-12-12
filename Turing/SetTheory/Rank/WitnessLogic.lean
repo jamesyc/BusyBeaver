@@ -126,6 +126,7 @@ private theorem preimageMemCandidate_eval {D : V} (transitive : IsTransitive D) 
 def carrierEventFormula (test : Formula 6) : Formula 5 := .universal (.imp (.mem 0 2)
   ((Formula.imp (.mem 0 1) test).conjunction (.imp test (.mem 0 1))))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem carrierEventFormula_eval {D : V} (transitive : IsTransitive D) (v : Fin 5 → Point D)
     (test : Formula 6) (pred : V → Prop)
     (reads : ∀ p : Point D, p.val ∈ (v 1).val → (test.eval (domainMem D) (Fin.cases p v) ↔ pred p.val)) :

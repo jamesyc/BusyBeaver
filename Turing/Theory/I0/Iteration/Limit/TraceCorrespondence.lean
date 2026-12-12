@@ -87,6 +87,7 @@ variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) 
 
 include w closed clock pairs onto start each
 
+omit start in
 theorem Witness.correspondence_unique {c p q : V} (one : TraceCorresponds X history graph c p)
     (two : TraceCorresponds X history graph c q) : p = q := by
   letI := class_zf X
@@ -96,7 +97,7 @@ theorem Witness.correspondence_unique {c p q : V} (one : TraceCorresponds X hist
   obtain ⟨g, second, right⟩ := (traceCorresponds_iff seed code q).mp two
   have eq := inner_hull_trace_unique first second
   subst g
-  exact w.inner_trace_representative_unique closed clock pairs onto start each f.val p q left right
+  exact w.inner_trace_representative_unique closed clock pairs onto each f.val p q left right
 
 theorem Witness.correspondence_membership (a b : ConstructiblePoint X) :
     letI := class_zf X
@@ -111,12 +112,12 @@ theorem Witness.correspondence_membership (a b : ConstructiblePoint X) :
     obtain ⟨p,_,left⟩ := w.inner_trace_represents closed clock pairs onto start each a f first
     obtain ⟨q,_,right⟩ := w.inner_trace_represents closed clock pairs onto start each b g second
     exact ⟨p,q,(traceCorresponds_iff seed a p).mpr ⟨f,first,left⟩,(traceCorresponds_iff seed b q).mpr ⟨g,second,right⟩,
-      ((w.inner_limit_comparison closed clock pairs onto start each a b f g p q first second left right).2).mp
+      ((w.inner_limit_comparison closed clock pairs onto each a b f g p q first second left right).2).mp
         ⟨f,g,first,second,comp⟩⟩
   · rintro ⟨p,q,ap,bq,edge⟩
     obtain ⟨f,first,left⟩ := (traceCorresponds_iff seed a p).mp ap
     obtain ⟨g,second,right⟩ := (traceCorresponds_iff seed b q).mp bq
-    exact ((w.inner_limit_comparison closed clock pairs onto start each a b f g p q first second left right).2).mpr edge
+    exact ((w.inner_limit_comparison closed clock pairs onto each a b f g p q first second left right).2).mpr edge
 
 end Comparison
 

@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.GuardedEquations.Search.SearchProgram
-public import Turing.Search.Compiler.RegisterArithmetic
+public import Turing.Compiler.RegisterArithmetic
 @[expose] public section
 
 namespace Turing.Equational.SearchProgram
@@ -50,8 +50,8 @@ theorem run_compare_prefix (s : (Store Nat Reg)) :
   | succ n ih =>
     let decTok := s.set tok n
     have decrease : s.set tok (s tok-1) = decTok := by simp [decTok,code]
-    have sameExpected : decTok expected = s expected := by simp [decTok,Store.set,tok,expected]
-    have sameGues : decTok gues = s gues := by simp [decTok,Store.set,tok,gues]
+    have sameExpected : decTok expected = s expected := by simp [decTok,tok,expected]
+    have sameGues : decTok gues = s gues := by simp [decTok,tok,gues]
     by_cases empty : s expected = 0
     · let mid := decTok.set gues 0
       have first : Executes (ifZeroElseDecrement expected (clear gues)) (s.set tok (s tok-1)) .normal mid := by
@@ -77,7 +77,7 @@ theorem run_compare_prefix (s : (Store Nat Reg)) :
       have remains : mid tok = n := by simp [mid,decTok,Store.set,tok,expected]
       have rest := ih mid remains
       have value : mid expected = s expected - 1 := Store.get_set _ _ _
-      have marker : mid gues = s gues := by simp [mid,Store.set,expected,gues,sameGues]
+      have marker : mid gues = s gues := by simp [mid,expected,gues,sameGues]
       have less : s expected - 1 < n ↔ s expected < n + 1 := by omega
       have parts : s expected - 1 - n = s expected - (n+1) := by omega
       simp only [value,marker,less,parts] at rest

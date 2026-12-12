@@ -32,7 +32,7 @@ theorem prefix_defined (premises : List Nat) :
   | cons a rest ih =>
     exact .mk fun v => by
       simp [prefixGraph,impPrefix,ih.iff,Semiformula.eval_substs,Matrix.comp_vecCons',
-        Function.comp_def,nodeGraph_eval_vector,val_numeral_empty,numeral_eq_natCast]
+        Function.comp_def,nodeGraph_eval_vector,val_numeral_empty]
 
 /-- The exact native target of a Foundation formula, with a finite closed
 axiom impPrefix. `G` can be identity or an arithmetic interpretation. -/

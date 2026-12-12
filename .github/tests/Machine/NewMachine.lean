@@ -1,4 +1,5 @@
 module
+import Turing.Machine.Packed.Table
 import Turing.SetTheory.BinaryHalting
 import Turing.SetTheory.PackedHalting
 
@@ -7,7 +8,7 @@ open Turing.Logic.Membership
 set_option warningAsError true in
 assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.NamedModels
 
-open Turing.Logic.FirstOrder Turing.Logic.Membership.UncheckedSetFormula
+open Turing.Logic.FirstOrder
 open Turing.SetTheory.Standard
 open Turing.Machine.Binary
 
@@ -20,15 +21,15 @@ private def twoState : Transition (Fin 2) := fun q b =>
 -- Check a transcribed start number before constructing the label, too.
 private def start : Fin 2 := ⟨1, by decide⟩
 
-example (v : Nat → ZFSet.{0}) : eval memSet (finBinaryHalting twoState start) v := by
+example (v : Nat → ZFSet.{0}) : eval memSet (binaryHaltingSentence (.fin 2) twoState start).formula v := by
   exact (eval_finBinaryHalting_iff_execute _ _ _).mpr ⟨3, rfl⟩
 
 -- For packed input, supply the target width, working state count, and row bits.
 open Turing.Machine.Packed
 
-private def packed : Machine ⟨10⟩ := Machine.ofLiteral ⟨10⟩ 1 2049
+private def packed : Machine ⟨10⟩ := (Machine.ofCanonicalLiteral ⟨10⟩ 1 2049 (by decide)).val
 
 example (v : Nat → ZFSet.{0}) :
-    eval memSet (packedBlankHalting packed) v ↔
+    eval memSet (packedHaltingSentence packed).formula v ↔
       ∃ n, Turing.PartialRun.advance (Turing.Machine.Packed.step packed) blank n = none :=
   eval_packedBlankHalting_iff_run packed v

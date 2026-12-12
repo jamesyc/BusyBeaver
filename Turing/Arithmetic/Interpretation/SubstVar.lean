@@ -192,11 +192,11 @@ lemma subst_op (φ : Semisentence Target 4) {n m w ε : V} (hw : IsSemitermVec T
   congr 1
   have e2 : (qVec Target (qVec Target (qVec Target w))).[2] = ^#2 := by
     rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two], nth_qVec2_succ_succ hu (by simp)]
-    simp [add_assoc, one_add_one_eq_two]
+    simp [one_add_one_eq_two]
   rw [show (4 : V) = 0 + 1 + 1 + 1 + 1 by norm_num,
     termSubstVec_cons he3.isUTerm (by simpa [show (0 : V) + 1 + 1 + 1 = 3 by norm_num] using
       o₃.isUTerm),
-    termSubstVec_cons (by simp) (by simp [show (0 : V) + 1 + 1 = 2 by simp [one_add_one_eq_two]]),
+    termSubstVec_cons (by simp) (by simp),
     termSubstVec_cons (by simp) (by simp), termSubstVec_cons (by simp) (by simp),
     subst_bs hw.qVec.qVec (bs_semiterm (bs_semiterm he)), subst_bs hw.qVec (bs_semiterm he),
     subst_bs hw he]

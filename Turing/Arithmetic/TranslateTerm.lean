@@ -1,5 +1,5 @@
 module
-public import Turing.Arithmetic.OmegaDomain
+public import Turing.Arithmetic.OmegaStructure
 public import Turing.Arithmetic.SetTemplates
 
 open Turing.Logic.Membership

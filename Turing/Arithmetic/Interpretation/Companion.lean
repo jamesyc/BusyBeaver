@@ -1,7 +1,7 @@
 module
 public import Turing.Arithmetic.Interpretation.StandardAxioms
 public import Turing.Arithmetic.Interpretation.CodeFunction
-public import Turing.Arithmetic.Presentation.CraigPadding
+public import Turing.Arithmetic.Presentation.Certified
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
 
 /-! The effective arithmetic companion of a theory equipped with an interpretation
@@ -50,21 +50,38 @@ theorem certificate_defined {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 
 noncomputable def certificates : Turing.Arithmetic.Craig.CertificateCheck :=
   ⟨certificateFormula ι U,fun M _ _ => (certificate_defined ι U (M := M)).proper⟩
 
-noncomputable def theory : ArithmeticTheory := Turing.Arithmetic.Craig.Language.paddedTheory ℒₒᵣ (certificates ι U)
+/-- The ordinary axiom predicate, before adding Craig padding. -/
+noncomputable def translatedConsequences (T : Theory Target) : ArithmeticTheory :=
+  {φ | T ⊢ translatedSentence ι φ}
 
-noncomputable instance : (theory ι U).Δ₁ := Turing.Arithmetic.Craig.Language.paddedTheory_delta1 ℒₒᵣ (certificates ι U)
+theorem certificate_iff (φ : ArithmeticSentence) (n : Nat) :
+    (certificates ι U).formula.val.Evalb ![(⌜φ⌝ : Nat), n] ↔
+      Proof U n (⌜translatedSentence ι φ⌝ : Nat) := by
+  rw [translatedSentence_quote]
+  exact (certificate_defined ι U (M := Nat)).df ![(⌜φ⌝ : Nat), n]
+
+/-- Preserve the actual graph of proof checking. No extra existential
+enumeration or change of certificate codes is needed. -/
+noncomputable def presentation : CertifiedPresentation (translatedConsequences ι U) where
+  certificates := certificates ι U
+  certified φ := by
+    change U ⊢ translatedSentence ι φ ↔ _
+    simp only [certificate_iff]
+    exact provable_iff_provable.symm
+
+noncomputable def theory : ArithmeticTheory := (presentation ι U).padded
+
+noncomputable instance : (theory ι U).Δ₁ :=
+  Craig.Language.paddedTheory_delta1 ℒₒᵣ (certificates ι U)
 
 theorem admitted_certificate (φ : ArithmeticSentence) (evidence : Nat)
     (checked : Proof U evidence (⌜translatedSentence ι φ⌝ : Nat)) :
-    theory ι U ⊢ φ := by
-  apply Turing.Arithmetic.Craig.Language.proves_of_certificate ℒₒᵣ (certificates ι U) φ evidence
-  change (certificateFormula ι U).val.Evalb ![(⌜φ⌝ : Nat),evidence]
-  apply (certificate_defined ι U (M := Nat)).df ![(⌜φ⌝ : Nat),evidence] |>.mpr
-  simpa only [Matrix.cons_val_zero,Matrix.cons_val_one,translatedSentence_quote] using checked
+    theory ι U ⊢ φ :=
+  Craig.Language.proves_of_certificate ℒₒᵣ (certificates ι U) φ evidence
+    ((certificate_iff ι U φ evidence).mpr checked)
 
 theorem theory_admits {φ : ArithmeticSentence} (translated : U ⊢ translatedSentence ι φ) :
-    theory ι U ⊢ φ := by
-  obtain ⟨evidence,checked⟩ := provable_iff_provable.mpr translated
-  exact admitted_certificate ι U φ evidence checked
+    theory ι U ⊢ φ :=
+  (presentation ι U).proves_axiom translated
 
 end Turing.Arithmetic.Interpretation.Companion

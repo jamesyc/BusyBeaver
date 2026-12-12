@@ -24,7 +24,7 @@ theorem enumStep_decode_nonAx (E : AxiomPrefix Nat) (st : (EnumeratorState Nat))
       (fun out => ⟨if st.pl = 0 then st.np + 1 else st.np, tail, out⟩) := by
   cases cmd with
   | ax a x y => exact absurd rfl (notAx a x y)
-  | shift | mp => simp only [stepEnumerator, stepWord, decoded, stepCommand, shiftMemory, axOutput, Option.map_map]; rfl
+  | shift | mp => simp only [stepEnumerator, stepWord, decoded, stepCommand, shiftMemory, Option.map_map]; rfl
 
 /-- The AX parser consumes the extra depth operand exactly when the updated
 index equals the axiom parameter. Its command step always produces a memory. -/
@@ -36,7 +36,7 @@ theorem enumStep_decode_ax (E : AxiomPrefix Nat) (st : (EnumeratorState Nat)) (a
         ⟨0, out.w, Cantor.unpairLeft tail, 0⟩⟩
       else ⟨if st.pl = 0 then st.np + 1 else st.np, tail, out⟩) := by
   by_cases equalDepth : a = st.mem.d + x <;>
-    simp [stepEnumerator, stepWord, decoded, stepCommand, shiftMemory, axOutput, parsedOutput, equalDepth]
+    simp [stepEnumerator, stepWord, decoded, stepCommand, axOutput, parsedOutput, equalDepth]
 
 def EnumeratorHalts (E : AxiomPrefix Nat) : Prop := Terminates ((stepEnumerator nativeOperations) E) (initialState nativeOperations)
 

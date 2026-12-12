@@ -79,8 +79,7 @@ theorem eval_quotient {V : Type} (args : V → GroundTerm M) (t : Turing.Calculu
     quotientAlgebra.eval (groundClass ∘ args) t = groundClass (groundAlgebra.eval args t) := by
   induction t <;> simp only [Algebra.eval,Function.comp_apply, *] <;> try rfl
   all_goals
-    simp [quotientAlgebra,groundAlgebra,application_map,
-      Matrix.comp_vecCons',Matrix.empty_eq,Matrix.constant_eq_singleton]
+    simp [quotientAlgebra,groundAlgebra,application_map]
 
 theorem quotientAlgebra_models_final : (quotientAlgebra (M := M)).Models Manifest.final := by
   intro e he values

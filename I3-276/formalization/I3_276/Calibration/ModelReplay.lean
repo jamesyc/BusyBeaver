@@ -7,7 +7,7 @@ namespace I3_276.VM.Model
 
 open I3_276.Shared
 
-open Turing.Machine.Packed Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

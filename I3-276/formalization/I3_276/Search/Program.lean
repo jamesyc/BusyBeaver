@@ -1,7 +1,7 @@
 module
 public import I3_276.Calculus.Relabel
 public import I3_276.Search.Registers
-public import Turing.Search.Compiler.SelectorPolicy
+public import Turing.Compiler.SelectorPolicy
 @[expose] public section
 
 namespace I3_276.Search

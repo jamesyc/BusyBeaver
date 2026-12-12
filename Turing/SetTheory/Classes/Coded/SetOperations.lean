@@ -30,12 +30,14 @@ theorem union_power (X : V) : ⋃ˢ ℘ X = X := by
 private def matchMembership {n : Nat} (test : Formula (n + 1 + 1)) : Formula (n + 1) :=
   .universal ((Formula.imp (.mem 0 1) test).conjunction (.imp test (.mem 0 1)))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] in
 private theorem matchMembership_eval {D : V} {n : Nat} (test : Formula (n + 1 + 1)) (env : Fin (n + 1) → Point D) :
     (matchMembership test).eval (domainMem D) env ↔
       ∀ z : Point D, z.val ∈ (env 0).val ↔ test.eval (domainMem D) (Fin.cases z env) := by
   simp only [matchMembership, Formula.eval_universal, Formula.eval_conjunction, Formula.eval]
   exact forall_congr' fun z => iff_iff_implies_and_implies.symm
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] in
 private theorem preserve {D : V} {f : Point D → Point D} {n : Nat}
     (elementary : Elementary (domainMem D) f) (test : Formula (n + 1 + 1)) (env : Fin (n + 1) → Point D)
     (before : ∀ z : Point D, z.val ∈ (env 0).val ↔ test.eval (domainMem D) (Fin.cases z env)) :
@@ -55,7 +57,7 @@ theorem preserves_union {D : V} (transitive : IsTransitive D) {f : Point D → P
       fun ⟨x, member, hx⟩ => ⟨x.val, hx, member⟩⟩
   have evaluate (env : Fin 2 → Point D) (z : Point D) :
       unionTest.eval (domainMem D) (Fin.cases z env) ↔ ∃ x : Point D, z.val ∈ x.val ∧ x.val ∈ (env 1).val := by
-    simp only [unionTest, Formula.eval, Formula.eval_conjunction] <;> rfl
+    simp only [unionTest, Formula.eval, Formula.eval_conjunction]; rfl
   let env : Fin 2 → Point D := ![out, A]
   have after := preserve elementary unionTest env (fun z => (before z).trans (evaluate env z).symm)
   apply mem_ext_iff.mpr
@@ -89,7 +91,7 @@ private theorem preserves_update {D : V} (transitive : IsTransitive D) {f : Poin
   have after := preserve elementary (updateTest remove) env fun z => by
     rw [updateTest_eval]
     change z.val ∈ out.val ↔ _
-    rw [shape] <;> rfl
+    rw [shape]; rfl
   apply mem_ext_iff.mpr
   intro z
   have transport (hz : z ∈ D) := (after ⟨z, hz⟩).trans (updateTest_eval remove (f ∘ env) ⟨z, hz⟩)

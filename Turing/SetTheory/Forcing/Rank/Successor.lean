@@ -126,7 +126,7 @@ private theorem decompose {u : V} (hu : u ∈ successorPoset Q order A) :
     u = (⟨kpair.π₁ u,kpair.π₂ u⟩ₖ : V) ∧ kpair.π₁ u ∈ Q := by
   obtain ⟨inside,_⟩ := mem_boundedRelationGraph.mp hu
   obtain ⟨a,ha,b,_,rfl⟩ := mem_prod_iff.mp inside
-  simp only [kpair.π₁_kpair,kpair.π₂_kpair,ha,true_and,and_true]
+  simp only [kpair.π₁_kpair,kpair.π₂_kpair,ha,and_true]
 
 include topIn top in
 /-- The successor order can be tested exactly in all initial generic

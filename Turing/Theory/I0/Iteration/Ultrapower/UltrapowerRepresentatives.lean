@@ -55,7 +55,7 @@ theorem representative_eval (X f : V) : constructibleFunctionDef.Evalb ![X, f] �
   have read : constructibleFunctionDef.Evalb ![X, f] ↔
       RelativeConstructible X f ∧ f ∈ range f ^ X ∧ ∀ y ∈ range f, RelativeConstructible X y := by
     simp [constructibleFunctionDef, relativeConstructible_defines.iff, Turing.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
-      Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, and_assoc]
+      Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
   rw [read]
   constructor
   · rintro ⟨known, function, _⟩
@@ -82,7 +82,7 @@ noncomputable def Representative.value (g : Representative X) (t : Constructible
 
 theorem Representative.value_at (g : Representative X) (t u : ConstructiblePoint X) (inside : t.val ∈ X) :
     u = g.value t ↔ At E g.graph.val t.val u.val := by
-  rw [Representative.value, dif_pos inside]
+  rw [Representative.value, dite_eq_left inside]
   exact Classical.choose!_eq_iff_right (g.at_existsUnique t inside)
 
 theorem Representative.value_defined (g : Representative X) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :

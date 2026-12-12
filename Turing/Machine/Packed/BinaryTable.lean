@@ -1,9 +1,7 @@
 module
 public import Turing.Machine.Packed
-public import Turing.Machine.Binary
+public import Turing.Machine.Binary.Transition
 @[expose] public section
-
-set_option linter.dupNamespace false
 
 namespace Turing.Machine.Packed
 
@@ -70,8 +68,9 @@ def digit {n : Nat} (format : RowFormat) (working : Nat) (bound : working ≤ n)
   | none => False.elim (by simp [cellError, entry, active] at check)
   | some action =>
     have fits : action.next.val < format.capacity := by
-      by_contra h
-      simp [cellError, entry, active, h] at check
+      by_cases h : action.next.val < format.capacity
+      · exact h
+      · simp [cellError, entry, active, h] at check
     ⟨RowFormat.encode (.ofBinaryAction action), format.encode_lt _ fits⟩
 
 def digits {n : Nat} (format : RowFormat) (working : Nat) (bound : working ≤ n)
@@ -232,5 +231,46 @@ theorem Machine.ofBinaryTable_correct {n : Nat} {format : RowFormat} {working : 
           | some a => simp [cellError, h, active] at entry
         · simp [Machine.row?, active, input]
   next invalid => cases ok
+
+theorem Machine.ofBinaryTable_canonical {n : Nat} {format : RowFormat} {working : Nat}
+    {table : Binary.Transition (Fin n)} {machine : Machine format}
+    (ok : Machine.ofBinaryTable format working table = .ok machine) :
+    machine.table.Canonical (2 * machine.workingStates) := by
+  unfold Machine.ofBinaryTable at ok
+  split at ok
+  next bound =>
+    split at ok
+    next => contradiction
+    next checked =>
+      cases ok
+      simpa [digits] using format.pack_canonical (digits format working bound table checked)
+  next => contradiction
+
+/-- Compare a packed conversion with separately supplied rows from the original
+transition table. Both read bits occur in order, including final zero rows. -/
+theorem Machine.ofBinaryTable_sourceIdentity {n : Nat} {format : RowFormat} {working : Nat}
+    {table : Binary.Transition (Fin n)} {machine : Machine format}
+    (ok : Machine.ofBinaryTable format working table = .ok machine)
+    (bound : working ≤ n) (rows : List Row)
+    (source : rows.map some = (List.finRange (2 * working)).map fun i =>
+      (table ((stateAt i).castLE bound) (bitAt i)).map Row.ofBinaryAction) :
+    machine.table.SourceIdentity (2 * working) rows := by
+  have count : rows.length = 2 * working := by simpa using congrArg List.length source
+  refine ⟨by rw [← (Machine.ofBinaryTable_correct ok).1]; exact Machine.ofBinaryTable_canonical ok,
+    count, ?_⟩
+  intro i h
+  have hi : i < 2 * working := count ▸ h
+  have row := congrArg (fun l => l[i]?) source
+  simp [h, hi] at row
+  unfold Machine.ofBinaryTable at ok
+  rw [dite_eq_left bound] at ok
+  split at ok
+  next => contradiction
+  next checked =>
+    cases ok
+    rw [format.lookup_pack _ i (by simpa [digits] using hi)]
+    apply Option.some.inj
+    simpa [digits, hi, digit_decode] using
+      (digit_decode format working bound table checked (stateAt ⟨i, hi⟩) (bitAt ⟨i, hi⟩)).trans row.symm
 
 end Turing.Machine.Packed

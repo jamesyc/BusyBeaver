@@ -4,7 +4,7 @@ public import Turing.Machine.Tape.FullDefinability
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
-open Berkeley_279.Machine Turing.ArithmeticMachine Turing.ArithmeticModel
+open Berkeley_279.Machine Turing.Arithmetic.Machine Turing.ArithmeticModel
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

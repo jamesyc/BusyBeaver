@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from library_graph import closure, imports, import_entries, modules
+from library_graph import build_times, component_report, closure, imports, import_entries, modules
 
 ROOT = Path(__file__).resolve().parents[2]
 MACHINE_NAME = re.compile(r"Palomar|(?:ZF|PA|I[03]|Berkeley|(?<![a-z0-9])B)[-_]?[0-9]{3,}", re.IGNORECASE)
@@ -175,9 +175,28 @@ def check(root):
     print(f"Checked import contracts for all {len(paths)} components.")
     print("Verified caller imports of Turing against maintained sources and containing Lake manifests.")
     print("External dependencies checked by root allowlist; Lean builds resolve their modules.")
+    return edges
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    check(parser.parse_args().root)
+    parser.add_argument("--component", action="append", help="report an import closure (repeatable)")
+    parser.add_argument("--build-log", type=Path, help="include observed module timings from Lake")
+    args = parser.parse_args()
+    edges = check(args.root)
+    if args.component or args.build_log:
+        times = {}
+        if args.build_log:
+            with args.build_log.open() as log:
+                times = build_times(log)
+        roots = args.component or [
+            "Turing.Machine.Packed.BinaryTable", "Turing.Logic.PackedHaltingFormula",
+            "Turing.Arithmetic.Model.BinaryHistory.Syntax", "Turing.Arithmetic.Model.BinaryHistory",
+            "Turing.SetTheory.Classes.MembershipClosed", "Turing.ClassicalProof.Named.Tautology",
+            "Turing.Compiler.Program", "Turing.RegisterMachine.Tape.UnarySimulation"]
+        report = component_report(edges, times, roots)
+        print(report)
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a") as out:
+                print(report, file=out)

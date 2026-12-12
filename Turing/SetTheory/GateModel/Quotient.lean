@@ -14,6 +14,7 @@ variable {e : V} (he : SetTheory.IsEmpty e)
 /-- Objects containing the marker `e`. -/
 def Marked (e : V) := {x : V // e ∈ x}
 
+omit [Nonempty V] [GateHull V] in
 /-- A bisimulation step relates marked members. -/
 lemma Bisim.eqv {B x y : V} (hB : Bisim e B) (h : x = y ∨ PairIn e B x y) : Eqv e x y :=
   h.elim Or.inl fun h => Or.inr ⟨B, hB, h⟩

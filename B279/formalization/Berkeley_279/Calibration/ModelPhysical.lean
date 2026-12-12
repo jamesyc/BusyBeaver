@@ -5,7 +5,7 @@ public import Turing.Arithmetic.StateMorphism
 set_option maxRecDepth 4096
 
 namespace Berkeley_279.Machine.Model
-open Turing.Machine.Packed Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

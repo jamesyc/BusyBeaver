@@ -36,6 +36,7 @@ instance set_definable : (ℒₛₑₜ).LORDefinable where
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 @[simp] lemma set_no_func (k f : V) : ¬(ℒₛₑₜ).IsFunc k f := by
   change ¬(V ⊧/![k, f] (⊥ : ArithmeticSemisentence 2))
   simp

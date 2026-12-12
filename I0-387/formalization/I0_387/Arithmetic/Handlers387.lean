@@ -19,7 +19,7 @@ namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Closed)
 open I0_387.SourceControl (sourceStep)
 open I0_387.Source.CounterMacros (Glyph glyph alphabet)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open Turing.Search.CounterExpressions (modelTag)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

@@ -19,7 +19,7 @@ theorem literal_iff_source : Turing.PartialRun.Halts (Turing.Machine.Packed.step
   apply scheduler_halting_iff.trans
   apply (source_simulation Decoder.checked).halts_iff
   refine ⟨by decide,134,?_⟩
-  change schedulerFrame = (physical _ (Decoder.addr 0) 134).config
+  change schedulerFrame = physical _ (Decoder.addr 0) 134
   rw [Decoder.addr_zero]
   decide +kernel
 end I3_276.Search

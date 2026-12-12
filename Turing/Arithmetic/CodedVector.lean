@@ -57,7 +57,7 @@ theorem appendVector_assoc (a b c : M) :
     len (appendVector front back) = len front + len back := by
   induction front using adjoin_ISigma1.sigma1_succ_induction with
   | nil => simp
-  | adjoin first rest ih => simp [ih,add_assoc,add_left_comm,add_comm]
+  | adjoin first rest ih => simp [ih,add_left_comm,add_comm]
   | hP => definability
 
 /-- A pointwise map is specified by the graph of its action on one entry. -/

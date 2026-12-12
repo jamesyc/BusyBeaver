@@ -28,15 +28,9 @@ theorem consistent_iff_foundation :
   change ((⊥:SetTheorySentence):Proposition Language.set).univCl=⊥
   exact Semiformula.univCl_coe_sentence _
  rw [Consistent,FFL.Entailment.consistent_iff_unprovable_bot]
- constructor
- · intro hc hp
-   apply hc
-   apply Turing.SetTheory.Representation.NDSemantics.foundation_proof_to_source
-   simpa only [hb] using hp
- · intro hc hp
-   apply hc
-   simpa only [hb] using
-    Turing.SetTheory.Representation.NDSemantics.source_proof_to_foundation hp
+ change (¬ Provable .bot) ↔ _
+ rw [Turing.SetTheory.Representation.NDSemantics.zfDerivation_iff, hb]
+
 /-- Validity in every Foundation model yields a derivation in the membership calculus. -/
 theorem provable_of_valid_in_zf (p : Formula)
     (valid : ∀ (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
@@ -46,7 +40,7 @@ theorem provable_of_valid_in_zf (p : Formula)
   intro V _ _ _
   rw [models_iff_proposition]
   intro s
-  apply (Turing.Logic.Membership.Foundation.certificate_ofSource_eval p 0 ![] s).mpr
+  apply (Turing.Logic.Membership.Foundation.ofSource_semantics 0 ![] s p).mpr
   exact valid V _
 
 end Turing.Theory.ZF

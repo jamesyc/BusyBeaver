@@ -1,5 +1,6 @@
 module
-public import Turing.Search.Compiler.Paths
+public import Turing.Machine.Tape.ModelDefinability
+public import Turing.Compiler.Paths
 public import Turing.Store.FiniteList
 public import Turing.Search.Arithmetic.StoreCode
 public import Turing.RegisterMachine.Tape.Words
@@ -15,17 +16,12 @@ open Turing.Machine.Packed
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticMachine
-open Turing.ArithmeticMachine.Reference (registers cell)
+open Turing.Arithmetic.Machine
+open Turing.Arithmetic.Machine.Reference (registers cell)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem pushBit_definable (bit : Bool) : 𝚺ᴬ₁-Function₁ (pushBit (M := M) bit) :=
-  (show 𝚺ᴬ₁-Function₁ (pushBit (M := M) bit) via pushBitDef bit from
-    .mk fun v => by
-      rw [Matrix.fun_eq_vec_two v]
-      simpa only [Matrix.cons_val_zero,Matrix.cons_val_one,show Fin.succ (0 : Fin 1) = (1 : Fin 2) from rfl] using
-        pushBitDef_eval bit (v 0) (v 1)).to_definable
+open Turing.Machine.Tape.Model (pushBit_definable)
 
 private theorem packWord_definable₁ (path : List Bool) :
     𝚺ᴬ₁-Function₁ (packWord (M := M) path) := by

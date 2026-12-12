@@ -139,7 +139,7 @@ theorem quote_Jx {n : ℕ} (p : Semiformula ℒₒᵣ ℕ n) : ∀ ε : Semiterm
   | hexs p ih =>
     intro ε
     rw [Semiformula.quote_ex, J_exs (Semiformula.quote_isSemiformula p).isUFormula]
-    simp [Jx, ih, quote_tpl, quote_neg', un, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
+    simp [Jx, ih, quote_tpl, un, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
 
 end
 

@@ -142,6 +142,7 @@ theorem closed_eval [Nonempty V] (σ : SetTheorySentence) :
 def attach {n k : Nat} (head : Fin n → V) (tail : Fin k → V) : Fin (k + n) → V :=
   Fin.append head tail ∘ Fin.cast (Nat.add_comm k n)
 
+omit [SetStructure V] in
 theorem attach_cons {n k : Nat} (x : V) (head : Fin n → V) (tail : Fin k → V) :
     attach (Fin.cases x head) tail = Fin.cases x (attach head tail) := by
   change Fin.append (Fin.cons x head) tail ∘ _ = Fin.cons x (attach head tail)
@@ -150,6 +151,7 @@ theorem attach_cons {n k : Nat} (x : V) (head : Fin n → V) (tail : Fin k → V
   funext i
   cases i using Fin.cases <;> rfl
 
+omit [SetStructure V] in
 theorem attach_empty {k : Nat} (tail : Fin k → V) (head : Fin 0 → V) : attach head tail = tail := by
   unfold attach
   rw [Fin.append_left_nil _ _ rfl]
@@ -198,7 +200,7 @@ theorem toFormula_eval {n : Nat} (φ : Formula n) (v : Fin n → V) :
   | mem | eq | bot => rfl
   | imp p q hp hq =>
     simp only [toFormula, Formula.eval, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq, ← Semiformula.Evalb.eq_1, hp v, hq v]
+      LogicalConnective.Prop.arrow_eq, hp v, hq v]
   | ex p hp =>
     simp only [toFormula, Formula.eval, Semiformula.eval_ex, ← Semiformula.Evalb.eq_1, case_values, hp]
 

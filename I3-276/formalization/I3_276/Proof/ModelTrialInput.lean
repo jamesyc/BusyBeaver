@@ -9,8 +9,8 @@ namespace I3_276.Physical
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational
 open SearchProgram (contextWord)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
-open Turing.ArithmeticMachine.SourceWords
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

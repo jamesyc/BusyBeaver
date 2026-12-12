@@ -9,8 +9,8 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (CodedLines clear inc move whileDecrementing coded_increment coded_clear coded_move)
-open Turing.ArithmeticMachine.SourceWords
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

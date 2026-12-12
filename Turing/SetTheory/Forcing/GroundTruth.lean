@@ -36,6 +36,7 @@ def AtomicLanguage.translate (L : AtomicLanguage) : {n : Nat} → Formula n → 
 @[expose] def AtomicLanguage.Forces (L : AtomicLanguage) (Q order p : V) {n : Nat} (φ : Formula n) (v : Fin n → V) :=
   (L.translate φ).Evalb (Q :> order :> p :> v)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem atom_eval {n : Nat} (A : SetTheorySemisentence 5) (Q order p : V) (v : Fin n → V) (i j : Fin n) :
     ((Rew.embSubsts (atomSlots i j)) ▹ A).Evalb (Q :> order :> p :> v) ↔ A.Evalb ![Q,order,p,v i,v j] := by
   rw [Semiformula.Evalb.eq_1,Semiformula.eval_embSubsts]
@@ -55,6 +56,7 @@ private theorem ex_forces (L : AtomicLanguage) {n : Nat} (a : Formula (n+1)) (v 
   simp [AtomicLanguage.Forces,AtomicLanguage.translate,at_defines.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem forces_def (L : AtomicLanguage) {n : Nat} (φ : Formula n) (v : Fin n → V) (Q order : V) :
     ℒₛₑₜ-predicate[V] (fun p => L.Forces Q order p φ v) := by
   let args : Fin (n+3) → SetTheorySemiterm V 1 := &Q :> &order :> #0 :> fun i => &(v i)
@@ -70,6 +72,7 @@ theorem forces_def (L : AtomicLanguage) {n : Nat} (φ : Formula n) (v : Fin n �
   rw [env]
   rfl
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem witnesses_def (L : AtomicLanguage) {n : Nat} (φ : Formula (n+1)) (v : Fin n → V) (Q order : V) :
     ℒₛₑₜ-predicate[V] (fun p => ∃ x, L.Forces Q order p φ (x :> v)) := by
   let args : Fin ((n+1)+3) → SetTheorySemiterm V 2 := &Q :> &order :> #1 :> #0 :> fun i => &(v i)

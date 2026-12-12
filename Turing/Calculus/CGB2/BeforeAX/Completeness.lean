@@ -37,10 +37,10 @@ theorem enumStep_encode_cons (cmd : (Command Nat)) (cs : List (Command Nat)) (np
   cases cmd with
   | shift =>
     by_cases halt : m.t + m.h = 1 <;>
-      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, shiftMemory, axOutput, halt]
+      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, shiftMemory, halt]
   | mp x =>
     by_cases matchHyp : m.h = cI m.t (m.d + x) <;>
-      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, shiftMemory, axOutput, matchHyp]
+      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, matchHyp]
   | ax a x y =>
     by_cases extra : a = m.d + x <;>
       simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand_ax, axOutput, extra]
@@ -169,7 +169,7 @@ theorem enumeratorHalts_of_inconsistent (reset : Reset E)
       refine terminates_of_word_none resetWord (N + 2) afterAX ?_
       obtain ⟨out, hypothesis, _, proofRun⟩ := proofRuns (Cantor.pair afterAX.t afterAX.w)
       have haltEnd : runCommands nativeOperations E [.shift, .shift] ⟨0, Cantor.pair 1 out, 0, 0⟩ = none := by
-        simp [runCommands, stepCommand, shiftMemory, axOutput]
+        simp [runCommands, stepCommand, shiftMemory]
       have mainStops : runCommands nativeOperations E mainWord ⟨0, Cantor.pair afterAX.t afterAX.w, 0, 0⟩ = none := by
         have proofAndPush : RunsToOrHalts nativeOperations E (proofWord ++ reset.word)
             ⟨0, Cantor.pair afterAX.t afterAX.w, 0, 0⟩ ⟨0, Cantor.pair 1 out, 0, 0⟩ :=

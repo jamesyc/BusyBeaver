@@ -71,7 +71,7 @@ theorem run_trialHeader (s : Scheduler) :
       (by simp [Scheduler.store,Store.set,np,pl,fr,tmp,lv])
   have clean₁ : Scratch unpaired := by
     refine ⟨?_,?_,?_⟩ <;>
-      simp [unpaired,produceEffect,Scheduler.store,Store.set,goal,np,pl,fr,tmp,gues,lv,expected,tok,u]
+      simp [unpaired,produceEffect,Scheduler.store,Store.set,np,pl,fr,tmp,gues,lv,expected,tok,u]
   have setup : Executes (read goal) unpaired .normal loaded :=
     run_read (by simp) (by simp) unpaired clean₁.tokenEmpty clean₁.auxiliaryEmpty
   have clean₂ : Scratch loaded := by

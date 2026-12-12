@@ -56,13 +56,14 @@ theorem collapse_point_mem {x y : V}
   exact ⟨b, localCollapse.admissible b bIn, (ultrapower_value_eval X U b x).mpr
     ⟨codes, values, graph, bIn, (at_iff_mem_kpair _ _ _).mpr xPair, localCollapse⟩⟩
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem admissible_definable (X : V) : ℒₛₑₜ-predicate[V] (Admissible X) := by
   let args : Fin 2 → SetTheorySemiterm V 1 := ![&X, #0]
   refine ⟨(Rew.embSubsts args) ▹ Turing.Theory.I0.constructibleFunctionDef, fun v => ?_⟩
   rw [Semiformula.eval_embSubsts]
   have read : Semiterm.val v id ∘ args = ![X, v 0] := by
     simp [args, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
-  simp only [read, Admissible] <;> rfl
+  simp only [read, Admissible]
 
 instance : TransitiveClass (fun y : V => ∃ a, Admissible X a ∧ ValueAt X U a y) where
   mem := collapse_point_mem
@@ -75,6 +76,7 @@ variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 
+omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem constant_graph_eq (f g : Representative X) (x : V)
     (left : ∀ t ∈ X, At E f.graph.val t x) (right : ∀ t ∈ X, At E g.graph.val t x) : f = g := by
   apply Representative.ext_graph
@@ -90,9 +92,9 @@ private theorem constant_graph_eq (f g : Representative X) (x : V)
 theorem embedding_at_eval (x : ConstructiblePoint X) (y : V) :
     MapAt X U x.val y ↔ ValueAt X U (Representative.constant x).graph.val y := by
   have eligible (f : V) : constructibleFunctionDef.Eval (X :> fun _ : Fin 1 => f) Empty.elim ↔ Admissible X f := by
-    simp only [Admissible, Matrix.vec_single_eq_const] <;> rfl
+    simp only [Admissible, Matrix.vec_single_eq_const]
   have value (f : V) : ultrapowerValueDef.Eval (X :> U :> f :> fun _ : Fin 1 => y) Empty.elim ↔ ValueAt X U f y := by
-    simp only [ValueAt, Matrix.vec_single_eq_const] <;> rfl
+    simp only [ValueAt, Matrix.vec_single_eq_const]
   have reads (f t : V) : Turing.SetTheory.Graphs.atDef.Eval (f :> t :> fun _ : Fin 1 => x.val) Empty.elim ↔
       At E f t x.val :=
     (eval_three Turing.SetTheory.Graphs.atDef f t x.val).trans (at_defines.iff ![f, t, x.val])
@@ -187,7 +189,7 @@ theorem map_preserves_transitivity (filter : UltrafilterOn X U) (witnesses : Exi
   have interpretation {P : V → Prop} [TransitiveClass P] (x : Subtype P) :
       test.eval (· ∈ ·) ![x] ↔
       ∀ a b : Subtype P, b.val ∈ a.val ∧ a.val ∈ x.val → b.val ∈ x.val := by
-    simp only [test, Formula.eval_universal, Formula.eval_conjunction, Formula.eval] <;> rfl
+    simp only [test, Formula.eval_universal, Formula.eval_conjunction, Formula.eval]; rfl
   have source : test.eval (· ∈ ·) ![x] :=
     (interpretation x).mpr fun a b h => transitive.transitive a.val h.2 b.val h.1
   have reflected := (elementary test ![x]).mp source

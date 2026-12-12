@@ -3,7 +3,7 @@ public import Turing.Machine.Packed
 public import Turing.Encoding.Bits
 @[expose] public section
 
-namespace Turing.Engine
+namespace Turing.Machine.Tape.Encoding
 
 open Turing.Encoding.Bits
 
@@ -59,4 +59,4 @@ theorem reverseRegisters_reverse (vs : List Nat) :
   rw [List.reverse_reverse] at h
   rw [← h, List.reverse_reverse]
 
-end Turing.Engine
+end Turing.Machine.Tape.Encoding

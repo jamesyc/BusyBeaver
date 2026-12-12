@@ -25,8 +25,10 @@ def fal (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := ∀¹[π.d
 def exs (φ : Semiformula L₁ ξ (n + 1)) : Semiformula L₁ ξ n := ∃¹[π.domain.operator ![#0]] φ
 
 
+omit [L₁.Eq] in
 @[simp] lemma neg_fal (φ : Semiformula L₁ ξ (n + 1)) : ∼(π.fal φ) = π.exs (∼φ) := by simp [fal, exs]
 
+omit [L₁.Eq] in
 @[simp] lemma neg_exs (φ : Semiformula L₁ ξ (n + 1)) : ∼(π.exs φ) = π.fal (∼φ) := by simp [fal, exs]
 
 def varEqual : Semiterm L₂ ξ n → Semiformula L₁ ξ (n + 1)

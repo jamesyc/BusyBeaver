@@ -5,7 +5,7 @@ public import Turing.Arithmetic.CodedVector
 open Turing.Arithmetic.CodedVector (appendBlueprint appendVector appendVector_eval)
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.SourceWords
+namespace Turing.Arithmetic.Machine.SourceWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -102,4 +102,4 @@ theorem emitVector_tag (token tokens suffix : M) :
 theorem emitVector_tail (token tokens suffix : M) :
     tail (emitVector (token ∷ tokens) suffix) = emitVector tokens suffix := by simp
 
-end Turing.ArithmeticMachine.SourceWords
+end Turing.Arithmetic.Machine.SourceWords

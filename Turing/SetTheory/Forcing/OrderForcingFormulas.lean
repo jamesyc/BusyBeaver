@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Rank.RankOrderClosure
-public import Turing.SetTheory.ClassModel
+public import Turing.SetTheory.Square.FromClassModel
 
 open Turing.Logic.Membership
 @[expose] public section

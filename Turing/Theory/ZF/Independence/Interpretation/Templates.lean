@@ -63,6 +63,9 @@ def tmpl : Turing.Arithmetic.Interpretation.Interp ℒₛₑₜ where
 section Shapes
 variable {W : Type*} [SetStructure W]
 
+lemma mark_e {e : W} (he : ∀ y, y ∉ e) : W ⊧/![e] emptyF := by
+  simpa [emptyF] using he
+
 lemma tmpl_eq_eval (e x y : W) : W ⊧/![e, x, y] tmpl.eq ↔ (W ⊧/![e] emptyF →
     ∃ x' y', W ⊧/![x, x', e] prF ∧ W ⊧/![y, y', e] prF ∧ W ⊧/![x', y', e] (lay eqG)) := by
   simp [tmpl]
@@ -106,6 +109,7 @@ noncomputable def lp (x : W) : WFPart (Q he') :=
 /-- `x` lies in the three layers at `e`. -/
 def Good (x : W) : Prop := e ∈ x ∧ IsWF (Q.cls he' (cls (fun x y : W => x ∈ y) x))
 
+omit [Nonempty W] [GateHull (NQ (fun x y : W => x ∈ y))] in
 lemma cls_comp_snoc {k : ℕ} (b : Fin k → W) :
     (cls (fun x y : W => x ∈ y) ∘ Fin.snoc b e) = Fin.snoc (cls _ ∘ b) (cls _ e) := by
   funext i
@@ -142,6 +146,7 @@ lemma eval_lay2 {k : ℕ} (F : Semisentence ℒₛₑₜ k) (b : Fin k → W) (h
   rw [hE₂] at h₂
   exact h₁.trans h₂
 
+omit [SetStructure W] [Nonempty W] [GateHull (NQ (fun x y : W => x ∈ y))] in
 lemma snoc_one (x : W) : (Fin.snoc ![x] e : Fin 2 → W) = ![x, e] := by
   funext i; refine Fin.cases ?_ (Fin.cases ?_ fun j => j.elim0) i <;> rfl
 
@@ -166,9 +171,11 @@ lemma lp_surj (m : WFPart (Q he')) : ∃ x, Good he x ∧ lp he x = m := by
   obtain ⟨x, rfl⟩ := cls_surj (fun x y : W => x ∈ y) z
   exact ⟨x, ⟨(cls_mem (mem := fun x y : W => x ∈ y)).mp (by simpa [dQ] using hz), by simpa [dWF] using hq⟩, rfl⟩
 
+omit [SetStructure W] [Nonempty W] [GateHull (NQ (fun x y : W => x ∈ y))] in
 lemma snoc_two (x y : W) : (Fin.snoc ![x, y] e : Fin 3 → W) = ![x, y, e] := by
   funext i; refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ fun j => j.elim0)) i <;> rfl
 
+omit [SetStructure W] [Nonempty W] [GateHull (NQ (fun x y : W => x ∈ y))] in
 lemma snoc_three (x y z : W) : (Fin.snoc ![x, y, z] e : Fin 4 → W) = ![x, y, z, e] := by
   funext i
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ fun j => j.elim0))) i <;> rfl
@@ -273,7 +280,9 @@ end Numbers
 section Graphs
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma eqG_eval (a b : V) : V ⊧/![a, b] eqG ↔ a = b := by simp [eqG]
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma ltG_eval (a b : V) : V ⊧/![a, b] ltG ↔ a ∈ b := by simp [ltG]
 lemma oneG_eval (z : V) : V ⊧/![z] oneG ↔ z = (1 : V) := by
   simp [oneG, arithmeticFuncGraph, one_def', succ]
@@ -292,11 +301,7 @@ variable {e : W} (he : ∀ y, y ∉ e)
 
 local notation "he'" => nq_isEmpty (mem := fun x y : W => x ∈ y) he
 
-variable [Nonempty (WFPart (Q (nq_isEmpty (mem := fun x y : W => x ∈ y) he)))]
-  [(WFPart (Q (nq_isEmpty (mem := fun x y : W => x ∈ y) he)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-include he in
-lemma mark_e : W ⊧/![e] emptyF := by simpa [emptyF] using he
+variable [(WFPart (Q (nq_isEmpty (mem := fun x y : W => x ∈ y) he)))↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 lemma one_rep {y : W} (G : Semisentence ℒₛₑₜ 1) (P : WFPart (Q he') → Prop)
     (hG : ∀ a, (WFPart (Q he')) ⊧/![a] G ↔ P a) :
@@ -343,6 +348,7 @@ lemma three_reps {a b y : W} (G : Semisentence ℒₛₑₜ 3)
 
 local notation "Aω" => arithmeticTranslation.Model (WFPart (Q he'))
 
+omit [(WFPart (Q he'))↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 lemma model_eq_iff (u v : Aω) : u = v ↔ u.val = v.val :=
   ⟨fun h => h ▸ rfl, fun h => DirectTranslation.Model.ext h⟩
 

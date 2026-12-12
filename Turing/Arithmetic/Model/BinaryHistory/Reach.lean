@@ -14,6 +14,7 @@ public import Turing.Arithmetic.BetaTraces
 
 namespace Turing.Arithmetic.Model.BinaryHistory
 
+open Turing.Encoding.Bits (bits bits_nil bits_cons bits_mod_two bits_div_two bits_append bits_replicate_true bits_lt_pow2)
 open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.Machine.Binary.Terminal
 open Turing.Arithmetic.Model
@@ -259,37 +260,17 @@ end ReachAlgebra
 
 section BitHelpers
 
-theorem bitsToNat_trimFalse (xs : List Bool) : bitsToNat (trimFalse xs) = bitsToNat xs := by
+theorem bits_trimFalse (xs : List Bool) : bits (trimFalse xs) = bits xs := by
   induction xs with
   | nil => rfl
   | cons b bs ih =>
     unfold trimFalse
     split
     · next h =>
-      have hbs : bitsToNat bs = 0 := by rw [← ih, h]; rfl
-      cases b <;> simp [bitsToNat_cons, hbs]
+      have hbs : bits bs = 0 := by rw [← ih, h]; rfl
+      cases b <;> simp [bits_cons, hbs]
     · next rest h =>
-      simp [bitsToNat_cons, ← ih]
-
-theorem bitsToNat_append (xs ys : List Bool) :
-    bitsToNat (xs ++ ys) = bitsToNat xs + 2 ^ xs.length * bitsToNat ys := by
-  induction xs with
-  | nil => simp
-  | cons b bs ih =>
-    simp only [List.cons_append, bitsToNat_cons, List.length_cons, pow_succ, ih,
-      Nat.mul_add, Nat.add_assoc, Nat.mul_assoc]
-    rw [Nat.mul_left_comm 2 (2 ^ bs.length) (bitsToNat ys)]
-
-theorem bitsToNat_replicate_true (m : ℕ) :
-    bitsToNat (List.replicate m true) = 2 ^ m - 1 := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [List.replicate_succ, bitsToNat_cons, ih, pow_succ]
-    have hp : 1 ≤ 2 ^ m := Nat.one_le_pow m 2 (by decide)
-    rw [Nat.mul_sub_left_distrib, Nat.mul_one]
-    simp only [ite_true]
-    omega
+      simp [bits_cons, ← ih]
 
 end BitHelpers
 
@@ -298,7 +279,7 @@ namespace ArithBoot
 theorem zConfigToNat_trim {N : ℕ} (zc : ZConfig N) :
     zConfigToNat zc.trim = zConfigToNat zc := by
   dsimp only [zConfigToNat, ZConfig.trim, Zipper.trim]
-  rw [bitsToNat_trimFalse, bitsToNat_trimFalse]
+  rw [bits_trimFalse, bits_trimFalse]
 
 theorem zConfigToNat_of_toConfig_eq {N : ℕ} {z₁ z₂ : ZConfig N}
     (h : z₁.toConfig = z₂.toConfig) : zConfigToNat z₁ = zConfigToNat z₂ := by

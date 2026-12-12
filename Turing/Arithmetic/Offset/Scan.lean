@@ -13,7 +13,7 @@ public import Turing.Arithmetic.Offset.Window
 arithmetic induction on the consumed length, keeping the initial tape
 and the full length fixed throughout the induction. -/
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -153,4 +153,4 @@ theorem model_scan_left {table : Table format} {q : Nat} {read write : Bool}
   simpa only [path, modelRepeat_zero, Arithmetic.sub_zero, Arithmetic.sub_self] using
     trace_follows table n path defined advance n (le_refl n)
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

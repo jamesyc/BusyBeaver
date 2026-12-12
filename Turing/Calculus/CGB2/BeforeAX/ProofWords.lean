@@ -97,7 +97,7 @@ theorem axSetup (E : AxiomPrefix Nat) (a d h u : Nat) (hu : u ≤ d) :
   · have hne : (0 : Nat) ≠ cI 0 u := by unfold cI; omega
     have hadd : u + (d - u) = d := by omega
     refine ⟨[.mp u, .ax a (d - u) h], fun W => ?_⟩
-    refine RunsToOrHalts.cons (y := ⟨0, W, u, 0⟩) (by simp [stepCommand, shiftMemory, axOutput, hne]) ?_
+    refine RunsToOrHalts.cons (y := ⟨0, W, u, 0⟩) (by simp [stepCommand, hne]) ?_
     exact RunsToOrHalts.cons (by simp [stepCommand_ax, axOutput, extraStack, List.foldr_append, hadd]) (RunsToOrHalts.nil _)
 
 /-- A proof word works over every stack tail, leaving only a bounded stack extension. -/
@@ -179,7 +179,7 @@ theorem Compiles.mp (reset : Reset E) {a b : Nat}
   have hB := RunsToOrHalts.append hA run2
   have hC := RunsToOrHalts.append hB (popStack_ok k₂ W₂ (cI a b) W₁ a h₂ ext2)
   have hD : RunsToOrHalts nativeOperations E [.mp b] ⟨a, W₁, 0, cI a b⟩ ⟨b, Cantor.pair 0 W₁, b, 0⟩ :=
-    RunsToOrHalts.cons (by simp [stepCommand, shiftMemory, axOutput]) (RunsToOrHalts.nil _)
+    RunsToOrHalts.cons (by simp [stepCommand]) (RunsToOrHalts.nil _)
   have hE := RunsToOrHalts.append hC hD
   have hF := RunsToOrHalts.append hE (reset.runs b (Cantor.pair 0 W₁) b 0)
   exact RunsToOrHalts.append hF (tailOk_shift_step (tailOk_shift_step (RunsToOrHalts.nil _)))
@@ -214,7 +214,7 @@ theorem Compiles.gen (reset : Reset E) (d : Nat) {a : Nat}
     · have hne : (0 : Nat) ≠ cI 0 d := by unfold cI; omega
       simp only [wpre, ite_eq_right hd0]
       exact RunsToOrHalts.cons (y := ⟨0, Cantor.pair a W₁, d, 0⟩)
-        (by simp [stepCommand, shiftMemory, axOutput, hne]) hq
+        (by simp [stepCommand, hne]) hq
   exact RunsToOrHalts.append (RunsToOrHalts.append hA hpre) cleanup
 
 theorem compiles_axiom {formula : Nat} (member : formula ∈ E.entries) : Compiles E formula :=

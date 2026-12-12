@@ -4,7 +4,7 @@ public import I0_387.Arithmetic.At
 
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset I0_387Native.Physical
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387Native.Physical
 open Turing.RegisterMachine.Observable (Program Closed successors)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

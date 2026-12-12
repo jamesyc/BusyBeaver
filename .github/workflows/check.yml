@@ -82,7 +82,10 @@ jobs:
         with:
           project: '.'
       - name: Build the public library
-        run: lake build Turing
+        shell: bash
+        run: |
+          lake build Turing 2>&1 | tee "$RUNNER_TEMP/turing-build.log"
+          python3 .github/ci/check_library.py --build-log "$RUNNER_TEMP/turing-build.log"
 
   audits:
     needs: [package, public-library]

@@ -6,7 +6,7 @@ open Turing.Theory.ZF
 
 set_option warningAsError true in
 assert_not_imported Turing.Theory.I3.ZFC Turing.Theory.I3.NamedModels Turing.Theory.I3.Model
-  Turing.SetTheory.Axioms.Semantics Turing.SetTheory.ClassModel
+  Turing.SetTheory.Axioms.Semantics Turing.SetTheory.Square.FromClassModel
 
 open Turing.Logic.Membership
 open Turing.Theory.I3

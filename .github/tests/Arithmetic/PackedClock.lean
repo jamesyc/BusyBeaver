@@ -1,9 +1,9 @@
 module
 import Turing.Arithmetic.StandardReplay
 
-open Turing.ArithmeticMachine (haltsFromDef_nat)
+open Turing.Arithmetic.Machine (haltsFromDef_nat)
 
-open Turing.Machine.Packed Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Arithmetic.Machine
 
 private def start : Configuration := ⟨0, 4, 3⟩
 

@@ -32,6 +32,7 @@ open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
+omit [Countable V] in
 theorem orbit_trace_of_rank {γ κ : Ordinal V} {T X U graph code s : V}
     (w : Witness γ.val κ.val T X U graph) (inside : s ∈ X)
     (trace : CriticalOrbit γ.val κ.val code s) (sup : ⋃ˢ range s = γ.val)

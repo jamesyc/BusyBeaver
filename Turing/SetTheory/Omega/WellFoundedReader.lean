@@ -46,7 +46,7 @@ def reader : Turing.Arithmetic.Interpretation.Interp ℒₛₑₜ where
   add := pull omegaReader.add
   mul := pull omegaReader.mul
 
-variable {V : Type} [SetStructure V] [Nonempty V] [ZFWithoutFoundationWithTransitiveSupersets V]
+variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 
 noncomputable def emptyPoint : WFPart V :=
   ⟨(exists_wf_empty (M := V)).choose, (exists_wf_empty (M := V)).choose_spec.1⟩
@@ -60,7 +60,7 @@ theorem project_surjective : Function.Surjective (project (V := V)) := by
   intro y
   refine ⟨y.val, ?_⟩
   change (if h : IsWF y.val then (⟨y.val,h⟩ : WFPart V) else emptyPoint (V := V)) = y
-  exact (dif_pos y.property).trans (by cases y; rfl)
+  exact (dite_eq_left y.property).trans (by cases y; rfl)
 
 private theorem normalForm_eval (y x : V) :
     normalForm.Eval ![y,x] Empty.elim ↔ y = (project x).val := by

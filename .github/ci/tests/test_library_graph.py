@@ -3,11 +3,28 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from check_consumers import lake_jobs
 from check_library import caller_import_errors
-from library_graph import closure, graph, import_entries, imports
+from library_graph import build_times, component_report, closure, graph, import_entries, imports
 
 
 class ImportScanner(unittest.TestCase):
+    def test_job_count_includes_cached_work_without_calling_it_a_build(self):
+        self.assertEqual(lake_jobs(["✔ [2/5] Built Turing.A (3s)", "⚠ [3/5] Replayed Turing.B",
+                                    "✔ [4/5] Built Consumer (1s)", "Build completed successfully (5 jobs)."]),
+                         (5, 2, 1))
+        self.assertEqual(lake_jobs(["Build completed successfully (5 jobs)."]), (5, 0, 0))
+
+    def test_component_timings_exclude_cache_and_count_shared_imports_once(self):
+        times = build_times(["✔ [1/4] Built Turing.A (900ms)", "✔ [2/4] Built Turing.B (2.1s)",
+                             "⚠ [3/4] Replayed Turing.C (3s)", "✔ [4/4] Built Foundation.F (5s)"])
+        self.assertEqual(times, {"Turing.A": .9, "Turing.B": 2.1})
+        edges = {"Turing.A": {"Foundation.F"}, "Turing.B": {"Turing.A"},
+                 "Turing.C": {"Turing.B", "Turing.A"}, "Turing.D": {"Turing.C"}}
+        report = component_report(edges, times, ["Turing.C"])
+        self.assertIn("`Turing.C` | 3 | 1 | Foundation | 2 | 3.00s", report)
+        self.assertIn("| 0 | —", component_report(edges, {}, ["Turing.A"]))
+
     def test_imports_share_lines_and_stop_at_the_first_declaration(self):
         self.assertEqual(imports("module import Std import Lean\n"), ["Std", "Lean"])
         self.assertEqual(imports("module\nimport Std /- notes -/ public meta import Lean"), ["Std", "Lean"])

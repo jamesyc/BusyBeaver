@@ -33,6 +33,7 @@ def TaggedRelation {labels n : Nat} (R : Fin labels → V → Prop) (p : V) : Pr
   ∃ tag : Fin labels, kpair.π₁ p = relationTag tag.val ∧
     (R tag (kpair.π₂ p) ∨ kpair.π₂ p = tupleCode (fun _ : Fin n => relationTag tag.val))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem exists_fin_definable {m : Nat} (R : Fin m → V → Prop)
     (each : ∀ i, ℒₛₑₜ-predicate (R i)) : ℒₛₑₜ-predicate (fun x => ∃ i, R i x) := by
   induction m with

@@ -4,6 +4,26 @@ public import Turing.Machine.Packed
 
 namespace Turing.Machine.Packed
 
+/-- Require exactly two active rows per working state, with no bits above
+them. This checks numerical canonicality. Use `ofTransitions_sourceIdentity`
+to additionally relate a packed numeral to a particular source table. -/
+def Machine.ofCanonicalLiteral (format : RowFormat) (workingStates bits : Nat)
+    (canonical : (Table.mk (format := format) bits).Canonical (2 * workingStates)) :
+    {m : Machine format // m.table.Canonical (2 * m.workingStates)} :=
+  ⟨Machine.ofLiteral format workingStates bits, canonical⟩
+
+/-- The number of nonzero high bits is unbounded, so report their exact value. -/
+structure LiteralOverflow where
+  activeRows : Nat
+  excess : Nat
+  deriving DecidableEq, Repr
+
+def Machine.checkLiteral (format : RowFormat) (workingStates bits : Nat) :
+    Except LiteralOverflow {m : Machine format // m.table.Canonical (2 * m.workingStates)} :=
+  if h : (Table.mk (format := format) bits).Canonical (2 * workingStates) then
+    .ok (Machine.ofCanonicalLiteral format workingStates bits h)
+  else .error ⟨2 * workingStates, bits / format.radix ^ (2 * workingStates)⟩
+
 /-- Rows in literal table order, grouped by control state. -/
 def transitionRows (states : List (Row × Row)) : List Row :=
   states.flatMap fun (z, o) => [z, o]

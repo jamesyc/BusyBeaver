@@ -1,7 +1,7 @@
 module
 import Turing.Logic.NameMap
 
-assert_not_imported Foundation Turing.SetTheory.ClassModel Turing.Logic.SetScope
+assert_not_imported Foundation Turing.SetTheory.Square.FromClassModel Turing.Logic.SetScope
 
 open Turing.Logic.Membership
 open Turing.Logic.FirstOrder.Expanded

@@ -1,5 +1,5 @@
 module
-public import Turing.Search.Compiler.Program
+public import Turing.Compiler.Program
 @[expose] public section
 namespace Turing.Equational.SearchProgram
 open Turing.Compiler

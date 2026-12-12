@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.ClassModel
+public import Turing.SetTheory.Square.FromClassModel
 public import Turing.SetTheory.Classes.ModelLocalEvaluation
 public import Turing.Encoding.Pairing.Cantor
 

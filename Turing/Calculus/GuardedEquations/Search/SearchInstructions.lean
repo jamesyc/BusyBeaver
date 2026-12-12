@@ -113,7 +113,7 @@ theorem run_literalToken (token : Token) (s : (Store Nat Reg)) (clean : Scratch 
     funext i
     by_cases a : i = expected <;> by_cases f : i = fr <;> by_cases g : i = gues <;>
       simp [literalEffect,scanMatch,rawFields,consumeField,retag,middle,raised,Store.set,
-        a,f,g,fr,expected,gues,clean.expectedEmpty,markedIf_and,decide_eq_true_eq]
+        a,f,g,fr,expected,gues,clean.expectedEmpty,markedIf_and]
     all_goals
       by_cases equal : token.arity+1 = (Turing.Encoding.Pairing.Cantor.unpair (s fr)).1 ∧
           token.tag = (Turing.Encoding.Pairing.Cantor.unpair (Turing.Encoding.Pairing.Cantor.unpair (s fr)).2).1 <;>

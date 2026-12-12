@@ -38,7 +38,7 @@ theorem reads_filter_arithmetic (marker : A) (default : C.Representative) :
     change (markedTemplate 2 (UncheckedSetFormula.mem 1 0)).Evalb (marker :> ![x,y]) ↔
       readValue C D x < readValue C D y
     rw [markedTemplate_eval C D _ scope _ marker default,UncheckedSetFormula.holds_mem C.mem 2 1 0 _ _ (by decide) (by decide)]
-    simp [naturalLevels] <;> rfl
+    simp [naturalLevels]; rfl
   · intro x
     have scope : UncheckedSetFormula.Scoped 1 (UncheckedSetFormula.numeral 0 0) := UncheckedSetFormula.scope_numeral _ (by decide)
     change (markedTemplate 1 (UncheckedSetFormula.numeral 0 0)).Evalb (marker :> ![x]) ↔ readValue C D x = 0

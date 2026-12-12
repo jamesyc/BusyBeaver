@@ -83,6 +83,7 @@ def dWF : Description 0 := ⟨isWFF, “x y. x ∈ y”, “x y. x = y”⟩
 section Meaning
 variable {W : Type*} [SetStructure W] [Nonempty W]
 
+omit [Nonempty W] in
 lemma sem_dNQ : Semantics dNQ ![] (cls (fun x y : W => x ∈ y)) where
   surj y := let ⟨x, hx⟩ := cls_surj _ y; ⟨x, by simp [dNQ], hx⟩
   mem x y _ _ := by simp [dNQ]; rfl
@@ -120,7 +121,7 @@ end Meaning
 
 /-! ## Transport of pointed hulls -/
 
-variable {W : Type} [SetStructure W] [Nonempty W]
+variable {W : Type} [SetStructure W]
 local notation "N" => NQ (fun x y : W => x ∈ y)
 local notation "q" => cls (fun x y : W => x ∈ y)
 

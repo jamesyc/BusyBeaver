@@ -24,7 +24,7 @@ def compositionGraph {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
  .mkSigma (Rew.bind (L := ℒₒᵣ) (ξ₁ := Fin (m+1)) ![] (#·) ▹ compositionFree φ ψ) (by
   apply Bounding.Hierarchy.rew
   apply Bounding.Hierarchy.exsClosure
-  simp [compositionFree,freeGraph_sigma])
+  simp [freeGraph_sigma])
 
 variable {M : Type*} [ORingStructure M]
 
@@ -37,6 +37,7 @@ lemma compositionGraph_eval {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem compositionGraph_total {m n} (φ : 𝚺ᴬ₁.Semisentence (n+1))
  (ψ : Fin n → 𝚺ᴬ₁.Semisentence (m+1))
  (hφ : DefinesTotalFunctionIn (M := M) φ) (hψ : ∀ i, DefinesTotalFunctionIn (M := M) (ψ i)) :

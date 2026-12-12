@@ -2,7 +2,7 @@ module
 public import Turing.Search.Arithmetic.SourceCantor
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.SourceWords
+namespace Turing.Arithmetic.Machine.SourceWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -77,4 +77,4 @@ theorem cons_standard (a t w : Nat) :
   unfold tail
   definability
 
-end Turing.ArithmeticMachine.SourceWords
+end Turing.Arithmetic.Machine.SourceWords

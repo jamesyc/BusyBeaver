@@ -16,6 +16,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 variable {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
 local notation "f" => j.toEmbedding
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem bounded_exists {d : V} {R : W → Prop} {P : V → Prop}
     (read : ∀ v, R (f v) ↔ P v) : (∃ v ∈ f d, R v) ↔ ∃ v ∈ d, P v := by
   constructor

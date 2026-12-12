@@ -87,18 +87,21 @@ private theorem chosenSentence_eval (chosen : Semiformula.Operator FilterLanguag
   rw [Matrix.fun_eq_vec_one values]
   rfl
 
+omit [Nonempty A] in
 private theorem equalitySentence_eval (values : Fin 2 → A) :
     (Semiformula.Operator.Eq.eq (L := FilterLanguage)).sentence.Evalb values ↔ values 0 = values 1 :=
   Tarski.Structure.eq_iff_eq
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem supportedDifferenceFor_eval (chosen : Semiformula.Operator FilterLanguage 1)
     (a b : Constant) :
     A↓[FilterLanguage] ⊧ supportedDifferenceFor chosen a b ↔
       selectedBy chosen (support (M) ((M).inf ((M).constant a) ((M).neg ((M).constant b)))) := by
-  simp [supportedDifferenceFor,models_iff,chosenSentence_eval,Semiformula.Operator.val,Semiformula.eval_rew,
-    Function.comp_def,Matrix.comp_vecCons',Empty.eq_elim,Matrix.empty_eq,Matrix.constant_eq_singleton,
+  simp [supportedDifferenceFor,models_iff,chosenSentence_eval,Semiformula.Operator.val,
+    Function.comp_def,Matrix.constant_eq_singleton,
     embedTerm_eval,support,topTerm,MeredithLaws.top,MeredithLaws.sup,Manifest.meet,Algebra.eval,Algebra.inf]
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 private theorem supportedDifference_at (chosen : Semiformula.Operator FilterLanguage 1) (a b : Constant) (v : Fin 0 → A) :
     (supportedDifferenceFor chosen a b).Evalb v ↔
       selectedBy chosen (support (M) ((M).inf ((M).constant a) ((M).neg ((M).constant b)))) := by
@@ -121,7 +124,7 @@ theorem filterSentenceFor_eval (chosen : Semiformula.Operator FilterLanguage 1) 
       (selectedBy chosen (support (M) ((M).inf ((M).constant left) ((M).neg ((M).constant right)))) ∨
        selectedBy chosen (support (M) ((M).inf ((M).constant right) ((M).neg ((M).constant left))))) := by
     simp [filterSentenceFor,models_iff,chosenSentence_eval,zeroOp,unitOp,meetOp,complementOp,inclusionOp,
-      equalitySentence_eval,Semiformula.eval_rew,Semiformula.eval_rel',Semiterm.val_rew,Semiterm.Operator.operator,Semiformula.Operator.operator,
+      equalitySentence_eval,Semiformula.eval_rew,Semiterm.val_rew,Semiterm.Operator.operator,Semiformula.Operator.operator,
       Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.empty_eq,Matrix.constant_eq_singleton,
       Semiterm.fn,symbol_value,embedTerm_eval,Manifest.meet,MeredithLaws.Le,MeredithLaws.bottom,MeredithLaws.top,
       MeredithLaws.sup,topTerm,Algebra.eval,Algebra.inf,algebraOf,support,supportedDifference_at]
@@ -135,6 +138,7 @@ theorem filterSentenceFor_eval (chosen : Semiformula.Operator FilterLanguage 1) 
     exact ⟨fun _ h => F.subunit h,F.unit_mem,F.zero_not_mem,
       fun _ _ => F.filter_up,fun _ _ => F.filter_inf,F.decide_piece,hit⟩
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem supportedDifference_eval (a b : Constant) :
     A↓[FilterLanguage] ⊧ supportedDifference a b ↔
       chosenOf A (support (M) ((M).inf ((M).constant a) ((M).neg ((M).constant b)))) :=

@@ -5,6 +5,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 module
 
 public import Turing.Arithmetic.BetaTraces
+public import Turing.Arithmetic.Model.PA.Tuples
 public import Turing.RegisterMachine.Basic
 
 /-! Internal register states, steps, and traces in a first-order PA model. -/
@@ -27,29 +28,6 @@ structure ArithRMState (A : Type*) (R P : ℕ) where
 def ArithRMState.ofNat (A : Type*) [L_arith.Structure A] {R P : Nat}
     (s : Turing.RegisterMachine.State (Fin R) (Fin P)) : ArithRMState A R P :=
   ⟨s.pc, fun r => ofNatA A (s.regs r)⟩
-
-/-- Pack a finite tuple `Fin n → A` into a single element of `A` using right-nested `cPairA`. -/
-noncomputable def packFinA (A : Type*) [L_arith.Structure A] : {n : ℕ} → (Fin n → A) → A
-  | 0, _ => zeroA A
-  | _ + 1, f => cPairA A (f 0) (packFinA A (fun i => f i.succ))
-
-/-- Unpack a finite tuple `Fin n → A` from a single element of `A` using `cFstA`/`cSndA`. -/
-noncomputable def unpackFinA (A : Type*) [L_arith.Structure A] : (n : ℕ) → A → Fin n → A
-  | 0, _ => Fin.elim0
-  | n + 1, z => Fin.cons (cFstA A z) (unpackFinA A n (cSndA A z))
-
-theorem pa_unpackFin_packFin {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) :
-    ∀ {n : ℕ} (f : Fin n → A), unpackFinA A n (packFinA A f) = f := by
-  intro n f
-  induction n with
-  | zero => funext i; exact Fin.elim0 i
-  | succ n ih =>
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [unpackFinA, packFinA, cFstA, pa_cUnpair_cPair hPA]
-    · simp only [unpackFinA, packFinA, Fin.cons_succ, cSndA]
-      rw [(Prod.ext_iff.mp (pa_cUnpair_cPair hPA (f 0) (packFinA A fun k => f k.succ))).2]
-      exact congrFun (ih (fun k => f k.succ)) j
 
 /-- Encode an `ArithRMState A R P` into a single element of `A` via `cPairA pc (packFinA regs)`. -/
 noncomputable def encodeRMStateA (A : Type*) [L_arith.Structure A] {R P : ℕ}

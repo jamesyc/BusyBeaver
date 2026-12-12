@@ -25,11 +25,11 @@ theorem binderLayer_formula (laws : GuardedArithmeticModel E G base) (inhabited 
   let N := (laws.squareContext inhabited)
   have decode := arithmeticOn_definable (E := E) (G := G) (unaryInputDef (if universal then 6 else 7)).val
     (scope := n+1) (omega := w+1) (arg := ![i+1,0]) (by omega)
-    (by intro j; fin_cases j <;> simp <;> omega)
+    (by intro j; fin_cases j <;> simp; omega)
   have decoded : N.square.Definable (n+1) _ := decode
   have update := arithmeticOn_definable (E := E) (G := G) pushInputDef.val
     (scope := n+3) (omega := w+3) (arg := ![0,1,e+3]) (by omega)
-    (by intro j; fin_cases j <;> simp <;> omega)
+    (by intro j; fin_cases j <;> simp; omega)
   have encoded : N.square.Definable (n+3) _ := update
   have row := N.familyTruth_definable (n := n+3) (i := f+3) (j := 2) (k := 0)
     (by omega) (by omega) (by omega)

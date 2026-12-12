@@ -27,6 +27,7 @@ def directedSentence : SetTheorySentence :=
   “∀ T a, (∀ x ∈ T, ∃ y ∈ T, x ∈ y ∧ x ⊆ y) → a ∈ T →
     ∃ B, a ∈ B ∧ B ⊆ T ∧ ∀ p ∈ B, ∀ q ∈ B, ∃ h ∈ B, p ∈ h ∧ q ∈ h”
 
+omit [V↓[ℒₛₑₜ] ⊧* 𝗭] in
 theorem models_iff_directed : V↓[ℒₛₑₜ] ⊧ directedSentence ↔ DirectedChoice V := by
   simp [directedSentence, models_iff, DirectedChoice, subset_def]
 

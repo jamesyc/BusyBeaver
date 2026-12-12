@@ -7,7 +7,7 @@ updates precisely one logical register. The representation has nine active
 registers and uses the literal machine's fixed physical permutation. -/
 @[expose] public section
 namespace I0_387Native.Physical
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset I0_387.Physical
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387.Physical
 open Turing.RegisterMachine.Observable (Instr)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

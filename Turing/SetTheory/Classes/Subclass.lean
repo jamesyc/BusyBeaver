@@ -16,10 +16,6 @@ def subclassEmbedding (included : ∀ ⦃x⦄, P x → Q x) : MembershipEndEmbed
   mem_image y x := ⟨fun h => ⟨⟨y.val, TransitiveClass.mem x.property h⟩, h, Subtype.ext rfl⟩,
     fun ⟨_, h, eq⟩ => eq.symm ▸ h⟩
 
-variable [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-variable [Nonempty (Subtype Q)] [(Subtype Q)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
 /-- Subset preservation at a carrier asks exactly that each subset in the
 larger class already belongs to the smaller one. -/
 theorem subclass_preservesSubsets_iff (included : ∀ ⦃x⦄, P x → Q x) (c : Subtype P) :

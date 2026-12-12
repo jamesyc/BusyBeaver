@@ -123,4 +123,19 @@ theorem UnaryLayout.first_bit (layout : UnaryLayout) (pc : List Bool) {width : N
 def UnaryLayout.values (layout : UnaryLayout) (rs : Nat → α) (extra : α) (i : Nat) : α :=
   if i = layout.count then extra else rs i
 
+variable {Address : Type v}
+
+/-- The symbolic contracts common to the literal and interpreted decoders. -/
+def Site (frame : Address → Nat → Registers → WordConfig) (width : Nat)
+    (edge : WordConfig → WordConfig → Prop) (stop : WordConfig → Prop)
+    (pc : Address) : Instruction Nat Address → Prop
+  | .inc r dst =>
+    edge (frame pc width «variables») (frame dst (width+1) (Store.set «variables» r [.bit true,.rep r]))
+  | .decNZ r z nz =>
+    let empty := Store.set «variables» r []
+    edge (frame pc width empty) (frame z width empty) ∧
+    edge (frame pc width (Store.set «variables» r [.bit true,.rep r])) (frame nz (width+1) «variables»)
+  | .jmp dst => edge (frame pc width «variables») (frame dst width «variables»)
+  | .halt => stop (frame pc width «variables»)
+
 end Turing.RegisterMachine.DecoderFrame

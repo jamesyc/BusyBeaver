@@ -13,6 +13,7 @@ def memberOutputOne (φ : 𝚺ᴬ₁.Semisentence 3) : 𝚺ᴬ₁.Semisentence 2
  “x n. !φ 1 x n”
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 lemma memberOutputOne_eval (φ : 𝚺ᴬ₁.Semisentence 3) (x n : M) :
  (memberOutputOne φ).val.Evalb ![x,n] ↔ φ.val.Evalb ![1,x,n] := by
  simp [memberOutputOne,Semiformula.eval_rew,Function.comp_def,Empty.eq_elim,

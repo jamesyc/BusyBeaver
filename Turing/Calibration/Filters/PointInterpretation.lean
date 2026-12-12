@@ -47,23 +47,27 @@ variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq Fil
 
 local notation "M" => algebraOf A
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem chosenTerm_eval {n : Nat} (t : Term (Fin n)) (v : Fin n → A) :
     (chosenTerm t).sentence.Evalb v ↔ chosenOf A ((M).eval v t) := by
   change Tarski.Structure.rel (L := FilterLanguage) RelationSymbol.chosen _ ↔ _
-  simp [chosenOf,embedTerm_eval,Matrix.constant_eq_singleton,Function.comp_def]
+  simp [chosenOf,embedTerm_eval,Matrix.constant_eq_singleton]
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem representedOp_eval (r a b : A) :
     representedOp.sentence.Evalb ![r,a,b] ↔ chosenOf A (witness (M) r a b) := by
   simpa [representedOp,witnessTerm,Manifest.meet,Algebra.eval,Algebra.inf,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_succ,witness] using
       chosenTerm_eval (witnessTerm (.var 0) (.var 1) (.var 2)) ![r,a,b]
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem membershipOp_eval (a b : A) :
     membershipOp.sentence.Evalb ![a,b] ↔ chosenOf A (witness (M) ((M).constant .E) a b) := by
   simpa only [membershipOp,witnessTerm,Manifest.meet,Algebra.eval,Algebra.inf,
     Matrix.cons_val_zero,Matrix.cons_val_one,witness] using
       chosenTerm_eval (witnessTerm (.const .E) (.var 0) (.var 1)) ![a,b]
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem agreementOp_eval (a b : A) :
     agreementOp.sentence.Evalb ![a,b] ↔ chosenOf A (support (M) ((M).inf a b)) := by
   simpa only [agreementOp,supportTerm,topTerm,Manifest.meet,Algebra.eval,Algebra.inf,MeredithLaws.top,
@@ -73,8 +77,8 @@ theorem agreementOp_eval (a b : A) :
 theorem localFunctionOp_eval (a : A) :
     localFunctionOp.sentence.Evalb ![a] ↔ Functional (M) a ∧ chosenOf A (support (M) a) := by
   simp [localFunctionOp,inclusionOp,meetOp,unitOp,Semiterm.fn,symbol_value,embedTerm_eval,
-    Semiformula.eval_rew,Semiterm.val_rew,Semiterm.Operator.operator,Semiformula.Operator.operator,
-    Semiformula.Operator.Eq.sentence_eq,Semiformula.eval_rel',Tarski.Structure.eq_iff_eq,
+    Semiterm.val_rew,Semiformula.Operator.operator,
+    Semiformula.Operator.Eq.sentence_eq,
     Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.empty_eq,Matrix.constant_eq_singleton,
     chosenTerm_eval,Functional,support,supportTerm,topTerm,Manifest.meet,
     MeredithLaws.Le,MeredithLaws.top,MeredithLaws.sup,Algebra.eval,Algebra.inf,algebraOf]
@@ -88,7 +92,7 @@ theorem namedPointOp_eval (a : A) :
         (chosenOf A (witness (M) diagonal x y) ↔
           chosenOf A (support (M) ((M).inf x a)) ∧ chosenOf A (support (M) ((M).inf y a))) := by
   simp [namedPointOp,localFunctionOp_eval,representedOp_eval,agreementOp_eval,Semiformula.eval_rew,
-    Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.empty_eq,Matrix.constant_eq_singleton,
+    Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.constant_eq_singleton,
     -and_imp,-exists_and_left,-exists_and_right]
 
 end Meaning

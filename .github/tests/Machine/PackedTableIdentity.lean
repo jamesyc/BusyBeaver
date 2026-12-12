@@ -14,3 +14,12 @@ example : clean.SourceIdentity [(⟨0, false, false⟩, ⟨0, false, false⟩)] 
 
 example : RowFormat.packRows .standard [⟨0, false, false⟩, ⟨512, false, false⟩] =
     .error ⟨1, 512, 512⟩ := rfl
+
+example : (Machine.checkLiteral .standard 1 (2^22 - 1)).isOk := by decide
+example : (Machine.checkLiteral .standard 0 0).isOk := by decide
+
+private def overflow? {α : Type} : Except LiteralOverflow α → Option LiteralOverflow
+  | .error e => some e
+  | .ok _ => none
+
+example : overflow? (Machine.checkLiteral .standard 1 (3 * 2^22)) = some ⟨2, 3⟩ := by decide

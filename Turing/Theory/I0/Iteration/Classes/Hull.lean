@@ -323,6 +323,7 @@ theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : Turin
 private def distinguishingFormula : Formula 2 :=
   .ex ((.mem 0 1 : Formula 3).conjunction ((.mem 0 2 : Formula 3).negation))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem distinguishing_eval {D : V} (a b : Domain E D) :
     distinguishingFormula.eval (domainMem D) ![a, b] ↔ ∃ x ∈ D, x ∈ a.val ∧ x ∉ b.val := by
   change (∃ x : Domain E D, ((.mem 0 1 : Formula 3).conjunction ((.mem 0 2 : Formula 3).negation)).eval

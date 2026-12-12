@@ -45,7 +45,7 @@ theorem outer_full_poset_subset (height : Ordinal V) (closed : Turing.SetTheory.
   have same : e.toEmbedding conditions = value (posets (posets schedule)) i := by
     rw [(stage_columns_at (dom.symm ▸ iIn)).1]
     change e.toEmbedding (kpair.π₁ (kpair.π₁ row)) = kpair.π₁ (kpair.π₁ (value schedule i))
-    rw [e.map_pi1,e.map_pi1] <;> rfl
+    rw [e.map_pi1,e.map_pi1]; rfl
   obtain ⟨pair,_,pairEq⟩ := (e.mem_image_iff (coordinate p i) conditions).mp (same.symm ▸ entry)
   have nameEq : e.toEmbedding (kpair.π₂ pair) = x := by
     rw [e.map_pi2,← pairEq]

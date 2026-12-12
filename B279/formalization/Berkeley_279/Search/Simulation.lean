@@ -3,6 +3,7 @@ The AX branch now executes the exact Berkeley literal prefix before the inherite
 -/
 module
 public import Berkeley_279.Search.EmitterSimulation
+import Mathlib.Tactic.Set
 open Turing.Encoding.Pairing
 
 @[expose] public section

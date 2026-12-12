@@ -11,9 +11,10 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem eval_mem {D : V} (a b : StagePoint D) :
     (“a b. a ∈ b” : SetTheorySemisentence 2).Evalb ![a,b] ↔ a.val ∈ b.val := by
-  simp [← Semiformula.Evalb.eq_1]
+  simp
   rfl
 
 private def updateFormula (remove : Bool) : SetTheorySemisentence 3 :=

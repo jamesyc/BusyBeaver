@@ -39,16 +39,7 @@ theorem verifySiteNames_eq (pc : List Char) (instr : Turing.RegisterMachine.Inst
   cases instr <;> simp [verifySite, Turing.RegisterMachine.Instruction.map]
 
 /-- Instruction interface shared by the literal-tape and arithmetic-model interpretations. -/
-def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig → Prop)
-    (pc : String) : Instruction → Prop
-  | .inc r dst =>
-    edge (frame pc 55 variables) (frame dst 56 (Turing.Store.set variables r [.bit true,.rep r]))
-  | .decNZ r z nz =>
-    let empty := Turing.Store.set variables r []
-    edge (frame pc 55 empty) (frame z 55 empty) ∧
-    edge (frame pc 55 (Turing.Store.set variables r [.bit true,.rep r])) (frame nz 56 variables)
-  | .jmp dst => edge (frame pc 55 variables) (frame dst 55 variables)
-  | .halt => stop (frame pc 55 variables)
+abbrev SiteSemantics := Turing.RegisterMachine.DecoderFrame.Site frame 55
 
 abbrev TracedSite := SiteSemantics Trace (fun c => checkStop c = true)
 abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) (c.decode v))
@@ -58,19 +49,19 @@ abbrev FirstSite := SiteSemantics FirstTrace (fun c => checkStop c = true)
 theorem verifySite_first {pc instr} (ok : verifySite pc instr = true) : FirstSite pc instr := by
   cases instr <;> simp only [verifySite, verifySiteNames, Turing.RegisterMachine.Instruction.map, id_eq] at ok
   case inc r dst =>
-    simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .inc) ok
   case decNZ r z nz =>
     obtain ⟨zero,pos⟩ := Bool.and_eq_true_iff.mp (Header.decCheck_eq .. ▸ ok)
     constructor
-    · simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    · simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .zero) zero
-    · simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    · simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.reg_sound (m := .pos) pos
   case jmp dst =>
-    simpa only [FirstSite,SiteSemantics,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
+    simpa only [FirstSite,SiteSemantics,Turing.RegisterMachine.DecoderFrame.Site,RegisterCore.input,RegisterCore.output,RegisterCore.growth,
       Nat.reduceAdd,frameNames_eq,String.ofList_toList] using Header.jump_sound ok variables
-  case halt => simpa only [FirstSite, SiteSemantics, frameNames_eq, String.ofList_toList] using ok
+  case halt => simpa only [FirstSite, SiteSemantics, Turing.RegisterMachine.DecoderFrame.Site, frameNames_eq, String.ofList_toList] using ok
 
 theorem verifySite_trace {pc instr} (ok : verifySite pc instr = true) : TracedSite pc instr := by
   have h := verifySite_first ok

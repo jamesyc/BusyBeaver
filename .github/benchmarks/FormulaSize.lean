@@ -45,7 +45,7 @@ def sample (n : Nat) (grouped : Bool) : Formula :=
   let states := List.finRange n
   let table : Transition (Fin n) := fun q read => some ⟨read, .right, q⟩
   let build := if grouped then groupedBinaryStep else binaryStep
-  build states Fin.valEmbedding table ⟨0, 1, 2⟩ ⟨3, 4, 5⟩ 6
+  build states Fin.val table ⟨0, 1, 2⟩ ⟨3, 4, 5⟩ 6
 
 public def main (args : List String) : IO Unit := do
   let [mode, count] := args | throw <| IO.userError "expected rows|grouped and a state count"

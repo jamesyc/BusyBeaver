@@ -278,6 +278,7 @@ lemma exists_plus (x D : V) (hD : ∀ w ∈ x, ∃ s ∈ D, IsSingletonOf s w) :
     · exact Or.inr (Or.inl h.2)
     · exact Or.inr (Or.inr hvx)
 
+omit he in
 omit [Nonempty V] in
 /-- A literal power object: it contains every subset of `X` that exists. -/
 lemma exists_powerset (X : V) : ∃ P : V, ∀ u, u ⊆ X → u ∈ P := by

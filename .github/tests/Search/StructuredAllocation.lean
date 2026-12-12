@@ -1,5 +1,5 @@
 module
-import Turing.Search.Compiler.Allocation
+import Turing.Compiler.Allocation
 
 open Turing (Store)
 

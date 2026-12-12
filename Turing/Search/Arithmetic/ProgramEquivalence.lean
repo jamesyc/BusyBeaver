@@ -1,6 +1,6 @@
 module
 public import Turing.Search.Arithmetic.ProgramRuns
-public import Turing.Search.Compiler.Factorization
+public import Turing.Compiler.Factorization
 
 open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
@@ -86,7 +86,7 @@ theorem code_sequence {p p' q q' : (Program (Fin count))}
     funext a b
     exact propext (exists_congr fun mid => and_congr (left ..) (right ..))
   unfold CodeEquivalent at left right
-  simp only [Program.Runs,loop,left,right]
+  simp only [Program.Runs,left,right]
 
 theorem code_associate {p q r : (Program (Fin count))} (hp : p.closed) (hq : q.closed) (hr : r.closed) :
     CodeEquivalent M (.seq (.seq p q) r) (.seq p (.seq q r)) := by
@@ -120,7 +120,7 @@ theorem code_nop_right {p : (Program (Fin count))} (closed : p.closed) : CodeEqu
     exact ⟨fun ⟨mid,run,same⟩ => same.symm ▸ run,fun run => ⟨t,run,rfl⟩⟩
   | halt => simp [nop,Program.Runs,Op.Runs,Op.effect]
   | escape n | repeatAt n =>
-    simp only [nop,Program.Runs,Op.Runs,Op.effect,reduceCtorEq, false_and,or_false,false_or,
+    simp only [nop,Program.Runs,Op.Runs,Op.effect,reduceCtorEq, false_and,or_false,
       and_false,exists_false]
     refine ⟨False.elim,fun run => ?_⟩
     have cases' := run.closed_flow closed

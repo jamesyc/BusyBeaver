@@ -65,7 +65,7 @@ theorem mapNames_substitute (p : Formula X) (f : X → Y) (args : Nat → Argume
     | zero => rfl
     | succ i => exact Argument.mapNames_rename _ _ _
   induction p generalizing args <;>
-    simp only [Formula.mapNames,Formula.substitute,Argument.mapNames_substitute,liftMap , *]
+    simp only [Formula.mapNames,Formula.substitute,Argument.mapNames_substitute, *]
 
 theorem mapNames_membership (p : Turing.Logic.Membership.Formula) (f : X → Y) :
     (Formula.membership p).mapNames f = Formula.membership p := by

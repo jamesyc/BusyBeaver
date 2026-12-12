@@ -1,7 +1,7 @@
 module
 @[expose] public section
 
-namespace Turing.Logic.FirstOrder
+namespace Turing.Arithmetic.Syntax
 
 inductive ArithTerm where
  | zero | one
@@ -81,4 +81,4 @@ def SigmaFormula.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] [LT V] :
  | .forallLt b p,s=>∀x,x<b.value s→p.value (fun | 0 => x | n + 1 => s n)
 
 
-end Turing.Logic.FirstOrder
+end Turing.Arithmetic.Syntax

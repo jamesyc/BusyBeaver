@@ -95,3 +95,40 @@ def closure(edges, roots):
         result.add(name)
         pending.extend(edges.get(name, ()))
     return result
+
+
+def build_times(lines):
+    """Lake's per-module wall times. A cache replay is not a timed build."""
+    times = {}
+    pattern = re.compile(r"\] Built (Turing\.\S+) \(([\d.]+)(ms|s)\)")
+    for line in lines:
+        if match := pattern.search(line):
+            name, value, unit = match.groups()
+            times[name] = float(value) / (1000 if unit == "ms" else 1)
+    return times
+
+
+def component_report(edges, times, roots):
+    """Measure source closures and the observed part of each build."""
+    reverse = {name: set() for name in edges}
+    for name, deps in edges.items():
+        for dep in deps & edges.keys():
+            reverse[dep].add(name)
+    rows = ["### Turing component imports", "",
+            "Module | Components | Other dependents | External roots | Timed builds | Sum of times",
+            "--- | ---: | ---: | --- | ---: | ---:"]
+    for root in roots:
+        if root not in edges:
+            raise ValueError(f"Unknown component {root}")
+        reachable = closure(edges, [root])
+        components = reachable & edges.keys()
+        dependents = len(closure(reverse, [root])) - 1
+        external = sorted({m.partition('.')[0] for m in reachable - components})
+        measured = components & times.keys()
+        duration = f"{sum(times[m] for m in measured):.2f}s" if measured else "—"
+        rows.append(f"`{root}` | {len(components)} | {dependents} | {', '.join(external) or '—'} "
+                    f"| {len(measured)} | {duration}")
+    rows += ["", "Counts include the imported component. External roots come from explicit imports. "
+             "Times sum Lake's reported module durations in each closure. Parallel jobs overlap, "
+             "and reused artifacts have no timing.", ""]
+    return "\n".join(rows)

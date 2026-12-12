@@ -27,8 +27,8 @@ theorem arithmeticTemplate_eval {n : Nat} (p : UncheckedSetFormula) (bound : Tur
       (naturalLevels C D env default) (C.asPoint default) := by
   simp only [arithmeticTemplate,Semiformula.eval_exsItr,LogicalConnective.HomClass.map_and,eval_vector_conj,
     Semiformula.eval_substs,Semiterm.val,Function.comp_def,Matrix.comp_vecCons',
-    Matrix.appeendr_addNat,Matrix.appeendr_addCast,Matrix.constant_eq_singleton,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.empty_eq]
+    Matrix.appeendr_addNat,Matrix.appeendr_addCast,
+    Matrix.empty_eq]
   change (∃ v : Fin n → A, (∀ i, readsName.Evalb ![env i,v i]) ∧ (namedMembership n (p n)).Evalb v) ↔ _
   constructor
   · rintro ⟨v,reads,hasProperty⟩

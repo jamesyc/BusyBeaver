@@ -74,7 +74,7 @@ theorem Witness.inner_evaluation_agrees {A vals h : V}
       let t : Point := ⟨u,class_mem v.property uv⟩
       obtain ⟨b,hb,edge,atT⟩ := (evaluated.1.equation a v readV t).mp uv
       obtain ⟨q,r,atB,atR,below⟩ := (w.correspondence_membership closed clock pairs onto start each b a).mp edge
-      have rp := w.correspondence_unique closed clock pairs onto start each atR atC
+      have rp := w.correspondence_unique closed clock pairs onto each atR atC
       subst r
       have qa := down p hp q atB.node below
       obtain ⟨s,_,atS⟩ := exists_of_mem_function collapse.function q qa

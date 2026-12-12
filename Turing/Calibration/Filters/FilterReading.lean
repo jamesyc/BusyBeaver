@@ -37,12 +37,14 @@ section Meaning
 variable {A : Type} [Tarski.Structure FilterLanguage A] [Tarski.Structure.Eq FilterLanguage A]
 variable (C : FilterModel A)
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 private theorem operator_app {n k : Nat} (form : Semiformula.Operator FilterLanguage k)
     (terms : Fin k → ClosedSemiterm FilterLanguage n) (env : Fin n → A) :
     (form.operator terms).Evalb env ↔ form.sentence.Evalb (fun i => (terms i).valb env) := by
-  simp [Semiformula.Operator.operator,Semiformula.eval_rew,Semiterm.val_rew,
+  simp [Semiformula.Operator.operator,Semiformula.eval_rew,
     Semiterm.valb,Function.comp_def,Empty.eq_elim]
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 private theorem pair_of_values {n : Nat} (left right : ClosedSemiterm FilterLanguage n)
     (env : Fin n → A) {x y : A} (hx : left.valb env = x) (hy : right.valb env = y) :
     (fun i => (![left,right] i).valb env) = ![x,y] := by

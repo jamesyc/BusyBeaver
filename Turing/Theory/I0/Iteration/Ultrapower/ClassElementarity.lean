@@ -54,7 +54,7 @@ private theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetT
         change R ∈ ({Semiformula.Operator.Mem.mem} : Set (Semiformula.Operator ℒₛₑₜ 2)) at h
         have same : R = Semiformula.Operator.Mem.mem := Set.mem_singleton_iff.mp h
         subst R
-        simp only [Tarski.Structure.Mem.mem] <;> rfl
+        simp only [Tarski.Structure.Mem.mem]; rfl
       initial := by
         intro R h x y inside
         change R ∈ ({Semiformula.Operator.Mem.mem} : Set (Semiformula.Operator ℒₛₑₜ 2)) at h
@@ -151,6 +151,7 @@ theorem Witness.classMap_function {f A B : ConstructiblePoint X} (w : Witness he
     (function : f ∈ B ^ A) : w.classMap f ∈ w.classMap B ^ w.classMap A :=
   (SetTheoryMap.relation w.classMap_elementary Turing.SetTheory.Graphs.functionGraph_defines ![f, B, A]).mp function
 
+omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem Witness.classMap_subset {a b : ConstructiblePoint X} (w : Witness height κ W X U graph)
     (included : a ⊆ b) : w.classMap a ⊆ w.classMap b := by
   have defined : Defined (fun v : Fin 2 → ConstructiblePoint X => v 0 ⊆ v 1) isSubsetOf :=

@@ -240,7 +240,7 @@ theorem zippedTupleGraph_spec (A B : V) :
       range (zippedTupleGraph A B) = tupleUniverse (A ×ˢ B) := by
   let S := tupleUniverse (A ×ˢ B)
   have empty : (∅ : V) ∈ S := by
-    exact (mem_tupleUniverse (A ×ˢ B) ∅).mpr ⟨seq_empty, by simp [zero_def], by simp⟩
+    exact (mem_tupleUniverse (A ×ˢ B) ∅).mpr ⟨seq_empty, by simp, by simp⟩
   have computes (a b : V) (ha : a ∈ tupleUniverse A) (hb : b ∈ tupleUniverse B) (eq : lh a = lh b) :
       zipValue (⟨a, b⟩ₖ : V) ∈ S ∧ Zips a b (zipValue ⟨a, b⟩ₖ) := by
     obtain ⟨aSeq, finite, boundsA⟩ := (mem_tupleUniverse A a).mp ha

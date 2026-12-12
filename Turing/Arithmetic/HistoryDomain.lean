@@ -9,7 +9,7 @@ open Turing
 
 namespace Turing.Logic.FirstOrder.Expanded.OmegaDomain
 
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

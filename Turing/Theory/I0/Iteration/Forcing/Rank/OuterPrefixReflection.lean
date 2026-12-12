@@ -83,6 +83,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.bounded_prefix_carrier_choice
       have fits : d < (e.map_ordinal h.val h.ordinal).toOrdinal := (e.mem_iff _ _).mpr δh
       exact smaller d fits)
 
+omit [Countable V] in
 /-- The checked ground carrier covers the sets of the prefix extension.
 It is a subset of the new successor carrier. -/
 private theorem prefix_choice_from_carrier {C : V} (height : Ordinal V)

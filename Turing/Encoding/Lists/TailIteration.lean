@@ -18,7 +18,7 @@ noncomputable def tailIterationConstruction : PR.Construction M tailIterationBlu
  zero := fun v => v 0
  succ := fun _ _ z => modelListTail z
  zero_defined := .mk (by intro v; simp [tailIterationBlueprint])
- succ_defined := .mk (by intro v; simp [tailIterationBlueprint,Semiformula.eval_rew,Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',Matrix.empty_eq,ruleTail_defined.iff])
+ succ_defined := .mk (by intro v; simp [tailIterationBlueprint,Semiformula.eval_rew,Function.comp_def,Empty.eq_elim,Matrix.comp_vecCons',ruleTail_defined.iff])
 noncomputable def modelTailIter (k n : M) : M := tailIterationConstruction.result ![n] k
 def tailIterationGraph : 𝚺ᴬ₁.Semisentence 3 := tailIterationBlueprint.resultDef
 lemma tailIterationGraph_defined : 𝚺ᴬ₁.DefinedFunction₂ (modelTailIter (M:=M)) tailIterationGraph := .mk (by

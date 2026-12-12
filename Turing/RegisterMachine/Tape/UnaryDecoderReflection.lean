@@ -10,6 +10,7 @@ public import Turing.RegisterMachine.Tape.UnaryDecoderArithmetic
 @[expose] public section
 namespace Turing.RegisterMachine.UnaryDecoder
 
+open Turing.Encoding.Bits (bits bits_nil bits_cons bits_mod_two bits_div_two bits_append bits_replicate_true bits_lt_pow2)
 open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.Machine.Binary.Terminal
 open Turing.RegisterMachine Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
@@ -61,14 +62,6 @@ private theorem twRun1_atGate_wl' {N : ℕ} (M : TM N) (f : ℕ)
     wl' = [] := by
   simpa [atGate] using (Turing.Machine.ListWindow.run1_stop (transition := transition M) hrun)
 
-omit [L_arith.Structure A] hPA in
-private theorem bitsToNat_lt_pow2 (xs : List Bool) : bitsToNat xs < 2 ^ xs.length := by
-  induction xs with
-  | nil => simp
-  | cons b bs ih =>
-    simp only [bitsToNat_cons, List.length_cons, pow_succ]
-    cases b <;> simp <;> omega
-
 private theorem pa_pow2_ne_zero (x : A) : pow2A A x ≠ zeroA A := by
   intro hz
   have hpos := pa_pow2_pos hPA x
@@ -77,19 +70,19 @@ private theorem pa_pow2_ne_zero (x : A) : pow2A A x ≠ zeroA A := by
 
 private theorem listCodeA_inj_same_len {xs ys : List Bool} (hlen : xs.length = ys.length)
     {t₁ t₂ : A} (heq : listCodeA A xs t₁ = listCodeA A ys t₂) :
-    bitsToNat xs = bitsToNat ys ∧ t₁ = t₂ := by
+    bits xs = bits ys ∧ t₁ = t₂ := by
   unfold listCodeA at heq
   rw [← hlen] at heq
   have hne := pa_pow2_ne_zero hPA (ofNatA A xs.length)
-  have hlt1 : ltA A (ofNatA A (bitsToNat xs)) (pow2A A (ofNatA A xs.length)) := by
-    rw [pa_pow2_ofNat hPA]; exact (pa_ofNat_lt_iff hPA).mpr (bitsToNat_lt_pow2 xs)
-  have hlt2 : ltA A (ofNatA A (bitsToNat ys)) (pow2A A (ofNatA A xs.length)) := by
+  have hlt1 : ltA A (ofNatA A (bits xs)) (pow2A A (ofNatA A xs.length)) := by
+    rw [pa_pow2_ofNat hPA]; exact (pa_ofNat_lt_iff hPA).mpr (bits_lt_pow2 xs)
+  have hlt2 : ltA A (ofNatA A (bits ys)) (pow2A A (ofNatA A xs.length)) := by
     rw [pa_pow2_ofNat hPA]
-    exact (pa_ofNat_lt_iff hPA).mpr (by rw [hlen]; exact bitsToNat_lt_pow2 ys)
-  have heq1 : addA A (mulA A (pow2A A (ofNatA A xs.length)) t₁) (ofNatA A (bitsToNat xs)) =
-      addA A (mulA A (pow2A A (ofNatA A xs.length)) t₂) (ofNatA A (bitsToNat ys)) := by
-    rw [pa_add_comm hPA _ (ofNatA A (bitsToNat xs)),
-      pa_add_comm hPA _ (ofNatA A (bitsToNat ys))]
+    exact (pa_ofNat_lt_iff hPA).mpr (by rw [hlen]; exact bits_lt_pow2 ys)
+  have heq1 : addA A (mulA A (pow2A A (ofNatA A xs.length)) t₁) (ofNatA A (bits xs)) =
+      addA A (mulA A (pow2A A (ofNatA A xs.length)) t₂) (ofNatA A (bits ys)) := by
+    rw [pa_add_comm hPA _ (ofNatA A (bits xs)),
+      pa_add_comm hPA _ (ofNatA A (bits ys))]
     exact heq
   have hdiv1 := pa_div_eq_of_eq_mul_add hPA hne (rfl : addA A (mulA A _ t₁) _ = _) hlt1
   have hdiv2 := pa_div_eq_of_eq_mul_add hPA hne heq1 hlt2
@@ -527,7 +520,7 @@ theorem arith_rmHalts_of_haltsFrom {N R P : ℕ} (M : TM N) (hw : LeftShiftArith
         (DefinableFun2.const (ofNatA A (hw.root.val + 1)))
         (DefinableFun2.app2 (pa_definableFun2_cPair hPA)
           (DefinableFun2.app2 DefinableFun2.add
-            (DefinableFun2.const (ofNatA A (bitsToNat (treeWinL hw.winWidth (sitePath pc)))))
+            (DefinableFun2.const (ofNatA A (bits (treeWinL hw.winWidth (sitePath pc)))))
             (DefinableFun2.app2 DefinableFun2.mul
               (DefinableFun2.const (pow2A A (ofNatA A (treeWinL hw.winWidth (sitePath pc)).length)))
               (DefinableFun2.app2 (pa_definableFun2_onesCode hPA)

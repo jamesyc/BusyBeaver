@@ -1,8 +1,8 @@
 module
 import Turing.Arithmetic.PackedHalting
 
-open Turing.ArithmeticMachine (haltsDef)
-open Turing.ArithmeticMachine.InternalClock (PackedHistory history_iff_arithmetic)
+open Turing.Arithmetic.Machine (haltsDef)
+open Turing.Arithmetic.Machine.InternalClock (PackedHistory history_iff_arithmetic)
 open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
 open Turing.Machine.Packed (Machine)
 

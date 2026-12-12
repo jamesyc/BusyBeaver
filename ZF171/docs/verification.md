@@ -6,12 +6,18 @@ The four-root Solution states and proves `ZF171.halts_iff_refutation`, `ZF171.no
 
 ## Native Turing migration
 
-Lean 4.36.0 checked the nonhalting proof, PA equivalence, omega interpretation
-and independence calibration in targeted builds. Selected axiom checks matched
-the reference. In a fresh export the statement adapter and register tree
-compiled, and the Lean printer reproduced the digest for all 2,626 decoder sites.
-The full build, 29-declaration audit and Comparator replay remain pending for
-this revision.
+Lean 4.36.0 completed `bash scripts/check.sh --full`. The default build
+completed 3,762 jobs, the packed conversion check passed, and all 29 axiom
+records matched the reference. The native Lean printer reproduced the
+independent graph digest for all 2,626 decoder sites. In a separate fresh
+export, the statement adapter and register tree also compiled and reproduced
+the decoder digest.
+
+On Linux, Lean 4.36.0 Comparator matched all four statements and accepted the
+Solution with the default Lean kernel inside Bubblewrap. Comparator consumed
+the bundled exporter output from the locally built Challenge and Solution.
+The Solution export SHA-256 was
+`7861bc728337a0cbddd5eb8401d543beeb5c4996fbef011ede79f61a5fb9d376`.
 
 ## Previous revision
 

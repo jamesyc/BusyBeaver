@@ -28,6 +28,7 @@ open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
+omit [Countable V] in
 /-- In a ground where every subset of the carrier is constructible,
 adjoin the actual restriction of the witness needed for inverse reflection.
 The smaller class is then literally the class of that witness. -/

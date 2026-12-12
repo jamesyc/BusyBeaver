@@ -52,6 +52,7 @@ theorem function_defines : Defined (fun v : Fin 3 → V => v 0 ∈ v 2 ^ v 1) fu
 variable {S : V} {T : W}
 local notation "PtV" => Domain (fun x y : V => x ∈ y) S
 local notation "PtW" => Domain (fun x y : W => x ∈ y) T
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem elementarity_bounded (sTrans : IsTransitive S) (tTrans : IsTransitive T) (L : PtV → PtW)
     (elementary : ∀ {n : Nat} (φ : Formula n) (v : Fin n → PtV), φ.eval (domainMem S) v ↔ φ.eval (domainMem T) (L ∘ v)) {n : Nat} (φ : SetTheorySemisentence n) (bd : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → PtV) :
     φ.Evalb (Subtype.val ∘ v) ↔ φ.Evalb (Subtype.val ∘ L ∘ v) := by

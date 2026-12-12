@@ -1,8 +1,8 @@
 module
-import Turing.Search.Compiler.PrefixTree.Properties
+import Turing.Compiler.PrefixTree.Properties
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Search.Compiler.SelectorTree
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Compiler.SelectorTree
 
 open Turing.Compiler.Source
 

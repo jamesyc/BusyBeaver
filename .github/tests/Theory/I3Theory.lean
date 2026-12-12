@@ -4,7 +4,7 @@ import Turing.Theory.I3.NamedModels
 open Turing.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.ClassModel
+assert_not_imported Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.Square.FromClassModel
 
 open Turing.Logic.FirstOrder Turing.Theory.I3
 

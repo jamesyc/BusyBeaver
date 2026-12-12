@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 
 open Turing.Calculus.RelationEquations
 open Turing.Calibration (FilterLanguage FunctionSymbol)
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

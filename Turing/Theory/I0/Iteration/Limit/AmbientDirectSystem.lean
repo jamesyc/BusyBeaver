@@ -32,7 +32,7 @@ theorem CarrierSystem.agrees_with_run {S maps p trace m : V} (system : CarrierSy
   obtain ⟨second, secondRun⟩ := system.run rIn
   have atM : znth second m = y := by
     simpa only [r, kpair.π₁_kpair, kpair.π₂_kpair] using secondRun.at_start (time_in_pairs rIn)
-  exact ⟨m, time, later, by simp [r], trace, second, run, secondRun, atM.symm⟩
+  exact ⟨m, time, later, by simp, trace, second, run, secondRun, atM.symm⟩
 
 section Iteration
 

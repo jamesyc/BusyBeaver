@@ -68,7 +68,7 @@ instance step_defined : 𝚺ᴬ₁-Function₂ (step (V := V)) via stepGraph := 
   by_cases t0 : v 1 % 4 = 0
   · simp [stepGraph,step,h0,h1,t0,left,right]
   by_cases t1 : v 1 % 4 = 1
-  · simp [stepGraph,step,h0,h1,t0,t1,left,right]
+  · simp [stepGraph,step,h0,h1,t1,left,right]
   by_cases t2 : v 1 % 4 = 2 <;>
     simp [stepGraph,step,h0,h1,t0,t1,t2,left,right]
 
@@ -141,8 +141,8 @@ theorem recode_imp {a b : V} (nonzero : a ≠ 0 ∨ b ≠ 0) :
     obtain ⟨ha,hb⟩ := (imp_zero_iff a b).mp h
     exact nonzero.elim (fun h => h ha) (fun h => h hb)
   have bounds := imp_children_lt nonzero
-  rw [recode,TableRecursion.result_eq,step,if_neg h0,if_neg (imp_ne_one a b)]
-  rw [show imp a b % 4 = 0 by simp [imp],if_pos rfl]
+  rw [recode,TableRecursion.result_eq,step,ite_eq_right h0,ite_eq_right (imp_ne_one a b)]
+  rw [show imp a b % 4 = 0 by simp [imp],ite_eq_left rfl]
   have l : left (imp a b) = a := by simpa [imp] using left_tag a b 0 (by simp)
   have r : right (imp a b) = b := by simpa [imp] using right_tag a b 0 (by simp)
   rw [l,r,TableRecursion.table_lookup step_defined bounds.1,
@@ -156,9 +156,9 @@ theorem recode_mem {a b : V} (nonzero : a ≠ 0 ∨ b ≠ 0) :
     have zero : imp a b = 0 := by simpa [mem,imp] using eq
     obtain ⟨ha,hb⟩ := (imp_zero_iff a b).mp zero
     exact nonzero.elim (fun h => h ha) (fun h => h hb)
-  rw [recode,TableRecursion.result_eq,step,if_neg h0,if_neg h1]
+  rw [recode,TableRecursion.result_eq,step,ite_eq_right h0,ite_eq_right h1]
   have tag : mem a b % 4 = 1 := by simp [mem]
-  rw [tag,if_neg (by simp),if_pos rfl]
+  rw [tag,ite_eq_right (by simp),ite_eq_left rfl]
   rw [show left (mem a b) = a from left_tag a b 1 (by simp),
     show right (mem a b) = b from right_tag a b 1 (by simp)]
 
@@ -173,8 +173,8 @@ theorem recode_mem {a b : V} (nonzero : a ≠ 0 ∨ b ≠ 0) :
     simp at tagged
   have below : a < all x a :=
     (cantor_left_le a x).trans_lt (lt_of_le_of_lt (le_four_mul _) (by simp [all]))
-  rw [recode,TableRecursion.result_eq,step,if_neg h0,if_neg h1,tag]
-  rw [if_neg (by simp),if_neg (by simp),if_pos rfl]
+  rw [recode,TableRecursion.result_eq,step,ite_eq_right h0,ite_eq_right h1,tag]
+  rw [ite_eq_right (by simp),ite_eq_right (by simp),ite_eq_left rfl]
   rw [show left (all x a) = a from left_tag a x 2 Exponential.two_lt_four,
     show right (all x a) = x from right_tag a x 2 Exponential.two_lt_four,
     TableRecursion.table_lookup step_defined below]
@@ -188,8 +188,8 @@ theorem recode_mem {a b : V} (nonzero : a ≠ 0 ∨ b ≠ 0) :
     have tagged := congrArg (fun n : V => n % 4) eq
     rw [tag] at tagged
     norm_num at tagged
-  rw [recode,TableRecursion.result_eq,step,if_neg h0,if_neg h1,tag]
-  rw [if_neg (by norm_num),if_neg (by norm_num),if_neg (by norm_num)]
+  rw [recode,TableRecursion.result_eq,step,ite_eq_right h0,ite_eq_right h1,tag]
+  rw [ite_eq_right (by norm_num),ite_eq_right (by norm_num),ite_eq_right (by norm_num)]
   rw [show left (eqc a b) = a from left_tag a b 3 Exponential.three_lt_four,
     show right (eqc a b) = b from right_tag a b 3 Exponential.three_lt_four]
 

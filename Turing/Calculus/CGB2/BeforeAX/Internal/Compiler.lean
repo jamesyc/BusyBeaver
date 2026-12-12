@@ -283,7 +283,7 @@ theorem halting_word (reset : Reset E)
     apply reset.runs
     apply outcome_shift hPA
     apply tail_none_stop hPA
-    simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, shiftMemory, axOutput, pa_zero_add hPA]
+    simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, pa_zero_add hPA]
   obtain ⟨word, run⟩ := compile haltTail
   refine ⟨reset.push word, fun m => ?_⟩
   obtain ⟨out, h, _, next⟩ := run (pairC A m.t m.w)

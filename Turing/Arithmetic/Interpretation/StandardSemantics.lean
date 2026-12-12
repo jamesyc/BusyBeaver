@@ -26,6 +26,7 @@ structure Reads {W A : Type*} [Tarski.Structure Target W] [ORingStructure A] (e 
 variable {ι}
 variable {W A : Type*} [Tarski.Structure Target W] [ORingStructure A] {e : W} {pr : W → A}
 
+omit [ORingStructure A] in
 private theorem represents_total (all : ∀ x, W ⊧/![e, x] ι.dom) (y : W) (a : A) :
     Represents (ι := ι) (e := e) (pr ∘ Subtype.val) y a ↔ pr y = a :=
   ⟨by rintro ⟨x, rfl, hx⟩; exact hx,

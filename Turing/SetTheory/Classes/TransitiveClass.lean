@@ -1,6 +1,6 @@
 module
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
-public import Foundation.FirstOrder.SetTheory.Ordinal
+public import Turing.SetTheory.Classes.MembershipClosed
 public import Turing.FirstOrder.MembershipFragment
 
 public section
@@ -14,14 +14,13 @@ class TransitiveClass {V : Type} [SetStructure V] (P : V → Prop) : Prop where
   mem {a b : V} : P a → b ∈ a → P b
   defined : ℒₛₑₜ-predicate[V] P
 
+instance {V : Type} [SetStructure V] {P : V → Prop} [TransitiveClass P] : MembershipClosed P :=
+  ⟨TransitiveClass.mem⟩
+
 namespace TransitiveClass
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V]
 variable {P : V → Prop} [TransitiveClass P]
-
-/-- The induced membership structure on a definable transitive class. -/
-instance (priority := low) (Q : V → Prop) [TransitiveClass Q] : SetStructure (Subtype Q) where
-  mem y x := x.val ∈ y.val
 
 open Turing.FirstOrder.MembershipFragment (Formula)
 
@@ -69,6 +68,8 @@ theorem relativize_eval {n : Nat} (φ : Formula n) (v : Fin n → Subtype P) :
     · rintro ⟨x, eval⟩
       exact ⟨x.val, (guard_eval 0 _).mpr x.property, prepend x ▸ (ih (Fin.cases x v)).mpr eval⟩
 
+variable [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+
 class ContainsOmega (P : V → Prop) : Prop where
   omega_mem : P (ω : V)
 
@@ -76,12 +77,14 @@ section Basic
 
 variable [Nonempty (Subtype P)]
 
+omit [Nonempty (Subtype P)] in
 theorem val_eq_empty (a : Subtype P) (empty : ∀ z : Subtype P, z ∉ a) : a.val = (∅ : V) := by
   apply mem_ext_iff.mpr
   intro z
   exact ⟨fun member => (empty ⟨z, TransitiveClass.mem a.property member⟩ member).elim,
     fun member => (not_mem_empty member).elim⟩
 
+omit [Nonempty (Subtype P)] in
 theorem val_eq_succ (a b : Subtype P)
     (successor : ∀ z : Subtype P, z ∈ b ↔ z = a ∨ z ∈ a) :
     b.val = SetTheory.succ a.val := by
@@ -142,10 +145,7 @@ theorem omega_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (hasOmega : P (ω
 
 variable [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-omit [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
-theorem subset_iff (a b : Subtype P) : a ⊆ b ↔ a.val ⊆ b.val :=
-  ⟨fun h x hx => h ⟨x, TransitiveClass.mem a.property hx⟩ hx, fun h x hx => h x.val hx⟩
-
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 /-- Internal power sets contain exactly the ambient subsets that belong
 to the class. -/
 theorem power_mem_iff (a : Subtype P) (x : V) :
@@ -158,6 +158,7 @@ theorem power_mem_iff (a : Subtype P) (x : V) :
     let y : Subtype P := ⟨x, known⟩
     exact mem_power_iff.mpr ((subset_iff y a).mpr subset)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem power_transitive (a : Subtype P) (transitive : IsTransitive a.val) :
     IsTransitive (℘ a).val := by
   constructor
@@ -166,16 +167,7 @@ theorem power_transitive (a : Subtype P) (transitive : IsTransitive a.val) :
   exact (power_mem_iff a z).mpr
     ⟨transitive.transitive z (sub z hz), TransitiveClass.mem known hz⟩
 
-theorem transitive_iff (a : Subtype P) : IsTransitive a ↔ IsTransitive a.val := by
-  constructor
-  · intro h
-    constructor
-    intro z hz w hw
-    let x : Subtype P := ⟨z, TransitiveClass.mem a.property hz⟩
-    let y : Subtype P := ⟨w, TransitiveClass.mem x.property hw⟩
-    exact h.transitive x hz y hw
-  · exact fun h => ⟨fun z hz w hw => h.transitive z.val hz w.val hw⟩
-
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem ordinal_iff (a : Subtype P) : IsOrdinal a ↔ IsOrdinal a.val := by
   rw [isOrdinal_iff, isOrdinal_iff, transitive_iff]
   refine and_congr Iff.rfl ⟨?_, ?_⟩

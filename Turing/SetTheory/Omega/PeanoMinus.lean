@@ -10,6 +10,7 @@ open scoped FFL.FirstOrder.Arithmetic
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "A" => arithmeticTranslation.Model V
 attribute [local irreducible] add mul
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem model_eq {x y : A} (h : x.val = y.val) : x = y := DirectTranslation.Model.ext h
 private theorem omega_zero_le' (a : V) (ha : a ∈ (ω : V)) : (0 : V) = a ∨ 0 ∈ a := by
  rcases omega_lt_trichotomy 0 a zero_mem_ω ha with h | h | h
@@ -63,7 +64,7 @@ instance omega_models_peanoMinus : A↓[ℒₒᵣ] ⊧* Arithmetic.PeanoMinusSet
    · exact Or.inl (model_eq (by simpa using h))
    · exact Or.inr ((lt_iff_mem _ _).mpr (by simpa using h))
  | zeroLtOne =>
-   simpa [models_iff] using (show (0 : A) < 1 from (lt_iff_mem _ _).mpr (by simpa using (omega_zero_lt_one (V := V))))
+   simp [models_iff]
  | oneLeOfZeroLt =>
    simp [models_iff]
    intro x hx
@@ -104,7 +105,7 @@ instance omega_models_peanoMinus : A↓[ℒₒᵣ] ⊧* Arithmetic.PeanoMinusSet
    have hzne : z.val ≠ 0 := by
      intro he
      have H := hz
-     simp [he, omega_lt_irrefl] at H
+     simp [he] at H
    exact mul_lt_mul_right x.val y.val z.val (model_mem_omega x) (model_mem_omega y) (model_mem_omega z) h hzne
  | distr =>
    simp only [models_iff]
@@ -112,7 +113,7 @@ instance omega_models_peanoMinus : A↓[ℒₒᵣ] ⊧* Arithmetic.PeanoMinusSet
    apply model_eq
    simpa using mul_add x.val y.val z.val (model_mem_omega x) (model_mem_omega y) (model_mem_omega z)
  | ltIrrefl =>
-   simp [models_iff, lt_iff_mem, omega_lt_irrefl]
+   simp [models_iff, lt_iff_mem]
  | ltTrans =>
    simp [models_iff]
    intro x y z h1 h2

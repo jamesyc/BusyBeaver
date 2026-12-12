@@ -12,7 +12,7 @@ public import Turing.Arithmetic.Offset.StandardRun
 /-! The finite transitionCode lookup at any standard control state has the
 literal row value on all arithmetic tapes, including nonstandard ones. -/
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -54,4 +54,4 @@ theorem modelDigit_has_literal_read (table : Table format) (q : Nat) (tape : V) 
   · have bit : modelRem tape 2 = ((true.toNat : Nat) : V) := by simpa [modelRem] using high
     exact ⟨true, bit, modelDigit_literal_row table q tape true bit⟩
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

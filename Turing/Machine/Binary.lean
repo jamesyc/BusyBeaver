@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Computability.TuringMachine.Tape
+public import Turing.Machine.Binary.Transition
 public import Turing.Machine.PartialRun
 
 /-!
@@ -15,33 +16,35 @@ An undefined entry is detected by the next call to `step`.
 
 namespace Turing.Machine.Binary
 
-structure Action (Q : Type u) where
-  write : Bool
-  direction : Turing.Dir
-  next : Q
-  deriving DecidableEq
+/-- Explicit conversions keep the table syntax independent of Mathlib tapes. -/
+def Direction.toTape : Direction → Turing.Dir
+  | .left => .left
+  | .right => .right
 
-/-- Construct a literal action after checking its natural-number destination. -/
-def Action.checked {n : Nat} (write : Bool) (direction : Turing.Dir) (target : Nat)
-    (valid : target < n := by decide) : Action (Fin n) :=
-  ⟨write, direction, ⟨target, valid⟩⟩
+def Direction.ofTape : Turing.Dir → Direction
+  | .left => .left
+  | .right => .right
+
+@[simp] theorem Direction.toTape_ofTape (d : Turing.Dir) : (ofTape d).toTape = d := by cases d <;> rfl
+@[simp] theorem Direction.ofTape_toTape (d : Direction) : ofTape d.toTape = d := by cases d <;> rfl
+@[simp] theorem Direction.toTape_left : Direction.left.toTape = .left := rfl
+@[simp] theorem Direction.toTape_right : Direction.right.toTape = .right := rfl
+@[simp] theorem Direction.ofTape_left : Direction.ofTape .left = .left := rfl
+@[simp] theorem Direction.ofTape_right : Direction.ofTape .right = .right := rfl
 
 structure Configuration (Q : Type u) where
   state : Q
   tape : Turing.Tape Bool
 
-abbrev Transition (Q : Type u) := Q → Bool → Option (Action Q)
-
 def step {Q : Type u} (δ : Transition Q) (c : Configuration Q) :
     Option (Configuration Q) :=
   (δ c.state c.tape.head).map fun a =>
-    ⟨a.next, (c.tape.write a.write).move a.direction⟩
+    ⟨a.next, (c.tape.write a.write).move a.direction.toTape⟩
 
 /-- A finite run ends exactly when some transition in that run is undefined. -/
 theorem advance_none_iff {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     Turing.PartialRun.advance (step δ) start n = none ↔ ∃ m < n, ∃ c, Turing.PartialRun.advance (step δ) start m = some c ∧
       δ c.state c.tape.head = none := by
-  change Turing.PartialRun.advance (step δ) start n = none ↔ _
   rw [Turing.PartialRun.none_iff]
   simp only [step, Option.map_eq_none_iff]
 

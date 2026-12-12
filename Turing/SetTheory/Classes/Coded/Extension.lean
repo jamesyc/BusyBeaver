@@ -113,7 +113,7 @@ theorem extension_models_rank {X : V} (γ : Ordinal V) (carrier : X = cumulative
   let δ := ((TransitiveClass.ordinal_iff index).mpr γ.ordinal).toOrdinal
   let graph : ExtendedPoint X parameter := ⟨g, present⟩
   have idx : (δ.succ.val).val = (γ.succ : V) := by
-    simp only [Ordinal.succ_val, TransitiveClass.succ_val, δ, index] <;> rfl
+    simp only [Ordinal.succ_val, TransitiveClass.succ_val, δ, index]; rfl
   have rank : (cumulativeLevel δ.succ.val).val = X := by
     let top : ExtendedPoint X parameter := ⟨γ.succ, Turing.SetTheory.Classes.ordinal_in_class base γ.succ⟩
     have equal : δ.succ.val = top := Subtype.ext idx

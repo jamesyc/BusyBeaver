@@ -20,7 +20,7 @@ def H171 : Formula :=
 
 private theorem missingRow_iff {V : Type u} (E : V → V → Prop)
     (c : Turing.Logic.FirstOrder.Internal.Configuration V) :
-    MissingBinaryRow E Fin.valEmbedding (Transition.toBinary table) c ↔
+    MissingBinaryRow E Fin.val (Transition.toBinary table) c ↔
       ∃ t, Numeral E 120 c.state ∧ BitCons E false t c.right := by
   constructor
   · rintro ⟨q, b, t, missing, state, bit⟩

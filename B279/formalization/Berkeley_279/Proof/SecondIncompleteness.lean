@@ -9,7 +9,7 @@ open Turing.Logic.Membership
 namespace Berkeley_279
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
-open Turing.ArithmeticMachine Turing.Theory.ZF.OmegaCalibration
+open Turing.Arithmetic.Machine Turing.Theory.ZF.OmegaCalibration
 
 abbrev AbsorbsOmegaConsequences (T : ArithmeticTheory) := Absorbs Theory.Axiom T
 

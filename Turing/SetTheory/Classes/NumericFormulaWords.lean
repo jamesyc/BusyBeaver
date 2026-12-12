@@ -40,23 +40,23 @@ private theorem cleanedRecord_definable (w : V) : ℒₛₑₜ-function₁[V] (c
   unfold cleanedRecord nodeRecord
   definability
 
-@[expose] def NumericWord (w : V) : Prop :=
+def NumericWord (w : V) : Prop :=
   ∀ i ∈ lh w, ∃ n ∈ (ω : V), ∃ tag ∈ (ω : V), ∃ x ∈ (ω : V), ∃ y ∈ (ω : V),
     znth w i = nodeRecord n tag x y
 
 /-- Finite sequences of four natural-number fields suffice for formula
 descriptors of arbitrary definable subsets. -/
-@[expose] noncomputable def formulaRecordTuples (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : V :=
+noncomputable def formulaRecordTuples (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : V :=
   tupleUniverse ((ω : V) ×ˢ ((ω : V) ×ˢ ((ω : V) ×ˢ (ω : V))))
 
-/-- Clear unused operands, so each record consists of four natural numbers.
-The same word then defines the same subset in every ground domain. -/
-theorem normalize_formula_word {w : V} (formed : IsFormulaWord w) :
-    ∃ u ∈ formulaRecordTuples V, IsFormulaWord u ∧ lh u = lh w ∧
+/-- Normalization only needs a bound for the four natural fields. The
+caller can choose a tuple space or a rank level as the record carrier. -/
+theorem normalize_formula_word_in (W : V)
+    (bound : ∀ a ∈ (ω : V), ∀ b ∈ (ω : V), ∀ x ∈ (ω : V), ∀ y ∈ (ω : V), nodeRecord a b x y ∈ W)
+    {w : V} (formed : IsFormulaWord w) :
+    ∃ u ∈ W ^ lh w, IsFormulaWord u ∧ lh u = lh w ∧
       (∀ i ∈ lh w, nodeArity u i = nodeArity w i) ∧
       NumericWord u ∧ ∀ d i args, Satisfies d u i args ↔ Satisfies d w i args := by
-  let N := (ω : V)
-  let W := N ×ˢ (N ×ˢ (N ×ˢ N))
   let F := cleanedRecord w
   have defined : ℒₛₑₜ-function₁[V] F := cleanedRecord_definable w
   let u := functionGraphOver (lh w) F defined
@@ -93,7 +93,7 @@ theorem normalize_formula_word {w : V} (formed : IsFormulaWord w) :
       simpa [zeroWhen, tag, (ofNat_injective (V := V)).eq_iff] using And.intro (belowNat x iNat) (belowNat y words)
   have classBounds (i : V) (inside : i ∈ lh w) : F i ∈ W := by
     obtain ⟨arity, kind, x, y⟩ := naturalFields i inside
-    exact mem_prod_iff.mpr ⟨_,arity,_,mem_prod_iff.mpr ⟨_,kind,_,mem_prod_iff.mpr ⟨_,x,_,y,rfl⟩,rfl⟩,rfl⟩
+    exact bound _ arity _ kind _ x _ y
   have function : u ∈ W ^ lh w := functionGraphOver_function _ W F defined classBounds
   have seq : Seq u := ⟨IsFunction.of_mem function, lh w, domain_eq_of_mem_function function, isOrdinal_lh w⟩
   have length : lh u = lh w := seq.lh_eq_of (domain_eq_of_mem_function function)
@@ -142,9 +142,7 @@ theorem normalize_formula_word {w : V} (formed : IsFormulaWord w) :
     by_cases existsTag : nodeKind w i = SetTheory.ofNat 4
     · simp [zeroWhen, existsTag, (ofNat_injective (V := V)).eq_iff]
     simp [zeroWhen, bottom, existsTag]
-  have bounded : u ∈ formulaRecordTuples V := (mem_tupleUniverse _ _).mpr
-    ⟨seq, well.2.1, range_subset_of_mem_function function⟩
-  refine ⟨u, bounded, well, length, arity, ?_, fun d i args => ?_⟩
+  refine ⟨u, function, well, length, arity, ?_, fun d i args => ?_⟩
   · intro i hi
     have atW : i ∈ lh w := length ▸ hi
     obtain ⟨arityNat, kindNat, firstNat, secondNat⟩ := naturalFields i atW
@@ -157,6 +155,18 @@ theorem normalize_formula_word {w : V} (formed : IsFormulaWord w) :
       rw [arity j inW, sameNode d j table query inW]
       exact interpretation.evaluates j inW query
     exact (Satisfies.iff_mem well interpreted).trans (Satisfies.iff_mem formed interpretation).symm
+
+/-- Clear unused operands, so each record consists of four natural numbers.
+The same word then defines the same subset in every ground domain. -/
+theorem normalize_formula_word {w : V} (formed : IsFormulaWord w) :
+    ∃ u ∈ formulaRecordTuples V, IsFormulaWord u ∧ lh u = lh w ∧
+      (∀ i ∈ lh w, nodeArity u i = nodeArity w i) ∧
+      NumericWord u ∧ ∀ d i args, Satisfies d u i args ↔ Satisfies d w i args := by
+  let N := (ω : V)
+  obtain ⟨u, fn, well, same⟩ := normalize_formula_word_in (N ×ˢ (N ×ˢ (N ×ˢ N)))
+    (fun _ arity _ kind _ x _ y => mem_prod_iff.mpr ⟨_,arity,_,mem_prod_iff.mpr ⟨_,kind,_,mem_prod_iff.mpr ⟨_,x,_,y,rfl⟩,rfl⟩,rfl⟩) formed
+  exact ⟨u, (mem_tupleUniverse _ _).mpr ⟨well.1, well.2.1, range_subset_of_mem_function fn⟩,
+    well, same⟩
 
 theorem descriptors_of_record_tuples {C S y : V} (contains : formulaRecordTuples V ⊆ C)
     (hy : y ∈ definableSubsets S) :

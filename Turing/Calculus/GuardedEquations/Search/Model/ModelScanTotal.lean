@@ -8,7 +8,7 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (whileDecrementing coded_while_measure)
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -41,7 +41,7 @@ theorem coded_scanLoop_total [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (slot : Fin 4) (s :
     apply Bounding.HierarchySymbol.Definable.fintype_all
     intro r
     have read := reading r
-    by_cases altered : r ∈ scanRegisters <;> simp [altered] <;> definability
+    by_cases altered : r ∈ scanRegisters <;> simp [altered]; definability
   have invariant : 𝚺ᴬ₁-Predicate I := by
     simp only [I,Scratch.iff_fields]
     have e := reading expected

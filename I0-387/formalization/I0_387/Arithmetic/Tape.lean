@@ -9,7 +9,7 @@ generic arithmetic trace. Tape contents and trace lengths are elements of
 the arithmetic model. -/
 @[expose] public section
 namespace I0_387Native
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset I0_387.Physical
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387.Physical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

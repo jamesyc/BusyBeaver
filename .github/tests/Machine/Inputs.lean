@@ -13,9 +13,10 @@ example : (Action.checked true .right 1 : Action (Fin 2)).next.val = 1 := by
 private def labels : StateEncoding Bool where
   states := [true, false]
   covers := by intro b; cases b <;> decide
-  code := ⟨fun b => if b then 17 else 4, by
+  code := fun b => if b then 17 else 4
+  injective := by
     intro a b h
-    cases a <;> cases b <;> simp_all⟩
+    cases a <;> cases b <;> simp_all
 
 /--
 error: Tactic `decide` proved that the proposition
@@ -24,7 +25,7 @@ is false
 -/
 #guard_msgs in
 example : StateEncoding Bool :=
-  ⟨[false], by intro b; cases b <;> decide, labels.code⟩
+  ⟨[false], by intro b; cases b <;> decide, labels.code, labels.injective⟩
 
 /-- Largest representable halt label, then the first overflowing label. -/
 example : (Packed.Machine.ofTransitions .standard [(⟨511, false, false⟩, ⟨511, true, true⟩)]).map
@@ -32,7 +33,7 @@ example : (Packed.Machine.ofTransitions .standard [(⟨511, false, false⟩, ⟨
 example : Packed.Machine.ofTransitions .standard [(⟨0, false, false⟩, ⟨512, false, true⟩)] =
     .error ⟨1, 512, 512⟩ := rfl
 
-open Turing.Machine.Packed Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Arithmetic.Machine
 
 /-- The same literal has a different first digit at each of these widths. -/
 def standard : StandardMachine :=

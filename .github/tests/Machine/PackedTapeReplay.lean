@@ -4,9 +4,9 @@ import Turing.Machine.Tape.StandardReplay
 import Turing.Machine.Tape.SymbolicRun
 meta import Turing.Machine.Packed
 
-open Turing.ArithmeticMachine (replay_of_run)
+open Turing.Arithmetic.Machine (replay_of_run)
 
-open Turing.Machine.Packed Turing.Machine.Tape Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Machine.Tape Turing.Arithmetic.Machine
 
 private def start : WordConfig := ⟨0, true, [], [.rep 0]⟩
 private def finish : WordConfig := ⟨0, true, [.rep 0], []⟩

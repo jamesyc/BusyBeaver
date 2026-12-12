@@ -80,6 +80,7 @@ private def rankOrdinalsFormula : Formula 2 :=
   let expr : Formula 3 := (.mem 0 2 : Formula 3).conjunction (rename ordinalFormula ![0])
   .universal ((Formula.imp (.mem 0 1) expr).conjunction (.imp expr (.mem 0 1)))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem rankOrdinalsFormula_eval {D : V} (transitive : IsTransitive D) (v : Fin 2 → Domain E D) :
     rankOrdinalsFormula.eval (domainMem D) v ↔
       ∀ p : Domain E D, p.val ∈ (v 0).val ↔ p.val ∈ (v 1).val ∧ IsOrdinal p.val := by
@@ -166,7 +167,7 @@ theorem preimage_modulo_member (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
     change t ∈ eventSet.val ↔ boundedPreimage W t a.val ∈ boundedPreimage W t b.val
     rw [h]
     change (left.value input).val ∈ (right.value input).val ↔ _
-    rw [preimageRepresentative_value _ _ _ ht, preimageRepresentative_value _ _ _ ht] <;> rfl
+    rw [preimageRepresentative_value _ _ _ ht, preimageRepresentative_value _ _ _ ht]; rfl
   have args : j ∘ env = ![j C, carrier, lower, j A, j B] := by
     funext i
     fin_cases i <;> first | rfl | exact fixed | exact lowerFixed
@@ -215,7 +216,7 @@ theorem preimage_modulo_constant (γ : Ordinal V) (closed : Turing.SetTheory.Ran
     change t ∈ eventSet.val ↔ a.val = boundedPreimage W t b.val
     rw [(mem_event compares defined input).trans (and_iff_right ht)]
     change a = f.value input ↔ a.val = boundedPreimage W t b.val
-    rw [Subtype.ext_iff, preimageRepresentative_value _ _ _ ht] <;> rfl
+    rw [Subtype.ext_iff, preimageRepresentative_value _ _ _ ht]; rfl
   have args : j ∘ env = ![j C, rankCarrier γ, rankLower γ, j B, j A] := by
     funext i
     fin_cases i <;> first | rfl | exact fixed | exact lowerFixed

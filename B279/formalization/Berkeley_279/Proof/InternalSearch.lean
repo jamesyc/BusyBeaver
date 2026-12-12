@@ -8,7 +8,7 @@ namespace Berkeley_279.Native.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.Calculus.CGB2.BeforeAX.Internal
-open Turing.ArithmeticMachine
+open Turing.Arithmetic.Machine
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V

@@ -72,6 +72,6 @@ theorem Witness.internal_stage_restriction {height κ W X U seed : V} (w : Witne
     have e := (class_entry_iff h x (value h x)).mp (function_value_entry fn hx)
     exact (edge x hx _).mp ((at_iff_mem_kpair g _ _).mpr e)
   · rw [class_restrict_val fn,w.lowerPoint_val]
-    exact restriction_to_lower restriction w.restriction (subset_trans lower contains)
+    exact restriction_to_lower restriction w.codedRestriction (subset_trans lower contains)
 
 end Turing.Theory.I0.Iteration

@@ -10,7 +10,7 @@ variable {count : Nat}
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -61,15 +61,15 @@ theorem coded_unpair {a b input : (Fin count)} (ab : a ≠ b) (ai : a ≠ input)
     apply matrixToVec_definable₁
     intro r
     by_cases equalsRight : r = b
-    · simp only [states,Store.set,equalsRight,↓reduceIte]
+    · simp only [Store.set,equalsRight,↓reduceIte]
       definability
     · by_cases equalsLeft : r = a
-      · simp only [states,Store.set,equalsRight,equalsLeft,↓reduceIte]
+      · simp only [Store.set,equalsLeft,↓reduceIte]
         definability
       · by_cases equalsInput : r = input
-        · simp only [states,Store.set,equalsRight,equalsLeft,equalsInput,↓reduceIte]
+        · simp only [Store.set,equalsInput,↓reduceIte]
           definability
-        · simp only [states,Store.set,equalsRight,equalsLeft,equalsInput,↓reduceIte]
+        · simp only [Store.set,equalsRight,equalsLeft,equalsInput,↓reduceIte]
           definability
   have left (i : M) : states i a = decodeLeft i := by simp [states,Store.set,ab]
   have right (i : M) : states i b = decodeRight i := by simp [states]
@@ -100,7 +100,7 @@ theorem coded_unpair {a b input : (Fin count)} (ab : a ≠ b) (ai : a ≠ input)
       (decState.set a (decodeLeft (i+1))).set b (decodeRight (i+1)) = states (i+1) := by
     funext r
     by_cases atRight : r = b <;> by_cases atLeft : r = a <;> by_cases atInput : r = input <;>
-      simp [decState,counter,states,Store.set,atRight,atLeft,atInput,
+      simp [decState,states,Store.set,atRight,atLeft,atInput,
         Arithmetic.sub_sub,Ne.symm ai,Ne.symm bi]
   change ((inc b).seq (ifZeroElseDecrement a (move b a))).Runs .normal decState.code
     ((decState.set a (decodeLeft (i+1))).set b (decodeRight (i+1))).code at changed

@@ -2,7 +2,7 @@ module
 public import Turing.Machine.Tape.Arithmetic
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -121,4 +121,4 @@ theorem repeatBit_push (b : Bool) (n tail : M) :
   rw [← repeatBit_one b tail,← repeatBit_add,add_comm (1 : M) n,repeatBit_succ]
 
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

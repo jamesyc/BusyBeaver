@@ -64,7 +64,7 @@ theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : Turing.SetTheory.Ra
   obtain ⟨properGraph, belongs⟩ := canonical_proper_restriction γ closed coded moved dc
   exact ⟨even_of_succ_closed γ closed, κ.ordinal, below, rfl, rfl, filter,
       canonical_realizes_ultrapower γ closed coded moved dc, fixedX, fixedHeight,
-      fun fix => changes ((graph _ kIn _).mp fix), fixedBelow, properGraph, belongs,
+      fun fix => changes ((graph _ kIn _).mp fix), fixedBelow, restricts_iff.mp properGraph, belongs,
       stage_graphs_from_self γ closed naturals rfl elementary maps fixed fixedNatural⟩
 
 end Turing.Theory.I0.Iteration

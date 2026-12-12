@@ -43,6 +43,7 @@ theorem quoted {M : Type} [SetStructure M] {n : Nat} (σ : SetTheorySemisentence
 private def hullTest (φ : Formula 2) : Formula 4 :=
   (lower hullFactsDef id Empty.elim).conjunction (rename φ.restrictTo ![1,2,0])
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem hullTest_read (φ : Formula 2) (T C γ θ : V) (hc : C ∈ T) (hg : γ ∈ T) :
     (hullTest φ).eval (· ∈ ·) ![T,C,γ,θ] ↔ hullFactsDef.Evalb ![T,C,γ,θ] ∧
       φ.eval (domainMem T) (![⟨C,hc⟩,⟨γ,hg⟩] : Fin 2 → Domain (fun x y : V => x ∈ y) T) := by

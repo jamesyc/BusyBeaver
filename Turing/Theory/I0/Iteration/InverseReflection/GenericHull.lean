@@ -25,6 +25,7 @@ is a ground-definable predicate of the potential first argument. -/
 def stageQuery {n : Nat} (φ : Formula (n+1)) (S : V) (args : Fin n → V) (y : V) : Prop :=
   (toFormula φ.restrictTo).Evalb (Fin.snoc (Fin.cases y args) S)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem query_definable {n : Nat} (φ : Formula (n+1)) (S : V) (args : Fin n → V) :
     ℒₛₑₜ-predicate[V] (stageQuery φ S args) := by
   let slots : Fin ((n+1)+1) → SetTheorySemiterm V 1 := Fin.snoc (Fin.cases #0 (fun i => &(args i))) (&S)
@@ -40,6 +41,7 @@ private theorem query_definable {n : Nat} (φ : Formula (n+1)) (S : V) (args : F
   rw [eq]
   exact Iff.rfl
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem query_iff {S : V} {n : Nat} (φ : Formula (n+1)) (args : Fin n → Domain (fun a b : V => a ∈ b) S)
     (y : Domain (fun a b : V => a ∈ b) S) :
     stageQuery φ S (Subtype.val ∘ args) y.val ↔ φ.eval (domainMem S) (Fin.cases y args) := by

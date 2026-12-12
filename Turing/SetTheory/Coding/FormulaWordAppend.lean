@@ -92,29 +92,29 @@ theorem Appends.node {left right whole i : V} (compiled : Appends left right who
   refine ⟨formation.1,?_⟩
   rcases formation.2 with ⟨op,a,b⟩|⟨op,a,b⟩|op|⟨op,a,b,aa,bb⟩|⟨op,a,aa⟩|⟨op,a,b,aa⟩
   · change nodeKind right i = SetTheory.ofNat 0 at op
-    simp only [op,hasChild,(ofNat_injective (V := V)).eq_iff,ite_false]
+    simp only [op,hasChild,(ofNat_injective (V := V)).eq_iff]
     exact .inl ⟨rfl,a,b⟩
   · change nodeKind right i = SetTheory.ofNat 1 at op
-    simp only [op,hasChild,(ofNat_injective (V := V)).eq_iff,ite_false]
+    simp only [op,hasChild,(ofNat_injective (V := V)).eq_iff]
     exact .inr (.inl ⟨rfl,a,b⟩)
   · exact .inr (.inr (.inl op))
   · have child : hasChild (nodeKind right i) := .inl op
     change nodeKind right i = SetTheory.ofNat 3 at op
-    rw [if_pos child,if_pos op]
+    rw [ite_eq_left child,ite_eq_left op]
     exact .inr (.inr (.inr (.inl ⟨op,below _ a,below _ b,(prior _ a).trans aa,(prior _ b).trans bb⟩)))
   · have child : hasChild (nodeKind right i) := .inr (.inl op)
     have notImp : nodeKind right i ≠ SetTheory.ofNat 3 := by
       change nodeKind right i = SetTheory.ofNat 4 at op
       rw [op]
       exact fun h => by have := ofNat_injective (V := V) h; contradiction
-    rw [if_pos child,if_neg notImp]
+    rw [ite_eq_left child,ite_eq_right notImp]
     exact .inr (.inr (.inr (.inr (.inl ⟨op,below _ a,(prior _ a).trans aa⟩))))
   · have child : hasChild (nodeKind right i) := .inr (.inr op)
     have notImp : nodeKind right i ≠ SetTheory.ofNat 3 := by
       change nodeKind right i = SetTheory.ofNat 5 at op
       rw [op]
       exact fun h => by have := ofNat_injective (V := V) h; contradiction
-    rw [if_pos child,if_neg notImp]
+    rw [ite_eq_left child,ite_eq_right notImp]
     exact .inr (.inr (.inr (.inr (.inr ⟨op,below _ a,b,(prior _ a).trans aa⟩))))
 
 theorem Appends.formed {left right whole : V} (compiled : Appends left right whole)
@@ -164,18 +164,18 @@ theorem Appends.satisfaction {left right whole d i args : V} (compiled : Appends
     · rw [NodeSatisfies.falsity op,NodeSatisfies.falsity (fields.2.1.trans op)]
     · change nodeKind right j.val = SetTheory.ofNat 3 at op
       rw [NodeSatisfies.implication op,NodeSatisfies.implication (fields.2.1.trans op),fields.2.2.1,fields.2.2.2,
-        if_pos (show hasChild (nodeKind right j.val) from .inl op),if_pos op]
+        ite_eq_left (show hasChild (nodeKind right j.val) from .inl op),ite_eq_left op]
       exact (prior _ a params (aa.symm ▸ paramTuple)).imp (prior _ b params (bb.symm ▸ paramTuple))
     · rw [NodeSatisfies.existential op,NodeSatisfies.existential (fields.2.1.trans op),fields.2.2.1,
-        if_pos (show hasChild (nodeKind right j.val) from .inr (.inl op))]
+        ite_eq_left (show hasChild (nodeKind right j.val) from .inr (.inl op))]
       exact exists_congr fun x => and_congr_right fun xd => prior _ a _ (aa.symm ▸ paramTuple.append xd)
     · rw [NodeSatisfies.boundedExistential op,NodeSatisfies.boundedExistential (fields.2.1.trans op),fields.2.2.1,fields.2.2.2,
-        if_pos (show hasChild (nodeKind right j.val) from .inr (.inr op))]
+        ite_eq_left (show hasChild (nodeKind right j.val) from .inr (.inr op))]
       have notImp : nodeKind right j.val ≠ SetTheory.ofNat 3 := by
         change nodeKind right j.val = SetTheory.ofNat 5 at op
         rw [op]
         exact fun h => by have := ofNat_injective (V := V) h; contradiction
-      rw [if_neg notImp]
+      rw [ite_eq_right notImp]
       exact exists_congr fun x => and_congr_right fun xd => and_congr_right fun _ =>
         prior _ a _ (aa.symm ▸ paramTuple.append xd)
   rw [Satisfies.iff_mem rw old,Satisfies.iff_mem (compiled.formed lw rw) new]

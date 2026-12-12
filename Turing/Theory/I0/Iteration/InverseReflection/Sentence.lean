@@ -132,6 +132,7 @@ def badRuleDef : SetTheorySemisentence 3 := “W C γ. ∃ r, ¬!solvesTableDef 
 
 attribute [local instance] stageSetStructure
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem bounded_set_absolute {D : V} (tr : IsTransitive D) {n : Nat} {φ : SetTheorySemisentence n}
     (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → Domain (fun x y : V => x ∈ y) D) :
     φ.Evalb v ↔ φ.Evalb (Subtype.val ∘ v) := by
@@ -151,7 +152,7 @@ theorem bounded_set_absolute {D : V} (tr : IsTransitive D) {n : Nat} {φ : SetTh
         change R ∈ ({Semiformula.Operator.Mem.mem} : Set (Semiformula.Operator ℒₛₑₜ 2)) at h
         have same := Set.mem_singleton_iff.mp h
         subst R
-        simp only [Tarski.Structure.Mem.mem] <;> rfl
+        simp only [Tarski.Structure.Mem.mem]; rfl
       initial := by
         intro R h x y inside
         change R ∈ ({Semiformula.Operator.Mem.mem} : Set (Semiformula.Operator ℒₛₑₜ 2)) at h

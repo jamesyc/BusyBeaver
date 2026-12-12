@@ -81,6 +81,7 @@ private theorem rank_forces_mem {Q o one : Points height} (laws : Iteration.Orde
     rw [show e.restrictGeneric K = G from eq] at read
     exact read.mpr (all K kp)
 
+omit [Countable V] [Countable (Points height)] in
 private theorem rank_union_val (A B : Points height) : (A ∪ B).val = A.val ∪ B.val := by
   let e := rankInclusion height
   apply mem_ext_iff.mpr

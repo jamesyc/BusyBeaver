@@ -62,7 +62,7 @@ theorem run_begin (s : Scheduler) :
       funext r
       by_cases a : r = np <;> by_cases b : r = pl <;> by_cases c : r = fr <;>
         by_cases d : r = tmp <;> simp [Scheduler.begin,empty,Scheduler.store,Store.set,
-          a,b,c,d,np,pl,fr,tmp,queue]
+          a,b,c,d,np,pl,fr,tmp]
     rwa [out] at run
 
 /-- The producer clones a positive proposal into both the candidate
@@ -84,7 +84,7 @@ theorem run_fill_proposal (s : (Store Nat Reg)) :
     have first : Executes (.seq (inc gues) (inc lv)) (s.set tok (s tok-1)) .normal after := by
       have g := run_inc gues w
       have l := run_inc lv (w.set gues (s gues+1))
-      have value : w gues = s gues := by simp [w,Store.set,tok,gues]
+      have value : w gues = s gues := by simp [w,tok,gues]
       have other : ((w.set gues (s gues+1)) lv) = s lv := by simp [w,Store.set,tok,gues,lv]
       rw [value] at g
       rw [other] at l

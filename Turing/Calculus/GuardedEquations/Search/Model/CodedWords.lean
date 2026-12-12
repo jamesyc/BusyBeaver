@@ -8,8 +8,8 @@ open Turing.Arithmetic.InternalTrace (Chain)
 namespace Turing.Equational.SearchProgram
 
 open Turing.Calculus.RelationEquations Turing.Compiler
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -19,12 +19,12 @@ noncomputable def rawCons (arity tag rest : M) : M := pairValue arity (pairValue
 
 noncomputable def rawConsDef : 𝚺ᴬ₁.Semisentence 4 :=
   .mkSigma “out arity tag rest. ∃ suffix,
-    !ArithmeticMachine.SourceCantor.pairGraph suffix tag rest ∧
-      !ArithmeticMachine.SourceCantor.pairGraph out arity suffix”
+    !Arithmetic.Machine.SourceCantor.pairGraph suffix tag rest ∧
+      !Arithmetic.Machine.SourceCantor.pairGraph out arity suffix”
 
 theorem rawConsDef_eval (out a t w : M) :
     rawConsDef.val.Evalb ![out,a,t,w] ↔ out = rawCons a t w := by
-  simp [rawConsDef,rawCons,ArithmeticMachine.SourceCantor.pair_graph]
+  simp [rawConsDef,rawCons,Arithmetic.Machine.SourceCantor.pair_graph]
 
 noncomputable def rawEmissionBlueprint : VecRec.Blueprint 2 where
   nil := .mkSigma “out suffix offset. out = suffix”

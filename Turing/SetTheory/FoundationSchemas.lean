@@ -24,7 +24,7 @@ theorem models_zf_of_schemas (basic : V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧)
       apply separate x (fun z => φ.Eval (fun _ => z) s)
       refine ⟨(Rew.rewriteMap s) ▹ φ, fun v => ?_⟩
       rw [Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
-      simp [Matrix.vec_single_eq_const, Function.comp_def]
+      simp [Matrix.vec_single_eq_const]
   · cases repl with
     | replacement φ =>
       simp [models_iff, Axiom.replacementSchema, Semiformula.eval_univCl, Matrix.comp_vecCons', Function.comp_def,
@@ -33,6 +33,6 @@ theorem models_zf_of_schemas (basic : V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧)
       refine replace X (fun x y => φ.Eval (x :> fun _ : Fin 1 => y) s) ?_ total
       refine ⟨(Rew.rewriteMap s) ▹ φ, fun v => ?_⟩
       rw [Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_two v]
-      simp [Matrix.vec_single_eq_const, Function.comp_def]
+      simp [Matrix.vec_single_eq_const]
 
 end Turing.SetTheory

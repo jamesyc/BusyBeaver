@@ -4,7 +4,7 @@ public import Turing.Machine.Tape.ModelDefinability
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
-open Berkeley_279.Machine Turing.ArithmeticMachine
+open Berkeley_279.Machine Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

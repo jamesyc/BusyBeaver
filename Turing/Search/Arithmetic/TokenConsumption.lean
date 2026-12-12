@@ -6,7 +6,7 @@ open Turing.Arithmetic.CodedVector (appendVector appendVector_cons appendVector_
 open Turing.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.SourceWords
+namespace Turing.Arithmetic.Machine.SourceWords
 
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -84,4 +84,4 @@ theorem Consumes.forest {v : M} {n : Nat} (width : len v = (n : M))
       simp only [nth_adjoin_zero,Nat.cast_succ,← add_assoc,Arithmetic.add_sub_self] at first
       simpa only [flattenTokens_cons,Nat.cast_succ,add_assoc] using first.append rest
 
-end Turing.ArithmeticMachine.SourceWords
+end Turing.Arithmetic.Machine.SourceWords

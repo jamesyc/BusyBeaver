@@ -1,6 +1,6 @@
 module
 
-public import Turing.Search.Compiler.LexicalPlacement
+public import Turing.Compiler.LexicalPlacement
 public import Turing.Search.Arithmetic.ProgramEquivalence
 
 @[expose] public section

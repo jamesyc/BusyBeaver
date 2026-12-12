@@ -1,15 +1,16 @@
 module
 public import Turing.Arithmetic.PackedClock
+public import Turing.Logic.BinaryHaltingFormula
 
 open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open Turing.SetTheory.Arithmetic
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -53,18 +54,18 @@ theorem tick_move (s : Configuration D) (q : Fin machine.workingStates) (read : 
   have unfoldTick :
       tick machine s.code =
         if remIn (row : W) 2 = 1 then
-          ArithmeticMachine.encode (divIn (row : W) 4) (2*s.left+remIn (divIn (row : W) 2) 2) (divIn s.right 2)
+          Arithmetic.Machine.encode (divIn (row : W) 4) (2*s.left+remIn (divIn (row : W) 2) 2) (divIn s.right 2)
         else
-          ArithmeticMachine.encode (divIn (row : W) 4) (divIn s.left 2)
+          Arithmetic.Machine.encode (divIn (row : W) 4) (divIn s.left 2)
             (4*divIn s.right 2+2*remIn (divIn (row : W) 2) 2+remIn s.left 2) := by
-    simp only [tick,Configuration.code,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,
-      Nat.cast_ofNat,guard,↓reduceIte,lookup]
+    simp only [tick,Configuration.code,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,
+      guard,↓reduceIte,lookup]
   rw [unfoldTick]
   change _ = D.moveResult s _ (Nat.mod row 2 == 1) _
   simp only [parity,next,write,moveResult,← show row = machine.rowCode q read from rfl,beq_iff_eq]
   split
-  · simp only [Configuration.decode,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,add_comm]
-  · simp only [Configuration.decode,ArithmeticMachine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
+  · simp only [Configuration.decode,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,add_comm]
+  · simp only [Configuration.decode,Arithmetic.Machine.encode,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
     rw [mul_add,← mul_assoc,twice]
     rw [add_comm (2 * D.bitValue (Nat.mod (Nat.div row 2) 2 == 1)) (4 * divIn s.right 2)]
     rw [add_comm (4 * divIn s.right 2 + 2 * D.bitValue (Nat.mod (Nat.div row 2) 2 == 1)) (remIn s.left 2)]
@@ -154,4 +155,4 @@ theorem binaryStep_raw_eval (s : Configuration D) (t : Internal.Configuration V)
   · rintro ⟨working,rfl⟩
     exact (binaryStep_eval machine D s _).mpr ⟨working,rfl⟩
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock

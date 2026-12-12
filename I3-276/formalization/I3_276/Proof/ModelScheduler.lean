@@ -18,7 +18,7 @@ open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational T
 open Turing.Equational.SearchProgram (Scheduler schedulerCode schedulerCode_definable trialFlow selectorConst)
 open Turing.Search.ModelScheduler (nextIndex pendingInput trialIncumbent)
 open Turing.Calibration.TermWords
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

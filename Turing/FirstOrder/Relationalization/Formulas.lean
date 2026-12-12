@@ -45,11 +45,13 @@ section Semantics
 variable {A : Type*} [Tarski.Structure L A] [Tarski.Structure.Eq L A]
 local instance : Tarski.Structure (GraphLanguage L) A := graphStructure (L := L)
 
+omit [L.Eq] [Tarski.Structure.Eq L A] in
 private theorem eval_graph_rel {n k : Nat} (symbol : GraphSymbol L k)
     (args : Fin k → ClosedSemiterm (GraphLanguage L) n) (env : Fin n → A) :
     (Semiformula.rel (L := GraphLanguage L) symbol args).Evalb env ↔
       Tarski.Structure.rel (L := GraphLanguage L) symbol (fun i => (args i).valb env) := Iff.rfl
 
+omit [L.Eq] [Tarski.Structure.Eq L A] in
 private theorem eval_conj {k n : Nat} (p : Fin k → Semisentence (GraphLanguage L) n) (env : Fin n → A) :
     (Matrix.conj p).Evalb env ↔ ∀ i, (p i).Evalb env := by
   induction k with
@@ -58,6 +60,7 @@ private theorem eval_conj {k n : Nat} (p : Fin k → Semisentence (GraphLanguage
     change ((p 0).Evalb env ∧ (Matrix.conj (Matrix.vecTail p)).Evalb env) ↔ _
     simp [ih,Fin.forall_fin_succ,Matrix.vecTail]
 
+omit [L.Eq] [Tarski.Structure.Eq L A] in
 theorem argumentGraphs_eval {n m k : Nat} (terms : Fin k → Semisentence (GraphLanguage L) (n+1))
     (inherited : Fin n → Fin (m+k)) (v : Fin (m+k) → A) :
     (argumentGraphs terms inherited).Evalb v ↔
@@ -93,7 +96,7 @@ theorem termGraph_eval {n : Nat} (t : ClosedSemiterm L n)
   | @func k symbol args ih =>
     simp only [termGraph,Semiformula.eval_exsItr,LogicalConnective.HomClass.map_and,argumentGraphs_eval,
       eval_graph_rel,Semiterm.val,Matrix.appeendr_addCast,Matrix.appeendr_addNat,
-      Matrix.cons_val_zero,Matrix.cons_val_succ,ih]
+      Matrix.cons_val_succ,ih]
     have assignment (values : Fin k → A) :
         (fun i : Fin (k+1) =>
           ((.bvar ((0 : Fin (n+1)).addNat k) :> fun j => .bvar (j.addCast (n+1))) i :
@@ -101,8 +104,8 @@ theorem termGraph_eval {n : Nat} (t : ClosedSemiterm L n)
           (out :> values) := by
       funext i
       cases i using Fin.cases with
-      | zero => simp [Semiterm.valb,Semiterm.val]
-      | succ i => simp [Semiterm.valb,Semiterm.val]
+      | zero => simp [Semiterm.valb]
+      | succ i => simp [Semiterm.valb]
     simp only [assignment]
     change (∃ values : Fin k → A,
       (∀ i, values i = (args i).valb env) ∧

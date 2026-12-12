@@ -14,19 +14,19 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- The public statement uses its own copies of the arithmetic constructors. -/
-def publishedTerm : Turing.Logic.FirstOrder.ArithTerm → I0451.Standalone.ArithTerm :=
-  Turing.Logic.FirstOrder.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
+def publishedTerm : Turing.Arithmetic.Syntax.ArithTerm → I0451.Standalone.ArithTerm :=
+  Turing.Arithmetic.Syntax.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
 
-def published : Turing.Logic.FirstOrder.SigmaFormula → I0451.Standalone.SigmaFormula :=
-  Turing.Logic.FirstOrder.SigmaFormula.fold publishedTerm ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
+def published : Turing.Arithmetic.Syntax.SigmaFormula → I0451.Standalone.SigmaFormula :=
+  Turing.Arithmetic.Syntax.SigmaFormula.fold publishedTerm ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
 
-private theorem term_bound (t : Turing.Logic.FirstOrder.ArithTerm) (n : Nat) :
+private theorem term_bound (t : Turing.Arithmetic.Syntax.ArithTerm) (n : Nat) :
     (publishedTerm t).bound n ↔ t.bound n := by
   induction t with
   | zero | one | var => rfl
   | add _ _ ha hb | mul _ _ ha hb => exact and_congr ha hb
 
-theorem published_bound (p : Turing.Logic.FirstOrder.SigmaFormula) (n : Nat) :
+theorem published_bound (p : Turing.Arithmetic.Syntax.SigmaFormula) (n : Nat) :
     (published p).bound n ↔ p.bound n := by
   induction p generalizing n with
   | atom a b => exact and_congr (term_bound a n) (term_bound b n)
@@ -34,7 +34,7 @@ theorem published_bound (p : Turing.Logic.FirstOrder.SigmaFormula) (n : Nat) :
   | exists_ _ hp => exact hp (n+1)
   | forallLt t _ hp => exact and_congr (term_bound t n) (hp (n+1))
 
-private theorem term_nat (t : Turing.Logic.FirstOrder.ArithTerm) (s : Nat → Nat) :
+private theorem term_nat (t : Turing.Arithmetic.Syntax.ArithTerm) (s : Nat → Nat) :
     (publishedTerm t).natValue s = t.value s := by
   induction t with
   | zero | one | var => rfl
@@ -46,13 +46,13 @@ private theorem push_eq {V : Type} (s : Nat → V) (x : V) :
   funext i
   cases i <;> rfl
 
-theorem published_nat (p : Turing.Logic.FirstOrder.SigmaFormula) (s : Nat → Nat) :
+theorem published_nat (p : Turing.Arithmetic.Syntax.SigmaFormula) (s : Nat → Nat) :
     (published p).natEval s ↔ p.value s := by
   induction p generalizing s with
   | atom a b eq pos =>
-    simp [published, Turing.Logic.FirstOrder.SigmaFormula.fold, I0451.Standalone.SigmaFormula.natEval,
-      Turing.Logic.FirstOrder.SigmaFormula.value,
-      term_nat, Turing.Logic.FirstOrder.ArithTerm.value]
+    simp [published, Turing.Arithmetic.Syntax.SigmaFormula.fold, I0451.Standalone.SigmaFormula.natEval,
+      Turing.Arithmetic.Syntax.SigmaFormula.value,
+      term_nat, Turing.Arithmetic.Syntax.ArithTerm.value]
   | conj _ _ hp hq => exact and_congr (hp s) (hq s)
   | disj _ _ hp hq => exact or_congr (hp s) (hq s)
   | exists_ p hp =>
@@ -68,7 +68,7 @@ theorem published_nat (p : Turing.Logic.FirstOrder.SigmaFormula) (s : Nat → Na
         (Iff.of_eq (congrArg p.value (push_eq s x)))
 
 private theorem term_graph {V : Type} (E : V → V → Prop)
-    (t : Turing.Logic.FirstOrder.ArithTerm) (s : Nat → V) (out : V) :
+    (t : Turing.Arithmetic.Syntax.ArithTerm) (s : Nat → V) (out : V) :
     (publishedTerm t).graph E s out ↔ t.graph E s out := by
   induction t generalizing out with
   | zero | one | var => rfl
@@ -77,7 +77,7 @@ private theorem term_graph {V : Type} (E : V → V → Prop)
       and_congr (ha x) (and_congr (hb y) Iff.rfl)
 
 theorem published_internal {V : Type} (E : V → V → Prop)
-    (p : Turing.Logic.FirstOrder.SigmaFormula) (s : Nat → V) :
+    (p : Turing.Arithmetic.Syntax.SigmaFormula) (s : Nat → V) :
     (published p).internalEval E s ↔ p.internalEval E s := by
   induction p generalizing s with
   | atom a b eq pos =>
@@ -99,11 +99,11 @@ namespace I0_387
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
-abbrev arithmeticHalting := Turing.ArithmeticMachine.Offset.haltsDef offsetMachine
+abbrev arithmeticHalting := Turing.Arithmetic.Machine.Offset.haltsDef offsetMachine
 
 theorem arithmetic_halts_exact :
     ℕ↓[ℒₒᵣ] ⊧ arithmeticHalting.val ↔ blankHalts :=
-  (Turing.ArithmeticMachine.Offset.haltsDef_nat offsetMachine).trans blankHalts_iff_offset.symm
+  (Turing.Arithmetic.Machine.Offset.haltsDef_nat offsetMachine).trans blankHalts_iff_offset.symm
 
 end I0_387
 

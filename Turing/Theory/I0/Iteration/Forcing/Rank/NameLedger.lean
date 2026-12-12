@@ -42,7 +42,7 @@ theorem rankNameLedger_bounded : ℬ[∈, ℒₛₑₜ].Closure rankNameLedgerDe
   unfold rankNameLedgerDef
   repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
     apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-    exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+    exact Bounding.Closure.rel _ _
 
 theorem rankNameLedger_exists (W Q : V) (h : Ordinal V) (small : ∀ β ∈ h.val, rankNames Q β ⊆ W)
     (atTop : rankNames Q h.val ⊆ W) :

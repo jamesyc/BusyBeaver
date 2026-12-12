@@ -77,7 +77,7 @@ theorem sepStmt : SepStmt := by
     have hs : (FOFormula.all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z (x + 1)))).subst (x +
       1) x =
         .all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z x)) := by
-      simp [FOFormula.subst, FOFormula.and, FOFormula.not, Ne.symm hyz, show x ≠ x + 1 by omega,
+      simp [FOFormula.subst, FOFormula.and, FOFormula.not, Ne.symm hyz,
         FOFormula.subst_noop (y := x) _ hφx_y]
     rw [hs]
     exact .allI (fun _ hm => nomatch hm) (.impI (ND.eqSymm (ND.andEL ND.hyp0)))
@@ -193,7 +193,7 @@ theorem powWeak (a p z t : Nat) (hap : a ≠ p) (haz : a ≠ z) (hat : a ≠ t) 
       have e1 : (0 : Nat) ≠ F := by omega
       have e2 : (0 : Nat) ≠ F + 1 := by omega
       have e3 : (0 : Nat) ≠ F + 2 := by omega
-      simp [powShape, FOFormula.hasBound, FOFormula.ex, FOFormula.not, natEq, e1, e2, e3])
+      simp [powShape, FOFormula.hasBound, FOFormula.ex, FOFormula.not, natEq, e1])
     (by
       have e1 : a ≠ F := by omega
       have e2 : a ≠ F + 1 := by omega
@@ -326,8 +326,7 @@ theorem uniWeak (a u z y : Nat) (hau : a ≠ u) (haz : a ≠ z) (hay : a ≠ y) 
       have e1 : (0 : Nat) ≠ F := by omega
       have e2 : (0 : Nat) ≠ F + 1 := by omega
       have e3 : (0 : Nat) ≠ F + 2 := by omega
-      simp [uniShape, FOFormula.hasBound, FOFormula.ex, FOFormula.and, FOFormula.not, natEq, e1, e2,
-        e3])
+      simp [uniShape, FOFormula.hasBound, FOFormula.ex, FOFormula.and, FOFormula.not, natEq, e1])
     (by
       have e1 : a ≠ F := by omega
       have e2 : a ≠ F + 1 := by omega

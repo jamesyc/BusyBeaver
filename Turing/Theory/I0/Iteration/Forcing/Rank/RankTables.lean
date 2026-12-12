@@ -53,10 +53,10 @@ private theorem common_table (Q order S : V) (tr : IsTransitive S) :
   obtain ⟨ha,hb,ht,yes⟩ := (atR a b t).mp stored
   exact ⟨ht,EqualityStep.restrict_to_transitive tr ha hb store (equal_step yes).2⟩
 
-@[expose] def equalDef : SetTheorySemisentence 7 :=
+def equalDef : SetTheorySemisentence 7 :=
   “S P Q ord p x y. ∃ R ∈ P, !tripleDef R x y p ∧ !certificateDef S Q ord R”
 
-@[expose] def memberDef : SetTheorySemisentence 7 :=
+def memberDef : SetTheorySemisentence 7 :=
   “S P Q ord p x y. p ∈ Q ∧ ∃ R ∈ P, !certificateDef S Q ord R ∧
     ∀ q ∈ Q, !edgeDef ord q p → ∃ t ∈ Q, !edgeDef ord t q ∧
       ∃ b ∈ S, ∃ v ∈ Q, !edgeDef y b v ∧ !edgeDef ord t v ∧ !tripleDef R x b t”

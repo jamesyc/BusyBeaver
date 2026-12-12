@@ -27,7 +27,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 theorem productShape_eval (P X Y : V) :
     productShape.Evalb ![P,X,Y] ↔ P = X ×ˢ Y := by
-  simp [productShape,pair_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,mem_prod_iff]
+  simp [productShape,pair_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
   constructor
   · rintro ⟨l,r⟩
     exact SetTheory.subset_antisymm (fun a ha => mem_prod_iff.mpr (l a ha))
@@ -102,47 +102,46 @@ theorem forcedRuleMatrix_bounded : ℬ[∈, ℒₛₑₜ].Closure forcedRuleMatr
   have prod : ℬ[∈, ℒₛₑₜ].Closure productShape := by
     unfold productShape
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
-      apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      apply imp_bound | apply Bounding.Closure.and
   have union : ℬ[∈, ℒₛₑₜ].Closure unionShape := by
     unfold unionShape
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have next : ℬ[∈, ℒₛₑₜ].Closure successorShape := by
     unfold successorShape
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have tr : ℬ[∈, ℒₛₑₜ].Closure IsTransitive.dfn := by
     unfold IsTransitive.dfn isSubsetOf
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have ordinal : ℬ[∈, ℒₛₑₜ].Closure IsOrdinal.dfn := by
     unfold IsOrdinal.dfn
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have arg : ℬ[∈, ℒₛₑₜ].Closure prefixArgumentDef := by
     unfold prefixArgumentDef
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have ledger : ℬ[∈, ℒₛₑₜ].Closure prefixLedgerDef := by
     unfold prefixLedgerDef
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   have val : ℬ[∈, ℒₛₑₜ].Closure prefixValuationDef := by
     unfold prefixValuationDef
     repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
       apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-      exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+      exact Bounding.Closure.rel _ _
   unfold forcedRuleMatrix
   repeat' first | assumption | (solve | apply Bounding.Closure.rew; assumption) | apply ball_bound | apply bex_bound |
-    apply imp_bound | apply Bounding.Closure.and | apply Bounding.Closure.or | apply Bounding.Closure.rew |
-    exact Bounding.Closure.rel _ _ | exact Bounding.Closure.nrel _ _
+    apply imp_bound | apply Bounding.Closure.and
+
 
 attribute [local irreducible] forcedRuleMatrix prefixArgumentDef prefixLedgerDef prefixValuationDef
 attribute [local irreducible] unionShape successorShape productShape rankNameLedgerDef exactTableDef
@@ -164,6 +163,7 @@ theorem forcedRule_witness (C x : V) :
     rw [← names] at yes
     exact yes
 
+omit [Nonempty V] in
 theorem forcedRule_out_of_stage {D : V} (tr : IsTransitive D)
     (c a : Domain (fun x y : V => x ∈ y) D) (yes : forcedRuleDef.Evalb ![c,a]) :
     forcedRuleDef.Evalb ![c.val,a.val] := by
@@ -173,6 +173,7 @@ theorem forcedRule_out_of_stage {D : V} (tr : IsTransitive D)
   have matrix := (bounded_set_absolute tr forcedRuleMatrix_bounded (c :> a :> v)).mp h
   simpa only [Matrix.comp_vecCons''] using matrix
 
+omit [Nonempty V] in
 theorem forcedRule_upward {D T : V} (trD : IsTransitive D) (trT : IsTransitive T) (sub : D ⊆ T)
     (c a : Domain (fun x y : V => x ∈ y) D) (yes : forcedRuleDef.Evalb ![c,a]) :
     forcedRuleDef.Evalb

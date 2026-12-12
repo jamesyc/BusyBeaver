@@ -1,4 +1,5 @@
 module
+public import Turing.Calculus.GuardedEquations.Search.Model.WordQuotient
 public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
 public import Turing.Calculus.RelationEquations.Guarded.ModelEquations
 
@@ -8,164 +9,66 @@ open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc appendVector
 namespace Turing.Equational.SearchProgram
 
 open Turing.Calculus.RelationEquations
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-def modelSetoid (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Setoid M where
+def wordCongruence (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : WordCongruence M where
   r := ModelDerives
-  iseqv := ⟨ModelDerives.refl,ModelDerives.symm,ModelDerives.trans⟩
+  iseqv := ⟨ModelDerives.refl, ModelDerives.symm, ModelDerives.trans⟩
+  context := ModelDerives.context
 
-abbrev ModelClass (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :=
-  Quotient (modelSetoid M)
+abbrev ModelClass (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] := (wordCongruence M).ModelClass
+abbrev ClosedClass (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] := (wordCongruence M).ClosedClass
 
-def modelClass (t : M) : ModelClass M := Quotient.mk _ t
+abbrev modelClass := (wordCongruence M).modelClass
 
 theorem modelClass_eq {a b : M} : modelClass a = modelClass b ↔ ModelDerives a b :=
-  ⟨Quotient.exact,Quotient.sound (s := modelSetoid M)⟩
+  (wordCongruence M).modelClass_eq
 
-noncomputable def modelRep (t : ModelClass M) : M :=
-  Classical.choose (Quotient.exists_rep t)
-
-@[simp] theorem modelClass_rep (t : ModelClass M) : modelClass (modelRep t) = t :=
-  Classical.choose_spec (Quotient.exists_rep t)
-
-theorem joinVectors_append (a b : List M) :
-    joinVectors (a ++ b) = appendVector (joinVectors a) (joinVectors b) := by
-  induction a with
-  | nil => simp [joinVectors]
-  | cons x xs ih => simp [joinVectors,ih,appendVector_assoc]
-
-theorem modelApplication_congr (tag : M) {a b : List M} (same : List.Forall₂ ModelDerives a b) :
-    ModelDerives (modelApplication tag a) (modelApplication tag b) := by
-  have length_eq := same.length_eq
-  have joined : ∀ {a b : List M}, List.Forall₂ ModelDerives a b →
-      ModelDerives (joinVectors a) (joinVectors b) := by
-    intro a b related
-    induction related with
-    | nil => exact ModelDerives.refl _
-    | @cons x y xs ys hd tl ih =>
-      change ModelDerives (appendVector x (joinVectors xs)) (appendVector y (joinVectors ys))
-      have left := hd.context 0 (joinVectors xs)
-      have right := ih.context y 0
-      simp only [contextWord,appendVector_nil,appendVector_empty_suffix] at left right
-      exact left.trans right
-  unfold modelApplication
-  rw [length_eq]
-  have inner := (joined same).context (?[⟪(b.length : M),tag⟫]) 0
-  simpa only [contextWord,appendVector_empty_suffix,appendVector_cons,appendVector_nil] using inner
-
-noncomputable def quotientApply (tag : Nat) (args : List (ModelClass M)) : ModelClass M :=
-  modelClass (modelApplication (tag : M) (args.map modelRep))
+noncomputable abbrev quotientApply := (wordCongruence M).quotientApply
 
 theorem quotientApply_class (tag : Nat) (args : List M) :
-    quotientApply tag (args.map modelClass) = modelClass (modelApplication (tag : M) args) := by
-  apply modelClass_eq.mpr
-  apply modelApplication_congr
-  induction args with
-  | nil => exact .nil
-  | cons h t ih =>
-    exact .cons (modelClass_eq.mp (modelClass_rep (modelClass h))) ih
-
-noncomputable def modelAlgebra : NativeAlgebra (ModelClass M) where
-  domain := quotientApply 1 []
-  embedding := quotientApply 0 []
-  membership := quotientApply 2 []
-  seed := quotientApply 3 []
-  identity := quotientApply 5 []
-  neg x := quotientApply 3 [x]
-  converse x := quotientApply 4 [x]
-  choice x := quotientApply 1 [x]
-  nand x y := quotientApply 3 [x,y]
-  product x y := quotientApply 4 [x,y]
-  other := quotientApply
-
-theorem modelAlgebra_operation (tag : Nat) (args : List (ModelClass M)) :
-    (modelAlgebra (M := M)).operation tag args = quotientApply tag args := by
-  unfold NativeAlgebra.operation
-  split <;> rfl
+    quotientApply tag (args.map modelClass) = modelClass (modelApplication (tag : M) args) :=
+  (wordCongruence M).quotientApply_class tag args
 
 def ModelSafe (x : ModelClass M) : Prop :=
   ∃ t : M, ClosedVector 3 t ∧ modelClass t = x
 
-def ModelClosed (x : ModelClass M) : Prop :=
-  ∃ t : M, ClosedVector 0 t ∧ modelClass t = x
-
 theorem modelSafe_of_closed {a : M} (guard : ClosedVector 3 a) : ModelSafe (modelClass a) :=
-  ⟨a,guard,rfl⟩
+  (wordCongruence M).modelSafe_of_closed guard
 
-abbrev ClosedClass (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :=
-  {x : ModelClass M // ModelClosed x}
+abbrev closedClass := (wordCongruence M).closedClass
 
-def closedClass (t : M) (good : ClosedVector 0 t) : ClosedClass M :=
-  ⟨modelClass t,t,good,rfl⟩
-
-noncomputable def closedRep (x : ClosedClass M) : M := Classical.choose x.property
+noncomputable abbrev closedRep := (wordCongruence M).closedRep
 
 theorem closedRep_valid (x : ClosedClass M) : ClosedVector 0 (closedRep x) :=
-  (Classical.choose_spec x.property).1
+  (wordCongruence M).closedRep_valid x
 
-@[simp] theorem closedRep_class (x : ClosedClass M) : modelClass (closedRep x) = x.val :=
-  (Classical.choose_spec x.property).2
-
-noncomputable def closedApply (tag : Nat) (args : List (ClosedClass M)) : ClosedClass M :=
-  closedClass (modelApplication (tag : M) (args.map closedRep))
-    (closed_application 0 _ _ (Arithmetic.zero_le _) (by
-      intro w member
-      obtain ⟨x,_,rfl⟩ := List.mem_map.mp member
-      exact closedRep_valid x))
+noncomputable abbrev closedApply := (wordCongruence M).closedApply
 
 theorem closedApply_value (tag : Nat) (args : List (ClosedClass M)) :
-    (closedApply tag args).val = quotientApply tag (args.map Subtype.val) := by
-  rw [show args.map Subtype.val = (args.map closedRep).map modelClass from by simp [List.map_map]]
-  exact (quotientApply_class _ _).symm
+    (closedApply tag args).val = quotientApply tag (args.map Subtype.val) :=
+  (wordCongruence M).closedApply_value tag args
 
-noncomputable def modelClosedAlgebra : NativeAlgebra (ClosedClass M) where
-  domain := closedApply 1 []
-  embedding := closedApply 0 []
-  membership := closedApply 2 []
-  seed := closedApply 3 []
-  identity := closedApply 5 []
-  neg x := closedApply 3 [x]
-  converse x := closedApply 4 [x]
-  choice x := closedApply 1 [x]
-  nand x y := closedApply 3 [x,y]
-  product x y := closedApply 4 [x,y]
-  other := closedApply
+noncomputable abbrev modelClosedAlgebra := (wordCongruence M).modelClosedAlgebra
 
-theorem closedAlgebra_operation (tag : Nat) (args : List (ClosedClass M)) :
-    (modelClosedAlgebra (M := M)).operation tag args = closedApply tag args := by
-  unfold NativeAlgebra.operation
-  split <;> rfl
+noncomputable abbrev modelAlgebra := (wordCongruence M).modelAlgebra
+
+@[simp] theorem closedRep_class (x : ClosedClass M) : modelClass (closedRep x) = x.val :=
+  (wordCongruence M).closedRep_class x
 
 theorem closedAlgebra_eval (v : Fin 4 → ClosedClass M) (p : Pattern) :
-    ((modelClosedAlgebra (M := M)).eval v p).val = (modelAlgebra (M := M)).eval (Subtype.val ∘ v) p := by
-  induction p with
-  | capture => rfl
-  | constant => simp only [NativeAlgebra.eval,closedAlgebra_operation,modelAlgebra_operation,
-      closedApply_value,List.map_nil]
-  | unary _ _ ih => simp only [NativeAlgebra.eval,closedAlgebra_operation,modelAlgebra_operation,
-      closedApply_value,List.map_cons,List.map_nil,ih]
-  | binary _ _ _ ih₁ ih₂ => simp only [NativeAlgebra.eval,closedAlgebra_operation,modelAlgebra_operation,
-      closedApply_value,List.map_cons,List.map_nil,ih₁,ih₂]
+    ((modelClosedAlgebra (M := M)).eval v p).val = (modelAlgebra (M := M)).eval (Subtype.val ∘ v) p :=
+  (wordCongruence M).closedAlgebra_eval v p
 
 theorem modelAlgebra_eval (values : M) (p : Pattern) :
     (modelAlgebra (M := M)).eval (fun i => modelClass values.[(i.val : M)]) p =
-      modelClass (modelTemplate values p) := by
-  induction p with
-  | capture => rfl
-  | constant tag =>
-    rw [NativeAlgebra.eval,modelAlgebra_operation,modelTemplate]
-    exact quotientApply_class tag []
-  | unary tag _ ih =>
-    rw [NativeAlgebra.eval,modelAlgebra_operation,ih,modelTemplate]
-    exact quotientApply_class tag [_]
-  | binary tag _ _ ih₁ ih₂ =>
-    rw [NativeAlgebra.eval,modelAlgebra_operation,ih₁,ih₂,modelTemplate]
-    exact quotientApply_class tag [_,_]
+      modelClass (modelTemplate values p) :=
+  (wordCongruence M).modelAlgebra_eval values p
 
 theorem modelClosedAlgebra_models : (modelClosedAlgebra (M := M)).ModelsOn (ModelSafe ∘ Subtype.val) := by
   refine ⟨?_,?_⟩

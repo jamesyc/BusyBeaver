@@ -31,4 +31,7 @@ def IndependenceChallenge : Prop :=
   (Theory.ArithmeticSigma1Sound → ¬Theory.Provable haltingSentence ∧
     ¬Theory.Provable (Neg haltingSentence))
 
+-- Preserve the original statement's unqualified arithmetic syntax.
+export Turing.Arithmetic.Syntax (SigmaFormula SigmaFormula.value)
+
 end Berkeley_279

@@ -27,8 +27,10 @@ variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P
 
 local notation "Point" => Subtype P
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty Point] [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem class_member_iff (a b : Point) : a ∈ b ↔ a.val ∈ b.val := Iff.rfl
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem bounded_exists_iff (a : Point) (P : Point → Prop) (Q : V → Prop)
     (agrees : ∀ x, P x ↔ Q x.val) : (∃ x ∈ a, P x) ↔ ∃ x ∈ a.val, Q x :=
   ⟨fun ⟨x, hx, h⟩ => ⟨x.val, hx, (agrees x).mp h⟩,
@@ -83,6 +85,7 @@ private theorem class_pi2_val (a : Point) : (kpair.π₂ a).val = kpair.π₂ a.
 
 variable [TransitiveClass.ContainsOmega P]
 
+omit [TransitiveClass.ContainsOmega P] in
 private theorem numeral_val (n : Nat) : (OfNat.ofNat n : Point).val = (OfNat.ofNat n : V) :=
   TransitiveClass.ofNat_val n
 
@@ -96,7 +99,7 @@ private theorem class_formula_node_iff (word index : Point) :
   have five : (5 : Point).val = (5 : V) := numeral_val 5
   simp only [IsFormulaNode, nodeArity, nodeKind, firstOperand, secondOperand, class_member_iff,
     Subtype.ext_iff, class_pi1_val, class_pi2_val, class_znth_val, (TransitiveClass.omega_val (TransitiveClass.ContainsOmega.omega_mem (P := P))), TransitiveClass.succ_val,
-    zero, one, two, three, four, five] <;> rfl
+    zero, one, two, three, four, five]
 
 theorem class_formula_word_iff (word : Point) : IsFormulaWord word ↔ IsFormulaWord word.val := by
   have finite : lh word ∈ (ω : Point) ↔ lh word.val ∈ (ω : V) := by
@@ -110,9 +113,11 @@ theorem class_formula_word_iff (word : Point) : IsFormulaWord word ↔ IsFormula
       exact (class_formula_node_iff word i).mpr (law _ (class_lh_val word ▸ hi))
   exact and_congr (class_seq_iff word) (and_congr finite nodes)
 
+omit [TransitiveClass.ContainsOmega P] in
 private theorem class_nodeArity_val (word index : Point) : (nodeArity word index).val = nodeArity word.val index.val := by
   simp only [nodeArity, class_pi1_val, class_znth_val]
 
+omit [TransitiveClass.ContainsOmega P] in
 private theorem class_node_satisfies_iff (d word index table args : Point) :
     NodeSatisfies d word index table args ↔ NodeSatisfies d.val word.val index.val table.val args.val := by
   simp only [NodeSatisfies, nodeKind, firstOperand, secondOperand, class_member_iff, Subtype.ext_iff,
@@ -147,6 +152,7 @@ theorem class_satisfies_iff {d word index args : Point} (wf : IsFormulaWord word
   rw [Satisfies.iff_mem wf ev, Satisfies.iff_mem ((class_formula_word_iff word).mp wf) (class_evaluation_val ev)]
   simp only [class_member_iff, class_znth_val]
 
+omit [TransitiveClass.ContainsOmega P] in
 private theorem class_readsTuple_iff {g args images : Point} :
     ReadsTuple g args images ↔ ReadsTuple g.val args.val images.val := by
   constructor

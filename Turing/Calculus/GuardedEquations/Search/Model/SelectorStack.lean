@@ -15,7 +15,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable def stackTail (s : M) : M := π₂ (s-1)
 
 @[simp] theorem stackTail_cons (head tail : M) : stackTail (head ∷ tail) = tail := by
-  simp [stackTail,adjoin_def,Arithmetic.add_sub_self]
+  simp [stackTail,adjoin_def]
 
 set_option maxHeartbeats 800000 in
 theorem selectorApplication_definable {n : Nat} (f : FunctionSymbol n) :

@@ -13,7 +13,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 /-! Internal composition of tape traces. The configuration parameter and
 both lengths belong to the arithmetic model. -/
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 
@@ -122,4 +122,4 @@ theorem halts_after_prefix (table : Table format) (m : V) :
     rw [← trace_from_blank, trace_add]
     exact stop
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

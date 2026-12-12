@@ -238,7 +238,7 @@ theorem widthAt_successor (seed previous : V) (i : Ordinal V) :
   have nonempty : i.succ.val ≠ ∅ := fun eq => not_mem_empty (eq ▸ member)
   have successor : i.succ.val = SetTheory.succ (⋃ˢ i.succ.val) := by
     simpa only [union_of_succ] using (show i.succ.val = SetTheory.succ i.val from rfl)
-  rw [widthAt,if_neg nonempty,if_pos successor,union_of_succ]
+  rw [widthAt,ite_eq_right nonempty,ite_eq_left successor,union_of_succ]
 
 /-- At a nonzero limit stage the earlier inaccessible cutoffs are
 cofinal. An index may be chosen with its own successor still below the

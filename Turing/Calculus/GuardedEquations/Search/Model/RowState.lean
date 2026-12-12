@@ -8,8 +8,8 @@ namespace Turing.Equational.SearchProgram
 variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
-open Turing.ArithmeticMachine.SourceWords
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

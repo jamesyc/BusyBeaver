@@ -3,7 +3,7 @@ public import Turing.Arithmetic.ClockMorphism
 public import Turing.Machine.Tape.Arithmetic
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 open Turing.Machine.Packed
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -93,4 +93,4 @@ theorem reflectTape_tick {sourceFormat targetFormat : RowFormat}
       simpa only [reflectTape_state,← sameSize] using active
     simp only [tick,active,reflectedInactive,↓reduceIte]
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

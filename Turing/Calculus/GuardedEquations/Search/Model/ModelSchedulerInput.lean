@@ -10,12 +10,13 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (coded_increments CodedLines inc clear ifZeroElseDecrement coded_clear coded_increment coded_ifZeroElseDecrement_positive coded_ifZeroElseDecrement_zero coded_transfer increase)
-open Turing.ArithmeticMachine.SourceCantor
+open Turing.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem modelScratch (s : Scheduler M) : Scratch s.store := by
   refine ⟨?_,?_,?_⟩ <;> simp [Scheduler.store,Store.set,np,pl,fr,tmp,expected,tok,u]
 
@@ -49,7 +50,7 @@ theorem coded_begin (s : Scheduler M) :
       funext r
       by_cases a : r = np <;> by_cases b : r = pl <;> by_cases c : r = fr <;>
         by_cases d : r = tmp <;> simp [Scheduler.begin,empty,Scheduler.store,Store.set,
-          a,b,c,d,np,pl,fr,tmp,queue]
+          a,b,c,d,np,pl,fr,tmp]
     rwa [out] at run
 
 noncomputable def modelProduce (s : (Store M (Fin count))) : (Store M (Fin count)) :=
@@ -116,7 +117,7 @@ theorem coded_trialInput_total (s : Scheduler M) :
   have frame : ∀ r, Unassigned r → final r = staged r := by
     intro r outside
     simp [final,compared,contextState,replaceFronts,loaded,proposal,modelProduce,
-      Store.set,np,pl,dc,goal,fr,lv,gues,outside]
+      Store.set,pl,dc,goal,fr,lv,gues,outside]
   exact ⟨final,.cons (coded_begin s) (.cons produce (.cons readGoal (.cons context (.cons readDict (.nil _))))),
     ready,index,pending₃.trans ((model_context_front loaded a b g ready₂).pending.trans
       (pending₂.trans pending₁)),frame⟩

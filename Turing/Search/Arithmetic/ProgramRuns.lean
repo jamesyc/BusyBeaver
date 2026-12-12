@@ -38,7 +38,7 @@ theorem Flow.rightInput_of_exit {input output : Flow} (h : input.fromRight = som
     output.rightInput = input := by
   cases input with
   | normal | halt | escape => cases h; rfl
-  | repeatAt n => cases n <;> cases h <;> rfl
+  | repeatAt n => cases n <;> cases h; rfl
 
 theorem Flow.leftInput_exit (flow : Flow) : flow.leftInput.fromLeft = some flow := by
   cases flow <;> rfl
@@ -68,7 +68,7 @@ private theorem opRuns_definable (op : (Op (Fin count))) (flow : Flow) :
   | break_ n =>
     cases n <;> cases flow <;> simp [Op.Runs,Op.effect] <;> definability
   | continue_ n | halt =>
-    cases flow <;> simp [Op.Runs] <;> definability
+    cases flow <;> simp [Op.Runs]; definability
 
 theorem Op.Runs.effect_matches {op : (Op (Fin count))} {out : Flow} {start finish : M}
     (run : op.Runs out start finish) :

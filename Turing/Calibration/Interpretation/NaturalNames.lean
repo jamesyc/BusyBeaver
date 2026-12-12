@@ -18,6 +18,7 @@ variable {base : Prop} [GuardedArithmeticBase C.mem base]
 variable {laws : GuardedArithmeticModel C.mem (fun _ _ => False) base} {inhabited : Nonempty C.Domain}
 variable (D : OmegaDomain laws inhabited)
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem representative_injective : Function.Injective (fun r : C.Representative => r.val.val) :=
   fun _ _ same => Subtype.ext (Subtype.ext same)
 
@@ -28,6 +29,7 @@ def Denotes (x : A) (number : D.Points) : Prop :=
   (∃ r : C.Representative, r.val.val = x ∧ C.asPoint r = number.val) ∨
   (¬NamedNatural C D x ∧ number = 0)
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem denotes_unique (x : A) : ∃! number : D.Points, Denotes C D x number := by
   classical
   by_cases named : NamedNatural C D x
@@ -47,15 +49,18 @@ theorem denotes_unique (x : A) : ∃! number : D.Points, Denotes C D x number :=
 
 noncomputable def readValue (x : A) : D.Points := Classical.choose (denotes_unique C D x)
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem readValue_of_representative (r : C.Representative) (natural : C.mem (C.asPoint r) D.omega) :
     (readValue C D r.val.val).val = C.asPoint r := by
   have same : (⟨C.asPoint r,natural⟩ : D.Points) = readValue C D r.val.val :=
     (Classical.choose_spec (denotes_unique C D r.val.val)).2 _ (Or.inl ⟨r,rfl,rfl⟩)
   exact congrArg Subtype.val same.symm
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem readValue_of_default {x : A} (unknown : ¬NamedNatural C D x) : readValue C D x = 0 :=
   ((Classical.choose_spec (denotes_unique C D x)).2 _ (Or.inr ⟨unknown,rfl⟩)).symm
 
+omit [Tarski.Structure.Eq FilterLanguage A] in
 theorem readValue_surjective : Function.Surjective (readValue C D) := by
   intro n
   obtain ⟨r,represents⟩ := C.asPoint_onto n.val
@@ -120,10 +125,10 @@ theorem readsName_eval (x y : A) (default : C.Representative) :
       ∃ q : C.Representative, q.val.val = y ∧ C.asPoint q = (readValue C D x).val := by
   have first (p : Semisentence FilterLanguage 1) :
       (p ⇜ ![.bvar 0]).Evalb ![x,y] ↔ p.Evalb ![x] := by
-    simp [Semiformula.eval_substs,Semiterm.val,Function.comp_def,Matrix.constant_eq_singleton]
+    simp [Semiformula.eval_substs,Function.comp_def,Matrix.constant_eq_singleton]
   have second (p : Semisentence FilterLanguage 1) :
       (p ⇜ ![.bvar 1]).Evalb ![x,y] ↔ p.Evalb ![y] := by
-    simp [Semiformula.eval_substs,Semiterm.val,Function.comp_def,Matrix.constant_eq_singleton]
+    simp [Semiformula.eval_substs,Function.comp_def,Matrix.constant_eq_singleton]
   simp only [readsName,LogicalConnective.HomClass.map_and,LogicalConnective.HomClass.map_or,
     LogicalConnective.HomClass.map_neg,first,second,naturalName_eval C D _ default,
     sameName_eval C _ _ default,numeralName_eval C D _ _ default]

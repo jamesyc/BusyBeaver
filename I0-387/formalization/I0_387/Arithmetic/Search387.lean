@@ -9,7 +9,7 @@ public import I0_387.Arithmetic.SearchRuntime
 relation, and the literal startup. -/
 namespace I0_387Native.Program
 open I0_387.SourceControl (sourceStep)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open Turing.ArithmeticSequence Turing.Calculus.ProofCommands
 open Turing.Calculus.SevenHead.Books (Proves)
 open Turing.Search.ModelScheduler (pendingInput nextIndex)

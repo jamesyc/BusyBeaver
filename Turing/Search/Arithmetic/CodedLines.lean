@@ -1,6 +1,6 @@
 module
 public import Turing.Search.Arithmetic.ProgramRuns
-public import Turing.Search.Compiler.Source
+public import Turing.Compiler.Source
 @[expose] public section
 
 namespace Turing.Compiler.Source

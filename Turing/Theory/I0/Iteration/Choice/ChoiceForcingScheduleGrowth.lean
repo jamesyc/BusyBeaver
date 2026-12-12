@@ -37,7 +37,7 @@ theorem widthAt_bounds_cutoffs {seed w : V} (height i : Ordinal V) (seq : Seq w)
   have nz : i.val ≠ ∅ := fun eq => not_mem_empty (eq ▸ hk)
   by_cases successor : i.val = succ (⋃ˢ i.val)
   · have last : ⋃ˢ i.val ∈ i.val := (congrArg (fun t : V => ⋃ˢ i.val ∈ t) successor).mpr (mem_succ_self _)
-    rw [widthAt,if_neg nz,if_pos successor,prev.1 _ last]
+    rw [widthAt,ite_eq_right nz,ite_eq_left successor,prev.1 _ last]
     rcases mem_succ_iff.mp ((congrArg (fun t : V => k ∈ t) successor).mp hk) with rfl | previous
     · exact subset_refl _
     · exact (ordinal _ last).toIsTransitive.transitive _ (grows _ last _ previous)
@@ -46,7 +46,7 @@ theorem widthAt_bounds_cutoffs {seed w : V} (height i : Ordinal V) (seq : Seq w)
     have os : IsOrdinal sup := IsOrdinal.sUnion fun v hv => by
       obtain ⟨t,ht,rfl⟩ := (prev.2 v).mp hv
       exact ordinal t ht
-    rw [widthAt,if_neg nz,if_neg successor]
+    rw [widthAt,ite_eq_right nz,ite_eq_right successor]
     split_ifs
     · exact sub
     · exact subset_trans sub ((successorCardinal_spec sup).1.toIsTransitive.transitive _ (ordinal_lt_successorCardinal os.toOrdinal))

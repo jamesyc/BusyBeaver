@@ -93,11 +93,11 @@ theorem schedule_width_ordinal_and_naturals {seed w : V} (height i : Ordinal V)
   classical
   have old := priorCutoffs_restriction seq len (height.ordinal.toIsTransitive.transitive i.val hi)
   by_cases z : i.val = ∅
-  · simpa only [widthAt,if_pos z] using And.intro initial nat
+  · simpa only [widthAt,ite_eq_left z] using And.intro initial nat
   by_cases last : i.val = succ (⋃ˢ i.val)
   · have inside : ⋃ˢ i.val ∈ i.val := (congrArg (fun a : V => ⋃ˢ i.val ∈ a) last).mpr (mem_succ_self _)
     have big := earlier _ inside
-    rw [widthAt,if_neg z,if_pos last,old.1 _ inside]
+    rw [widthAt,ite_eq_right z,ite_eq_left last,old.1 _ inside]
     exact ⟨big.1,big.1.toIsTransitive.transitive _ big.2.1⟩
   let sup := ⋃ˢ range (priorCutoffs (w ↾ i.val))
   have ordinal : IsOrdinal sup := IsOrdinal.sUnion fun r hr => by
@@ -107,7 +107,7 @@ theorem schedule_width_ordinal_and_naturals {seed w : V} (height i : Ordinal V)
   have ωsub : (ω : V) ⊆ sup := fun n hn => mem_sUnion_iff.mpr ⟨_,(old.2 _).mpr ⟨0,zero,rfl⟩,
     (earlier 0 zero).1.toIsTransitive.transitive _ (earlier 0 zero).2.1 _ hn⟩
   unfold widthAt
-  rw [if_neg z,if_neg last]
+  rw [ite_eq_right z,ite_eq_right last]
   change IsOrdinal (if Inaccessible sup then sup else successorCardinal sup) ∧
     (ω : V) ⊆ (if Inaccessible sup then sup else successorCardinal sup)
   split_ifs
@@ -259,7 +259,7 @@ theorem rank_schedule_total_of_stages [Countable V] (height : Ordinal V) {κ s :
           simpa only [Q,topThread,empty_prod] using zero_conditions (posets h.graph) (finalCuts w) zero
         have initial : γ.val = seed.val := by
           change value (priorWidths w) a.val = seed.val
-          simpa only [widthAt,if_pos az] using (read a.val ha).1
+          simpa only [widthAt,ite_eq_left az] using (read a.val ha).1
         exact ⟨short_in_singleton_extension single laws H (initial.symm ▸ seedShort),
           regular_in_singleton_extension single laws H (initial.symm ▸ seedRegular)⟩
       · exact regular seqW dom rows a ha az h graph (fun t ht => (read t ht).1)

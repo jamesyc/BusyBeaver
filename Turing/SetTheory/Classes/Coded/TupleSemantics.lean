@@ -19,6 +19,7 @@ variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P
 
 local notation "Point" => Subtype P
 
+omit [Nonempty Point] [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem graph_components {g x y : V} (known : P g) (entry : (⟨x, y⟩ₖ : V) ∈ g) : P x ∧ P y := by
   have pair := TransitiveClass.mem known entry
   have ends := TransitiveClass.mem pair (show ({x, y} : V) ∈ ⟨x, y⟩ₖ by simp [kpair])

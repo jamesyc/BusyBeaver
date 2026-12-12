@@ -11,7 +11,7 @@ open Turing
 namespace I3_276.ModelRelabel
 
 open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

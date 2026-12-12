@@ -21,7 +21,7 @@ theorem tail_ax {a x y t w d h tail : A} {finish : Option (Memory A)}
   · intro a' x' y' same
     cases same
     exact different
-  · simp only [stepCommand, shiftMemory, axOutput, List.foldr_append, List.foldr_cons, List.foldr_nil]
+  · simp only [stepCommand, axOutput, List.foldr_append, List.foldr_cons, List.foldr_nil]
 
 theorem zero_ne_add_one (d : A) : zeroA A ≠ addA A d (ofNatA A 1) := by
   rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
@@ -118,10 +118,10 @@ theorem tail_ax_padded {a x y tail : A} {m : Memory A} {finish : Option (Memory 
       (if a = addA A m.d x then pairC A (zeroA A) tail else tail)) m finish := by
   apply outcome_cons hPA (rest := rest)
   by_cases same : a = addA A m.d x
-  · simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, shiftMemory, axOutput, AxiomPrefix.pair_prepend,
-      parsedOutput, same, axOutput, prepare, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
-  · simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, shiftMemory, axOutput, AxiomPrefix.pair_prepend,
-      parsedOutput, same, axOutput, prepare]
+  · simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, axOutput,
+      parsedOutput, same, axOutput, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
+  · simp [stepWord, pa_decodeStep_wrapCommand hPA, stepCommand, axOutput,
+      parsedOutput, same, axOutput]
 
 theorem zero_ne_imp (a b : A) : zeroA A ≠ cISwA A a b := by
   intro same

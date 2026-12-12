@@ -76,7 +76,7 @@ private lemma eval_matrixParams {W : Type*} [SetStructure W] [DecidableEq W] [In
   rw [args]
   refine Semiformula.eval_iff_of_funEqOn φ fun z hz => ?_
   have occurs := Semiformula.mem_fvarList_iff_fvar?.mpr hz
-  simp only [Function.comp_apply, matrixParams, Rew.bind_fvar, dif_pos occurs, Semiterm.val_bvar]
+  simp only [Function.comp_apply, matrixParams, Rew.bind_fvar, dite_eq_left occurs, Semiterm.val_bvar]
   let i : Fin φ.fvarList.length := ⟨φ.idxOfFVar z, List.idxOf_lt_length_iff.mpr occurs⟩
   change (y :> x :> fun i : Fin φ.fvarList.length => φ.enumerateFVar i) i.succ.succ = z
   simpa [i] using Semiformula.enumerateFVar_idxOfFVar occurs

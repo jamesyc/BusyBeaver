@@ -52,6 +52,7 @@ lemma jhat_subst {σ ε : V} (hσ : IsFormula ℒₒᵣ σ) (he : IsSemiterm Tar
   rw [subst_closed_lor hσ (vec_closed_lor he)] at h
   simpa [jhat] using h.symm
 
+omit [FirstOrder.RelationalLanguage Target V] in
 lemma markAt_subst {ε : V} (he : IsSemiterm Target 0 ε) :
     subst Target (ε ∷ (0 : V)) (markAt ι (^#0)) = markAt ι ε := by
   have h1 : IsSemiformula Target 1 (tq ι.mark : V) := by simpa using tq_semiformula (V := V) ι.mark
@@ -97,6 +98,7 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [Turing.FirstOrder.RelationalLanguage Target V] (ι : Interp Target)
 variable {U : Theory Target} [U.Δ₁]
 
+omit [FirstOrder.RelationalLanguage Target V] in
 lemma pair_formulaSet {a b : V} (ha : IsFormula Target a) (hb : IsFormula Target b) :
     IsFormulaSet Target (insert a (insert b (0 : V))) := by
   intro y hy
@@ -141,13 +143,14 @@ theorem derivable_of_kax' {σ ε : V} (hσ : IsFormula ℒₒᵣ σ) (he : IsSem
       rcases mem_bitInsert_iff.mp hy with rfl | hy
       · exact hM
       · exact hS₂ y hy
-    · refine Derivable.em ?_ (J ι ε 0 σ) (by simp) (by simp [hJ.isUFormula.neg_neg])
+    · refine Derivable.em ?_ (J ι ε 0 σ) (by simp) (by simp)
       intro y hy
       rcases mem_bitInsert_iff.mp hy with rfl | hy
       · exact IsSemiformula.neg_iff.mpr hJ
       · exact hS₂ y hy
   exact Derivable.cut (kax ι σ) d₁ d₂
 
+omit [FirstOrder.RelationalLanguage Target V] in
 lemma kax_formula {σ : V} (hσ : IsFormula ℒₒᵣ σ) : IsFormula Target (kax ι σ) := by
   have hm1 : IsSemiformula Target 1 (markAt ι (^#0 : V)) := markAt_semiformula ι (by simp)
   have hj1 := jhat_semiformula ι hσ

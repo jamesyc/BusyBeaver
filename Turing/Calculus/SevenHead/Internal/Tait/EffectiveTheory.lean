@@ -68,6 +68,7 @@ private theorem translate_conj {p q : V} (left : IsUFormula ℒₛₑₜ p) (rig
     chiS 0 (p ^⋏ q) = cand (chiS 0 p) (chiS 0 q) := by
   simp [chiS, tr_and left right, posPair]
 
+omit [L.Sigma1Presentation] in
 private theorem and_intro {p q : V} (hp : L.Pr p) (hq : L.Pr q) : L.Pr (cand p q) :=
   (Logic.Ctx.andIntro (S := L.T.toLogic) (Γ := []) (.thm hp) (.thm hq)).empty
 

@@ -119,8 +119,8 @@ lemma atom_eq (hF : InterpFacts ι U) (e : Bootstrapping.Term V Target) (t : Boo
     (a b : Bootstrapping.Semiterm V ℒₒᵣ 1) :
     U.internalize V ⊢ (gr ι e t).free 🡒
       ((jt ι e (a.subst ![t] ≐ b.subst ![t])).shift 🡘 (jt ι e (a ≐ b)).free) := by
-  simp [Bootstrapping.Semiformula.free, jt_subst, jt_equals, SemitermVec.q,
-    Bootstrapping.Semiformula.shift_substs, Bootstrapping.Semiformula.substs_substs,
+  simp [Bootstrapping.Semiformula.free, jt_subst, jt_equals,
+    Bootstrapping.Semiformula.shift_substs,
     Bootstrapping.Semiterm.shift_substs]
   apply exs₂_iff_of!
   nrm
@@ -135,8 +135,8 @@ lemma atom_lt (hF : InterpFacts ι U) (e : Bootstrapping.Term V Target) (t : Boo
     (a b : Bootstrapping.Semiterm V ℒₒᵣ 1) :
     U.internalize V ⊢ (gr ι e t).free 🡒
       ((jt ι e (a.subst ![t] <' b.subst ![t])).shift 🡘 (jt ι e (a <' b)).free) := by
-  simp [Bootstrapping.Semiformula.free, jt_subst, jt_lessThan, SemitermVec.q,
-    Bootstrapping.Semiformula.shift_substs, Bootstrapping.Semiformula.substs_substs,
+  simp [Bootstrapping.Semiformula.free, jt_subst, jt_lessThan,
+    Bootstrapping.Semiformula.shift_substs,
     Bootstrapping.Semiterm.shift_substs]
   apply exs₂_iff_of!
   nrm
@@ -165,6 +165,7 @@ local macro "nrmJ" " at" h:(ppSpace colGt ident)+ : tactic => `(tactic| simp [Bo
   Bootstrapping.Semiformula.substs_substs, Bootstrapping.Semiterm.shift_substs,
   ← Bootstrapping.Semiterm.bShift_shift_comm, one_add_one_eq_two, num3, num4] at $h*)
 
+omit [FirstOrder.RelationalLanguage Target V] in
 /-- Induction on the complexity of formulas with one bound variable, for all markers and
 terms at once. -/
 theorem complexity_ind (U : Theory Target) [U.Δ₁] (C : V → V → V → V) (hC : 𝚺ᴬ₁-Function₃ C)
@@ -213,7 +214,7 @@ theorem formula_subst (hF : InterpFacts ι U) (e : Bootstrapping.Term V Target)
       ⟨q₁, q₂, h₁, h₂, hpe⟩ | ⟨q, hq, hpe⟩ | ⟨q, hq, hpe⟩
   · rcases isRel_iff_LOR.mp hR with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     let a : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[0], hv.nth (show (0 : V) < 2 by simp)⟩ <;>
-    let b : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[1], hv.nth (show (1 : V) < 2 by simp [one_lt_two])⟩
+    let b : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[1], hv.nth (show (1 : V) < 2 by simp)⟩
     · have hp : p = (a ≐ b) := by ext; rw [hpe]; simp [a, b, qqEQ, vec2_eq' hv.lh]; rfl
       subst hp
       unfold subF
@@ -234,7 +235,7 @@ theorem formula_subst (hF : InterpFacts ι U) (e : Bootstrapping.Term V Target)
       exact imp_of_iff_of k
   · rcases isRel_iff_LOR.mp hR with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     let a : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[0], hv.nth (show (0 : V) < 2 by simp)⟩ <;>
-    let b : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[1], hv.nth (show (1 : V) < 2 by simp [one_lt_two])⟩
+    let b : Bootstrapping.Semiterm V ℒₒᵣ 1 := ⟨v.[1], hv.nth (show (1 : V) < 2 by simp)⟩
     · have hp : p = Bootstrapping.Semiterm.notEquals a b := by
         ext; rw [hpe]; simp [a, b, qqNEQ, vec2_eq' hv.lh, Bootstrapping.Semiterm.notEquals]; rfl
       subst hp

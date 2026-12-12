@@ -1,7 +1,7 @@
 module
 
 public import Turing.Machine.Packed.SymbolicTable
-public import Turing.Logic.BinaryHaltingFormula
+public import Turing.Logic.BinaryHaltingFormula.Syntax
 
 open Turing.Logic.Membership
 
@@ -28,3 +28,12 @@ theorem packedHalting_closed (m : Machine format) (start : Nat) :
 def packedBlankHalting (m : Machine format) : Formula := packedHalting m 0
 
 end Turing.Logic.Membership.UncheckedSetFormula
+
+namespace Turing.Logic.Membership
+open Turing.Machine.Packed
+
+/-- A scoped blank-tape sentence for any row format and initial state. -/
+def packedHaltingSentence {format : RowFormat} (m : Machine format) (start : Nat := 0) : Sentence :=
+  ⟨UncheckedSetFormula.packedHalting m start, UncheckedSetFormula.packedHalting_closed m start⟩
+
+end Turing.Logic.Membership

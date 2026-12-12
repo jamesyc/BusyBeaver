@@ -369,7 +369,7 @@ theorem program_incContinue_of_leaf {depth : Nat}
   · rename_i bound
     cases bounded
     rw [program_of_leaf formed located leaf]
-    simp [resolveSite, resolveWith, ← afterPath_eq, cut, atTarget, bound]
+    simp [resolveSite, resolveWith, cut, atTarget, bound]
   · cases bounded
 
 theorem program_incBreak_of_leaf {depth : Nat}
@@ -408,7 +408,7 @@ theorem program_continueTo_of_leaf {depth : Nat}
   · rename_i bound
     cases bounded
     rw [program_of_leaf formed located leaf]
-    simp [resolveSite, resolveWith, ← afterPath_eq, cut, atTarget, bound]
+    simp [resolveSite, resolveWith, cut, atTarget, bound]
   · cases bounded
 
 theorem program_clrDec_of_leaf (leaf : root.subtree pref = some (.leaf (.clrDec reg)))

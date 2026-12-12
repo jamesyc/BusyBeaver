@@ -1,5 +1,5 @@
 module
-import Turing.Search.Compiler.SelectorPolicy
+import Turing.Compiler.SelectorPolicy
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Calculus.RelationEquations.Guarded.Signature

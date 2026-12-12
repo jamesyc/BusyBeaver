@@ -15,7 +15,7 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 lemma appendStepGraph_eval (z h n b : M) : appendStepGraph.val.Evalb ![z,h,n,b] ↔
  (n=0 ∧ z=b) ∨ (n≠0 ∧ z=modelListCons (modelListHead n) (znth h (modelListTail n))) := by
  simp [appendStepGraph,Semiformula.eval_rew,Function.comp_def,Empty.eq_elim,
-  Matrix.comp_vecCons',Matrix.empty_eq,znth_defined.iff,listConsGraph_eval]
+  Matrix.comp_vecCons',Matrix.empty_eq,znth_defined.iff]
  simp only [Matrix.constant_eq_singleton]
  simp [listHeadGraph_eval,listTailGraph_eval,listConsGraph_eval]
 lemma appendStepGraph_total : DefinesTotalFunctionIn (M := M) appendStepGraph := by

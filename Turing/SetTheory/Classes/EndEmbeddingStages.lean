@@ -17,6 +17,7 @@ variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* �
 variable (j : MembershipEndEmbedding V M)
 local notation "f" => j.toEmbedding
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem map_transitive {A : V} (tr : IsTransitive A) : IsTransitive (f A) := by
   constructor
   intro u hu z hz

@@ -33,6 +33,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 local notation "E" => (fun (x y : V) => x ∈ y)
 local notation "Point" => Domain E
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem sparePoint {D : V} (points : Fin 4 ↪ Point D) (a b c : Point D) :
     ∃ spare : Point D, spare ≠ a ∧ spare ≠ b ∧ spare ≠ c := by
   classical

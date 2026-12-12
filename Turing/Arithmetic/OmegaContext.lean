@@ -1,12 +1,14 @@
 module
-public import Turing.SetTheory.ClassModel
+public import Turing.SetTheory.Membership.Context
+public import Turing.Logic.Expanded
+public import Turing.SetTheory.Arithmetic.Internal
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-open Turing.SquareRepresentation Turing.SetTheory.Membership
+open Turing.SetTheory.Membership
 
 variable {V : Type u}
 
@@ -40,14 +42,6 @@ theorem fullSchemas {S R : (V → V → Prop) → Prop}
     (separationIncluded : ∀ r, Binary E G r → S r)
     (replacementIncluded : ∀ r, Binary E G r → R r) : GuardedArithmeticModel E G base :=
   h.restrict separationIncluded replacementIncluded
-
-variable [GuardedArithmeticBase E base]
-
-/-- Construct the square for the full-language specialization. More restricted
-models first supply the explicit inclusions required by `fullSchemas`. -/
-noncomputable def squareContext (h : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
-    SquareContext (ClassRelation.algebra E G) V :=
-  Expanded.squareContext (GuardedArithmeticBase.operations h.ordinary inhabited) h.schemas
 
 end GuardedArithmeticModel
 end Turing.Logic.FirstOrder.Expanded

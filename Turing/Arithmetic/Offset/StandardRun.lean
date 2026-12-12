@@ -4,7 +4,7 @@ public import Turing.Arithmetic.Numerals
 public import Turing.Machine.Offset
 
 @[expose] public section
-namespace Turing.ArithmeticMachine.Offset
+namespace Turing.Arithmetic.Machine.Offset
 
 variable {format : Turing.Machine.Packed.RowFormat}
 open Turing.Machine.Offset
@@ -41,7 +41,7 @@ private theorem modelOfNat_nat (n : Nat) [n.AtLeastTwo] :
   FFL.FirstOrder.Arithmetic.natCast_nat n
 
 @[simp] theorem modelDiv_nat (a b : Nat) : modelDiv a b = Nat.div a b :=
-  Turing.ArithmeticMachine.divIn_nat a b
+  Turing.Arithmetic.Machine.divIn_nat a b
 
 @[simp] theorem modelSub_nat (a b : Nat) : modelSub a b = Nat.sub a b := by
   symm
@@ -54,7 +54,7 @@ private theorem modelOfNat_nat (n : Nat) [n.AtLeastTwo] :
     exact Nat.sub_eq_zero_of_le (Nat.le_of_lt lt)
 
 @[simp] theorem modelRem_nat (a b : Nat) : modelRem a b = Nat.mod a b :=
-  Turing.ArithmeticMachine.remIn_nat a b
+  Turing.Arithmetic.Machine.remIn_nat a b
 
 theorem modelDigit_nat (table : Table format) (q r : Nat) :
     modelDigit table q r = Turing.Machine.Offset.row table q (Turing.Machine.Offset.bit r) := by
@@ -134,4 +134,4 @@ theorem haltsDef_nat (table : Table format) :
   rw [haltsDef_eval, halts_iff_totalRun]
   simp only [atTime_nat, modelDigit_nat, encodeConfig, FFL.FirstOrder.Arithmetic.pi₁_pair, FFL.FirstOrder.Arithmetic.pi₂_pair, step_none_iff_row]
 
-end Turing.ArithmeticMachine.Offset
+end Turing.Arithmetic.Machine.Offset

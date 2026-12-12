@@ -5,7 +5,7 @@ public import Turing.Encoding.Pairing.Cantor
 
 /-! Cantor decoding in a model of arithmetic. Foundation pairs carry the
 recursion state. The decoded number uses the source program's pairing function. -/
-namespace Turing.ArithmeticMachine.SourceCantor
+namespace Turing.Arithmetic.Machine.SourceCantor
 
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
@@ -228,4 +228,4 @@ theorem decode_sum_le (word : V) : decodeLeft word+decodeRight word ≤ word := 
     simp
   exact small.trans (lePair.trans_eq (pairValue_decode word))
 
-end Turing.ArithmeticMachine.SourceCantor
+end Turing.Arithmetic.Machine.SourceCantor

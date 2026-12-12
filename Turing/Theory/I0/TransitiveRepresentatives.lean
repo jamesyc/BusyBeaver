@@ -60,7 +60,7 @@ private theorem admissible_read {M : Type} [SetStructure M] [Nonempty M] [M↓[�
     Admissible X f ↔ RelativeConstructible X f ∧ f ∈ range f ^ X ∧
       ∀ y ∈ range f, RelativeConstructible X y := by
   simp [Admissible, constructibleFunctionDef, relativeConstructible_defines.iff, functionGraph_defines.iff,
-    range.defined.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const, and_assoc]
+    range.defined.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 /-- The admissible functions are the same when the constructible base
 and all ordinals are present. -/

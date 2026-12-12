@@ -107,7 +107,7 @@ theorem Witness.canonical_stage_inputs {height κ W X U graph : V}
   have initialRead : initial = insert C C := by
     apply Subtype.ext
     change relativeConstructibleStage X (∅ : V) = (insert C C).val
-    rw [stage_zero_of_transitive transitive, TransitiveClass.insert_val] <;> rfl
+    rw [stage_zero_of_transitive transitive, TransitiveClass.insert_val]; rfl
   have baseCover : CoverCode C initial (coverBaseCode C) := initialRead.symm ▸ coverBaseCode_spec C populated
   have determines := stage_cover_from_data C γ closed w.naturals_below_height w.carrier populated pairFn pairOnto
     tupleCover (coverSelfCode_spec C) (coverOrdinalCode_spec C populated (Ordinal.ω (V := Point))) baseCover β

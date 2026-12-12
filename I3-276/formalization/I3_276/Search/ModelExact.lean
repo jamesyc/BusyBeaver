@@ -13,7 +13,7 @@ namespace I3_276.ModelSearch
 open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
 open Source (CodedLines)
 open Turing.Equational.SearchProgram
-open Turing.ArithmeticMachine.SourceCantor Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]

@@ -35,6 +35,7 @@ private def rankPointsEquiv {P : V → Prop} [TransitiveClass P] [Nonempty (Subt
   left_inv _ := rfl
   right_inv _ := rfl
 
+omit [Countable V] in
 private theorem levels_injective (a b : Ordinal V) (eq : cumulativeLevel a.val = cumulativeLevel b.val) : a = b := by
   rcases lt_trichotomy a b with low | same | high
   · exact (mem_irrefl _ ((congrArg (fun T : V => T ∈ cumulativeLevel b.val) eq).mp
@@ -71,6 +72,7 @@ private theorem history_choice_on_rank_of_equiv {B S : Type}
     ⟨_,RankGround.power_small γB closedB ⟨_,Turing.SetTheory.Rank.level_in_level γB hd⟩⟩ choice
 
 
+omit [Countable V] in
 private theorem history_choice_on_rank_of_level_values {P Q : V → Prop}
     [TransitiveClass P] [TransitiveClass Q]
     [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -24,7 +24,7 @@ theorem step_from_row (m : Machine format) (q l r : Nat) (h : q < m.workingState
         else ⟨next,Nat.div l 2,4*Nat.div r 2+2*bit+Nat.mod l 2⟩) := by
   have work := Nat.not_le_of_lt h
   unfold step
-  rw [if_neg work]
+  rw [ite_eq_right work]
   let row := m.table.lookup (2 * q + r % 2)
   change (if Nat.mod row 2 = 1 then some _ else some _) = some (if Nat.mod row 2 = 1 then _ else _)
   by_cases direction : Nat.mod row 2 = 1 <;> simp only [direction,↓reduceIte] <;> rfl

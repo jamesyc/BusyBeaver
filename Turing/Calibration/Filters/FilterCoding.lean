@@ -67,10 +67,10 @@ def filterFunctionRecognition : filterFunctionTable.Recognition where
     simp only [filterFunctionTable]
     have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ 4 ≤ k := by omega
     rcases hk with rfl | rfl | rfl | rfl | other
-    · simp [functions] <;> omega
-    · simp [functions] <;> omega
-    · simp [functions] <;> omega
-    · simp [functions] <;> omega
+    · simp [functions]
+    · simp [functions]; omega
+    · simp [functions]; omega
+    · simp [functions]
     · have none : (functions k).length = 0 := by
         obtain ⟨i,eq⟩ := Nat.exists_eq_add_of_le other
         rw [eq, Nat.add_comm 4 i]
@@ -91,9 +91,9 @@ def filterRelationRecognition : filterRelationTable.Recognition where
     simp only [filterRelationTable]
     have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k := by omega
     rcases hk with rfl | rfl | rfl | other
-    · simp [relations] <;> omega
-    · simp [relations] <;> omega
-    · simp [relations] <;> omega
+    · simp [relations]
+    · simp [relations]
+    · simp [relations]
     · have none : (relations k).length = 0 := by
         obtain ⟨i,eq⟩ := Nat.exists_eq_add_of_le other
         rw [eq,Nat.add_comm 3 i]

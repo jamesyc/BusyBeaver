@@ -5,7 +5,7 @@ public import Turing.Arithmetic.FullDefinability
 @[expose] public section
 
 namespace Turing.Machine.Tape.Model
-open Turing.ArithmeticMachine Turing.ArithmeticModel
+open Turing.Arithmetic.Machine Turing.ArithmeticModel
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

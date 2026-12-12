@@ -23,7 +23,7 @@ lemma xlab_ne_rlab (f d k : V) : xlab f d ≠ rlab k := by
   rw [h] at this; simp at this
 
 lemma notRes_xlab' (f d : V) : NotRes (xlab f d) := by
-  simp [NotRes, xlab_ne_rlab]
+  simp [NotRes]
 
 lemma pr_iff' (x : V) : D.val.Evalb ![x] ↔ (KL (V := V)).S.Prov x := D_iff_S x
 
@@ -128,7 +128,7 @@ theorem eqExtEq_D : D.val.Evalb ![chiS (0 : V) ⌜(Theory.Eq.relExt (L := ℒₛ
 
 theorem eqExtMem_D : D.val.Evalb ![chiS (0 : V) ⌜(Theory.Eq.relExt (L := ℒₛₑₜ) (k := 2) Language.Set.Rel.mem)⌝] := by
   rw [chiS_quote]; simp [trX, atomX, tlab,
-    Semiformula.Operator.eq_def, Semiformula.Operator.mem_def, Matrix.conj, Semiformula.imp_eq,
+    Semiformula.Operator.eq_def, Matrix.conj, Semiformula.imp_eq,
     allClosure_succ, Matrix.vecTail, Fin.addCast, Fin.addNat, Function.comp_def, atomL0, nth_three]
   have o := okL (V := V)
   set X0 := xlab (0 : V) 0; set X1 := xlab (0 : V) 1; set X2 := xlab (0 : V) (1 + 1)

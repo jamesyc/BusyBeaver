@@ -165,8 +165,8 @@ def Derives (T : Theory) (p : Formula) : Prop :=
 def Consistent (T : Theory) : Prop := ¬T.Derives .bot
 
 /-- Validity under every total variable assignment. This formula-level predicate is
-vacuous on an empty carrier: use `SentenceTheory.Models` for closed sentences on
-possibly empty structures, or `Theory.Model` for an inhabited model. -/
+vacuous on an empty carrier: use `SentenceTheory.NonemptyModels` for closed sentences on
+possibly empty structures, or `Theory.NonemptyModel` for an inhabited model. -/
 def AssignmentValid {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
   ∀ p, T p → ∀ s : Nat → V, eval E p s
 

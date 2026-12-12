@@ -12,8 +12,8 @@ namespace I3_276.InternalDictionary
 
 open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
 open Turing.Compiler.Source (definableAllCons)
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

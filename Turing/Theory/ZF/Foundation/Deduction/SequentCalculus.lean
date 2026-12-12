@@ -63,7 +63,7 @@ theorem external_derivation_refutes {Γ : LK.Sequent Language.set}
    intro r hr
    rcases Multiset.mem_add.mp hr with hg | hr
    · exact hn r (Multiset.mem_add.mpr (Or.inl hg))
-   · simp only [Multiset.mem_add,Multiset.mem_singleton] at hr
+   · simp only [Multiset.mem_add] at hr
      rcases hr with he | he
      · have he' : r = p := by simpa using he
        subst r

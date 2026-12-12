@@ -25,6 +25,7 @@ variable (mono : ∀ p ∈ P, ∀ r ∈ P, Refines op r p → Refines oq (value 
 variable (lift : ∀ p ∈ P, ∀ q ∈ Q, Refines oq q (value π p) → ∃ r ∈ P, Refines op r p ∧ Refines oq (value π r) q)
 variable (projects : ∀ q, H.holds q ↔ q ∈ Q ∧ ∃ p, G.holds p ∧ Refines oq (value π p) q)
 
+omit [Countable V] in
 /-- The full name quotient is isomorphic to the two successive generic
 extensions, including over an externally ill-founded ground. The
 isomorphism agrees with both checks on every original ground set. -/
@@ -90,6 +91,7 @@ theorem quotient_equiv_with_names :
   exact ⟨Equiv.ofBijective e.toEmbedding ⟨e.toEmbedding.injective,onto⟩,fun a b => (e.mem_iff a b).symm,old,F,filter,
     fun x => (oldJ _).trans (intermediateEmbedding_mk tQ H rQ p filter x)⟩
 
+omit [Countable V] in
 theorem quotient_equiv :
     letI := generic_extension_zf tQ H rQ inQ topQ
     let h := check tQ H rQ q₁

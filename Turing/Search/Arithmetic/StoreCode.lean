@@ -1,5 +1,5 @@
 module
-public import Turing.Search.Compiler.Program
+public import Turing.Compiler.Program
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 @[expose] public section
 

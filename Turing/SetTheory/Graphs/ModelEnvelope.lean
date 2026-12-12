@@ -133,6 +133,7 @@ def parameterMarker : UncheckedSetFormula :=
 theorem parameterMarker_scope : UncheckedSetFormula.Scoped 1 parameterMarker :=
   (checkBound_sound _ _).mp (by decide +kernel)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem parameterMarker_holds {D : V} (transitive : IsTransitive D) (x : {x : V // x ∈ D}) :
     UncheckedSetFormula.holds (fun a b : {x : V // x ∈ D} => a.val ∈ b.val)
       parameterMarker 1 (fun _ => x) x ↔ NamesParameter D x.val := by

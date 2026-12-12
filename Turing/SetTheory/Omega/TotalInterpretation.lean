@@ -52,6 +52,7 @@ private theorem projectGraph_eval (x y : V) :
   classical
   by_cases hx : x ∈ (ω : V) <;> simp [projectGraph, project, hx, zero_def]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem model_eq_iff (x y : A) : x = y ↔ x.val = y.val :=
   ⟨fun h => h ▸ rfl, DirectTranslation.Model.ext⟩
 
@@ -119,7 +120,7 @@ theorem kaxS_iff {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] �
         ![x] (fun _ => Classical.arbitrary V) ↔
       (arithmeticTranslation.Model V)↓[ℒₒᵣ] ⊧ σ := by
     rw [eval_Jx (reads x) _ (#0) ![x] _ (by simp)]
-    simp [models_iff, Semiformula.eval_castLE, Semiformula.eval_emb, Matrix.empty_eq, Empty.eq_elim]
+    simp [models_iff, Semiformula.eval_castLE, Semiformula.eval_emb, Matrix.empty_eq]
   simp only [reading, forall_const]
 
 theorem provable_kaxS {σ : Sentence ℒₒᵣ}

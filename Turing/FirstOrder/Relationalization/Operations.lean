@@ -26,6 +26,7 @@ section Semantics
 
 variable {A : Type*} [Tarski.Structure (GraphLanguage L) A]
 
+omit [L.Eq] in
 theorem graphSymbol_eval {k n : Nat} (symbol : GraphSymbol L k)
     (terms : Fin k → ClosedSemiterm (GraphLanguage L) n) (env : Fin n → A) :
     (Semiformula.rel (L := GraphLanguage L) symbol terms).Evalb env ↔
@@ -34,6 +35,7 @@ theorem graphSymbol_eval {k n : Nat} (symbol : GraphSymbol L k)
 def graphOutput {k : Nat} (symbol : L.Func k) (args : Fin k → A) (value : A) : Prop :=
   Tarski.Structure.rel (L := GraphLanguage L) (GraphSymbol.operation symbol) (value :> args)
 
+omit [L.Eq] in
 theorem operationTotal_eval [Nonempty A] {k : Nat} (symbol : L.Func k) :
     A↓[GraphLanguage L] ⊧ operationTotal symbol ↔ ∀ args : Fin k → A, ∃ out : A, graphOutput symbol args out := by
   simp [operationTotal,models_iff,operationAtom,graphOutput,graphSymbol_eval,Semiterm.valb,Semiterm.val]
@@ -84,6 +86,7 @@ structure HasOperationGraphs : Prop where
   rel {k} r vals := Tarski.Structure.rel (L := GraphLanguage L)
     (GraphSymbol.relation r) vals
 
+omit [L.Eq] in
 theorem restoreStructure_relational (graphs : HasOperationGraphs (L := L) (A := A)) :
     @graphStructure L A (restoreStructure graphs) = (inferInstance : Tarski.Structure (GraphLanguage L) A) := by
   ext k symbol vals

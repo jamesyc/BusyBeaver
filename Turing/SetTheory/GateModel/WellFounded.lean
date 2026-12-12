@@ -109,6 +109,7 @@ def WFPart := {x : M // IsWF x}
 
 instance : SetStructure (WFPart M) := ⟨fun Y X => X.1 ∈ Y.1⟩
 
+omit [ZFWithoutFoundationWithTransitiveSupersets M] in
 lemma WFPart.mem_iff {X Y : WFPart M} : X ∈ Y ↔ X.1 ∈ Y.1 := Iff.rfl
 
 lemma exists_wf_empty : ∃ e : M, IsWF e ∧ ∀ z, z ∉ e := by
@@ -136,7 +137,7 @@ noncomputable def wfInterp : Interp M (WFPart M) where
 
 lemma wfInterp_π {x : M} (hx : IsWF x) : (wfInterp (M := M)).π x = ⟨x, hx⟩ := by
   simp only [wfInterp]
-  exact dif_pos hx
+  exact dite_eq_left hx
 
 /-- Definable predicates on the well-founded part pull back to definable predicates. -/
 lemma wf_pullback_pred {P : WFPart M → Prop} (hP : ℒₛₑₜ-predicate P) :
@@ -187,6 +188,7 @@ lemma exists_power (X : WFPart M) : ∃ P : WFPart M, ∀ Y, Y ∈ P ↔ ∀ Z �
   refine ⟨⟨p, IsWF.of_forall_mem hsub⟩, fun Y => ⟨fun hY Z hZ => (hp Y.1).mp hY Z.1 hZ,
     fun hY => (hp Y.1).mpr fun z hz => hY ⟨z, Y.2.mem hz⟩ hz⟩⟩
 
+omit [ZFWithoutFoundationWithTransitiveSupersets M] in
 lemma foundation (X : WFPart M) (hX : ∃ Z, Z ∈ X) : ∃ Y ∈ X, ∀ Z ∈ X, Z ∉ Y := by
   obtain ⟨T, hXT, hT, hTw⟩ := X.2
   obtain ⟨Z, hZ⟩ := hX

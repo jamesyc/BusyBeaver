@@ -23,6 +23,7 @@ def boundedEval (d : V) : {n : Nat} → Formula n → (Fin n → V) → Prop
   | _,.imp p q,v => boundedEval d p v → boundedEval d q v
   | _,.ex p,v => ∃ x ∈ d, boundedEval d p (Fin.cases x v)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem boundedEval_typed (d : V) {n : Nat} (p : Formula n) (v : Fin n → {x : V // x ∈ d}) :
     boundedEval d p (fun i => (v i).val) ↔ p.eval (fun x y => x.val ∈ y.val) v := by
   induction p with

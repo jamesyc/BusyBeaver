@@ -3,12 +3,12 @@ public import Turing.Arithmetic.StandardReplay
 public import Turing.RegisterMachine.Tape.Words
 public import Turing.Machine.Tape.Encoding
 
-open Turing.ArithmeticMachine (clock_nat totalRun totalStep)
+open Turing.Arithmetic.Machine (clock_nat totalRun totalStep)
 
 open Turing.Encoding.Bits
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open Turing.Machine.Packed
 
@@ -93,30 +93,30 @@ theorem reach_of_arithmetic {m : Machine format} {start stop : Configuration}
 
 namespace Reference
 theorem registers_cast (values : List Nat) (tail : M) :
-    registers (values.map Nat.cast) tail = packWord (Engine.registers values) tail := by
+    registers (values.map Nat.cast) tail = packWord (Turing.Machine.Tape.Encoding.registers values) tail := by
   induction values with
   | nil => rfl
   | cons v values ih =>
     change pushBit false (repeatBit true ((v : M)+1) (registers (values.map Nat.cast) tail)) = _
     rw [← Nat.cast_succ,repeatBit_cast,ih]
-    simp only [Engine.registers,List.flatMap_cons,packWord_append]
+    simp only [Turing.Machine.Tape.Encoding.registers,List.flatMap_cons,packWord_append]
     rfl
 
 theorem encode_atRight (q : Nat) (l r : List Bool) :
-    encodeLiteral (Engine.atRight q l r) =
+    encodeLiteral (Turing.Machine.Tape.Encoding.atRight q l r) =
       cell q (packWord l (0 : Nat)) (packWord r 0) := by
-  simp only [Engine.atRight,encodeLiteral,cell,packWord_bits,Arithmetic.natCast_nat]
+  simp only [Turing.Machine.Tape.Encoding.atRight,encodeLiteral,cell,packWord_bits,Arithmetic.natCast_nat]
 
 theorem encode_atLeft (q : Nat) (l r : List Bool) :
-    encodeLiteral (Engine.atLeft q l r) =
+    encodeLiteral (Turing.Machine.Tape.Encoding.atLeft q l r) =
       fromLeft q (packWord l (0 : Nat)) (packWord r 0) := by
   cases l with
   | nil =>
-    rw [Engine.atLeft,List.tail_nil,List.headD_nil,encode_atRight,packWord_nil,packWord_cons]
+    rw [Turing.Machine.Tape.Encoding.atLeft,List.tail_nil,List.headD_nil,encode_atRight,packWord_nil,packWord_cons]
     rw [← pushBit_false_zero (M := Nat),fromLeft_pushBit,pushBit_false_zero]
     rfl
   | cons b l =>
-    rw [Engine.atLeft,List.tail_cons,List.headD_cons,encode_atRight,packWord_cons,packWord_cons,
+    rw [Turing.Machine.Tape.Encoding.atLeft,List.tail_cons,List.headD_cons,encode_atRight,packWord_cons,packWord_cons,
       fromLeft_pushBit]
     rfl
 
@@ -126,7 +126,7 @@ theorem pack_replicate (bit : Bool) (n : Nat) (l : List Bool) (tail : Nat) :
   simp only [Arithmetic.natCast_nat]
 
 theorem pack_registers (values : List Nat) (l : List Bool) (tail : Nat) :
-    packWord (Engine.registers values ++ l) tail = registers values (packWord l tail) := by
+    packWord (Turing.Machine.Tape.Encoding.registers values ++ l) tail = registers values (packWord l tail) := by
   rw [packWord_append]
   have castId : @Nat.cast Nat (Arithmetic.natCast Nat) = id := funext Arithmetic.natCast_nat
   simpa only [castId,List.map_id] using
@@ -137,8 +137,8 @@ theorem pack_replicate_nil (bit : Bool) (n : Nat) (tail : Nat) :
   simpa only [List.append_nil,packWord_nil] using pack_replicate bit n [] tail
 
 theorem pack_registers_nil (values : List Nat) (tail : Nat) :
-    packWord (Engine.registers values) tail = registers values tail := by
+    packWord (Turing.Machine.Tape.Encoding.registers values) tail = registers values tail := by
   simpa only [List.append_nil,packWord_nil] using pack_registers values [] tail
 
 end Reference
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

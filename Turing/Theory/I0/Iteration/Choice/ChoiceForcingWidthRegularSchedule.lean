@@ -76,11 +76,11 @@ theorem History.schedule_limit_width_of_closed_tails (i : Ordinal V) (hi : i < h
   let θ := value width i.val
   have shape : θ = if Inaccessible γ.val then γ.val else successorCardinal γ.val := by
     change value width i.val = _
-    rw [reads _ hi,widthAt,if_neg nonempty,if_neg nonsucc,← γsup]
+    rw [reads _ hi,widthAt,ite_eq_right nonempty,ite_eq_right nonsucc,← γsup]
   have policy : (Inaccessible γ.val ∧ θ = γ.val) ∨ (¬Inaccessible γ.val ∧ θ = successorCardinal γ.val) := by
     by_cases big : Inaccessible γ.val
-    · exact .inl ⟨big,shape.trans (if_pos big)⟩
-    · exact .inr ⟨big,shape.trans (if_neg big)⟩
+    · exact .inl ⟨big,shape.trans (ite_eq_left big)⟩
+    · exact .inr ⟨big,shape.trans (ite_eq_right big)⟩
   apply And.comm.mp
   refine limit_width_of_short_rows J γ θ γpos supply policy (fun a ha => ?_)
   let α := (γ.ordinal.of_mem ha).toOrdinal

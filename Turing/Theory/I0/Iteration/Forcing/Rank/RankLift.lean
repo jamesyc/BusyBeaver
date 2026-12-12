@@ -106,7 +106,7 @@ private theorem map_holds {n : Nat} (φ : Formula n) (v : Fin n → C.Name) (p :
   have source := InverseReflection.bounded_set_absolute (Turing.SetTheory.Rank.level_transitive C.height) (translate_bounded φ) args
   have target := InverseReflection.bounded_set_absolute (Turing.SetTheory.Rank.level_transitive D.height) (translate_bounded φ) (J.map ∘ args)
   have transferred := source.symm.trans ((J.evalb (translate φ) args).trans target)
-  simp only [Holds,args,Matrix.comp_vecCons'',J.names,J.map_certificates,J.conditions,J.order,Function.comp_assoc] at transferred
+  simp only [args,Matrix.comp_vecCons'',J.names,J.map_certificates,J.conditions,J.order] at transferred
   simpa only [Holds,Stage.certificates,Stage.includeName,mapName,Function.comp_def] using transferred
 
 private theorem forward {n : Nat} (φ : Formula n) (v : Fin n → C.Name) :

@@ -5,7 +5,7 @@ import Turing.Machine.Tape.ModelReplay
 set_option warningAsError true in
 assert_not_imported I3_276.Literal
 
-open Turing.Machine.Packed Turing.Machine.Tape Turing.ArithmeticMachine
+open Turing.Machine.Packed Turing.Machine.Tape Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

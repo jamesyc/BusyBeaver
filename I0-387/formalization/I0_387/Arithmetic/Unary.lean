@@ -7,7 +7,7 @@ of an arithmetic model. Only the number of register blocks is externally finite.
 Their contents and the scan/copy clocks can be internally nonstandard. -/
 @[expose] public section
 namespace I0_387Native.Unary
-open Turing.Machine.Offset Turing.ArithmeticMachine.Offset
+open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset
 open I0_387.Unary (Goes Selector incChain decChain inc_rows dec_rows)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

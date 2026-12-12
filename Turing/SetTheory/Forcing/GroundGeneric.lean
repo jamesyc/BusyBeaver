@@ -18,6 +18,7 @@ structure GroundGeneric (Q : V) (R : V → V → Prop) where
   directed : ∀ {p q}, holds p → holds q → ∃ r, holds r ∧ R r p ∧ R r q
   meets : ∀ d : V, d ⊆ Q → (∀ p ∈ Q, ∃ q ∈ d, R q p) → ∃ p ∈ d, holds p
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem ground_generic_exists [Countable V] {Q p : V} {R : V → V → Prop}
     (hp : p ∈ Q) (refl : ∀ q ∈ Q, R q q)
     (trans : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, R a b → R b c → R a c) :

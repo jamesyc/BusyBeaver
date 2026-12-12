@@ -3,6 +3,7 @@ import Turing.Arithmetic.SigmaTranslation
 
 set_option warningAsError true
 
+open Turing.Arithmetic.Syntax
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Turing.Logic.FirstOrder

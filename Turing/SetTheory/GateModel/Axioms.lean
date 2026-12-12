@@ -40,6 +40,7 @@ instance PairOf.definable (e : V) (R : V → V → Prop) [hR : ℒₛₑₜ-rela
 
 include he
 
+omit [Nonempty V] in
 /-- A marked copy of a relation, with the same marked pairs. -/
 lemma exists_marked_copy (B : V) : ∃ B' : V, e ∈ B' ∧ ∀ a b, PairIn e B' a b ↔ PairIn e B a b := by
   obtain ⟨C, heC, hC⟩ := select he B (fun _ => True) (by definability)
@@ -47,11 +48,13 @@ lemma exists_marked_copy (B : V) : ∃ B' : V, e ∈ B' ∧ ∀ a b, PairIn e B'
   · exact ⟨p, ((hC p).mp ⟨hp, hpp.1⟩).1, hpp⟩
   · exact ⟨p, ((hC p).mpr ⟨hp, hpp.1, trivial⟩).1, hpp⟩
 
+omit [Nonempty V] in
 /-- A marked object with no marked members. -/
 lemma exists_marked_empty : ∃ s : V, e ∈ s ∧ ∀ t ∈ s, e ∉ t := by
   obtain ⟨s, hs⟩ := exists_singleton e
   exact ⟨s, hs.mem_self, fun t ht het => he e ((hs.eq ht) ▸ het)⟩
 
+omit [Nonempty V] in
 /-- Bisimilarity is witnessed by a marked bisimulation, possibly with no pairs. -/
 lemma Eqv.witness {x y : V} (h : Eqv e x y) :
     ∃ W : V, e ∈ W ∧ Bisim e W ∧ (x = y ∨ PairIn e W x y) := by
@@ -180,7 +183,7 @@ theorem Q.exists_power (X : Q he) : ∃ P : Q he, ∀ Y, Y ∈ P ↔ ∀ Z ∈ Y
   | h x hx =>
   obtain ⟨D, heD, hD⟩ := exists_enumerator he x
   obtain ⟨Xp, hDX, heX, hxX, hXb⟩ := exists_plus he x D hD
-  obtain ⟨Pw, hPw⟩ := exists_powerset he Xp
+  obtain ⟨Pw, hPw⟩ := exists_powerset Xp
   obtain ⟨P, heP, hP⟩ :=
     select he Pw (fun v => ∀ t ∈ v, e ∈ t → t ∈ x) (by definability)
   refine ⟨Q.mk he P heP, fun Y => ⟨fun hY Z hZ => ?_, fun hY => ?_⟩⟩

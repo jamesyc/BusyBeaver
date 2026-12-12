@@ -42,6 +42,7 @@ private theorem canonical_eval {n : Nat} (P : SetTheorySemisentence (n+1)) (v : 
   simp [canonicalNameDef,hasAtDef,Candidate,Semiformula.Evalb.eq_1,IsOrdinal.defined.iff,cumulativeLevel_defines.iff,
     empty.iff,Rew.q_subst,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const,trim]
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem candidate_def {n : Nat} (P : SetTheorySemisentence (n+1)) (v : Fin n → V) :
     ℒₛₑₜ-predicate[V] (Candidate P v) := by
   let args : Fin (n+1) → SetTheorySemiterm V 1 := #0 :> fun i => &(v i)

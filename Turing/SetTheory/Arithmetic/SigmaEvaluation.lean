@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 /-! Relational evaluation of arithmetic syntax in an arbitrary membership structure. -/
 @[expose] public section
-namespace Turing.Logic.FirstOrder
+namespace Turing.Arithmetic.Syntax
 
 open Turing.SetTheory.Arithmetic
 /-- Fully relational evaluation, including arithmetic internal to a set model. -/
@@ -25,4 +25,4 @@ def SigmaFormula.internalEval {V:Type u} (E:V→V→Prop):SigmaFormula→(Nat→
  | .exists_ p,s=>∃x:V,NatObject E x ∧ p.internalEval E (Turing.Logic.Membership.pushValue s x)
  | .forallLt b p,s=>∃bound,b.graph E s bound ∧
    ∀x:V,NatObject E x→E x bound→p.internalEval E (Turing.Logic.Membership.pushValue s x)
-end Turing.Logic.FirstOrder
+end Turing.Arithmetic.Syntax

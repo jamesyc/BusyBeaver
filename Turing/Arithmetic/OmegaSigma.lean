@@ -1,9 +1,10 @@
 module
-public import Turing.Arithmetic.OmegaDomain
+public import Turing.Arithmetic.OmegaStructure
 public import Turing.SetTheory.Arithmetic.SigmaEvaluation
 
 open Turing.Logic.Membership
 @[expose] public section
+open Turing.Arithmetic.Syntax
 
 open Turing
 
@@ -17,7 +18,7 @@ variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : Ome
 
 local notation "K" => (L.squareContext inhabited)
 
-theorem term_graph (t : Turing.Logic.FirstOrder.ArithTerm) (env : Nat → D.Points) (out : V) :
+theorem term_graph (t : ArithTerm) (env : Nat → D.Points) (out : V) :
     t.graph E (fun i => (env i).val) out ↔ out = (t.value env).val := by
   induction t generalizing out with
   | zero => exact (K).numeral_def 0 _
@@ -32,7 +33,7 @@ theorem term_graph (t : Turing.Logic.FirstOrder.ArithTerm) (env : Nat → D.Poin
     simp only [ArithTerm.graph,ArithTerm.value,ia,ib,exists_eq_left,exists_and_left]
     exact D.mul_result _ _ _
 
-theorem sigma_eval (p : Turing.Logic.FirstOrder.SigmaFormula) (env : Nat → D.Points) :
+theorem sigma_eval (p : SigmaFormula) (env : Nat → D.Points) :
     p.internalEval E (fun i => (env i).val) ↔ p.value env := by
   have shifted (x : D.Points) (env : Nat → D.Points) :
       pushValue (fun i => (env i).val) x.val = (fun i => (pushValue env x i).val) := by

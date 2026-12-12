@@ -2,6 +2,7 @@ module
 public import Turing.Arithmetic.OmegaZF
 import Turing.SetTheory.Arithmetic.OmegaAgreement
 
+open Turing.Arithmetic.Syntax
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Logic.FirstOrder Turing.OmegaInterpretation
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

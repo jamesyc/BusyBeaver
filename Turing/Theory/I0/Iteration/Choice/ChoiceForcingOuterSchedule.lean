@@ -25,6 +25,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 private def stageRowDef : SetTheorySemisentence 4 := toFormula rowFormula.restrictTo
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem stageRow_defines : Defined (fun v : Fin 4 → V => evalIn (v 3) rowFormula ![v 0,v 1,v 2]) stageRowDef := by
   refine .mk fun v => ?_
   have params : Fin.snoc ![v 0,v 1,v 2] (v 3) = v := by

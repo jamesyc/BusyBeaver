@@ -35,6 +35,7 @@ theorem ambient_node_of_bounded {X S p : V} (present : RelativeConstructible X S
   obtain ⟨n, hn, x, hx, rfl⟩ := mem_prod_iff.mp hp
   simpa only [AmbientNode, kpair.π₁_kpair, kpair.π₂_kpair, eq_self, true_and] using And.intro hn (class_mem present hx)
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem eq_defines : ℒₛₑₜ-relation[V] (Eq : V → V → Prop) via “x y. x = y” :=
   .mk fun v => by simp
 

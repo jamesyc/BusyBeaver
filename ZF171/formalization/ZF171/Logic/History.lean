@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Data.Fin.Embedding
 public import Turing.SetTheory.BinaryHistory
 public import Turing.Theory.ZF.Basic
 public import ZF171.Table
@@ -19,10 +18,10 @@ section
 variable {V : Type u} (E : V → V → Prop)
 
 abbrev Move (b : Bool) (a : Action (Fin 171)) (l r l' r' : V) : Prop :=
-  TapeMove E b a.write a.direction l r l' r'
+  TapeMove E b a.write (.ofTape a.direction) l r l' r'
 
 abbrev step : Internal.Configuration V → Internal.Configuration V → Prop :=
-  BinaryStep E Fin.valEmbedding (Transition.toBinary table)
+  BinaryStep E Fin.val (Transition.toBinary table)
 
 abbrev InternalStep (q l r q' l' r' : V) : Prop := step E ⟨q, l, r⟩ ⟨q', l', r'⟩
 
@@ -37,7 +36,7 @@ theorem internalStep_iff (q l r q' l' r' : V) :
     have ⟨hq', tape⟩ := (move_iff _ _ _ _ _ _ _).mp move
     exact ⟨i, b, published, entry, hq, hq', tape⟩
   · rintro ⟨i, b, a, entry, hq, hq', tape⟩
-    exact ⟨i, b, ⟨a.write, a.direction, a.next⟩,
+    exact ⟨i, b, ⟨a.write, .ofTape a.direction, a.next⟩,
       Option.map_eq_some_iff.mpr ⟨a, entry, rfl⟩, hq,
       (move_iff _ _ _ _ _ _ _).mpr ⟨hq', tape⟩⟩
 

@@ -17,6 +17,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [M↓[
 noncomputable def atomEntry {arity : Nat} (symbol : GraphSymbol arity) (args : M) : M :=
   ⟪(arity : M),(⌜(show GraphLanguage.Rel arity from symbol)⌝ : M),args⟫
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem atomEntry_injective {a b : Σ arity, GraphSymbol arity} {v w : M}
     (eq : atomEntry a.2 v = atomEntry b.2 w) : a=b ∧ v=w := by
   have arityCode : (a.1 : M) = (b.1 : M) := by

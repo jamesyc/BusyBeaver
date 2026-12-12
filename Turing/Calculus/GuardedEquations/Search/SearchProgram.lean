@@ -1,8 +1,8 @@
 module
 public import Turing.Calculus.RelationEquations.Guarded.Signature
-public import Turing.Search.Compiler.Source
-public import Turing.Search.Compiler.SelectorPolicy
-public import Turing.Search.Compiler.PrefixTree.WordCompiler
+public import Turing.Compiler.Source
+public import Turing.Compiler.SelectorPolicy
+public import Turing.Compiler.PrefixTree.WordCompiler
 public import Turing.Calculus.GuardedEquations.Search.RegisterLayout
 @[expose] public section
 

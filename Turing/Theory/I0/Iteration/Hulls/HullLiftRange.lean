@@ -84,6 +84,7 @@ local notation "E" => (fun (a b : Point) => a ∈ b)
 
 include w closed clock pairs onto states
 
+omit classModel in
 private theorem Witness.hull_has_unique_description {k : Nat} (schema : SetTheorySemisentence (k + 1))
     (params : Fin k → Point) (members : ∀ i, FixedHullMember X history (params i).val) (x : Point)
     (unique : ∀ y, schema.Evalb (y :> params) ↔ y = x) : FixedHullMember X history x.val := by

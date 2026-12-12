@@ -48,7 +48,7 @@ private def ordinalOrderCodeDef : SetTheorySemisentence 3 :=
 private theorem ordinalOrderCode_defines : ℒₛₑₜ-relation₃[V] OrdinalOrderCode via ordinalOrderCodeDef :=
   .mk fun v => by
     simp [ordinalOrderCodeDef, OrdinalOrderCode, kpair.defined.iff, IsOrdinal.defined.iff,
-      IsTransitive.defined.iff, function.defined.iff, range.defined.iff, eq_comm]
+      IsTransitive.defined.iff, function.defined.iff, range.defined.iff]
     constructor
     · rintro ⟨g, tag, ordinal, transitive, fn, transfer⟩
       exact ⟨range g, g, tag, ordinal, ⟨transitive, fn, rfl, transfer⟩⟩
@@ -134,7 +134,7 @@ private theorem orderResult_existsUnique (W E : V) : ∃! p, OrderResult W E p :
   · obtain ⟨p, hp⟩ := existsCode
     exact ⟨p, .inl hp, fun _ h => ordinalOrderCode_unique (h.resolve_right fun no => no.1 ⟨p, hp⟩) hp⟩
   · have none (p : V) : ¬OrdinalOrderCode W E p := fun hp => existsCode ⟨p, hp⟩
-    simp [OrderResult, existsCode, none, existsUnique_eq]
+    simp [OrderResult, none, existsUnique_eq]
 
 noncomputable def chooseOrder (W E : V) : V := Classical.choose! (orderResult_existsUnique W E)
 

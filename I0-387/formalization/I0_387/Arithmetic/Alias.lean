@@ -82,7 +82,7 @@ theorem Seen.stop {p nodes start a s} (here : Seen p nodes start a (s : Store V)
   exact run.stop closed (eq.trans row)
 
 theorem Seen.register_bound {p nodes a s bound} (here : Seen p nodes (0 : V) a s)
-    (bounded : ∀ t, Turing.ArithmeticMachine.Offset.trace I0_387.offsetMachine t (0 : V) ≤ bound)
+    (bounded : ∀ t, Turing.Arithmetic.Machine.Offset.trace I0_387.offsetMachine t (0 : V) ≤ bound)
     {i : Nat} (active : i ∈ I0_387.Physical.logicalSlot) : s i ≤ bound := by
   obtain ⟨_,_,run⟩ := here
   exact run.register_bound bounded active

@@ -17,7 +17,7 @@ open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.FirstOrder.MembershipFragment
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V]
 local notation "Pt" => Domain (fun x y : V => x ∈ y)
 
 def evalIn (D : V) {n : Nat} (φ : Formula n) (v : Fin n → V) : Prop :=

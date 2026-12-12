@@ -22,6 +22,7 @@ variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (e : MembershipEndEmbedding V W)
 local notation "f" => e.toEmbedding
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 /-- Bounded membership formulas are absolute along an end embedding. -/
 theorem bounded_formula_iff {n : Nat} {φ : SetTheorySemisentence n} (bounded : ℬ[∈, ℒₛₑₜ].Closure φ)
     (v : Fin n → V) : φ.Evalb v ↔ φ.Evalb (f ∘ v) := by

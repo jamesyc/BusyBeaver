@@ -1,7 +1,7 @@
 module
-import Turing.Search.Compiler.Forward
-import Turing.Search.Compiler.Commands
-import Turing.Search.Compiler.Factorization
+import Turing.Compiler.Forward
+import Turing.Compiler.Commands
+import Turing.Compiler.Factorization
 
 set_option warningAsError true in
 assert_not_imported Turing.Machine.Tape.Encoding Turing.Search.Arithmetic.ModelTree

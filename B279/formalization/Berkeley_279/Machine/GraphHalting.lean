@@ -16,7 +16,7 @@ open Berkeley_279.Machine
 namespace Berkeley_279.Native.Decoder
 
 open Turing.Machine Turing.Machine.Packed
-open Turing.RegisterMachine (DecoderSoundness ReachesFrame)
+open Turing.RegisterMachine (DecoderSoundness)
 
 abbrev State := Turing.RegisterMachine.State Nat Nat
 
@@ -25,38 +25,18 @@ abbrev step := Turing.RegisterMachine.step program
 def accepts (pc : Nat) (instr : Turing.RegisterMachine.Instruction Nat Nat) : Prop :=
   verifySite (addr pc) (decode instr) = true ∧ Valid (decode instr)
 
-def frame (s : State) (c : Configuration) : Prop :=
-  ∃ slack, c = (CounterState.mk (addr s.pc) s.regs slack).config
-
-private theorem reachesFrame {a b : Configuration} {s : State} (reach : PositiveReach a b)
-    (endFrame : frame s b) : ReachesFrame (Packed.step mirrorMachine) frame a s := by
-  obtain ⟨n, pos, runTo⟩ := reach
-  exact ⟨n, b, pos, runTo, endFrame⟩
+abbrev frame := layout.represents 55 controlBits addr
 
 theorem decoderSound : DecoderSoundness accepts (Packed.step mirrorMachine) frame := by
-  constructor
-  · intro s c r dst represented checked
-    obtain ⟨slack, rfl⟩ := represented
-    exact reachesFrame (counter_increment ⟨addr s.pc, s.regs, slack⟩ r (addr dst) checked.1 checked.2)
-      ⟨slack + 1, rfl⟩
-  · intro s c r z p represented checked empty
-    obtain ⟨slack, rfl⟩ := represented
-    exact reachesFrame
-      (counter_decrement_zero ⟨addr s.pc, s.regs, slack⟩ r (addr p) (addr z) checked.1 checked.2 empty)
-      ⟨slack, rfl⟩
-  · intro s c r z p n represented checked value
-    obtain ⟨slack, rfl⟩ := represented
-    have move := counter_decrement_positive ⟨addr s.pc, s.regs, slack⟩ r (addr p) (addr z)
-      checked.1 checked.2 (by change s.regs r ≠ 0; omega)
-    have sub : s.regs r - 1 = n := by omega
-    exact reachesFrame move ⟨slack + 1, by simp only [CounterState.update, sub]⟩
-  · intro s c dst represented checked
-    obtain ⟨slack, rfl⟩ := represented
-    exact reachesFrame (counter_jump ⟨addr s.pc, s.regs, slack⟩ (addr dst) checked.1) ⟨slack, rfl⟩
-  · intro s c represented checked
-    obtain ⟨slack, rfl⟩ := represented
-    have stopped := verifySite_sound checked.1 (CounterState.mk (addr s.pc) s.regs slack).values
-    simpa only [Turing.PartialRun.Halts, CounterState.config] using stopped
+  apply layout.sound 55 controlBits addr _ FirstTrace (fun c => checkStop c = true) accepts
+    _ positive_edge checkStop_sound
+  intro pc instr h
+  refine ⟨verifySite_first h.1, ?_⟩
+  change layout.Fits 55 controlBits (decode instr)
+  have valid := h.2
+  cases e : decode instr <;> rw [e] at valid <;>
+    simpa only [Turing.RegisterMachine.DecoderFrame.UnaryLayout.Fits, Valid,
+      layout, controlBits_length] using valid
 
 variable (verifiedAt : ∀ i, i < count →
   verifySite (addr i) (decode (cmd i)) = true ∧ Valid (decode (cmd i)))
@@ -73,7 +53,7 @@ theorem simulation : Turing.Machine.Simulation.SegmentSimulation step (Packed.st
 `nextproof = 2`; its physical register slot is six. -/
 def start : State := ⟨21, fun r => if r = 6 then 2 else 0⟩
 
-def startFrame : Configuration := (CounterState.mk (addr start.pc) start.regs 126).config
+def startFrame : Configuration := (Berkeley_279.Native.frame (addr start.pc) 55 «variables»).decode (layout.values start.regs 126)
 
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 9000000 in

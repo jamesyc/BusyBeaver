@@ -126,6 +126,7 @@ end Laws
 variable [Nonempty V] [GateHull V] {e : V} (he : SetTheory.IsEmpty e)
 include he
 
+omit [Nonempty V] in
 /-- Marked singletons exist for marked objects. -/
 lemma exists_msing {a : V} (ha : e ∈ a) : ∃ s, MSing e s a := by
   obtain ⟨z, hz⟩ := exists_singleton a

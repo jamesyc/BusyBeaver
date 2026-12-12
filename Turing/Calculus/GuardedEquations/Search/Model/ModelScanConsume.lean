@@ -10,8 +10,8 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (whileDecrementing continue_ dec coded_continue coded_decrement_positive coded_decrement_zero)
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -20,6 +20,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 noncomputable def modelScanner (s : (Store M (Fin count))) (waiting dictionary front : M) : (Store M (Fin count)) :=
   ((s.set goal waiting).set tmp dictionary).set fr front
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem modelScanner_clean (s : (Store M (Fin count))) (ready : Scratch s) (waiting dictionary front : M) :
     Scratch (modelScanner s waiting dictionary front) := by
   refine ⟨?_,?_,?_⟩ <;>
@@ -90,7 +91,7 @@ theorem coded_scan_consumes (slot : Fin 4) (s : (Store M (Fin count))) (clean : 
       simp only [Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
       funext r
       by_cases x : r = goal <;> by_cases y : r = tmp <;> by_cases z : r = fr <;>
-        simp [middle,state,modelScanner,Store.set,x,y,z,goalValue]
+        simp [middle,state,modelScanner,Store.set,x,y,z]
     rw [final] at one
     exact ⟨middle.code,coded_decrement_positive still,
       Program.Runs.rightExit one (coded_continue 1 _) rfl⟩

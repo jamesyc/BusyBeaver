@@ -43,7 +43,7 @@ universe u
 
 variable {N R : Nat} {Row : Type u}
 variable (hw : Hardware N R) (rows : Fin N → Bool → Row)
-  (go : Bool → Turing.Dir → Fin N → Row)
+  (go : Bool → Turing.Machine.Binary.Direction → Fin N → Row)
 
 /-- Required rows for selector scans and the arithmetic core. The row and
 action constructors allow this check to be used with alternate tape APIs. -/

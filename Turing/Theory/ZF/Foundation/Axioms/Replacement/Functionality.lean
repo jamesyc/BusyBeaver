@@ -20,7 +20,7 @@ theorem totalUnique_functional {Γ : Context} (ctx : EqualityContext Γ) (phi : 
  let D := B :: A :: G
  have he := ND.allE 2 (ND.weaken_cons (q := B) (ND.weaken_cons (q := A) (nd_shift (nd_shift (nd_shift ht)))))
  change ND (.seq D _) at he
- simp only [subst,shift,rename,rename_comp] at he
+ simp only [subst,rename,rename_comp] at he
  let m := lift (substMap 2) ∘ lift (lift Nat.succ) ∘ lift (lift Nat.succ) ∘ lift (lift Nat.succ) ∘ swapBinary
  let k := lift (lift (substMap 2)) ∘ lift (lift (lift Nat.succ)) ∘ lift (lift (lift Nat.succ)) ∘ lift (lift (lift Nat.succ)) ∘ repBIndex
  let U := Formula.and (rename m phi) (.all (.imp (rename k phi) (.eq 0 1)))

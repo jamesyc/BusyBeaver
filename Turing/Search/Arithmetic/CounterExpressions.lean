@@ -7,7 +7,7 @@ found in the LICENSE file at the root of this repository.
 SPDX-License-Identifier: MIT
 -/
 module
-public import Turing.Search.Compiler.CounterExpressions
+public import Turing.Search.CounterExpressions
 public import Turing.Encoding.Pairing.ModelDecode
 
 /-! Compile the shared counter expressions to first-order arithmetic

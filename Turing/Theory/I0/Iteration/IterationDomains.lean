@@ -34,6 +34,7 @@ domain is enumerated by the original carrier. -/
     RelativeConstructible X g ∧ Restricts X U (range p) T g ∧
     MapAt X U (range p) D ∧ MapAt X U g q ∧ a ∈ D ∧ At E q a b
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem mapAt_definable_with_measure (X : V) : ℒₛₑₜ-relation₃[V] (MapAt X) := by
   let args : Fin 4 → SetTheorySemiterm V 3 := ![&X, #0, #1, #2]
   refine ⟨(Rew.embSubsts args) ▹ Turing.Theory.I0.ultrapowerEmbeddingDef, fun v => ?_⟩
@@ -278,7 +279,7 @@ theorem Witness.next_seed_graph (w : Witness height κ W X U graph)
   have chartFn : p ∈ range p ^ C := onto.symm ▸ pFn
   have before : Restricts X U (range p).val W s.val := by
     rw [onto, name]
-    exact w.restriction
+    exact w.codedRestriction
   have sFn : s ∈ D ^ D := by
     apply (class_function_iff s D D).mpr
     rw [name]

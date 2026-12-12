@@ -63,7 +63,7 @@ theorem GuardedConsumes.extend_count {offset tokens before after : M}
         _ = (((π₂ x-1)+extra)+1)-1 := by rw [add_right_comm,part]
         _ = _ := Arithmetic.add_sub_self
     simp only [guardedStep,addCount,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
-    exact ⟨token,rest,pos,shape,allowed,by rw [debit]; simp only [add_assoc,add_comm,add_left_comm]⟩
+    exact ⟨token,rest,pos,shape,allowed,by rw [debit]; simp only [add_assoc,add_comm]⟩
   simpa only [GuardedConsumes,addCount,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair] using
     Chain.map run addCount computable edge
 

@@ -361,7 +361,7 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
   have lowerTrans : IsTransitive W := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.level_transitive γ
   have originalFixes (a : Point) (ha : a ∈ κp) : At Rel s a a := by
     have inW : a.val ∈ W := lowerTrans.transitive κ w.moves_lower.1 a.val ha
-    exact (class_at_iff s a a).mpr ((w.restriction.2 a.val inW a.val).mpr (w.fixesBelow _ ha))
+    exact (class_at_iff s a a).mpr ((w.codedRestriction.2 a.val inW a.val).mpr (w.fixesBelow _ ha))
   have movedFixes := (SetTheoryMap.relation w.classMap_elementary fixesBelow_defines ![κp, s]).mp originalFixes
   change ∀ a ∈ j κp, At Rel (w.classMap s) a a at movedFixes
   rw [seedImage] at movedFixes
@@ -389,7 +389,7 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
     exact (Subtype.ext (w.nextClassMap_value closed x next)).symm
   refine ⟨(j κp).val, μ, seed, ⟨w.even, νOrdinal, νBelow, w.lowerLevel, w.carrier,
     (ultrafilter_eval X μ).mpr filter, realizes, (maps C X).mpr ?_, (maps heightPoint height).mpr atHeight,
-    changed, earlier, restrict, known,
+    changed, earlier, restricts_iff.mp restrict, known,
     stage_graphs_from_self γ closed w.naturals_below_height w.carrier elementary value fixCarrier fixNatural⟩,
     w.classMap_at κp, mapped, measured, maps⟩
   have atCarrier := w.nextClassMap_at closed (basePoint X)

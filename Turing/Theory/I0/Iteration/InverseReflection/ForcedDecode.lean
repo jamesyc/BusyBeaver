@@ -58,6 +58,7 @@ private theorem construction (W C Q h l f B wn names cn : V) : prefixLedgerDef.E
       Function.comp_def,Matrix.vec_single_eq_const,Semiformula.Evalb.eq_1]
 
 set_option maxHeartbeats 500000 in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem valuation (S R cert Q o p wn cn χ bad : V) : prefixValuationDef.Evalb ![S,R,cert,Q,o,p,wn,cn,χ,bad] ↔
       IsTransitive S ∧ wn ∈ S ∧ cn ∈ S ∧ χ ∈ S ∧ bad ∈ S ∧
       exactTableDef.Evalb ![S,Q,o,R] ∧ R ∈ cert ∧ (∀ a ∈ cert, a = R) ∧
@@ -66,6 +67,7 @@ private theorem valuation (S R cert Q o p wn cn χ bad : V) : prefixValuationDef
       Matrix.vec_single_eq_const,Semiformula.Evalb.eq_1]
 
 set_option maxHeartbeats 500000 in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem joined (C z lp rp Q o p χ W h l f B wn names cn S R cert bad : V) : forcedRuleMatrix.Evalb ![C,z,lp,rp,Q,o,p,χ,W,h,l,f,B,wn,names,cn,S,R,cert,bad] ↔
       prefixArgumentDef.Evalb ![C,z,lp,rp,Q,o,p,χ,W,h] ∧ prefixLedgerDef.Evalb ![W,C,Q,h,l,f,B,wn,names,cn] ∧
       prefixValuationDef.Evalb ![S,R,cert,Q,o,p,wn,cn,χ,bad] := by

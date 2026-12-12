@@ -159,4 +159,52 @@ theorem packRows_sourceIdentity (f : RowFormat) (rows : List Row) {table : Table
 
 end RowFormat
 
+namespace Table
+variable {f : RowFormat}
+
+private theorem drop_lookup (t : Table f) (i : Nat) :
+    (Table.mk (format := f) (t.bits / f.radix)).lookup i = t.lookup (i+1) := by
+  unfold lookup
+  rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, Nat.mul_succ, Nat.pow_add,
+    Nat.div_div_eq_div_mul, Nat.mul_comm f.radix]
+
+/-- Equal active digits determine the entire numeral once high bits are excluded. -/
+theorem Canonical.ext {a b : Table f} {n : Nat} (ha : a.Canonical n) (hb : b.Canonical n)
+    (same : ∀ i, i < n → a.lookup i = b.lookup i) : a = b := by
+  induction n generalizing a b with
+  | zero =>
+    cases a; cases b
+    simp [Canonical] at ha hb
+    simp [ha, hb]
+  | succ n ih =>
+    have pos : 0 < f.radix := Nat.pow_pos (by decide)
+    have drop (t : Table f) (h : t.Canonical (n+1)) :
+        (Table.mk (format := f) (t.bits / f.radix)).Canonical n := by
+      unfold Canonical at *
+      rw [Nat.div_lt_iff_lt_mul pos, ← Nat.pow_succ]
+      exact h
+    have quot := congrArg Table.bits (ih (drop a ha) (drop b hb) (fun i hi => by
+      rw [drop_lookup, drop_lookup]; exact same _ (Nat.succ_lt_succ hi)))
+    have lo : a.bits % f.radix = b.bits % f.radix := by
+      simpa [lookup] using same 0 (Nat.zero_lt_succ n)
+    have bits : a.bits = b.bits := by
+      change a.bits / f.radix = b.bits / f.radix at quot
+      exact (Nat.mod_add_div a.bits f.radix).symm.trans (by rw [lo, quot, Nat.mod_add_div])
+    cases a; cases b; exact congrArg _ bits
+
+theorem SourceIdentity.unique {a b : Table f} {n rows}
+    (ha : a.SourceIdentity n rows) (hb : b.SourceIdentity n rows) : a = b := by
+  have inverse (x : Nat) : RowFormat.encode (RowFormat.decode x) = x := by
+    simp only [RowFormat.encode, RowFormat.decode]
+    have bit (q : Nat) : (decide (q % 2 = 1)).toNat = q % 2 := by
+      by_cases h : q % 2 = 1
+      · simp [h]
+      · simp [h]; omega
+    rw [bit, bit]; omega
+  apply ha.canonical.ext hb.canonical
+  intro i hi
+  have h : i < rows.length := ha.row_count.symm ▸ hi
+  simpa only [inverse] using congrArg RowFormat.encode ((ha.agrees i h).trans (hb.agrees i h).symm)
+
+end Table
 end Turing.Machine.Packed

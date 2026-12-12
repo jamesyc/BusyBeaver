@@ -33,6 +33,7 @@ variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
 
+omit [Point↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem bounded_admissible {D a : V} (member : a ∈ boundedRepresentatives X D) : Admissible X a := by
   obtain ⟨function, known⟩ := (mem_boundedRepresentatives X D a).mp member
   exact (representative_eval X a).mpr ⟨⟨⟨a, known⟩, mem_function_range_of_mem_function function⟩, rfl⟩
@@ -53,7 +54,7 @@ theorem boundedRepresentatives_closed (filter : UltrafilterOn X U) (D defaultVal
     let selected (t : Point) := if f.value t ∈ D then f.value t else defaultValue
     have all (t : Point) : (selected t).val ∈ D.val := by
       by_cases inside : f.value t ∈ D
-      · rw [show selected t = f.value t from if_pos inside]
+      · rw [show selected t = f.value t from ite_eq_left inside]
         exact inside
       · simpa [selected, inside] using inD
     have selectionDefined : ℒₛₑₜ-function₁ selected := by

@@ -9,7 +9,7 @@ the letter alphabet and its finite instruction layouts are shared. -/
 @[expose] public section
 namespace I0_387Native.Program
 open Turing.RegisterMachine.Observable (Program Closed)
-open I0_387Native.Physical Turing.Internal Turing.ArithmeticMachine.Offset
+open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
 open I0_387.Source.CounterMacros (Atom Glyph incrementsTo loopEnd code pairRows splitRows resolve route start checks glyph)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

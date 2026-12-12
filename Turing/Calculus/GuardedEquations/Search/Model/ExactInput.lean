@@ -9,8 +9,8 @@ variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
 open Turing.Compiler.Source (CodedLines ifZeroElseDecrement)
-open Turing.ArithmeticMachine.SourceCantor
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceCantor
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -66,10 +66,10 @@ theorem coded_input_exact (s : Scheduler M) (proposal left right dictionary sele
     · intro role
       cases role <;>
         simp [matched,contextState,replaceFronts,loaded,first,modelTrieInput,Scheduler.store,Store.set,
-          np,pl,fr,tmp,gues,lv,goal,dc,expected,tok,u,decode_pairValue]
+          np,pl,fr,tmp,gues,lv,goal,dc,decode_pairValue]
     · intro r outside
       simp [matched,contextState,replaceFronts,loaded,first,modelTrieInput,Scheduler.store,Store.set,
-        np,pl,fr,tmp,gues,lv,goal,dc,expected,tok,u,outside]
+        np,pl,fr,tmp,gues,lv,goal,dc,outside]
   rw [exactStore] at loadDict
   exact .cons (coded_begin s) (.cons produce (.cons load (.cons contextRun (.cons loadDict (.nil _)))))
 

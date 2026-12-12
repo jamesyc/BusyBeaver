@@ -17,3 +17,7 @@ example {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L}
     (presentation : EffectivePresentation T) (p : FFL.FirstOrder.Sentence L) :
     presentation.padded ⊢ p ↔ T ⊢ p :=
   presentation.padded_derives_iff p
+
+example (T : ArithmeticTheory) [T.Δ₁] (p : ArithmeticSentence) :
+    (EffectivePresentation.ofDeltaOne T).padded ⊢ p ↔ T ⊢ p :=
+  (EffectivePresentation.ofDeltaOne T).padded_derives_iff p

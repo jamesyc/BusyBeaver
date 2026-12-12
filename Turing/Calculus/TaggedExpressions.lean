@@ -7,7 +7,7 @@ found in the LICENSE file at the root of this repository.
 SPDX-License-Identifier: MIT
 -/
 module
-public import Turing.Search.Compiler.CounterExpressions
+public import Turing.Search.CounterExpressions
 public import Turing.Calculus.SevenHead.Generic.Codes
 
 /-! Tagged formula constructors use the shared, arity-indexed counter-expression

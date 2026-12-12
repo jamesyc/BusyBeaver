@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 
 open Turing.Calculus.RelationEquations
 open Turing.Calibration.TermWords
-open Turing.ArithmeticMachine.SourceWords
+open Turing.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -26,7 +26,7 @@ theorem modelDerives_of_selectorCollapse
     Quotient.exact collapsed
   have related := filter_convertible_agrees original 0 StackAgreement.empty
   rw [(pushesSelectorValue a).2,(pushesSelectorValue b).2] at related
-  have heads := related.2 0 (by simp [Arithmetic.zero_lt_one])
+  have heads := related.2 0 (by simp)
   simp only [nth_adjoin_zero] at heads
   change SelectorAgreement (selectorEval (application (.constant .D) ![]).val)
     (selectorEval (application (.constant .J) ![]).val) at heads

@@ -57,6 +57,7 @@ DECLARATION = re.compile(
 SCOPING = re.compile(r"^(?:namespace|section|end|open|export|universe|variable)\b")
 # The source modules export proof names that the frozen statement never uses.
 WITHOUT_EXPORTS = {
+    "Berkeley_279/Statement",
     "Berkeley_279/Theory/Axiom",
 }
 # These generic state-enumeration declarations are now universe-polymorphic.
@@ -100,17 +101,45 @@ end Berkeley_279
 
 def project_section(source: Path, module: str, names: str) -> str:
     """Select named declarations and retain their scoping commands."""
-    text = (source / f"{module}.lean").read_text()
+    # Read the current definitions under their frozen section names. Keep
+    # the original scoping commands even where the proofs now live separately.
+    if module == "Turing/Machine/Binary":
+        text = (source / module / "Transition.lean").read_text()
+        text = text.replace("direction : Direction", "direction : Turing.Dir")
+    else:
+        text = (source / f"{module}.lean").read_text()
+    if module in {"Turing/Logic/BinaryHistoryFormula", "Turing/Logic/BinaryHaltingFormula"}:
+        syntax = (source / module / "Syntax.lean").read_text()
+        anchor = "open Turing.Machine.Binary (Transition" + (" StateEncoding)" if "Halting" in module else ")")
+        text = text[:text.rindex(anchor)] + syntax[syntax.index(anchor):]
+    if module in {"Turing/Logic/BinaryHaltingFormula", "Turing/Logic/PackedHaltingFormula"}:
+        text = text.split("\nnamespace Turing.Logic.Membership\n", 1)[0]
+    if module == "Turing/Machine/Packed/Format":
+        # Table extensionality lies outside the frozen row definitions.
+        text = text.split("\nnamespace Table\n", 1)[0] + "\nend Turing.Machine.Packed\n"
+    # Restore the bundled embedding used by the frozen statement.
+    if module == "Turing/Machine/Binary/StateEncoding":
+        text = text.replace("code : Q → Nat\n  injective : ∀ ⦃a b⦄, code a = code b → a = b", "code : Q ↪ Nat")
+    elif module == "Turing/Machine/Packed/SymbolicTable":
+        text = text.replace("Subtype.val, fun _ _ h => Subtype.ext h", "⟨Subtype.val, Subtype.val_injective⟩")
+    elif module in {"Turing/Logic/BinaryHistoryFormula", "Turing/Logic/BinaryHaltingFormula"}:
+        text = text.replace("(code : Q → Nat)", "(code : Q ↪ Nat)")
     positions = [match.start() for match in COMMAND.finditer(text)] + [len(text)]
     selected = []
     remaining = set(names.split())
     aliases = []
+    history_template = None
     if module == "Turing/Arithmetic/SigmaSyntax":
         aliases = [declaration for name, declaration in FROZEN_SIGMA_ALIASES.items() if name in remaining]
         remaining.difference_update(FROZEN_SIGMA_ALIASES)
     for start, end in zip(positions, positions[1:]):
         block = text[start:end].rstrip()
         declaration = DECLARATION.match(block)
+        if declaration is not None and declaration[1] == "binaryHistoryWith":
+            history_template = block.replace(
+                "binaryHistoryWith (edge : Levels → Levels → UncheckedSetFormula)\n    ",
+                "binaryHistory ",
+            )
         if declaration is not None and declaration[1] in remaining:
             if module == "Turing/Machine/Packed/Format" and declaration[1] in {"capacity", "radix"}:
                 # Std's Nat power instance is the one used by the source module.
@@ -118,9 +147,20 @@ def project_section(source: Path, module: str, names: str) -> str:
                 block = block.replace("2 ^ ", f"{nat_pow} 2 ")
             if module == "Berkeley_279/Theory/Soundness" and declaration[1] == "ArithmeticSigma1Sound":
                 block = block.replace("∀ env : Nat → Nat, phi.value env", "∀ env, phi.natEval env")
+            if declaration[1] == "binaryHistory":
+                # Both statement checks use the same verified flat specialization.
+                call = "binaryHistoryWith (binaryStep states code table) initial terminal"
+                if not history_template or block != history_template.split(":=", 1)[0] + ":=\n  " + call:
+                    raise ValueError("binaryHistory no longer specializes the flat transition template")
+                block = history_template.replace("edge s t", "binaryStep states code table s t")
             selected.append(block)
             remaining.remove(declaration[1])
         elif SCOPING.match(block):
+            # The published statement predates the arithmetic syntax namespace.
+            if block.startswith(("namespace ", "end ")):
+                block = block.replace("Turing.Arithmetic.Syntax", "Turing.Logic.FirstOrder")
+            elif block.startswith("open "):
+                block = block.removesuffix(" Turing.Arithmetic.Syntax")
             if block.startswith("open ") and block.endswith(" in"):
                 continue
             if block.startswith("export"):
@@ -134,7 +174,7 @@ def project_section(source: Path, module: str, names: str) -> str:
         raise ValueError(f"{module}: missing {', '.join(sorted(remaining))}")
     section = "\n".join(selected)
     if module in FROZEN_STATE_UNIVERSE:
-        section = section.replace("Q : Type*", "Q : Type")
+        section = section.replace("Q : Type v", "Q : Type")
     return f"-- {module}.lean\nsection\n{section}\nend\n"
 
 

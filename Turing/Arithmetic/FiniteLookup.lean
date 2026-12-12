@@ -2,7 +2,7 @@ module
 public import Turing.Arithmetic.Numerals
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -44,4 +44,4 @@ theorem finiteLookup_terminal (fallback : Nat) (table : List Nat) {q : M}
     exact graph.of_iff (fun v => by
       by_cases zero : v 1 = 0 <;> simp [finiteLookup,zero])
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

@@ -34,6 +34,7 @@ local notation "Point" => Domain E
 section
 attribute [local instance] stageSetStructure
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 theorem stage_mem {D : V} : (fun x y : Point D => x ∈ y) = domainMem D := rfl
 end
 
@@ -76,6 +77,7 @@ private def powerFormula : Formula 2 :=
   .universal ((Formula.imp (.mem 0 1) (.universal (.imp (.mem 0 1) (.mem 0 3)))).conjunction
     (.imp (.universal (.imp (.mem 0 1) (.mem 0 3))) (.mem 0 1)))
 
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
 private theorem power_eval {D : V} (transitive : IsTransitive D) (args : Fin 2 → Point D) :
     powerFormula.eval (domainMem D) args ↔ ∀ z : Point D, z.val ∈ (args 0).val ↔ z.val ⊆ (args 1).val := by
   have subset (z : Point D) : (∀ y : Point D, y.val ∈ z.val → y.val ∈ (args 1).val) ↔

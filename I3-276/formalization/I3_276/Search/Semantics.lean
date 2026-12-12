@@ -1,6 +1,6 @@
 module
 public import I3_276.Search.Program
-public import Turing.Search.Compiler.Program
+public import Turing.Compiler.Program
 open Turing (Store)
 
 @[expose] public section

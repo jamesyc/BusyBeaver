@@ -1,6 +1,7 @@
 module
 
-public import Turing.Machine.Correspondence
+public import Turing.Machine.Packed
+public import Turing.Machine.Binary.Transition
 public import Turing.Machine.Binary.StateEncoding
 
 
@@ -46,7 +47,7 @@ theorem row_target_mem_stateCodes (m : Machine format) {start q : Nat} {read : B
   next => contradiction
 
 def stateEncoding (m : Machine format) (start : Nat) : Binary.StateEncoding (StateLabel m start) :=
-  ⟨(stateCodes m start).attach, List.mem_attach _, ⟨Subtype.val, Subtype.val_injective⟩⟩
+  ⟨(stateCodes m start).attach, List.mem_attach _, Subtype.val, fun _ _ h => Subtype.ext h⟩
 
 def startLabel (m : Machine format) (start : Nat) : StateLabel m start :=
   ⟨start, start_mem_stateCodes m start⟩
@@ -81,41 +82,5 @@ theorem symbolicTable_none_iff (m : Machine format) (start : Nat)
       unfold Machine.row? at present
       rw [dite_eq_right inactive] at present
       contradiction
-
-/-- Forget only the proof that the control label belongs to the finite table. -/
-def forgetLabel {m : Machine format} {start : Nat}
-    (c : Binary.Configuration (StateLabel m start)) : Binary.Configuration Nat :=
-  ⟨c.state.val, c.tape⟩
-
-private theorem step_forgetLabel (m : Machine format) (start : Nat)
-    (c : Binary.Configuration (StateLabel m start)) :
-    (Binary.step (symbolicTable m start) c).map forgetLabel =
-      Binary.step (Correspondence.transition m) (forgetLabel c) := by
-  unfold Binary.step symbolicTable Correspondence.transition
-  dsimp only [forgetLabel]
-  split <;> rename_i entry <;> (conv_rhs => rw [entry]) <;> rfl
-
-theorem step_symbolicTable (m : Machine format) (start : Nat)
-    (c : Binary.Configuration (StateLabel m start)) :
-    (Binary.step (symbolicTable m start) c).map (Correspondence.packConfiguration ∘ forgetLabel) =
-      step m (Correspondence.packConfiguration (forgetLabel c)) := by
-  rw [← Option.map_map, step_forgetLabel, Correspondence.step_pack]
-
-theorem run_symbolicTable (m : Machine format) (start : Nat)
-    (c : Binary.Configuration (StateLabel m start)) (n : Nat) :
-    (Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c n).map
-      (Correspondence.packConfiguration ∘ forgetLabel) =
-      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) n := by
-
-  exact PartialRun.advance_map _ (step_symbolicTable m start) c n
-
-/-- The symbolic table is absent at exactly the same transition count. -/
-theorem haltsAfter_symbolicTable_iff (m : Machine format) (start : Nat)
-    (c : Binary.Configuration (StateLabel m start)) (n : Nat) :
-    (Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c n ≠ none ∧
-      Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c (n + 1) = none) ↔
-    (Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) n ≠ none ∧
-      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) (n + 1) = none) := by
-  simp only [← run_symbolicTable, ne_eq, Option.map_eq_none_iff]
 
 end Turing.Machine.Packed

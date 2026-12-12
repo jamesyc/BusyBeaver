@@ -3,7 +3,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 @[expose] public section
 
-namespace Turing.ArithmeticMachine
+namespace Turing.Arithmetic.Machine
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -22,4 +22,4 @@ noncomputable def iterationConstruction (graph : 𝚺ᴬ₁.Semisentence 2) (f :
   zero_defined := .mk fun v => by simp [iterationBlueprint]
   succ_defined := .mk fun v => by simpa [iterationBlueprint] using meaning (v 0) (v 1)
 
-end Turing.ArithmeticMachine
+end Turing.Arithmetic.Machine

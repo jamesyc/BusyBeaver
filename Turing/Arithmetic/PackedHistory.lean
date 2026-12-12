@@ -5,14 +5,14 @@ public import Turing.SetTheory.Graphs.GraphProduct
 open Turing.Logic.Membership
 @[expose] public section
 
-namespace Turing.ArithmeticMachine.InternalClock
+namespace Turing.Arithmetic.Machine.InternalClock
 open Turing.Machine.Packed hiding Configuration
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
 open Turing.SetTheory.Arithmetic (At FunctionOn Succ)
 open Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder.Expanded.OmegaDomain
 open Turing.SetTheory.Arithmetic
-open Turing.SquareRepresentation Turing.ArithmeticMachine
+open Turing.SquareRepresentation Turing.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -109,4 +109,4 @@ theorem clock_halts_of_history (h : PackedHistory machine (E := E)) :
   have labelEq : label.val = i := Nat.cast_inj.mp (stateEq.symm.trans eq)
   exact inactive (labelEq.symm ▸ hi)
 
-end Turing.ArithmeticMachine.InternalClock
+end Turing.Arithmetic.Machine.InternalClock

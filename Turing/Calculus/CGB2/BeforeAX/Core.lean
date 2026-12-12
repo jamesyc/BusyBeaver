@@ -84,14 +84,14 @@ private theorem base_step_preserves {cmd : (Command Nat)} {m out : (Memory Nat)}
   rcases hm with ⟨ht, hh, hw⟩
   cases cmd with
   | shift =>
-    simp only [stepCommand, shiftMemory, axOutput] at hs
+    simp only [stepCommand, shiftMemory] at hs
     by_cases h1 : m.t + m.h = 1
     · rw [ite_eq_left h1] at hs; cases hs
     · rw [ite_eq_right h1] at hs
       cases Option.some.inj hs
       exact ⟨hh, hw.unpair.1, hw.unpair.2⟩
   | mp x =>
-    simp only [stepCommand, shiftMemory, axOutput] at hs
+    simp only [stepCommand] at hs
     by_cases heq : m.h = cI m.t (m.d + x)
     · rw [ite_eq_left heq] at hs
       cases Option.some.inj hs
@@ -100,7 +100,7 @@ private theorem base_step_preserves {cmd : (Command Nat)} {m out : (Memory Nat)}
       cases Option.some.inj hs
       exact ⟨.base .ax0, .base .ax0, hw⟩
   | ax a x y =>
-    simp only [stepCommand, shiftMemory, axOutput, Option.some.injEq] at hs
+    simp only [stepCommand, axOutput, Option.some.injEq] at hs
     subst hs
     have hw0 := StackValid.pair ht hw
     have hw1 := StackValid.pair (Derives.gen m.d hh) hw0
@@ -129,7 +129,7 @@ private theorem base_halt_inconsistent {cmd : (Command Nat)} {m : (Memory Nat)}
   rcases hm with ⟨ht, hh, _⟩
   cases cmd with
   | shift =>
-    simp only [stepCommand, shiftMemory, axOutput] at hs
+    simp only [stepCommand, shiftMemory] at hs
     by_cases heq : m.t + m.h = 1
     · have h1 : m.t = 1 ∨ m.h = 1 := by omega
       rcases h1 with h | h
@@ -137,7 +137,7 @@ private theorem base_halt_inconsistent {cmd : (Command Nat)} {m : (Memory Nat)}
       · change Derives E 1; rwa [← h]
     · rw [ite_eq_right heq] at hs; cases hs
   | mp x =>
-    simp only [stepCommand, shiftMemory, axOutput] at hs
+    simp only [stepCommand] at hs
     split at hs <;> cases hs
   | ax a x y => cases hs
 
