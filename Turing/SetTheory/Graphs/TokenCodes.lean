@@ -8,7 +8,7 @@ none as a position. An unordered pair of generated objects has the opposite
 behavior: it is inert as a token and can contain at most two seed edges. -/
 namespace Turing.SetTheory.Graphs
 
-structure TokenStage (U : Type) where
+structure TokenStage (U : Type u) where
   mem : U → U → Prop
   domain : U
   transitive : ∀ {x y}, mem x y → mem y domain → mem x domain
@@ -17,7 +17,7 @@ structure TokenStage (U : Type) where
   mem_pair : ∀ {z x y}, mem z (pair x y) ↔ z = x ∨ z = y
 
 namespace TokenStage
-variable {U : Type} (S : TokenStage U)
+variable {U : Type u} (S : TokenStage U)
 abbrev Elem := {x : U // S.mem x S.domain}
 def marker := S.pair S.domain S.domain
 def tag (y : S.Elem) := S.pair S.marker y.val

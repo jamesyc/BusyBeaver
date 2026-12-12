@@ -5,7 +5,7 @@ public import I3_276.Proof.HaltingFormula
 public import Turing.Arithmetic.DefinableClasses
 public import Turing.Theory.I3.ArithmeticSentences
 public import Turing.Arithmetic.StandardRun
-public import Turing.Theory.I3.SigmaSoundness
+public import Turing.Theory.I3.ArithmeticSoundness
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -78,10 +78,10 @@ def clockGraphFormula (omega : V) : Formula V :=
                 ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim))))))))
 
 theorem clockGraphFormula_scope (omega : V) : Bound (clockGraphFormula omega) 2 := by
-  have q : (Argument.variable (V := V) 2).bound 5 := by change 2 < 5; decide
-  have l : (Argument.variable (V := V) 1).bound 5 := by change 1 < 5; decide
-  have r : (Argument.variable (V := V) 0).bound 5 := by change 0 < 5; decide
-  have z : (Argument.variable (V := V) 4).bound 5 := by change 4 < 5; decide
+  have q : (Argument.variable (Name := V) 2).bound 5 := by change 2 < 5; decide
+  have l : (Argument.variable (Name := V) 1).bound 5 := by change 1 < 5; decide
+  have r : (Argument.variable (Name := V) 0).bound 5 := by change 0 < 5; decide
+  have z : (Argument.variable (Name := V) 4).bound 5 := by change 4 < 5; decide
   refine ⟨⟨Nat.zero_lt_succ _,trivial⟩,⟨⟨q,trivial⟩,⟨⟨l,trivial⟩,⟨⟨r,trivial⟩,
     configurationAt_scope q l r z,?_⟩⟩⟩⟩
   apply translateFormula_scope (region := .named omega) _ trivial _ (fun x => x.elim)
@@ -90,19 +90,19 @@ theorem clockGraphFormula_scope (omega : V) : Bound (clockGraphFormula omega) 2 
   rcases cases with rfl | rfl | rfl | rfl <;> simp [Argument.bound]
 
 theorem clockGraphFormula_eval (env : Nat → V) :
-    eval E G (clockGraphFormula D.omega) env ↔
+    eval E G id (clockGraphFormula D.omega) env ↔
       ∃ h : E (env 0) D.omega, (clockAt D ⟨env 0,h⟩).setCode = env 1 := by
   have arithmetic (q l r : V) (hq : E q D.omega) (hl : E l D.omega) (hr : E r D.omega)
       (hi : E (env 0) D.omega) :
       let values : Fin 4 → W := ![⟨env 0,hi⟩,⟨q,hq⟩,⟨l,hl⟩,⟨r,hr⟩]
-      eval E G (translateFormula clockCoordinates (.named D.omega)
+      eval E G id (translateFormula clockCoordinates (.named D.omega)
         ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim)
         (pushValue (pushValue (pushValue env q) l) r) ↔
         clock (M := W) machine ⟨env 0,hi⟩ 0 = ArithmeticMachine.encode (M := W)
           (⟨q,hq⟩ : W) (⟨l,hl⟩ : W) (⟨r,hr⟩ : W) := by
     intro values
     have correct (i : Fin 4) :
-        (![(Argument.variable 3 : Argument V),.variable 2,.variable 1,.variable 0] i).value
+        (![(Argument.variable 3 : Argument V),.variable 2,.variable 1,.variable 0] i).value id
           (pushValue (pushValue (pushValue env q) l) r) = (values i).val := by
       have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
       rcases cases with rfl | rfl | rfl | rfl <;> rfl
@@ -110,7 +110,7 @@ theorem clockGraphFormula_eval (env : Nat → V) :
       (clockCoordinates_eval ..)
   constructor
   · rintro ⟨hi,q,l,r,hq,hl,hr,ordered,computation⟩
-    have coded := (configurationAt_eval _ _ _ _ _).mp ordered
+    have coded := (configurationAt_eval id _ _ _ _ _).mp ordered
     let c : Configuration D := ⟨⟨q,hq⟩,⟨l,hl⟩,⟨r,hr⟩⟩
     have exactCode : (clockAt D ⟨env 0,hi⟩) = c := by
       simp only [clockAt]
@@ -120,7 +120,7 @@ theorem clockGraphFormula_eval (env : Nat → V) :
   · rintro ⟨hi,eq⟩
     let c := clockAt D ⟨env 0,hi⟩
     refine ⟨hi,c.state.val,c.left.val,c.right.val,c.state.property,c.left.property,c.right.property,
-      (configurationAt_eval _ _ _ _ _).mpr ((c.encodes_set _).mpr eq.symm),?_⟩
+      (configurationAt_eval id _ _ _ _ _).mpr ((c.encodes_set _).mpr eq.symm),?_⟩
     exact (arithmetic _ _ _ c.state.property c.left.property c.right.property hi).mpr
       ((Configuration.encode_decode (clock (M := W) machine ⟨env 0,hi⟩ 0)).symm)
 
@@ -304,8 +304,8 @@ theorem first_clock_halt {witness : W} (hwitness : ¬(clockAt D witness).state <
       ∀ i : W, i < first → (clockAt D i).state < (276 : W) := by
   let halted := fun x (_ : V) => ∃ h : E x D.omega, ¬(clockAt D ⟨x,h⟩).state < (276 : W)
   obtain ⟨cut,spec⟩ := L.schemas.separation halted (terminal_class D) D.omega D.omega
-  have sub : (K).Subset cut D.omega := fun x hx => ((spec x).mp hx).1
-  have someTerminal : (K).NonemptySet cut :=
+  have sub : Turing.SetTheory.Membership.Subset (K).mem cut D.omega := fun x hx => ((spec x).mp hx).1
+  have someTerminal : Turing.SetTheory.Membership.NonemptySet (K).mem cut :=
     ⟨witness.val,(spec _).mpr ⟨witness.property,witness.property,hwitness⟩⟩
   obtain ⟨first,inside,least⟩ := ((K).omega_ordinal D.specification).ordered.least cut sub someTerminal
   obtain ⟨_,typed,stop⟩ := (spec first).mp inside
@@ -373,7 +373,7 @@ end I3_276.Clock
 namespace I3_276
 
 open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.Machine.Packed (HaltsFrom blank)
+open Turing.Machine.Packed (blank)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 /-- The set-coded history in the public statement and the arithmetic clock
@@ -385,13 +385,13 @@ theorem haltingSentence_reads_clock : Turing.Theory.I3.ReadsOnOmega haltingSente
 
 theorem halting_is_sigma1 :
     ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic.{0} p haltingSentence ∧
-      ∀ env : Nat → Nat, p.natEval env ↔ HaltsFrom machine blank := by
+      ∀ env : Nat → Nat, p.value env ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
   obtain ⟨p, scope, represents, means⟩ := haltingSentence_reads_clock.sigma_representation
     (Turing.ArithmeticMachine.haltsDef machine).sigma_prop
   exact ⟨p, scope, represents, fun env => (means env).trans (Turing.ArithmeticMachine.eval_blankHalting_iff_halts machine)⟩
 
 theorem halting_unprovable_of_nonhalting (soundness : ArithmeticSigma1Sound.{0})
-    (nonhalting : ¬HaltsFrom machine blank) : ¬ZFCI3Provable haltingSentence := by
+    (nonhalting : ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank) : ¬ZFCI3Provable haltingSentence := by
   obtain ⟨p,scope,rep,meaning⟩ := halting_is_sigma1
   exact fun proof => nonhalting ((meaning _).mp (soundness p scope haltingSentence rep proof (fun _ => 0)))
 

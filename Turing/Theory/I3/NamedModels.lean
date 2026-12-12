@@ -16,26 +16,14 @@ open Turing.Logic.FirstOrder Turing.Logic.Membership
 
 variable {V : Type u} {E : V → V → Prop}
 
-theorem ZFI3Model.iff_zf_hasI3 (inh : Nonempty V) :
-    ZFI3Model E ↔ ZFModel E ∧ Internal.HasI3 E :=
-  Turing.Theory.I3.Membership.models_withI3_iff Turing.Theory.ZF.Axiom inh
+theorem ZFCI3Model.zfc (h : ZFCI3Model E) : ZFCModel E :=
+  (Theory.models_adjoin_iff _ _ E).mp h |>.1
 
 theorem ZFCI3Model.toZFI3 (h : ZFCI3Model E) : ZFI3Model E :=
-  fun p hp => h p (hp.elim Or.inl (fun e => .inr (.inr e)))
-
-theorem ZFCI3Model.zfc (h : ZFCI3Model E) : ZFCModel E :=
-  fun p hp env => h p (hp.elim Or.inl (fun e => Or.inr (Or.inl e))) env
+  (Theory.models_adjoin_iff _ _ E).mpr
+    ⟨h.zfc.zf, ((Theory.models_adjoin_iff _ _ E).mp h).2⟩
 
 theorem ZFCI3Model.has_i3 (h : ZFCI3Model E) (env : Nat → V) : Internal.HasI3 E :=
-  UncheckedSetFormula.holds_i3.mp (h i3Axiom (Or.inr (Or.inr rfl)) env)
-
-theorem zfI3_consistency_of_model {V : Type u} (E : V → V → Prop) (inhabited : Nonempty V)
-    (model : ZFI3Model E) : ZFI3Consistent :=
-  Turing.Logic.Membership.Theory.consistent_of_model E ZFI3Axiom inhabited model
-
-theorem consistency_of_model {V : Type u} (E : V → V → Prop) (inhabited : Nonempty V)
-    (model : ZFCI3Model E) : ZFCI3Consistent :=
-  Turing.Logic.Membership.Theory.consistent_of_model E ZFCI3Axiom inhabited model
-
+  UncheckedSetFormula.holds_i3.mp (((Theory.models_adjoin_iff _ _ E).mp h).2 env)
 
 end Turing.Theory.I3

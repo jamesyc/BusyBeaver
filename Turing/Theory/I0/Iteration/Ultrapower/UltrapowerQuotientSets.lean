@@ -1,16 +1,21 @@
 module
-public import Turing.SetTheory.Collapse.DefinableMostowski
+public import Turing.SetTheory.Collapse.Mostowski
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerCollapse
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Collapse
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

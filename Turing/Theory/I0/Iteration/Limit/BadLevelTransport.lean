@@ -4,19 +4,27 @@ public import Turing.Theory.I0.Iteration.Limit.LeastBadPoint
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem leastLevel_read {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (s D b : ConstructiblePoint X) :
-    InConstructible X leastBadHullLevelDef ![X,s.val,D.val,b.val] ↔ LeastBadHullLevel (carrierPoint X) s D b := by
-  let v := ![carrierPoint X,s,D,b]
+    InConstructible X leastBadHullLevelDef ![X,s.val,D.val,b.val] ↔ LeastBadHullLevel (basePoint X) s D b := by
+  let v := ![basePoint X,s,D,b]
   have eq : (fun i : Fin 4 => (v i).val) = ![X,s.val,D.val,b.val] := by funext i; fin_cases i <;> rfl
   rw [← eq]
   exact (inConstructible_iff leastBadHullLevelDef v).trans (leastBadHullLevel_defines.iff v)
@@ -32,9 +40,9 @@ theorem transport_bad_level {height W X history n f : V}
     let Point := ConstructiblePoint X
     let seed (i : V) (hi : i ∈ (ω : V)) : Point :=
       ⟨kpair.π₂ (znth history i), ((each i hi).1.2.choose_spec).proper⟩
-    ∀ level : Point, LeastBadHullLevel (carrierPoint X) (seed n hn) D level →
+    ∀ level : Point, LeastBadHullLevel (basePoint X) (seed n hn) D level →
       (⟨znth f n,points n hn⟩ : Point) ∈ cumulativeLevel level →
-      ∀ (m : V) (hm : m ∈ (ω : V)), n ⊆ m → ∃ b : Point, LeastBadHullLevel (carrierPoint X) (seed m hm) D b ∧
+      ∀ (m : V) (hm : m ∈ (ω : V)), n ⊆ m → ∃ b : Point, LeastBadHullLevel (basePoint X) (seed m hm) D b ∧
         (⟨znth f m,points m hm⟩ : Point) ∈ cumulativeLevel b := by
   letI := class_zf X
   let Point := ConstructiblePoint X

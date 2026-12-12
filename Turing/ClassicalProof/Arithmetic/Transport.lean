@@ -90,6 +90,23 @@ theorem holdsIn_iff_raw (v : ℕ → PAM M) (φ : PAFormula) :
       · subst hyx; simp
       · simp [hyx]
 
+instance : LE (PAM M) := ⟨fun a b ↦ ∃ k : PAM M, a + k = b⟩
+instance : LT (PAM M) := ⟨fun a b ↦ a + 1 ≤ b⟩
+
+@[simp]
+theorem evalIn_var (v : ℕ → PAM M) (x : ℕ) : PATerm.evalIn v (.var x) = v x := rfl
+
+@[simp]
+theorem evalIn_add (v : ℕ → PAM M) (t₁ t₂ : PATerm) :
+    PATerm.evalIn v (.add t₁ t₂) = PATerm.evalIn v t₁ + PATerm.evalIn v t₂ := rfl
+
+@[simp]
+theorem evalIn_zero (v : ℕ → PAM M) : PATerm.evalIn v .zero = 0 := rfl
+
+@[simp]
+theorem evalIn_mul (v : ℕ → PAM M) (t₁ t₂ : PATerm) :
+    PATerm.evalIn v (.mul t₁ t₂) = PATerm.evalIn v t₁ * PATerm.evalIn v t₂ := rfl
+
 end Structure
 
 section Laws
@@ -106,6 +123,13 @@ instance : ArithmeticLaws (PAM M) where
 theorem succ_eq_add_one (a : PAM M) : succ a = a + 1 := by
   change PAStructure.succ a = PAStructure.add a (PAStructure.succ PAStructure.zero)
   rw [ArithmeticLaws.add_succ, ArithmeticLaws.add_zero]
+
+
+@[simp]
+theorem evalIn_succ (v : ℕ → PAM M) (t : PATerm) :
+    PATerm.evalIn v (.succ t) = PATerm.evalIn v t + 1 :=
+  succ_eq_add_one (PATerm.evalIn v t)
+
 
 theorem pam_add_zero (a : PAM M) : a + 0 = a := ArithmeticLaws.add_zero a
 theorem pam_add_succ (a b : PAM M) : a + succ b = succ (a + b) := ArithmeticLaws.add_succ a b

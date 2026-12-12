@@ -8,12 +8,12 @@ namespace Turing.Logic.FirstOrder.Expanded.ClassRelation
 
 open Turing.SquareRepresentation
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type v} {E G : V → V → Prop}
 
 private theorem atom_formula (r : ClassRelation E G) (a b : Argument V) {n : Nat}
     (ha : a.bound n) (hb : b.bound n) :
     ∃ p : RelationFormula (ClassRelation E G), p.Bound n ∧
-      ∀ s, RelationFormula.eval (square E G) p s ↔ r.holds (a.value s) (b.value s) := by
+      ∀ s, RelationFormula.eval (square E G) p s ↔ r.holds (a.value id s) (b.value id s) := by
   cases a with
   | «variable» i =>
     cases b with
@@ -38,7 +38,7 @@ private theorem atom_formula (r : ClassRelation E G) (a b : Argument V) {n : Nat
 relations. Names can be put into unary relations without a new free
 variable. -/
 theorem interpret_formula (p : Formula V) {n : Nat} (scope : Bound p n) :
-    (square E G).Definable n (fun s => eval E G p s) := by
+    (square E G).Definable n (fun s => eval E G id p s) := by
   induction p generalizing n with
   | bot => exact ⟨.bot,trivial,fun _ => Iff.rfl⟩
   | eq a b => exact atom_formula one a b scope.1 scope.2
@@ -57,11 +57,11 @@ namespace Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {V : Type} {E : V → V → Prop} (h : ZFCModel E) (inhabited : Nonempty V)
+variable {V : Type v} {E : V → V → Prop} (h : ZFCModel E) (inhabited : Nonempty V)
 
 theorem base_definition {n : Nat} (f : Expanded.Formula V) (scope : Expanded.Bound f n) :
     (underlying h inhabited).square.Definable n
-      (fun s => Expanded.eval E (fun _ _ => False) f s) :=
+      (fun s => Expanded.eval E (fun _ _ => False) id f s) :=
   Expanded.ClassRelation.interpret_formula f scope
 
 end Turing.SquareRepresentation.SetContextWithChoice.OrdinaryContext

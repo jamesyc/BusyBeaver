@@ -13,7 +13,7 @@ namespace I3_276.Search
 open Turing.Calculus.RelationEquations Turing.Machine.Packed VM
 
 set_option maxRecDepth 4096 in
-theorem literal_iff_source : HaltsFrom machine blank ↔
+theorem literal_iff_source : Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ↔
     Terminates (sourceStep sourceCode) (stateOf (labelPC .entry) (fun _ => 0)) := by
   rw [Terminates.iff_halts]
   apply scheduler_halting_iff.trans

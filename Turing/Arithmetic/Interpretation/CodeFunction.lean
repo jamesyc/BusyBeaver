@@ -10,13 +10,13 @@ variable {Target : Language} [Target.Encodable] [Target.LORDefinable] (ι : Inte
 
 noncomputable def translationGraph : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “out source. ∃ b m j i, !qqBvarDef b 0 ∧ !(markAtDef ι) m b ∧
-    !(JDef ι) j b 1 source ∧ !(impGraph Target) i m j ∧ !qqAllDef out i”
+    !(CodedRelational.translateDef ℒₒᵣ (JRec.blueprint ι)) j b 1 source ∧ !(impGraph Target) i m j ∧ !qqAllDef out i”
 
 theorem translation_defined {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
     𝚺ᴬ₁-Function₁ (kax (V := M) ι) via translationGraph ι :=
   .mk fun v => by
-    simp [translationGraph,kax,jhat,(markAt_defined ι).iff,
-      (J_defined ι).iff,imp.defined.iff]
+    simp [J,translationGraph,kax,jhat,(markAt_defined ι).iff,
+      (CodedRelational.translate_defined (Source := ℒₒᵣ) (JRec.construction ι)).iff,imp.defined.iff]
 
 /-- The uniform code map induced by an arithmetic interpretation into any effective language. -/
 noncomputable def codeFunction : Turing.Arithmetic.CodeFunction where

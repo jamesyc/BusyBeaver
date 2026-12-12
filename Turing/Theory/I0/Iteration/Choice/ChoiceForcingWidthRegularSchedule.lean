@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularFactor
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {seed w : V} {height : Ordinal V}
 variable (h : History (finalCuts w) (priorWidths w) (priorCutoffs w) height.val)

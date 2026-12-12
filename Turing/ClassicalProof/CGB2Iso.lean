@@ -10,31 +10,27 @@ public import Turing.ClassicalProof.Named.Hilbert
 /-! A Cantor-coordinate involution between the native and named Hilbert code conventions,
 preserving derivability. -/
 
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.ClassicalProof.CGB2Iso
 
 open Turing.ClassicalProof.Named
-open Turing.Calculus.CGB2
-    (cFst cSnd cFst_le cSnd_le cFst_cPair cSnd_cPair cPair_cFst_cSnd)
-
-private theorem cPair_eq_calc (x y : Nat) :
-    Turing.Calculus.CGB2.cPair x y = cPair x y :=
-  (cPair_eq_pair x y).symm
 
 private theorem left_le_cI_calc (a b : Nat) : a ≤ Turing.Calculus.CGB2.cI a b := by
   unfold Turing.Calculus.CGB2.cI
-  have := Turing.Calculus.CGB2.right_le_cPair b a; omega
+  have := Turing.Encoding.Pairing.Cantor.right_le b a; omega
 
 private theorem right_le_cI_calc (a b : Nat) : b ≤ Turing.Calculus.CGB2.cI a b := by
   unfold Turing.Calculus.CGB2.cI
-  have := Turing.Calculus.CGB2.left_le_cPair b a; omega
+  have := Turing.Encoding.Pairing.Cantor.left_le b a; omega
 
 private theorem left_le_cI_logic (a b : Nat) : a ≤ cI a b := by
-  unfold cI; have := left_le_cPair a b; omega
+  unfold cI; have := Cantor.left_le a b; omega
 
 private theorem right_le_cI_logic (a b : Nat) : b ≤ cI a b := by
-  unfold cI; have := right_le_cPair a b; omega
+  unfold cI; have := Cantor.right_le a b; omega
 
 /-! ## 1. Self-Contained Unconstrained `cAxA7` in BOTH `CGB2.CGB2Proof` and `Named.CGB2Proof` -/
 
@@ -646,12 +642,12 @@ theorem logic_axA7_any (a d h u : Nat) : CGB2Proof (cAxA7 a d h u) := by
 
 def sw (n : Nat) : Nat :=
   if h : n < 4 then n
-  else 4 * cPair (sw (cSnd ((n - 4) / 4))) (sw (cFst ((n - 4) / 4))) + 4 + (n - 4) % 4
+  else 4 * Cantor.pair (sw (Cantor.unpairRight ((n - 4) / 4))) (sw (Cantor.unpairLeft ((n - 4) / 4))) + 4 + (n - 4) % 4
 termination_by n
 decreasing_by
-  · have hle : cSnd ((n - 4) / 4) ≤ (n - 4) / 4 := cSnd_le _
+  · have hle : Cantor.unpairRight ((n - 4) / 4) ≤ (n - 4) / 4 := Cantor.unpair_right_le _
     omega
-  · have hle : cFst ((n - 4) / 4) ≤ (n - 4) / 4 := cFst_le _
+  · have hle : Cantor.unpairLeft ((n - 4) / 4) ≤ (n - 4) / 4 := Cantor.unpair_left_le _
     omega
 
 theorem sw_lt4 {n : Nat} (h : n < 4) : sw n = n := by
@@ -665,23 +661,28 @@ theorem sw_invol (n : Nat) : sw (sw n) = n := by
   rcases Nat.lt_or_ge n 4 with h | h
   · rw [sw_lt4 h, sw_lt4 h]
   · have hge : ¬ (n < 4) := by omega
-    have hsw : sw n = 4 * cPair (sw (cSnd ((n - 4) / 4))) (sw (cFst ((n - 4) / 4))) + 4 +
+    have hsw : sw n = 4 * Cantor.pair (sw (Cantor.unpairRight ((n - 4) / 4))) (sw (Cantor.unpairLeft ((n - 4) / 4))) + 4 +
       (n - 4) % 4 := by
       rw [sw, dite_eq_right hge]
     rw [hsw]
     let q := (n - 4) / 4
     let r := (n - 4) % 4
     have hr_lt : r < 4 := Nat.mod_lt (n - 4) (by decide)
-    have hge4 : ¬ (4 * cPair (sw (cSnd q)) (sw (cFst q)) + 4 + r < 4) := by omega
+    have hge4 : ¬ (4 * Cantor.pair (sw (Cantor.unpairRight q)) (sw (Cantor.unpairLeft q)) + 4 + r < 4) := by omega
     rw [sw, dite_eq_right hge4]
-    have hdiv : (4 * cPair (sw (cSnd q)) (sw (cFst q)) + 4 + r - 4) / 4 =
-        Turing.Calculus.CGB2.cPair (sw (cSnd q)) (sw (cFst q)) := by
-      rw [cPair_eq_calc]; omega
-    have hmod : (4 * cPair (sw (cSnd q)) (sw (cFst q)) + 4 + r - 4) % 4 = r := by omega
-    rw [hdiv, hmod, cSnd_cPair, cFst_cPair]
-    have hlt1 : cFst q < n := by have := cFst_le q; omega
-    have hlt2 : cSnd q < n := by have := cSnd_le q; omega
-    rw [sw_invol (cFst q), sw_invol (cSnd q), ← cPair_eq_calc, cPair_cFst_cSnd]
+    have hdiv : (4 * Cantor.pair (sw (Cantor.unpairRight q)) (sw (Cantor.unpairLeft q)) + 4 + r - 4) / 4 =
+        Turing.Encoding.Pairing.Cantor.pair (sw (Cantor.unpairRight q)) (sw (Cantor.unpairLeft q)) := by
+      omega
+    have hmod : (4 * Cantor.pair (sw (Cantor.unpairRight q)) (sw (Cantor.unpairLeft q)) + 4 + r - 4) % 4 = r := by omega
+    rw [hdiv, hmod, Cantor.unpairRight_pair, Cantor.unpairLeft_pair]
+    have hlt1 : Cantor.unpairLeft q < n := by
+      have bound : Cantor.unpairLeft q ≤ q := Cantor.unpair_left_le q
+      omega
+    have hlt2 : Cantor.unpairRight q < n := by
+      have bound : Cantor.unpairRight q ≤ q := Cantor.unpair_right_le q
+      omega
+    rw [sw_invol (Cantor.unpairLeft q), sw_invol (Cantor.unpairRight q)]
+    simp only [Cantor.unpairLeft, Cantor.unpairRight, Cantor.pair_unpair]
     omega
 termination_by n
 
@@ -690,46 +691,46 @@ theorem sw_inj {a b : Nat} (h : sw a = sw b) : a = b := by
   rwa [sw_invol, sw_invol] at h1
 
 private theorem sw_tag (x y t : Nat) (ht : t < 4) :
-    sw (4 * cPair x y + 4 + t) = 4 * cPair (sw y) (sw x) + 4 + t := by
-  have hge4 : ¬ (4 * cPair x y + 4 + t < 4) := by omega
+    sw (4 * Cantor.pair x y + 4 + t) = 4 * Cantor.pair (sw y) (sw x) + 4 + t := by
+  have hge4 : ¬ (4 * Cantor.pair x y + 4 + t < 4) := by omega
   rw [sw, dite_eq_right hge4]
-  have hdiv : (4 * cPair x y + 4 + t - 4) / 4 = Turing.Calculus.CGB2.cPair x y := by
-    rw [cPair_eq_calc]; omega
-  have hmod : (4 * cPair x y + 4 + t - 4) % 4 = t := by omega
-  rw [hdiv, hmod, cSnd_cPair, cFst_cPair]
+  have hdiv : (4 * Cantor.pair x y + 4 + t - 4) / 4 = Turing.Encoding.Pairing.Cantor.pair x y := by
+    omega
+  have hmod : (4 * Cantor.pair x y + 4 + t - 4) % 4 = t := by omega
+  rw [hdiv, hmod, Cantor.unpairRight_pair, Cantor.unpairLeft_pair]
 
 theorem sw_cI_sw (a b : Nat) : sw (Turing.Calculus.CGB2.cI a b) = cI (sw a) (sw b) :=
   by
-  simpa [Turing.Calculus.CGB2.cI, cI, cPair_eq_calc] using sw_tag b a 0 (by decide)
+  simpa [Turing.Calculus.CGB2.cI, cI] using sw_tag b a 0 (by decide)
 
 theorem sw_cQ_sw (x a : Nat) : sw (Turing.Calculus.CGB2.cQ x a) = cQ (sw x) (sw a) :=
   by
-  simpa [Turing.Calculus.CGB2.cQ, cQ, cPair_eq_calc,
+  simpa [Turing.Calculus.CGB2.cQ, cQ,
     Nat.add_assoc] using sw_tag x a 1 (by decide)
 
 theorem sw_cM_sw (a b : Nat) : sw (Turing.Calculus.CGB2.cM a b) = cM (sw a) (sw b) :=
   by
-  simpa [Turing.Calculus.CGB2.cM, cM, cPair_eq_calc,
+  simpa [Turing.Calculus.CGB2.cM, cM,
     Nat.add_assoc] using sw_tag b a 2 (by decide)
 
 theorem sw_cE_sw (a b : Nat) : sw (Turing.Calculus.CGB2.cE a b) = cE (sw a) (sw b) :=
   by
-  simpa [Turing.Calculus.CGB2.cE, cE, cPair_eq_calc,
+  simpa [Turing.Calculus.CGB2.cE, cE,
     Nat.add_assoc] using sw_tag b a 3 (by decide)
 
 theorem sw_cI (a b : Nat) : sw (cI a b) = Turing.Calculus.CGB2.cI (sw a) (sw b) := by
-  simpa [cI, Turing.Calculus.CGB2.cI, cPair_eq_calc] using sw_tag a b 0 (by decide)
+  simpa [cI, Turing.Calculus.CGB2.cI] using sw_tag a b 0 (by decide)
 
 theorem sw_cQ (x a : Nat) : sw (cQ x a) = Turing.Calculus.CGB2.cQ (sw x) (sw a) := by
-  simpa [cQ, Turing.Calculus.CGB2.cQ, cPair_eq_calc,
+  simpa [cQ, Turing.Calculus.CGB2.cQ,
     Nat.add_assoc] using sw_tag a x 1 (by decide)
 
 theorem sw_cM (a b : Nat) : sw (cM a b) = Turing.Calculus.CGB2.cM (sw a) (sw b) := by
-  simpa [cM, Turing.Calculus.CGB2.cM, cPair_eq_calc,
+  simpa [cM, Turing.Calculus.CGB2.cM,
     Nat.add_assoc] using sw_tag a b 2 (by decide)
 
 theorem sw_cE (a b : Nat) : sw (cE a b) = Turing.Calculus.CGB2.cE (sw a) (sw b) := by
-  simpa [cE, Turing.Calculus.CGB2.cE, cPair_eq_calc,
+  simpa [cE, Turing.Calculus.CGB2.cE,
     Nat.add_assoc] using sw_tag a b 3 (by decide)
 
 theorem logic_of_sw {n : Nat} (hp : Turing.Calculus.CGB2.CGB2Proof n) :

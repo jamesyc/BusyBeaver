@@ -10,7 +10,6 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
-open Turing.Calculus.CGB2.RegisterLayout (registers)
 open FirstOrder FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree)
 open Turing.RegisterMachine.ModelTree
@@ -35,13 +34,13 @@ theorem subExecA_skipLeft {n : Nat} {right : ProgramTree 9}
   have jump : registerDAG.programWithFallback id (fun _ => .halt) entry = .jmp rightPC := by
     rw [ProgramTree.program_of_leaf registerDAG_wellFormed leftLocated leftAt]
     simp [ProgramTree.resolveSite, ProgramTree.resolveWith, rightLocated, rightPC.isLt]
-  have first : ArithRMStep A arithmeticProgram ⟨entry, initial⟩ ⟨rightPC, initial⟩ := by
-    simp [ArithRMStep, arithmeticProgram, jump]
-  obtain ⟨a, b, reachFirst⟩ := arithRMStep_single_step hPA arithmeticProgram first
+  have first : ArithRMStep A registerProgram ⟨entry, initial⟩ ⟨rightPC, initial⟩ := by
+    simp [ArithRMStep, registerProgram, jump]
+  obtain ⟨a, b, reachFirst⟩ := arithRMStep_single_step hPA registerProgram first
   obtain ⟨k, c, d, reachRight⟩ := ran (pref ++ [true]) rightPC
     (ProgramTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).2 rightLocated target
     (by simpa only [ProgramTree.exitTarget, ProgramTree.afterPath_append_true] using exited)
-  obtain ⟨e, f, reach⟩ := arithRMReaches_trans hPA arithmeticProgram reachFirst reachRight
+  obtain ⟨e, f, reach⟩ := Turing.Arithmetic.BetaTraces.trans hPA reachFirst reachRight
   exact ⟨addA A (ofNatA A 1) k, e, f, reach⟩
 end
 end Berkeley_279.Search.ArithmeticTree
@@ -58,7 +57,7 @@ include hPA
 
 omit hPA in
 /-- The four exact syntax trees interpreted in the same arithmetic model as the search. -/
-noncomputable def extraAxiomsA : Turing.Calculus.CGB2.BeforeAX.ExtraAxioms A :=
+noncomputable def extraAxiomsA : Turing.Calculus.CGB2.AxiomPrefix A :=
   ⟨[(Formula.expr axiom4).evalA (fun _ => zeroA A),
     (Formula.expr axiom3).evalA (fun _ => zeroA A),
     (Formula.expr axiom2).evalA (fun _ => zeroA A),
@@ -72,7 +71,7 @@ theorem emitter_outputA (t w : A) :
   have execution := symbolic_soundA hPA ρ operations initialSymbolic
   rw [symbolic_output] at execution
   simpa only [ρ, initialSymbolic, expectedSymbolic, Registers.evaluateA, Expr.evalA, ite_true,
-    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA, Turing.Calculus.CGB2.BeforeAX.ExtraAxioms.prepend,
+    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA, Turing.Calculus.CGB2.AxiomPrefix.prepend,
     List.foldr_cons, List.foldr_nil,
     evalA_formula_independent hPA _ _ (fun _ => zeroA A)] using execution.symm
 
@@ -91,7 +90,7 @@ include hPA
 
 omit hPA in
 noncomputable def registersA (np a d h pl : A) (r : Registers A) : Fin 9 → A :=
-  Turing.Calculus.CGB2.RegisterLayout.registers np r.top r.stack a d h (zeroA A) (zeroA A) pl
+  Berkeley_279.Search.registers np r.top r.stack a d h (zeroA A) (zeroA A) pl
 
 theorem atom_runsA (atom : Atom) (np a d h pl : A) (r : Registers A) :
     SubExecA registerDAG (fun _ => .halt) A atom.tree (registersA np a d h pl r) .norm
@@ -99,8 +98,14 @@ theorem atom_runsA (atom : Atom) (np a d h pl : A) (r : Registers A) :
   have increment (r : Registers A) :
       SubExecA registerDAG (fun _ => .halt) A (.leaf (.inc ⟨1, by decide⟩)) (registersA np a d h pl r) .norm
         (registersA np a d h pl (executeOpA .inc r)) := by
-    change SubExecA registerDAG (fun _ => .halt) A _ _ .norm (Turing.Store.set (registersA np a d h pl r) ⟨1, by decide⟩ (succA A ((registersA np a d h pl r) ⟨1, by decide⟩)))
-    exact
+    have update :
+        Turing.Store.set (registersA np a d h pl r) ⟨1, by decide⟩ (succA A r.top) =
+          registersA np a d h pl (executeOpA .inc r) :=
+      Turing.Calculus.CGB2.Registers.assembleTotal_set
+        Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers
+        .top ⟨np, r.top, r.stack, a, d, h, zeroA A, zeroA A, pl⟩ (succA A r.top)
+    have top : registersA np a d h pl r ⟨1, by decide⟩ = r.top := rfl
+    simpa only [top, update] using
       subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ (registersA np a d h pl r)
   cases atom with
   | push => exact dagNd_59_runsA hPA np r.top r.stack a d h pl
@@ -127,8 +132,8 @@ theorem parsed_runsA {tree : ProgramTree 9} {atoms : List Atom}
 
 theorem prefix_runsA (np t w a d h pl : A) :
     let E := Source.extraAxiomsA (A := A)
-    SubExecA registerDAG (fun _ => .halt) A tree (Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (Turing.Calculus.CGB2.RegisterLayout.registers np (E.prepend (pairC A) t w).1 (E.prepend (pairC A) t w).2
+    SubExecA registerDAG (fun _ => .halt) A tree (Berkeley_279.Search.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (Berkeley_279.Search.registers np (E.prepend (pairC A) t w).1 (E.prepend (pairC A) t w).2
         a d h (zeroA A) (zeroA A) pl) := by
   have ran := parsed_runsA hPA tokens_parsed np a d h pl ⟨t,w⟩
   rw [tokens_binding, Source.emitter_outputA hPA] at ran

@@ -1,10 +1,12 @@
 module
-public import Turing.SetTheory.Classes.RelativeConstructibleClass
+public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 public import Turing.SetTheory.Classes.TransitiveClassGraphs
 public import Turing.SetTheory.Classes.RelativeConstructibleModel
 
 /-! Graph and ordered-pair absoluteness for the relative constructible class. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 

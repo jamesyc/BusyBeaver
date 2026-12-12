@@ -28,17 +28,17 @@ def selectorDepth : Nat := 4
 /-- The checked reference has a branch at every selector index. -/
 def selectReference {W : Type} (read : W → W × W) (atIndex : W → Nat → Bool)
     (afterA : Unit → W) (word : W) : Choice × W :=
-  (referenceTree.run read atIndex afterA selectorDepth word).getD (.seed,word)
+  (referenceTree.run read atIndex afterA selectorDepth word).toOption.getD (.seed,word)
 
 theorem referenceTree_run {W : Type} (read : W → W × W) (atIndex : W → Nat → Bool)
     (afterA : Unit → W) (word : W) :
     referenceTree.run read atIndex afterA selectorDepth word =
-      some (selectReference read atIndex afterA word) := by
-  have total := SelectorTree.run_isSome read atIndex afterA (word := word)
+      .ok (selectReference read atIndex afterA word) := by
+  obtain ⟨result, ran⟩ := SelectorTree.run_success read atIndex afterA (word := word)
     (show referenceTree.valid selectorDepth = true from rfl)
-  cases run : referenceTree.run read atIndex afterA selectorDepth word with
-  | none => simp [run] at total
-  | some x => simp [selectReference,run]
+  unfold selectReference
+  rw [ran]
+  rfl
 
 /-- A physical selector test counts positive branches and tests for zero
 unless the branch is the saturated final arm. -/

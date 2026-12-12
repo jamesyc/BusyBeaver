@@ -4,18 +4,28 @@ public import Turing.Theory.I0.Iteration.Limit.TailCollapseRank
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair ReadsTuple mem_universe)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Y : V}
 variable [(ConstructiblePoint Y)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -24,13 +34,13 @@ include elementary
 
 private theorem fixed_natural_of_graph {R : V → V → Prop} (defined : ℒₛₑₜ-relation[V] R)
     (graph : ∀ x : (ConstructiblePoint Y), ∀ y, R x.val y ↔ y = (j x).val) : ∀ i ∈ (ω : (ConstructiblePoint Y)), j i = i := by
-  let nat (i : V) (hi : i ∈ (ω : V)) : (ConstructiblePoint Y) := ⟨i,class_mem (class_ordinal Y (Ordinal.ω (V := V))) hi⟩
+  let nat (i : V) (hi : i ∈ (ω : V)) : (ConstructiblePoint Y) := ⟨i,class_mem (Turing.SetTheory.Classes.ordinal_in_class Y (Ordinal.ω (V := V))) hi⟩
   have diagonal : ∀ i ∈ (ω : V), R i i := by
     apply naturalNumber_induction (fun i => R i i) (by definability)
     · have empty : SetTheory.IsEmpty (j (∅ : (ConstructiblePoint Y))) := (SetTheoryMap.relation elementary SetTheory.IsEmpty.defined ![(∅ : (ConstructiblePoint Y))]).mp (by simp)
       have eq := congrArg Subtype.val (isEmpty_iff_eq_empty.mp empty)
       have edge := (graph (∅ : (ConstructiblePoint Y)) _).mpr eq.symm
-      simpa only [class_empty_val,zero_def] using edge
+      simpa only [TransitiveClass.empty_val,zero_def] using edge
     · intro i hi prev
       let a := nat i hi
       have fixed : j a = a := Subtype.ext ((graph a i).mp prev).symm
@@ -39,7 +49,7 @@ private theorem fixed_natural_of_graph {R : V → V → Prop} (defined : ℒₛ�
       have edge := (graph (SetTheory.succ a) _).mpr (congrArg Subtype.val mapped.symm)
       simpa only [TransitiveClass.succ_val] using edge
   intro i hi
-  exact Subtype.ext ((graph i _).mp (diagonal i.val (class_omega_val (X := Y) ▸ (show i.val ∈ (ω : (ConstructiblePoint Y)).val from hi)))).symm
+  exact Subtype.ext ((graph i _).mp (diagonal i.val ((TransitiveClass.omega_val (P := RelativeConstructible Y) TransitiveClass.ContainsOmega.omega_mem) ▸ (show i.val ∈ (ω : (ConstructiblePoint Y)).val from hi)))).symm
 
 /-- An actual set restriction of an elementary class map preserves all
 internally coded formulas, including words of nonstandard length. -/
@@ -64,8 +74,8 @@ theorem coded_elementary_of_class_restriction {D : (ConstructiblePoint Y)} {g : 
   let code : (ConstructiblePoint Y) := ⟨u,numeric_word_in_class formed numeric⟩
   have codeFixed := Turing.Theory.I0.Iteration.fixes_numeric_word elementary fixed code formed numeric
   have nat : i ∈ (ω : V) := (show IsTransitive (ω : V) from inferInstance).transitive _ wf.2.1 _ hi
-  let t : (ConstructiblePoint Y) := ⟨i,class_mem (class_ordinal Y (Ordinal.ω (V := V))) nat⟩
-  have tFixed := fixed t (show i ∈ (ω : (ConstructiblePoint Y)).val by rwa [class_omega_val])
+  let t : (ConstructiblePoint Y) := ⟨i,class_mem (Turing.SetTheory.Classes.ordinal_in_class Y (Ordinal.ω (V := V))) nat⟩
+  have tFixed := fixed t (show i ∈ (ω : (ConstructiblePoint Y)).val by rwa [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)])
   have finite : lh args ∈ (ω : V) := tuple.2.1.symm ▸ (wf.2.2 i hi).1
   have argsIn := (mem_tupleUniverse D.val args).mpr ⟨tuple.1,finite,tuple.2.2⟩
   let a : (ConstructiblePoint Y) := ⟨args,tuple_in_class D argsIn⟩
@@ -97,16 +107,16 @@ theorem coded_elementary_of_class_restriction {D : (ConstructiblePoint Y)} {g : 
 that fixes Y and moves an element of Y yields the rank witness in L(Y,k)
 once adjoining its actual power-set restriction k adds no subsets of Y. -/
 theorem rank_extension_of_class_map (γ : Ordinal V)
-    (rank : (cumulativeLevel (⟨γ.succ,class_ordinal Y γ.succ⟩ : (ConstructiblePoint Y))).val = Y)
+    (rank : (cumulativeLevel (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class Y γ.succ⟩ : (ConstructiblePoint Y))).val = Y)
     {R : V → V → Prop} (defined : ℒₛₑₜ-relation[V] R)
     (graph : ∀ x : (ConstructiblePoint Y), ∀ y, R x.val y ↔ y = (j x).val)
-    (atY : j (carrierPoint Y) = carrierPoint Y) (moves : ∃ x : (ConstructiblePoint Y), x ∈ carrierPoint Y ∧ j x ≠ x) :
-    ∃ k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val,
-      (∀ x ∈ (℘ (carrierPoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ R x y) ∧
+    (atY : j (basePoint Y) = basePoint Y) (moves : ∃ x : (ConstructiblePoint Y), x ∈ basePoint Y ∧ j x ≠ x) :
+    ∃ k ∈ (℘ (basePoint Y)).val ^ (℘ (basePoint Y)).val,
+      (∀ x ∈ (℘ (basePoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ R x y) ∧
       ((∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a) →
         letI := class_zf (extensionBase Y k)
         (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence) := by
-  let C := carrierPoint Y
+  let C := basePoint Y
   let D := ℘ C
   have fixed : j D = D := by
     have h : j D = ℘ (j C) := SetTheoryMap.preservesFunction elementary power.defined ![C]
@@ -123,10 +133,10 @@ theorem rank_extension_of_class_map (γ : Ordinal V)
     fixed fn (fun a ha y => (edge a.val ha y).trans (graph a y))
   refine ⟨k,fn,edge,fun noNew => extension_models_relative_rank γ rank noNew coded ?_⟩
   obtain ⟨x,hx,moved⟩ := moves
-  let idx : ConstructiblePoint Y := ⟨γ.succ,class_ordinal Y γ.succ⟩
+  let idx : ConstructiblePoint Y := ⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class Y γ.succ⟩
   have trans : IsTransitive Y := rank ▸ (TransitiveClass.transitive_iff (cumulativeLevel idx)).mp
-    (Turing.SetTheory.Rank.level_transitive ((class_ordinal_iff idx).mpr γ.succ.ordinal).toOrdinal)
-  have inD : x.val ∈ D.val := (TransitiveClass.mem_class_power C x.val).mpr ⟨trans.transitive _ hx,x.property⟩
+    (Turing.SetTheory.Rank.level_transitive ((TransitiveClass.ordinal_iff idx).mpr γ.succ.ordinal).toOrdinal)
+  have inD : x.val ∈ D.val := (TransitiveClass.power_mem_iff C x.val).mpr ⟨trans.transitive _ hx,x.property⟩
   exact ⟨x.val,hx,fun h => moved (Subtype.ext ((graph x _).mp ((edge x.val inD _).mp h)).symm)⟩
 
 end Turing.SetTheory.RelativeHierarchy

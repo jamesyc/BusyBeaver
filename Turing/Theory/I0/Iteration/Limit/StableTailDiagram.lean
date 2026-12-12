@@ -5,12 +5,20 @@ public import Turing.Theory.I0.Iteration.Limit.TailOrdinalSupport
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -43,7 +51,7 @@ theorem Witness.ordinal_hull_diagram_eventually_exact {height κ W X U graph his
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ index p maps : Point, IsOrdinal index → Seq p → lh p ∈ (ω : Point) → (∀ i ∈ lh p, IsOrdinal (znth p i)) →
       let S := relativeConstructibleStage C index
       let H := definableHull (insert p (insert C C)) S
@@ -52,19 +60,19 @@ theorem Witness.ordinal_hull_diagram_eventually_exact {height κ W X U graph his
         Restricts X (kpair.π₁ (znth history n)) H.val H.val (znth maps.val n) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro index p maps ordinal seq finite ordinals given
   let S := relativeConstructibleStage C index
   let H := definableHull (insert p (insert C C)) S
-  let α := ((class_ordinal_iff index).mp ordinal).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff index).mp ordinal).toOrdinal
   obtain ⟨a, ha, fixesA⟩ := w.iteration_ordinals_eventually_fixed closed clock pairs onto start each α
   obtain ⟨b, hb, fixesP⟩ := w.ordinal_support_eventually_fixed closed clock pairs onto start each p seq finite ordinals
   obtain ⟨c, hc, aBefore, bBefore⟩ := common_time (ω_succ_closed ha) hb
   obtain ⟨canonical, definition, reads⟩ := w.constructible_hull_diagram_reads closed start each index p
   have same : canonical = maps := canonical_hull_diagram_unique definition given
   refine ⟨c, hc, fun n hn after => ?_⟩
-  have nat : n ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hn
+  have nat : n ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hn
   let t : Point := ⟨n, class_mem (ω : Point).property nat⟩
   have stageFixed := fixesA n hn (subset_trans aBefore after _ (mem_succ_self a))
   have supportFixed := fixesP n hn (subset_trans bBefore after)

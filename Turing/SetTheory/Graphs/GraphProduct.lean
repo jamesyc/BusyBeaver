@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def configurationCode (c : Internal.Configuration V) : V :=
   N.orderedPair c.state (N.orderedPair c.left c.right)

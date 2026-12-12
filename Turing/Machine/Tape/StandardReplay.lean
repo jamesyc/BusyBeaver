@@ -58,7 +58,7 @@ theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
 
 private theorem literalRun_of_totalRun (m : Machine format) (n : Nat) (start stop : Configuration)
     (running : stop.state < m.workingStates) (eq : totalRun m n start = stop) :
-    run m n start = some stop := by
+    Turing.PartialRun.advance (step m) start n = some stop := by
   induction n generalizing start with
   | zero => exact congrArg some eq
   | succ n ih =>
@@ -74,20 +74,20 @@ private theorem literalRun_of_totalRun (m : Machine format) (n : Nat) (start sto
       exact ((Nat.not_le_of_gt running) ((step_none_iff m start).mp first)).elim
     | some next =>
       have rest : totalRun m n next = stop := by simpa only [totalRun,totalStep,first,Option.getD_some] using eq
-      simpa only [run,first] using ih next rest
+      simpa only [Turing.PartialRun.advance, first, Option.bind_some] using ih next rest
 
 /-- A positive arithmetic clock trace keeps its original time when the
 final literal state is active. -/
 theorem run_of_clock_eq {m : Machine format} {start stop : Configuration} {n : Nat}
     (same : clock m n (encodeLiteral start) = encodeLiteral stop)
-    (active : stop.state < m.workingStates) : run m n start = some stop := by
+    (active : stop.state < m.workingStates) : Turing.PartialRun.advance (step m) start n = some stop := by
   rw [clock_nat] at same
   exact literalRun_of_totalRun m n start stop active (encodeLiteral_injective same)
 
 theorem reach_of_arithmetic {m : Machine format} {start stop : Configuration}
     (reach : Reaches m (encodeLiteral start) (encodeLiteral stop))
     (active : stop.state < m.workingStates) :
-    ∃ n, run m n start = some stop := by
+    ∃ n, Turing.PartialRun.advance (step m) start n = some stop := by
   obtain ⟨n,path⟩ := reach
   exact ⟨n, run_of_clock_eq path active⟩
 

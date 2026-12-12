@@ -4,7 +4,12 @@ public import Mathlib.Tactic.FinCases
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -12,7 +17,7 @@ open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_defines)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.MembershipFormula (toFormula toFormula_eval)
+open Turing.FirstOrder.MembershipFragment (toFormula toFormula_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -58,28 +63,28 @@ variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => ConstructiblePoint X
 local notation "E" => (fun (a b : Point) => a ∈ b)
 
-theorem Representative.reads_value (f : Representative X) (t y : Point) (inside : t ∈ carrierPoint X) :
+theorem Representative.reads_value (f : Representative X) (t y : Point) (inside : t ∈ basePoint X) :
     At E f.graph t y ↔ y = f.value t :=
   (class_at_iff f.graph t y).trans (f.value_at t y inside).symm
 
 @[expose] noncomputable def Representative.image {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (f : Representative X) : Representative X := by
+    (fixed : j (basePoint X) = basePoint X) (f : Representative X) : Representative X := by
   let g := j f.graph
   let target := j (range f.graph)
-  have function : g ∈ target ^ carrierPoint X := image_graph_function elementary fixed f
-  have raw : g.val ∈ target.val ^ X := (class_function_iff g (carrierPoint X) target).mp function
+  have function : g ∈ target ^ basePoint X := image_graph_function elementary fixed f
+  have raw : g.val ∈ target.val ^ X := (class_function_iff g (basePoint X) target).mp function
   exact ⟨g, mem_function_range_of_mem_function raw⟩
 
 theorem Representative.image_value {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (f : Representative X) (t : Point) (inside : t ∈ carrierPoint X) :
+    (fixed : j (basePoint X) = basePoint X) (f : Representative X) (t : Point) (inside : t ∈ basePoint X) :
     (f.image elementary fixed).value (j t) = j (f.value t) := by
   have atT := (f.reads_value t (f.value t) inside).mpr rfl
   have image := (SetTheoryMap.relation elementary at_defines ![f.graph, t, f.value t]).mp atT
-  have mapped : j t ∈ carrierPoint X := fixed ▸ (elementary.mem_iff t (carrierPoint X)).mp inside
+  have mapped : j t ∈ basePoint X := fixed ▸ (elementary.mem_iff t (basePoint X)).mp inside
   exact ((f.image elementary fixed).reads_value (j t) (j (f.value t)) mapped).mp image |>.symm
 
 private theorem at_image_seed {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (f : Representative X) (s y : Point) (inside : s ∈ carrierPoint X)
+    (fixed : j (basePoint X) = basePoint X) (f : Representative X) (s y : Point) (inside : s ∈ basePoint X)
     (value : At E (j f.graph) s y) : ∀ z, At E (j f.graph) s z ↔ z = y := by
   intro z
   have found := ((f.image elementary fixed).reads_value s y inside).mp value
@@ -89,11 +94,11 @@ private theorem at_image_seed {j : Point → Point} (elementary : Elementary E j
 /-- Reflect a finite formula about seed values by taking its pointwise
 truth set and moving that set and the finitely many graphs together. -/
 theorem image_seed_event {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) {n : Nat} (φ : Formula n) (f : Fin n → Representative X)
-    (s : Point) (inside : s ∈ carrierPoint X) (values : Fin n → Point)
+    (fixed : j (basePoint X) = basePoint X) {n : Nat} (φ : Formula n) (f : Fin n → Representative X)
+    (s : Point) (inside : s ∈ basePoint X) (values : Fin n → Point)
     (reads : ∀ i, At E (j (f i).graph) s (values i)) :
     s ∈ j (event (fun t => φ.eval E (fun i => (f i).value t)) (pointwise_definable φ f)) ↔ φ.eval E values := by
-  let C := carrierPoint X
+  let C := basePoint X
   let A := event (fun t => φ.eval E (fun i => (f i).value t)) (pointwise_definable φ f)
   let args : Fin (n+2) → Point := A :> C :> fun i => (f i).graph
   have formula : (seedEventDef φ).Evalb args := by
@@ -117,19 +122,19 @@ theorem image_seed_event {j : Point → Point} (elementary : Elementary E j)
         (fun i => at_image_seed elementary fixed (f i) s (values i) inside (reads i))).mpr truth⟩⟩
 
 noncomputable def Representative.atSeed {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (s : Point) (f : Representative X) : Point :=
+    (fixed : j (basePoint X) = basePoint X) (s : Point) (f : Representative X) : Point :=
   (f.image elementary fixed).value s
 
 theorem Representative.atSeed_iff {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (s : Point) (inside : s ∈ carrierPoint X) (f : Representative X) (y : Point) :
+    (fixed : j (basePoint X) = basePoint X) (s : Point) (inside : s ∈ basePoint X) (f : Representative X) (y : Point) :
     At E (j f.graph) s y ↔ y = f.atSeed elementary fixed s :=
   (f.image elementary fixed).reads_value s y inside
 
 theorem Representative.atSeed_of_constant {j : Point → Point} (elementary : Elementary E j)
-    (fixed : j (carrierPoint X) = carrierPoint X) (s : Point) (inside : s ∈ carrierPoint X)
-    (f : Representative X) (x : Point) (constant : ∀ t ∈ carrierPoint X, At E f.graph t x) :
+    (fixed : j (basePoint X) = basePoint X) (s : Point) (inside : s ∈ basePoint X)
+    (f : Representative X) (x : Point) (constant : ∀ t ∈ basePoint X, At E f.graph t x) :
     f.atSeed elementary fixed s = j x := by
-  let C := carrierPoint X
+  let C := basePoint X
   let schema : SetTheorySemisentence 3 := “g C x. ∀ t ∈ C, !atDef g t x”
   have read (g B a : Point) : schema.Evalb ![g,B,a] ↔ ∀ t ∈ B, At E g t a := by
     simp [schema, at_defines.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
@@ -146,8 +151,8 @@ theorem Representative.atSeed_of_constant {j : Point → Point} (elementary : El
 /-- Applying an embedding to the representatives induces an elementary
 map on the seed values when it fixes every point of the carrier. -/
 theorem lift_fixed_carrier_embedding {j e : Point → Point} (jElementary : Elementary E j) (eElementary : Elementary E e)
-    (jFixed : j (carrierPoint X) = carrierPoint X) (eFixed : e (carrierPoint X) = carrierPoint X)
-    (each : ∀ t ∈ carrierPoint X, e t = t) (s : Point) (inside : s ∈ carrierPoint X)
+    (jFixed : j (basePoint X) = basePoint X) (eFixed : e (basePoint X) = basePoint X)
+    (each : ∀ t ∈ basePoint X, e t = t) (s : Point) (inside : s ∈ basePoint X)
     (onto : Function.Surjective (Representative.atSeed jElementary jFixed s)) :
     ∃ lift : Point → Point, Elementary E lift ∧ ∀ f : Representative X,
       lift (f.atSeed jElementary jFixed s) = (f.image eElementary eFixed).atSeed jElementary jFixed s := by
@@ -158,7 +163,7 @@ theorem lift_fixed_carrier_embedding {j e : Point → Point} (jElementary : Elem
     let images := fun i => (f i).image eElementary eFixed
     let before (t : Point) := φ.eval E (fun i => (f i).value t)
     let after (t : Point) := φ.eval E (fun i => (images i).value t)
-    have agree (t : Point) (ht : t ∈ carrierPoint X) : before t ↔ after t := by
+    have agree (t : Point) (ht : t ∈ basePoint X) : before t ↔ after t := by
       have evals : (fun i => (images i).value t) = e ∘ fun i => (f i).value t := by
         funext i
         exact (congrArg (images i).value (each t ht).symm).trans ((f i).image_value eElementary eFixed t ht)

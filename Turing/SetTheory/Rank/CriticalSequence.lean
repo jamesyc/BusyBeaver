@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Recursion.OmegaIteration
 
 open Turing.Logic.Membership
@@ -10,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 /-- An internally set-coded sequence following the class graph of J. -/
 structure JSequence (w graph : V) : Prop where

@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 theorem rank_to_internal {a stage : V} (rank : N.Rank a stage) : Internal.RankLike N.mem a stage := by
   obtain ⟨ordinal, graph, info, value⟩ := rank

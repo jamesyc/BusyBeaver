@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ZF171.VM.TreeResolution
-public import Turing.Calculus.CGB2.RegisterLayout
+public import ZF171.VM.RegisterPlacement
 
 public import ZF171.Verification.Canonical
 public import ZF171.Interop.RegisterMachine.ArithTransfer
@@ -33,9 +33,6 @@ export ZF171.Interop.RegisterMachine (
   pa_definable2_arithRMStepCode ArithRMReachesExistsCode pa_definable2_arithRMReachesExists)
 
 section RegHelpers
-
-abbrev mkRegsA (A : Type) (np t w a d h s1 s2 pl : A) : Fin registerCount → A :=
-  Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h s1 s2 pl
 
 end RegHelpers
 

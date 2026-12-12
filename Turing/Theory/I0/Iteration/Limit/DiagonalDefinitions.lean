@@ -4,7 +4,12 @@ public import Turing.Theory.I0.Iteration.Limit.LimitCarrierGraph
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
@@ -21,8 +26,8 @@ theorem Witness.diagonal_definitions_at_time {t : V} (ht : t ∈ (ω : V)) :
     letI := class_zf X
     let Point := ConstructiblePoint X
     let seed : Point := ⟨_,((each t ht).1.2.choose_spec).proper⟩
-    (∀ x : Point, InnerLimitModel (carrierPoint X) seed x ↔ AmbientCollapsed X history x.val) ∧
-    ∀ x y : Point, InnerDiagonal (carrierPoint X) seed x y ↔ DiagonalAt X history x.val y.val := by
+    (∀ x : Point, InnerLimitModel (basePoint X) seed x ↔ AmbientCollapsed X history x.val) ∧
+    ∀ x y : Point, InnerDiagonal (basePoint X) seed x y ↔ DiagonalAt X history x.val y.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
   let j := (each t ht).1.2.choose_spec

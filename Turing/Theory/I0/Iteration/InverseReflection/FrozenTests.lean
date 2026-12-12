@@ -3,9 +3,13 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Freezing
 public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
 
 public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,7 +22,7 @@ theorem finite_prescriptions {S W old cuts p A C : V} (n : V) (hn : n ∈ (ω : 
     (images : ∀ t ∈ (ω : V), ∀ x ∈ W, value (znth old t) x ∈ W)
     (small : ∀ x ∈ A, ∀ t ∈ (ω : V), x ∩ znth cuts t ∈ W)
     (finite : FiniteSupport p) (entries : p ⊆ A ×ˢ C) :
-    ∃ table, table ∈ Turing.SetTheory.Coding.SetFormulaPrograms.tupleUniverse (℘ W) ∧
+    ∃ table, table ∈ Turing.SetTheory.Coding.FormulaWords.tupleUniverse (℘ W) ∧
       ∀ x y, (⟨x,y⟩ₖ : V) ∈ p → ∃ i ∈ lh table, ∃ slices,
         (∀ t ∈ (ω : V), znth slices t = x ∩ znth cuts t) ∧
         Seq (znth table i) ∧ lh (znth table i) = (ω : V) ∧
@@ -75,7 +79,7 @@ theorem finite_prescriptions {S W old cuts p A C : V} (n : V) (hn : n ∈ (ω : 
   have tf := functionGraphOver_function (lh list) (℘ W) column columnDef (fun i hi => (col i hi).1)
   have st : Seq table := ⟨IsFunction.of_mem tf,lh list,domain_eq_of_mem_function tf,IsOrdinal.nat len⟩
   have lt := st.lh_eq_of (domain_eq_of_mem_function tf)
-  refine ⟨table,(Turing.SetTheory.Coding.SetFormulaPrograms.mem_tupleUniverse _ _).mpr ⟨st,lt.symm ▸ len,range_subset_of_mem_function tf⟩,?_⟩
+  refine ⟨table,(Turing.SetTheory.Coding.FormulaWords.mem_tupleUniverse _ _).mpr ⟨st,lt.symm ▸ len,range_subset_of_mem_function tf⟩,?_⟩
   intro x y hxy
   obtain ⟨i,entry⟩ := mem_range_iff.mp (allEntries.symm ▸ hxy)
   have hi := seq.lt_lh_of_mem entry

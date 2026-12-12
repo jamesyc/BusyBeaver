@@ -1,12 +1,14 @@
 module
 public import Turing.SetTheory.Coding.FormulaWordPrefix
 
+/-! Append expression nodes to a formula word. -/
 @[expose] public section
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
 
+open Turing.SetTheory.Coding.FormulaWords
+namespace Turing.SetTheory.Coding.FormulaWords
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+open Turing.OmegaInterpretation
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 structure FormulaNodeAt (word index arity : V) : Prop where
   formed : IsFormulaWord word
@@ -78,4 +80,51 @@ theorem FormulaNodeAt.append_ex {word n x : V}
   exact op.trans (exists_congr fun _ => and_congr_right fun _ =>
     (prefixProof.satisfaction old good body.indexMem).symm)
 
-end Turing.SetTheory.Coding.SetFormulaPrograms
+theorem node_transfer {a b i n : V} (front : FormulaPrefix a b) (formed : IsFormulaWord b)
+    (node : FormulaNodeAt a i n) : FormulaNodeAt b i n :=
+  ⟨formed,front.length i node.indexMem,(front.fields node.indexMem).1.trans node.arityEq⟩
+
+theorem append_bot {word n : V} (wf : IsFormulaWord word) (nNat : n ∈ (ω : V)) :
+    FormulaNodeAt (word ⁀' nodeRecord n 2 0 0) (lh word) n ∧
+      ∀ {d args}, Tuple d args n → ¬Satisfies d (word ⁀' nodeRecord n 2 0 0) (lh word) args := by
+  have fields := nodeRecord_fields (read_appended_node word (nodeRecord n 2 0 0) wf.1)
+  have formed : IsFormulaNode (word ⁀' nodeRecord n 2 0 0) (lh word) := by
+    unfold IsFormulaNode
+    rw [fields.1,fields.2.1]
+    exact ⟨nNat,.inr (.inr (.inl rfl))⟩
+  have good := wf.append formed
+  have inside := appended_index (record := nodeRecord n 2 0 0) wf.1
+  refine ⟨⟨good,inside,fields.1⟩,fun tuple => ?_⟩
+  exact (Satisfies.leaf good inside (fields.1.symm ▸ tuple) (fun _ => NodeSatisfies.falsity fields.2.1)).mp
+
+theorem conjunction {word li ri n : V} (left : FormulaNodeAt word li n) (right : FormulaNodeAt word ri n) :
+    ∃ joined index, FormulaPrefix word joined ∧ FormulaNodeAt joined index n ∧
+      ∀ d args, Tuple d args n →
+        (Satisfies d joined index args ↔ Satisfies d word li args ∧ Satisfies d word ri args) := by
+  have nNat : n ∈ (ω : V) := left.arityEq ▸ (left.formed.2.2 li left.indexMem).1
+  obtain ⟨bottom,bottomTruth⟩ := append_bot left.formed nNat
+  let f₁ := FormulaPrefix.append word (nodeRecord n 2 0 0) left.formed.1
+  obtain ⟨notRight,notRightTruth⟩ := FormulaNodeAt.append_imp (node_transfer f₁ bottom.formed right) bottom
+  let f₂ := FormulaPrefix.append _ (nodeRecord n 3 ri (lh word)) bottom.formed.1
+  obtain ⟨implies,impliesTruth⟩ := FormulaNodeAt.append_imp (node_transfer (f₁.trans f₂) notRight.formed left) notRight
+  let f₃ := FormulaPrefix.append _ (nodeRecord n 3 li (lh (word ⁀' nodeRecord n 2 0 0))) notRight.formed.1
+  obtain ⟨out,outTruth⟩ := FormulaNodeAt.append_imp implies (node_transfer (f₂.trans f₃) implies.formed bottom)
+  let f₄ := FormulaPrefix.append _ (nodeRecord n 3 (lh ((word ⁀' nodeRecord n 2 0 0) ⁀' nodeRecord n 3 ri (lh word))) (lh word)) implies.formed.1
+  refine ⟨_,_,((f₁.trans f₂).trans f₃).trans f₄,out,?_⟩
+  intro d args tuple
+  have b : Satisfies d _ _ args ↔ False := iff_false_intro (bottomTruth tuple)
+  have q : Satisfies d _ _ args ↔ ¬Satisfies d word ri args :=
+    (notRightTruth tuple).trans ((f₁.satisfaction right.formed bottom.formed right.indexMem).symm.imp b)
+  have pq : Satisfies d _ _ args ↔ (Satisfies d word li args → ¬Satisfies d word ri args) :=
+    (impliesTruth tuple).trans (((f₁.trans f₂).satisfaction left.formed notRight.formed left.indexMem).symm.imp q)
+  have final := (outTruth tuple).trans (pq.imp
+    (((f₂.trans f₃).satisfaction bottom.formed implies.formed bottom.indexMem).symm.trans b))
+  classical
+  refine final.trans ⟨?_,?_⟩
+  · intro h
+    exact ⟨by_contradiction fun hp => h (fun p => (hp p).elim),
+      by_contradiction fun hq => h (fun _ => hq)⟩
+  · rintro ⟨hp,hq⟩ h
+    exact h hp hq
+
+end Turing.SetTheory.Coding.FormulaWords

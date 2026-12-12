@@ -9,7 +9,8 @@ open Turing
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {X Y : Type}
+universe u v w
+variable {X : Type u} {Y : Type v} {V : Type w}
 
 def Argument.mapNames (f : X → Y) : Argument X → Argument Y
   | .variable i => .variable i
@@ -70,8 +71,23 @@ theorem mapNames_membership (p : Turing.Logic.Membership.Formula) (f : X → Y) 
     (Formula.membership p).mapNames f = Formula.membership p := by
   induction p <;> simp only [Formula.membership,Formula.mapNames,Argument.mapNames , *]
 
-theorem mapNames_template (p : UncheckedSetFormula) (n : Nat) (args : Nat → Argument X) (f : X → Y) :
-    (applyTemplate p n args).mapNames f = applyTemplate p n (fun i => (args i).mapNames f) := by
-  simp only [applyTemplate,mapNames_substitute,mapNames_membership]
+theorem mapNames_template {n : Nat} (p : ScopedFormula n)
+    (args : Fin n → Argument X) (f : X → Y) :
+    (instantiateTemplate p args).mapNames f = instantiateTemplate p (fun i => (args i).mapNames f) := by
+  simp only [instantiateTemplate, mapNames_substitute, mapNames_membership]
+  congr 1
+  funext i
+  split <;> rfl
+
+/-- Interpreting renamed parameters is composition of their valuations. -/
+theorem Argument.mapNames_value (a : Argument X) (f : X → Y) (names : Y → V) (env : Nat → V) :
+    (a.mapNames f).value names env = a.value (names ∘ f) env := by
+  cases a <;> rfl
+
+theorem mapNames_eval (E G : V → V → Prop) (p : Formula X) (f : X → Y)
+    (names : Y → V) (env : Nat → V) :
+    eval E G names (p.mapNames f) env ↔ eval E G (names ∘ f) p env := by
+  induction p generalizing env <;>
+    simp only [Formula.mapNames, eval, Argument.mapNames_value, *]
 
 end Turing.Logic.FirstOrder.Expanded

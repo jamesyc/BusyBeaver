@@ -30,7 +30,7 @@ theorem unary_arithmetic_class (p : ArithmeticSemisentence 1) (holds : W → Pro
       (fun _ => Nat.zero_lt_succ _) (fun x => x.elim)⟩
   refine ⟨form,scope,fun env => ?_⟩
   have interpretation (hi : E (env 0) D.omega) :
-      eval E G (translateFormula p (.named D.omega) (fun _ => .variable 0) Empty.elim) env ↔
+      eval E G id (translateFormula p (.named D.omega) (fun _ => .variable 0) Empty.elim) env ↔
         holds ⟨env 0,hi⟩ :=
     (translateFormula_eval D _ _ _ _ _ (![(⟨env 0,hi⟩ : W)]) Empty.elim rfl
       (fun i => by have eq : i = 0 := Subsingleton.elim _ _; subst i; rfl) (fun x => x.elim)).trans
@@ -51,7 +51,7 @@ theorem binary_arithmetic_class (p : ArithmeticSemisentence 2) (holds : W → W 
       translateFormula_scope _ trivial (fun i => i.isLt) (fun x => x.elim)⟩⟩
   refine ⟨form,scope,fun env => ?_⟩
   have interpretation (hi : E (env 0) D.omega) (hj : E (env 1) D.omega) :
-      eval E G (translateFormula p (.named D.omega) (fun i => .variable i.val) Empty.elim) env ↔
+      eval E G id (translateFormula p (.named D.omega) (fun i => .variable i.val) Empty.elim) env ↔
         holds ⟨env 0,hi⟩ ⟨env 1,hj⟩ :=
     (translateFormula_eval D _ _ _ _ _ ![⟨env 0,hi⟩,⟨env 1,hj⟩] Empty.elim rfl
       (fun i => Fin.cases rfl (fun j => Fin.cases rfl (fun k => k.elim0) j) i)

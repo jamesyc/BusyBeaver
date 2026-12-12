@@ -5,9 +5,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.SecondStage
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -29,7 +34,7 @@ theorem DiagonalGround.target_from_master :
     letI := class_zf Y
     letI := class_zf (extensionBase Y k)
     let e := d.inclusion
-    let C := carrierPoint Y
+    let C := basePoint Y
     ∀ (j : A → A) (elem : Elementary (· ∈ ·) j) (h : Ordinal A),
       (∀ x ∈ ℘ C, At (fun a b : V => a ∈ b) k x.val (j x).val) →
       Turing.SetTheory.Rank.SuccClosed h → Ordinal.ω < h → C = cumulativeLevel h.succ.val →
@@ -50,7 +55,7 @@ theorem DiagonalGround.target_from_master :
   letI := class_zf (extensionBase Y k)
   let e := d.inclusion
   let f := e.toEmbedding
-  let C := carrierPoint Y
+  let C := basePoint Y
   dsimp only
   intro j elementary h acts closed nat rank fixedH fixes moved P o one small fixP fixO fixOne law master models
   obtain ⟨r,hr,preserve⟩ := master

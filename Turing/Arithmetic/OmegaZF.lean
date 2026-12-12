@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Membership.ExpandedZF
 public import Turing.Arithmetic.OmegaContext
 public import Turing.SetTheory.Membership.ZF
 

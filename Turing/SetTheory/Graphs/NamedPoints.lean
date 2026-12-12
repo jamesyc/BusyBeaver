@@ -2,11 +2,13 @@ module
 public import Turing.SetTheory.Square
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
-variable {A Point : Type} {M : Algebra A}
+variable {A : Type u} {Point : Type v} {M : Algebra A}
 
 /-- An algebra element names a point when its projection is exactly the
 diagonal of the singleton containing that point. -/

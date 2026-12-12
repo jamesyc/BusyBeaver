@@ -14,23 +14,35 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 variable {X Y ξ : Type} {n : Nat}
 
 private theorem mapNames_numeralAt (f : X → Y) (k : Nat) (a : Argument X) :
-    (numeralAt k a).mapNames f = numeralAt k (a.mapNames f) :=
-  mapNames_template _ _ _ _
-
-private theorem map_threeArgs (f : X → Y) (a b c : Argument X) :
-    (fun i => (threeArgs a b c i).mapNames f) = threeArgs (a.mapNames f) (b.mapNames f) (c.mapNames f) := by
+    (numeralAt k a).mapNames f = numeralAt k (a.mapNames f) := by
+  simp only [numeralAt, mapNames_template]
+  congr 1
   funext i
-  cases i with
-  | zero => rfl
-  | succ i => cases i <;> rfl
+  exact Fin.cases rfl (fun i => i.elim0) i
 
 private theorem mapNames_additionAt (f : X → Y) (a b c : Argument X) :
     (additionAt a b c).mapNames f = additionAt (a.mapNames f) (b.mapNames f) (c.mapNames f) := by
-  simp only [additionAt,mapNames_template,map_threeArgs]
+  simp only [additionAt, mapNames_template]
+  congr 1
+  funext i
+  refine Fin.cases ?_ (fun i => ?_) i
+  · rfl
+  refine Fin.cases ?_ (fun i => ?_) i
+  · rfl
+  refine Fin.cases ?_ (fun i => i.elim0) i
+  rfl
 
 private theorem mapNames_multiplicationAt (f : X → Y) (a b c : Argument X) :
     (multiplicationAt a b c).mapNames f = multiplicationAt (a.mapNames f) (b.mapNames f) (c.mapNames f) := by
-  simp only [multiplicationAt,mapNames_template,map_threeArgs]
+  simp only [multiplicationAt, mapNames_template]
+  congr 1
+  funext i
+  refine Fin.cases ?_ (fun i => ?_) i
+  · rfl
+  refine Fin.cases ?_ (fun i => ?_) i
+  · rfl
+  refine Fin.cases ?_ (fun i => i.elim0) i
+  rfl
 
 private theorem map_variable (f : X → Y) (i : Nat) :
     (Argument.variable i).mapNames f = .variable i := rfl
@@ -88,7 +100,7 @@ open Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 def expandedArithmeticReading {V : Type} (φ : ArithmeticSentence) : Expanded.Formula V :=
-  .ex (.and (applyTemplate (UncheckedSetFormula.omegaSet 0) 1 (fun _ => .variable 0))
+  .ex (.and (instantiateTemplate ⟨UncheckedSetFormula.omegaSet 0 1, UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)⟩ (fun _ => .variable 0))
     (translateFormula φ (.variable 0) Fin.elim0 Empty.elim))
 
 /-- Relativize an arithmetic sentence to the natural numbers of a
@@ -98,8 +110,7 @@ def readArithmetic (φ : ArithmeticSentence) : Turing.Logic.Membership.Formula :
 
 theorem expandedArithmeticReading_scope {V : Type} (φ : ArithmeticSentence) :
     Expanded.Bound (expandedArithmeticReading (V := V) φ) 0 :=
-  ⟨applyTemplate_scope _ (UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)) _
-      (fun _ _ => Nat.zero_lt_succ _),
+  ⟨instantiateTemplate_scope _ _ (fun _ => Nat.zero_lt_succ _),
     translateFormula_scope φ (Nat.zero_lt_succ _) (fun i => i.elim0) (fun i => i.elim)⟩
 
 theorem readArithmetic_closed (φ : ArithmeticSentence) : Closed (readArithmetic φ) :=
@@ -136,14 +147,20 @@ theorem readArithmetic_eval {V : Type} {E : V → V → Prop}
     funext x
     exact x.elim
   rw [← lowered]
-  refine (Expanded.lower_eval E (fun _ => 0) syntax' (expandedArithmeticReading_scope φ)
+  refine (Expanded.lower_eval E id (fun _ => 0) syntax' (expandedArithmeticReading_scope φ)
     env env (fun _ h => by omega) (fun v hm => by rw [pure] at hm; exact (List.not_mem_nil hm).elim)).trans ?_
-  have meaning (w : V) : Expanded.eval E (fun _ _ => False)
-      (applyTemplate (UncheckedSetFormula.omegaSet 0) 1 (fun _ => .variable 0)) (pushValue env w) ↔
+  have meaning (w : V) : Expanded.eval E (fun _ _ => False) id
+      (instantiateTemplate ⟨UncheckedSetFormula.omegaSet 0 1, UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)⟩ (fun _ => .variable 0)) (pushValue env w) ↔
       Turing.SetTheory.Arithmetic.Omega E w :=
-    (applyTemplate_eval _ (UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)) _ _).trans
-      (UncheckedSetFormula.holds_omegaSet (Nat.zero_lt_succ 0))
-  have arithmetic : Expanded.eval E (fun _ _ => False)
+    by
+      have bridge := (instantiateTemplate_eval (E := E) (G := fun _ _ => False) _
+        (fun _ : Fin 1 => Argument.variable 0) id (pushValue env w)).trans
+        (UncheckedSetFormula.eval_scoped (UncheckedSetFormula.omegaSet 0)
+          (UncheckedSetFormula.scope_omega (Nat.zero_lt_succ 0)) (fun _ => w) w)
+      exact bridge.trans (by simpa [ScopedFormula.extendEnv] using
+        (UncheckedSetFormula.holds_omegaSet (E := E) (env := ScopedFormula.extendEnv (fun _ : Fin 1 => w) w)
+          (Nat.zero_lt_succ 0)))
+  have arithmetic : Expanded.eval E (fun _ _ => False) id
       (translateFormula φ (.variable 0) Fin.elim0 Empty.elim) (pushValue env D.omega) ↔
       φ.Evalb (![] : Fin 0 → D.Points) :=
     translateFormula_eval D φ (.variable 0) Fin.elim0 Empty.elim (pushValue env D.omega) ![] Empty.elim rfl (fun i => i.elim0) (fun i => i.elim)

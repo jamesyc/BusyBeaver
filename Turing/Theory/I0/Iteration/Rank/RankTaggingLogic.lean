@@ -1,11 +1,11 @@
 module
 public import Turing.SetTheory.Classes.Coded.BoundedPreimage
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Rank.CarrierPairs
 public import Foundation.FirstOrder.SetTheory.BST.BST
-public import Turing.FirstOrder.MembershipFragment
 public import Turing.Store
 public import Turing.SetTheory.Coding.SetAssignments
+public import Turing.SetTheory.Coding.ElementarySets
 public import Init.Classical
 public import Init.Core
 public import Init.Data.Fin.Basic
@@ -15,6 +15,11 @@ public import Mathlib.Basic.Logic.Basic
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStage
 
@@ -22,9 +27,9 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (domainMem unorderedPairFormula unorderedPairFormula_eval)
+open Turing.SetTheory.Coding.SetElementarity (domainMem unorderedPairFormula unorderedPairFormula_eval)
 open Turing.SetTheory (boundedPreimage mem_boundedPreimage)
-open Turing.SetTheory.MembershipFormula (rename rename_eval)
+open Turing.FirstOrder.MembershipFragment (rename rename_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

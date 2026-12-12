@@ -4,15 +4,23 @@ public import Turing.SetTheory.Choice.DependentChoice
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair At_definable)
 
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U S : V}
 

@@ -1,17 +1,20 @@
 module
-public import Turing.SetTheory.Coding.NaturalBounds
-public import Turing.SetTheory.Coding.Relativize
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Omega.NaturalBounds
+public import Turing.FirstOrder.MembershipElementarity
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.FirstOrder.MembershipFragment
 public import Turing.Store
+public import Turing.SetTheory.Graphs.BoundedRelation
 
 @[expose] public section
-namespace Turing.SetTheory.Coding.ZFModel
+
+open Turing.OmegaInterpretation
+namespace Turing.SetTheory.Coding.SetElementarity
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 abbrev domainMem (d : V) (x y : Domain E d) : Prop := x.val ∈ y.val
@@ -59,11 +62,6 @@ theorem elementary_preserves_pair {d : V} (transitive : IsTransitive d)
   rw [← args]
   exact (elementary unorderedPairFormula ![p,x,y]).mp ((unorderedPairFormula_eval transitive p x y).mpr eq)
 
-theorem pair_components_in {d x y : V} (transitive : IsTransitive d) (member : ⟨x,y⟩ₖ ∈ d) :
-    x ∈ d ∧ y ∈ d := by
-  have xy : ({x,y} : V) ∈ d := transitive.transitive _ member _ (by simp [kpair])
-  exact ⟨transitive.transitive _ xy _ (by simp), transitive.transitive _ xy _ (by simp)⟩
-
 theorem elementary_preserves_kpair {d : V} (transitive : IsTransitive d)
     {j : Domain E d → Domain E d} (elementary : Turing.FirstOrder.MembershipFragment.Elementary (domainMem d) j)
     {p x y : Domain E d} (eq : p.val = ⟨x.val,y.val⟩ₖ) :
@@ -76,7 +74,7 @@ theorem elementary_preserves_kpair {d : V} (transitive : IsTransitive d)
   have both := elementary_preserves_pair transitive elementary (p := p) (x := u) (y := v) eq
   simpa [kpair, head, tail] using both
 
-omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
+omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] in
 theorem elementary_preserves_subset {d : V} (transitive : IsTransitive d)
     {j : Domain E d → Domain E d} (elementary : Turing.FirstOrder.MembershipFragment.Elementary (domainMem d) j)
     (a b : Domain E d) : a.val ⊆ b.val ↔ (j a).val ⊆ (j b).val := by
@@ -90,4 +88,4 @@ theorem elementary_preserves_subset {d : V} (transitive : IsTransitive d)
   exact (evaluate a b).symm.trans (((by rw [← args]; exact elementary formula ![a,b] :
     formula.eval (domainMem d) ![a,b] ↔ formula.eval (domainMem d) ![j a,j b])).trans (evaluate (j a) (j b)))
 
-end Turing.SetTheory.Coding.ZFModel
+end Turing.SetTheory.Coding.SetElementarity

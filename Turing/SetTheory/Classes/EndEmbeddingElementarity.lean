@@ -1,10 +1,18 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.SetTheory.Classes.EndEmbeddingDefinitions
 public import Turing.SetTheory.Classes.FoundationElementarity
 
 /-! An elementary graph stays elementary in a membership end extension.
 Parameter tuples in the image lift along the embedding, even at nonstandard finite lengths. -/
 public section
+
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 
 namespace Turing.SetTheory.MembershipEndEmbedding
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

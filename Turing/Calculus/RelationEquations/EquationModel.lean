@@ -82,7 +82,7 @@ theorem select_exists (minimum : ClassMinimum E G) {w : V} (omega : Turing.SetTh
   classical
   unfold select
   split
-  · exact (K).stageChoice_exists omega (L.ordinary.foundation (fun _ => (K).empty)) x
+  · exact (K).stageChoice_exists omega (L.ordinary.zf.foundation (fun _ => (K).empty)) x
   · exact minimum.least _ r.definable x h
 
 theorem stages_are_range : (stageSelector L inhabited).converse.product (stageSelector L inhabited) =
@@ -105,7 +105,7 @@ theorem stages_law :
   intro x y
   change (∃ u, (x = u ∧ ∃ a, (K).Rank a x) ∧ E y u) ↔
     ∃ t, (∃ v, (∃ u, (x = u ∧ ∃ a, (K).Rank a x) ∧ E v u) ∧
-      (v = t ∧ ∃ b, (K).Rank b v)) ∧ (K).Subset y t
+      (v = t ∧ ∃ b, (K).Rank b v)) ∧ Turing.SetTheory.Membership.Subset (K).mem y t
   constructor
   · rintro ⟨_,⟨rfl,a,rank⟩,member⟩
     obtain ⟨b,t,earlier,before,sub⟩ := ((K).mem_rank_iff rank y).mp member

@@ -13,7 +13,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Turing.RegisterMachine.ModelTree
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree DAGPrim)
 open Turing.RegisterMachine.ModelReachability
 open Turing.Arithmetic.Model
@@ -98,31 +99,32 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
     simpa only [id_eq] using instruction
   let packUpdZero : A → A := fun rc =>
     packFinA A (Store.set (unpackFinA A R rc) r (zeroA A))
-  have hpackUpdZero_def : DefinableFun1 A packUpdZero :=
+  have hpackUpdZero_def : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (packUpdZero) (arguments 0)) :=
     Turing.Arithmetic.RegisterDefinability.pack hPA
       (Turing.Arithmetic.RegisterDefinability.update r
-        (pa_definableFun1_unpackFinA hPA) (DefinableFun1.const _))
-  have hP : Definable1 A (fun v => ∀ rc : A,
+        (pa_definableFun1_unpackFinA hPA) (FiniteDefinableFunction.const _))
+  have hP : FiniteDefinable L_arith A (fun xs : Fin 1 → A => ∀ rc : A,
       iterSndA A R rc = zeroA A →
-      unpackFinA A R rc r = v →
+      unpackFinA A R rc r = xs 0 →
       ArithRMReachesExistsCode A (root.programWithFallback id fallback)
         (cPairA A (ofNatA A k₀.val) rc)
         (cPairA A (ofNatA A tgtFin.val) (packUpdZero rc))) := by
-    let fv : A → A := cFstA A
-    let frc : A → A := cSndA A
-    have hfv : DefinableFun1 A fv := pa_definableFun1_cFst hPA
-    have hfrc : DefinableFun1 A frc := pa_definableFun1_cSnd hPA
-    have hiter := Definable1.eq_const_right (c := zeroA A)
-      ((pa_definableFun1_iterSndA hPA R).comp hfrc)
-    have hunp := Definable1.eq_funs ((pa_definableFun1_unpackFinA hPA r).comp hfrc) hfv
-    have hs1 : DefinableFun1 A (fun x => cPairA A (ofNatA A k₀.val) (frc x)) :=
-      pa_definableFun1_cPairA_f hPA (DefinableFun1.const _) hfrc
-    have hs2 : DefinableFun1 A (fun x => cPairA A (ofNatA A tgtFin.val) (packUpdZero (frc x))) :=
-      pa_definableFun1_cPairA_f hPA (DefinableFun1.const _) (hpackUpdZero_def.comp hfrc)
-    have hreach :=
-      Definable1.comp2 (pa_definable2_arithRMReachesExists hPA (root.programWithFallback id fallback)) hs1 hs2
-    exact Definable1.equiv (fun _ => Iff.rfl) (Definable1.all (Definable2.of_pair hPA
-      (hiter.imp (hunp.imp hreach))))
+    apply FiniteDefinable.all (R := fun (xs : Fin 1 → A) rc =>
+      iterSndA A R rc = zeroA A → unpackFinA A R rc r = xs 0 →
+      ArithRMReachesExistsCode A (root.programWithFallback id fallback)
+        (cPairA A (ofNatA A k₀.val) rc)
+        (cPairA A (ofNatA A tgtFin.val) (packUpdZero rc)))
+    have hiter := ((pa_definableFun1_iterSndA hPA R).reindex (![1] : Fin 1 → Fin 2)).eq
+      (.const (zeroA A))
+    have hunp := ((pa_definableFun1_unpackFinA hPA r).reindex (![1] : Fin 1 → Fin 2)).eq
+      (.proj 0)
+    have hstart := (pa_definableFun2_cPair hPA).app₂ (n := 2)
+      (.const (ofNatA A k₀.val)) (.proj 1)
+    have hfinish := (pa_definableFun2_cPair hPA).app₂ (.const (ofNatA A tgtFin.val))
+      (hpackUpdZero_def.reindex (![1] : Fin 1 → Fin 2))
+    exact hiter.imp (hunp.imp
+      ((pa_definable2_arithRMReachesExists hPA (root.programWithFallback id fallback)).app₂
+        hstart hfinish))
   have hloop : ∀ (v rc : A), iterSndA A R rc = zeroA A →
       unpackFinA A R rc r = v →
       ArithRMReachesExistsCode A (root.programWithFallback id fallback)
@@ -176,7 +178,7 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
         rw [← hs2', ← hupd_eq]
         rfl
       subst hs2'_eq
-      rcases arithRMReaches_trans hPA (root.programWithFallback id fallback) hreach1 hreach2 with ⟨a, b, hreach⟩
+      rcases Turing.Arithmetic.BetaTraces.trans hPA hreach1 hreach2 with ⟨a, b, hreach⟩
       exact ⟨⟨k₀, rs⟩, ⟨tgtFin, Store.set rs r (zeroA A)⟩,
         addA A (ofNatA A 1) len2, a, b, hs0_eq, rfl, hreach⟩
   have hmain := hloop (regs r) (packFinA A regs)
@@ -272,7 +274,7 @@ private theorem subtreeReach_trans {a b c : Fin root.size}
     (h2 : subtreeReach (root := root) (fallback := fallback) b y c z) : subtreeReach (root := root) (fallback := fallback) a x c z := by
   obtain ⟨n, a1, b1, h1⟩ := h1
   obtain ⟨m, a2, b2, h2⟩ := h2
-  obtain ⟨a3, b3, h3⟩ := arithRMReaches_trans hPA (root.programWithFallback id fallback) h1 h2
+  obtain ⟨a3, b3, h3⟩ := Turing.Arithmetic.BetaTraces.trans hPA h1 h2
   exact ⟨addA A n m, a3, b3, h3⟩
 
 private theorem subtreeHalt_prepend {a b : Fin root.size}
@@ -280,7 +282,7 @@ private theorem subtreeHalt_prepend {a b : Fin root.size}
     (h2 : subtreeHalt (root := root) (fallback := fallback) b y) : subtreeHalt (root := root) (fallback := fallback) a x := by
   obtain ⟨n, a1, b1, h1⟩ := h1
   obtain ⟨m, a2, b2, finish, h2, stop⟩ := h2
-  obtain ⟨a3, b3, h3⟩ := arithRMReaches_trans hPA (root.programWithFallback id fallback) h1 h2
+  obtain ⟨a3, b3, h3⟩ := Turing.Arithmetic.BetaTraces.trans hPA h1 h2
   exact ⟨addA A n m, a3, b3, finish, h3, stop⟩
 
 omit hPA in

@@ -48,10 +48,10 @@ theorem one_exchange (c : Choice) : .reverse ∉ c.sides.1 ∧ .reverse ∉ c.si
 /-- Substituting the concrete packed captures into every emitted line of the
 source produces exactly the token pair used by the numerical trial relation. -/
 theorem source_side_tokens (c : Choice) (w : Nat) :
-    (c.sides.1.flatMap (substituteInstruction (fields w)),
-      c.sides.2.flatMap (substituteInstruction (fields w))) = TokenTrial.words c.branch w := by
+    (c.sides.1.flatMap (Turing.Rewriting.PatternInstruction.substitute (fields w)),
+      c.sides.2.flatMap (Turing.Rewriting.PatternInstruction.substitute (fields w))) = TokenTrial.words c.branch w := by
   cases c <;> simp only [Choice.sides,Choice.equation,Choice.dropCount,Choice.branch,TokenTrial.words,
-    Nat.sub_zero,List.take_length, ←Pattern.instantiate_instructions]
+    Nat.sub_zero,List.take_length, ←Turing.Rewriting.GuardedPattern.instantiate_instructions]
   all_goals rfl
 
 /-- A projection of the source trie retaining its selector operations and
@@ -83,7 +83,7 @@ chooses exactly the scheduler's row and leaves exactly its claimed suffix. -/
 theorem selectorTree_run (dict codes : Nat) :
     selectorTree.run Turing.Encoding.Pairing.Cantor.unpair
       (fun value index => decide (value = index)) (fun () => TokenTrial.afterA dict) selectorDepth codes =
-        some (choose dict codes) := by
+        .ok (choose dict codes) := by
   rw [concrete_selector_tree]
   exact referenceTree_run _ _ _ _
 

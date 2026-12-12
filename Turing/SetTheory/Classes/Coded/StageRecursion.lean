@@ -1,16 +1,30 @@
 module
+public import Turing.SetTheory.Coding.TupleHistories
 public import Turing.SetTheory.Classes.Coded.StageEnumeration
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+open Turing.SetTheory.Classes (class_mem definableSubsets mem_definableSubsets mem_stage_limit relativeConstructibleStage relativeConstructibleStage_defines stage_in_class stage_successor)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse IsFormulaWord nodeArity Satisfies)
-open Turing.SetTheory.Graphs.DefinableClosure (indexedSet indexedLength indexedGraph indexedUnion indexedUnionDef indexedUnion_defines mem_indexedUnion unionCoverCode unionCoverCodeDef unionCoverCode_defines unionCoverCode_spec value_of_entry tupleUniverse_eq_histories)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse IsFormulaWord nodeArity Satisfies)
+open Turing.SetTheory.Graphs (indexedSet indexedLength indexedGraph indexedUnion indexedUnionDef indexedUnion_defines mem_indexedUnion unionCoverCode unionCoverCodeDef unionCoverCode_defines unionCoverCode_spec value_of_entry)
 open Turing.SetTheory.Choice (CoverCode coverCode_definable OrdinalCover)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -181,7 +195,7 @@ private theorem ambient_stage_of_history {data start f : Point} (initial : (kpai
     have member : (i : V) ∈ (lh f).val := (class_lh_val f).symm ▸ hi
     let p : Point := ⟨i, class_mem (lh f).property member⟩
     have hp : p ∈ lh f := member
-    letI : IsOrdinal p := (class_ordinal_iff p).mpr i.ordinal
+    letI : IsOrdinal p := (TransitiveClass.ordinal_iff p).mpr i.ordinal
     let prior := f ↾ p
     have sub : p ⊆ lh f := (isOrdinal_lh f).toIsTransitive.transitive _ hp
     have len : lh prior = p := records.1.lh_restrict sub
@@ -190,7 +204,7 @@ private theorem ambient_stage_of_history {data start f : Point} (initial : (kpai
     change kpair.π₁ (znth f.val (i : V)) = relativeConstructibleStage X (i : V)
     rw [← nth, ← class_pi1_val, read]
     by_cases zero : p = ∅
-    · have index : (i : V) = ∅ := (congrArg Subtype.val zero).trans class_empty_val
+    · have index : (i : V) = ∅ := (congrArg Subtype.val zero).trans TransitiveClass.empty_val
       simpa only [stageCoverNext, len, zero, ite_true, index] using initial
     by_cases next : p = SetTheory.succ (⋃ˢ p)
     · let j := ⋃ˢ p
@@ -204,7 +218,7 @@ private theorem ambient_stage_of_history {data start f : Point} (initial : (kpai
         exact (class_pi1_val (znth f j)).trans
           ((congrArg kpair.π₁ (class_nth_val records.1 jPast)).trans correct)
       have level : (i : V) = SetTheory.succ (β : V) :=
-        (congrArg Subtype.val next).trans (class_succ_val j)
+        (congrArg Subtype.val next).trans (TransitiveClass.succ_val j)
       have stage : relativeConstructibleStage X (i : V) = definableSubsets (relativeConstructibleStage X (β : V)) :=
         (congrArg (relativeConstructibleStage X) level).trans (stage_successor X β)
       rw [stageCoverNext, len, ite_eq_right zero, ite_eq_left next]
@@ -213,9 +227,9 @@ private theorem ambient_stage_of_history {data start f : Point} (initial : (kpai
       simp only [successorCoverState, kpair.π₁_kpair]
       change (definableSubsets previous).val = relativeConstructibleStage X (i : V)
       rw [definableSubsets_val, priorVal, stage]
-    · have nonzero : (i : V) ≠ ∅ := fun e => zero (Subtype.ext (e.trans class_empty_val.symm))
+    · have nonzero : (i : V) ≠ ∅ := fun e => zero (Subtype.ext (e.trans TransitiveClass.empty_val.symm))
       have limit : (i : V) ≠ SetTheory.succ (⋃ˢ (i : V)) := fun e => next (Subtype.ext (by
-        rw [class_succ_val, class_sUnion_val]; exact e))
+        rw [TransitiveClass.succ_val, class_sUnion_val]; exact e))
       have previous (j : Point) (h : j ∈ p) : (indexedSet prior j).val = relativeConstructibleStage X j.val := by
         have jIn : j ∈ lh f := sub j h
         have jInV : j.val ∈ (i : V) := h
@@ -253,14 +267,14 @@ theorem stage_cover_from_charts (C : Point)
     (β : Ordinal V) :
     let S := (⟨relativeConstructibleStage X (β : V), stage_in_class X β⟩ : Point)
     let initial := (⟨(⟨relativeConstructibleStage X ((⊥ : Ordinal V) : V), stage_in_class X ⊥⟩ : Point), base⟩ₖ : Point)
-    let atStage := stageCoverAt (⟨β,class_ordinal X β⟩ : Point) (⟨C,pairs,ct,cc,cw⟩ₖ : Point) initial
+    let atStage := stageCoverAt (⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩ : Point) (⟨C,pairs,ct,cc,cw⟩ₖ : Point) initial
     kpair.π₁ atStage = S ∧ CoverCode C S (kpair.π₂ atStage) := by
   let S : Point := ⟨relativeConstructibleStage X ((⊥ : Ordinal V) : V), stage_in_class X ⊥⟩
   let start : Point := ⟨S, base⟩ₖ
   have tag : (kpair.π₁ start).val = relativeConstructibleStage X (∅ : V) := by simp [start, S]
   let data : Point := ⟨C, pairs, ct, cc, cw⟩ₖ
-  let level : Point := ⟨β, class_ordinal X β⟩
-  let β' := ((class_ordinal_iff level).mpr β.ordinal).toOrdinal
+  let level : Point := ⟨β, Turing.SetTheory.Classes.ordinal_in_class X β⟩
+  let β' := ((TransitiveClass.ordinal_iff level).mpr β.ordinal).toOrdinal
   obtain ⟨f, attempt, length⟩ := Replacement.attempt_function_exists (stageCoverNext data start)
     (stageCoverNext_definable data start) β'.succ
   have hi : level ∈ lh f := length.symm ▸ mem_succ_self level
@@ -288,7 +302,7 @@ theorem stage_cover_from_data (C : Point) (γ : Ordinal V) (closed : Turing.SetT
     (β : Ordinal V) :
     let S := (⟨relativeConstructibleStage X (β : V), stage_in_class X β⟩ : Point)
     let initial := (⟨(⟨relativeConstructibleStage X ((⊥ : Ordinal V) : V), stage_in_class X ⊥⟩ : Point), base⟩ₖ : Point)
-    let atStage := stageCoverAt (⟨β,class_ordinal X β⟩ : Point) (⟨C,pairs,ct,cc,cw⟩ₖ : Point) initial
+    let atStage := stageCoverAt (⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩ : Point) (⟨C,pairs,ct,cc,cw⟩ₖ : Point) initial
     kpair.π₁ atStage = S ∧ CoverCode C S (kpair.π₂ atStage) :=
   stage_cover_from_charts C (descriptor_bounds C γ closed naturals carrier) populated pairGraph pairOnto
     cTuples cSelf cOmega baseCover β
@@ -307,7 +321,7 @@ theorem all_stages_covered (C : Point) (γ : Ordinal V) (closed : Turing.SetTheo
   obtain ⟨pairs, pairGraph, pairOnto⟩ := RankStage.class_carrier_square C γ closed naturals carrier
   have carrierTuples : OrdinalCover C (tupleUniverse C) := by
     rw [tupleUniverse_eq_histories]
-    have rankIn : Turing.SetTheory.Coding.ZFModel.RelativeConstructible X (cumulativeLevel (γ.succ : V)) :=
+    have rankIn : Turing.SetTheory.Classes.RelativeConstructible X (cumulativeLevel (γ.succ : V)) :=
       carrier ▸ C.property
     obtain ⟨g, graph, onto⟩ := carrier_enumerates_finite_sequences γ closed naturals rankIn
     have name : (⟨cumulativeLevel (γ.succ : V), rankIn⟩ : Point) = C := Subtype.ext carrier.symm
@@ -327,7 +341,7 @@ theorem all_stages_enumerable (γ : Ordinal V) (closed : Turing.SetTheory.Rank.S
     rw [carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff]
     exact empty_subset _
   have transitive : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
-  exact all_stages_covered (carrierPoint X) γ closed naturals carrier
+  exact all_stages_covered (basePoint X) γ closed naturals carrier
     (base_stage_enumerable transitive ⟨∅, emptyX⟩) β
 
 end Turing.SetTheory.RelativeHierarchy

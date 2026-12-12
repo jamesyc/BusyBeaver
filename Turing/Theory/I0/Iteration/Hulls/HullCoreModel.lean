@@ -3,13 +3,18 @@ public import Turing.Theory.I0.Iteration.Hulls.HullCoreCollapse
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.MembershipFormula (lower closed_eval)
+open Turing.FirstOrder.MembershipFragment (lower closed_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -26,7 +31,7 @@ theorem Witness.hull_core_preserves_formulas :
     ∃ f : FixedHullPoint X history ≃ Subtype (CollapsedHullCore X history),
       (∀ p, HullCoreAt X history p.val.val (f p).val) ∧
       ∀ {k : Nat} (φ : Formula k) (params : Fin k → FixedHullPoint X history),
-        φ.eval (domainMemClass X) (Subtype.val ∘ params) ↔ φ.eval (· ∈ ·) (f ∘ params) := by
+        φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Subtype.val ∘ params) ↔ φ.eval (· ∈ ·) (f ∘ params) := by
   obtain ⟨collapse, reads, respects⟩ := w.hull_core_collapse_equiv closed clock pairs onto states
   let flatten : FixedHullPoint X history ≃ Subtype (FixedHullMember X history) :=
     { toFun := fun p => ⟨p.val.val, p.property⟩

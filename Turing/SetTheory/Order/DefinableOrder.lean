@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V}
 
 namespace Definable
 
@@ -29,20 +29,20 @@ theorem graph_relation : Relation3 N (Turing.SetTheory.Arithmetic.At N.mem) :=
 variable {R : V → V → V → Prop} {n i j k : Nat}
 
 theorem least (D : Relation3 N R) (hi : i < n) (hj : j < n) (hk : k < n) :
-    N.square.Definable n (fun env => N.Least (R (env i)) (env j) (env k)) :=
+    N.square.Definable n (fun env => Turing.SetTheory.Membership.Least N.mem (R (env i)) (env j) (env k)) :=
   (mem hk hj).and
     (boundedAll hj _ ((eq (i := k + 1) (j := 0) (by omega) (by omega)).or
       (D (i := i + 1) (j := k + 1) (k := 0) (by omega) (by omega) (by omega))))
 
 theorem wellOrder (D : Relation3 N R) (hi : i < n) (hj : j < n) :
-    N.square.Definable n (fun env => N.WellOrderOn (R (env i)) (env j)) := by
+    N.square.Definable n (fun env => Turing.SetTheory.Membership.WellOrderOn N.mem (R (env i)) (env j)) := by
   let irreflexive := fun (s : Nat → V) => ∀ x, N.mem x (s j) → ¬R (s i) x x
   let transitive := fun (s : Nat → V) => ∀ x, N.mem x (s j) → ∀ y, N.mem y (s j) →
     ∀ z, N.mem z (s j) → R (s i) x y → R (s i) y z → R (s i) x z
   let comparison := fun (s : Nat → V) => ∀ x, N.mem x (s j) → ∀ y, N.mem y (s j) →
     R (s i) x y ∨ x = y ∨ R (s i) y x
-  let minimization := fun (s : Nat → V) => ∀ b, N.Subset b (s j) → N.NonemptySet b →
-    ∃ x, N.Least (R (s i)) b x
+  let minimization := fun (s : Nat → V) => ∀ b, Turing.SetTheory.Membership.Subset N.mem b (s j) → Turing.SetTheory.Membership.NonemptySet N.mem b →
+    ∃ x, Turing.SetTheory.Membership.Least N.mem (R (s i)) b x
   have hirr : N.square.Definable n irreflexive :=
     boundedAll hj _ (not (D (i := i + 1) (j := 0) (k := 0) (by omega) (by omega) (by omega)))
   have htrans : N.square.Definable n transitive :=
@@ -67,8 +67,8 @@ theorem wellOrder (D : Relation3 N R) (hi : i < n) (hj : j < n) :
       fun x hx y hy => h.compare x y hx hy, h.least⟩⟩
 
 theorem ordinal (hi : i < n) :
-    N.square.Definable n (fun env => N.Ordinal (env i)) := by
-  have ht : N.square.Definable n (fun env => ∀ x, N.mem x (env i) → N.Transitive x) :=
+    N.square.Definable n (fun env => Turing.SetTheory.Membership.Ordinal N.mem (env i)) := by
+  have ht : N.square.Definable n (fun env => ∀ x, N.mem x (env i) → Turing.SetTheory.Membership.Transitive N.mem x) :=
     boundedAll hi _ (transitive (i := 0) (by omega))
   refine ((transitive hi).and (ht.and (wellOrder (R := fun (_ : V) => N.mem) (membership_relation (N := N)) hi hi))).congr fun _ => ?_
   exact ⟨fun ⟨h, h', h''⟩ => ⟨h, h', h''⟩, fun h => ⟨h.transitive, h.members_transitive, h.ordered⟩⟩

@@ -5,14 +5,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularLimit
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto subset_retraction)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice Turing.Theory.I0.Iteration
 open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}

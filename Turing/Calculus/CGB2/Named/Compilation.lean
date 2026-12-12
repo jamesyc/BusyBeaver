@@ -1,11 +1,12 @@
 module
-public import Turing.Calculus.CGB2.Named.Encoding
+public import Turing.ClassicalProof.CGB2Iso
 public import Turing.ClassicalProof.Named.Hilbert
 public import Turing.Calculus.CGB2.Instantiation
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Named
 open Turing.ClassicalProof.Named
+open Turing.ClassicalProof.CGB2Iso
 open Turing.Calculus.SevenHead.Generic
 
 /-- The Cryptids natural-deduction compiler works over any extension closed

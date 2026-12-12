@@ -7,7 +7,7 @@ public import Berkeley_279.Machine.NormalizedProgram
 namespace Berkeley_279.Search
 open Turing Turing.RegisterMachine Turing.Calculus.CGB2
 
-private theorem initial_frame : enumeratorFrame cInitStore = Native.Decoder.logicalStart := by
+private theorem initial_frame : enumeratorFrame (initialState nativeOperations) = Native.Decoder.logicalStart := by
   unfold enumeratorFrame Native.Decoder.logicalStart
   congr 1
   funext r
@@ -18,11 +18,10 @@ private theorem initial_frame : enumeratorFrame cInitStore = Native.Decoder.logi
 /-- Exact equivalence between the supplied blank-tape machine and its
 four-axiom modified proof enumerator, for unrestricted run lengths. -/
 theorem blank_halting_iff_enumerator :
-    Turing.Machine.Packed.HaltsFrom Berkeley_279.Machine.machine
-      Turing.Machine.Packed.blank ↔ Turing.Calculus.CGB2.BeforeAX.EnumeratorHalts Source.extraAxioms := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step Berkeley_279.Machine.machine) Turing.Machine.Packed.blank ↔ Turing.Calculus.CGB2.BeforeAX.EnumeratorHalts Source.extraAxioms := by
   apply Native.Decoder.graph_blank_halting_iff.trans
   apply Native.Decoder.normalized_halting_iff_native.symm.trans
-  have result := logicalHalts_iff_enumerator cInitStore
+  have result := logicalHalts_iff_enumerator (initialState nativeOperations)
   rw [initial_frame] at result
   exact result
 
@@ -30,13 +29,11 @@ theorem blank_halting_iff_enumerator :
 calculus has a finite refutation. This does not identify that calculus with
 ZF plus a Berkeley cardinal. -/
 theorem blank_halting_iff_inconsistent :
-    Turing.Machine.Packed.HaltsFrom Berkeley_279.Machine.machine
-      Turing.Machine.Packed.blank ↔ Turing.Calculus.CGB2.BeforeAX.Inconsistent Source.extraAxioms :=
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step Berkeley_279.Machine.machine) Turing.Machine.Packed.blank ↔ Turing.Calculus.CGB2.BeforeAX.Inconsistent Source.extraAxioms :=
   blank_halting_iff_enumerator.trans Source.literal_search_iff_inconsistent
 
 theorem blank_nonhalting_iff_consistent :
-    (¬ Turing.Machine.Packed.HaltsFrom Berkeley_279.Machine.machine
-      Turing.Machine.Packed.blank) ↔ Turing.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms :=
+    (¬ Turing.PartialRun.Halts (Turing.Machine.Packed.step Berkeley_279.Machine.machine) Turing.Machine.Packed.blank) ↔ Turing.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms :=
   not_congr blank_halting_iff_inconsistent
 
 end Berkeley_279.Search

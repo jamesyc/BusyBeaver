@@ -6,15 +6,19 @@ public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

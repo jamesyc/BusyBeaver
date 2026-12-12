@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace SquareContext
 
@@ -31,7 +31,7 @@ height and the graph. The domain is recovered uniquely from the height. -/
 structure RankOrder (code height stage graph : V) : Prop where
   encoding : Turing.SetTheory.Arithmetic.OrderedPair N.mem height graph code
   ranked : N.Rank height stage
-  order : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem graph) stage
+  order : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem graph) stage
   shaped : N.RelationOn graph stage
 
 def OrderCondition (code : V) : Prop := ∃ a s r, N.RankOrder code a s r
@@ -59,21 +59,21 @@ theorem rankOrder_unique {p a b s t r q : V} (first : N.RankOrder p a s r) (seco
   exact ⟨rfl,N.rank_unique first.ranked second.ranked,eq⟩
 
 structure EndExtends (low dom previous high range next : V) : Prop where
-  height : N.Subset low high
+  height : Turing.SetTheory.Membership.Subset N.mem low high
   agrees : ∀ x, N.mem x dom → ∀ y, N.mem y dom →
     (Turing.SetTheory.Arithmetic.At N.mem previous x y ↔ Turing.SetTheory.Arithmetic.At N.mem next x y)
   initial : ∀ x, N.mem x dom → ∀ y, N.mem y range → ¬ N.mem y dom →
     Turing.SetTheory.Arithmetic.At N.mem next x y
 
 theorem extension_refl (height stage graph : V) : N.EndExtends height stage graph height stage graph :=
-  ⟨N.subset_refl _,fun _ _ _ _ => Iff.rfl,fun _ _ _ hy no => (no hy).elim⟩
+  ⟨Turing.SetTheory.Membership.Subset.refl (E := N.mem) _,fun _ _ _ _ => Iff.rfl,fun _ _ _ hy no => (no hy).elim⟩
 
 theorem extension_trans {a b c x y z f g h : V}
     (xa : N.Rank a x) (yb : N.Rank b y)
     (first : N.EndExtends a x f b y g) (second : N.EndExtends b y g c z h) :
     N.EndExtends a x f c z h := by
   have sub := N.rank_subset xa yb first.height
-  refine ⟨N.subset_trans first.height second.height,fun u hu v hv =>
+  refine ⟨Turing.SetTheory.Membership.Subset.trans first.height second.height,fun u hu v hv =>
     (first.agrees u hu v hv).trans (second.agrees u (sub u hu) v (sub v hv)),?_⟩
   intro u hu v hv removed
   classical

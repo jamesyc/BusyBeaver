@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 theorem at_domain {f a x y : V} (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f a)
     (h : Turing.SetTheory.Arithmetic.At N.mem f x y) : N.mem x a := by
@@ -27,7 +27,7 @@ theorem full_family (a : V) (initial : R.Initial a) :
       RelationFormula.eval N.square P (parameterEnv params x f) ↔ R.FullSolution x f := by
     refine (formula _).trans ?_
     change (∃ b, R.IsThrough x b ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem f b ∧
-      (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ N.Restricts f cut prior ∧
+      (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ Turing.SetTheory.Membership.Restricts N.mem f cut prior ∧
         Turing.SetTheory.Arithmetic.At N.mem f y value ∧ R.update R.updateKey y prior value)) ↔ _
     exact ⟨fun ⟨b, h, funOn, eq⟩ => ⟨b, h, ⟨funOn, eq⟩⟩, fun ⟨b, h, sol⟩ =>
       ⟨b, h, sol.functionOn, sol.agrees⟩⟩
@@ -39,7 +39,7 @@ theorem full_family (a : V) (initial : R.Initial a) :
       RelationFormula.eval N.square onDomain (parameterEnv params x f) ↔
         N.mem x R.domain ∧ R.FullSolution x f :=
     and_congr_right fun _ => shape x f
-  obtain ⟨family, spec⟩ := N.replaces params onDomain hBound
+  obtain ⟨family, spec⟩ := N.schemas.replacement _ ⟨params, onDomain, hBound, fun _ _ => Iff.rfl⟩
     (fun x y z hy hz =>
       R.full_solution_unique ((precise x y).mp hy).1 ((precise x y).mp hy).2 ((precise x z).mp hz).2) a
   refine ⟨family, fun f => (spec f).trans ?_⟩
@@ -55,12 +55,12 @@ theorem gather_solutions (a : V) (initial : R.Initial a)
     (available : ∀ x, N.mem x a → ∃ f, R.FullSolution x f) :
     ∃ graph, R.Solution a graph := by
   obtain ⟨family, parts⟩ := R.full_family a initial
-  let graph := N.union family
+  let graph := N.operations.unionSet.union family
   have value (x y : V) :
       Turing.SetTheory.Arithmetic.At N.mem graph x y ↔ ∃ f, N.mem f family ∧ Turing.SetTheory.Arithmetic.At N.mem f x y := by
-    simp only [N.at_pair, graph, N.mem_union]
+    simp only [N.at_pair, graph, N.operations.unionSet.mem_union]
   have piece {f : V} (hf : N.mem f family) :
-      ∃ b, R.Initial b ∧ N.Subset b a ∧ R.Solution b f := by
+      ∃ b, R.Initial b ∧ Turing.SetTheory.Membership.Subset N.mem b a ∧ R.Solution b f := by
     obtain ⟨start, startIn, b, through, sol⟩ := (parts f).mp hf
     exact ⟨b, R.through_initial (initial.1 _ startIn) through, R.through_in_initial startIn initial through, sol⟩
   have forPoint {x : V} (hx : N.mem x a) :
@@ -84,7 +84,7 @@ theorem gather_solutions (a : V) (initial : R.Initial a)
     exact ⟨y, (agrees hf ib sol xb).mpr atF, fun z atG =>
       unique z ((agrees hf ib sol xb).mp atG)⟩
   · intro p hp
-    obtain ⟨f, hf, inF⟩ := (N.mem_union family p).mp hp
+    obtain ⟨f, hf, inF⟩ := (N.operations.unionSet.mem_union family p).mp hp
     obtain ⟨b, ib, sub, sol⟩ := piece hf
     obtain ⟨x, y, xb, pair⟩ := sol.functionOn.2 p inF
     exact ⟨x, y, sub x xb, pair⟩
@@ -92,12 +92,12 @@ theorem gather_solutions (a : V) (initial : R.Initial a)
     obtain ⟨f, b, hf, xb, ib, sol⟩ := forPoint hx
     obtain ⟨cut, prior, result, hcut, prev, v, update⟩ := sol.agrees x xb
     have cutB := R.cut_in_initial xb ib hcut
-    have restriction : N.Restricts graph cut prior := by
+    have restriction : Turing.SetTheory.Membership.Restricts N.mem graph cut prior := by
       intro p
       rw [prev p]
       constructor
       · rintro ⟨member, coords⟩
-        exact ⟨(N.mem_union _ _).mpr ⟨f, hf, member⟩, coords⟩
+        exact ⟨(N.operations.unionSet.mem_union _ _).mpr ⟨f, hf, member⟩, coords⟩
       · rintro ⟨hp, z, hz, y, pair⟩
         have code := (N.orderedPair_iff z y p).mp pair
         subst p

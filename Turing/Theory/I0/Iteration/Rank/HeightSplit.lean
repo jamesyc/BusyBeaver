@@ -4,7 +4,7 @@ public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
 public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 public import Turing.SetTheory.Rank.CodedEmbedding
 public import Turing.SetTheory.Classes.TransitiveClassStages
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Classes.Coded.Sequences
@@ -16,12 +16,16 @@ public import Mathlib.Order.Defs.PartialOrder
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
-open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)

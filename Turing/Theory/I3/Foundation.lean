@@ -14,12 +14,8 @@ theorem models_withI3_iff {V : Type u} [SetStructure V] [Nonempty V] (base : Set
     V↓[ℒₛₑₜ] ⊧* withI3 base ↔ V↓[ℒₛₑₜ] ⊧* base ∧
       Turing.Logic.FirstOrder.Internal.HasI3 (fun x y : V => x ∈ y) := by
   rw [withI3, Turing.Logic.Membership.Foundation.models_adjoinFoundation_iff]
-  apply and_congr Iff.rfl
-  constructor
-  · intro h
-    obtain ⟨point⟩ := (inferInstance : Nonempty V)
-    exact Turing.Logic.Membership.UncheckedSetFormula.holds_i3.mp (h (fun _ => point))
-  · intro h env
-    exact Turing.Logic.Membership.UncheckedSetFormula.holds_i3.mpr h
+  exact and_congr Iff.rfl
+    (Turing.Logic.Membership.Theory.valid_iff_of_eval_iff (inferInstance : Nonempty V)
+      (fun _ => Turing.Logic.Membership.UncheckedSetFormula.holds_i3))
 
 end Turing.Theory.I3.Foundation

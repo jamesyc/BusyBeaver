@@ -15,14 +15,6 @@ open Turing.FirstOrder
 abbrev GraphSymbol := Turing.FirstOrder.Relationalization.GraphSymbol FilterLanguage
 abbrev GraphLanguage := Turing.FirstOrder.Relationalization.GraphLanguage FilterLanguage
 
-namespace GraphSymbol
-
-abbrev relation {n : Nat} (symbol : RelationSymbol n) : GraphSymbol n :=
-  @Relationalization.GraphSymbol.relation FilterLanguage n symbol
-abbrev operation {n : Nat} (symbol : FunctionSymbol n) : GraphSymbol (n+1) :=
-  @Relationalization.GraphSymbol.operation FilterLanguage n symbol
-
-end GraphSymbol
 
 def graphSymbols : (n : Nat) → List (GraphSymbol n)
   | 0 => []
@@ -102,8 +94,6 @@ instance : GraphLanguage.LORDefinable :=
   FiniteSymbolTable.languageRecognition (L := GraphLanguage) graphFunctionTable graphRelationTable
     graphFunctionRecognition graphRelationRecognition
 
-abbrev graphStructure := @Turing.FirstOrder.Relationalization.graphStructure FilterLanguage
-abbrev graphStructure_eq := @Turing.FirstOrder.Relationalization.graphStructure_eq FilterLanguage (inferInstance : FilterLanguage.Eq)
 
 @[simp] theorem graphLanguage_no_function {M : Type*} [ORingStructure M]
     {arity code : M} : ¬GraphLanguage.IsFunc arity code := by

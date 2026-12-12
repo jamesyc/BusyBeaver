@@ -3,11 +3,12 @@ public import Turing.ClassicalProof.Arithmetic.CertificateVerification
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 
 /-- An interpretation of the actual internal Hilbert rules. The relation is
 kept separate from the bounded arithmetic proof-certificate predicate. -/
-structure CProofRules {A : Type} [L_arith.Structure A] (P : A → Prop) : Prop where
+structure CProofRules {A : Type*} [L_arith.Structure A] (P : A → Prop) : Prop where
   zero : P (zeroA A)
   a16 : ∀ a d h, P (cAxA16A A a d h)
   a5 : ∀ a d h, P (cAxA5'A A a d h)
@@ -19,19 +20,19 @@ structure CProofRules {A : Type} [L_arith.Structure A] (P : A → Prop) : Prop w
 
 /-- Eliminate a possibly nonstandard proof certificate using definable
 induction. An external induction on a Lean derivation would not suffice. -/
-theorem cProof_eliminate {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
-    {P : A → Prop} (defined : Definable1 A P) (rules : CProofRules P)
+theorem cProof_eliminate {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
+    {P : A → Prop} (defined : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0))) (rules : CProofRules P)
     {p : A} (proof : CProofA A p) : P p := by
   obtain ⟨certificate, steps, final⟩ := proof
   let len := cFstA A certificate
   let a := cFstA A (cSndA A certificate)
   let b := cSndA A (cSndA A certificate)
-  have invariant : Definable1 A (fun i => leA A i len → P (betaA A a b i)) :=
-    (Definable1.le_funs DefinableFun1.id (DefinableFun1.const len)).imp
-      (defined.comp_fun (pa_definableFun1_beta hPA (DefinableFun1.const a)
-        (DefinableFun1.const b) DefinableFun1.id))
+  have invariant : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun i => leA A i len → P (betaA A a b i))) (arguments 0)) :=
+    ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const len))).imp
+      (defined.comp (pa_definable_beta hPA (FiniteDefinableFunction.const a)
+        (FiniteDefinableFunction.const b) (FiniteDefinableFunction.proj 0)))
   have all : ∀ i, leA A i len → P (betaA A a b i) := by
-    apply pa_strong_induction hPA invariant
+    apply pa_strong_induction hPA (P := fun i => leA A i len → P (betaA A a b i)) invariant
     intro i ih bounded
     have previous {j : A} (earlier : ltA A j i) : P (betaA A a b j) :=
       ih j earlier (pa_le_trans hPA ((pa_lt_iff_le_and_ne hPA).mp earlier).1 bounded)

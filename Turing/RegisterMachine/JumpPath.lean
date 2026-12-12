@@ -80,13 +80,12 @@ theorem JumpPath.run [DecidableEq Reg] {rows : Label → Option (Instruction Reg
     (program : Program Reg Label)
     (agrees : ∀ {i j}, live i → rows i = some (.jmp j) → program i = .jmp j)
     (regs : Reg → Nat) :
-    ∃ n, run program n ⟨start, regs⟩ = some ⟨finish, regs⟩ := by
+    ∃ n, Turing.PartialRun.advance (Turing.RegisterMachine.step program) ⟨start, regs⟩ n = some ⟨finish, regs⟩ := by
   induction path with
   | refl => exact ⟨0, rfl⟩
   | step inside row _ ih =>
     obtain ⟨n, ran⟩ := ih
     refine ⟨n + 1, ?_⟩
-    unfold Turing.RegisterMachine.run
     rw [Turing.PartialRun.advance_succ_left]
     simpa [Turing.RegisterMachine.step, agrees inside row] using ran
 

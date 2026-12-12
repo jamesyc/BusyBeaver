@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Graphs.FoundationSyntax
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 
 @[expose] public section

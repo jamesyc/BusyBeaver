@@ -10,22 +10,22 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 
-theorem successor_predecessor_unique {a b successor : V} (o : N.Ordinal successor)
+theorem successor_predecessor_unique {a b successor : V} (o : Turing.SetTheory.Membership.Ordinal N.mem successor)
     (left : Turing.SetTheory.Arithmetic.Succ N.mem a successor) (right : Turing.SetTheory.Arithmetic.Succ N.mem b successor) : a = b := by
   have aIn := (left a).mpr (Or.inr rfl)
   have bIn := (right b).mpr (Or.inr rfl)
   rcases o.ordered.compare a b aIn bIn with less | eq | greater
   · have atSucc := (right b).mpr (Or.inr rfl)
     rcases (left b).mp atSucc with bad | eq
-    · exact (SquareContext.WellOrderOn.asymm N.toSquareContext o.ordered aIn bIn less bad).elim
+    · exact (Turing.SetTheory.Membership.WellOrderOn.asymm o.ordered aIn bIn less bad).elim
     · exact eq.symm
   · exact eq
   · have atSucc := (left a).mpr (Or.inr rfl)
     rcases (right a).mp atSucc with bad | eq
-    · exact (SquareContext.WellOrderOn.asymm N.toSquareContext o.ordered bIn aIn greater bad).elim
+    · exact (Turing.SetTheory.Membership.WellOrderOn.asymm o.ordered bIn aIn greater bad).elim
     · exact eq
 
 def PriorImage (i prior x : V) : Prop :=
@@ -101,20 +101,20 @@ theorem iterate_successor {w start graph n a b : V} {omega : Turing.SetTheory.Ar
     (active : N.square.activePoint a) :
     N.square.rel (M.constant .J) a b := by
   have nextIn := N.omega_succ omega nIn
-  have ord := (N.omega_ordinal omega).of_mem N.toSquareContext nextIn
+  have ord := (N.omega_ordinal omega).of_mem nextIn
   obtain ⟨cut, prior, value, desc, previous, v, rule⟩ := sol.agrees (N.succ n) nextIn
   obtain ⟨_, _, one⟩ := sol.functionOn.1 (N.succ n) nextIn
   have valueEq := (one value v).trans (one b target).symm
   subst value
   have nPrior : N.mem n cut := (desc n).mpr ⟨nIn, (N.mem_succ _ _).mpr (Or.inr rfl)⟩
   have before : N.PriorImage (N.succ n) prior a :=
-    ⟨n, N.mem_succ n, (N.restricts_value previous).mpr ⟨nPrior, source⟩, active⟩
+    ⟨n, N.mem_succ n, (Turing.SetTheory.Membership.Restricts.value previous).mpr ⟨nPrior, source⟩, active⟩
   have only : N.OnlyPriorImage (N.succ n) prior a := by
     refine ⟨before, fun y hy => ?_⟩
     obtain ⟨m, step, earlier, activeY⟩ := hy
     have same := N.successor_predecessor_unique ord step (N.mem_succ n)
     subst m
-    have atN := ((N.restricts_value previous).mp earlier).2
+    have atN := ((Turing.SetTheory.Membership.Restricts.value previous).mp earlier).2
     obtain ⟨_, _, unique⟩ := sol.functionOn.1 n nIn
     exact (unique y atN).trans (unique a source).symm
   rcases rule with ⟨x,h,edge⟩ | ⟨no,eq⟩
@@ -124,9 +124,9 @@ theorem iterate_successor {w start graph n a b : V} {omega : Turing.SetTheory.Ar
 /-- The iterates of the embedding on any active ordinal form one actual
 set graph with the model's own omega as its domain. -/
 theorem ordinal_iterates {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (start : N.Active)
-    (ordinal : N.Ordinal start.val) :
+    (ordinal : Turing.SetTheory.Membership.Ordinal N.mem start.val) :
     ∃ graph, Turing.SetTheory.Arithmetic.FunctionOn N.mem graph w ∧ Turing.SetTheory.Arithmetic.At N.mem graph N.empty start.val ∧
-      (∀ n a, Turing.SetTheory.Arithmetic.At N.mem graph n a → N.square.activePoint a ∧ N.Ordinal a) ∧
+      (∀ n a, Turing.SetTheory.Arithmetic.At N.mem graph n a → N.square.activePoint a ∧ Turing.SetTheory.Membership.Ordinal N.mem a) ∧
       ∀ n a b, N.mem n w → Turing.SetTheory.Arithmetic.At N.mem graph n a → Turing.SetTheory.Arithmetic.At N.mem graph (N.succ n) b →
         N.square.rel (M.constant .J) a b := by
   obtain ⟨graph, solution⟩ := (N.iterateRecursor w start.val omega).solution_exists
@@ -135,7 +135,7 @@ theorem ordinal_iterates {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.me
     (by decide) (by decide) (by decide)).implies
       ((Definable.active (N := N) (n := 4) (i := 0) (by decide)).and
         (Definable.ordinal (N := N.toSquareContext) (n := 4) (i := 0) (by decide))))
-  have typed : ∀ n, N.mem n w → ∀ a, Turing.SetTheory.Arithmetic.At N.mem graph n a → N.square.activePoint a ∧ N.Ordinal a := by
+  have typed : ∀ n, N.mem n w → ∀ a, Turing.SetTheory.Arithmetic.At N.mem graph n a → N.square.activePoint a ∧ Turing.SetTheory.Membership.Ordinal N.mem a := by
     apply N.omega_induction omega [graph] desc w
     · intro a atA
       obtain ⟨_, _, one⟩ := solution.functionOn.1 N.empty (N.omega_zero omega)
@@ -149,7 +149,7 @@ theorem ordinal_iterates {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.me
       let x : N.Active := ⟨a, activeA⟩
       have eq := j_single_valued N.laws N.active_closure (N.embedding_edge x) relation
       exact ⟨activeB, eq ▸ (N.preserves_ordinal x).mp ordA⟩
-  have all (n a : V) (ha : Turing.SetTheory.Arithmetic.At N.mem graph n a) : N.square.activePoint a ∧ N.Ordinal a :=
+  have all (n a : V) (ha : Turing.SetTheory.Arithmetic.At N.mem graph n a) : N.square.activePoint a ∧ Turing.SetTheory.Membership.Ordinal N.mem a :=
     typed n (SetRecursion.at_domain solution.functionOn ha) a ha
   exact ⟨graph, solution.functionOn, atZero, all, fun n a b inW source target =>
     N.iterate_successor solution inW source target (all n a source).1⟩

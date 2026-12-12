@@ -3,8 +3,14 @@ public import Turing.Theory.I0.Iteration.Hulls.StableHullIteration
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -37,10 +43,10 @@ private theorem class_function_value {A B g x : Point} (fn : g ∈ B ^ A) (insid
   have rawFunction := (class_function_iff g A B).mp fn
   letI := IsFunction.of_mem fn
   letI := IsFunction.of_mem rawFunction
-  rw [Turing.SetTheory.Graphs.DefinableClosure.value_of_entry edge, Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((class_entry_iff g x y).mp edge)]
+  rw [Turing.SetTheory.Graphs.value_of_entry edge, Turing.SetTheory.Graphs.value_of_entry ((class_entry_iff g x y).mp edge)]
 
 private theorem natural_point (n : V) (inside : n ∈ (ω : V)) : ∃ i : Point, i.val = n ∧ i ∈ (ω : Point) := by
-  have member : n ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ inside
+  have member : n ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ inside
   exact ⟨⟨n, class_mem (ω : Point).property member⟩, rfl, member⟩
 
 theorem CarrierRun.ambient_of_tail {H maps start initial trace : Point}
@@ -48,17 +54,17 @@ theorem CarrierRun.ambient_of_tail {H maps start initial trace : Point}
     (functions : ∀ n ∈ (ω : Point), start ⊆ n → znth maps n ∈ H ^ H) :
     CarrierRun H.val maps.val start.val initial.val trace.val := by
   refine ⟨(class_seq_iff trace).mp run.sequence, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← class_lh_val, run.length, class_omega_val]
-  · exact class_range_val trace ▸ (class_subset_iff (range trace) H).mp run.inCarrier
+  · rw [← class_lh_val, run.length, (TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
+  · exact class_range_val trace ▸ (TransitiveClass.subset_iff (range trace) H).mp run.inCarrier
   · have zero : (0 : Point).val = (0 : V) := TransitiveClass.ofNat_val 0
     simpa only [class_znth_val, zero] using congrArg Subtype.val run.first
   · intro i hi early
     obtain ⟨n, rfl, hn⟩ := natural_point (X := X) i hi
-    have stays := run.before n hn (fun h => early ((class_subset_iff start n).mp h))
+    have stays := run.before n hn (fun h => early ((TransitiveClass.subset_iff start n).mp h))
     simpa only [class_znth_val, TransitiveClass.succ_val] using congrArg Subtype.val stays
   · intro i hi late
     obtain ⟨n, rfl, hn⟩ := natural_point (X := X) i hi
-    have later := (class_subset_iff start n).mpr late
+    have later := (TransitiveClass.subset_iff start n).mpr late
     have moves := congrArg Subtype.val (run.after n hn later)
     rw [class_function_value (functions n hn later) (run.value_mem hn)] at moves
     simpa only [class_znth_val, TransitiveClass.succ_val] using moves
@@ -68,14 +74,14 @@ theorem tailValueCompare_iff_ambient {R : Point → Point → Prop} {E : V → V
     TailValueCompare R f g ↔ TailValueCompare E f.val g.val := by
   constructor
   · rintro ⟨n, hn, later⟩
-    refine ⟨n.val, class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn), fun i hi before => ?_⟩
+    refine ⟨n.val, (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn), fun i hi before => ?_⟩
     obtain ⟨m, rfl, hm⟩ := natural_point (X := X) i hi
-    simpa only [class_znth_val] using (reads (znth f m) (znth g m)).mp (later m hm ((class_subset_iff n m).mpr before))
+    simpa only [class_znth_val] using (reads (znth f m) (znth g m)).mp (later m hm ((TransitiveClass.subset_iff n m).mpr before))
   · rintro ⟨n, hn, later⟩
     obtain ⟨start, rfl, inside⟩ := natural_point (X := X) n hn
     refine ⟨start, inside, fun m hm before => (reads (znth f m) (znth g m)).mpr ?_⟩
-    have nat : m.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show m.val ∈ (ω : Point).val from hm)
-    simpa only [class_znth_val] using later m.val nat ((class_subset_iff start m).mp before)
+    have nat : m.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show m.val ∈ (ω : Point).val from hm)
+    simpa only [class_znth_val] using later m.val nat ((TransitiveClass.subset_iff start m).mp before)
 
 end Constructible
 end Turing.Theory.I0.Iteration

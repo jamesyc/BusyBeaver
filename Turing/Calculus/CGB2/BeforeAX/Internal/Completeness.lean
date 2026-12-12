@@ -4,8 +4,8 @@ public import Turing.Calculus.CGB2.BeforeAX.Internal.SchedulerComplete
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {E : ExtraAxioms A}
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {E : AxiomPrefix A}
 include hPA
 
 /-- Actual coded enumeration halts on every internally compiled contradiction,

@@ -25,8 +25,9 @@ def Axiom (p:Formula):Prop:= FixedAxiom p ∨
 /-- A finite list of ZF axioms derives the formula in classical first-order logic. -/
 def Provable (p : Formula) : Prop := Turing.Logic.Membership.Theory.Derives Axiom p
 /-- The ZF axioms do not derive falsity. -/
-def Consistent:Prop:=¬Provable .bot
+def Consistent : Prop := Turing.Logic.Membership.Theory.Consistent Axiom
 /-- Nonemptiness is separately required at every quantified model use. -/
-def Model {V:Type u} (E:V→V→Prop):Prop:=∀p,Axiom p→∀s:Nat→V,eval E p s
+def Model {V : Type u} (E : V → V → Prop) : Prop :=
+  Turing.Logic.Membership.Theory.Models Axiom E
 
 end Turing.Theory.ZF

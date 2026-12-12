@@ -1,16 +1,18 @@
 module
 public import Turing.SetTheory.Graphs.DefinableGraphs
-public import Turing.SetTheory.Recursion.DefinableIteration
-public import Turing.SetTheory.Collapse.DefinableMostowski
+public import Turing.SetTheory.Recursion.FoundationIteration
+public import Turing.SetTheory.Collapse.Mostowski
 
 public section
 
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -25,7 +27,7 @@ private theorem iteration_with_index (seed : V) (action : V → V → V)
     letI := defined
     unfold step
     definability
-  obtain ⟨r, defR, init, next⟩ := definable_iteration (⟨(0 : V), seed⟩ₖ : V) step stepDef
+  obtain ⟨r, defR, init, next⟩ := Turing.SetTheory.Recursion.definable_iteration (⟨(0 : V), seed⟩ₖ : V) step stepDef
   have clock : ∀ n ∈ (ω : V), kpair.π₁ (r n) = n := by
     let P (n : V) := kpair.π₁ (r n) = n
     have defP : ℒₛₑₜ-predicate[V] P := by
@@ -445,7 +447,7 @@ theorem CarrierSystem.same_representative {X maps p q : V} (system : CarrierSyst
 local notation "E" => (fun (a b : V) => a ∈ b)
 
 theorem carrierLimit_extensional {X maps : V} (system : CarrierSystem X maps) (transitive : IsTransitive X) :
-    CollapseRecursion.InternallyExtensional (carrierLimitNodes X maps) (CarrierCompare E X maps) := by
+    Collapse.InternallyExtensional (carrierLimitNodes X maps) (CarrierCompare E X maps) := by
   intro p hp q hq same
   have pIn := (mem_carrierLimitNodes.mp hp).1
   have qIn := (mem_carrierLimitNodes.mp hq).1

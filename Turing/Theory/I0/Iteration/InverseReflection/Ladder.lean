@@ -1,18 +1,31 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.InverseReflection.ChartBounds
 public import Turing.Theory.I0.Iteration.InverseReflection.Clock
 public import Turing.Theory.I0.Iteration.Hulls.StableHullIteration
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def AdequateStep (φ : Formula 2) (C a b : V) : Prop := NextChart C a b ∧ StageTest φ C a b
@@ -80,7 +93,7 @@ theorem chart_ladder_exists (φ : Formula 2) (C θ a : V) (ord : IsOrdinal θ) (
     have bounded : ofb.toOrdinal < ord.toOrdinal := lt_of_le_of_lt (least y ok.1.1 ok) (show ok.1.1.toOrdinal < ord.toOrdinal from hy)
     exact ⟨bounded,fun e => not_mem_empty (e ▸ selected.1.2.1),selected,
       fun z hz o => (not_lt_of_ge (show ofb.toOrdinal ≤ o.1.1.toOrdinal from least z o.1.1 o)) hz⟩
-  obtain ⟨f,defined,first,next⟩ := definable_iteration a F defF
+  obtain ⟨f,defined,first,next⟩ := Turing.SetTheory.Recursion.definable_iteration a F defF
   have safe : ∀ i ∈ (ω : V), f i ∈ θ ∧ f i ≠ ∅ := by
     apply naturalNumber_induction (fun i => f i ∈ θ ∧ f i ≠ ∅) (by definability)
     · rw [first]
@@ -107,14 +120,14 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_chart_ladder {height κ 
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ b ∈ θ, b ≠ ∅ → φ.eval (· ∈ ·) ![C,b]) →
       ∃ h : Point, ChartLadder φ C a h ∧ w.classMap h = h ∧ (∀ i ∈ (ω : Point), w.classMap (znth h i) = znth h i) ∧
         ∃ β ∈ θ, range h ⊆ β := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro dc θ a least small nz fixed every
   obtain ⟨h,fn,ladder⟩ := chart_ladder_exists φ C θ a least.1 small nz (fun b hb live =>
@@ -129,7 +142,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_chart_ladder {height κ 
     rwa [mapH,w.classMap_fixes_naturals i hi] at eval
   have naturals : (ω : Point) ⊆ C := by
     intro i hi
-    have nat := class_omega_val (X := X) ▸ (show i.val ∈ (ω : Point).val from hi)
+    have nat := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show i.val ∈ (ω : Point).val from hi)
     exact (congrArg (fun z : V => i.val ∈ z) w.carrier).mpr (cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ) i.val
       (w.naturals_below_height i.val nat))
   obtain ⟨square,pairs,onto⟩ := RankStage.class_carrier_square C w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier

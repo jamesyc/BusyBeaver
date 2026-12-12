@@ -6,17 +6,25 @@ public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines stage_mem_definable stage_successor stage_zero_of_transitive stages_subset stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementaryDef codedElementary_defines)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
-open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.FirstOrder.MembershipFragment
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Ordinary set data retained when compactness realizes all the standard
@@ -97,7 +105,7 @@ private theorem finite_reserve {height κ W X U seed : V} (w : Witness height κ
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     let z : Point := ⟨seed,w.proper⟩
     Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
     ∀ F : Finset {σ : SetTheorySentence // σ ∈ (𝗭𝗙 : SetTheory)}, ∃ h p g : Point,
@@ -107,7 +115,7 @@ private theorem finite_reserve {height κ W X U seed : V} (w : Witness height κ
   classical
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let z : Point := ⟨seed,w.proper⟩
   dsimp only
   intro dc θ a least small nz fixed F
@@ -173,7 +181,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.full_reserve_extension {height
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (aux : SetTheorySemisentence 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     let z : Point := ⟨seed,w.proper⟩
     Turing.SetTheory.Choice.PointedDC Point → ∀ θ a par : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ h p g : Point, ReserveRecord C a θ z h p g →
@@ -191,7 +199,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.full_reserve_extension {height
   classical
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let z : Point := ⟨seed,w.proper⟩
   dsimp only
   intro dc θ a par least small nz fix supply

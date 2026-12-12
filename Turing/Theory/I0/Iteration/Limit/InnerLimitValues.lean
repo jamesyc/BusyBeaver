@@ -3,10 +3,15 @@ public import Turing.Theory.I0.Iteration.Limit.FirstLimitModel
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
 
@@ -61,13 +66,13 @@ theorem Witness.inner_trace_set_wellFounded {height κ W X U graph history squar
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
     (A : ConstructiblePoint X) :
     letI := class_zf X
-    InternallyWellFounded A (InnerHullCompare (fun a b => a ∈ b) (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X)) := by
+    InternallyWellFounded A (InnerHullCompare (fun a b => a ∈ b) (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X)) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
   let seed : Point := ⟨graph,w.proper⟩
   intro B _ pop
   by_contra failed
-  have serial (a : Point) (ha : a ∈ B) : ∃ b ∈ B, InnerHullCompare (fun u v => u ∈ v) (carrierPoint X) seed b a := by
+  have serial (a : Point) (ha : a ∈ B) : ∃ b ∈ B, InnerHullCompare (fun u v => u ∈ v) (basePoint X) seed b a := by
     by_contra absent
     exact failed ⟨a,ha,fun b hb e => absent ⟨b,hb,e⟩⟩
   obtain ⟨a,ha⟩ := pop.nonempty

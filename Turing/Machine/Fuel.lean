@@ -8,9 +8,6 @@ namespace Turing.PartialRun
 
 variable {State : Type u} (next : State → Option State) (stop : State → Bool)
 
-/-- Perform exactly this many successful transitions. -/
-abbrev runExact := advance next
-
 /-- Search the initial state and each successful successor up to the transition bound. -/
 def searchWithin : Nat → State → Option State
   | 0, start => if stop start then some start else none
@@ -24,7 +21,7 @@ def searchAfterFirst : Nat → State → Option State
 
 theorem searchWithin_sound {fuel : Nat} {start finish : State}
     (found : searchWithin next stop fuel start = some finish) :
-    ∃ n ≤ fuel, runExact next start n = some finish ∧ stop finish = true := by
+    ∃ n ≤ fuel, advance next start n = some finish ∧ stop finish = true := by
   induction fuel generalizing start with
   | zero =>
     by_cases hit : stop start = true
@@ -37,20 +34,20 @@ theorem searchWithin_sound {fuel : Nat} {start finish : State}
     · have eq := Option.some.inj (by simpa [searchWithin, hit] using found)
       subst finish
       exact ⟨0, Nat.zero_le _, rfl, hit⟩
-    · simp only [searchWithin, if_neg hit] at found
+    · simp only [searchWithin, ite_eq_right hit] at found
       obtain ⟨middle, first, rest⟩ := Option.bind_eq_some_iff.mp found
       obtain ⟨n, bound, ran, done⟩ := ih rest
-      exact ⟨n + 1, Nat.succ_le_succ bound, by rw [runExact, advance_succ_left, first]; exact ran, done⟩
+      exact ⟨n + 1, Nat.succ_le_succ bound, by rw [advance_succ_left, first]; exact ran, done⟩
 
 theorem searchAfterFirst_sound {fuel : Nat} {start finish : State}
     (found : searchAfterFirst next stop fuel start = some finish) :
-    ∃ n, 0 < n ∧ n ≤ fuel ∧ runExact next start n = some finish ∧ stop finish = true := by
+    ∃ n, 0 < n ∧ n ≤ fuel ∧ advance next start n = some finish ∧ stop finish = true := by
   cases fuel with
   | zero => simp [searchAfterFirst] at found
   | succ fuel =>
     obtain ⟨middle, first, rest⟩ := Option.bind_eq_some_iff.mp found
     obtain ⟨n, bound, ran, hit⟩ := searchWithin_sound next stop rest
     exact ⟨n + 1, Nat.zero_lt_succ _, Nat.succ_le_succ bound,
-      by rw [runExact, advance_succ_left, first]; exact ran, hit⟩
+      by rw [advance_succ_left, first]; exact ran, hit⟩
 
 end Turing.PartialRun

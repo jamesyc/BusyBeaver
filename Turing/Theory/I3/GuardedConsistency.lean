@@ -24,14 +24,14 @@ theorem consistency_of_guarded_underivability (h : ¬ Derives (.app 1 []) (.app 
     Turing.Theory.I3.ZFCI3Consistent := by
   apply Turing.Calculus.RelationEquations.consistency_of_equational_underivability
   intro derives
-  let M := Derives.termAlgebra
+  let M := Derives.congruence.termAlgebra
   let selectorExtension := M.selectorExtension M.SafeValue
   have model := M.selectorExtension_models M.SafeValue Derives.models_termAlgebra (NativeAlgebra.SafeValue.constructor M)
   have old := selectorExtension.models_final_of_preceding model
   have equality := Turing.Calculus.RelationEquations.Derives.sound selectorExtension old derives
-  have same : Derives.classOf (.app 1 []) = Derives.classOf (.app 0 []) :=
+  have same : Derives.congruence.classOf (.app 1 []) = Derives.congruence.classOf (.app 0 []) :=
     congrArg Prod.fst equality
-  exact h (Derives.class_eq_iff.mp same)
+  exact h (Derives.congruence.class_eq_iff.mp same)
 
 /-- The ten guarded equations have exactly the consistency strength of
 ZFC + I3 for their distinguished ground equation. -/

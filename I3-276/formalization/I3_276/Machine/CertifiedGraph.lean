@@ -45,7 +45,7 @@ theorem sound {i pc op} (h : raw i = some (pc,op)) : verifySite pc op = true ∧
   · contradiction
 
 open Turing.Machine.Packed in
-theorem graph_blank_halting_iff : HaltsFrom machine blank ↔ Terminates step start :=
+theorem graph_blank_halting_iff : Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ↔ Terminates step start :=
   graph_blank_halting_iff_of checked
 
 end I3_276.VM.Decoder

@@ -25,7 +25,7 @@ namespace ZfcIndependentTm.Sigma1
 
 open ZF171.VM.TreeData
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm
 open ZF171.Verification
 open ZfcIndependentTm.VMCorrectness

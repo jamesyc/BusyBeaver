@@ -17,7 +17,7 @@ open Turing.ClassicalProof.Arithmetic.PAM
 
 section Helpers
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem fTag_absurd' {c : PAM M} (a b : ℕ)
     (ha : fTagA c = ((a : ℕ) : PAM M)) (hb : fTagA c = ((b : ℕ) : PAM M))
@@ -63,7 +63,7 @@ end Helpers
 
 section VarTransform
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 def listSubstStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) : Prop :=
   (c = 0 ∧ res = 0) ∨
@@ -88,7 +88,7 @@ theorem listSubstStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c ar
     · exact absurd hc2 hc
     · rw [hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2]
 
-noncomputable def listSubstSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listSubstSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listSubstStep
   mono := listSubstStep_mono
   det := listSubstStep_det
@@ -299,7 +299,7 @@ end VarTransform
 
 section SubstAndRename
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 def substStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) : Prop :=
   (fTagA c = 0 ∧ res = c) ∨
@@ -440,7 +440,7 @@ theorem substStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r�
           (by simpa only [Nat.cast_ofNat] using ht1))
       rw [hd _ _ _ _ hlt.2 ha1 ha2]
 
-noncomputable def substSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def substSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := substStep
   mono := substStep_mono
   det := substStep_det
@@ -947,7 +947,7 @@ end SubstAndRename
 
 section RelativizeAndAlpha
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-! ### Alpha-renaming all binders above `B` (`renameBindersA`, `freshAlphaA`) -/
 
@@ -1004,7 +1004,7 @@ theorem renameBindersStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {
           (by simpa only [Nat.cast_ofNat] using ht1))
       rw [hd _ _ _ _ hlt.2 ha1 ha2]
 
-noncomputable def renameBindersSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def renameBindersSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := renameBindersStep
   mono := renameBindersStep_mono
   det := renameBindersStep_det

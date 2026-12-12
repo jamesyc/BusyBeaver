@@ -31,7 +31,7 @@ variable {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 
 noncomputable def squareContext (h : GuardedArithmeticModel E G base) (inhabited : Nonempty V) :
     SquareContext (ClassRelation.algebra E G) V :=
-  Expanded.squareContext (GuardedArithmeticBase.operations h.ordinary inhabited) h.schemas inhabited
+  Expanded.squareContext (GuardedArithmeticBase.operations h.ordinary inhabited) h.schemas
 
 end GuardedArithmeticModel
 end Turing.Logic.FirstOrder.Expanded

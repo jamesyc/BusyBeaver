@@ -3,15 +3,21 @@ public import Turing.SetTheory.Classes.Coded.StageEnumeration
 
 public section
 
-open Turing.SetTheory.Classes (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
+
+open Turing.SetTheory.Coding.FormulaWords (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
 
 open Turing.SetTheory
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

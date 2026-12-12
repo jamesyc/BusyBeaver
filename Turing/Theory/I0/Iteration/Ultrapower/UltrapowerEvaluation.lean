@@ -5,13 +5,21 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -110,10 +118,10 @@ private theorem identityRepresentative_value (t : Point) (inside : t.val ∈ X) 
 /-- The collapsed identity is in the fixed carrier, and evaluating
 the image of a graph there gives its collapsed representative value. -/
 theorem Witness.ultrapower_evaluation_point (w : Witness height κ W X U graph) :
-    ∃ seed : Point, seed ∈ carrierPoint X ∧
+    ∃ seed : Point, seed ∈ basePoint X ∧
       ∀ f : Representative X, At E (w.classMap f.graph) seed (w.ultrapowerValue f) := by
   have filter := (ultrafilter_eval X U).mp w.ultrafilter
-  let C := carrierPoint X
+  let C := basePoint X
   let index := identityRepresentative (X := X)
   have fixed : w.classMap C = C := w.classMap_carrier
   refine ⟨w.ultrapowerValue index, ?_, fun f => ?_⟩

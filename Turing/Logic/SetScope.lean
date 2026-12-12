@@ -1,5 +1,6 @@
 module
 public import Turing.Logic.Arithmetic
+public import Turing.Logic.Membership.ScopedFormula
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -7,6 +8,17 @@ open Turing.Logic.Membership
 namespace Turing.Logic.Membership.UncheckedSetFormula
 
 def Scoped (depth : Nat) (p : UncheckedSetFormula) : Prop := Bound (p depth) depth
+
+/-- Evaluate a checked builder using exactly its finite list of parameter slots.
+The extension is used only to connect to the raw builder semantics. -/
+theorem eval_scoped {V : Type u} {E : V → V → Prop} {depth : Nat}
+    (p : UncheckedSetFormula) (scope : Scoped depth p) (values : Fin depth → V) (default : V) :
+    (⟨p depth, scope⟩ : ScopedFormula depth).eval E (fun i => values i.rev) ↔
+      holds E p depth (ScopedFormula.extendEnv values default) default := by
+  apply ScopedFormula.eval_iff_eval
+  intro i
+  have reverse : depth - (i.val + 1) < depth := by have := i.isLt; omega
+  simp [assignment, i.isLt, ScopedFormula.extendEnv, Fin.rev, reverse]
 
 theorem scope_falsity (d : Nat) : Scoped d falsity := trivial
 theorem scope_eq {d x y : Nat} (hx : x < d) (hy : y < d) : Scoped d (eq x y) := by

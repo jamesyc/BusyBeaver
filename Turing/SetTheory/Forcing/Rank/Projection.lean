@@ -8,11 +8,13 @@ public section
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P Q orderP orderQ π : V}
 

@@ -6,7 +6,12 @@ public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -19,10 +24,10 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 theorem Witness.classMap_fixes_definable_hull {height κ W X U graph : V}
     (w : Witness height κ W X U graph) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {s p : ConstructiblePoint X} (stage : w.classMap s = s) (param : w.classMap p = p) :
-    let C := carrierPoint X
+    let C := basePoint X
     let H := definableHull (insert p (insert C C)) s
     w.classMap H = H := by
-  let C := carrierPoint X
+  let C := basePoint X
   let j := w.classMap
   have mapsInsert (a b : ConstructiblePoint X) : j (insert a b) = insert (j a) (j b) :=
     SetTheoryMap.preservesFunction w.classMap_elementary insert.defined ![a, b]

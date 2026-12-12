@@ -6,11 +6,11 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type}
+variable {V : Type v}
 
 /-- A classical presentation using conjunction, negation and existential
 binding. These are the three forcing clauses used below. -/
-inductive Fragment (V : Type) where
+inductive Fragment (V : Type v) where
   | bot
   | eq (a b : Argument V)
   | mem (a b : Argument V)
@@ -28,9 +28,9 @@ def Fragment.bound : Fragment V → Nat → Prop
 
 def Fragment.eval (E G : V → V → Prop) : Fragment V → (Nat → V) → Prop
   | .bot, _ => False
-  | .eq a b,s => a.value s = b.value s
-  | .mem a b,s => E (a.value s) (b.value s)
-  | .order a b,s => G (a.value s) (b.value s)
+  | .eq a b,s => a.value id s = b.value id s
+  | .mem a b,s => E (a.value id s) (b.value id s)
+  | .order a b,s => G (a.value id s) (b.value id s)
   | .and a b,s => a.eval E G s ∧ b.eval E G s
   | .neg a,s => ¬a.eval E G s
   | .ex a,s => ∃ x, a.eval E G (pushValue s x)
@@ -53,7 +53,7 @@ theorem fragment_scope (p : Formula V) {n : Nat} (h : Bound p n) : p.fragment.bo
   | all p i | ex p i => exact i h
 
 theorem fragment_eval (E G : V → V → Prop) (p : Formula V) (env : Nat → V) :
-    p.fragment.eval E G env ↔ eval E G p env := by
+    p.fragment.eval E G env ↔ eval E G id p env := by
   classical
   induction p generalizing env with
   | bot | eq | mem | order => rfl
@@ -79,13 +79,13 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
 
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 def Forces : Fragment V → V → (Nat → V) → Prop
   | .bot, _, _ => False
-  | .eq a b, _, s => a.value s = b.value s
-  | .mem a b, _, s => N.mem (a.value s) (b.value s)
-  | .order a b, p, s => N.OrderEdge p (a.value s) (b.value s)
+  | .eq a b, _, s => a.value id s = b.value id s
+  | .mem a b, _, s => N.mem (a.value id s) (b.value id s)
+  | .order a b, p, s => N.OrderEdge p (a.value id s) (b.value id s)
   | .and a b, p, s => Forces a p s ∧ Forces b p s
   | .neg a, p, s => ∀ q, N.Refines q p → ¬Forces a q s
   | .ex a, p, s => ∀ q, N.Refines q p → ∃ r, N.Refines r q ∧ ∃ x, Forces a r (pushValue s x)
@@ -104,12 +104,12 @@ language. An expanded predicate is never evaluated in these codes. -/
 structure OrderForcingLanguage (N : SetContextWithChoice M V) where
   refines : Expanded.Formula V
   refines_scope : Expanded.Bound refines 2
-  refines_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) refines env ↔ N.Refines (env 0) (env 1)
+  refines_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) id refines env ↔ N.Refines (env 0) (env 1)
   edge : Expanded.Formula V
   edge_scope : Expanded.Bound edge 3
-  edge_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) edge env ↔ N.OrderEdge (env 0) (env 1) (env 2)
+  edge_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) id edge env ↔ N.OrderEdge (env 0) (env 1) (env 2)
   covers : Expanded.Formula V
   covers_scope : Expanded.Bound covers 2
-  covers_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) covers env ↔ N.Covers (env 0) (env 1)
+  covers_eval : ∀ env, Expanded.eval N.mem (fun _ _ => False) id covers env ↔ N.Covers (env 0) (env 1)
 
 end Turing.SquareRepresentation.SetContextWithChoice

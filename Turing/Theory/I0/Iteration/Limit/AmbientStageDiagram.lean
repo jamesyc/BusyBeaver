@@ -1,18 +1,26 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.CarrierLimit
 public import Turing.Theory.I0.Iteration.IterationFixedOrdinals
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage relativeConstructibleStage_defines stage_in_class stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Recursion (sequenceFromRelation)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.RelativeHierarchy
@@ -72,7 +80,7 @@ theorem ambient_stage_diagram {height W X history S : V}
   letI := IsFunction.of_mem (reads n hn).1
   let x (z : V) (hz : z ∈ S) : ConstructiblePoint X := ⟨z, class_mem present hz⟩
   have actual (z : V) (hz : z ∈ S) : value g z = (state.classMap (x z hz)).val :=
-    Turing.SetTheory.Graphs.DefinableClosure.value_of_entry (((reads n hn).map_iff hz).mp (state.classMap_at (x z hz)))
+    Turing.SetTheory.Graphs.value_of_entry (((reads n hn).map_iff hz).mp (state.classMap_at (x z hz)))
   have eq := state.classMap_elementary (.eq 0 1 : Turing.FirstOrder.MembershipFragment.Formula 2) (![x a ha,x b hb] : Fin 2 → ConstructiblePoint X)
   change x a ha = x b hb ↔ state.classMap (x a ha) = state.classMap (x b hb) at eq
   change (a = b ↔ value g a = value g b) ∧ (a ∈ b ↔ value g a ∈ value g b)
@@ -94,7 +102,7 @@ theorem ambient_diagram_compare {X history S T maps larger p q : V} {R : V → V
     letI := IsFunction.of_mem (large n hn).1
     obtain ⟨_, _, smallEntry⟩ := exists_of_mem_function (small n hn).1 a ha
     have largeEntry := (small n hn).subset_of_domain (large n hn) included _ smallEntry
-    exact (Turing.SetTheory.Graphs.DefinableClosure.value_of_entry smallEntry).trans (Turing.SetTheory.Graphs.DefinableClosure.value_of_entry largeEntry).symm
+    exact (Turing.SetTheory.Graphs.value_of_entry smallEntry).trans (Turing.SetTheory.Graphs.value_of_entry largeEntry).symm
   have extend {n a f : V} (run : CarrierRun S maps n a f) : CarrierRun T larger n a f := by
     refine ⟨run.sequence, run.length, subset_trans run.inCarrier included, run.first, run.before, fun i hi step => ?_⟩
     rw [run.after i hi step, agrees i hi _ (run.value_mem hi)]
@@ -122,17 +130,17 @@ theorem Witness.ambient_stage_diagram_above {height κ W X U graph history squar
         (∀ n ∈ (ω : V), Restricts X (kpair.π₁ (znth history n)) S S (znth maps n)) ∧
         ∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) S S := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let γ := w.heightOrdinal.toOrdinal
   obtain ⟨β, beyond, fixed⟩ := w.common_fixed_ordinals_of_clock closed clock states α
-  let index : ConstructiblePoint X := ⟨β.val, class_ordinal X β⟩
+  let index : ConstructiblePoint X := ⟨β.val, Turing.SetTheory.Classes.ordinal_in_class X β⟩
   let stage := relativeConstructibleStage C index
   have transitive : IsTransitive C.val := by
     change IsTransitive X
     rw [w.carrier]
     exact Turing.SetTheory.Rank.level_transitive γ.succ
   have actual : stage.val = relativeConstructibleStage X β.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) β
+    TransitiveClass.stage_val_at_ambient_ordinal C transitive (Turing.SetTheory.Classes.ordinal_in_class X) β
   have stagesFixed : ∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n))
       (relativeConstructibleStage X β.val) (relativeConstructibleStage X β.val) := by
     intro n hn
@@ -167,7 +175,7 @@ theorem Witness.ambient_stage_diagram_covers {height κ W X U graph history squa
   have inClass (x : V) (hx : x ∈ values) : RelativeConstructible X x := by
     obtain ⟨p, hp, rfl⟩ := (repl_spec defined).mp hx
     exact (nodes p hp).2.2
-  obtain ⟨α, inside⟩ := members_in_stage inClass
+  obtain ⟨α, inside⟩ := class_set_stage inClass
   obtain ⟨β, beyond, maps, system, reads, fixed⟩ := w.ambient_stage_diagram_above closed clock pairs onto states α
   refine ⟨β, ?_, maps, system, reads, fixed⟩
   intro p hp
@@ -242,7 +250,7 @@ private theorem CarrierRun.fixed_stage_membership {height W X history S T maps n
       letI := IsFunction.of_mem (reads i hi).1
       have preserves := state.map_mem_iff (class_mem present point) inClass
         (((reads i hi).map_iff point).mpr entry) (fixed i hi)
-      rw [run.after i hi begun, Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry]
+      rw [run.after i hi begun, Turing.SetTheory.Graphs.value_of_entry entry]
       exact preserves.symm.trans prior
     · rwa [run.before i hi begun]
 

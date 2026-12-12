@@ -37,20 +37,12 @@ def step {Q : Type u} (δ : Transition Q) (c : Configuration Q) :
   (δ c.state c.tape.head).map fun a =>
     ⟨a.next, (c.tape.write a.write).move a.direction⟩
 
-/-- At time zero the initial configuration is present. Once absent it stays absent. -/
-def execute {Q : Type u} (δ : Transition Q) (start : Configuration Q) :
-    Nat → Option (Configuration Q) :=
-  Turing.PartialRun.advance (step δ) start
-
-theorem execute_succ {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
-    execute δ start (n + 1) = (execute δ start n).bind (step δ) := rfl
-
 /-- A finite run ends exactly when some transition in that run is undefined. -/
-theorem execute_none_iff {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
-    execute δ start n = none ↔ ∃ m < n, ∃ c, execute δ start m = some c ∧
+theorem advance_none_iff {Q : Type u} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
+    Turing.PartialRun.advance (step δ) start n = none ↔ ∃ m < n, ∃ c, Turing.PartialRun.advance (step δ) start m = some c ∧
       δ c.state c.tape.head = none := by
   change Turing.PartialRun.advance (step δ) start n = none ↔ _
   rw [Turing.PartialRun.none_iff]
-  simp only [execute, Turing.PartialRun.advance, step, Option.map_eq_none_iff]
+  simp only [step, Option.map_eq_none_iff]
 
 end Turing.Machine.Binary

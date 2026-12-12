@@ -4,11 +4,19 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalDefinitions
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 @[expose] def EventuallyFixed (X history a : V) : Prop :=
@@ -35,7 +43,7 @@ model. A fixed hull defines its value uniformly from each later seed. -/
 theorem Witness.first_limit_point_stable {v : V} (inside : AmbientCollapsed X history v) : EventuallyFixed X history v := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun k hk => (each k hk).1
   obtain ⟨y,eq,model⟩ := (w.inner_limit_model_iff closed clock pairs onto each start v).mp inside
   subst v
@@ -46,9 +54,9 @@ theorem Witness.first_limit_point_stable {v : V} (inside : AmbientCollapsed X hi
   have initial := (congrArg (fun q : V => AmbientLimitAt X history q p) shape).mp
     (w.ambient_limit_reads_self closed clock pairs onto states atY.node)
   obtain ⟨β,s,fa,seq,finite,ord,fs,hit⟩ := w.fixed_ordinal_hulls_cover closed clock pairs onto states init
-  let a : Point := ⟨β,class_ordinal X β⟩
+  let a : Point := ⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩
   let H := definableHull (insert s (insert C C)) (relativeConstructibleStage C a)
-  have nNat : n ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ time
+  have nNat : n ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ time
   let nt : Point := ⟨n,class_mem (ω : Point).property nNat⟩
   obtain ⟨maps,diagram,system,reads⟩ := w.constructible_fixed_hull_diagram closed start each a s fa.2 fs
   obtain ⟨f,run⟩ := carrierRun_exists (maps := maps) (start := nt) (X := H) hit system.function
@@ -57,7 +65,7 @@ theorem Witness.first_limit_point_stable {v : V} (inside : AmbientCollapsed X hi
   let valueAt (k : V) (hk : k ∈ (ω : V)) : Point := ⟨_,nodes k hk⟩
   have restriction (k : V) (hk : k ∈ (ω : V)) :
       Restricts X (kpair.π₁ (znth history k)) H.val H.val (znth maps.val k) := by
-    have nat : k ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hk
+    have nat : k ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hk
     let i : Point := ⟨k,class_mem (ω : Point).property nat⟩
     have r := ((states k hk).2.choose_spec).restriction_of_inner_reads H (znth maps i) (system.function i nat) (reads i nat)
     simpa only [class_znth_val] using r
@@ -66,7 +74,7 @@ theorem Witness.first_limit_point_stable {v : V} (inside : AmbientCollapsed X hi
     let r := restriction k hk
     letI := IsFunction.of_mem r.1
     obtain ⟨z,_,edge⟩ := exists_of_mem_function r.1 (znth f.val k) (raw.value_mem hk)
-    rw [raw.after k hk after,Turing.SetTheory.Graphs.DefinableClosure.value_of_entry edge]
+    rw [raw.after k hk after,Turing.SetTheory.Graphs.value_of_entry edge]
     exact (r.map_iff (raw.value_mem hk)).mpr edge
   have atStart : LimitValueAt X history n (znth f.val n) y.val := by rw [raw.at_start time]; exact ⟨p,initial,atY⟩
   have defRead : ℒₛₑₜ-function₁[V] (znth f.val) :=

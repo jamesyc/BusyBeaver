@@ -6,8 +6,16 @@ public import Turing.Theory.I0.Iteration.Ultrapower.SuccessorElementarity
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -15,7 +23,7 @@ open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 open Turing.SetTheory.RelativeHierarchy
 
@@ -23,7 +31,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 local notation "Rel" => (fun (a b : Point) => a ∈ b)
 local notation "E" => (fun (a b : V) => a ∈ b)
 
@@ -65,8 +73,8 @@ theorem Witness.next_ultrafilter (w : Witness height κ W X U graph)
   · intro A B subA hA subB hB included
     let a := point A hA
     let b := point B hB
-    have internal := (class_subset_iff a b).mpr included
-    exact (class_subset_iff (k a) (k b)).mp
+    have internal := (TransitiveClass.subset_iff a b).mpr included
+    exact (TransitiveClass.subset_iff (k a) (k b)).mp
       ((SetTheoryMap.relation elementary subsetDef ![a, b]).mp internal)
   · intro A B subA hA subB hB sub h
     let a := point A hA
@@ -114,9 +122,9 @@ private theorem generated_evaluate {j : Point → Point} (elementary : Elementar
   letI := isFunction p
   letI := isFunction q
   letI := function
-  have pVal : value (j p.graph) seed = f := Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((at_iff_mem_kpair _ _ _).mp atF)
-  have qVal : value (j q.graph) seed = x := Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((at_iff_mem_kpair _ _ _).mp atX)
-  have result : value f x = y := Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((at_iff_mem_kpair _ _ _).mp atY)
+  have pVal : value (j p.graph) seed = f := Turing.SetTheory.Graphs.value_of_entry ((at_iff_mem_kpair _ _ _).mp atF)
+  have qVal : value (j q.graph) seed = x := Turing.SetTheory.Graphs.value_of_entry ((at_iff_mem_kpair _ _ _).mp atX)
+  have result : value f x = y := Turing.SetTheory.Graphs.value_of_entry ((at_iff_mem_kpair _ _ _).mp atY)
   refine ⟨r, ?_⟩
   have reads := moved seed inside
   rwa [pVal, qVal, result] at reads
@@ -196,7 +204,7 @@ theorem Witness.next_seed_generates (w : Witness height κ W X U graph)
     exact w.classMap_graph atA
   have sIn : s ∈ C := w.seed_mem_carrier closed
   have sSub : s ⊆ D := by
-    apply (class_subset_iff s D).mpr
+    apply (TransitiveClass.subset_iff s D).mpr
     rw [name]
     have raw : s.val ∈ X := sIn
     exact mem_power_iff.mp (w.carrier_eq_power_lower ▸ raw)
@@ -316,8 +324,8 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
       ∀ (a : Point) b, MapAt X μ a.val b ↔ NextMapAt X U a.val b := by
   obtain ⟨seed, μ, _, known, mapped, filter, realizes, measured, maps⟩ := w.next_ultrapower closed
   let s : Point := ⟨graph, w.proper⟩
-  let heightPoint : Point := ⟨height, class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let κp : Point := ⟨κ, class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let heightPoint : Point := ⟨height, Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let κp : Point := ⟨κ, Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   let γ := w.heightOrdinal.toOrdinal
   let j := w.classMap
   let k := w.nextClassMap closed
@@ -329,8 +337,8 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
   have atHeight : NextMapAt X U height height := by
     simpa only [jHeight] using w.next_value_commutes closed heightPoint
   have νOrdinal : IsOrdinal (j κp).val :=
-    (class_ordinal_iff (j κp)).mp ((SetTheoryMap.relation w.classMap_elementary IsOrdinal.defined ![κp]).mp
-      ((class_ordinal_iff κp).mpr w.criticalOrdinal))
+    (TransitiveClass.ordinal_iff (j κp)).mp ((SetTheoryMap.relation w.classMap_elementary IsOrdinal.defined ![κp]).mp
+      ((TransitiveClass.ordinal_iff κp).mpr w.criticalOrdinal))
   have νBelow : (j κp).val ∈ height :=
     (w.map_mem_iff κp.property heightPoint.property (w.classMap_at κp) w.fixesHeight).mp w.below
   have changed : ¬ MapAt X μ (j κp).val (j κp).val := by
@@ -364,14 +372,14 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
     have inW : a ∈ W := w.lowerLevel.symm ▸ Turing.SetTheory.Rank.ordinal_subset_level γ a small
     exact (maps x a).mpr ((qReads a inW a).mp ((class_at_iff newSeed x x).mp (movedFixes x ha)))
   have restrict : Restricts X μ W W seed := ⟨qFn, fun a ha b =>
-    let point : Point := ⟨a, class_mem (class_mem (carrierPoint X).property
+    let point : Point := ⟨a, class_mem (class_mem (basePoint X).property
       (w.carrier_eq_power_lower.symm ▸ self_mem_power W)) ha⟩
     (qReads a ha b).trans (maps point b).symm⟩
   have cTrans : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
-  obtain ⟨g, _, gElementary, gReads⟩ := w.restricts_fixed_transitive (carrierPoint X).property cTrans w.fixesCarrier
+  obtain ⟨g, _, gElementary, gReads⟩ := w.restricts_fixed_transitive (basePoint X).property cTrans w.fixesCarrier
   have fixNatural : ∀ x ∈ (ω : Point), k x = x := by
     intro x hx
-    have ambient : x.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show x.val ∈ (ω : Point).val from hx)
+    have ambient : x.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show x.val ∈ (ω : Point).val from hx)
     have inX : x.val ∈ X := Eq.mpr (congrArg (fun Z : V => x.val ∈ Z) w.carrier)
       (cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (w.naturals_below_height _ ambient))
     have fixed : w.classMap x = x := Subtype.ext (w.classMap_value x x.val
@@ -384,7 +392,7 @@ theorem Witness.successor_witness (w : Witness height κ W X U graph)
     changed, earlier, restrict, known,
     stage_graphs_from_self γ closed w.naturals_below_height w.carrier elementary value fixCarrier fixNatural⟩,
     w.classMap_at κp, mapped, measured, maps⟩
-  have atCarrier := w.nextClassMap_at closed (carrierPoint X)
+  have atCarrier := w.nextClassMap_at closed (basePoint X)
   rw [fixCarrier] at atCarrier
   exact atCarrier
 

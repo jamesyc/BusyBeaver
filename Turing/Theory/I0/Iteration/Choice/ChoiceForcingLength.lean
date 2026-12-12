@@ -4,14 +4,18 @@ public import Turing.SetTheory.Forcing.Rank.ClosedChoiceHistories
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto subset_retraction)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 open Turing.SetTheory.Forcing.ClosedChoice (restriction_fn restricted_value)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

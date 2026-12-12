@@ -232,55 +232,51 @@ def ScanResult.found? : ScanResult → Option State
 
 /-- Fuel counts inspected scan positions. A safe eight-cell skip costs one unit;
 when a stop lies inside the skip, literal steps expose that state instead. -/
-def scanDetailed (machine : Machine format) (stop : State → Bool) : Nat → State → ScanResult
+def scan (machine : Machine format) (stop : State → Bool) : Nat → State → ScanResult
   | 0, s => .exhausted s
   | n+1, s =>
     if stop s then .found s else
       match skipIfSafe machine stop s with
-      | some t => scanDetailed machine stop n t
+      | some t => scan machine stop n t
       | none => match advance machine s with
         | none => .blocked s
-        | some t => scanDetailed machine stop n t
-
-/-- Project a search result when the caller only needs a successful destination. -/
-def scan (machine : Machine format) (stop : State → Bool) (fuel : Nat) (s : State) : Option State :=
-  (scanDetailed machine stop fuel s).found?
+        | some t => scan machine stop n t
 
 theorem scan_stopped {machine : Machine format} {stop fuel s t}
-    (ok : scan machine stop fuel s = some t) : stop t = true := by
+    (ok : (scan machine stop fuel s).found? = some t) : stop t = true := by
   induction fuel generalizing s with
-  | zero => simp [scan, scanDetailed, ScanResult.found?] at ok
+  | zero => simp [scan, ScanResult.found?] at ok
   | succ fuel ih =>
     by_cases done : stop s = true
-    · simp [scan, scanDetailed, done, ScanResult.found?] at ok
+    · simp [scan, done, ScanResult.found?] at ok
       exact ok ▸ done
     · cases skipped : skipIfSafe machine stop s with
-      | some next => exact ih (by simpa [scan, scanDetailed, done, skipped] using ok)
+      | some next => exact ih (by simpa [scan, done, skipped] using ok)
       | none =>
         cases step : advance machine s with
-        | none => simp [scan, scanDetailed, done, skipped, step, ScanResult.found?] at ok
-        | some next => exact ih (by simpa [scan, scanDetailed, done, skipped, step] using ok)
+        | none => simp [scan, done, skipped, step, ScanResult.found?] at ok
+        | some next => exact ih (by simpa [scan, done, skipped, step] using ok)
 
-theorem scan_trace {machine : Machine format} {straightRows carryStates} {stop fuel s t} (ok : scan machine stop fuel s = some t) (l r) :
+theorem scan_trace {machine : Machine format} {straightRows carryStates} {stop fuel s t} (ok : (scan machine stop fuel s).found? = some t) (l r) :
     Trace (symStep machine straightRows carryStates) (extend s.window l r) (extend t.window l r) := by
   induction fuel generalizing s with
-  | zero => simp [scan, scanDetailed, ScanResult.found?] at ok
+  | zero => simp [scan, ScanResult.found?] at ok
   | succ n ih =>
     by_cases done : stop s
-    · simp [scan,scanDetailed,ScanResult.found?,done] at ok; subst_vars; exact .refl _
+    · simp [scan,ScanResult.found?,done] at ok; subst_vars; exact .refl _
     cases next : skipIfSafe machine stop s with
-    | some u => exact .trans (skip_trace (skipIfSafe_spec next).1 l r) (ih (by simpa [scan,scanDetailed,ScanResult.found?,done,next] using ok))
+    | some u => exact .trans (skip_trace (skipIfSafe_spec next).1 l r) (ih (by simpa [scan,ScanResult.found?,done,next] using ok))
     | none =>
       cases first : advance machine s with
-      | none => simp [scan,scanDetailed,ScanResult.found?,done,next,first] at ok
+      | none => simp [scan,ScanResult.found?,done,next,first] at ok
       | some u =>
         exact .trans (.step (symStep_extend (advance_sound first) l r))
-          (ih (by simpa [scan,scanDetailed,ScanResult.found?,done,next,first] using ok))
+          (ih (by simpa [scan,ScanResult.found?,done,next,first] using ok))
 
 /-- If the initial window is not a stop, take one literal step before using
 the scanner. This supplies the first step of a nonempty trace. -/
 def fastSeek (machine : Machine format) (stop : State → Bool) (fuel : Nat) (s : State) : Option State :=
-  if stop s then some s else (advance machine s).bind (scan machine stop fuel)
+  if stop s then some s else (advance machine s).bind (fun state => (scan machine stop fuel state).found?)
 
 theorem fastSeek_first {machine : Machine format} {straightRows carryStates} {stop fuel s t} (start : stop s = false)
     (h : fastSeek machine stop fuel s = some t) (l r) :

@@ -4,11 +4,17 @@ public import Turing.Theory.I0.Iteration.Limit.CarrierLimitTail
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage relativeConstructible_defines stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines relativeConstructibleStage)
+
 open Turing.SetTheory.Classes (relativeConstructibleDef)
 open Turing.SetTheory.RelativeHierarchy
 

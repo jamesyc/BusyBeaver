@@ -30,11 +30,33 @@ theorem representsArithmetic_iff (phi : SigmaFormula) (sentence : Formula) :
 theorem arithmeticSigma1Sound_iff :
     Theory.ArithmeticSigma1Sound ↔ Berkeley_279.Theory.ArithmeticSigma1Sound := Iff.rfl
 
+/-- The original exact runner and the generic runner visit the same states. -/
+theorem run_eq_advance {format : Turing.Machine.Packed.RowFormat}
+    (machine : Turing.Machine.Packed.Machine format) (n : Nat)
+    (start : Turing.Machine.Packed.Configuration) :
+    Packed.run machine n start = Turing.PartialRun.advance (Turing.Machine.Packed.step machine) start n := by
+  induction n generalizing start with
+  | zero => rfl
+  | succ n ih =>
+    rw [Packed.run, Turing.PartialRun.advance_succ_left]
+    cases Turing.Machine.Packed.step machine start with
+    | none => rfl
+    | some next => exact ih next
+
+theorem haltsFrom_iff {format : Turing.Machine.Packed.RowFormat}
+    (machine : Turing.Machine.Packed.Machine format) (start : Turing.Machine.Packed.Configuration) :
+    Packed.HaltsFrom machine start ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) start := by
+  simp only [Packed.HaltsFrom, Turing.PartialRun.Halts, run_eq_advance]
+
 theorem machineConsistencyGoal_iff :
-    Statement.MachineConsistencyGoal ↔ Berkeley_279.MachineConsistencyGoal := Iff.rfl
+    Statement.MachineConsistencyGoal ↔ Berkeley_279.MachineConsistencyGoal := by
+  simp only [Statement.MachineConsistencyGoal, Berkeley_279.MachineConsistencyGoal, haltsFrom_iff]
+  rfl
 
 theorem independenceChallenge_iff :
-    Statement.IndependenceChallenge ↔ Berkeley_279.IndependenceChallenge := Iff.rfl
+    Statement.IndependenceChallenge ↔ Berkeley_279.IndependenceChallenge := by
+  simp only [Statement.IndependenceChallenge, Berkeley_279.IndependenceChallenge, haltsFrom_iff]
+  rfl
 
 /-- The original literal-machine consistency conclusion. -/
 theorem nonhalting_iff_consistency : Statement.MachineConsistencyGoal :=

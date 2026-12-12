@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Forcing.Extension
 public import Turing.SetTheory.Rank.FoundationCollection
 

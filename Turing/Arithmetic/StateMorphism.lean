@@ -23,7 +23,8 @@ theorem mapControl_definable (f : M → M) (defined : 𝚺ᴬ₁-Function₁ f) 
   definability
 
 /-- State quotients preserve internal computations whenever the finite rows agree. -/
-theorem mapControl_tick {source target : StandardMachine} (f : M → M) (standard : Nat → Nat)
+theorem mapControl_tick {sourceFormat targetFormat : RowFormat}
+    {source : Machine sourceFormat} {target : Machine targetFormat} (f : M → M) (standard : Nat → Nat)
     (casts : ∀ q : Nat, f (q : M) = (standard q : M))
     (active : ∀ q, q < (source.workingStates : M) ↔ f q < (target.workingStates : M))
     (rows : ∀ (q : Fin source.workingStates) (b : Bool),

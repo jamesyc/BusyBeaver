@@ -5,9 +5,13 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryNames
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 
 open Turing.Theory.I0.Iteration
@@ -17,7 +21,7 @@ open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open InverseReflection (edgeDef edge_bounded edge_defines bex_bound ball_bound imp_bound)
-open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Domain (fun a b : V => a ∈ b)

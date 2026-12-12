@@ -1,9 +1,11 @@
 module
-public import Turing.SetTheory.Classes.FoundationFormulaAppend
-public import Turing.SetTheory.Classes.FoundationWordAppend
+public import Turing.SetTheory.Coding.FormulaWordConstructors
+public import Turing.SetTheory.Coding.FormulaWordAppend
 public import Turing.SetTheory.FiniteSets
 
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords
 
 /-! Boolean and existential operations on truth sets represented by
 internally finite words. Finite conjunction uses native finite-set

@@ -12,33 +12,13 @@ public import Turing.SetTheory.Classes.RelativeConstructibleSeparation
 /-! The relative constructible class is a model of ZF. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-private theorem pointEmpty {X : V} (a : ConstructiblePoint X) (empty : ∀ z : ConstructiblePoint X, z ∉ a) :
-    a.val = ∅ := by
-  apply mem_ext_iff.mpr
-  intro z
-  exact ⟨fun member => (empty ⟨z, class_mem a.property member⟩ member).elim,
-    fun member => (not_mem_empty member).elim⟩
-
-private theorem pointSucc {X : V} (a b : ConstructiblePoint X)
-    (successor : ∀ z : ConstructiblePoint X, z ∈ b ↔ z = a ∨ z ∈ a) :
-    b.val = SetTheory.succ a.val := by
-  apply mem_ext_iff.mpr
-  intro z
-  rw [mem_succ_iff]
-  constructor
-  · intro inside
-    rcases (successor ⟨z, class_mem b.property inside⟩).mp inside with same | earlier
-    · exact Or.inl (congrArg Subtype.val same)
-    · exact Or.inr earlier
-  · rintro (same | earlier)
-    · exact same.symm ▸ (successor a).mpr (.inl rfl)
-    · exact (successor ⟨z, class_mem a.property earlier⟩).mpr (.inr earlier)
 
 /-- The constructible class has the basic ZF operations. Its power set
 contains the ambient subsets that belong to the class. -/
@@ -87,12 +67,12 @@ theorem class_basic (X : V) : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗕�
     refine ⟨⟨ω, omegaClass⟩, ?_, ?_⟩
     · intro e empty
       change e.val ∈ (ω : V)
-      rw [pointEmpty e empty]
+      rw [TransitiveClass.val_eq_empty e empty]
       exact zero_mem_ω
     · intro a natural b successor
       change a.val ∈ (ω : V) at natural
       change b.val ∈ (ω : V)
-      rw [pointSucc a b successor]
+      rw [TransitiveClass.val_eq_succ a b successor]
       exact ω_succ_closed natural
   | foundation =>
     simp [models_iff, isNonempty, Rew.q_subst, Matrix.comp_vecCons', Function.comp_def,
@@ -232,85 +212,5 @@ theorem class_zf (X : V) : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙
         simpa only [Matrix.vec_single_eq_const] using law
       obtain ⟨B, spec⟩ := class_replacement a ψ params (fun x => by simpa only [agrees] using total x)
       exact ⟨B, fun y => (spec y).trans (exists_congr fun x => and_congr Iff.rfl (agrees x y))⟩
-
-section Operations
-
-variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-theorem class_empty_val : (∅ : ConstructiblePoint X).val = (∅ : V) := pointEmpty _ (by simp)
-
-theorem class_succ_val (a : ConstructiblePoint X) : (succ a).val = succ a.val :=
-  pointSucc a _ (fun _ => mem_succ_iff)
-
-omit [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
-theorem class_subset_iff (a b : ConstructiblePoint X) : a ⊆ b ↔ a.val ⊆ b.val :=
-  ⟨fun h x hx => h ⟨x, class_mem a.property hx⟩ hx, fun h x hx => h x.val hx⟩
-
-theorem class_inter_val (a b : ConstructiblePoint X) : (a ∩ b).val = a.val ∩ b.val := by
-  apply mem_ext_iff.mpr
-  intro x
-  constructor
-  · intro hx
-    let q : ConstructiblePoint X := ⟨x, class_mem (a ∩ b).property hx⟩
-    have both := mem_inter_iff.mp (show q ∈ a ∩ b from hx)
-    exact mem_inter_iff.mpr ⟨both.1, both.2⟩
-  · intro hx
-    let q : ConstructiblePoint X := ⟨x, class_mem a.property (mem_inter_iff.mp hx).1⟩
-    have both := mem_inter_iff.mp hx
-    exact (show q ∈ a ∩ b from mem_inter_iff.mpr ⟨both.1, both.2⟩)
-
-theorem class_sdiff_val (a b : ConstructiblePoint X) : (a \ b).val = a.val \ b.val := by
-  apply mem_ext_iff.mpr
-  intro x
-  constructor
-  · intro hx
-    let q : ConstructiblePoint X := ⟨x, class_mem (a \ b).property hx⟩
-    have inside := mem_sdiff_iff.mp (show q ∈ a \ b from hx)
-    exact mem_sdiff_iff.mpr ⟨inside.1, inside.2⟩
-  · intro hx
-    let q : ConstructiblePoint X := ⟨x, class_mem a.property (mem_sdiff_iff.mp hx).1⟩
-    have inside := mem_sdiff_iff.mp hx
-    exact (show q ∈ a \ b from mem_sdiff_iff.mpr ⟨inside.1, inside.2⟩)
-
-theorem class_power_mem_iff (a : ConstructiblePoint X) (x : V) :
-    x ∈ (℘ a).val ↔ x ⊆ a.val ∧ RelativeConstructible X x := by
-  constructor
-  · intro hx
-    let y : ConstructiblePoint X := ⟨x, class_mem (℘ a).property hx⟩
-    exact ⟨(class_subset_iff y a).mp (mem_power_iff.mp (show y ∈ ℘ a from hx)), y.property⟩
-  · rintro ⟨subset, known⟩
-    let y : ConstructiblePoint X := ⟨x, known⟩
-    exact mem_power_iff.mpr ((class_subset_iff y a).mpr subset)
-
-theorem class_power_transitive (a : ConstructiblePoint X) (transitive : IsTransitive a.val) :
-    IsTransitive (℘ a).val := by
-  constructor
-  intro y hy z hz
-  obtain ⟨sub, known⟩ := (class_power_mem_iff a y).mp hy
-  exact (class_power_mem_iff a z).mpr ⟨transitive.transitive z (sub z hz), class_mem known hz⟩
-
-
-/-- The natural numbers of the constructible class are exactly those of
-the ambient model. -/
-theorem class_omega_val : (ω : ConstructiblePoint X).val = (ω : V) := by
-  let D := (ω : ConstructiblePoint X)
-  let A : ConstructiblePoint X := ⟨ω, ordinal_in_class X (Ordinal.ω : Ordinal V)⟩
-  have inductiveOut : IsInductive D.val := by
-    refine ⟨class_empty_val (X := X) ▸ (empty_mem_ω (V := ConstructiblePoint X)), ?_⟩
-    intro x hx
-    let x' : ConstructiblePoint X := ⟨x, class_mem D.property hx⟩
-    exact class_succ_val x' ▸ (ω_succ_closed (show x' ∈ D from hx))
-  have inductiveIn : IsInductive A := by
-    refine ⟨?_, ?_⟩
-    · change (∅ : ConstructiblePoint X).val ∈ (ω : V)
-      rw [class_empty_val]
-      exact empty_mem_ω
-    · intro x hx
-      change (succ x).val ∈ (ω : V)
-      rw [class_succ_val]
-      exact ω_succ_closed hx
-  exact subset_antisymm ((class_subset_iff D A).mp inductiveIn.ω_subset) inductiveOut.ω_subset
-
-end Operations
 
 end Turing.SetTheory.Classes

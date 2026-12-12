@@ -5,7 +5,13 @@ public import Turing.Theory.I0.Iteration.FiniteIteration
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -25,27 +31,27 @@ theorem Witness.constructible_carrier_diagram {height κ W X U graph history : V
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ f : ConstructiblePoint X, CanonicalCarrierDiagram (⋃ˢ C) C (⟨graph, w.proper⟩ : ConstructiblePoint X) f ∧
       CarrierSystem C f ∧ ∀ n ∈ (ω : ConstructiblePoint X),
         Restricts X (kpair.π₁ (znth history n.val)) X X (znth f n).val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨f, _, _, canonical, restrictions⟩ := w.constructible_carrier_history closed start each
   have function (n : Point) (hn : n ∈ (ω : Point)) : znth f n ∈ C ^ C :=
     (class_function_iff (znth f n) C C).mpr (restrictions n hn).1
   refine ⟨f, canonical, ⟨function, ?_⟩, restrictions⟩
   intro n hn a ha b hb
   let g := znth f n
-  have ambient : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+  have ambient : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
   obtain ⟨_, _, state⟩ := (each n.val ambient).1
   have view (x : Point) (hx : x ∈ C) : value g x = state.classMap x := by
     letI := IsFunction.of_mem (function n hn)
     have raw : At E g.val x.val (state.classMap x).val :=
       ((restrictions n hn).2 x.val hx _).mpr (state.classMap_at x)
     have edge := (class_at_iff g x (state.classMap x)).mpr raw
-    exact Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((at_iff_mem_kpair _ _ _).mp edge)
+    exact Turing.SetTheory.Graphs.value_of_entry ((at_iff_mem_kpair _ _ _).mp edge)
   have eq := state.classMap_elementary (.eq 0 1 : Turing.FirstOrder.MembershipFragment.Formula 2) (![a, b] : Fin 2 → Point)
   have mem := state.classMap_elementary (.mem 0 1 : Turing.FirstOrder.MembershipFragment.Formula 2) (![a, b] : Fin 2 → Point)
   change (a = b ↔ state.classMap a = state.classMap b) at eq

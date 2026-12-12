@@ -1,13 +1,22 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.SetTheory.Graphs.EndEmbedding
-public import Turing.SetTheory.Classes.FiniteHistories
+public import Turing.SetTheory.Coding.TupleHistories
 
 /-! Membership end embeddings preserve the set of all internally finite parameter tuples. -/
 @[expose] public section
+
+
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Graphs
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
 local notation "f" => j.toEmbedding

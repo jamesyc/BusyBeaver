@@ -13,8 +13,7 @@ PROJECT = MACHINE / "formalization"
 # of the Challenge, while preserving the exact source spelling of each definition.
 LIBRARY = {
     "Turing/Logic/AxiomSet": "AxiomSet extend adjoin",
-    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent",
-    "Turing/Logic/Membership/TheorySemantics": "Theory.Models",
+    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent Models",
     "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
     "Turing/SetTheory/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema",
     "Turing/Theory/ZF/Axioms": "FixedAxiom Axiom",
@@ -27,9 +26,9 @@ LIBRARY = {
     "Turing/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
     "Turing/Theory/Berkeley/Extension": "withBerkeley",
     "Turing/Theory/Berkeley/ZF": "zfBerkeley",
+    "Turing/Machine/PartialRun": "advance Halts",
     "Turing/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
-    "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step run",
-    "Turing/Machine/Packed/Simulation": "HaltsFrom",
+    "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step",
     "Turing/Machine/Binary": "Action Transition",
     "Turing/Machine/Binary/StateEncoding": "StateEncoding",
     "Turing/Machine/Packed/SymbolicTable": "rowTargetCodes stateCodes StateLabel start_mem_stateCodes row_target_mem_stateCodes stateEncoding startLabel symbolicTable",
@@ -59,7 +58,19 @@ SCOPING = re.compile(r"^(?:namespace|section|end|open|export|universe|variable)\
 # The source modules export proof names that the frozen statement never uses.
 WITHOUT_EXPORTS = {
     "Berkeley_279/Theory/Axiom",
-    "Turing/Machine/Packed/Simulation",
+}
+# These generic state-enumeration declarations are now universe-polymorphic.
+# The frozen Challenge instantiates their carrier in universe zero.
+FROZEN_STATE_UNIVERSE = {
+    "Turing/Machine/Binary/StateEncoding",
+    "Turing/Logic/BinaryHistoryFormula",
+    "Turing/Logic/BinaryHaltingFormula",
+}
+# These universe-zero spelling aliases only belong to the frozen numbered
+# statement. The live syntax has the polymorphic value operation.
+FROZEN_SIGMA_ALIASES = {
+    "ArithTerm.natValue": "abbrev ArithTerm.natValue (t : ArithTerm) (s : Nat → Nat) : Nat := t.value s",
+    "SigmaFormula.natEval": "abbrev SigmaFormula.natEval (φ : SigmaFormula) (s : Nat → Nat) : Prop := φ.value s",
 }
 HEADER = """module
 public import Std
@@ -77,7 +88,7 @@ TARGETS = """namespace Berkeley_279
 open Turing.Machine.Packed
 
 theorem nonhalting_iff_consistency :
-    (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent := by
+    (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
   sorry
 
 theorem exactClaim : IndependenceChallenge := by
@@ -93,6 +104,10 @@ def project_section(source: Path, module: str, names: str) -> str:
     positions = [match.start() for match in COMMAND.finditer(text)] + [len(text)]
     selected = []
     remaining = set(names.split())
+    aliases = []
+    if module == "Turing/Arithmetic/SigmaSyntax":
+        aliases = [declaration for name, declaration in FROZEN_SIGMA_ALIASES.items() if name in remaining]
+        remaining.difference_update(FROZEN_SIGMA_ALIASES)
     for start, end in zip(positions, positions[1:]):
         block = text[start:end].rstrip()
         declaration = DECLARATION.match(block)
@@ -101,21 +116,26 @@ def project_section(source: Path, module: str, names: str) -> str:
                 # Std's Nat power instance is the one used by the source module.
                 nat_pow = "@HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@instPowNat Nat instNatPowNat))"
                 block = block.replace("2 ^ ", f"{nat_pow} 2 ")
+            if module == "Berkeley_279/Theory/Soundness" and declaration[1] == "ArithmeticSigma1Sound":
+                block = block.replace("∀ env : Nat → Nat, phi.value env", "∀ env, phi.natEval env")
             selected.append(block)
             remaining.remove(declaration[1])
         elif SCOPING.match(block):
             if block.startswith("open ") and block.endswith(" in"):
                 continue
-            if module == "Turing/Machine/Packed/Simulation" and block == "open Turing.Machine.Simulation (Terminates)":
-                continue
             if block.startswith("export"):
                 if module in WITHOUT_EXPORTS:
                     continue
                 block = block.replace(" checkBound_sound", "").replace(" checkBound", "")
+            if block == "end Turing.Logic.FirstOrder":
+                selected.extend(aliases)
             selected.append(block)
     if remaining:
         raise ValueError(f"{module}: missing {', '.join(sorted(remaining))}")
-    return f"-- {module}.lean\nsection\n" + "\n".join(selected) + "\nend\n"
+    section = "\n".join(selected)
+    if module in FROZEN_STATE_UNIVERSE:
+        section = section.replace("Q : Type*", "Q : Type")
+    return f"-- {module}.lean\nsection\n{section}\nend\n"
 
 
 def main() -> None:

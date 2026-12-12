@@ -9,7 +9,7 @@ not reduce any of these counts. Time and memory come from running the checker. -
 namespace Turing.Compiler
 
 /-- Operations and sequence nodes counted with multiplicity. -/
-def Program.nodeCount {Reg : Type} : Program Reg → Nat
+def Program.nodeCount {Reg : Type u} : Program Reg → Nat
   | .op _ => 1
   | .seq left right => left.nodeCount + right.nodeCount + 1
 

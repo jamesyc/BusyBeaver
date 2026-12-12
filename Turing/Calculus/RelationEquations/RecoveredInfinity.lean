@@ -12,20 +12,20 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace NamedModel
 
 variable (N : NamedModel M V)
 
-theorem limit_is_inductive {a : V} (ho : N.Ordinal a) (notEmpty : a ≠ N.empty)
+theorem limit_is_inductive {a : V} (ho : Turing.SetTheory.Membership.Ordinal N.mem a) (notEmpty : a ≠ N.empty)
     (notSuccessor : ¬∃ b, a = N.succ b) : Turing.SetTheory.Arithmetic.Inductive N.mem a := by
   have zero : N.mem N.empty a :=
     ((N.ordinal_subset_iff N.ordinal_empty ho).mp (fun x hx => (N.empty_mem x hx).elim)).resolve_right
       (fun h => notEmpty h.symm)
   refine ⟨⟨N.empty, N.empty_mem, zero⟩, fun b hb => ?_⟩
-  have hbOrd := ho.of_mem N.toSquareContext hb
-  have sub : N.Subset (N.succ b) a := by
+  have hbOrd := ho.of_mem hb
+  have sub : Turing.SetTheory.Membership.Subset N.mem (N.succ b) a := by
     intro x hx
     rcases (N.mem_succ _ _).mp hx with h | rfl
     · exact ho.transitive b hb x h
@@ -50,7 +50,7 @@ private theorem rank_fixed_definable {n i : Nat} (hi : i < n) :
   exact Definable.all (hRank.implies (act.implies (point.and elements)))
 
 theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬Turing.SetTheory.Arithmetic.Inductive N.mem a)
-    (a : V) (ord : N.Ordinal a) : N.RankFixed a := by
+    (a : V) (ord : Turing.SetTheory.Membership.Ordinal N.mem a) : N.RankFixed a := by
   classical
   let bound := N.succ a
   have ordBound := N.ordinal_succ ord
@@ -74,7 +74,7 @@ theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬T
       fun x hx => (hasNone x hx).elim⟩
   · subst b
     have earlier : N.mem c (N.succ c) := (N.mem_succ _ _).mpr (Or.inr rfl)
-    have ordC : N.Ordinal c := vb.1.of_mem N.toSquareContext earlier
+    have ordC : Turing.SetTheory.Membership.Ordinal N.mem c := vb.1.of_mem earlier
     obtain ⟨w, rankW⟩ := N.rank_exists ordC
     have wIn := N.rank_member rankW vb earlier
     let previous : N.Active := ⟨w, active_transitive N.laws dV wIn⟩
@@ -88,7 +88,7 @@ theorem fixed_rank_when_no_inductive (no : ∀ a, N.square.activePoint a → ¬T
       rw [previousFix] at image
       exact image.trans power.symm
     · let member : N.Active := ⟨x, active_transitive N.laws dV hx⟩
-      have inside : N.Subset x w := (N.mem_power w x).mp (power ▸ hx)
+      have inside : Turing.SetTheory.Membership.Subset N.mem x w := (N.mem_power w x).mp (power ▸ hx)
       exact (N.fixed_iff_self_edge member).mp (N.fixes_subsets previous previousFix previousElement member inside)
 
 /-- Nontriviality forces an inductive set in the active domain itself. -/
@@ -116,7 +116,7 @@ theorem active_omega_exists : ∃ w, N.square.activePoint w ∧ Turing.SetTheory
     (n := 3) (i := 0) (by decide)).implies
     (Definable.mem (N := N.toSquareContext) (n := 3) (i := 1) (j := 0) (by decide) (by decide)))
   obtain ⟨w, spec⟩ := N.separate [] described start start
-  have sub : N.Subset w start := fun x hx => ((spec x).mp hx).1
+  have sub : Turing.SetTheory.Membership.Subset N.mem w start := fun x hx => ((spec x).mp hx).1
   refine ⟨w, active_subset N.laws active sub, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · have zero (a : V) (h : Turing.SetTheory.Arithmetic.Inductive N.mem a) : N.mem N.empty a := by
       obtain ⟨z, hz, belongs⟩ := h.1

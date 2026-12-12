@@ -1,15 +1,17 @@
 module
 public import Turing.Calculus.CGB2.BeforeAX.Internal.Compiler
-public import Turing.Calculus.CGB2.Named.Encoding
+public import Turing.ClassicalProof.CGB2Iso
 public import Turing.Calculus.CGB2.BeforeAX.Core
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Calculus.CGB2.Proof
 open Turing.Calculus.CGB2
 open Turing.Encoding.Pairing.Cantor
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {E : ExtraAxioms A}
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {E : AxiomPrefix A}
 include hPA
 
 theorem triangle_quote (n : Nat) : triA A (ofNatA A n) = ofNatA A (triangle n) := by
@@ -20,9 +22,9 @@ theorem triangle_quote (n : Nat) : triA A (ofNatA A n) = ofNatA A (triangle n) :
     exact pa_ofNat_add hPA (triangle n) (n + 1)
 
 theorem pair_quote (x y : Nat) :
-    pairC A (ofNatA A x) (ofNatA A y) = ofNatA A (cPair x y) := by
+    pairC A (ofNatA A x) (ofNatA A y) = ofNatA A (Cantor.pair x y) := by
   rw [pairC, cPairA, pa_ofNat_add hPA, Nat.add_comm y x, triangle_quote hPA,
-    pa_ofNat_add hPA, cPair_as_tri]
+    pa_ofNat_add hPA, Cantor.pair_as_triangle]
 
 theorem imp_quote (a b : Nat) : cISwA A (ofNatA A a) (ofNatA A b) = ofNatA A (cI a b) := by
   simp only [cISwA, cI, pair_quote hPA, pa_ofNat_mul hPA, pa_ofNat_add hPA]
@@ -75,7 +77,7 @@ theorem compiles_base_quote (reset : Reset E)
 /-- Reuse a standard extension derivation when each quoted finite axiom
 belongs to the model-valued prefix. The prefixes may have different lengths. -/
 theorem compiles_native_quote (reset : Reset E)
-    (nativeE : Turing.Calculus.CGB2.BeforeAX.ExtraAxioms Nat)
+    (nativeE : Turing.Calculus.CGB2.AxiomPrefix Nat)
     (quoted : ∀ p ∈ nativeE.entries, ofNatA A p ∈ E.entries)
     {p : Nat} (proof : Turing.Calculus.CGB2.BeforeAX.Derives nativeE p) : Compiles E (ofNatA A p) := by
   induction proof with
@@ -84,23 +86,23 @@ theorem compiles_native_quote (reset : Reset E)
   | mp _ _ hi ha => exact compiles_mp hPA reset (by simpa only [imp_quote hPA] using hi) ha
   | gen x _ ih => simpa only [all_quote hPA] using compiles_gen hPA reset (ofNatA A x) ih
 
-omit hPA in
-theorem native_pair_logic (x y : Nat) : cPair x y = Turing.ClassicalProof.Named.cPair x y :=
-  (Turing.ClassicalProof.Named.cPair_eq_pair x y).symm
-
 theorem fst_calc_quote (n : Nat) :
-    fstC A (ofNatA A n) = ofNatA A (Turing.Calculus.CGB2.cFst n) := by
-  have paired := pair_quote hPA (Turing.Calculus.CGB2.cFst n)
-    (Turing.Calculus.CGB2.cSnd n)
-  rw [Turing.Calculus.CGB2.cPair_cFst_cSnd] at paired
+    fstC A (ofNatA A n) = ofNatA A (Turing.Encoding.Pairing.Cantor.unpairLeft n) := by
+  have paired := pair_quote hPA (Turing.Encoding.Pairing.Cantor.unpairLeft n)
+    (Turing.Encoding.Pairing.Cantor.unpairRight n)
+  simp only [Turing.Encoding.Pairing.Cantor.unpairLeft, Turing.Encoding.Pairing.Cantor.unpairRight,
+    Turing.Encoding.Pairing.Cantor.pair_unpair] at paired
   rw [← paired, pa_fstC_pairC hPA]
+  rfl
 
 theorem snd_calc_quote (n : Nat) :
-    sndC A (ofNatA A n) = ofNatA A (Turing.Calculus.CGB2.cSnd n) := by
-  have paired := pair_quote hPA (Turing.Calculus.CGB2.cFst n)
-    (Turing.Calculus.CGB2.cSnd n)
-  rw [Turing.Calculus.CGB2.cPair_cFst_cSnd] at paired
+    sndC A (ofNatA A n) = ofNatA A (Turing.Encoding.Pairing.Cantor.unpairRight n) := by
+  have paired := pair_quote hPA (Turing.Encoding.Pairing.Cantor.unpairLeft n)
+    (Turing.Encoding.Pairing.Cantor.unpairRight n)
+  simp only [Turing.Encoding.Pairing.Cantor.unpairLeft, Turing.Encoding.Pairing.Cantor.unpairRight,
+    Turing.Encoding.Pairing.Cantor.pair_unpair] at paired
   rw [← paired, pa_sndC_pairC hPA]
+  rfl
 
 theorem divmod_four_quote (n : Nat) :
     divA A (ofNatA A n) (ofNatA A 4) = ofNatA A (n / 4) ∧
@@ -114,26 +116,27 @@ theorem divmod_four_quote (n : Nat) :
 
 /-- Standard quotation commutes with the proved code involution. This is a
 structural induction on the code, not evaluation of a large numeral. -/
-theorem swap_quote (n : Nat) : swA A hPA (ofNatA A n) = ofNatA A (Turing.Calculus.CGB2.Named.sw n) := by
+theorem swap_quote (n : Nat) : swA A hPA (ofNatA A n) = ofNatA A (Turing.ClassicalProof.CGB2Iso.sw n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases small : n < 4
-    · rw [pa_swA_lt4 hPA ((pa_ofNat_lt_iff hPA).mpr small), Turing.Calculus.CGB2.Named.sw_lt4 small]
+    · rw [pa_swA_lt4 hPA ((pa_ofNat_lt_iff hPA).mpr small), Turing.ClassicalProof.CGB2Iso.sw_lt4 small]
     · have large : 4 ≤ n := Nat.le_of_not_gt small
       have sub : subA A (ofNatA A n) (ofNatA A 4) = ofNatA A (n - 4) :=
         pa_sub_eq_of_add_eq hPA (by rw [pa_ofNat_add hPA, Nat.add_sub_of_le large])
-      have leftSmall : Turing.Calculus.CGB2.cFst ((n - 4) / 4) < n := by
-        have := Turing.Calculus.CGB2.cFst_le ((n - 4) / 4)
+      have leftSmall : Turing.Encoding.Pairing.Cantor.unpairLeft ((n - 4) / 4) < n := by
+        have bound : Turing.Encoding.Pairing.Cantor.unpairLeft ((n - 4) / 4) ≤ (n - 4) / 4 :=
+          Turing.Encoding.Pairing.Cantor.unpair_left_le _
         omega
-      have rightSmall : Turing.Calculus.CGB2.cSnd ((n - 4) / 4) < n := by
-        have := Turing.Calculus.CGB2.cSnd_le ((n - 4) / 4)
+      have rightSmall : Turing.Encoding.Pairing.Cantor.unpairRight ((n - 4) / 4) < n := by
+        have bound : Turing.Encoding.Pairing.Cantor.unpairRight ((n - 4) / 4) ≤ (n - 4) / 4 :=
+          Turing.Encoding.Pairing.Cantor.unpair_right_le _
         omega
       rw [pa_swA_ge4 hPA ((pa_ofNat_le_iff hPA).mpr large), sub,
         (divmod_four_quote hPA (n - 4)).1, (divmod_four_quote hPA (n - 4)).2,
         fst_calc_quote hPA, snd_calc_quote hPA, ih _ leftSmall, ih _ rightSmall,
         pair_quote hPA, pa_ofNat_mul hPA, pa_ofNat_add hPA, pa_ofNat_add hPA]
       congr 1
-      conv_rhs => rw [Turing.Calculus.CGB2.Named.sw, Turing.ClassicalProof.CGB2Iso.sw, dite_eq_right small]
-      rw [native_pair_logic]
+      conv_rhs => rw [Turing.ClassicalProof.CGB2Iso.sw, dite_eq_right small]
 
 end Turing.Calculus.CGB2.BeforeAX.Internal

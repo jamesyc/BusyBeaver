@@ -5,7 +5,7 @@ public import Turing.Arithmetic.Model.Induction
 /-! Arithmetic theories assembled from independent laws and induction families. -/
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 
 /-- Adjoin exactly the selected induction instances to the elementary arithmetic theory. -/
 def withInduction (family : InductionFamily) : L_arith.Theory :=

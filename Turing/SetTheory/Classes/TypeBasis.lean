@@ -5,6 +5,10 @@ public import Turing.SetTheory.Classes.FoundationElementarity
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+
 /-! Finite bases of native types. Each successor basis consists of the
 existential characteristic tests for subsets of the previous finite basis.
 The construction is symbolic and uses internal finite-set induction. -/

@@ -4,11 +4,19 @@ public import Turing.SetTheory.Rank.CarrierHistories
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -38,11 +46,11 @@ theorem carrier_pointed_choice (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
   obtain ⟨f, fn, first, step⟩ := dc r.val Y.val a.val bound start serial
   let c : Point := ⟨f, carrier_histories_in_class γ closed carrier naturals
     (mem_function_of_mem_function_of_subset fn values)⟩
-  refine ⟨c, (class_function_iff c _ Y).mpr (by simpa only [class_omega_val] using fn),
+  refine ⟨c, (class_function_iff c _ Y).mpr (by simpa only [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] using fn),
     (class_entry_iff c 0 a).mpr ?_, fun n hn x y hx hy => (class_entry_iff r x y).mpr ?_⟩
-  · simpa only [zero_def, class_empty_val] using first
-  · have natural : n.val ∈ (ω : V) := (class_omega_val (X := base)) ▸ (show n.val ∈ (ω : Point).val from hn)
+  · simpa only [zero_def, TransitiveClass.empty_val] using first
+  · have natural : n.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible base) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show n.val ∈ (ω : Point).val from hn)
     apply step n.val natural x.val y.val ((class_entry_iff c n x).mp hx)
-    simpa only [class_succ_val] using (class_entry_iff c (SetTheory.succ n) y).mp hy
+    simpa only [TransitiveClass.succ_val] using (class_entry_iff c (SetTheory.succ n) y).mp hy
 
 end Turing.SetTheory.RelativeHierarchy

@@ -1,6 +1,7 @@
 module
 public import Turing.Machine.Offset
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 
 /-! Checked conversions between offset digits and packed semantic rows. The
 formats assign different positions to the write/direction bits; offset digits
@@ -190,16 +191,14 @@ theorem PackedAgreement.step_map {format : Packed.RowFormat} {packed : Packed.Ma
 /-- Both evaluators perform exactly the same number of transitions. -/
 theorem PackedAgreement.run_map {format : Packed.RowFormat} {packed : Packed.Machine format}
     {offset : Table} (agreement : PackedAgreement packed offset) (config : Config) (steps : Nat) :
-    (run offset steps config).map Config.toPacked = Packed.run packed steps config.toPacked := by
-  simpa only [run_eq_advance, Packed.run_eq_advance] using
-    Turing.PartialRun.advance_map Config.toPacked agreement.step_map config steps
+    (Turing.PartialRun.advance (Turing.Machine.Offset.step offset) config steps).map Config.toPacked = Turing.PartialRun.advance (Turing.Machine.Packed.step packed) config.toPacked steps :=
+  Turing.PartialRun.advance_map Config.toPacked agreement.step_map config steps
 
 /-- The boundary agreement preserves and reflects termination, from any tape. -/
 theorem PackedAgreement.halts_iff {format : Packed.RowFormat} {packed : Packed.Machine format}
     {offset : Table} (agreement : PackedAgreement packed offset) (config : Config) :
-    Halts offset config ↔ Packed.HaltsFrom packed config.toPacked := by
-  simpa only [Halts, Packed.HaltsFrom, Turing.PartialRun.Halts, run_eq_advance,
-    Packed.run_eq_advance] using
+    Turing.PartialRun.Halts (Turing.Machine.Offset.step offset) config ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step packed) config.toPacked := by
+  exact
       Turing.PartialRun.halts_map_iff Config.toPacked agreement.step_map config
 
 end Turing.Machine.Offset

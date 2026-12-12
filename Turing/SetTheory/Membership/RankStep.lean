@@ -51,7 +51,7 @@ theorem allPowers_exists (ops : Operations E) (replace : Replacement E (PureBina
   obtain ⟨values, hv⟩ := range_exists replace graph
   obtain ⟨powers, hp⟩ := replace _ power_formula
     (fun _ a b ha hb => ops.extensional a b fun x => (ha x).trans (hb x).symm) values
-  refine ⟨ops.union powers, fun x => (ops.mem_union _ _).trans ?_⟩
+  refine ⟨ops.unionSet.union powers, fun x => (ops.unionSet.mem_union _ _).trans ?_⟩
   constructor
   · rintro ⟨p, member, hx⟩
     obtain ⟨v, hv', power⟩ := (hp p).mp member

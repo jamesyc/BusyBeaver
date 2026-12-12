@@ -1,13 +1,17 @@
 module
 public import Turing.SetTheory.Classes.EndEmbeddingWords
-public import Turing.SetTheory.Classes.FoundationSatisfactionSemantics
+public import Turing.SetTheory.Coding.SetSatisfaction
 
 /-! Satisfaction of internally finite words on corresponding sets is absolute under end embeddings. -/
 @[expose] public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Graphs
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
 local notation "f" => j.toEmbedding

@@ -3,11 +3,13 @@ public import Turing.SetTheory.Definable
 public import Turing.SetTheory.Membership.Formulas
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation.SquareContext
 
 open Turing.Calculus.RelationEquations Turing.SetTheory.Membership
 
-theorem pureSchemas {A V : Type} {M : Algebra A} (N : SquareContext M V) :
+theorem pureSchemas {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V) :
     Schemas N.mem (PureBinary N.mem) := by
   have included : ∀ r, PureBinary N.mem r → BinaryFormula N.square r := by
     rintro r ⟨params, p, bound, meaning⟩

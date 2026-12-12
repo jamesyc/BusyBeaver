@@ -4,16 +4,21 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Ladder
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 
 
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Subtype P

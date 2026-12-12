@@ -1,16 +1,23 @@
 module
 public import Turing.SetTheory.Coding.SetSatisfaction
 
+/-! Appending nodes preserves the syntax and satisfaction of earlier nodes. -/
 @[expose] public section
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 structure FormulaPrefix (first whole : V) : Prop where
   length : lh first ⊆ lh whole
   entries : ∀ i ∈ lh first, znth whole i = znth first i
+
+theorem FormulaPrefix.refl (word : V) : FormulaPrefix word word :=
+  ⟨subset_refl _, fun _ _ => rfl⟩
 
 theorem FormulaPrefix.trans {a b c : V} (ab : FormulaPrefix a b) (bc : FormulaPrefix b c) :
     FormulaPrefix a c :=
@@ -87,4 +94,5 @@ theorem appended_index {word record : V} (seq : Seq word) :
   rw [seq.lh_seqCons]
   exact mem_succ_self _
 
-end Turing.SetTheory.Coding.SetFormulaPrograms
+
+end Turing.SetTheory.Coding.FormulaWords

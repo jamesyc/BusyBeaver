@@ -7,13 +7,13 @@ open Turing (Store)
 open Turing
 namespace I3_276.Search.RowPaths
 open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction substituteInstruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Turing.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read run_exchange run_literalToken)
 
 def effect (dict : Nat) (i : Instruction) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match i with
   | .reverse => (s.set (reg fr) (s (reg lv))).set (reg lv) (s (reg fr))
-  | i => wordEffect (substituteInstruction (PackedCaptures.fields dict) i) s
+  | i => wordEffect (Turing.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict) i) s
 
 def eventEffect (dict : Nat) (e : Event) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match e with
@@ -75,7 +75,7 @@ private theorem updated {dict stream init a s e pre b}
       have run := (replayRules.literal token (run_literalToken token s clean)).2
       refine ⟨_,.emit run,?_,?_,?_⟩
       all_goals constructor <;> (try simp only [Turing.Equational.SearchProgram.literalEffect,wordEffect,
-        eventEffect,effect,substituteInstruction]) <;> (try simpleregs) <;> rfl
+        eventEffect,effect,Turing.Rewriting.PatternInstruction.substitute]) <;> (try simpleregs) <;> rfl
     | reverse =>
       simp [update] at checked
       obtain ⟨rfl,rfl⟩ := checked
@@ -99,7 +99,7 @@ private theorem updated {dict stream init a s e pre b}
       have run := run_capture_fields i s clean ready
       refine ⟨_,.emit run,?_,?_,?_⟩
       all_goals constructor <;> (try simp only [captureEffect,eventEffect,effect,wordEffect,
-        Value.eval,substituteInstruction,PackedCaptures.fields]) <;> (try simpleregs) <;> rfl
+        Value.eval,Turing.Rewriting.PatternInstruction.substitute,PackedCaptures.fields]) <;> (try simpleregs) <;> rfl
 
 theorem respects (dict : Nat) (e : Event) {s t : (Store Nat (Fin 12))} (h : FrontBounds s t) :
     FrontBounds (eventEffect dict e s) (eventEffect dict e t) := by

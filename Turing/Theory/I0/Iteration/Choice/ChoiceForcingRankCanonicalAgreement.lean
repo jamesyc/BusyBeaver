@@ -3,14 +3,19 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankTwoStepAgreemen
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -49,7 +54,7 @@ theorem rank_level_value (b : Ordinal (Points height)) :
   have same : b.val = ⟨out.val,ords out le_rfl⟩ := Subtype.ext rfl
   rw [same]
   exact TransitiveClass.cumulativeLevel_val_through (P := U) out
-    (RankStatement.level_in_level height small) ords out le_rfl
+    (Turing.SetTheory.Rank.level_in_level height small) ords out le_rfl
 
 /-- The inner witness forces the common search below the rank. The two
 least ranks match, since every candidate in either smaller rank is
@@ -97,7 +102,7 @@ theorem rank_canonical_levy_agreement [Countable V] [Countable (Points height)]
       (agrees A).mp w⟩
   have second : raw ≤ j := le_of_not_gt fun lt => by
     let p : Points height := ⟨j.val,Turing.SetTheory.Rank.ordinal_subset_level height _ (lt_trans lt ilow)⟩
-    let q := ((class_ordinal_iff (P := U) p).mpr j.ordinal).toOrdinal
+    let q := ((TransitiveClass.ordinal_iff (P := U) p).mpr j.ordinal).toOrdinal
     obtain ⟨A,ha,w⟩ := ji
     have lev : (cumulativeLevel q.val).val = cumulativeLevel j.val := rank_level_value height q
     have full : A ∈ (cumulativeLevel q.val).val := (congrArg (fun R : V => A ∈ R) lev).mpr ha

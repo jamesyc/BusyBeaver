@@ -5,17 +5,25 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
-open Turing.SetTheory.MembershipFormula Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.FirstOrder.MembershipFragment Turing.Theory.I0.Iteration Turing.SetTheory.Forcing Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 attribute [local instance] stageSetStructure
@@ -188,7 +196,7 @@ theorem mapped_stage_test_iff {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒ
     (j : MembershipEndEmbedding V M) (φ : Formula 2) {C A : V} (tr : IsTransitive C) (α : Ordinal V) :
     StageTest φ (j.toEmbedding C) (j.toEmbedding A) (j.toEmbedding α.val) ↔ StageTest φ C A α.val := by
   refine ⟨?_,true_in_mapped_set j φ tr α⟩
-  rw [StageTest,← Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr α]
+  rw [StageTest,← Turing.SetTheory.MembershipEndEmbedding.map_relative_stage j C tr α]
   let S := relativeConstructibleStage C α.val
   let e := checkSetEquiv j S
   rintro ⟨x,y,hx,hy,expr⟩
@@ -213,7 +221,7 @@ private theorem located_stage_above {T : V} (tr : IsTransitive T)
       inj' := Subtype.val_injective
       mem_image := fun y x => ⟨fun h => ⟨⟨y,TransitiveClass.mem x.property h⟩,h,rfl⟩,fun ⟨z,hz,e⟩ => e.symm ▸ hz⟩ }
   obtain ⟨β,hβ⟩ := (locatedStage_eval φ c a).mp holds
-  let α := ((class_ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
   exact ⟨α,true_in_mapped_set e φ ((TransitiveClass.transitive_iff c).mpr trC) β hβ⟩
 
 /-- Stage-local truth can be read inside a full reserve that contains
@@ -233,7 +241,7 @@ theorem located_stage_in_reserve {T : V} (tr : IsTransitive T) (φ : Formula 2)
       inj' := Subtype.val_injective
       mem_image := fun y x => ⟨fun h => ⟨⟨y,TransitiveClass.mem x.property h⟩,h,rfl⟩,fun ⟨z,hz,e⟩ => e.symm ▸ hz⟩ }
   let n : Subtype P := ⟨idx.val,inT⟩
-  let α := ((class_ordinal_iff (P := P) n).mpr idx.ordinal).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (P := P) n).mpr idx.ordinal).toOrdinal
   have truth := (mapped_stage_test_iff e φ ((TransitiveClass.transitive_iff c).mpr trC) α).mp holds
   exact (quoted _ ![c,a]).mpr ((locatedStage_eval φ c a).mpr ⟨α,truth⟩)
 

@@ -1,15 +1,21 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Forcing.EvaluationGraph
 public import Turing.SetTheory.Forcing.Rank.ValueMaps
 
 @[expose] public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order one : V}
@@ -53,11 +59,11 @@ theorem nameValue_generic {F : GenericExtension trans G refl}
     rw [val u hu,N.members]
     constructor
     · rintro ⟨b,p,entry,hp,rfl⟩
-      have hb := (Turing.SetTheory.Coding.ZFModel.pair_components_in tr (tr.transitive u hu _ entry)).1
+      have hb := (Turing.SetTheory.Graphs.pair_components_in tr (tr.transitive u hu _ entry)).1
       exact ⟨f b,(j.active_image_iff F _ _).mpr ⟨b,p,entry,(codes p).mpr hp,rfl⟩,(val b hb).symm⟩
     · rintro ⟨y,child,rfl⟩
       obtain ⟨b,p,entry,hp,rfl⟩ := (j.active_image_iff F y u).mp child
-      have hb := (Turing.SetTheory.Coding.ZFModel.pair_components_in tr (tr.transitive u hu _ entry)).1
+      have hb := (Turing.SetTheory.Graphs.pair_components_in tr (tr.transitive u hu _ entry)).1
       exact ⟨b,p,entry,(codes p).mp hp,(val b hb).symm⟩
   exact ((nameValue_iff F (f x) (N.val x)).mpr
     ⟨f B,g,j.map_transitive tr,(j.mem_iff x B).mpr hx,reads,(val x hx).symm⟩).symm

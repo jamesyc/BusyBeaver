@@ -1,11 +1,18 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankCertificates
 
 @[expose] public section
+
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open InverseReflection (edgeDef edge_defines tripleDef triple_defines ball_bound bex_bound imp_bound edge_bounded triple_bounded)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

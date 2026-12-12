@@ -1,4 +1,5 @@
 module
+public import Turing.Calculus.CGB2.BeforeAX.Completeness
 
 public import ZF171.Verification.Canonical
 public import ZF171.Enumeration.Simulation
@@ -16,13 +17,13 @@ open ConjectureMachines.Zf171 Turing.Calculus.CGB2
 theorem halts_iff_cgb2 : candidate.Halts ↔ CGB2Inconsistent := by
   have canon : canonicalState =
       (⟨(⟨21, by decide⟩ : Fin registerDAG.size).cast registerDAG_size,
-        storeToRegs cInitStore⟩ : RMState registerCount registerProgramSize) := by
+        storeToRegs (initialState nativeOperations)⟩ : RMState registerCount registerProgramSize) := by
     unfold canonicalState
     congr 1
     funext i
     match i with
     | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ | ⟨7, _⟩ | ⟨8, _⟩ => rfl
   rw [halts_iff_canonical, canon]
-  exact (logicalHalts_iff_enumerator cInitStore).trans cEnumHalts_iff_cGB2Inconsistent
+  exact (logicalHalts_iff_enumerator (initialState nativeOperations)).trans ((BeforeAX.enumeratorHalts_iff_inconsistent BeforeAX.Reset.empty).trans BeforeAX.Derives.empty_iff)
 
 end ZF171.Verification

@@ -1,7 +1,11 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
+
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
@@ -37,17 +41,17 @@ theorem canonicalCarrierDiagram_defines :
 
 theorem sequence_of_natural_function (f : V → V) (defined : ℒₛₑₜ-function₁[V] f) :
     ∃ g, Seq g ∧ lh g = (ω : V) ∧ ∀ n ∈ (ω : V), znth g n = f n := by
-  let g := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (ω : V) f defined
+  let g := Turing.SetTheory.Graphs.functionGraphOver (ω : V) f defined
   have read (n : V) (hn : n ∈ (ω : V)) : (⟨n, f n⟩ₖ : V) ∈ g :=
-    (Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩
-  have function : g ∈ range g ^ (ω : V) := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_function _ _ _ _
+    (Turing.SetTheory.Graphs.functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩
+  have function : g ∈ range g ^ (ω : V) := Turing.SetTheory.Graphs.functionGraphOver_function _ _ _ _
     fun n hn => mem_range_of_kpair_mem (read n hn)
   have domain := domain_eq_of_mem_function function
   have seq : Seq g := ⟨IsFunction.of_mem function, ω, domain, inferInstance⟩
   exact ⟨g, seq, seq.lh_eq_of domain, fun n hn => seq.znth_eq_of_mem (read n hn)⟩
 
 theorem canonical_carrier_diagram_exists (lower C seed : V) : ∃ maps, CanonicalCarrierDiagram lower C seed maps := by
-  obtain ⟨f, defF, init, next⟩ := definable_iteration seed (fun p => carrierLift lower p p)
+  obtain ⟨f, defF, init, next⟩ := Turing.SetTheory.Recursion.definable_iteration seed (fun p => carrierLift lower p p)
     (carrierLift_diagonal_definable lower)
   obtain ⟨seeds, seq, length, reads⟩ := sequence_of_natural_function f defF
   let graph (n : V) := carrierGraph lower C (f n)

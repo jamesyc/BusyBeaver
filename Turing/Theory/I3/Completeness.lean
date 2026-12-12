@@ -19,20 +19,21 @@ open Turing.Logic.FirstOrder
 open Turing.Theory.ZF (FixedAxiom fixed_closed)
 open Turing.SetTheory.Axioms (separation_closed replacement_closed)
 
-theorem zfci3_closed {p : Formula} (h : ZFCI3Axiom p) : Closed p := by
-  rcases h with (fixed | ⟨_,_,bound,rfl⟩ | ⟨_,_,bound,rfl⟩) | rfl | rfl
-  · exact fixed_closed fixed
-  · exact separation_closed bound
-  · exact replacement_closed bound
-  · exact choice_closed
-  · exact i3_closed
+theorem zfci3_closed {p : Formula} (h : ZFCI3Axiom p) : Closed p :=
+  (Turing.Logic.AxiomSet.forall_adjoin_iff _ _ Closed).mpr
+    ⟨(Turing.Logic.AxiomSet.forall_adjoin_iff _ _ Closed).mpr
+      ⟨fun _ member => member.closed, choice_closed⟩, i3_closed⟩ p h
 
 theorem zfci3_equalityDerivations : Theory.EqualityDerivations ZFCI3Axiom :=
   Theory.EqualityDerivations.of_axioms
-    (Or.inl (Or.inl (by simp [FixedAxiom])))
-    (Or.inl (Or.inl (by simp [FixedAxiom])))
-    (Or.inl (Or.inl (by simp [FixedAxiom])))
-    (Or.inl (Or.inl (by simp [FixedAxiom])))
+    (Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_base
+      (Or.inl (by simp [FixedAxiom]))))
+    (Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_base
+      (Or.inl (by simp [FixedAxiom]))))
+    (Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_base
+      (Or.inl (by simp [FixedAxiom]))))
+    (Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_base
+      (Or.inl (by simp [FixedAxiom]))))
 
 theorem countable_zfci3_model_of_consistency (h : ZFCI3Consistent) :
     ∃ (V : Type) (E : V → V → Prop), Nonempty (Expanded.Listing V) ∧ ZFCI3Model E :=

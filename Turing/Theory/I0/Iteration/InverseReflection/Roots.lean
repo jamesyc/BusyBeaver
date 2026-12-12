@@ -5,16 +5,20 @@ public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementaryDef codedElementary_defines)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevelDef cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.SetTheory.Graphs (functionGraph functionGraph_defines)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def RootWitness (D W upper β A image B lower k c : V) : Prop :=

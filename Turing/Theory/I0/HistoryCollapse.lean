@@ -1,13 +1,19 @@
 module
 public import Turing.Theory.I0.ZFC
 public import Turing.Theory.I0.WitnessAscent
-public import Turing.SetTheory.Classes.RelativeConstructibleRanks
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Forcing.Choice
 public import Turing.SetTheory.Forcing.DecidedSubsets
 public import Turing.SetTheory.Forcing.Ordinals
 
 /-! A history collapse adding Choice while preserving the proper I₀ witness. -/
 public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Classes (class_zf)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

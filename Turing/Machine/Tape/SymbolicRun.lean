@@ -21,12 +21,13 @@ theorem symStep_run_cost {format : RowFormat} {machine : Machine format}
     (straight : ∀ {q dir}, (q, dir) ∈ straightRows → Slides machine q dir id 1)
     (carry : ∀ {q}, q ∈ carryStates → Slides machine q false (fun rear => 2*rear) (carryTicks q))
     {c t : WordConfig} (ok : symStep machine straightRows carryStates c = some t) (v : Nat → Nat) :
-    run machine (symStepCost straightRows carryStates carryTicks v c) (c.decode v) = some (t.decode v) := by
+    Turing.PartialRun.advance (step machine) (c.decode v) (symStepCost straightRows carryStates carryTicks v c) = some (t.decode v) := by
   apply symStep_sound_cases (relation := fun a b =>
-    run machine (symStepCost straightRows carryStates carryTicks v a) (a.decode v) = some (b.decode v))
+    Turing.PartialRun.advance (step machine) (a.decode v) (symStepCost straightRows carryStates carryTicks v a) = some (b.decode v))
     _ _ _ _ ok
   · intro q dir rear b rest valid
-    simp only [symStepCost, run, WordConfig.decode, pack, moveBit_sound valid dir rear b rest v]
+    simp only [symStepCost, Turing.PartialRun.advance, WordConfig.decode, pack,
+      moveBit_sound valid dir rear b rest v, Option.bind_some]
   · intro q dir rear rest i listed
     simpa [symStepCost, listed, WordConfig.decode, pack] using
       slide_many (straight listed) (v i) (pack v rear) (pack v rest)
@@ -37,7 +38,7 @@ theorem symStep_run_cost {format : RowFormat} {machine : Machine format}
     have move := moveBit_sound valid dir rear true (.rep i :: tail) v
     have frontEq : pack v (.rep i :: rest) = 2 * pack v (.rep i :: tail) + 1 := by
       simp only [pack, takeOne_sound pulled v, ones_push]
-    simp only [symStepCost, if_neg notStraight, if_neg notCarry, WordConfig.decode, frontEq, run]
+    simp only [symStepCost, ite_eq_right notStraight, ite_eq_right notCarry, WordConfig.decode, frontEq, Turing.PartialRun.advance]
     simp only [Bool.toNat_true] at move
     rw [move]
     rfl

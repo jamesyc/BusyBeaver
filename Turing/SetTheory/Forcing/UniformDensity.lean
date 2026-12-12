@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Forcing.DenseClassFamily
 
 open Turing.Logic.Membership
@@ -9,27 +10,27 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem close_log {base domain cut graph prior : V}
-    (baseValid : N.OrderCondition base) (order : N.Ordinal cut) (sub : N.Subset cut domain)
-    (function : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain) (restricted : N.Restricts graph cut prior)
+    (baseValid : N.OrderCondition base) (order : Turing.SetTheory.Membership.Ordinal N.mem cut) (sub : Turing.SetTheory.Membership.Subset N.mem cut domain)
+    (function : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain) (restricted : Turing.SetTheory.Membership.Restricts N.mem graph cut prior)
     (history : ∀ i, N.mem i cut → ∀ p, Turing.SetTheory.Arithmetic.At N.mem graph i p →
       N.Refines p base ∧ ∀ j, N.mem j i → ∀ q, Turing.SetTheory.Arithmetic.At N.mem graph j q → N.Refines p q) :
     ∃ q, N.Refines q base ∧ ∀ i p, Turing.SetTheory.Arithmetic.At N.mem prior i p → N.Refines q p := by
   classical
   let family := N.range prior
-  by_cases some : N.NonemptySet family
+  by_cases some : Turing.SetTheory.Membership.NonemptySet N.mem family
   · have valid (p : V) (hp : N.mem p family) : N.OrderCondition p := by
       obtain ⟨i,link⟩ := (N.mem_range _ _).mp hp
-      obtain ⟨inCut,value⟩ := (N.restricts_value restricted).mp link
+      obtain ⟨inCut,value⟩ := (Turing.SetTheory.Membership.Restricts.value restricted).mp link
       exact N.refines_strong (history i inCut p value).1
     have chain (p q : V) (hp : N.mem p family) (hq : N.mem q family) :
         N.Refines p q ∨ N.Refines q p := by
       obtain ⟨i,atP⟩ := (N.mem_range _ _).mp hp
       obtain ⟨j,atQ⟩ := (N.mem_range _ _).mp hq
-      obtain ⟨hi,pKnown⟩ := (N.restricts_value restricted).mp atP
-      obtain ⟨hj,qKnown⟩ := (N.restricts_value restricted).mp atQ
+      obtain ⟨hi,pKnown⟩ := (Turing.SetTheory.Membership.Restricts.value restricted).mp atP
+      obtain ⟨hj,qKnown⟩ := (Turing.SetTheory.Membership.Restricts.value restricted).mp atQ
       rcases order.ordered.compare i j hi hj with before | same | after
       · exact Or.inr ((history j hj q qKnown).2 i before p pKnown)
       · subst j
@@ -41,7 +42,7 @@ theorem close_log {base domain cut graph prior : V}
     obtain ⟨q,_,_,_,_,below⟩ := N.close_order_conditions family valid chain
     obtain ⟨p,hp⟩ := some
     obtain ⟨i,atP⟩ := (N.mem_range _ _).mp hp
-    obtain ⟨inCut,original⟩ := (N.restricts_value restricted).mp atP
+    obtain ⟨inCut,original⟩ := (Turing.SetTheory.Membership.Restricts.value restricted).mp atP
     exact ⟨q,N.refines_trans (below p hp) (history i inCut p original).1,fun n r h =>
       below r ((N.mem_range _ _).mpr ⟨n,h⟩)⟩
   · exact ⟨base,N.refines_refl baseValid,fun i p h => (some ⟨p,(N.mem_range _ _).mpr ⟨i,h⟩⟩).elim⟩
@@ -96,8 +97,8 @@ theorem meet_family {w base key source : V} (omega : Turing.SetTheory.Arithmetic
     obtain ⟨_,_,one⟩ := function.1 i inside
     have same := (one value atValue).trans (one p hp).symm
     subst value
-    have subset : N.Subset i domain := domainOrd.transitive i inside
-    obtain ⟨bounded,extendsBase,extendsPrior⟩ := N.close_log baseValid (domainOrd.of_mem N.toSquareContext inside)
+    have subset : Turing.SetTheory.Membership.Subset N.mem i domain := domainOrd.transitive i inside
+    obtain ⟨bounded,extendsBase,extendsPrior⟩ := N.close_log baseValid (domainOrd.of_mem inside)
       subset function restriction (fun j hj q hq =>
         let previous := ih j (subset j hj) hj q hq; ⟨previous.1,previous.2.2⟩)
     obtain ⟨x, sourceX, _⟩ := enumOn.1 i inside
@@ -107,10 +108,10 @@ theorem meet_family {w base key source : V} (omega : Turing.SetTheory.Arithmetic
       ⟨q,N.refines_trans extendsBound extendsBase,⟨x,sourceX,settled⟩,fun j r h =>
         N.refines_trans extendsBound (extendsPrior j r h)⟩
     have fixed := N.meetStep_valid actionTaken possible
-    exact ⟨fixed.1,fixed.2.1,fun j hj r hr => fixed.2.2 j r ((N.restricts_value restriction).mpr ⟨hj,hr⟩)⟩
+    exact ⟨fixed.1,fixed.2.1,fun j hj r hr => fixed.2.2 j r ((Turing.SetTheory.Membership.Restricts.value restriction).mpr ⟨hj,hr⟩)⟩
   let prior := N.restrictGraph graph domain
   have restriction := N.restricts_canonical graph domain
-  obtain ⟨q,extendsBase,extendsAll⟩ := N.close_log baseValid domainOrd (N.subset_refl _) function
+  obtain ⟨q,extendsBase,extendsAll⟩ := N.close_log baseValid domainOrd (Turing.SetTheory.Membership.Subset.refl (E := N.mem) _) function
     restriction (fun i hi p hp => let current := known i hi p hp; ⟨current.1,current.2.2⟩)
   refine ⟨q,extendsBase,fun x hx => ?_⟩
   obtain ⟨i, lookup⟩ := (onto x).mp hx
@@ -120,6 +121,6 @@ theorem meet_family {w base key source : V} (omega : Turing.SetTheory.Arithmetic
   obtain ⟨_,_,one⟩ := enumOn.1 i iIn
   have same := (one y atY).trans (one x lookup).symm
   subst y
-  exact monotone x p q (extendsAll i p ((N.restricts_value restriction).mpr ⟨iIn,read⟩)) reply
+  exact monotone x p q (extendsAll i p ((Turing.SetTheory.Membership.Restricts.value restriction).mpr ⟨iIn,read⟩)) reply
 
 end Turing.SquareRepresentation.SetContextWithChoice

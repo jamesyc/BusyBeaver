@@ -1,20 +1,28 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
 
+open Turing.SetTheory.Classes (class_mem relativeConstructibleStage relativeConstructibleStage_defines stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint RelativeStage includeStage class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
-open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Forcing Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -78,7 +86,7 @@ theorem true_in_mapped_set {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒₛ
   let e := Equiv.ofBijective f ⟨fun x y eq => Subtype.ext (j.toEmbedding.injective (congrArg Subtype.val eq)),onto⟩
   have law := Formula.eval_equiv e (domainMem S) (domainMem (j.toEmbedding S)) (fun x y => (j.mem_iff _ _).symm) φ ![c,a]
   unfold StageTest
-  rw [← Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr α]
+  rw [← Turing.SetTheory.MembershipEndEmbedding.map_relative_stage j C tr α]
   exact ⟨e c,e a,congrArg j.toEmbedding hc,congrArg j.toEmbedding ha,by
     simpa only [Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const] using law.mp truth⟩
 
@@ -86,27 +94,29 @@ theorem true_in_mapped_set {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒₛ
 model. A prescribed stage bound can be included before reflecting. -/
 theorem true_at_later_level {X : V} (tr : IsTransitive X) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (A : ConstructiblePoint X) (start : Ordinal (ConstructiblePoint X)) (φ : Formula 2)
-    (truth : φ.eval (· ∈ ·) ![carrierPoint X,A]) :
-    ∃ β : Ordinal (ConstructiblePoint X), start < β ∧ StageTest φ (carrierPoint X) A β.val := by
+    (truth : φ.eval (· ∈ ·) ![basePoint X,A]) :
+    ∃ β : Ordinal (ConstructiblePoint X), start < β ∧ StageTest φ (basePoint X) A β.val := by
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
-  let α := ((class_ordinal_iff start.val).mp start.ordinal).toOrdinal
-  obtain ⟨b,params⟩ := containing_parameters (![C,A] : Fin 2 → Point)
-  obtain ⟨δ,high,reflects⟩ := reflecting_stage X (max b α) φ
-  let d : Point := ⟨δ,class_ordinal X δ⟩
-  let β := ((class_ordinal_iff d).mpr δ.ordinal).toOrdinal
+  let C := basePoint X
+  let α := ((TransitiveClass.ordinal_iff start.val).mp start.ordinal).toOrdinal
+  obtain ⟨b,params⟩ := Turing.SetTheory.Classes.containing_parameters (![C,A] : Fin 2 → Point)
+  obtain ⟨δ,high,reflects⟩ := Turing.SetTheory.Classes.reflecting_stage X (max b α)
+    (Turing.FirstOrder.MembershipFragment.toFormula φ)
+  let d : Point := ⟨δ,Turing.SetTheory.Classes.ordinal_in_class X δ⟩
+  let β := ((TransitiveClass.ordinal_iff d).mpr δ.ordinal).toOrdinal
   let S := relativeConstructibleStage C d
   have actual : S.val = relativeConstructibleStage X δ.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) δ
+    TransitiveClass.stage_val_at_ambient_ordinal C tr (Turing.SetTheory.Classes.ordinal_in_class X) δ
   have growth := stages_subset X (le_trans (le_max_left b α) (le_of_lt high))
   have base : X ∈ relativeConstructibleStage X δ.val := growth X (params 0)
   have named : A.val ∈ relativeConstructibleStage X δ.val := growth A.val (params 1)
-  let env : Fin 2 → Stage X δ := ![⟨X,base⟩,⟨A.val,named⟩]
+  let env : Fin 2 → RelativeStage X δ := ![⟨X,base⟩,⟨A.val,named⟩]
   have names : includeStage X δ ∘ env = ![C,A] := by funext i; fin_cases i <;> rfl
-  have read := stage_eval_iff X δ φ reflects env
+  have read := reflects env
+  simp only [Turing.FirstOrder.MembershipFragment.toFormula_eval] at read
   rw [names] at read
-  have membership (z : Stage X δ) : z.val ∈ S.val := (congrArg (fun t : V => z.val ∈ t) actual).mpr z.property
-  let eqv : Stage X δ ≃ Domain (fun x y : Point => x ∈ y) S :=
+  have membership (z : RelativeStage X δ) : z.val ∈ S.val := (congrArg (fun t : V => z.val ∈ t) actual).mpr z.property
+  let eqv : RelativeStage X δ ≃ Domain (fun x y : Point => x ∈ y) S :=
     { toFun := fun z => ⟨⟨z.val,class_mem S.property (membership z)⟩,membership z⟩
       invFun := fun z => ⟨z.val.val,actual ▸ (show z.val.val ∈ S.val from z.property)⟩
       left_inv := fun _ => rfl
@@ -125,11 +135,11 @@ theorem reserve_stage_below_theta {X : V} (height : Ordinal V) (closed : Turing.
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ A θ : Point, A.val ⊆ X → CarrierTheta C θ → (∃ α : Ordinal Point, StageTest φ C A α.val) →
       ∃ α : Ordinal Point, α.val ∈ θ ∧ StageTest φ C A α.val := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro A θ sub least large
   apply (boundedStage_eval φ C A θ).mp
@@ -151,7 +161,7 @@ theorem reserve_stage_below_theta {X : V} (height : Ordinal V) (closed : Turing.
     { toFun := Subtype.val
       inj' := Subtype.val_injective
       mem_image := fun y x => ⟨fun h => ⟨⟨y,TransitiveClass.mem x.property h⟩,h,rfl⟩,fun ⟨z,hz,e⟩ => e.symm ▸ hz⟩ }
-  let α := ((class_ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
   exact (boundedStage_eval φ c.val a.val θ).mpr ⟨α,bounds _ β.val.property α.ordinal,
     true_in_mapped_set inc φ ((TransitiveClass.transitive_iff c).mpr cTrans) β hβ⟩
 

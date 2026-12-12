@@ -21,7 +21,7 @@ theorem provable_of_omega_models {H : Formula} (closed : Closed H)
       eval E H env) : ZFCI3Provable H := by
   apply zfci3_complete closed
   intro V E inhabited model env
-  obtain ⟨w, omega⟩ := model.zfc.omega env
+  obtain ⟨w, omega⟩ := model.zfc.zf.omega env
   exact valid V E inhabited model env ⟨w, omega⟩
 
 end Turing.Theory.I3

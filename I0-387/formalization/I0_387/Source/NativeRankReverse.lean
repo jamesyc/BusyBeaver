@@ -2,6 +2,7 @@ module
 public import Turing.SetTheory.Rank.FoundationRankMap
 public import I0_387.Source.NativeGameLayers
 public import I0_387.Source.RankHeight
+public import Turing.SetTheory.Coding.FormulaArguments
 
 @[expose] public section
 
@@ -9,6 +10,7 @@ namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank Turing.SetTheory.Classes
+open Turing.SetTheory.Coding.FormulaWords (StagePoint)
 open I0_387Native
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

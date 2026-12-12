@@ -5,6 +5,9 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLocalBranch
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
@@ -48,7 +51,7 @@ theorem levy_forces_history_choice (γ δ : Ordinal V) (below : γ < δ) (reflec
   obtain ⟨θ,upper,hc⟩ := limit_above (max ρ τ)
   obtain ⟨ot,th⟩ := max_lt_iff.mp upper
   have pin := cumulativeLevel_mono pt.le _ hp
-  let D : Stage V := ⟨θ,hc,⟨cumulativeLevel τ.val,level_in_level θ th⟩,⟨P,cumulativeLevel_mono th.le _ pin⟩,
+  let D : Stage V := ⟨θ,hc,⟨cumulativeLevel τ.val,Turing.SetTheory.Rank.level_in_level θ th⟩,⟨P,cumulativeLevel_mono th.le _ pin⟩,
     ⟨extensionOrder P,cumulativeLevel_mono ot.le _ ho⟩,Turing.SetTheory.Rank.level_transitive τ,extensionOrder_trans P,G,extensionOrder_refl P⟩
   exact local_levy_branch D γ δ τ rfl rfl rfl (lt_trans below dt) tc th pin
     (reflects _ below _ θ.ordinal (lt_trans dt th)) closed reg naturals short top greatest

@@ -2,13 +2,16 @@ module
 public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.Pointed
 public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
-public import Turing.SetTheory.Classes.FiniteHistories
+public import Turing.SetTheory.Coding.TupleHistories
+public import Turing.SetTheory.Graphs.FunctionFamilies
 
 /-! Dependent choice on the finite parameter tuples of a covering carrier gives full dependent choice. -/
 public section
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.Choice
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs Turing.SetTheory.Classes
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Lift a serial relation through a surjection, then project its branch. -/

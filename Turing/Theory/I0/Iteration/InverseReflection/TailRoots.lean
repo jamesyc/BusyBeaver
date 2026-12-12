@@ -4,9 +4,13 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Refine
 public import Turing.Theory.I0.Iteration.InverseReflection.RootChoice
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A row contains the new critical point and the graph on the stage

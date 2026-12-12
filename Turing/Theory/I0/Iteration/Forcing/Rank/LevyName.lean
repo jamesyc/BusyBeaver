@@ -4,6 +4,8 @@ public import Turing.SetTheory.Forcing.Rank.Canonical
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
@@ -45,14 +47,14 @@ private theorem levy_formula (P γ X : V) : levyDef.Evalb ![P,γ,X] ↔ P = levy
 private def rankLevyDef : SetTheorySemisentence 3 :=
   “P γ δ. ∃ X, !cumulativeLevelDef X δ ∧ !levyDef P γ X”
 
-def rankLevyExpr := MembershipFormula.lower rankLevyDef id Empty.elim
+def rankLevyExpr := Turing.FirstOrder.MembershipFragment.lower rankLevyDef id Empty.elim
 
 theorem rankLevy_eval (P γ δ : V) :
     rankLevyExpr.eval (· ∈ ·) ![P,γ,δ] ↔ P = levy γ (cumulativeLevel δ) := by
-  have read : (MembershipFormula.lower rankLevyDef id Empty.elim).eval (· ∈ ·) ![P,γ,δ] ↔ rankLevyDef.Evalb ![P,γ,δ] := by
+  have read : (Turing.FirstOrder.MembershipFragment.lower rankLevyDef id Empty.elim).eval (· ∈ ·) ![P,γ,δ] ↔ rankLevyDef.Evalb ![P,γ,δ] := by
     simpa only [Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval (V := V) rankLevyDef id Empty.elim ![P,γ,δ]
-  change (MembershipFormula.lower rankLevyDef id Empty.elim).eval (· ∈ ·) ![P,γ,δ] ↔ _
+      Turing.FirstOrder.MembershipFragment.lower_eval (V := V) rankLevyDef id Empty.elim ![P,γ,δ]
+  change (Turing.FirstOrder.MembershipFragment.lower rankLevyDef id Empty.elim).eval (· ∈ ·) ![P,γ,δ] ↔ _
   apply read.trans
   simpa [rankLevyDef,cumulativeLevel_defines.iff,Semiformula.Evalb.eq_1,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const] using (levy_formula P γ (cumulativeLevel δ))
 
@@ -119,14 +121,14 @@ theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ
   let good (b p : V) := ForcesBelow Q o p (.mem 0 1 : Formula 2) ![b,A]
   have d : ℒₛₑₜ-relation[V] good := definable_below_pair (.mem 0 1 : Formula 2) Q o _ _ _
     (DefinableFunction.projection 1) (DefinableFunction.projection 0) (DefinableFunction.const A)
-  let w := Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph B Q good d
+  let w := Turing.SetTheory.Graphs.boundedRelationGraph B Q good d
   have Bsmall : B ∈ cumulativeLevel θ.val := RankForcing.rankNames_small θ closed reg small α αsmall
   have envelope := RankForcing.product_in_limit θ closed Bsmall small
   obtain ⟨b,hb,cap⟩ := (mem_cumulativeLevel θ).mp envelope
   let β := (θ.ordinal.of_mem hb).toOrdinal
   have wSmall : w ∈ cumulativeLevel β.succ.val := by
     rw [Turing.SetTheory.Rank.level_succ,mem_power_iff]
-    exact fun z hz => cap _ (Turing.SetTheory.Graphs.DefinableClosure.mem_boundedRelationGraph.mp hz).1
+    exact fun z hz => cap _ (Turing.SetTheory.Graphs.mem_boundedRelationGraph.mp hz).1
   have names (H : GroundGeneric Q (Refines o)) :
       letI := generic_extension_zf trans H refl inQ top
       (genericNameModel trans H refl).val w = (genericNameModel trans H refl).val A := by
@@ -157,13 +159,13 @@ theorem rank_levy_name_small [Countable V] (γ δ θ : Ordinal V) (low : γ < δ
     constructor
     · intro hz
       obtain ⟨x,p,entry,hp,rfl⟩ := (N.members z w).mp hz
-      exact (truth x).mpr ⟨p,hp,(Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph_reads.mp entry).2.2⟩
+      exact (truth x).mpr ⟨p,hp,(Turing.SetTheory.Graphs.boundedRelationGraph_reads.mp entry).2.2⟩
     · intro hz
       have r := cutRank z ((rank_levy_name trans refl inQ top γ.val δ.val H) ▸ hz)
       have level := RankForcing.rankNames_value trans H refl inQ top α
       obtain ⟨x,hx,val⟩ := (N.full_name B z).mp (level.symm ▸ r)
       obtain ⟨p,hp,yes⟩ := (truth x).mp (val.symm ▸ hz)
-      exact (N.members z w).mpr ⟨x,p,Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph_reads.mpr ⟨hx,H.condition _ hp,yes⟩,hp,val⟩
+      exact (N.members z w).mpr ⟨x,p,Turing.SetTheory.Graphs.boundedRelationGraph_reads.mpr ⟨hx,H.condition _ hp,yes⟩,hp,val⟩
   let v : Fin 2 → V := ![checkName one γ.val,checkName one δ.val]
   have works := works_of_generics trans refl rankLevyExpr v w fun H =>
     (rank_levy_read trans refl inQ top γ.val δ.val H _).mpr ((names H).trans (rank_levy_name trans refl inQ top γ.val δ.val H))

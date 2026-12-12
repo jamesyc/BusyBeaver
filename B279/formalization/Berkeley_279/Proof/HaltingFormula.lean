@@ -31,7 +31,7 @@ theorem haltingSentence_represents {V : Type} (mem : V → V → Prop) (env : Na
 execution of the supplied table from blank tape. -/
 theorem standard_halting_iff (env : Nat → ZFSet.{0}) :
     eval Turing.SetTheory.Standard.memSet haltingSentence env ↔
-      HaltsFrom Machine.machine blank :=
+      Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank :=
   Turing.SetTheory.Standard.eval_packedHalting_iff_halts Machine.machine 0 env
 
 end Berkeley_279

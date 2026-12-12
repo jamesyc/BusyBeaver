@@ -2,7 +2,6 @@ module
 public import Turing.Calculus.RelationEquations.Guarded.Dictionary
 public import I3_276.Proof.DictionaryCoverage
 public import Turing.Calculus.GuardedEquations.Search.TrialChecker
-public import Turing.Calculus.GuardedEquations
 @[expose] public section
 
 open Turing

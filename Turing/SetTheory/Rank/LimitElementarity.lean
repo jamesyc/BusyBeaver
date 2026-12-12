@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : NamedModel M V}
 
 namespace Definable
 
@@ -48,7 +48,7 @@ theorem satisfiesAt_rule (N : NamedModel M V) {w a c r stage j env t x y : V}
     Internal.SatisfiesAt N.mem a c r stage j env ↔
       Internal.RowTruth N.mem (Internal.SatisfiesAt N.mem a c r stage) a stage env t x y := by
   obtain ⟨_, sat, _, _, table⟩ := N.truthSet_exists omega code stage
-  have cOrd := (N.omega_ordinal omega).of_mem N.toSquareContext code.2.1
+  have cOrd := (N.omega_ordinal omega).of_mem code.2.1
   exact (N.satisfiesAt_iff_table omega code table index typed).trans
     ((N.truthSet_rule code table index typed entry).trans
       (N.rowTruth_congr valid typed fun i below values ok =>
@@ -60,12 +60,12 @@ theorem CriticalRun.elementary_limit {w heights stages limit : V}
     (run : N.CriticalRun w heights stages) (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (covers : ∀ x, N.mem x limit ↔ ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage) :
     ∀ n s, Turing.SetTheory.Arithmetic.At N.mem stages n s → Internal.ElementaryIncluded N.mem w s limit := by
-  have sub {n stage : V} (he : Turing.SetTheory.Arithmetic.At N.mem stages n stage) : N.Subset stage limit :=
+  have sub {n stage : V} (he : Turing.SetTheory.Arithmetic.At N.mem stages n stage) : Turing.SetTheory.Membership.Subset N.mem stage limit :=
     fun x hx => (covers x).mpr ⟨n,stage,he,hx⟩
   intro n s onStage
   refine ⟨sub onStage, fun a c rows code => ?_⟩
   let T (u i env : V) := Internal.SatisfiesAt N.mem a c rows u i env
-  have rowOrd := (N.omega_ordinal omega).of_mem N.toSquareContext code.2.1
+  have rowOrd := (N.omega_ordinal omega).of_mem code.2.1
   have graph := Definable.graphValue (N := N.toSquareContext) (n := 10) (i := 8) (j := 2) (k := 1)
     (by decide) (by decide) (by decide)
   have typed := Definable.functionInto (N := N.toSquareContext) (n := 10) (i := 0) (j := 5) (k := 1)

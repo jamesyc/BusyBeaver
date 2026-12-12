@@ -44,7 +44,7 @@ theorem move_iff (read write : Bool) (direction : Turing.Dir) (next : Nat)
     · rintro ⟨stateOk, tail, readOk, bit, middle, leftOk, rest⟩
       exact ⟨tail, readOk, stateOk, t.left, bit, middle, leftOk, rfl, rest⟩
 
-def BinaryStep {Q : Type} (code : Q ↪ Nat) (table : Transition Q)
+def BinaryStep {Q : Type*} (code : Q ↪ Nat) (table : Transition Q)
     (s t : Internal.Configuration V) : Prop :=
   ∃ q : Q, ∃ b : Bool, ∃ action, table q b = some action ∧ Numeral E (code q) s.state ∧
     Internal.Move E b action.write

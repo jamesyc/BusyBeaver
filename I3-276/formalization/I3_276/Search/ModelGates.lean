@@ -60,7 +60,7 @@ theorem select_gates (rests : Fin 4 → M) (stream init : M) :
   all_goals try (rcases zero_or_succ j with rfl|⟨j,rfl⟩)
   all_goals by_cases hc : c = 0 <;> by_cases hd : rests 0 = 0 <;>
     simp only [a,b,c] at ha hb hc
-  all_goals simp [Physical.select,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,ha,hb,hc,hd,
+  all_goals simp [Physical.select,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,ha,hb,hc,hd,
       gates,routeGates,levels,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,gatesForSelector,List.range_succ,Nat.repeat,
       suffix,holds,value,zz,z2,z3] <;> norm_num <;> first | decide | exact_mod_cast (show (2 : Nat) < 3 by decide)
 

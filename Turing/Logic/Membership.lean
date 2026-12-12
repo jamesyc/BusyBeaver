@@ -116,6 +116,19 @@ def allPrefix : Nat → Formula → Formula
  | 0, a => a
  | n+1, a => .all (allPrefix n a)
 
+theorem allPrefix_elim {V : Type u} {E : V → V → Prop} {p : Formula} (n : Nat) (h : ∀ env, eval E (allPrefix n p) env) :
+    ∀ env, eval E p env := by
+  induction n with
+  | zero => exact h
+  | succ n ih =>
+    apply ih
+    intro env
+    let tail := fun i => env (i + 1)
+    have same : pushValue tail (env 0) = env := by
+      funext i
+      cases i <;> rfl
+    exact same ▸ h tail (env 0)
+
 /-- The formula has no free variables. -/
 def Closed (p:Formula):Prop:=Bound p 0
 /-- A membership formula whose free variables are confined to a finite context. -/
@@ -150,6 +163,10 @@ def Derives (T : Theory) (p : Formula) : Prop :=
   ∃ Γ : Context, (∀ q ∈ Γ, T q) ∧ ND (.seq Γ p)
 
 def Consistent (T : Theory) : Prop := ¬T.Derives .bot
+
+/-- Satisfaction by an unbundled membership structure, including an empty carrier. -/
+def Models {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
+  ∀ p, T p → ∀ s : Nat → V, eval E p s
 
 end Theory
 

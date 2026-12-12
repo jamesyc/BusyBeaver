@@ -110,29 +110,17 @@ lemma eval_tpl {k n : ℕ} (φ : Semisentence Target k) (w : Fin k → Semiterm 
     (tpl φ w).Eval b f ↔ W ⊧/(fun i => (w i).val b f) φ := by
   simp [tpl, Semiformula.eval_substs, Semiformula.eval_emb]; rfl
 
-lemma eval_pushV3 {n : ℕ} (c a y : W) (b : Fin n → W) (f : ℕ → W) (k : Fin (n + 3)) :
-    (fun i => (pushV (Target := Target) 3 k i).val (c :> a :> y :> b) f) = (c :> a :> y :> b) k :> b := by
+private lemma cons_addNat {n d : ℕ} (a : W) (b : Fin (n + d) → W) (j : Fin n) :
+    (a :> b) (j.addNat (d + 1)) = b (j.addNat d) := by
+  have h : j.addNat (d + 1) = (j.addNat d).succ := Fin.ext (by simp [Nat.add_assoc])
+  rw [h]; simp
+
+/-- Evaluation of a reindexing vector at any binder offset. -/
+lemma eval_pushV {n d : ℕ} (env : Fin (n + d) → W) (f : ℕ → W) (k : Fin (n + d)) :
+    (Semiterm.val env f ∘ pushV (Target := Target) d k) =
+      env k :> (fun j : Fin n => env (j.addNat d)) := by
   funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · simp [pushV]
-  · have hj : j.addNat 3 = j.succ.succ.succ := Fin.ext (by simp)
-    simp [pushV, hj]
-
-lemma eval_pushV2 {n : ℕ} (c a : W) (b : Fin n → W) (f : ℕ → W) (k : Fin (n + 2)) :
-    (fun i => (pushV (Target := Target) 2 k i).val (c :> a :> b) f) = (c :> a :> b) k :> b := by
-  funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · simp [pushV]
-  · have hj : j.addNat 2 = j.succ.succ := Fin.ext (by simp)
-    simp [pushV, hj]
-
-lemma eval_pushV3' {n : ℕ} (c a y : W) (b : Fin n → W) (f : ℕ → W) (k : Fin (n + 3)) :
-    (Semiterm.val (c :> a :> y :> b) f ∘ pushV (Target := Target) 3 k) = (c :> a :> y :> b) k :> b :=
-  eval_pushV3 (Target := Target) c a y b f k
-
-lemma eval_pushV2' {n : ℕ} (c a : W) (b : Fin n → W) (f : ℕ → W) (k : Fin (n + 2)) :
-    (Semiterm.val (c :> a :> b) f ∘ pushV (Target := Target) 2 k) = (c :> a :> b) k :> b :=
-  eval_pushV2 (Target := Target) c a b f k
+  refine Fin.cases ?_ (fun j => ?_) i <;> simp [pushV]
 
 theorem eval_Gx_onDomain (h : DomainReads ι e pr) {n : ℕ} (ε : Semiterm Target ℕ n) (t : Semiterm ℒₒᵣ ℕ n)
     (b : Fin n → DomainAt ι e) (f : ℕ → DomainAt ι e)
@@ -166,7 +154,7 @@ theorem eval_Gx_onDomain (h : DomainReads ι e pr) {n : ℕ} (ε : Semiterm Targ
         intro x x₁; funext i
         refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ fun j => j.elim0))) i <;> simp [he]
       simp only [Gx, Semiformula.eval_ex, LogicalConnective.HomClass.map_and, eval_tpl,
-        Semiformula.eval_substs, eval_pushV3', hv, ih, LogicalConnective.Prop.and_eq,
+        Semiformula.eval_substs, eval_pushV (d := 3), cons_addNat (d := 2), cons_addNat (d := 1), cons_addNat (d := 0), Fin.addNat_zero, hv, ih, LogicalConnective.Prop.and_eq,
         Matrix.cons_val_one, Matrix.cons_val_zero]
       change (∃ x x₁ : W, (Represents pr x ((v 0).val (pr ∘ b) (pr ∘ f)) ∧
         Represents pr x₁ ((v 1).val (pr ∘ b) (pr ∘ f))) ∧ W ⊧/![e, x, x₁, y] ι.add) ↔
@@ -185,7 +173,7 @@ theorem eval_Gx_onDomain (h : DomainReads ι e pr) {n : ℕ} (ε : Semiterm Targ
         intro x x₁; funext i
         refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ fun j => j.elim0))) i <;> simp [he]
       simp only [Gx, Semiformula.eval_ex, LogicalConnective.HomClass.map_and, eval_tpl,
-        Semiformula.eval_substs, eval_pushV3', hv, ih, LogicalConnective.Prop.and_eq,
+        Semiformula.eval_substs, eval_pushV (d := 3), cons_addNat (d := 2), cons_addNat (d := 1), cons_addNat (d := 0), Fin.addNat_zero, hv, ih, LogicalConnective.Prop.and_eq,
         Matrix.cons_val_one, Matrix.cons_val_zero]
       change (∃ x x₁ : W, (Represents pr x ((v 0).val (pr ∘ b) (pr ∘ f)) ∧
         Represents pr x₁ ((v 1).val (pr ∘ b) (pr ∘ f))) ∧ W ⊧/![e, x, x₁, y] ι.mul) ↔
@@ -230,7 +218,7 @@ theorem eval_atomJx_onDomain (h : DomainReads ι e pr) {n : ℕ} (ε : Semiterm 
             simp [Semiformula.eval_rel]; rfl, ← hx, ← hy]
       exact h.lt x y
   simp only [atomJx, Semiformula.eval_ex, LogicalConnective.HomClass.map_and, eval_tpl,
-    Semiformula.eval_substs, eval_pushV2', hv, eval_Gx_onDomain h _ _ b f he,
+    Semiformula.eval_substs, eval_pushV (d := 2), cons_addNat (d := 2), cons_addNat (d := 1), cons_addNat (d := 0), Fin.addNat_zero, hv, eval_Gx_onDomain h _ _ b f he,
     LogicalConnective.Prop.and_eq, Matrix.cons_val_one, Matrix.cons_val_zero]
   constructor
   · rintro ⟨_, _, ⟨⟨x, rfl, hx⟩, ⟨y, rfl, hy⟩⟩, observed⟩

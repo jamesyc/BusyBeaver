@@ -5,6 +5,8 @@ public import Turing.SetTheory.Rank.FoundationCollection
 /-! Set bounds and elementary closure operations for the relative constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -97,5 +99,28 @@ theorem class_powerset {X x : V} (present : RelativeConstructible X x) :
       fun h => ⟨fun z hz => h z (transitive.transitive _ y.property z hz) hz, ⟨α, α.ordinal, y.property⟩⟩⟩
   refine ⟨p, ⟨α.succ, α.succ.ordinal, ?_⟩, members⟩
   exact (stage_successor X α).symm ▸ subset_defined_in_stage _ args cover reads
+
+
+theorem class_inter {X A B : V} (hasA : RelativeConstructible X A) (hasB : RelativeConstructible X B) :
+    RelativeConstructible X (A ∩ B) := by
+  obtain ⟨α, inA, inB⟩ := same_stage hasA hasB
+  let S := relativeConstructibleStage X (α : V)
+  let parameters : Fin 2 → StagePoint S := ![⟨A, inA⟩, ⟨B, inB⟩]
+  have included : A ∩ B ⊆ S := fun x hx =>
+    (stages_transitive X α).transitive A inA x (mem_inter_iff.mp hx).1
+  have defined := subset_defined_in_stage “x a b. x ∈ a ∧ x ∈ b” parameters included
+    (fun x => (show x.val ∈ A ∩ B ↔ x.val ∈ A ∧ x.val ∈ B from mem_inter_iff))
+  exact ⟨α.succ, α.succ.ordinal, (stage_successor X α).symm ▸ defined⟩
+
+theorem class_sdiff {X A B : V} (hasA : RelativeConstructible X A) (hasB : RelativeConstructible X B) :
+    RelativeConstructible X (A \ B) := by
+  obtain ⟨α, inA, inB⟩ := same_stage hasA hasB
+  let S := relativeConstructibleStage X (α : V)
+  let parameters : Fin 2 → StagePoint S := ![⟨A, inA⟩, ⟨B, inB⟩]
+  have included : A \ B ⊆ S := fun x hx =>
+    (stages_transitive X α).transitive A inA x (mem_sdiff_iff.mp hx).1
+  have defined := subset_defined_in_stage “x a b. x ∈ a ∧ x ∉ b” parameters included
+    (fun x => (show x.val ∈ A \ B ↔ x.val ∈ A ∧ x.val ∉ B from mem_sdiff_iff))
+  exact ⟨α.succ, α.succ.ordinal, (stage_successor X α).symm ▸ defined⟩
 
 end Turing.SetTheory.Classes

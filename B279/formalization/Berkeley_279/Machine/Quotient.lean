@@ -1,7 +1,8 @@
 module
 public import Berkeley_279.Machine.Bindings
 public import Berkeley_279.Machine.QuotientData
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 public import Turing.Verification.VerifyInterval
 @[expose] public section
 
@@ -93,21 +94,19 @@ theorem quotient_step (c : Configuration) :
 
 /-- Every finite computation projects to exactly the same number of steps. -/
 theorem quotient_run (c : Configuration) (n : Nat) :
-    (run prequotientMachine n c).map quotientConfiguration =
-      run machine n (quotientConfiguration c) := by
-  simpa only [run_eq_advance] using
-    Turing.PartialRun.advance_map quotientConfiguration quotient_step c n
+    (Turing.PartialRun.advance (Turing.Machine.Packed.step prequotientMachine) c n).map quotientConfiguration =
+      Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (quotientConfiguration c) n :=
+  Turing.PartialRun.advance_map quotientConfiguration quotient_step c n
 
 /-- The three exact state identifications preserve and reflect halting. -/
 theorem quotient_halting_iff (c : Configuration) :
-    HaltsFrom prequotientMachine c ↔ HaltsFrom machine (quotientConfiguration c) := by
-  simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
-    Turing.PartialRun.halts_map_iff quotientConfiguration quotient_step c
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step prequotientMachine) c ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) (quotientConfiguration c) :=
+  Turing.PartialRun.halts_map_iff quotientConfiguration quotient_step c
 
 theorem quotient_blank : quotientConfiguration blank = blank := by decide +kernel
 
 theorem blank_quotient_halting_iff :
-    HaltsFrom prequotientMachine blank ↔ HaltsFrom machine blank := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step prequotientMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
   simpa only [quotient_blank] using quotient_halting_iff blank
 
 end Berkeley_279.Machine

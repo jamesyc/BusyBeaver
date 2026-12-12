@@ -4,6 +4,8 @@ public import Turing.SetTheory.Forcing.Rank.ValueMapsGeneric
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory

@@ -4,9 +4,11 @@ public import Turing.SetTheory.Choice.DependentOnTuples
 
 /-! Transfer dependent choice through a membership end embedding using a covering carrier. -/
 public section
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Choice Turing.SetTheory.Classes
+open Turing.SetTheory.Choice
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V M)
 local notation "f" => j.toEmbedding

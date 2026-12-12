@@ -3,7 +3,13 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullCoverage
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -28,7 +34,7 @@ theorem tuple_eventually_fixed {height W X history : V}
   have lenVal : (lh s).val = len := class_lh_val s
   have lenFinite : len ∈ (ω : V) := by
     have raw : (lh s).val ∈ (ω : Point).val := finite
-    rwa [lenVal, class_omega_val] at raw
+    rwa [lenVal, (TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] at raw
   let P (k : V) := ∃ t ∈ (ω : V), ∀ i ∈ k, i ∈ len → ∀ n ∈ (ω : V), t ⊆ n → stays i n
   have defined : ℒₛₑₜ-predicate[V] P := by
     letI := mapAt_definable_with_measure X
@@ -79,7 +85,7 @@ theorem Witness.ordinal_support_eventually_fixed {height κ W X U graph history 
   intro seq finite ordinals
   apply tuple_eventually_fixed (fun n hn => (each n hn).1) s seq finite
   intro i hi
-  let α := ((class_ordinal_iff (znth s i)).mp (ordinals i hi)).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (znth s i)).mp (ordinals i hi)).toOrdinal
   obtain ⟨t, ht, agrees⟩ := w.iteration_ordinals_eventually_fixed closed clock pairs onto start each α
   exact ⟨SetTheory.succ t, ω_succ_closed ht, fun n hn late => agrees n hn (late _ (mem_succ_self t))⟩
 

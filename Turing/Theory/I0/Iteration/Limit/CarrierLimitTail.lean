@@ -1,14 +1,18 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSemantics
 public import Turing.Theory.I0.Iteration.Limit.CarrierLimit
 
 public section
 
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure (value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
-open Turing.SetTheory.RelativeHierarchy (union_successor)
+open Turing.SetTheory.Graphs (value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Recursion (union_successor)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)

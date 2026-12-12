@@ -4,7 +4,11 @@ public import Turing.Theory.I0.ReverseSelection
 /-! Measured comparisons of preimages on the rank carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
 
 namespace Turing.Theory.I0
 
@@ -15,7 +19,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 variable {X U : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "ClassPoint" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 
 theorem large_iff_event_measured (filter : ConstructibleUltrafilter X U) {predicate : ClassPoint → Prop}
     (described : ℒₛₑₜ-predicate[ClassPoint] predicate) :
@@ -81,11 +85,11 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
   have predDef : ℒₛₑₜ-predicate pred :=
     Language.DefinableRel.comp (P := Membership.mem)
       (rankPreimage_definable lowerClass b) (rankPreimage_definable lowerClass a)
-  let E := sep (carrierPoint X) pred predDef
+  let E := sep (basePoint X) pred predDef
   have bounded : E.val ⊆ X := by
     intro t ht
     let p : ConstructiblePoint X := ⟨t,class_mem E.property ht⟩
-    have law : p ∈ carrierPoint X ∧ pred p := mem_sep_iff.mp (show p ∈ E from ht)
+    have law : p ∈ basePoint X ∧ pred p := mem_sep_iff.mp (show p ∈ E from ht)
     exact law.1
   let c : StagePoint D := ⟨X,dShape.symm ▸ mem_power_iff.mpr (subset_refl X)⟩
   let w : StagePoint D := ⟨W,xd _ lowerIn⟩
@@ -104,7 +108,7 @@ theorem rank_preimage_member (γ : Ordinal V) {g seed : V}
     intro t ht
     let s : ConstructiblePoint X := ⟨t,class_mem (base_in_class X) ht⟩
     change t ∈ E.val ↔ rankPreimage W t a.val ∈ rankPreimage W t b.val
-    have read : s ∈ E ↔ s ∈ carrierPoint X ∧ pred s := mem_sep_iff
+    have read : s ∈ E ↔ s ∈ basePoint X ∧ pred s := mem_sep_iff
     refine (read.trans (and_iff_right ht)).trans ?_
     change (rankPreimage lowerClass s a).val ∈ (rankPreimage lowerClass s b).val ↔ _
     rw [class_preimage_val,class_preimage_val]
@@ -152,11 +156,11 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
   have predDef : ℒₛₑₜ-predicate pred :=
     Language.DefinableRel.comp (P := Eq)
       (DefinableFunction.const a) (rankPreimage_definable lowerClass b)
-  let E := sep (carrierPoint X) pred predDef
+  let E := sep (basePoint X) pred predDef
   have bounded : E.val ⊆ X := by
     intro t ht
     let p : ConstructiblePoint X := ⟨t,class_mem E.property ht⟩
-    have law : p ∈ carrierPoint X ∧ pred p := mem_sep_iff.mp (show p ∈ E from ht)
+    have law : p ∈ basePoint X ∧ pred p := mem_sep_iff.mp (show p ∈ E from ht)
     exact law.1
   let c : StagePoint D := ⟨X,dShape.symm ▸ mem_power_iff.mpr (subset_refl X)⟩
   let w : StagePoint D := ⟨W,xd _ lowerIn⟩
@@ -172,7 +176,7 @@ theorem rank_preimage_constant (γ : Ordinal V) {g seed : V}
     intro t ht
     let input : ConstructiblePoint X := ⟨t,class_mem (base_in_class X) ht⟩
     change t ∈ E.val ↔ a.val = rankPreimage W t b.val
-    have read : input ∈ E ↔ input ∈ carrierPoint X ∧ pred input := mem_sep_iff
+    have read : input ∈ E ↔ input ∈ basePoint X ∧ pred input := mem_sep_iff
     refine (read.trans (and_iff_right ht)).trans ?_
     change a = rankPreimage lowerClass input b ↔ _
     rw [Subtype.ext_iff, class_preimage_val]

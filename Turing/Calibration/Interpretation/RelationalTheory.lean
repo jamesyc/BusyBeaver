@@ -1,5 +1,5 @@
 module
-public import Turing.Calibration.Interpretation.OperationGraphs
+public import Turing.Calibration.Interpretation.RelationalLanguage
 public import Turing.Calibration.Filters.FilterTheory
 public import Turing.FirstOrder.Relationalization.Theory
 @[expose] public section
@@ -41,7 +41,7 @@ abbrev graphTheory_has_operations :=
 theorem graphTheoryFor_of_filter {A : Type} [Nonempty A] [Tarski.Structure FilterLanguage A]
     [Tarski.Structure.Eq FilterLanguage A] (config : FilterTheoryConfig)
     (model : A↓[FilterLanguage] ⊧* config.theory) :
-    letI := graphStructure (A := A)
+    letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
     A↓[GraphLanguage] ⊧* graphTheoryFor config := by
   apply Relationalization.graphTheory_of_source (L := FilterLanguage) model
   intro p mem
@@ -51,7 +51,7 @@ theorem graphTheoryFor_of_filter {A : Type} [Nonempty A] [Tarski.Structure Filte
 
 theorem graphTheory_of_filter {A : Type} [Nonempty A] [Tarski.Structure FilterLanguage A]
     [Tarski.Structure.Eq FilterLanguage A] (model : A↓[FilterLanguage] ⊧* filterTheory) :
-    letI := graphStructure (A := A)
+    letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
     A↓[GraphLanguage] ⊧* graphTheory :=
   graphTheoryFor_of_filter precedingFilterTheory model
 

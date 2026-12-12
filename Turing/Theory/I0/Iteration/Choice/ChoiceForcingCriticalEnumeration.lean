@@ -4,7 +4,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingEnumeration
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)

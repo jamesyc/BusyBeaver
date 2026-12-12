@@ -3,6 +3,8 @@ public import Turing.SetTheory.Classes.FiniteCompiler
 
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 /-! Compress the last two coordinates of an arbitrary internally coded
 formula. Only the fixed pair-projection formulas use external syntax. -/
 namespace Turing.SetTheory.Classes.PairMerge

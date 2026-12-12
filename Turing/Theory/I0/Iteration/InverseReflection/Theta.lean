@@ -1,20 +1,28 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.FiniteHull
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf containing_parameters)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines RelativeConstructible domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 attribute [local instance] stageSetStructure
@@ -67,11 +75,11 @@ theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : Turing.S
         IsTransitive c.val → (∀ a ∈ T, IsOrdinal a → a ∈ θ) → φ.eval (domainMem T) ![c,g] → goal.Evalb ![c.val,g.val,θ]) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ γ θ : Point, γ.val ⊆ X → CarrierTheta C θ → φ.eval (· ∈ ·) ![C,γ] → goal.Evalb ![C,γ,θ] := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro γ θ sub least classTruth
   let v : Fin 3 → Point := ![C,γ,θ]
@@ -79,7 +87,7 @@ theorem pointed_hull_consequence {X : V} (height : Ordinal V) (closed : Turing.S
   have tr : IsTransitive C := (TransitiveClass.transitive_iff C).mpr trX
   have omegaC : (ω : Point) ∈ C := by
     change (ω : Point).val ∈ X
-    rw [class_omega_val,carrier,Turing.SetTheory.Rank.level_succ]
+    rw [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem),carrier,Turing.SetTheory.Rank.level_succ]
     exact mem_power_iff.mpr naturals
   have finite (F : Finset {σ : SetTheorySentence // σ ∈ (𝗭𝗙 : SetTheory)}) :
       ∃ t : Point, ∃ live : IsNonempty t,
@@ -120,7 +128,7 @@ theorem localize_bad_rule {X : V} (height : Ordinal V) (closed : Turing.SetTheor
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ (γ θ : Point), γ.val ⊆ X → CarrierTheta C θ → locatedBadDef.Evalb ![C,γ] → belowDef.Evalb ![C,γ,θ] := by
   letI := class_zf X
   dsimp only
@@ -138,17 +146,17 @@ theorem upper_bad_stage_below_theta {X : V} (height : Ordinal V) (closed : Turin
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ (γ θ r : Point), γ.val ⊆ X → CarrierTheta C θ → ¬SolvesTable (⋃ˢ C) C γ r →
       ∃ α : Ordinal Point, α.val ∈ θ ∧ StageHasBadRule (⋃ˢ C) C γ (relativeConstructibleStage C α.val) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro γ θ r subset least failure
   have trans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive height.succ
   let inside (p : Point) : ConstructiblePoint C :=
-    ⟨p,(TransitiveClass.coded_constructible_iff C trans (class_ordinal X) p).mpr p.property⟩
+    ⟨p,(TransitiveClass.constructible_iff C trans (Turing.SetTheory.Classes.ordinal_in_class X) p).mpr p.property⟩
   obtain ⟨α,holds⟩ := containing_parameters (![inside (⋃ˢ C),inside C,inside γ,inside r] : Fin 4 → ConstructiblePoint C)
   have present := (located_bad_eval C γ).mpr ⟨α,holds 0,holds 1,holds 2,r,holds 3,failure⟩
   obtain ⟨β,small,w,c,g,t,ht,bad⟩ := (below_eval C γ θ).mp

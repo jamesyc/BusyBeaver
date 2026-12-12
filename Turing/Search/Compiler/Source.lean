@@ -6,7 +6,7 @@ open Turing
 
 namespace Turing.Compiler.Source
 
-variable {Reg : Type} [DecidableEq Reg]
+variable {Reg : Type u} [DecidableEq Reg]
 
 def inc (r : Reg) : (Program Reg) := .op (.inc r)
 def dec (r : Reg) : (Program Reg) := .op (.decNZ r)

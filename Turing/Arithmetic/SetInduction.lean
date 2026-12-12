@@ -34,8 +34,8 @@ theorem OmegaDomain.setOrderInduction (params : List V) (anchor : V)
     exact ⟨And.right,fun h => ⟨a.property,h⟩⟩
   intro a
   by_contra no
-  have subset : N.Subset bad D.omega := fun x hx => ((membership x).mp hx).1
-  obtain ⟨least,inBad,minimal⟩ := ordinal.exists_least N subset ⟨a.val,(badSpec a).mpr no⟩
+  have subset : Turing.SetTheory.Membership.Subset N.mem bad D.omega := fun x hx => ((membership x).mp hx).1
+  obtain ⟨least,inBad,minimal⟩ := ordinal.exists_least subset ⟨a.val,(badSpec a).mpr no⟩
   let point : D.Points := ⟨least,subset _ inBad⟩
   apply (badSpec point).mp inBad
   apply step point
@@ -45,6 +45,6 @@ theorem OmegaDomain.setOrderInduction (params : List V) (anchor : V)
   rcases minimal b.val bBad with eq | after
   · subst least
     exact ordinal.ordered.irrefl b.val b.property before
-  · exact Turing.SquareRepresentation.SquareContext.WellOrderOn.asymm N ordinal.ordered point.property b.property after before
+  · exact Turing.SetTheory.Membership.WellOrderOn.asymm ordinal.ordered point.property b.property after before
 
 end Turing.Logic.FirstOrder.Expanded

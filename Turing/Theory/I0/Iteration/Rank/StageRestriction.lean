@@ -1,10 +1,15 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.SetTheory.Coding.CodedRestrictions
 public import Turing.SetTheory.Coding.ElementaryOrdinals
 public import Turing.Theory.I0.Iteration.Witness
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 
 public section
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class relativeConstructibleStage stages_transitive)
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 
@@ -12,9 +17,7 @@ open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.SetFormulaPrograms Turing.SetTheory.Coding.ZFModel
-open Turing.SetTheory.RelativeHierarchy
-
+open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Coding.SetElementarity
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "E" => (fun (x y : V) => x ∈ y)

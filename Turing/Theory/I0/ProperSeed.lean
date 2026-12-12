@@ -6,7 +6,11 @@ public import Turing.SetTheory.Rank.FoundationRankMap
 /-! The lower restriction generates the proper ultrapower. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
 
 namespace Turing.Theory.I0
 
@@ -40,7 +44,7 @@ attribute [local irreducible] boundedPreimage Witness.classMap
 variable {height κ lower X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "W" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 
 private def preimageGraphDef : SetTheorySemisentence 4 :=
   “c d a g. ∀ t ∈ c, ∃ p, !preimageDef p d t a ∧ !atDef g t p”
@@ -124,7 +128,7 @@ theorem Witness.proper_seed_represents_carrier (w : Witness height κ lower X U 
       (DefinableFunction.projection 0) (DefinableFunction.const a)
   have within (t : W) : F t ∈ (C : W) := by
     have sub : (F t).val ⊆ D.val :=
-      (class_subset_iff (F t) D).mp (fun z hz => ((mem_boundedPreimage D t a z).mp hz).1)
+      (TransitiveClass.subset_iff (F t) D).mp (fun z hz => ((mem_boundedPreimage D t a z).mp hz).1)
     have subset : (F t).val ⊆ lower :=
       Eq.mp (congrArg (fun d : V => (F t).val ⊆ d) w.lowerPoint_val) sub
     have inside : (F t).val ∈ ℘ lower := mem_power_iff.mpr subset

@@ -40,6 +40,9 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
   change ¬(V ⊧/![k, f] (⊥ : ArithmeticSemisentence 2))
   simp
 
+instance : Turing.FirstOrder.RelationalLanguage ℒₛₑₜ V where
+  noFunc := set_no_func
+
 @[simp] lemma set_isRel (k r : V) : (ℒₛₑₜ).IsRel k r ↔ k = 2 ∧ (r = 0 ∨ r = 1) := by
   change (V ⊧/![k, r] “k r. k = 2 ∧ (r = 0 ∨ r = 1)”) ↔ _
   simp

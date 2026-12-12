@@ -1,9 +1,12 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Graphs.ModelEmbedding
 public import Turing.SetTheory.PowerHull
 
 open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.SetTheory.Graphs (pair_components_in)
 
 /-! Parameter envelopes for arbitrary ZF membership models. The power-hull
 and marker constructions are adapted from earlier proofs. See the
@@ -156,12 +159,6 @@ theorem parameterEnvelope_fixes (b : V) :
   have saved := (emb.preserves_builder parameterMarker 1 parameterMarker_scope (fun _ => param) param).mp marker
   have named := (parameterMarker_holds transitive (emb.image param)).mp saved
   exact (emb.image_eq_iff param b).mp ((unique _ (emb.image param).property).mp named)
-
-theorem pair_components_in {D x y : V} (transitive : IsTransitive D) (pair : ⟨x,y⟩ₖ ∈ D) :
-    x ∈ D ∧ y ∈ D := by
-  have a : ({x} : V) ∈ D := transitive.transitive _ pair _ (by simp [kpair])
-  have b : ({x,y} : V) ∈ D := transitive.transitive _ pair _ (by simp [kpair])
-  exact ⟨transitive.transitive _ a _ (by simp),transitive.transitive _ b _ (by simp)⟩
 
 theorem parameterEnvelope_pair (x y : V) :
     ∃ D : V, IsTransitive D ∧ x ∈ D ∧ y ∈ D ∧

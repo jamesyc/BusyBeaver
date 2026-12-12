@@ -5,14 +5,22 @@ public import Turing.SetTheory.Choice.CodedOrdinalCover
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -64,7 +72,7 @@ section Class
 variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 local notation "Rel" => (fun (a b : Point) => a ∈ b)
 
 private theorem Witness.image_restriction_function (w : Witness height κ W X U graph)
@@ -129,11 +137,11 @@ theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
   have chartOnto : range chart = C ×ˢ N := Turing.SetTheory.Choice.compose_onto rFn squareOnto rOnto
   let entryAt (z : Point) := znth (value p.graph (kpair.π₁ z)) (kpair.π₂ z)
   have defined : ℒₛₑₜ-function₁ entryAt := by unfold entryAt; definability
-  let h := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (C ×ˢ N) entryAt defined
+  let h := Turing.SetTheory.Graphs.functionGraphOver (C ×ˢ N) entryAt defined
   have reads (z : Point) (hz : z ∈ C ×ˢ N) : (⟨z, entryAt z⟩ₖ : Point) ∈ h :=
-    (Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_apply _ _ _ z _).mpr ⟨hz, rfl⟩
+    (Turing.SetTheory.Graphs.functionGraphOver_apply _ _ _ z _).mpr ⟨hz, rfl⟩
   have hFn : h ∈ range h ^ (C ×ˢ N) :=
-    Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_function _ _ _ _ fun z hz => mem_range_of_kpair_mem (reads z hz)
+    Turing.SetTheory.Graphs.functionGraphOver_function _ _ _ _ fun z hz => mem_range_of_kpair_mem (reads z hz)
   have spec (t : Point) (ht : t ∈ C) (i : Point) (hi : i ∈ N) :
       At Rel h (⟨t, i⟩ₖ : Point) (znth (value p.graph t) i) := by
     have hit := reads (⟨t, i⟩ₖ : Point) (mem_prod_iff.mpr ⟨t, ht, i, hi, rfl⟩)
@@ -154,7 +162,7 @@ theorem Witness.tuple_range_in_image_chart (w : Witness height κ W X U graph)
   have iNat : i ∈ N := IsTransitive.ω.transitive _ finite _ (sequence.lt_lh_of_mem atY)
   letI := IsFunction.of_mem (w.classMap_function p.class_function)
   have valueAt : value (w.classMap p.graph) s = a :=
-    Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((at_iff_mem_kpair _ _ _).mp edge)
+    Turing.SetTheory.Graphs.value_of_entry ((at_iff_mem_kpair _ _ _).mp edge)
   have inGraph := mapped s inSeed i iNat
   rw [valueAt, sequence.znth_eq_of_mem atY] at inGraph
   have inImage := (mem_of_mem_functions (w.classMap_function hFn) ((at_iff_mem_kpair _ _ _).mp inGraph)).2
@@ -216,9 +224,9 @@ theorem Witness.next_value_unique (w : Witness height κ W X U graph)
   obtain ⟨z, _, entry⟩ := exists_of_mem_function (w.image_restriction_function (g := k') restricts) x inJ
   have same (domain h : Point) (T : V) (old : Restricts X U domain.val T h.val)
       (included : J ⊆ domain) (y : V) (reads : At E (w.classMap h).val a y) : z.val = y := by
-    have subset : k ⊆ h.val := restricts.subset_of_domain old ((class_subset_iff J domain).mp included)
+    have subset : k ⊆ h.val := restricts.subset_of_domain old ((TransitiveClass.subset_iff J domain).mp included)
     have lifted : w.classMap k' ⊆ w.classMap h :=
-      w.classMap_subset ((class_subset_iff k' h).mpr subset)
+      w.classMap_subset ((TransitiveClass.subset_iff k' h).mpr subset)
     have found : At E (w.classMap h).val a z.val :=
       (class_at_iff (w.classMap h) x z).mp ((at_iff_mem_kpair _ _ _).mpr (lifted _ entry))
     letI := IsFunction.of_mem ((class_function_iff (w.classMap h) (w.classMap domain) (w.classMap (range h))).mp
@@ -261,7 +269,7 @@ theorem Witness.next_seed_graph (w : Witness height κ W X U graph)
   have fixed : w.classMap D = D := w.classMap_lower
   have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have sub : D ⊆ C := by
-    apply (class_subset_iff D C).mpr
+    apply (TransitiveClass.subset_iff D C).mpr
     rw [name]
     exact transitive.transitive W (w.carrier_eq_power_lower.symm ▸ self_mem_power W)
   have hit : κ ∈ D.val := name.symm ▸ w.moves_lower.1

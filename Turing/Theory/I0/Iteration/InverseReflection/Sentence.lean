@@ -4,12 +4,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Rule
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.Theory.I0.Iteration Turing.FirstOrder.MembershipFragment
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Bounded descriptions of the two-element set and Kuratowski pair

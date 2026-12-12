@@ -3,13 +3,21 @@ public import Turing.Theory.I0.Iteration.Limit.BadPredecessor
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_covers)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -55,12 +63,12 @@ theorem least_bad_point {X history n : V} [(ConstructiblePoint X)↓[ℒₛₑ�
     unfold P
     definability
   obtain ⟨α,hx⟩ := cumulativeLevel_covers x
-  have ord := (class_ordinal_iff α.val).mp α.ordinal
+  have ord := (TransitiveClass.ordinal_iff α.val).mp α.ordinal
   obtain ⟨β,hit,minimal⟩ := exists_minimal P defined ⟨ord.toOrdinal,x.val,x.property,(in_class_level_iff x α.val).mpr hx,bad⟩
-  let b : Point := ⟨β,class_ordinal X β⟩
+  let b : Point := ⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩
   obtain ⟨y,known,inside,atY⟩ := hit
   let z : Point := ⟨y,known⟩
-  refine ⟨((class_ordinal_iff b).mpr β.ordinal).toOrdinal,z,(in_class_level_iff z b).mp inside,atY,?_⟩
+  refine ⟨((TransitiveClass.ordinal_iff b).mpr β.ordinal).toOrdinal,z,(in_class_level_iff z b).mp inside,atY,?_⟩
   intro a ha q hq badQ
   let h : Ordinal V := ⟨a.val, β.ordinal.of_mem (show a.val ∈ β.val from ha)⟩
   exact not_lt_of_ge (minimal h ⟨q.val,q.property,(in_class_level_iff q a).mpr hq,badQ⟩)

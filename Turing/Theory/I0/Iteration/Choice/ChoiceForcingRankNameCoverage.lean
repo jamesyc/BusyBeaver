@@ -2,12 +2,16 @@ module
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankNames
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure FFL.FirstOrder.SetTheory.Replacement
+open Turing.SetTheory.Graphs FFL.FirstOrder.SetTheory.Replacement
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private noncomputable def nameStep (Q h : V) : V :=

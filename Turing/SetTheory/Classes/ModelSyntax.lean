@@ -10,7 +10,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def numeral : Nat → V
   | 0 => N.empty
@@ -42,7 +42,7 @@ theorem numeral_in_omega {w : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w
     exact ((N.internal_succ _ _).mp successor) ▸ atX
 
 theorem numeral_injective : Function.Injective N.numeral := by
-  have ordinal (n : Nat) : N.Ordinal (N.numeral n) := by
+  have ordinal (n : Nat) : Turing.SetTheory.Membership.Ordinal N.mem (N.numeral n) := by
     induction n with
     | zero => exact N.ordinal_empty
     | succ n ih => exact N.ordinal_succ ih
@@ -56,9 +56,9 @@ theorem numeral_injective : Function.Injective N.numeral := by
       · exact Or.inl (ih (by omega))
   intro a b eq
   rcases Nat.lt_trichotomy a b with before | equal | after
-  · exact ((ordinal b).not_mem_self N (eq ▸ order a b before)).elim
+  · exact ((ordinal b).not_mem_self (eq ▸ order a b before)).elim
   · exact equal
-  · exact ((ordinal a).not_mem_self N (eq.symm ▸ order b a after)).elim
+  · exact ((ordinal a).not_mem_self (eq.symm ▸ order b a after)).elim
 
 theorem numeral_not_clash {a b : Nat} {x : V}
     (h₁ : Turing.SetTheory.Arithmetic.Numeral N.mem a x) (h₂ : Turing.SetTheory.Arithmetic.Numeral N.mem b x) : a = b :=
@@ -86,7 +86,7 @@ theorem in_pairBound {a b x y : V} (ha : N.mem x a) (hb : N.mem y b) :
 /-- Every assignment is a set of pair codes in a single common
 finite powerset bound. -/
 theorem assignment_bound {g a b : V} (h : Internal.FunctionInto N.mem g a b) :
-    N.Subset g (N.PairBound a b) := by
+    Turing.SetTheory.Membership.Subset N.mem g (N.PairBound a b) := by
   intro p hp
   obtain ⟨x, y, hx, code⟩ := h.1.2 p hp
   have eq := (N.orderedPair_iff x y p).mp code

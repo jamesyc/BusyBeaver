@@ -27,7 +27,7 @@ noncomputable def selectorCode (c : Choice) (tail : M) : M :=
 theorem select_selectorCode (c : Choice) (afterA tail : M) (ok : SelectorAllows c afterA) :
     select afterA (selectorCode c tail) = (c,tail) := by
   classical
-  cases c <;> simp_all [SelectorAllows,select,selectorCode,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,
+  cases c <;> simp_all [SelectorAllows,select,Except.toOption,selectorCode,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,
     selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,decode_pairValue] <;> norm_num
 
 /-- Interpretation of a concrete trial header and its two numeric fronts.

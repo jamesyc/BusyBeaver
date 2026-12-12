@@ -4,11 +4,15 @@ public import Turing.SetTheory.Forcing.Rank.Successor
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Each successor stage reads the condition as a prefix and a name. -/
@@ -91,12 +95,15 @@ noncomputable def limitOrder (steps orders cuts height : V) : V :=
 
 theorem mem_limitOrder {orders e : V} : e ∈ limitOrder steps orders cuts height ↔
     ∃ p ∈ limitPoset steps cuts height, ∃ q ∈ limitPoset steps cuts height, e = (⟨p,q⟩ₖ : V) ∧
-      ∀ i ∈ height, Refines (value orders i) (coordinate p i) (coordinate q i) := mem_bounded_graph_iff
+      ∀ i ∈ height, Refines (value orders i) (coordinate p i) (coordinate q i) := by
+  unfold limitOrder
+  exact mem_bounded_graph_iff
 
 theorem limitOrder_reads {orders p q : V} (hp : Thread steps cuts height p) (hq : Thread steps cuts height q) :
     Refines (limitOrder steps orders cuts height) p q ↔
       ∀ i ∈ height, Refines (value orders i) (coordinate p i) (coordinate q i) := by
-  change (⟨p,q⟩ₖ : V) ∈ boundedRelationGraph _ _ _ _ ↔ _
+  change (⟨p,q⟩ₖ : V) ∈ limitOrder steps orders cuts height ↔ _
+  unfold limitOrder
   rw [boundedRelationGraph_reads]
   simp only [mem_limit,hp,hq,true_and]
 

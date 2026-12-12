@@ -80,7 +80,5 @@ def SigmaFormula.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] [LT V] :
  | .exists_ p,s=>∃x,p.value (fun | 0 => x | n + 1 => s n)
  | .forallLt b p,s=>∀x,x<b.value s→p.value (fun | 0 => x | n + 1 => s n)
 
-abbrev ArithTerm.natValue (t : ArithTerm) (s : Nat → Nat) : Nat := t.value s
-abbrev SigmaFormula.natEval (φ : SigmaFormula) (s : Nat → Nat) : Prop := φ.value s
 
 end Turing.Logic.FirstOrder

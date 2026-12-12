@@ -3,7 +3,12 @@ public import Turing.Theory.I0.Iteration.Hulls.HullCoreIdentification
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -24,7 +29,7 @@ include w closed clock pairs onto states
 /-- The inverse collapse is an elementary embedding of the constructible
 model onto the union of the fixed hulls, represented by its exact graph. -/
 theorem Witness.hull_uncollapse : ∃ e : ConstructiblePoint X ≃ FixedHullPoint X history,
-    Elementary (domainMemClass X) (Subtype.val ∘ e) ∧
+    Elementary ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Subtype.val ∘ e) ∧
     ∀ p, HullCoreAt X history (e p).val.val p.val := by
   obtain ⟨f, reads, elementary⟩ := w.hull_core_preserves_formulas closed clock pairs onto states
   have identifies := w.identify_hull_core closed clock pairs onto states
@@ -40,7 +45,7 @@ theorem Witness.hull_uncollapse : ∃ e : ConstructiblePoint X ≃ FixedHullPoin
     have transfer := elementary φ (e ∘ params)
     have target : f ∘ (e ∘ params) = i ∘ params := funext fun j => atF (params j)
     rw [target] at transfer
-    exact (Turing.FirstOrder.MembershipFragment.Formula.eval_equiv i (domainMemClass X) (· ∈ ·) (fun _ _ => Iff.rfl)
+    exact (Turing.FirstOrder.MembershipFragment.Formula.eval_equiv i ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (· ∈ ·) (fun _ _ => Iff.rfl)
       φ params).trans transfer.symm
   · have edge := reads (e p)
     rw [atF p] at edge
@@ -64,7 +69,7 @@ theorem Witness.hull_uncollapse_iff {e : ConstructiblePoint X ≃ FixedHullPoint
     HullCoreAt X history p a.val ↔ p = (e a).val.val := by
   constructor
   · intro edge
-    have belongs := CollapseRecursion.LocalCollapseAt.source edge
+    have belongs := Collapse.LocalCollapseAt.source edge
     let q : FixedHullPoint X history := ⟨⟨p, belongs.constructible⟩, belongs⟩
     let b := e.symm q
     have lifted : e b = q := e.apply_symm_apply q
@@ -79,7 +84,7 @@ end Hull
 
 /-- Fixing a set pointwise also fixes every constructible subset of it. -/
 theorem fixes_subsets_of_fixed_set {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    {e : ConstructiblePoint X → ConstructiblePoint X} (elementary : Elementary (domainMemClass X) e)
+    {e : ConstructiblePoint X → ConstructiblePoint X} (elementary : Elementary ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) e)
     (B : ConstructiblePoint X) (fixed : e B = B) (each : ∀ p ∈ B, e p = p)
     (A : ConstructiblePoint X) (sub : A ⊆ B) : e A = A := by
   have mapped : e A ⊆ e B :=

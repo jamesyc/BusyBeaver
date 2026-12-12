@@ -9,7 +9,7 @@ public import Mathlib.ModelTheory.Syntax
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 
 /-- Function symbols of first-order Peano arithmetic: `0`, `S`, `+`, `*`. -/
 inductive ArithFunc : ℕ → Type

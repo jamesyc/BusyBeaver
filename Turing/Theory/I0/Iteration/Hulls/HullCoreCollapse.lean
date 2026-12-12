@@ -4,8 +4,14 @@ public import Turing.SetTheory.Collapse.LocalCollapses
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -13,7 +19,7 @@ open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.CollapseRecursion (MostowskiCollapse InternallyExtensional InternallyWellFounded LocalCollapseAt mostowski_collapse)
+open Turing.SetTheory.Collapse (MostowskiCollapse InternallyExtensional InternallyWellFounded LocalCollapseAt mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)
@@ -81,11 +87,11 @@ theorem Witness.hull_core_extensional {a b : V} (ha : FixedHullMember X history 
     let a : Point := ⟨p, hp.constructible⟩
     let b : Point := ⟨q, hq.constructible⟩
     let x : Point := ⟨z, class_mem hp.constructible hz⟩
-    have testRead (t : Point) : test.eval (domainMemClass X) (Fin.cases t ![a,b]) ↔ t.val ∈ p ∧ t.val ∉ q := by
+    have testRead (t : Point) : test.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases t ![a,b]) ↔ t.val ∈ p ∧ t.val ∉ q := by
       dsimp only [test]
       rw [Formula.eval_conjunction, Formula.eval_negation]
       rfl
-    have available : ∃ t : Point, test.eval (domainMemClass X) (Fin.cases t ![a,b]) :=
+    have available : ∃ t : Point, test.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases t ![a,b]) :=
       ⟨x, (testRead x).mpr ⟨hz, absent⟩⟩
     have members (i : Fin 2) : FixedHullMember X history (![a,b] i).val := by
       cases i using Fin.cases with
@@ -133,12 +139,12 @@ private theorem membership_wellFounded (A : V) : InternallyWellFounded A E := by
   exact SetTheory.foundation S
 
 theorem Witness.hull_core_at_unique {p : V} (hp : FixedHullMember X history p) : ∃! x, HullCoreAt X history p x :=
-  CollapseRecursion.local_collapse_at_unique (fun A _ => membership_wellFounded A)
+  Collapse.local_collapse_at_unique (fun A _ => membership_wellFounded A)
     (fun _ nodes => w.hull_core_local_collapse closed clock pairs onto states nodes) hp
 
 theorem Witness.hull_core_collapse_equiv : ∃ f : Subtype (FixedHullMember X history) ≃ Subtype (CollapsedHullCore X history),
     (∀ a, HullCoreAt X history a.val (f a).val) ∧ ∀ a b, a.val ∈ b.val ↔ (f a).val ∈ (f b).val :=
-  CollapseRecursion.class_collapse_equiv (fun A _ => membership_wellFounded A)
+  Collapse.class_collapse_equiv (fun A _ => membership_wellFounded A)
     (fun _ nodes => w.hull_core_local_collapse closed clock pairs onto states nodes)
 
 /-- The hull core collapse fixes the base carrier and all its elements. -/

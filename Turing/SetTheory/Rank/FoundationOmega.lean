@@ -4,6 +4,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 /-! The least nonzero limit ordinal is expressible by bounded quantifiers. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Rank
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

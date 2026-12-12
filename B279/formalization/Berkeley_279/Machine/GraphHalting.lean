@@ -31,7 +31,7 @@ def frame (s : State) (c : Configuration) : Prop :=
 private theorem reachesFrame {a b : Configuration} {s : State} (reach : PositiveReach a b)
     (endFrame : frame s b) : ReachesFrame (Packed.step mirrorMachine) frame a s := by
   obtain ⟨n, pos, runTo⟩ := reach
-  exact ⟨n, b, pos, (run_eq_advance _ _ _).symm.trans runTo, endFrame⟩
+  exact ⟨n, b, pos, runTo, endFrame⟩
 
 theorem decoderSound : DecoderSoundness accepts (Packed.step mirrorMachine) frame := by
   constructor
@@ -56,7 +56,7 @@ theorem decoderSound : DecoderSoundness accepts (Packed.step mirrorMachine) fram
   · intro s c represented checked
     obtain ⟨slack, rfl⟩ := represented
     have stopped := verifySite_sound checked.1 (CounterState.mk (addr s.pc) s.regs slack).values
-    simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance, CounterState.config] using stopped
+    simpa only [Turing.PartialRun.Halts, CounterState.config] using stopped
 
 variable (verifiedAt : ∀ i, i < count →
   verifySite (addr i) (decode (cmd i)) = true ∧ Valid (decode (cmd i)))
@@ -77,20 +77,20 @@ def startFrame : Configuration := (CounterState.mk (addr start.pc) start.regs 12
 
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 9000000 in
-theorem blank_to_start : run mirrorMachine 72604 blank = some startFrame := by
+theorem blank_to_start : Turing.PartialRun.advance (Turing.Machine.Packed.step mirrorMachine) blank 72604 = some startFrame := by
   replay_segment 2048
 
-theorem start_halting_iff : HaltsFrom mirrorMachine blank ↔ HaltsFrom mirrorMachine startFrame :=
-  halts_after_run blank_to_start
+theorem start_halting_iff : Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) startFrame :=
+  Turing.PartialRun.halts_iff_of_advance blank_to_start
 
 include verifiedAt in
 /-- The exact supplied 279-state table halts exactly when this concrete native
 register program does. The supplied site checks are the only premise here. -/
 theorem graph_blank_halting_iff_of :
-    HaltsFrom Berkeley_279.Machine.machine blank ↔ Terminates step start := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step Berkeley_279.Machine.machine) blank ↔ Terminates step start := by
   apply reflected_blank_halting_iff.symm.trans
   apply start_halting_iff.trans
-  simpa only [Terminates.iff_halts, HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
+  simpa only [Terminates.iff_halts, Turing.PartialRun.Halts] using
     (simulation verifiedAt).halts_iff (s := start) (c := startFrame) ⟨by decide, 126, rfl⟩
 
 end Berkeley_279.Native.Decoder

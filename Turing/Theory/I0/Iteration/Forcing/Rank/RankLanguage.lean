@@ -3,6 +3,8 @@ public import Turing.SetTheory.Forcing.Extension
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTables
 
 @[expose] public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

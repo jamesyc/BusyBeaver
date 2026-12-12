@@ -4,12 +4,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterFamily
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualRows
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V}
 variable (h : History cuts widths ranks height.val) (nonzero : (∅ : V) ∉ cuts)

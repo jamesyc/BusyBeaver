@@ -5,18 +5,29 @@ public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem definableSubsets mem_definableSubsets relativeConstructibleStage stage_in_class stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (OrdinalCover)
 
-open Turing.SetTheory.Classes (tupleUniverseDef)
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverseDef)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage definableSubsets mem_definableSubsets)
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -135,15 +146,15 @@ theorem class_tuple_universe_val {B : V} [(ConstructiblePoint B)↓[ℒₛₑₜ
 
 theorem class_formula_record_tuples_val (B : V) [(ConstructiblePoint B)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     (formulaRecordTuples (ConstructiblePoint B)).val = formulaRecordTuples V := by
-  simp only [formulaRecordTuples,class_tuple_universe_val,class_product_val,class_omega_val]
+  simp only [formulaRecordTuples,class_tuple_universe_val,class_product_val,(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
 
 theorem rank_carrier_presentation (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) {X : V} (carrier : X = cumulativeLevel (γ.succ : V))
-    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : CarrierPresentation (carrierPoint X) := by
-  let C := carrierPoint X
+    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : CarrierPresentation (basePoint X) := by
+  let C := basePoint X
   have small : (ω : ConstructiblePoint X) ⊆ C := by
-    apply (class_subset_iff _ _).mpr
-    rw [class_omega_val]
+    apply (TransitiveClass.subset_iff _ _).mpr
+    rw [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
     change (ω : V) ⊆ X
     rw [carrier]
     exact subset_trans naturals (Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ))
@@ -154,7 +165,7 @@ theorem rank_carrier_presentation (γ : Ordinal V) (closed : Turing.SetTheory.Ra
   have root : (⟨cumulativeLevel (γ.succ : V),by rw [← carrier]; exact base_in_class X⟩ : ConstructiblePoint X) = C :=
     Subtype.ext carrier.symm
   rw [root] at tf to'
-  refine ⟨⟨0,zero⟩,(class_subset_iff _ _).mpr ?_,⟨q,fn,onto⟩,tuple_chart_from_pairs zero small fn onto tf to',
+  refine ⟨⟨0,zero⟩,(TransitiveClass.subset_iff _ _).mpr ?_,⟨q,fn,onto⟩,tuple_chart_from_pairs zero small fn onto tf to',
     fun S populated => ?_⟩
   · rw [class_formula_record_tuples_val]
     exact carrier.symm ▸ rank_contains_formula_record_tuples γ closed naturals

@@ -39,8 +39,9 @@ def zrun (z : ZF171.Zipper) : Nat → Option ZF171.Zipper :=
   Turing.PartialRun.advance ZF171.Zipper.step z
 
 theorem zrun_projects (z : ZF171.Zipper) (k : Nat) :
-    (zrun z k).map ZF171.Zipper.project = execute table (ZF171.Zipper.project z) k :=
-  Turing.PartialRun.advance_map ZF171.Zipper.project ZF171.Zipper.step_project z k
+    (zrun z k).map ZF171.Zipper.project = execute table (ZF171.Zipper.project z) k := by
+  rw [execute_eq_advance]
+  exact Turing.PartialRun.advance_map ZF171.Zipper.project ZF171.Zipper.step_project z k
 
 def blankZipper : ZF171.Zipper := Turing.Machine.Binary.Zipper.blank 0
 

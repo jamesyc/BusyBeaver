@@ -9,6 +9,8 @@ open Turing.SetTheory.Axioms
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
@@ -24,7 +26,7 @@ def BaseAxiom (p : Formula) : Prop :=
   p = fixedExt ∨ p = fixedEmpty ∨ p = fixedPair ∨ p = fixedUnion ∨
   p = fixedPower ∨ p = choiceAxiom
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 
 theorem satisfies_choice (P : QuasiProjections S) (hM : M.Models preceding)
     (names : ∀ x, S.Named x)
@@ -74,7 +76,7 @@ theorem base_axioms (P : QuasiProjections S) (hM : M.Models preceding)
     exact ⟨q, fun z => ⟨(hq z).mp, (hq z).mpr⟩⟩
   · exact satisfies_choice P hM names pairs env
 
-structure NamedModel (M : Algebra A) (Point : Type) extends SetContextWithChoice M Point where
+structure NamedModel (M : Algebra A) (Point : Type v) extends SetContextWithChoice M Point where
   laws : M.Models preceding
   names : ∀ x, square.Named x
   projections : QuasiProjections square
@@ -82,7 +84,7 @@ structure NamedModel (M : Algebra A) (Point : Type) extends SetContextWithChoice
 
 instance : Coe (NamedModel M Point) (SetContextWithChoice M Point) := ⟨NamedModel.toSetContextWithChoice⟩
 
-theorem namedModel_of_separated {M : Algebra A} {Point : Type}
+theorem namedModel_of_separated {M : Algebra A} {Point : Type v}
     (S : SquareRepresentation M Point) (hM : M.Models preceding)
     (sep : ¬∀ x y, S.rel (M.constant .D) x y ↔ S.rel (M.constant .J) x y) :
     ∃ N : NamedModel M {p : Point // S.Named p}, N.square = S.namedSquare hM := by
@@ -93,16 +95,27 @@ theorem namedModel_of_separated {M : Algebra A} {Point : Type}
   have pairs := S.named_hull_pairs hM sep
   let context : SetContextWithChoice M {x : Point // S.Named x} := {
     square := square
-    inhabited := ⟨⟨x, hx⟩⟩
-    extensional := square.internal_extensional hM
-    emptySet := square.exists_empty hM ⟨x, hx⟩
-    pairs := pairs
-    powerSet := square.powerset hM names pairs
-    unionSet := square.union_set hM names pairs
+    operations := {
+      extensional := square.internal_extensional hM
+      emptySet := square.exists_empty hM ⟨x, hx⟩
+      pairs := pairs
+      powerSet := square.powerset hM names pairs
+      unionSet := square.union_set hM names pairs
+    }
     subsetRel := square.subset_iff hM
     choiceSet := choice_function projections hM names pairs
-    separates := square.separation projections hM names
-    replaces := definable_image projections hM names
+    schemas := {
+      separation := by
+        rintro r ⟨params, formula, scope, meaning⟩ source anchor
+        obtain ⟨result, specification⟩ := square.separation projections hM names params formula scope source anchor
+        exact ⟨result, fun z => (specification z).trans (and_congr_right fun _ => meaning z anchor)⟩
+      replacement := by
+        rintro r ⟨params, formula, scope, meaning⟩ functional source
+        obtain ⟨result, specification⟩ := definable_image projections hM names params formula scope
+          (fun a b c hb hc => functional a b c ((meaning a b).mp hb) ((meaning a c).mp hc)) source
+        exact ⟨result, fun z => (specification z).trans
+          (exists_congr fun a => and_congr_right fun _ => meaning a z)⟩
+    }
   }
   exact ⟨⟨context, hM, names, projections, ⟨⟨x, hx⟩, ⟨y, hy⟩, move,
     fun same => ne (congrArg Subtype.val same)⟩⟩,rfl⟩

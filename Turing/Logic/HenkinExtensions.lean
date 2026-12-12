@@ -13,7 +13,7 @@ open Turing.Logic.FirstOrder
 namespace Turing.Logic.Membership
 
 private theorem lower_expand (p : Formula) (n : Nat) :
-    (Expanded.Formula.membership (V := Nat) p).lower id n = p := by
+    (Expanded.Formula.membership (Name := Nat) p).lower id n = p := by
   induction p generalizing n <;>
     simp [Expanded.Formula.membership,Expanded.Formula.lower,Expanded.Argument.lower, *]
 
@@ -21,10 +21,13 @@ def formulaListing : Expanded.Listing Formula where
   get i := ((Expanded.Listing.formulas ⟨id,fun x => ⟨x,rfl⟩⟩).get i).lower id 0
   contains p := by
     obtain ⟨i,hi⟩ :=
-      (Expanded.Listing.formulas ⟨id,fun x => ⟨x,rfl⟩⟩).contains (Expanded.Formula.membership (V := Nat) p)
+      (Expanded.Listing.formulas ⟨id,fun x => ⟨x,rfl⟩⟩).contains
+        (Expanded.Formula.membership (Name := Nat) p)
     exact ⟨i,by simp only [hi,lower_expand]⟩
 
 namespace Theory
+
+open Turing.Logic.AxiomSet (adjoin)
 
 variable {T U : Theory}
 
@@ -44,25 +47,25 @@ noncomputable def deciding (B : BoundedExtension T) (p : Formula) : BoundedExten
   let m := max B.bound n
   have inBound (q : Formula) (hq : B.theory q) : Bound q m := bound_weaken (B.bounded q hq) (by omega)
   have pBound : Bound p m := bound_weaken hn (by omega)
-  exact if h : (B.theory.add p).Consistent then
-    ⟨B.theory.add p,fun q hq => Or.inr (B.original q hq),h,m,add_bounded inBound pBound⟩
+  exact if h : Consistent (adjoin B.theory p) then
+    ⟨adjoin B.theory p,fun q hq => Or.inl (B.original q hq),h,m,adjoin_bounded inBound pBound⟩
   else
-    ⟨B.theory.add (Neg p),fun q hq => Or.inr (B.original q hq),
-      (either_extension B.consistent p).resolve_left h,m,add_bounded inBound ⟨pBound,trivial⟩⟩
+    ⟨adjoin B.theory (Neg p),fun q hq => Or.inl (B.original q hq),
+      (either_extension B.consistent p).resolve_left h,m,adjoin_bounded inBound ⟨pBound,trivial⟩⟩
 
 theorem deciding_extends (B : BoundedExtension T) (p q : Formula) (hq : B.theory q) :
     (B.deciding p).theory q := by
   classical
   simp only [deciding]
-  split <;> exact Or.inr hq
+  split <;> exact Or.inl hq
 
 theorem deciding_decides (B : BoundedExtension T) (p : Formula) :
     (B.deciding p).theory p ∨ (B.deciding p).theory (Neg p) := by
   classical
   simp only [deciding]
   split
-  · exact Or.inl (Or.inl rfl)
-  · exact Or.inr (Or.inl rfl)
+  · exact Or.inl (Or.inr rfl)
+  · exact Or.inr (Or.inr rfl)
 
 noncomputable def withWitness (B : BoundedExtension T) (a : Formula) : BoundedExtension T := by
   classical
@@ -72,9 +75,9 @@ noncomputable def withWitness (B : BoundedExtension T) (a : Formula) : BoundedEx
   have inBound (q : Formula) (hq : B.theory q) : Bound q n := bound_weaken (B.bounded q hq) (by omega)
   have aBound : Bound a (n+1) := bound_weaken hm (by omega)
   exact if h : B.theory.Derives (.ex a) then
-    ⟨B.theory.add (subst n a),fun q hq => Or.inr (B.original q hq),
+    ⟨adjoin B.theory (subst n a),fun q hq => Or.inl (B.original q hq),
       witness_consistent B.consistent inBound aBound h,n+1,
-      add_bounded (fun q hq => bound_weaken (inBound q hq) (by omega))
+      adjoin_bounded (fun q hq => bound_weaken (inBound q hq) (by omega))
         (rename_bounded a aBound (substMap n) fun i hi => by cases i <;> simp [substMap] <;> omega)⟩
   else B
 
@@ -83,14 +86,14 @@ theorem withWitness_extends (B : BoundedExtension T) (a q : Formula) (hq : B.the
   classical
   simp only [withWitness]
   split
-  · exact Or.inr hq
+  · exact Or.inl hq
   · exact hq
 
 theorem withWitness_has (B : BoundedExtension T) (a : Formula) (h : B.theory.Derives (.ex a)) :
     ∃ i, (B.withWitness a).theory (subst i a) := by
   classical
   simp only [withWitness,dite_eq_left h]
-  exact ⟨_,Or.inl rfl⟩
+  exact ⟨_,Or.inr rfl⟩
 
 noncomputable def step (B : BoundedExtension T) (p : Formula) : BoundedExtension T :=
   let next := B.deciding p

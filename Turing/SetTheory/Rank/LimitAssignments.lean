@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : NamedModel M V}
 
 theorem CriticalRun.common_stage {w heights stages : V} (run : N.CriticalRun w heights stages)
     (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) {i j a b : V}
@@ -43,10 +43,10 @@ theorem CriticalRun.bound_assignment {w heights stages limit : V}
   · intro arity hArity smaller env typed
     let trimmed := N.restrictGraph env arity
     have restriction := N.restricts_canonical env arity
-    have sub : N.Subset arity (N.succ arity) := fun x hx => (N.mem_succ _ _).mpr (Or.inl hx)
+    have sub : Turing.SetTheory.Membership.Subset N.mem arity (N.succ arity) := fun x hx => (N.mem_succ _ _).mpr (Or.inl hx)
     have reduced : Internal.FunctionInto N.mem trimmed arity limit :=
-      ⟨N.restricts_function typed.1 sub restriction, fun x hx y hy =>
-        typed.2 x (sub x hx) y ((N.restricts_value restriction).mp hy).2⟩
+      ⟨Turing.SetTheory.Membership.Restricts.function typed.1 sub restriction, fun x hx y hy =>
+        typed.2 x (sub x hx) y ((Turing.SetTheory.Membership.Restricts.value restriction).mp hy).2⟩
     obtain ⟨i,s,stage,context⟩ := smaller trimmed reduced
     have arityHere : N.mem arity (N.succ arity) := (N.mem_succ _ _).mpr (Or.inr rfl)
     obtain ⟨x, atX, unique⟩ := typed.1.1 arity arityHere
@@ -54,7 +54,7 @@ theorem CriticalRun.bound_assignment {w heights stages limit : V}
     obtain ⟨k,u,above,hu,hu'⟩ := run.common_stage omega stage tStage
     refine ⟨k,u,above,typed.1,fun index domain value edge => ?_⟩
     rcases (N.mem_succ _ _).mp domain with earlier | eq
-    · exact hu.1 value (context.2 index earlier value ((N.restricts_value restriction).mpr ⟨earlier,edge⟩))
+    · exact hu.1 value (context.2 index earlier value ((Turing.SetTheory.Membership.Restricts.value restriction).mpr ⟨earlier,edge⟩))
     · subst index
       exact (unique value edge).symm ▸ hu'.1 x xt
 

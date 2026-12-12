@@ -21,6 +21,10 @@ def Store.set {V : Type u} {Reg : Type v} [DecidableEq Reg] (s : Store V Reg) (r
 
 namespace Store
 
+/-- Restrict a store along a caller-selected placement of register names. -/
+def project {V : Type u} {R : Type v} {S : Type w}
+    (allocate : R → S) (registers : Store V S) : Store V R := registers ∘ allocate
+
 theorem set_set {V : Type u} {Reg : Type v} [DecidableEq Reg] (s : Store V Reg) (r : Reg) (a b : V) : (s.set r a).set r b = s.set r b := by
   funext i
   by_cases h : i = r <;> simp [set, h]

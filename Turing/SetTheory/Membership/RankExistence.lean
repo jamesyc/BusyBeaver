@@ -54,17 +54,17 @@ private theorem entry_pure (ambient : V) :
 /-- Adjoin a single element using Pairing and Union. -/
 private theorem insert_exists (ops : Operations E) (set value : V) :
     ∃ out, ∀ x, E x out ↔ E x set ∨ x = value := by
-  let singleton := ops.pair value value
-  let bothSets := ops.pair set singleton
-  refine ⟨ops.union bothSets, fun x => (ops.mem_union bothSets x).trans ?_⟩
-  simp only [bothSets, singleton, ops.mem_pair]
+  let singleton := ops.pairs.pair value value
+  let bothSets := ops.pairs.pair set singleton
+  refine ⟨ops.unionSet.union bothSets, fun x => (ops.unionSet.mem_union bothSets x).trans ?_⟩
+  simp only [bothSets, singleton, ops.pairs.mem_pair]
   constructor
   · rintro ⟨s, rfl | rfl, hx⟩
     · exact Or.inl hx
-    · exact Or.inr (((ops.mem_pair value value x).mp hx).elim id id)
+    · exact Or.inr (((ops.pairs.mem_pair value value x).mp hx).elim id id)
   · rintro (hx | rfl)
     · exact ⟨set, Or.inl rfl, hx⟩
-    · exact ⟨ops.pair x x, Or.inr rfl, (ops.mem_pair x x x).mpr (Or.inl rfl)⟩
+    · exact ⟨ops.pairs.pair x x, Or.inr rfl, (ops.pairs.mem_pair x x x).mpr (Or.inl rfl)⟩
 
 private theorem collect (ops : Operations E) (schemas : Schemas E (PureBinary E))
     {ambient dom : V} (trans : Internal.Transitive E ambient) (least : HasMinima E ambient)

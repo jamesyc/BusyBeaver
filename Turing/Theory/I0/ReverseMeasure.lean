@@ -5,7 +5,11 @@ public import Turing.Theory.I0.ReverseRank
 /-! The measure on constructible subsets derived from a coded rank map. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel)
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
 
 namespace Turing.Theory.I0
 
@@ -129,7 +133,7 @@ theorem rank_derived_ultrafilter (γ : Ordinal V) {g seed : V}
     let c : ConstructiblePoint X := ⟨X, base_in_class X⟩
     let p : ConstructiblePoint X := ⟨a, ka⟩
     have diffKnown : RelativeConstructible X (X \ a) :=
-      class_sdiff_val c p ▸ (c \ p).property
+      TransitiveClass.sdiff_val c p ▸ (c \ p).property
     refine .inr ⟨X \ a, (read _ diffSub diffKnown).mpr
       ((mapped S).mpr ⟨carrier, fun hit => yes ((read a sa ka).mpr hit)⟩), ?_⟩
     intro x hx

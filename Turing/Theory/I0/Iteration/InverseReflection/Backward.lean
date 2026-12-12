@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankPowers
 public import Turing.Theory.I0.Iteration.InverseReflection.Capture
 public import Turing.Theory.I0.Iteration.InverseReflection.Sequence
@@ -6,12 +7,16 @@ public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair codedElementary_defines)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

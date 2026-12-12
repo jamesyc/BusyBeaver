@@ -4,13 +4,21 @@ public import Turing.Theory.I0.Iteration.Limit.TraceCorrespondence
 
 public section
 
+open Turing.SetTheory.Classes (class_mem relativeConstructibleStage stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun a b : V => a ∈ b)
@@ -47,10 +55,10 @@ theorem Witness.inner_bad_point_iff {height κ W X U graph history square p : V}
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
     (c : ConstructiblePoint X) (root : TraceCorresponds X history graph c.val p) :
     letI := class_zf X
-    InnerBadPoint (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c ↔ AmbientBadPoint X history p := by
+    InnerBadPoint (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c ↔ AmbientBadPoint X history p := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seed : Point := ⟨graph,w.proper⟩
   let Rep := TraceCorresponds X history graph
   let R (a b : V) := ∃ q r, Rep a q ∧ Rep b r ∧ AmbientCompare E X history q r

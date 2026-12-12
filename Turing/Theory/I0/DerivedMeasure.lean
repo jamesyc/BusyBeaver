@@ -4,6 +4,10 @@ public import Turing.Theory.I0.Seed
 /-! The ultrafilter derived from a seed in the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -59,11 +63,11 @@ theorem Witness.derived_ultrafilter {height κ lower X U graph : V} (w : Witness
     constructor
     · intro h
       obtain ⟨sub, _, b, edge, contains⟩ := (entry a.val).mp h
-      refine ⟨(class_subset_iff a C).mpr sub, ?_⟩
+      refine ⟨(TransitiveClass.subset_iff a C).mpr sub, ?_⟩
       change seed ∈ (w.classMap a).val
       rwa [w.classMap_value a edge]
     · rintro ⟨sub, found⟩
-      exact (entry a.val).mpr ⟨(class_subset_iff a C).mp sub, a.property, (j a).val, w.classMap_at a, found⟩
+      exact (entry a.val).mpr ⟨(TransitiveClass.subset_iff a C).mp sub, a.property, (j a).val, w.classMap_at a, found⟩
   have preservesSubset (a b : W) (sub : a ⊆ b) : j a ⊆ j b := by
     have p : isSubsetOf.Evalb ![a, b] := by simpa [isSubsetOf, subset_def] using sub
     have law := (w.classMap_elementary isSubsetOf ![a,b]).mp p
@@ -79,7 +83,7 @@ theorem Witness.derived_ultrafilter {height κ lower X U graph : V} (w : Witness
     obtain ⟨sub, known, _⟩ := (entry _).mp ha
     let p : W := ⟨a, known⟩
     refine ⟨sub, known, fun zero => ?_⟩
-    have eq : p = (∅ : W) := Subtype.ext (zero.trans class_empty_val.symm)
+    have eq : p = (∅ : W) := Subtype.ext (zero.trans TransitiveClass.empty_val.symm)
     have found := ((transfers p).mp ha).2
     rw [eq, empty] at found
     exact not_mem_empty found
@@ -92,22 +96,22 @@ theorem Witness.derived_ultrafilter {height κ lower X U graph : V} (w : Witness
     refine ⟨(p ∩ q).val, (transfers (p ∩ q)).mpr ⟨fun x hx => pSub x (mem_inter_iff.mp hx).1, ?_⟩, ?_, ?_⟩
     · rw [inter]
       exact mem_inter_iff.mpr ⟨pSeed, qSeed⟩
-    · rw [class_inter_val]
+    · rw [TransitiveClass.inter_val]
       exact fun x hx => (mem_inter_iff.mp hx).1
-    · rw [class_inter_val]
+    · rw [TransitiveClass.inter_val]
       exact fun x hx => (mem_inter_iff.mp hx).2
   · intro a ha b included confined known
     let p : W := ⟨a, ((entry a).mp ha).2.1⟩
     let q : W := ⟨b, known⟩
-    have sub : p ⊆ q := (class_subset_iff p q).mpr included
-    exact (transfers q).mpr ⟨(class_subset_iff q C).mpr confined,
+    have sub : p ⊆ q := (TransitiveClass.subset_iff p q).mpr included
+    exact (transfers q).mpr ⟨(TransitiveClass.subset_iff q C).mpr confined,
       preservesSubset p q sub S ((transfers p).mp ha).2⟩
   · intro a confined known
     let p : W := ⟨a, known⟩
     by_cases measured : a ∈ μ
     · exact .inl measured
     · have misses : S ∉ j p :=
-        fun h => measured ((transfers p).mpr ⟨(class_subset_iff p C).mpr confined, h⟩)
+        fun h => measured ((transfers p).mpr ⟨(TransitiveClass.subset_iff p C).mpr confined, h⟩)
       have diff : j (C \ p) = C \ j p := by
         have law := w.classMap_definable_function sdiff.defined (![C,p] : Fin 2 → W)
         simpa [j, Function.comp_def, Matrix.comp_vecCons', Matrix.vec_single_eq_const, fix] using law
@@ -116,7 +120,7 @@ theorem Witness.derived_ultrafilter {height κ lower X U graph : V} (w : Witness
       · rw [diff]
         exact mem_sdiff_iff.mpr ⟨inside, misses⟩
       · intro x hx
-        rw [class_sdiff_val, mem_sdiff_iff]
+        rw [TransitiveClass.sdiff_val, mem_sdiff_iff]
         exact and_iff_right hx
 
 end Turing.Theory.I0

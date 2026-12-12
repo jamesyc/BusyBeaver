@@ -4,8 +4,8 @@ public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
 /-! Syntax for transitive closure via finite union iteration. The blueprint and
 formula are adapted from `Vendor/Foundation/FirstOrder/SetTheory/TransitiveClosure.lean`
 (`itersUnionBlueprint` and `transClosure.dfn`), under Apache License 2.0; see
-`Vendor/FOUNDATION_LICENSE`. `TransitiveClosureSemantics` checks the formula's identity
-against the pinned Foundation construction. -/
+`Vendor/FOUNDATION_LICENSE`. The relative-constructible stage semantics checks
+the formula's definitional identity against the pinned Foundation construction. -/
 @[expose] public section
 
 namespace Turing.SetTheory.Recursion

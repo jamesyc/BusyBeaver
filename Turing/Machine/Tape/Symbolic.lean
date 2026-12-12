@@ -30,7 +30,7 @@ def WordConfig.decode (c : WordConfig) (v : Nat → Nat) : Configuration :=
   facing c.q c.right (pack v c.rear) (pack v c.front)
 
 def Realizes (machine : Machine format) (a b : WordConfig) : Prop :=
-  ∀ v, ∃ n, run machine n (a.decode v) = some (b.decode v)
+  ∀ v, ∃ n, Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (a.decode v) n = some (b.decode v)
 
 theorem Realizes.refl {machine : Machine format} (a : WordConfig) : Realizes machine a a := fun _ => ⟨0, rfl⟩
 
@@ -39,7 +39,7 @@ theorem Realizes.trans {machine : Machine format} {a b c : WordConfig} (h : Real
   intro v
   obtain ⟨n, hn⟩ := h v
   obtain ⟨m, hm⟩ := k v
-  exact ⟨n+m, join_run hn hm⟩
+  exact ⟨n+m, Turing.PartialRun.advance_join hn hm⟩
 
 /-- Pull the first available fixed mark past a string of symbolic unary blocks. -/
 def takeOne : List Atom → Option (List Atom)

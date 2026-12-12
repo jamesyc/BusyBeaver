@@ -28,6 +28,6 @@ def offsetMachine : Turing.Machine.Offset.Table := ⟨machine⟩
 
 def offsetBlank : Turing.Machine.Offset.Config := Turing.Machine.Offset.blank 0
 
-def offsetBlankHalts : Prop := Turing.Machine.Offset.Halts offsetMachine offsetBlank
+def offsetBlankHalts : Prop := Turing.PartialRun.Halts (Turing.Machine.Offset.step offsetMachine) offsetBlank
 
 end I0_387

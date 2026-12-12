@@ -4,6 +4,8 @@ public import Turing.SetTheory.Square.SquareDefinability
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
@@ -11,7 +13,7 @@ open Turing.Calculus.RelationEquations
 open Turing.Logic.Membership (pushValue)
 open RelationFormula
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 
 def agreesAt (values : List Point) (offset : Nat) (env : Nat → Point) : Prop :=
   ∀ i, (hi : i < values.length) → env (offset + i) = values[i]
@@ -58,10 +60,10 @@ theorem named_parameters (P : QuasiProjections S) (names : ∀ p, S.Named p)
         exact ⟨value, env offset, rfl, eq, rfl⟩
     exact (S.meet _ _ _ _).trans ((and_congr hHead (hTail code env enc)).trans agreesAt_cons.symm)
 
-def parameterEnv {Point : Type} (params : List Point) (x y : Point) : Nat → Point :=
+def parameterEnv {Point : Type v} (params : List Point) (x y : Point) : Nat → Point :=
   pushValue (pushValue (fun i => params[i]?.getD x) y) x
 
-theorem parameterEnv_agrees {Point : Type} (params : List Point) (x y : Point) :
+theorem parameterEnv_agrees {Point : Type v} (params : List Point) (x y : Point) :
     agreesAt params 2 (parameterEnv params x y) := by
   intro i hi
   rw [show 2 + i = i + 1 + 1 by omega]
@@ -69,7 +71,7 @@ theorem parameterEnv_agrees {Point : Type} (params : List Point) (x y : Point) :
   rw [List.getElem?_eq_getElem hi]
   rfl
 
-theorem parameterEnv_unique {Point : Type} (params : List Point) (x y : Point) (env : Nat → Point)
+theorem parameterEnv_unique {Point : Type v} (params : List Point) (x y : Point) (env : Nat → Point)
     (head : env 0 = x) (second : env 1 = y) (variables : agreesAt params 2 env) :
     ∀ i, i < params.length + 2 → env i = parameterEnv params x y i := by
   intro i hi

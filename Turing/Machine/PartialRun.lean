@@ -10,33 +10,33 @@ namespace Turing.PartialRun
 
 variable {α : Type u} {β : Type v}
 
-/-- Apply the transition (n) times, returning `none` after the first undefined step. -/
-def advance (next : α → Option α) (start : α) : Nat → Option α :=
-  Nat.rec (some start) (fun _ previous => previous.bind next)
+/-- Apply exactly `n` transitions, returning `none` immediately if a transition
+is undefined. The remaining fuel is never traversed after the run stops. -/
+def advance (next : α → Option α) : α → Nat → Option α
+  | start, 0 => some start
+  | start, n + 1 => (next start).bind (fun state => advance next state n)
 
 @[simp] theorem advance_zero (next : α → Option α) (start : α) :
     advance next start 0 = some start := rfl
 
-@[simp] theorem advance_succ (next : α → Option α) (start : α) (n : Nat) :
-    advance next start (n + 1) = (advance next start n).bind next := rfl
-
 theorem advance_succ_left (next : α → Option α) (start : α) (n : Nat) :
-    advance next start (n + 1) = (next start).bind (fun s => advance next s n) := by
-  induction n with
-  | zero => change next start = (next start).bind some; simp
+    advance next start (n + 1) = (next start).bind (fun s => advance next s n) := rfl
+
+@[simp] theorem advance_succ (next : α → Option α) (start : α) (n : Nat) :
+    advance next start (n + 1) = (advance next start n).bind next := by
+  induction n generalizing start with
+  | zero => simp [advance]
   | succ n ih =>
-    change (advance next start (n + 1)).bind next = _
-    rw [ih, Option.bind_assoc]
-    rfl
+    rw [advance_succ_left, advance_succ_left, Option.bind_assoc]
+    exact congrArg ((next start).bind) (funext fun state => ih state)
 
 theorem advance_append (next : α → Option α) (start : α) (m n : Nat) :
     advance next start (m + n) = (advance next start m).bind (fun s => advance next s n) := by
   induction n with
   | zero => change advance next start m = (advance next start m).bind some; simp
   | succ n ih =>
-    change (advance next start (m + n)).bind next = _
-    rw [ih, Option.bind_assoc]
-    rfl
+    rw [Nat.add_succ, advance_succ, ih, Option.bind_assoc]
+    exact congrArg ((advance next start m).bind) (funext fun state => (advance_succ next state n).symm)
 
 theorem advance_join {next : α → Option α} {start middle finish : α} {m n : Nat}
     (first : advance next start m = some middle) (second : advance next middle n = some finish) :
@@ -51,7 +51,7 @@ theorem none_iff (next : α → Option α) (start : α) (n : Nat) :
   induction n with
   | zero => change some start = none ↔ _; simp
   | succ n ih =>
-    change (advance next start n).bind next = none ↔ _
+    rw [advance_succ]
     constructor
     · intro h
       cases e : advance next start n with
@@ -86,16 +86,39 @@ theorem advance_map {next : α → Option α} {step : β → Option β} (project
   induction n with
   | zero => rfl
   | succ n ih =>
-    change ((advance next start n).bind next).map project =
-      (advance step (project start) n).bind step
+    rw [advance_succ, advance_succ]
     rw [← ih]
     cases e : advance next start n with
     | none => rfl
     | some s => exact commutes s
 
+/-- A map preserving successful transitions preserves every successful finite run.
+The target may continue at states where the source has no transition. -/
+theorem advance_preserves {next : α → Option α} {step : β → Option β}
+    (project : α → β)
+    (preserves : ∀ {s t}, next s = some t → step (project s) = some (project t))
+    {start finish : α} {n : Nat} (ran : advance next start n = some finish) :
+    advance step (project start) n = some (project finish) := by
+  induction n generalizing start with
+  | zero => exact congrArg (Option.map project) ran
+  | succ n ih =>
+    rw [advance_succ_left] at ran ⊢
+    obtain ⟨middle, first, rest⟩ := Option.bind_eq_some_iff.mp ran
+    rw [preserves first]
+    exact ih rest
+
 /-- Stop after a finite number of successful transitions. -/
 def Halts (next : α → Option α) (start : α) : Prop :=
   ∃ n finish, advance next start n = some finish ∧ next finish = none
+
+/-- Removing a successful prefix preserves and reflects eventual halting. -/
+theorem halts_iff_of_advance {next : α → Option α} {start middle : α} {n : Nat}
+    (front : advance next start n = some middle) : Halts next start ↔ Halts next middle := by
+  constructor
+  · rintro ⟨total, finish, ran, stop⟩
+    exact ⟨total - n, finish, (remaining_of_halted_run front ran stop).2, stop⟩
+  · rintro ⟨rest, finish, ran, stop⟩
+    exact ⟨n + rest, finish, advance_join front ran, stop⟩
 
 /-- A run halts precisely when some finite execution has no resulting state. -/
 theorem halts_iff_exists_none {next : α → Option α} {start : α} :

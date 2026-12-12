@@ -4,8 +4,13 @@ public import Turing.Theory.I0.Iteration.Hulls.HullLiftRange
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -57,7 +62,7 @@ theorem Witness.hull_uncollapse_commutes {height κ W X U graph history square n
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n))
     (hn : n ∈ (ω : V)) (j : Witness height crit W X (kpair.π₁ (znth history n)) (kpair.π₂ (znth history n)))
     [classModel : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    {e : ConstructiblePoint X ≃ FixedHullPoint X history} (elementary : Elementary (domainMemClass X) (Subtype.val ∘ e))
+    {e : ConstructiblePoint X ≃ FixedHullPoint X history} (elementary : Elementary ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Subtype.val ∘ e))
     (reads : ∀ p, HullCoreAt X history (e p).val.val p.val) (p : ConstructiblePoint X) :
     (e (j.classMap p)).val = j.classMap (e p).val := by
   let Point := ConstructiblePoint X
@@ -90,7 +95,7 @@ theorem Witness.hull_uncollapse_commutes {height κ W X U graph history square n
   have point (a : Point) : good a.val ↔ f a = a := by
     constructor
     · rintro ⟨y, liftAt, atA⟩
-      have known := (CollapseRecursion.LocalCollapseAt.source atA).constructible
+      have known := (Collapse.LocalCollapseAt.source atA).constructible
       let b : Point := ⟨y, known⟩
       have same : lift a = b := (liftReads a b).mp liftAt
       have inv : b.val = (e a).val.val := (w.hull_uncollapse_iff closed clock pairs onto states reads a y).mp atA

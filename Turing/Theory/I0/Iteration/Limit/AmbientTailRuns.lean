@@ -4,11 +4,17 @@ public import Turing.Theory.I0.Iteration.Hulls.TailRuns
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -48,7 +54,7 @@ theorem Witness.tail_run_at {c p : V} (hc : c ∈ (ω : V)) (starts : start ⊆ 
       obtain ⟨y, _, entry⟩ := exists_of_mem_function r.1 (znth trace n) (run.value_mem hn)
       letI := IsFunction.of_mem r.1
       have mapped := (r.map_iff (run.value_mem hn)).mpr entry
-      have value := (run.after n hn (subset_trans starts le)).trans (Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry)
+      have value := (run.after n hn (subset_trans starts le)).trans (Turing.SetTheory.Graphs.value_of_entry entry)
       have atNext := w.ambient_limit_map_coherent closed clock pairs onto states hn
         (class_mem known (run.value_mem hn)) mapped (earlier le)
       change AmbientLimitAt X history (⟨SetTheory.succ n, znth trace (SetTheory.succ n)⟩ₖ : V) p

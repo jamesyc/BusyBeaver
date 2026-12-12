@@ -9,7 +9,7 @@ the empty set to one of two images marks its coordinate. -/
 namespace Turing.SetTheory.Classes.FiniteGame.OrdinalShift
 open Tagged
 
-variable {A : Type} {E : Relation A}
+variable {A : Type u} {E : Relation A}
 
 def Empty (E : Relation A) (x : A) := ∀ t, ¬ E t x
 def Trans (E : Relation A) (x : A) := ∀ u, E u x → ∀ t, E t u → E t x
@@ -250,7 +250,7 @@ theorem small_induction {p : A → Prop} (reg : Regular E)
 /-- Finite levels have an abstract index F so this interface also applies to
 the naturals *of the model*. Every bounded *definable* subset is collected.
 The separate transitivity condition concerns the finite levels V_n. -/
-structure Layers (E : Relation A) (F I : Type) where
+structure Layers (E : Relation A) (F : Type v) (I : Type w) where
   finite : F → A → Prop
   infinite : I → A → Prop
   first : F
@@ -269,7 +269,7 @@ structure Layers (E : Relation A) (F I : Type) where
   collectEarlier : ∀ j, earlier j top → ∀ p : A → Prop, Definable E p →
     (∀ t, p t → infinite j t) → Collects E p
 
-variable {F I : Type} (H : Layers E F I)
+variable {F : Type v} {I : Type w} (H : Layers E F I)
 
 include H in
 private theorem separate (x : A) {p : A → Prop} (defp : Definable E p) :

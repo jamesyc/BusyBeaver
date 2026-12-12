@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 open Turing.Logic.FirstOrder.Expanded (Argument Fragment)
-variable {A V : Type} {M : Algebra A} {N : SetContextWithChoice M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SetContextWithChoice M V}
 
 namespace OrderForcingLanguage
 
@@ -54,19 +54,19 @@ theorem coverTest_scope {d : Nat} {p x : Argument V} (hp : p.bound d) (hx : x.bo
     split <;> assumption
 
 abbrev ground : Expanded.Formula V → (Nat → V) → Prop :=
-  Expanded.eval N.mem (fun _ _ => False)
+  Expanded.eval N.mem (fun _ _ => False) id
 
 theorem strengthen_eval (q p : Argument V) (s : Nat → V) :
-    ground (N := N) (L.strengthen q p) s ↔ N.Refines (q.value s) (p.value s) :=
-  (Expanded.eval_substitute _ _ _ _ _).trans (L.refines_eval _)
+    ground (N := N) (L.strengthen q p) s ↔ N.Refines (q.value id s) (p.value id s) :=
+  (Expanded.eval_substitute _ _ id _ _ _).trans (L.refines_eval _)
 
 theorem orderTest_eval (p x y : Argument V) (s : Nat → V) :
-    ground (N := N) (L.orderTest p x y) s ↔ N.OrderEdge (p.value s) (x.value s) (y.value s) :=
-  (Expanded.eval_substitute _ _ _ _ _).trans (L.edge_eval _)
+    ground (N := N) (L.orderTest p x y) s ↔ N.OrderEdge (p.value id s) (x.value id s) (y.value id s) :=
+  (Expanded.eval_substitute _ _ id _ _ _).trans (L.edge_eval _)
 
 theorem coverTest_eval (p x : Argument V) (s : Nat → V) :
-    ground (N := N) (L.coverTest p x) s ↔ N.Covers (p.value s) (x.value s) :=
-  (Expanded.eval_substitute _ _ _ _ _).trans (L.covers_eval _)
+    ground (N := N) (L.coverTest p x) s ↔ N.Covers (p.value id s) (x.value id s) :=
+  (Expanded.eval_substitute _ _ id _ _ _).trans (L.covers_eval _)
 
 def negSlots : Nat → Nat
   | 0 => 0
@@ -153,7 +153,7 @@ theorem translation_eval (formula : Fragment V) (p : V) (env : Nat → V) :
     apply forall_congr'
     intro q
     refine imp_congr (L.strengthen_eval _ _ _) (not_congr ?_)
-    exact (Expanded.eval_rename _ _ _ _ _).trans (by rw [negEnv]; exact ih q env)
+    exact (Expanded.eval_rename _ _ id _ _ _).trans (by rw [negEnv]; exact ih q env)
   | ex a ih =>
     change (∀ q, ground (N := N) (L.strengthen (.variable 0) (.variable 1)) (pushValue (pushValue env p) q) →
       ∃ r, ground (N := N) (L.strengthen (.variable 0) (.variable 1)) (pushValue (pushValue (pushValue env p) q) r) ∧
@@ -167,7 +167,7 @@ theorem translation_eval (formula : Fragment V) (p : V) (env : Nat → V) :
     refine and_congr (L.strengthen_eval _ _ _) ?_
     apply exists_congr
     intro x
-    exact (Expanded.eval_rename _ _ _ _ _).trans (by rw [exEnv]; exact ih r (pushValue env x))
+    exact (Expanded.eval_rename _ _ id _ _ _).trans (by rw [exEnv]; exact ih r (pushValue env x))
 
 end OrderForcingLanguage
 
@@ -181,7 +181,7 @@ noncomputable abbrev underlying :=
 theorem formula_from_definition {n : Nat} {predicate : (Nat → V) → Prop}
     (defn : (underlying h inhabited).square.Definable n predicate) :
     ∃ f : Expanded.Formula V, Expanded.Bound f n ∧
-      ∀ env, Expanded.eval E (fun _ _ => False) f env ↔ predicate env := by
+      ∀ env, Expanded.eval E (fun _ _ => False) id f env ↔ predicate env := by
   obtain ⟨p, scope, meaning⟩ := defn
   exact ⟨Expanded.ClassRelation.compile p, Expanded.ClassRelation.compile_scope p scope,
     fun env => (Expanded.ClassRelation.compile_eval p env).trans (meaning env)⟩

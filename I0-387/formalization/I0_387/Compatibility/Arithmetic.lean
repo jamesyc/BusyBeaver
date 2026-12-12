@@ -35,7 +35,7 @@ theorem published_bound (p : Turing.Logic.FirstOrder.SigmaFormula) (n : Nat) :
   | forallLt t _ hp => exact and_congr (term_bound t n) (hp (n+1))
 
 private theorem term_nat (t : Turing.Logic.FirstOrder.ArithTerm) (s : Nat → Nat) :
-    (publishedTerm t).natValue s = t.natValue s := by
+    (publishedTerm t).natValue s = t.value s := by
   induction t with
   | zero | one | var => rfl
   | add _ _ ha hb => exact congrArg₂ (· + ·) ha hb
@@ -47,25 +47,25 @@ private theorem push_eq {V : Type} (s : Nat → V) (x : V) :
   cases i <;> rfl
 
 theorem published_nat (p : Turing.Logic.FirstOrder.SigmaFormula) (s : Nat → Nat) :
-    (published p).natEval s ↔ p.natEval s := by
+    (published p).natEval s ↔ p.value s := by
   induction p generalizing s with
   | atom a b eq pos =>
     simp [published, Turing.Logic.FirstOrder.SigmaFormula.fold, I0451.Standalone.SigmaFormula.natEval,
-      Turing.Logic.FirstOrder.SigmaFormula.natEval, Turing.Logic.FirstOrder.SigmaFormula.value,
-      term_nat, Turing.Logic.FirstOrder.ArithTerm.natValue]
+      Turing.Logic.FirstOrder.SigmaFormula.value,
+      term_nat, Turing.Logic.FirstOrder.ArithTerm.value]
   | conj _ _ hp hq => exact and_congr (hp s) (hq s)
   | disj _ _ hp hq => exact or_congr (hp s) (hq s)
   | exists_ p hp =>
     exact exists_congr fun x => (hp (I0451.Standalone.pushValue s x)).trans
-      (Iff.of_eq (congrArg p.natEval (push_eq s x)))
+      (Iff.of_eq (congrArg p.value (push_eq s x)))
   | forallLt t p hp =>
     change (∀ x < (publishedTerm t).natValue s,
       (published p).natEval (I0451.Standalone.pushValue s x)) ↔
-      ∀ x < t.natValue s, p.natEval (Turing.Logic.Membership.pushValue s x)
+      ∀ x < t.value s, p.value (Turing.Logic.Membership.pushValue s x)
     rw [term_nat]
     exact forall_congr' fun x => imp_congr_right fun _ =>
       (hp (I0451.Standalone.pushValue s x)).trans
-        (Iff.of_eq (congrArg p.natEval (push_eq s x)))
+        (Iff.of_eq (congrArg p.value (push_eq s x)))
 
 private theorem term_graph {V : Type} (E : V → V → Prop)
     (t : Turing.Logic.FirstOrder.ArithTerm) (s : Nat → V) (out : V) :

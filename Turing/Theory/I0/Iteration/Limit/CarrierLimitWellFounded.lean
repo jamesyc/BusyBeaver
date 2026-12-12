@@ -1,7 +1,12 @@
 module
-public import Turing.Theory.I0.Iteration.Ultrapower.CarrierMinimalBad
+public import Turing.SetTheory.Classes.Coded.MapOperations
+public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
+public import Turing.Theory.I0.Iteration.Limit.CarrierLimitTail
+public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory

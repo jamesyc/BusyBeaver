@@ -1,7 +1,8 @@
 module
 public import I3_276.Search.Compile
 public import I3_276.Search.Semantics
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 
 open Turing (Store)
 

@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 variable {Reg : Type} [DecidableEq Reg] [RegisterLayout Reg]
 
 open Turing.Compiler
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction Pattern substituteInstruction equationInstructions)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction Pattern equationInstructions)
 
 theorem scanMatch_append (xs ys : List Token) (word : Nat) :
     scanMatch (xs++ys) word =
@@ -39,7 +39,7 @@ theorem wordEffect_dict (w : List Token) (s : (Store Nat Reg)) : wordEffect w s 
 against the instantiated preorder tokens. -/
 theorem side_match (is : List Instruction) (s : (Store Nat Reg)) (side : .reverse ∉ is) :
     FrontBounds
-      (wordEffect (is.flatMap (substituteInstruction (Dictionary.decode (s dc)).capture)) s)
+      (wordEffect (is.flatMap (Turing.Rewriting.PatternInstruction.substitute (Dictionary.decode (s dc)).capture)) s)
       (instructionsEffect is s) := by
   induction is generalizing s with
   | nil =>
@@ -52,18 +52,18 @@ theorem side_match (is : List Instruction) (s : (Store Nat Reg)) (side : .revers
       cases i <;>
         simp [instructionEffect,literalEffect,captureEffect,Store.set,dc,fr,gues,goal,tmp,lv]
     have first : FrontBounds
-        (wordEffect (substituteInstruction (Dictionary.decode (s dc)).capture i) s)
+        (wordEffect (Turing.Rewriting.PatternInstruction.substitute (Dictionary.decode (s dc)).capture i) s)
         (instructionEffect i s) := by
       cases i with
       | literal token => exact FrontBounds.refl _
       | reverse => exact (side List.mem_cons_self).elim
       | capture slot =>
         constructor <;>
-          simp [instructionEffect,captureEffect,wordEffect,substituteInstruction,Store.set,
+          simp [instructionEffect,captureEffect,wordEffect,Turing.Rewriting.PatternInstruction.substitute,Store.set,
             gues,fr,lv,dc,np,tmp,goal] <;> try rfl
         intro r outside
         simp [outside]
-    let restTokens := rest.flatMap (substituteInstruction (Dictionary.decode (s dc)).capture)
+    let restTokens := rest.flatMap (Turing.Rewriting.PatternInstruction.substitute (Dictionary.decode (s dc)).capture)
     have next' : FrontBounds (wordEffect restTokens (instructionEffect i s))
         (instructionsEffect rest (instructionEffect i s)) := by
       simpa only [constant,restTokens] using next
@@ -77,7 +77,7 @@ theorem side_match (is : List Instruction) (s : (Store Nat Reg)) (side : .revers
     simpa only [List.flatMap_cons,wordEffect_append,instructionsEffect,List.foldl_cons,restTokens] using composed
 
 theorem instructions_no_reverse (p : Pattern) : .reverse ∉ p.instructions := by
-  induction p <;> simp [Pattern.instructions, List.mem_append, *]
+  induction p <;> simp [Turing.Rewriting.GuardedPattern.instructions, List.mem_append, *]
 
 theorem pattern_match (p : Pattern) (s : (Store Nat Reg)) :
     FrontBounds (wordEffect (p.instantiate (Dictionary.decode (s dc)).capture).tokens s)

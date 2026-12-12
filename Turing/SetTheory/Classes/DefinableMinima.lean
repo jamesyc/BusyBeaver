@@ -8,7 +8,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type}
+variable {V : Type v}
 
 /-- The global order has minima on nonempty definable classes. Minima of
 arbitrary external subsets of a nonstandard model are not required. -/
@@ -26,9 +26,9 @@ def leastRelation (G r : V → V → Prop) (x y : V) : Prop :=
 
 theorem least_def (described : Binary E G r) : Binary E G (leastRelation G r) := by
   let rel : ClassRelation E G := ⟨r,described⟩
-  let x := Argument.variable (V := V) 0
-  let y := Argument.variable (V := V) 1
-  let z := Argument.variable (V := V) 2
+  let x := Argument.variable (Name := V) 0
+  let y := Argument.variable (Name := V) 1
+  let z := Argument.variable (Name := V) 2
   let body : Formula V := .all (.imp (rel.reference y x)
     (.or (.eq z x) (.order z x)))
   have scope : Bound (rel.reference x y) 2 := rel.reference_bound (Nat.zero_lt_succ 1)

@@ -4,15 +4,20 @@ public import Turing.SetTheory.Forcing.CheckEmbedding
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy RankGround
+open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.Graphs Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy RankGround
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

@@ -9,7 +9,7 @@ in the zipper and forgotten by the head-relative tape projection. -/
 
 namespace Turing.Machine.Binary
 
-structure Zipper (Q : Type) where
+structure Zipper (Q : Type u) where
   state : Q
   position : Int
   left : List Bool
@@ -19,7 +19,7 @@ structure Zipper (Q : Type) where
 
 namespace Zipper
 
-variable {Q : Type}
+variable {Q : Type u}
 
 def project (z : Zipper Q) : Configuration Q :=
   ⟨z.state, ⟨z.head, Turing.ListBlank.mk z.left, Turing.ListBlank.mk z.right⟩⟩
@@ -42,11 +42,8 @@ theorem step_project (δ : Transition Q) (z : Zipper Q) :
     rcases a with ⟨w, d, q'⟩
     cases d <;> cases l <;> cases r <;> rfl
 
-abbrev run (δ : Transition Q) (z : Zipper Q) :=
-  Turing.PartialRun.advance (step δ) z
-
-theorem run_project (δ : Transition Q) (z : Zipper Q) (n : Nat) :
-    (run δ z n).map project = execute δ z.project n :=
+theorem advance_project (δ : Transition Q) (z : Zipper Q) (n : Nat) :
+    (Turing.PartialRun.advance (step δ) z n).map project = Turing.PartialRun.advance (Binary.step δ) z.project n :=
   Turing.PartialRun.advance_map project (step_project δ) z n
 
 def blank (start : Q) : Zipper Q := ⟨start, 0, [], false, []⟩

@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Classes.ModelSyntax
 
 open Turing.Logic.Membership
@@ -10,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SquareContext
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V}
 
 theorem numeral (value : Nat) {n i : Nat} (hi : i < n) :
     N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.Numeral N.mem value (env i)) := by

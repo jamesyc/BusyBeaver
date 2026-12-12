@@ -1,5 +1,7 @@
 module
+public import Turing.SetTheory.Coding.TupleHistories
 public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 public import Turing.SetTheory.Graphs.FiniteTupleSurjection
 public import Turing.SetTheory.Order.FiniteSequenceOrder
 public import Turing.SetTheory.Choice.OrdinalCoverFinite
@@ -10,22 +12,36 @@ public import Turing.Store
 
 public section
 
-open Turing.SetTheory.Classes (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+open Turing.SetTheory.Classes (class_mem definableSubsets definableSubsets_defines mem_definableSubsets relativeConstructibleStage stage_in_class stage_zero_of_transitive subset_defined_by_fragment)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
+
+open Turing.SetTheory.Coding.FormulaWords (satisfiesDef arityDef formulaWordDef tupleUniverseDef)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage definableSubsets definableSubsets_defines mem_definableSubsets)
+
 open Turing.SetTheory.Classes (definableSubsetsDef)
-open Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Graphs.DefinableClosure (tupleUniverse_eq_histories parameterGraph parameterGraphDef parameterGraph_defines parameterGraph_function parameterGraph_apply tupleUniverseValueDef tupleUniverseValue_defines)
+open Turing.SetTheory.Graphs (parameterGraph parameterGraphDef parameterGraph_defines parameterGraph_function parameterGraph_apply tupleUniverseValueDef tupleUniverseValue_defines)
 open Turing.SetTheory.Choice (OrdinalCover)
-open Turing.SetTheory.Graphs.DefinableClosure (coverProductCode coverProductCode_spec coverProductCodeDef coverProductCode_defines coverComposeCode coverComposeCode_spec coverComposeCodeDef coverComposeCode_defines coverOrdinalCode coverOrdinalCode_spec coverOrdinalCodeDef coverOrdinalCode_defines zippedTupleGraph zippedTupleGraph_spec zippedTupleGraphDef zippedTupleGraph_defines tupleMapGraph tupleMapGraph_spec tupleMapGraphDef tupleMapGraph_defines)
+open Turing.SetTheory.Graphs (coverProductCode coverProductCode_spec coverProductCodeDef coverProductCode_defines coverComposeCode coverComposeCode_spec coverComposeCodeDef coverComposeCode_defines coverOrdinalCode coverOrdinalCode_spec coverOrdinalCodeDef coverOrdinalCode_defines zippedTupleGraph zippedTupleGraph_spec zippedTupleGraphDef zippedTupleGraph_defines tupleMapGraph tupleMapGraph_spec tupleMapGraphDef tupleMapGraph_defines)
 open Turing.SetTheory.Choice (CoverCode)
-open Turing.SetTheory.CollapseRecursion (finiteSequences finiteSequenceListing finiteSequenceListing_spec finiteSequenceListingDef finiteSequenceListing_defines)
+open Turing.SetTheory.Collapse (finiteSequences finiteSequenceListing finiteSequenceListing_spec finiteSequenceListingDef finiteSequenceListing_defines)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X : V}
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -34,11 +50,11 @@ local notation "Point" => ConstructiblePoint X
 
 @[expose] def StageEnumerable (X : V) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (β : Ordinal V) : Prop :=
   let stage : ConstructiblePoint X := ⟨relativeConstructibleStage X (β : V), stage_in_class X β⟩
-  OrdinalCover (carrierPoint X) stage
+  OrdinalCover (basePoint X) stage
 
 theorem base_stage_enumerable (transitive : IsTransitive X) (populated : IsNonempty X) :
     StageEnumerable X (⊥ : Ordinal V) := by
-  let C := carrierPoint X
+  let C := basePoint X
   let S : Point := ⟨relativeConstructibleStage X ((⊥ : Ordinal V) : V), stage_in_class X ⊥⟩
   have nonempty : IsNonempty C := by
     obtain ⟨x, hx⟩ := populated.nonempty
@@ -141,7 +157,7 @@ theorem definableSubsetGraph_spec {C S : V}
     definableSubsetGraph C S ∈ (definableSubsets S) ^ (C ×ˢ ((ω : V) ×ˢ tupleUniverse S)) ∧
       range (definableSubsetGraph C S) = definableSubsets S := by
   have empty : (∅ : V) ∈ definableSubsets S :=
-    subset_defined_in_stage (.bot : Turing.FirstOrder.MembershipFragment.Formula 1) (![] : Fin 0 → Domain (fun x y : V => x ∈ y) S)
+    subset_defined_by_fragment (.bot : Turing.FirstOrder.MembershipFragment.Formula 1) (![] : Fin 0 → Domain (fun x y : V => x ∈ y) S)
       (empty_subset S) (fun _ => by simp [Turing.FirstOrder.MembershipFragment.Formula.eval])
   have bounded (p : V) (_ : p ∈ C ×ˢ ((ω : V) ×ˢ tupleUniverse S)) : descriptorValue S p ∈ definableSubsets S := by
     by_cases good : DescriptorValid S p

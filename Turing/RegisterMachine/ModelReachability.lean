@@ -3,7 +3,7 @@ Copyright (c) 2026 Google LLC. Released under Apache 2.0; see Turing/NOTICE.md.
 -/
 module
 public import Turing.RegisterMachine.Renaming
-public import Turing.Arithmetic.Definability.FiniteLists
+public import Turing.FirstOrder.Definability.FiniteLists
 public import Turing.RegisterMachine.ModelArithmetic
 
 /-! Definability and register renaming for model-coded register-machine runs. -/
@@ -13,7 +13,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Turing.RegisterMachine.ModelReachability
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open Turing.Arithmetic.Model
 
 section RMReachesDefinability
@@ -26,19 +27,20 @@ noncomputable def iterSndA (A : Type*) [L_arith.Structure A] : ℕ → A → A
   | 0, z => z
   | n + 1, z => iterSndA A n (cSndA A z)
 
-theorem pa_definableFun1_iterSndA (n : ℕ) : DefinableFun1 A (iterSndA A n) := by
+theorem pa_definableFun1_iterSndA (n : ℕ) : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (iterSndA A n) (arguments 0)) := by
   induction n with
-  | zero => exact DefinableFun1.id
+  | zero => exact (FiniteDefinableFunction.proj 0)
   | succ n ih => exact ih.comp (pa_definableFun1_cSnd hPA)
 
 theorem pa_definableFun1_unpackFinA {n : ℕ} (i : Fin n) :
-    DefinableFun1 A (fun z => unpackFinA A n z i) := by
+    FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fun z => unpackFinA A n z i) (arguments 0)) := by
   induction n with
   | zero => exact Fin.elim0 i
   | succ n ih =>
     refine Fin.cases ?_ (fun j => ?_) i
     · simpa [unpackFinA] using pa_definableFun1_cFst hPA
-    · simpa [unpackFinA] using (ih j).comp (pa_definableFun1_cSnd hPA)
+    · simpa [unpackFinA] using (ih j).comp
+        (f := fun z => unpackFinA A n z j) (pa_definableFun1_cSnd hPA)
 
 theorem pa_packFinA_unpackFinA_iff :
     ∀ {n : ℕ} (z : A), z = packFinA A (unpackFinA A n z) ↔ iterSndA A n z = zeroA A
@@ -81,20 +83,21 @@ theorem pa_exists_encodeRMState_iff {R P : ℕ} (u : A) :
     rw [← hpc, ← hpack, pa_cPair_cUnpair hPA]
 
 theorem pa_definable1_exists_encodeRMState {R P : ℕ} :
-    Definable1 A (fun u => ∃ s : ArithRMState A R P, u = encodeRMStateA A s) := by
-  refine Definable1.equiv (fun u => pa_exists_encodeRMState_iff hPA u) ?_
-  have hpc : Definable1 A (fun u => ∃ pc ∈ List.finRange P, cFstA A u = ofNatA A pc.val) :=
-    definable1_exists_mem (List.finRange P) (fun pc _ =>
-      Definable1.eq_const_right (pa_definableFun1_cFst hPA))
-  have hsnd : Definable1 A (fun u => iterSndA A R (cSndA A u) = zeroA A) :=
-    Definable1.eq_const_right ((pa_definableFun1_iterSndA hPA R).comp (pa_definableFun1_cSnd hPA))
+    FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (fun u => ∃ s : ArithRMState A R P, u = encodeRMStateA A s) (arguments 0)) := by
+  refine FiniteDefinable.equiv (fun arguments => (fun u => pa_exists_encodeRMState_iff hPA u) (arguments 0)) ?_
+  have hpc : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (fun u => ∃ pc ∈ List.finRange P, cFstA A u = ofNatA A pc.val) (arguments 0)) :=
+    FiniteDefinable.exists_mem (List.finRange P) (fun pc _ =>
+      (FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
+  have hsnd : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun u => iterSndA A R (cSndA A u) = zeroA A)) (arguments 0)) :=
+    (FiniteDefinableFunction.eq ((pa_definableFun1_iterSndA hPA R).comp (pa_definableFun1_cSnd hPA)) (FiniteDefinableFunction.const _))
   exact hpc.and hsnd
 
 theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) :
-    Definable2 A (ArithRMStepCode A prog) := by
+    FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (ArithRMStepCode A prog) (arguments 0) (arguments 1)) := by
   let r1 : Fin R → A → A := fun i u => unpackFinA A R (cSndA A u) i
-  have hr1 : ∀ i : Fin R, DefinableFun1 A (r1 i) := fun i =>
-    (pa_definableFun1_unpackFinA hPA i).comp (pa_definableFun1_cSnd hPA)
+  have hr1 : ∀ i : Fin R, FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (r1 i) (arguments 0)) := fun i =>
+    (pa_definableFun1_unpackFinA hPA i).comp
+      (f := fun z => unpackFinA A R z i) (pa_definableFun1_cSnd hPA)
   have heq : ∀ u₁ u₂ : A, ArithRMStepCode A prog u₁ u₂ ↔
       iterSndA A R (cSndA A u₁) = zeroA A ∧
       iterSndA A R (cSndA A u₂) = zeroA A ∧
@@ -200,58 +203,49 @@ theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : Turing.RegisterMachine
             rw [← hpc2, ← hrf, ← hpack2, pa_cPair_cUnpair hPA]
           refine ⟨s₁, s₂, hu1, hu2, ?_⟩
           dsimp only [ArithRMStep, s₁, s₂]; rw [hpi]; exact Or.inr ⟨r1 k u₂, hsucc, rfl⟩
-  refine Definable2.equiv (fun u₁ u₂ => heq u₁ u₂) ?_
-  have hs1 : Definable2 A (fun u₁ _ => iterSndA A R (cSndA A u₁) = zeroA A) :=
-    Definable2.of_left (Definable1.eq_const_right ((pa_definableFun1_iterSndA hPA R).comp
-      (pa_definableFun1_cSnd hPA)))
-  have hs2 : Definable2 A (fun _ u₂ => iterSndA A R (cSndA A u₂) = zeroA A) :=
-    Definable2.of_right (Definable1.eq_const_right ((pa_definableFun1_iterSndA hPA R).comp
-      (pa_definableFun1_cSnd hPA)))
+  refine FiniteDefinable.equiv (fun arguments => (fun u₁ u₂ => heq u₁ u₂) (arguments 0) (arguments 1)) ?_
+  have hs1 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun u₁ _ => iterSndA A R (cSndA A u₁) = zeroA A)) (arguments 0) (arguments 1)) :=
+    FiniteDefinable.reindex ![0] ((FiniteDefinableFunction.eq ((pa_definableFun1_iterSndA hPA R).comp (pa_definableFun1_cSnd hPA)) (FiniteDefinableFunction.const _)))
+  have hs2 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun _ u₂ => iterSndA A R (cSndA A u₂) = zeroA A)) (arguments 0) (arguments 1)) :=
+    FiniteDefinable.reindex ![1] ((FiniteDefinableFunction.eq ((pa_definableFun1_iterSndA hPA R).comp (pa_definableFun1_cSnd hPA)) (FiniteDefinableFunction.const _)))
   refine hs1.and (hs2.and ?_)
-  refine definable2_exists_mem (List.finRange P) (fun pc _ => ?_)
-  have hpc1 : Definable2 A (fun u₁ _ => cFstA A u₁ = ofNatA A pc.val) :=
-    Definable2.of_left (Definable1.eq_const_right (pa_definableFun1_cFst hPA))
+  refine FiniteDefinable.exists_mem (List.finRange P) (fun pc _ => ?_)
+  have hpc1 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun u₁ _ => cFstA A u₁ = ofNatA A pc.val) (arguments 0) (arguments 1)) :=
+    FiniteDefinable.reindex ![0] ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
   refine hpc1.and ?_
-  have heqRegs : Definable2 A (fun u₁ u₂ => ∀ i ∈ List.finRange R, r1 i u₂ = r1 i u₁) :=
-    definable2_forall_mem (List.finRange R) (fun i _ =>
-      Definable2.eq_fun2 (DefinableFun2.comp_right (hr1 i)) (DefinableFun2.comp_left (hr1 i)))
+  have heqRegs : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun u₁ u₂ => ∀ i ∈ List.finRange R, r1 i u₂ = r1 i u₁) (arguments 0) (arguments 1)) :=
+    FiniteDefinable.forall_mem (List.finRange R) (fun i _ =>
+      (FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![1] (hr1 i)) (FiniteDefinableFunction.reindex ![0] (hr1 i))))
   cases hpi : prog pc with
-  | halt => exact Definable2.eq_fun2 DefinableFun2.snd DefinableFun2.fst
+  | halt => exact (FiniteDefinableFunction.eq (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.proj 0))
   | jmp tgt =>
-    have hpc2 : Definable2 A (fun _ u₂ => cFstA A u₂ = ofNatA A tgt.val) :=
-      Definable2.of_right (Definable1.eq_const_right (pa_definableFun1_cFst hPA))
+    have hpc2 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ u₂ => cFstA A u₂ = ofNatA A tgt.val) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.reindex ![1] ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
     exact hpc2.and heqRegs
   | inc k nxt =>
-    have hpc2 : Definable2 A (fun _ u₂ => cFstA A u₂ = ofNatA A nxt.val) :=
-      Definable2.of_right (Definable1.eq_const_right (pa_definableFun1_cFst hPA))
-    have hk : Definable2 A (fun u₁ u₂ => r1 k u₂ = succA A (r1 k u₁)) :=
-      Definable2.eq_fun2 (DefinableFun2.comp_right (hr1 k))
-        (DefinableFun2.comp_left (DefinableFun1.succ.comp (hr1 k)))
-    have hother : Definable2 A (fun u₁ u₂ => ∀ i ∈ List.finRange R, i ≠ k → r1 i u₂ = r1 i u₁) :=
-      definable2_forall_mem (List.finRange R) (fun i _ =>
-        (Definable2.const (i ≠ k)).imp
-          (Definable2.eq_fun2 (DefinableFun2.comp_right (hr1 i)) (DefinableFun2.comp_left (hr1 i))))
+    have hpc2 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ u₂ => cFstA A u₂ = ofNatA A nxt.val) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.reindex ![1] ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
+    have hk : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun u₁ u₂ => r1 k u₂ = succA A (r1 k u₁))) (arguments 0) (arguments 1)) :=
+      (FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![1] (hr1 k)) (FiniteDefinableFunction.reindex ![0] (definable_succ.comp (hr1 k))))
+    have hother : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun u₁ u₂ => ∀ i ∈ List.finRange R, i ≠ k → r1 i u₂ = r1 i u₁) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.forall_mem (List.finRange R) (fun i _ =>
+        (FiniteDefinable.const (i ≠ k)).imp
+          ((FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![1] (hr1 i)) (FiniteDefinableFunction.reindex ![0] (hr1 i)))))
     exact hpc2.and (hk.and hother)
   | decNZ k zNxt nzNxt =>
-    have hz : Definable2 A (fun u₁ _ => r1 k u₁ = zeroA A) :=
-      Definable2.of_left (Definable1.eq_const_right (hr1 k))
-    have hpcZ : Definable2 A (fun _ u₂ => cFstA A u₂ = ofNatA A zNxt.val) :=
-      Definable2.of_right (Definable1.eq_const_right (pa_definableFun1_cFst hPA))
-    have hsucc : Definable2 A (fun u₁ u₂ => r1 k u₁ = succA A (r1 k u₂)) :=
-      Definable2.eq_fun2 (DefinableFun2.comp_left (hr1 k))
-        (DefinableFun2.comp_right (DefinableFun1.succ.comp (hr1 k)))
-    have hpcNZ : Definable2 A (fun _ u₂ => cFstA A u₂ = ofNatA A nzNxt.val) :=
-      Definable2.of_right (Definable1.eq_const_right (pa_definableFun1_cFst hPA))
-    have hother : Definable2 A (fun u₁ u₂ => ∀ i ∈ List.finRange R, i ≠ k → r1 i u₂ = r1 i u₁) :=
-      definable2_forall_mem (List.finRange R) (fun i _ =>
-        (Definable2.const (i ≠ k)).imp
-          (Definable2.eq_fun2 (DefinableFun2.comp_right (hr1 i)) (DefinableFun2.comp_left (hr1 i))))
+    have hz : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun u₁ _ => r1 k u₁ = zeroA A) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.reindex ![0] ((FiniteDefinableFunction.eq (hr1 k) (FiniteDefinableFunction.const _)))
+    have hpcZ : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ u₂ => cFstA A u₂ = ofNatA A zNxt.val) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.reindex ![1] ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
+    have hsucc : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun u₁ u₂ => r1 k u₁ = succA A (r1 k u₂))) (arguments 0) (arguments 1)) :=
+      (FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![0] (hr1 k)) (FiniteDefinableFunction.reindex ![1] (definable_succ.comp (hr1 k))))
+    have hpcNZ : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ u₂ => cFstA A u₂ = ofNatA A nzNxt.val) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.reindex ![1] ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const _)))
+    have hother : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun u₁ u₂ => ∀ i ∈ List.finRange R, i ≠ k → r1 i u₂ = r1 i u₁) (arguments 0) (arguments 1)) :=
+      FiniteDefinable.forall_mem (List.finRange R) (fun i _ =>
+        (FiniteDefinable.const (i ≠ k)).imp
+          ((FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![1] (hr1 i)) (FiniteDefinableFunction.reindex ![0] (hr1 i)))))
     exact (hz.and (hpcZ.and heqRegs)).or (hsucc.and (hpcNZ.and hother))
-
-theorem pa_definableFun1_cPairA_f {f g : A → A}
-    (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
-    DefinableFun1 A (fun x => cPairA A (f x) (g x)) :=
-  DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf hg
 
 omit hPA in
 def ArithRMReachesExistsCode (A : Type*) [L_arith.Structure A] {R P : ℕ}
@@ -259,81 +253,45 @@ def ArithRMReachesExistsCode (A : Type*) [L_arith.Structure A] {R P : ℕ}
   ∃ (s₁ s₂ : ArithRMState A R P) (len a b : A),
     u₁ = encodeRMStateA A s₁ ∧ u₂ = encodeRMStateA A s₂ ∧ ArithRMReaches A prog len a b s₁ s₂
 
-theorem pa_definable2_arithRMReachesExists {R P : ℕ} (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) :
-    Definable2 A (ArithRMReachesExistsCode A prog) := by
-  let fk : A → A := fun w => cFstA A (cSndA A w)
-  let fa : A → A := fun w => cFstA A (cSndA A (cSndA A w))
-  let fb : A → A := fun w => cSndA A (cSndA A (cSndA A w))
-  let fu1 : A → A := fun w => cFstA A (cFstA A w)
-  let fu2 : A → A := fun w => cSndA A (cFstA A w)
-  have hfk : DefinableFun1 A fk := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
-  have hfa : DefinableFun1 A fa :=
-    (pa_definableFun1_cFst hPA).comp ((pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA))
-  have hfb : DefinableFun1 A fb :=
-    (pa_definableFun1_cSnd hPA).comp ((pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA))
-  have hfu1 : DefinableFun1 A fu1 := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cFst hPA)
-  have hfu2 : DefinableFun1 A fu2 := (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cFst hPA)
-  let betaF : A → A → A := fun w i => betaA A (fa w) (fb w) i
-  have hbeta_eq : betaF = fun w i =>
-    modA A (fa w) (addA A (ofNatA A 1) (mulA A (succA A i) (fb w))) := by
-    funext w i
-    simp [betaF, betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-  have hbetaF : DefinableFun2 A betaF := by
-    rw [hbeta_eq]
-    exact DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfa)
-      (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-        (DefinableFun2.app2 DefinableFun2.mul
-          (DefinableFun2.comp_right DefinableFun1.succ)
-          (DefinableFun2.comp_left hfb)))
-  have hbetaS : DefinableFun2 A (fun w i => betaF w (succA A i)) := by
-    have heq : (fun w i => betaF w (succA A i)) =
-        fun w i => modA A (fa w) (addA A (ofNatA A 1) (mulA A (succA A (succA A i)) (fb w))) := by
-      funext w i
-      simp [betaF, betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-    rw [heq]
-    exact DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfa)
-      (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-        (DefinableFun2.app2 DefinableFun2.mul
-          (DefinableFun2.comp_right (DefinableFun1.succ.comp DefinableFun1.succ))
-          (DefinableFun2.comp_left hfb)))
-  let StepBody : A → A → Prop := fun w i =>
-    ltA A i (fk w) → ArithRMStepCode A prog (betaF w i) (betaF w (succA A i))
-  have hStepBody : Definable2 A StepBody :=
-    (Definable2.app2 Definable2.lt DefinableFun2.snd (DefinableFun2.comp_left hfk)).imp
-      (Definable2.app2 (pa_definable2_arithRMStepCode hPA prog) hbetaF hbetaS)
-  have hAllSteps : Definable1 A (fun w => ∀ i : A, StepBody w i) :=
-    Definable1.all hStepBody
-  have hB0 : Definable1 A (fun w => betaF w (zeroA A) = fu1 w) :=
-    Definable1.eq_funs (DefinableFun1.app2 hbetaF DefinableFun1.id (DefinableFun1.const (zeroA A)))
-      hfu1
-  have hBk : Definable1 A (fun w => betaF w (fk w) = fu2 w) :=
-    Definable1.eq_funs (DefinableFun1.app2 hbetaF DefinableFun1.id hfk) hfu2
-  let Body : A → A → Prop := fun u p =>
-    betaA A (cFstA A (cSndA A p)) (cSndA A (cSndA A p)) (zeroA A) = cFstA A u ∧
-    (∀ i : A, ltA A i (cFstA A p) →
-      ArithRMStepCode A prog
-        (betaA A (cFstA A (cSndA A p)) (cSndA A (cSndA A p)) i)
-        (betaA A (cFstA A (cSndA A p)) (cSndA A (cSndA A p)) (succA A i))) ∧
-    betaA A (cFstA A (cSndA A p)) (cSndA A (cSndA A p)) (cFstA A p) = cSndA A u
-  have hBody_def : Definable1 A (fun w => Body (cFstA A w) (cSndA A w)) :=
-    Definable1.equiv (fun w => by simp only [Body, betaF, fk, fa, fb, fu1, fu2]; rfl)
-      (hB0.and (hAllSteps.and hBk))
-  have hex_body : Definable1 A (fun u => ∃ p : A, Body u p) :=
-    pa_definable1_ex hPA hBody_def
-  have hs1 := pa_definable1_exists_encodeRMState (R := R) (P := P) hPA
-  have hs2 := pa_definable1_exists_encodeRMState (R := R) (P := P) hPA
-  refine Definable2.of_pair hPA (Definable1.equiv (fun u => ?_)
-    ((Definable1.comp_fun hs1 (pa_definableFun1_cFst hPA)).and
-      ((Definable1.comp_fun hs2 (pa_definableFun1_cSnd hPA)).and hex_body)))
-  simp only [ArithRMReachesExistsCode]
+theorem pa_definable2_arithRMReachesExists {R P : ℕ}
+    (prog : Turing.RegisterMachine.Program (Fin R) (Fin P)) :
+    FiniteDefinable L_arith A (fun xs : Fin 2 → A => ArithRMReachesExistsCode A prog (xs 0) (xs 1)) := by
+  let Trace := fun start finish len a b : A =>
+    betaA A a b (zeroA A) = start ∧
+    (∀ i : A, ltA A i len → ArithRMStepCode A prog (betaA A a b i) (betaA A a b (succA A i))) ∧
+    betaA A a b len = finish
+  have htrace : FiniteDefinable L_arith A (fun xs : Fin 2 → A =>
+      ∃ len a b : A, Trace (xs 0) (xs 1) len a b) := by
+    apply FiniteDefinable.ex (R := fun (xs : Fin 2 → A) len =>
+      ∃ a b : A, Trace (xs 0) (xs 1) len a b)
+    apply FiniteDefinable.ex (R := fun (xs : Fin 3 → A) a =>
+      ∃ b : A, Trace (xs 0) (xs 1) (xs 2) a b)
+    apply FiniteDefinable.ex (R := fun (xs : Fin 4 → A) b =>
+      Trace (xs 0) (xs 1) (xs 2) (xs 3) b)
+    change FiniteDefinable L_arith A (fun xs : Fin 5 → A =>
+      betaA A (xs 3) (xs 4) (zeroA A) = xs 0 ∧
+      (∀ i : A, ltA A i (xs 2) → ArithRMStepCode A prog
+        (betaA A (xs 3) (xs 4) i) (betaA A (xs 3) (xs 4) (succA A i))) ∧
+      betaA A (xs 3) (xs 4) (xs 2) = xs 1)
+    apply FiniteDefinable.and
+    · exact (pa_definable_beta hPA (.proj 3) (.proj 4) (.const (zeroA A))).eq (.proj 0)
+    · apply FiniteDefinable.and
+      · apply FiniteDefinable.all (R := fun (xs : Fin 5 → A) i =>
+          ltA A i (xs 2) → ArithRMStepCode A prog
+            (betaA A (xs 3) (xs 4) i) (betaA A (xs 3) (xs 4) (succA A i)))
+        exact (definable_lt.app₂ (.proj 5) (.proj 2)).imp
+          ((pa_definable2_arithRMStepCode hPA prog).app₂
+            (pa_definable_beta hPA (.proj 3) (.proj 4) (.proj 5))
+            (pa_definable_beta hPA (.proj 3) (.proj 4) (definable_succ.comp (.proj 5))))
+      · exact (pa_definable_beta hPA (.proj 3) (.proj 4) (.proj 2)).eq (.proj 1)
+  have hstate := pa_definable1_exists_encodeRMState (R := R) (P := P) hPA
+  refine FiniteDefinable.equiv (fun xs => ?_)
+    ((hstate.reindex ![0]).and ((hstate.reindex ![1]).and htrace))
   constructor
   · rintro ⟨s₁, s₂, len, a, b, hu1, hu2, h0, hsteps, hk⟩
-    refine ⟨⟨s₁, hu1⟩, ⟨s₂, hu2⟩, cPairA A len (cPairA A a b), ?_⟩
-    simp only [Body, cFstA, cSndA, pa_cUnpair_cPair hPA]
-    exact ⟨h0.trans hu1.symm, hsteps, hk.trans hu2.symm⟩
-  · rintro ⟨⟨s₁, hu1⟩, ⟨s₂, hu2⟩, p, h0, hsteps, hk⟩
-    exact ⟨s₁, s₂, cFstA A p, cFstA A (cSndA A p), cSndA A (cSndA A p),
-      hu1, hu2, h0.trans hu1, hsteps, hk.trans hu2⟩
+    exact ⟨⟨s₁, hu1⟩, ⟨s₂, hu2⟩, len, a, b, h0.trans hu1.symm, hsteps, hk.trans hu2.symm⟩
+  · rintro ⟨⟨s₁, hu1⟩, ⟨s₂, hu2⟩, len, a, b, h0, hsteps, hk⟩
+    exact ⟨s₁, s₂, len, a, b, hu1, hu2, h0.trans hu1, hsteps, hk.trans hu2⟩
 
 end RMReachesDefinability
 

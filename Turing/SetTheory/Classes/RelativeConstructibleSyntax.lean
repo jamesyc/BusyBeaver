@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Recursion.TransitiveClosureSyntax
-public import Turing.SetTheory.Classes.FoundationSatisfaction
+public import Turing.SetTheory.Coding.FormulaSyntax
 public import Turing.SetTheory.Recursion.UnionHierarchySyntax
 
 /-! First-order formulas for definable subsets and stages of the relative constructible hierarchy. -/
@@ -10,6 +10,7 @@ namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Recursion
+open Turing.SetTheory.Coding.FormulaWords
 
 def definedSubsetDef : SetTheorySemisentence 2 :=
   f“x d. ∃ word, !formulaWordDef word ∧ ∃ index ∈ !lh.dfn word, ∃ parameters,

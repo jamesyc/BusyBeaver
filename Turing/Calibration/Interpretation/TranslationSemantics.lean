@@ -22,9 +22,9 @@ variable {laws : GuardedArithmeticModel C.mem (fun _ _ => False) base} {inhabite
 variable (D : OmegaDomain laws inhabited)
 
 theorem translatedSentence_reads (φ : ArithmeticSentence) (default : C.Representative) :
-    letI := graphStructure (A := A)
+    letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
     A↓[GraphLanguage] ⊧ translatedSentence φ ↔ φ.Evalb (![] : Fin 0 → D.Points) := by
-  letI := graphStructure (A := A)
+  letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
   exact Companion.models_translated (ι := filterInterpretation) (readValue C D) ⟨default.val.val,trivial⟩
     (fun a _ => reads_filter_arithmetic C D a default) φ
 

@@ -12,10 +12,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-/-- The graph function `(n, t) ↦ G n t`. -/
-noncomputable def GDef (ι : Interp Target) : 𝚺ᴬ₁.Semisentence 4 :=
-  ((Graph.blueprint ι).result ℒₒᵣ).rew (Rew.subst ![#0, #3, #2, #1])
-
 section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι : Interp Target)
 
@@ -24,28 +20,19 @@ noncomputable def relT (R : V) : V := if R = eqIndex then (tq ι.eq : V) else (t
 
 /-- An atom: `∃∃ (G t₀ [#1] ∧ G t₁ [#0] ∧ R(e, #1, #0))`. -/
 noncomputable def atomJ (ε n R t₀ t₁ : V) : V :=
-  ^∃ ^∃ ((subst Target (^#1 ∷ bv2 (Target := Target) n) (G ι ε n t₀) ^⋏ subst Target (^#0 ∷ bv2 (Target := Target) n) (G ι ε n t₁)) ^⋏
+  ^∃ ^∃ ((subst Target (^#1 ∷ boundVars (Target := Target) 2 n) (G ι ε n t₀) ^⋏ subst Target (^#0 ∷ boundVars (Target := Target) 2 n) (G ι ε n t₁)) ^⋏
     subst Target (bs (Target := Target) (bs (Target := Target) ε) ∷ ^#1 ∷ ^#0 ∷ 0) (relT ι R))
 
-instance G_defined : 𝚺ᴬ₁-Function₃ (fun ε n t : V => G ι ε n t) via GDef ι := .mk fun v => by
-  have h := (Graph.construction ι (V := V)).result_defined (L := ℒₒᵣ) |>.iff
-    (v := ![v 0, v 3, v 2, v 1])
-  have e : (fun i : Fin 2 => (![v 0, v 3, v 2, v 1] : Fin 4 → V) i.succ.succ) = ![v 2, v 1] := by
-    funext i; match i with | 0 => rfl | 1 => rfl
-  simp only [GDef, Bounding.HierarchySymbol.Semiformula.val_rew, Semiformula.eval_rew,
-    Function.comp_def]
-  simpa [G, CodedRelational.termGraph, e, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using h
-
-instance G_definable : 𝚺ᴬ₁-Function₃ (G ι : V → V → V → V) := (G_defined ι).to_definable
+instance G_definable : 𝚺ᴬ₁-Function₃ (G ι : V → V → V → V) := (CodedRelational.termGraph_defined (Source := ℒₒᵣ) (Graph.construction ι)).to_definable
 instance G_definable' (Γ m) : Γᴬ_[m + 1]-Function₃ (G ι : V → V → V → V) :=
   (G_definable ι).of_sigmaOne
 
 end
 
 noncomputable def atomJDef (ι : Interp Target) : 𝚺ᴬ₁.Semisentence 6 := .mkSigma
-  “y e n R t₀ t₁. ∃ g₀, !(GDef ι) g₀ e n t₀ ∧
-    ∃ g₁, !(GDef ι) g₁ e n t₁ ∧
-    ∃ v, !(bv2Def (Target := Target)) v n ∧ ∃ b₁, !qqBvarDef b₁ 1 ∧ ∃ b₀, !qqBvarDef b₀ 0 ∧
+  “y e n R t₀ t₁. ∃ g₀, !(CodedRelational.termGraphDef ℒₒᵣ (Graph.blueprint ι)) g₀ e n t₀ ∧
+    ∃ g₁, !(CodedRelational.termGraphDef ℒₒᵣ (Graph.blueprint ι)) g₁ e n t₁ ∧
+    ∃ v, !(boundVarsDef (Target := Target) 2) v n ∧ ∃ b₁, !qqBvarDef b₁ 1 ∧ ∃ b₀, !qqBvarDef b₀ 0 ∧
     ∃ l, !adjoinDef l b₁ v ∧ ∃ r, !adjoinDef r b₀ v ∧
     ∃ s₀, !(substsGraph Target) s₀ l g₀ ∧ ∃ s₁, !(substsGraph Target) s₁ r g₁ ∧
     ∃ rt, ((R = ↑eqIndex ∧ rt = ↑(tq ι.eq)) ∨ (R ≠ ↑eqIndex ∧ rt = ↑(tq ι.lt))) ∧
@@ -60,7 +47,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι :
 lemma atomJ_defined : 𝚺ᴬ₁-Function₅ (atomJ ι : V → V → V → V → V → V) via atomJDef ι :=
   .mk fun v => by
     by_cases h : v 3 = eqIndex <;>
-      simp [atomJDef, atomJ, relT, h, (G_defined (V := V) ι).iff, bv2_defined.iff,
+      simp [atomJDef, atomJ, relT, G, h, (CodedRelational.termGraph_defined (Source := ℒₒᵣ) (V := V) (Graph.construction ι)).iff, (boundVars_defined 2).iff,
         subst.defined.iff, bs_defined.iff, numeral_eq_natCast]
 
 end
@@ -89,13 +76,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι :
 /-- The translation of a formula with `n` bound variables in scope, at marker `ε`. -/
 noncomputable def J (ε n p : V) : V := CodedRelational.translate ℒₒᵣ (JRec.construction ι) ε n p
 
-noncomputable def JDef (ι : Interp Target) : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
-  “y e n p. ∃ q, !pairDef q n e ∧ !((JRec.blueprint ι).result ℒₒᵣ) y q p”
-
-instance J_defined : 𝚺ᴬ₁-Function₃ (J ι : V → V → V → V) via JDef ι := .mk fun v => by
-  simp [JDef, J, CodedRelational.translate, (JRec.construction ι).result_defined (L := ℒₒᵣ) |>.iff]
-
-instance J_definable : 𝚺ᴬ₁-Function₃ (J ι : V → V → V → V) := (J_defined ι).to_definable
+instance J_definable : 𝚺ᴬ₁-Function₃ (J ι : V → V → V → V) := (CodedRelational.translate_defined (Source := ℒₒᵣ) (JRec.construction ι)).to_definable
 
 instance J_definable' (Γ m) : Γᴬ_[m + 1]-Function₃ (J ι : V → V → V → V) :=
   (J_definable ι).of_sigmaOne

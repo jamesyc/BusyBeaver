@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingDecisions
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyProjection
 public import Turing.SetTheory.Forcing.DecidedSubsets
@@ -6,12 +7,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularHull
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -5,12 +5,19 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingTheta
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -60,14 +67,14 @@ theorem strong_rank_prepares_collapse (strong : V↓[ℒₛₑₜ] ⊧ strengthe
     by_cases pop : IsNonempty (stage n)
     · let δ := (γ.ordinal.of_mem (ord _ (ω_succ_closed hn))).toOrdinal
       have before' := orbit.increasing n hn
-      obtain ⟨a,ha,f,fn,onto⟩ := stages _ (ω_succ_closed hn) _ (RankStatement.level_in_level δ before') pop
+      obtain ⟨a,ha,f,fn,onto⟩ := stages _ (ω_succ_closed hn) _ (Turing.SetTheory.Rank.level_in_level δ before') pop
       exact ⟨(δ.ordinal.of_mem ha).toOrdinal,le_of_lt (γ.ordinal.toIsTransitive.transitive _ (ord _ (ω_succ_closed hn)) _ ha),f,fn,onto⟩
     · have empty : stage n = ∅ := Classical.byContradiction fun h => pop (ne_empty_iff_isNonempty.mp h)
       exact ⟨⊥,bot_le,∅,by simp [empty],by simp [empty]⟩
   obtain ⟨θ,theta,_⟩ := carrierTheta_exists_unique X
   let limit := theta.1.toOrdinal
   obtain ⟨q,qf,qo⟩ := (rank_carrier_presentation γ closed naturals (X := X) rfl).square
-  have graph := (class_function_iff q (carrierPoint X) (carrierPoint X ×ˢ carrierPoint X)).mp qf
+  have graph := (class_function_iff q (basePoint X) (basePoint X ×ˢ basePoint X)).mp qf
   rw [class_product_val] at graph
   have onto : range q.val = X ×ˢ X := (class_range_val q).symm.trans ((congrArg Subtype.val qo).trans (class_product_val _ _))
   have small : (ω : V) ⊆ X := subset_trans naturals widen

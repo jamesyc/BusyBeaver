@@ -6,6 +6,8 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! The critical orbit of an internally coded rank embedding. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.Recursion (functionFromRelation)
 

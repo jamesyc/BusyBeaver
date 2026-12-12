@@ -3,12 +3,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Sentence
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The three names in the fixed sentence are the lower rank, its

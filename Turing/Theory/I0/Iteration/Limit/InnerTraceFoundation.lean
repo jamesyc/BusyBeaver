@@ -3,11 +3,17 @@ public import Turing.Theory.I0.Iteration.Limit.InnerLimitComparison
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.CollapseRecursion Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Collapse Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -66,7 +72,7 @@ theorem inner_trace_bad_iff_ambient {X : V} [(ConstructiblePoint X)↓[ℒₛₑ
   let bad (x : Point) := ∃ A, A ⊆ W ∧ x ∈ A ∧ ∀ a ∈ A, ∃ b ∈ A, E b a
   constructor
   · rintro ⟨A, sub, inside, before⟩
-    refine ⟨A.val, (class_subset_iff A W).mp sub, inside, fun x hx => ?_⟩
+    refine ⟨A.val, (TransitiveClass.subset_iff A W).mp sub, inside, fun x hx => ?_⟩
     let a : Point := ⟨x,class_mem A.property hx⟩
     obtain ⟨b, hb, edge⟩ := before a hx
     exact ⟨b.val,hb,(reads b a (sub b hb) (sub a hx)).mpr edge⟩

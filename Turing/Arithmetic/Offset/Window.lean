@@ -154,7 +154,7 @@ theorem model_window_step {table : Table} {first last : Window}
         exact model_step_right edge _ _
 
 theorem model_window_run {table : Table} {first last : Window} {n : Nat}
-    (ran : first.run table n = some last) (l r : V) :
+    (ran : Turing.PartialRun.advance (Window.step table) first n = some last) (l r : V) :
     trace table (n : V) (modelWindow first l r) = modelWindow last l r := by
   induction n generalizing first with
   | zero =>
@@ -162,7 +162,7 @@ theorem model_window_run {table : Table} {first last : Window} {n : Nat}
     simp
   | succ n ih =>
     cases step : first.step table with
-    | none => simp [Window.run, step] at ran
+    | none => simp [Turing.PartialRun.advance, step] at ran
     | some next =>
       rw [show ((n + 1 : Nat) : V) = 1 + (n : V) by simp [add_comm], trace_add]
       have first_step : trace table (1 : V) (modelWindow first l r) = modelWindow next l r := by
@@ -171,6 +171,6 @@ theorem model_window_run {table : Table} {first last : Window} {n : Nat}
             rw [trace_zero]
             exact model_window_step step l r)
       rw [first_step]
-      exact ih (by simpa [Window.run, step] using ran)
+      exact ih (by simpa [Turing.PartialRun.advance, step] using ran)
 
 end Turing.ArithmeticMachine.Offset

@@ -3,11 +3,15 @@ public import Turing.SetTheory.Coding.CarrierSatisfaction
 public import Turing.Theory.I0.Axiom
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Rank.CodedLevels
 
 @[expose] public section
+
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines relativeConstructible_defines)
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 
@@ -19,10 +23,10 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.Theory.I0
 open Turing.SetTheory.Rank (evenOrdinalDef)
 open Turing.SetTheory.Classes (constructibleUltrafilterDef)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructible_defines RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair PreservesSatisfaction preservesSatisfaction_defines)
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.FormulaWords
 
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

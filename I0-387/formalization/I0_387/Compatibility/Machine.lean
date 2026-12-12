@@ -70,11 +70,11 @@ private theorem step_toOffset (m : Nat) (c : I0451.Config) :
         h, toOffset, I0451.push, Turing.Machine.Offset.push]
 
 private theorem run_toOffset (m n : Nat) (c : I0451.Config) :
-    (I0451.run m n c).map toOffset = Turing.Machine.Offset.run ⟨m⟩ n (toOffset c) := by
+    (I0451.run m n c).map toOffset = Turing.PartialRun.advance (Turing.Machine.Offset.step ⟨m⟩) (toOffset c) n := by
   induction n generalizing c with
   | zero => rfl
   | succ n ih =>
-    rw [I0451.run, Turing.Machine.Offset.run, ← step_toOffset]
+    rw [I0451.run, Turing.PartialRun.advance, ← step_toOffset]
     cases I0451.step m c with
     | none => rfl
     | some d => exact ih d

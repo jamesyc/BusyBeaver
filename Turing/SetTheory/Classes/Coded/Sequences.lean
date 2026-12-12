@@ -1,9 +1,16 @@
 module
-public import Turing.SetTheory.Classes.Coded.Basic
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
+public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Rank.CodedLevels
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 
 public section
+
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
@@ -11,7 +18,7 @@ namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -75,11 +82,8 @@ private theorem pair_val (x y : Subtype P) : ({x, y} : Subtype P).val = {x.val, 
   change (insert x {y} : Subtype P).val = insert x.val {y.val}
   rw [TransitiveClass.insert_val, TransitiveClass.singleton_val]
 
-theorem class_singleton_val (x : Subtype P) : ({x} : Subtype P).val = {x.val} :=
-  TransitiveClass.singleton_val x
-
 theorem class_kpair_val (x y : Subtype P) : (⟨x, y⟩ₖ : Subtype P).val = ⟨x.val, y.val⟩ₖ := by
-  simp only [kpair, pair_val, class_singleton_val]
+  simp only [kpair, pair_val, TransitiveClass.singleton_val]
 
 private theorem product_iff (p A Y : Subtype P) : p ∈ A ×ˢ Y ↔ p.val ∈ A.val ×ˢ Y.val := by
   rw [mem_prod_iff, mem_prod_iff]

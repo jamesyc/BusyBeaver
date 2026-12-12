@@ -5,13 +5,21 @@ public import Turing.Theory.I0.Iteration.Hulls.HullDiagram
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -19,7 +27,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 theorem Witness.classMap_fixes_naturals {height κ W X U graph : V}
     (w : Witness height κ W X U graph) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (i : ConstructiblePoint X) (hi : i ∈ (ω : ConstructiblePoint X)) : w.classMap i = i := by
-  have finite : i.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show i.val ∈ (ω : ConstructiblePoint X).val from hi)
+  have finite : i.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show i.val ∈ (ω : ConstructiblePoint X).val from hi)
   have lower : Ordinal.ω (V := V) ≤ w.criticalOrdinal.toOrdinal := le_of_not_gt w.critical_not_natural
   exact Subtype.ext (w.classMap_value i i.val (w.fixesBelow _ (lower _ finite)))
 
@@ -32,7 +40,7 @@ theorem Witness.constructible_hull_diagram_reads {height κ W X U graph history 
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ index p : Point,
       let s := relativeConstructibleStage C index
       let H := definableHull (insert p (insert C C)) s
@@ -43,7 +51,7 @@ theorem Witness.constructible_hull_diagram_reads {height κ W X U graph history 
             (⟨a,b⟩ₖ : Point) ∈ znth maps n ↔ MapAt X (kpair.π₁ (znth history n.val)) a.val b.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro index p
   let s := relativeConstructibleStage C index
@@ -51,7 +59,7 @@ theorem Witness.constructible_hull_diagram_reads {height κ W X U graph history 
   obtain ⟨carrier, canonical, system, restrictions⟩ := w.constructible_carrier_diagram closed start each
   obtain ⟨maps, diagram, expands⟩ := expand_carrier_diagram (S := s) (p := p) canonical
   refine ⟨maps, diagram, fun n hn stageFixed paramFixed => ?_⟩
-  have ambient : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+  have ambient : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
   obtain ⟨_, _, state⟩ := (each n.val ambient).1
   let j := state.classMap
   have fixedIndex : j index = index := Subtype.ext (state.classMap_value index index.val stageFixed)
@@ -75,7 +83,7 @@ theorem Witness.constructible_fixed_hull_diagram {height κ W X U graph history 
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ index p : Point,
       (∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) index.val index.val) →
       (∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) p.val p.val) →
@@ -90,7 +98,7 @@ theorem Witness.constructible_fixed_hull_diagram {height κ W X U graph history 
   intro index p fixedIndex fixedParam
   obtain ⟨maps, canonical, restrictions⟩ := w.constructible_hull_diagram_reads closed start each index p
   have time (n : Point) (hn : n ∈ (ω : Point)) : n.val ∈ (ω : V) :=
-    class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+    (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
   let restricted (n : Point) (hn : n ∈ (ω : Point)) := restrictions n hn (fixedIndex _ (time n hn)) (fixedParam _ (time n hn))
   refine ⟨maps, canonical, ⟨fun n hn => (restricted n hn).1, ?_⟩, fun n hn => (restricted n hn).2⟩
   intro n hn a ha b hb
@@ -98,9 +106,9 @@ theorem Witness.constructible_fixed_hull_diagram {height κ W X U graph history 
   let j := state.classMap
   letI := IsFunction.of_mem (restricted n hn).1
   have atA : value (znth maps n) a = j a :=
-    Turing.SetTheory.Graphs.DefinableClosure.value_of_entry (((restricted n hn).2 a ha _).mpr (state.classMap_at a))
+    Turing.SetTheory.Graphs.value_of_entry (((restricted n hn).2 a ha _).mpr (state.classMap_at a))
   have atB : value (znth maps n) b = j b :=
-    Turing.SetTheory.Graphs.DefinableClosure.value_of_entry (((restricted n hn).2 b hb _).mpr (state.classMap_at b))
+    Turing.SetTheory.Graphs.value_of_entry (((restricted n hn).2 b hb _).mpr (state.classMap_at b))
   have same := state.classMap_elementary (.eq 0 1 : Turing.FirstOrder.MembershipFragment.Formula 2) (![a,b] : Fin 2 → Point)
   change a = b ↔ j a = j b at same
   rw [atA, atB]

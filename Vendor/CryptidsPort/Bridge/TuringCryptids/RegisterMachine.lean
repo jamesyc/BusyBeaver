@@ -76,7 +76,7 @@ private theorem steps_eq_advance (source : RMProg R P) (n : Nat) (s : RMState R 
     cases rmStep source s <;> simp [ih]
 
 theorem run_map (source : RMProg R P) (n : Nat) (s : RMState R P) :
-    (rmSteps source n s).map state = Turing.RegisterMachine.run (program source) n (state s) := by
+    (rmSteps source n s).map state = Turing.PartialRun.advance (Turing.RegisterMachine.step (program source)) (state s) n := by
   rw [steps_eq_advance]
   exact Turing.PartialRun.advance_map state (step_map source) s n
 
@@ -94,7 +94,7 @@ private theorem source_halts_iff (source : RMProg R P) (s : RMState R P) :
     exact (rmHalts_of_steps steps).mpr (.halt stopped)
 
 theorem halts_iff (source : RMProg R P) (s : RMState R P) :
-    RMHalts source s ↔ Turing.RegisterMachine.Halts (program source) (state s) :=
+    RMHalts source s ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step (program source)) (state s) :=
   (source_halts_iff source s).trans (Turing.PartialRun.halts_map_iff state (step_map source) s)
 
 theorem encodeProgram_bypass_valid {source target : Program (Fin R) (Fin P)}

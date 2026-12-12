@@ -75,14 +75,34 @@ theorem lookup_pack (f : RowFormat) (digits : List (Fin f.radix)) (i : Nat)
       rw [Nat.mul_comm (2 ^ (f.width * i)) (2 ^ f.width), ← Nat.div_div_eq_div_mul]
       rw [Nat.add_mul_div_left _ _ pos, Nat.div_eq_of_lt d.isLt, Nat.zero_add]
 
-/-- Pack a list of rows, reporting the first unrepresentable target. -/
-def packRows (f : RowFormat) (rows : List Row) : Except Nat (Table f) :=
-  match h : rows.find? (fun r => decide (f.capacity ≤ r.next)) with
-  | some r => .error r.next
+/-- The first unrepresentable row, retaining its position and format capacity. -/
+structure PackRowsError where
+  rowIndex : Nat
+  target : Nat
+  capacity : Nat
+  deriving DecidableEq, Repr
+
+/-- Scan a row suffix, retaining its original starting index in any error. -/
+def firstOverflow (capacity : Nat) : List Row → Nat → Option PackRowsError
+  | [], _ => none
+  | row :: rest, index =>
+    if row.next < capacity then firstOverflow capacity rest (index + 1)
+    else some ⟨index, row.next, capacity⟩
+
+theorem firstOverflow_eq_none (capacity : Nat) (rows : List Row) (index : Nat) :
+    firstOverflow capacity rows index = none ↔ ∀ row ∈ rows, row.next < capacity := by
+  induction rows generalizing index with
+  | nil => simp [firstOverflow]
+  | cons row rest ih =>
+    by_cases fits : row.next < capacity <;> simp [firstOverflow, fits, ih]
+
+/-- Pack rows, reporting the first overflow in one indexed validation pass. -/
+def packRows (f : RowFormat) (rows : List Row) : Except PackRowsError (Table f) :=
+  match h : firstOverflow f.capacity rows 0 with
+  | some error => .error error
   | none =>
-    have fits (r : Row) (hr : r ∈ rows) : r.next < f.capacity := by
-      have := List.find?_eq_none.mp h r hr
-      simpa using this
+    have fits : ∀ r ∈ rows, r.next < f.capacity :=
+      (firstOverflow_eq_none f.capacity rows 0).mp h
     .ok (f.pack (rows.pmap (fun r hr => ⟨encode r, f.encode_lt r hr⟩) fits))
 
 theorem decode_lookup_packRows (f : RowFormat) (rows : List Row) {table : Table f}
@@ -122,7 +142,7 @@ theorem packRows_canonical (f : RowFormat) (rows : List Row) {table : Table f}
   · rename_i checked
     cases ok
     have fits (r : Row) (hr : r ∈ rows) : r.next < f.capacity := by
-      simpa using List.find?_eq_none.mp checked r hr
+      exact (firstOverflow_eq_none f.capacity rows 0).mp checked r hr
     simpa only [List.length_pmap] using
       f.pack_canonical (rows.pmap (fun r hr => ⟨encode r, f.encode_lt r hr⟩) fits)
 
@@ -136,24 +156,6 @@ structure _root_.Turing.Machine.Packed.Table.SourceIdentity {f : RowFormat}
 theorem packRows_sourceIdentity (f : RowFormat) (rows : List Row) {table : Table f}
     (ok : f.packRows rows = .ok table) : table.SourceIdentity rows.length rows :=
   ⟨f.packRows_canonical rows ok, rfl, f.decode_lookup_packRows rows ok⟩
-
-structure PackRowsError where
-  rowIndex : Nat
-  target : Nat
-  capacity : Nat
-  deriving DecidableEq, Repr
-
-/-- Add the failing row index and capacity to the compact packing error. -/
-def packRowsDiagnostic (f : RowFormat) (rows : List Row) : Except PackRowsError (Table f) :=
-  match f.packRows rows with
-  | .ok table => .ok table
-  | .error target => .error ⟨rows.findIdx (fun row => decide (f.capacity ≤ row.next)), target, f.capacity⟩
-
-theorem packRowsDiagnostic_forget (f : RowFormat) (rows : List Row) :
-    (match f.packRowsDiagnostic rows with
-      | .ok table => .ok table
-      | .error error => .error error.target) = f.packRows rows := by
-  cases h : f.packRows rows <;> simp [packRowsDiagnostic, h]
 
 end RowFormat
 

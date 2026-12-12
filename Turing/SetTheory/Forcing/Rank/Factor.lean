@@ -1,21 +1,24 @@
 module
-public import Turing.SetTheory.Coding.SetAssignments
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.SetTheory.Graphs.FoundationSyntax
+public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Forcing.Rank.Intermediate
 public import Mathlib.Tactic.FinCases
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P Q op oq π one : V}
 
@@ -26,14 +29,14 @@ noncomputable def quotientName (P π one : V) : V :=
 private def densePartDef : SetTheorySemisentence 3 :=
   “S o D. ∀ s ∈ S, ∃ d ∈ S, d ∈ D ∧ !atDef o d s”
 
-private def densePart : Formula 3 := MembershipFormula.lower densePartDef id Empty.elim
+private def densePart : Formula 3 := Turing.FirstOrder.MembershipFragment.lower densePartDef id Empty.elim
 
 private theorem densePart_eval {N : Type} [SetStructure N] [Nonempty N] [N↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (S o D : N) :
     densePart.eval (· ∈ ·) ![S,o,D] ↔ ∀ s ∈ S, ∃ d ∈ S, d ∈ D ∧ Refines o d s := by
   have read : densePart.eval (· ∈ ·) ![S,o,D] ↔ densePartDef.Evalb ![S,o,D] := by
     simpa only [densePart,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval (V := N) densePartDef id Empty.elim ![S,o,D]
-  exact read.trans (by simp [densePartDef,Refines,at_defines.iff,at_iff_mem_kpair])
+      Turing.FirstOrder.MembershipFragment.lower_eval (V := N) densePartDef id Empty.elim ![S,o,D]
+  exact read.trans (by simp [densePartDef,Refines,Graphs.at_defines.iff])
 
 variable (tQ : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines oq a b → Refines oq b c → Refines oq a c)
 variable (rQ : ∀ p ∈ Q, Refines oq p p) (H : GroundGeneric Q (Refines oq))

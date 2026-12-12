@@ -5,12 +5,15 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
-open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Choice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Choice Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

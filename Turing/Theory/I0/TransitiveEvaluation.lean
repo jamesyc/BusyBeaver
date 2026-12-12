@@ -6,6 +6,12 @@ import Mathlib.Tactic.FinCases
 /-! The evaluation relation from the inner model gives the outer model its
 proper ultrapower. The general local-collapse theorem identifies all its values. -/
 public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Classes (TransitiveClass)
+
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment

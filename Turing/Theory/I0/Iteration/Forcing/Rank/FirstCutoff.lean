@@ -5,12 +5,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinHistory
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure RankGround Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Graphs RankGround Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -111,7 +115,7 @@ theorem schedule_width_ordinal_and_naturals {seed w : V} (height i : Ordinal V)
   · have next := successorCardinal_spec sup
     exact ⟨next.1,subset_trans ωsub (next.1.toIsTransitive.transitive _ (ordinal_lt_successorCardinal ordinal.toOrdinal))⟩
 
-private def regularExpr := MembershipFormula.lower regularDef id Empty.elim
+private def regularExpr := Turing.FirstOrder.MembershipFragment.lower regularDef id Empty.elim
 
 def ForcesRegular (Q o one γ : V) : Prop :=
   ∀ p ∈ Q, ForcesBelow Q o p regularExpr ![checkName one γ]
@@ -147,7 +151,7 @@ theorem forcesRegular_iff [Countable V] {Q o one : V} (laws : OrderLaws Q o one)
     rw [vector]
     have read : regularExpr.eval (· ∈ ·) ![g] ↔ regularDef.Evalb ![g] := by
       simpa only [regularExpr,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-        MembershipFormula.lower_eval regularDef id Empty.elim ![g]
+        Turing.FirstOrder.MembershipFragment.lower_eval regularDef id Empty.elim ![g]
     exact read.trans (regular_defines.iff ![g])
   constructor
   · intro all H

@@ -7,6 +7,8 @@ not the older Cryptids numerical encoding.
 -/
 module
 public import Turing.Calculus.CGB2.Primitive
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Semantics
@@ -23,7 +25,7 @@ separate from any assertion that the decoded axioms have a model. -/
 def decode (n : Nat) : Formula :=
   if _small : n < 4 then atom n
   else
-    let p := cUnpair ((n - 4) / 4)
+    let p := Cantor.unpair ((n - 4) / 4)
     match (n - 4) % 4 with
     | 0 => .I (decode p.2) (decode p.1)
     | 1 => .Q p.1 (decode p.2)
@@ -32,7 +34,6 @@ def decode (n : Nat) : Formula :=
 termination_by n
 decreasing_by
   all_goals
-    simp only [cUnpair]
     have left := Turing.Encoding.Pairing.Cantor.unpair_left_le ((n - 4) / 4)
     have right := Turing.Encoding.Pairing.Cantor.unpair_right_le ((n - 4) / 4)
     omega
@@ -50,19 +51,19 @@ theorem decode_falsum : decode cF = .F := by
   rw [decode_small (by decide)]; rfl
 
 private theorem implication_coordinates (a b : Nat) :
-    (cI a b - 4) / 4 = cPair b a ∧ (cI a b - 4) % 4 = 0 := by
+    (cI a b - 4) / 4 = Cantor.pair b a ∧ (cI a b - 4) % 4 = 0 := by
   unfold cI; constructor <;> omega
 
 private theorem quantifier_coordinates (x a : Nat) :
-    (cQ x a - 4) / 4 = cPair x a ∧ (cQ x a - 4) % 4 = 1 := by
+    (cQ x a - 4) / 4 = Cantor.pair x a ∧ (cQ x a - 4) % 4 = 1 := by
   unfold cQ; constructor <;> omega
 
 private theorem membership_coordinates (a b : Nat) :
-    (cM a b - 4) / 4 = cPair b a ∧ (cM a b - 4) % 4 = 2 := by
+    (cM a b - 4) / 4 = Cantor.pair b a ∧ (cM a b - 4) % 4 = 2 := by
   unfold cM; constructor <;> omega
 
 private theorem inequality_coordinates (a b : Nat) :
-    (cE a b - 4) / 4 = cPair b a ∧ (cE a b - 4) % 4 = 3 := by
+    (cE a b - 4) / 4 = Cantor.pair b a ∧ (cE a b - 4) % 4 = 3 := by
   unfold cE; constructor <;> omega
 
 theorem decode_implication (a b : Nat) : decode (cI a b) = .I (decode a) (decode b) := by

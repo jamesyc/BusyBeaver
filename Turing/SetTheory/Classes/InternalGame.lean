@@ -4,6 +4,8 @@ public import Turing.SetTheory.Choice.FromChoice
 
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 set_option maxHeartbeats 1200000
 
 namespace Turing.SetTheory.Classes.InternalGame

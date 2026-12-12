@@ -10,7 +10,7 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem endExtends_def {n a s r b t f : Nat}
     (ha : a < n) (hs : s < n) (hr : r < n) (hb : b < n) (ht : t < n) (hf : f < n) :

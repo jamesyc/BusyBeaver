@@ -1,9 +1,11 @@
 /-
-Adapted from Turing.Calculus.CGB2.Enumerator.
+Finite-prefix CGB2 enumeration and proof-word completeness.
 Copyright (c) 2026 Google LLC. Released under Apache 2.0.
 -/
 module
 public import Turing.Calculus.CGB2.BeforeAX.ProofWords
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 /-! # Completeness of the before-AX numerical enumerator
@@ -16,22 +18,12 @@ namespace Turing.Calculus.CGB2.BeforeAX
 open Turing.Calculus.CGB2
 open Turing.Machine.Simulation (Terminates)
 
-variable {E : ExtraAxioms Nat}
+variable {E : AxiomPrefix Nat}
 
-private theorem decode_wrap (cmd : CCmd) (tail : Nat) :
-    cDecodeStep (cWrapCmd cmd tail) = (cmd, tail) := by
-  cases cmd with
-  | shift => simp [cDecodeStep, cWrapCmd]
-  | mp x => simp [cDecodeStep, cWrapCmd]
-  | ax a x y =>
-    have h1 : a + 2 ≠ 1 := by omega
-    have h2 : a + 2 - 2 = a := by omega
-    simp [cDecodeStep, cWrapCmd, h1, h2]
-
-private theorem tailOk_none_of_append {a b : List CCmd} {x y : CMem}
-    (first : TailOk E a x y) (second : runCmds E b y = none) :
-    runCmds E (a ++ b) x = none := by
-  rw [runCmds_append]
+private theorem tailOk_none_of_append {a b : List (Command Nat)} {x y : (Memory Nat)}
+    (first : RunsToOrHalts nativeOperations E a x y) (second : runCommands nativeOperations E b y = none) :
+    runCommands nativeOperations E (a ++ b) x = none := by
+  rw [runCommands_append]
   rcases first with stopped | ran
   · rw [stopped]; rfl
   · rw [ran]; exact second
@@ -39,80 +31,80 @@ private theorem tailOk_none_of_append {a b : List CCmd} {x y : CMem}
 /-- One encoded command executes exactly one command step. This single
 commuting-square lemma handles the parser's state-dependent AX operand;
 word correctness then needs only induction on the command list. -/
-theorem enumStep_encode_cons (cmd : CCmd) (cs : List CCmd) (np : Nat) (m : CMem) :
-    enumStep E ⟨np, cEncodeWordAt m.d (cmd :: cs), m⟩ =
-      (stepCmd E cmd m).map (fun out => ⟨np, cEncodeWordAt out.d cs, out⟩) := by
+theorem enumStep_encode_cons (cmd : (Command Nat)) (cs : List (Command Nat)) (np : Nat) (m : (Memory Nat)) :
+    (stepEnumerator nativeOperations) E ⟨np, encodeWordAt nativeOperations m.d (cmd :: cs), m⟩ =
+      ((stepCommand nativeOperations) E cmd m).map (fun out => ⟨np, encodeWordAt nativeOperations out.d cs, out⟩) := by
   cases cmd with
   | shift =>
     by_cases halt : m.t + m.h = 1 <;>
-      simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd, cStepCmd, halt]
+      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, shiftMemory, axOutput, halt]
   | mp x =>
     by_cases matchHyp : m.h = cI m.t (m.d + x) <;>
-      simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd, cStepCmd, matchHyp]
+      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand, shiftMemory, axOutput, matchHyp]
   | ax a x y =>
     by_cases extra : a = m.d + x <;>
-      simp [enumStep, stepPl, cEncodeWordAt, cConsCmd, decode_wrap, stepCmd_ax, axOutput, extra]
+      simp [stepEnumerator, stepWord, parsedOutput, encodeWordAt, consCommand, decode_wrap, stepCommand_ax, axOutput, extra]
 
-private theorem terminates_of_word_none (cs : List CCmd) (np : Nat) (m : CMem)
-    (hnone : runCmds E cs m = none) :
-    Terminates (enumStep E) ⟨np, cEncodeWordAt m.d cs, m⟩ := by
+private theorem terminates_of_word_none (cs : List (Command Nat)) (np : Nat) (m : (Memory Nat))
+    (hnone : runCommands nativeOperations E cs m = none) :
+    Terminates ((stepEnumerator nativeOperations) E) ⟨np, encodeWordAt nativeOperations m.d cs, m⟩ := by
   induction cs generalizing m with
-  | nil => simp [runCmds] at hnone
+  | nil => simp [runCommands] at hnone
   | cons cmd cs ih =>
     have edge := enumStep_encode_cons (E := E) cmd cs np m
-    cases ran : stepCmd E cmd m with
+    cases ran : (stepCommand nativeOperations) E cmd m with
     | none => exact .stop (by simpa only [ran, Option.map_none] using edge)
     | some out =>
       exact .advance (by simpa only [ran, Option.map_some] using edge)
-        (ih out (by simpa only [runCmds, ran] using hnone))
+        (ih out (by simpa only [runCommands, ran, Option.bind_some] using hnone))
 
-private theorem decoded_tail_le (code : Nat) : (cDecodeStep code).2 ≤ code := by
-  unfold cDecodeStep
+private theorem decoded_tail_le (code : Nat) : ((decodeStep nativeOperations) code).2 ≤ code := by
+  unfold decodeStep
   dsimp only
-  by_cases h0 : cFst code = 0
-  · rw [ite_eq_left h0]; exact cSnd_le code
+  by_cases h0 : Cantor.unpairLeft code = 0
+  · rw [ite_eq_left h0]; exact Cantor.unpair_right_le code
   · rw [ite_eq_right h0]
-    by_cases h1 : cFst code = 1
-    · rw [ite_eq_left h1]; exact Nat.le_trans (cSnd_le (cSnd code)) (cSnd_le code)
+    by_cases h1 : Cantor.unpairLeft code = 1
+    · rw [ite_eq_left h1]; exact Nat.le_trans (Cantor.unpair_right_le (Cantor.unpairRight code)) (Cantor.unpair_right_le code)
     · rw [ite_eq_right h1]
-      exact Nat.le_trans (cSnd_le (cSnd (cSnd code))) (Nat.le_trans (cSnd_le (cSnd code))
-        (cSnd_le code))
+      exact Nat.le_trans (Cantor.unpair_right_le (Cantor.unpairRight (Cantor.unpairRight code))) (Nat.le_trans (Cantor.unpair_right_le (Cantor.unpairRight code))
+        (Cantor.unpair_right_le code))
 
-theorem parsedOutput_tail_le (cmd : CCmd) (tail : Nat) (m out : CMem) :
-    (parsedOutput cmd tail m out).1 ≤ tail := by
+theorem parsedOutput_tail_le (cmd : (Command Nat)) (tail : Nat) (m out : (Memory Nat)) :
+    ((parsedOutput nativeOperations) cmd tail m out).1 ≤ tail := by
   cases cmd with
   | shift | mp => exact Nat.le_refl _
   | ax a x y =>
     simp only [parsedOutput]
     split
-    · exact cSnd_le _
+    · exact Cantor.unpair_right_le _
     · exact Nat.le_refl _
 
-private theorem parsed_tail_le {code pl' : Nat} {m m' : CMem}
-    (h : stepPl E code m = some (pl', m')) : pl' ≤ code := by
-  rw [stepPl_eq_map, Option.map_eq_some_iff] at h
+private theorem parsed_tail_le {code pl' : Nat} {m m' : (Memory Nat)}
+    (h : (stepWord nativeOperations) E code m = some (pl', m')) : pl' ≤ code := by
+  rw [stepWord, Option.map_eq_some_iff] at h
   obtain ⟨out, _, output⟩ := h
-  have bound := parsedOutput_tail_le (cDecodeStep code).1 (cDecodeStep code).2 m out
+  have bound := parsedOutput_tail_le ((decodeStep nativeOperations) code).1 ((decodeStep nativeOperations) code).2 m out
   rw [output] at bound
   exact Nat.le_trans bound (decoded_tail_le code)
 
-private theorem enumStep_fields {st out : CStore} (ran : enumStep E st = some out) :
+private theorem enumStep_fields {st out : (EnumeratorState Nat)} (ran : (stepEnumerator nativeOperations) E st = some out) :
     out.np = (if st.pl = 0 then st.np + 1 else st.np) ∧
-    out.pl ≤ (if st.pl = 0 then cPair 0 st.np else st.pl - 1) := by
-  rw [enumStep_eq_map, Option.map_eq_some_iff] at ran
+    out.pl ≤ (if st.pl = 0 then Cantor.pair 0 st.np else st.pl - 1) := by
+  rw [stepEnumerator, Option.map_eq_some_iff] at ran
   obtain ⟨⟨pl, mem⟩, step, rfl⟩ := ran
   exact ⟨rfl, parsed_tail_le step⟩
 
-private theorem drain_proof_list (pl np : Nat) (m : CMem) :
-    Terminates (enumStep E) ⟨np, pl, m⟩ ∨
-    ∃ m' : CMem, (Terminates (enumStep E) ⟨np, 0, m'⟩ →
-      Terminates (enumStep E) ⟨np, pl, m⟩) := by
+private theorem drain_proof_list (pl np : Nat) (m : (Memory Nat)) :
+    Terminates ((stepEnumerator nativeOperations) E) ⟨np, pl, m⟩ ∨
+    ∃ m' : (Memory Nat), (Terminates ((stepEnumerator nativeOperations) E) ⟨np, 0, m'⟩ →
+      Terminates ((stepEnumerator nativeOperations) E) ⟨np, pl, m⟩) := by
   induction pl using Nat.strongRecOn generalizing m with
   | ind pl ih =>
     cases pl with
     | zero => exact Or.inr ⟨m, id⟩
     | succ pl' =>
-      cases hst : enumStep E ⟨np, pl' + 1, m⟩ with
+      cases hst : (stepEnumerator nativeOperations) E ⟨np, pl' + 1, m⟩ with
       | none => exact Or.inl (Terminates.stop hst)
       | some st' =>
         have hst_eq : st'.np = np ∧ st'.pl ≤ pl' := by
@@ -127,14 +119,14 @@ private theorem drain_proof_list (pl np : Nat) (m : CMem) :
 
 private theorem reaches_or_halts (target : Nat) (htgt : 2 ≤ target) :
     EnumeratorHalts E ∨
-    ∃ m₀ : CMem, (Terminates (enumStep E) ⟨target, 0, m₀⟩ → EnumeratorHalts E) := by
+    ∃ m₀ : (Memory Nat), (Terminates ((stepEnumerator nativeOperations) E) ⟨target, 0, m₀⟩ → EnumeratorHalts E) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le htgt
   induction d with
   | zero => exact Or.inr ⟨⟨0, 0, 0, 0⟩, id⟩
   | succ d ih =>
     rcases ih (by omega) with hhalt | ⟨m₀, hto⟩
     · exact Or.inl hhalt
-    · cases hst : enumStep E ⟨2 + d, 0, m₀⟩ with
+    · cases hst : (stepEnumerator nativeOperations) E ⟨2 + d, 0, m₀⟩ with
       | none => exact Or.inl (hto (Terminates.stop hst))
       | some st' =>
         have hnp : st'.np = 2 + (d + 1) := by
@@ -152,37 +144,36 @@ enumerator when its finite prefix admits the supplied reset word. -/
 theorem enumeratorHalts_of_inconsistent (reset : Reset E)
     (refutation : Inconsistent E) : EnumeratorHalts E := by
   obtain ⟨proofWord, _, proofRuns⟩ := compiles_of_derives reset refutation
-  let mainWord : List CCmd := proofWord ++ reset.word ++ [.shift, .shift]
-  let resetWord : List CCmd := reset.word ++ mainWord
-  let N : Nat := cWrapCmd (.ax 0 1 0) (cEncodeWordAt 0 resetWord)
-  have hN : 2 ≤ N := left_le_cPair 2 _
+  let mainWord : List (Command Nat) := proofWord ++ reset.word ++ [.shift, .shift]
+  let resetWord : List (Command Nat) := reset.word ++ mainWord
+  let N : Nat := (wrapCommand nativeOperations) (.ax 0 1 0) ((encodeWordAt nativeOperations) 0 resetWord)
+  have hN : 2 ≤ N := Cantor.left_le 2 _
   obtain stopped | ⟨beforeShift, reaches⟩ := reaches_or_halts (E := E) (N + 1) (by omega)
   · exact stopped
   · apply reaches
-    cases hs : stepCmd E .shift beforeShift with
+    cases hs : (stepCommand nativeOperations) E .shift beforeShift with
     | none =>
       apply Terminates.stop
-      simp [enumStep, stepPl, cDecodeStep, cFst_cPair, cSnd_cPair, hs]
+      simp [stepEnumerator, stepWord, decodeStep, Cantor.unpairLeft_pair, Cantor.unpairRight_pair, hs]
     | some m =>
-      have firstStep : enumStep E ⟨N + 1, 0, beforeShift⟩ = some ⟨N + 2, N + 1, m⟩ := by
-        simp [enumStep, stepPl, cDecodeStep, cFst_cPair, cSnd_cPair, hs]
+      have firstStep : (stepEnumerator nativeOperations) E ⟨N + 1, 0, beforeShift⟩ = some ⟨N + 2, N + 1, m⟩ := by
+        simp [stepEnumerator, stepWord, parsedOutput, decodeStep, Cantor.unpairLeft_pair, Cantor.unpairRight_pair, hs]
       refine Terminates.advance firstStep ?_
-      let afterAX := axOutput E 0 1 0 m
-      have axStep : enumStep E ⟨N + 2, N + 1, m⟩ =
-          some ⟨N + 2, cEncodeWordAt 0 resetWord, afterAX⟩ := by
-        have hne : (0 : Nat) ≠ m.d + 1 := by omega
-        simp only [enumStep, stepPl, Nat.add_one_ne_zero, ↓reduceIte,
-          Nat.add_sub_cancel, N, decode_wrap, stepCmd_ax, hne]
+      let afterAX := (axOutput nativeOperations) E 0 1 0 m
+      have axStep : (stepEnumerator nativeOperations) E ⟨N + 2, N + 1, m⟩ =
+          some ⟨N + 2, encodeWordAt nativeOperations 0 resetWord, afterAX⟩ := by
+        simp only [stepEnumerator, stepWord, Nat.add_one_ne_zero, ↓reduceIte,
+          Nat.add_sub_cancel, N, decode_wrap, stepCommand_ax]
         rfl
       refine Terminates.advance axStep ?_
       refine terminates_of_word_none resetWord (N + 2) afterAX ?_
-      obtain ⟨out, hypothesis, _, proofRun⟩ := proofRuns (cPair afterAX.t afterAX.w)
-      have haltEnd : runCmds E [.shift, .shift] ⟨0, cPair 1 out, 0, 0⟩ = none := by
-        simp [runCmds, stepCmd, cStepCmd]
-      have mainStops : runCmds E mainWord ⟨0, cPair afterAX.t afterAX.w, 0, 0⟩ = none := by
-        have proofAndPush : TailOk E (proofWord ++ reset.word)
-            ⟨0, cPair afterAX.t afterAX.w, 0, 0⟩ ⟨0, cPair 1 out, 0, 0⟩ :=
-          tailOk_trans proofRun (reset.runs 1 out 0 hypothesis)
+      obtain ⟨out, hypothesis, _, proofRun⟩ := proofRuns (Cantor.pair afterAX.t afterAX.w)
+      have haltEnd : runCommands nativeOperations E [.shift, .shift] ⟨0, Cantor.pair 1 out, 0, 0⟩ = none := by
+        simp [runCommands, stepCommand, shiftMemory, axOutput]
+      have mainStops : runCommands nativeOperations E mainWord ⟨0, Cantor.pair afterAX.t afterAX.w, 0, 0⟩ = none := by
+        have proofAndPush : RunsToOrHalts nativeOperations E (proofWord ++ reset.word)
+            ⟨0, Cantor.pair afterAX.t afterAX.w, 0, 0⟩ ⟨0, Cantor.pair 1 out, 0, 0⟩ :=
+          RunsToOrHalts.append proofRun (reset.runs 1 out 0 hypothesis)
         exact tailOk_none_of_append proofAndPush haltEnd
       exact tailOk_none_of_append (reset.runs afterAX.t afterAX.w afterAX.d afterAX.h) mainStops
 

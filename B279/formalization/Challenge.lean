@@ -108,16 +108,9 @@ namespace Theory
 def Derives (T : Theory) (p : Formula) : Prop :=
   ∃ Γ : Context, (∀ q ∈ Γ, T q) ∧ ND (.seq Γ p)
 def Consistent (T : Theory) : Prop := ¬T.Derives .bot
-end Theory
-end Turing.Logic.Membership
-end
-
--- Turing/Logic/Membership/TheorySemantics.lean
-section
-namespace Turing.Logic.Membership
-variable {V : Type u} (mem : V → V → Prop)
-def Theory.Models (T : Theory) (E : V → V → Prop) : Prop :=
+def Models {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
   ∀ p, T p → ∀ s : Nat → V, eval E p s
+end Theory
 end Turing.Logic.Membership
 end
 
@@ -128,6 +121,7 @@ def fixedRefl : Formula := (.all (.eq 0 0))
 def fixedSym : Formula := (.all (.all (.imp (.eq 1 0) (.eq 0 1))))
 def fixedTrans : Formula := (.all (.all (.all (.imp (.eq 2 1) (.imp (.eq 1 0) (.eq 2 0))))))
 def fixedEqElem : Formula := (.all (.all (.all (.all (.imp (.eq 3 1) (.imp (.eq 2 0) (.imp (.mem 3 2) (.mem 1 0))))))))
+variable {V : Type u} (mem : V → V → Prop)
 end Turing.Logic.Membership
 end
 
@@ -463,6 +457,18 @@ def zfBerkeley : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.Member
 end Turing.Theory.Berkeley
 end
 
+-- Turing/Machine/PartialRun.lean
+section
+namespace Turing.PartialRun
+variable {α : Type u} {β : Type v}
+def advance (next : α → Option α) : α → Nat → Option α
+  | start, 0 => some start
+  | start, n + 1 => (next start).bind (fun state => advance next state n)
+def Halts (next : α → Option α) (start : α) : Prop :=
+  ∃ n finish, advance next start n = some finish ∧ next finish = none
+end Turing.PartialRun
+end
+
 -- Turing/Machine/Packed/Format.lean
 section
 namespace Turing.Machine.Packed
@@ -525,25 +531,6 @@ def step (m : Machine format) (c : Configuration) : Option Configuration :=
       some ⟨next, 2 * c.left + written, tail⟩
     else
       some ⟨next, c.left / 2, 4 * tail + 2 * written + c.left % 2⟩
-def run (m : Machine format) : Nat → Configuration → Option Configuration
-  | 0, c => some c
-  | n + 1, c => match step m c with
-    | some next => run m n next
-    | none => none
-end Turing.Machine.Packed
-end
-
--- Turing/Machine/Packed/Simulation.lean
-section
-open Turing
-namespace Turing.Machine.Packed
-variable {format : RowFormat}
-def HaltsFrom (m : Machine format) (c : Configuration) : Prop :=
-  ∃ n terminal, run m n c = some terminal ∧ step m terminal = none
-namespace RunSimulation
-variable {State : Type u} {next : State → Option State} {m : Machine format}
-variable {frame : State → Configuration → Prop}
-end RunSimulation
 end Turing.Machine.Packed
 end
 
@@ -781,9 +768,9 @@ open Turing.Logic.FirstOrder
 open Turing.Machine.Packed
 def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 def MachineConsistencyGoal : Prop :=
-  (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent
+  (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent
 def IndependenceChallenge : Prop :=
-  (Theory.Consistent → ¬HaltsFrom Machine.machine blank ∧
+  (Theory.Consistent → ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank ∧
     ¬Theory.Provable (Neg haltingSentence)) ∧
   (Theory.ArithmeticSigma1Sound → ¬Theory.Provable haltingSentence ∧
     ¬Theory.Provable (Neg haltingSentence))
@@ -795,7 +782,7 @@ namespace Berkeley_279
 open Turing.Machine.Packed
 
 theorem nonhalting_iff_consistency :
-    (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent := by
+    (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
   sorry
 
 theorem exactClaim : IndependenceChallenge := by

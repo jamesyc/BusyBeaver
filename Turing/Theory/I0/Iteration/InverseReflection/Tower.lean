@@ -7,15 +7,22 @@ public import Turing.Theory.I0.Iteration.InverseReflection.ReserveModel
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
 attribute [local instance] stageSetStructure
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.OmegaInterpretation (add succ_add add_mem_omega)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

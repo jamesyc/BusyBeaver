@@ -5,16 +5,24 @@ public import Turing.Theory.I0.Iteration.IterationDomains
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint RelativeStage includeStage class_set_stage TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
-open Turing.SetTheory.MembershipFormula (lower toFormula toFormula_eval)
+open Turing.FirstOrder.MembershipFragment (lower toFormula toFormula_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -42,10 +50,10 @@ theorem Witness.nextClassMap_value (w : Witness height κ W X U graph)
 
 theorem Witness.nextClassMap_carrier (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
-    w.nextClassMap closed (carrierPoint X) = carrierPoint X := by
-  have mapped : NextMapAt X U (carrierPoint X).val (carrierPoint X).val := by
-    simpa only [w.classMap_carrier] using w.next_value_commutes closed (carrierPoint X)
-  exact Subtype.ext (w.nextClassMap_value closed (carrierPoint X) mapped).symm
+    w.nextClassMap closed (basePoint X) = basePoint X := by
+  have mapped : NextMapAt X U (basePoint X).val (basePoint X).val := by
+    simpa only [w.classMap_carrier] using w.next_value_commutes closed (basePoint X)
+  exact Subtype.ext (w.nextClassMap_value closed (basePoint X) mapped).symm
 
 theorem Witness.nextClassMap_cofinal (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (y : Point) :
@@ -74,10 +82,10 @@ theorem Witness.nextClassMap_preserves_bounded (w : Witness height κ W X U grap
     {n : Nat} {φ : SetTheorySemisentence n} (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → Point) :
     φ.Evalb v ↔ φ.Evalb (w.nextClassMap closed ∘ v) := by
   let γ := w.heightOrdinal.toOrdinal
-  let C := carrierPoint X
+  let C := basePoint X
   have naturalIn : (ω : Point) ⊆ C := by
     intro t ht
-    have tNat : t.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show t.val ∈ (ω : Point).val from ht)
+    have tNat : t.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show t.val ∈ (ω : Point).val from ht)
     change t.val ∈ X
     exact w.carrier.symm ▸ cumulativeLevel_mono (le_of_lt γ.lt_succ) t.val (w.naturals_below_height _ tNat)
   obtain ⟨square, paired, squareOnto⟩ := RankStage.class_carrier_square C γ closed w.naturals_below_height w.carrier
@@ -91,7 +99,7 @@ theorem Witness.nextClassMap_preserves_bounded (w : Witness height κ W X U grap
   let D := range p.graph
   let D' := w.classMap D
   have vIn (i : Fin n) : v i ∈ D' := arguments _ (mem_range_of_kpair_mem (mem_vectoSeq v i))
-  obtain ⟨α, domainBound⟩ := members_in_stage (X := X) (A := D.val) fun x hx => class_mem D.property hx
+  obtain ⟨α, domainBound⟩ := class_set_stage (X := X) (A := D.val) fun x hx => class_mem D.property hx
   let S : Point := ⟨relativeConstructibleStage X α.val, stage_in_class X α⟩
   let T := w.classMap S
   let Y := w.classMap T
@@ -124,14 +132,14 @@ theorem Witness.nextClassMap_preserves_bounded (w : Witness height κ W X U grap
     have check := (class_preservesSatisfactionOn_iff (d := T) qFn).mp pushed
     rwa [tName, yName] at check
   have inputBound : D'.val ⊆ relativeConstructibleStage X β := by
-    have bound := (class_subset_iff D' T).mp (w.classMap_subset ((class_subset_iff D S).mpr domainBound))
+    have bound := (TransitiveClass.subset_iff D' T).mp (w.classMap_subset ((TransitiveClass.subset_iff D S).mpr domainBound))
     rwa [tName] at bound
   let args (i : Fin n) : Domain E D'.val := ⟨(v i).val, vIn i⟩
-  let source (i : Fin n) : Stage X βOrd.toOrdinal := ⟨(args i).val, inputBound _ (args i).property⟩
+  let source (i : Fin n) : RelativeStage X βOrd.toOrdinal := ⟨(args i).val, inputBound _ (args i).property⟩
   have results (i : Fin n) : ∃ y ∈ Y, (⟨v i, y⟩ₖ : Point) ∈ w.classMap h :=
     exists_of_mem_function qFn (v i) (vIn i)
   let result (i : Fin n) : Point := Classical.choose (results i)
-  let target (i : Fin n) : Stage X δOrd.toOrdinal :=
+  let target (i : Fin n) : RelativeStage X δOrd.toOrdinal :=
     ⟨(result i).val, yName ▸ (show (result i).val ∈ Y.val from (Classical.choose_spec (results i)).1)⟩
   have atResult (i : Fin n) : At Rel (w.classMap h) (v i) (result i) :=
     (at_iff_mem_kpair _ _ _).mpr (Classical.choose_spec (results i)).2

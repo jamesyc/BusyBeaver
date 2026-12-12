@@ -6,20 +6,30 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.SecondStage
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (OrdinalCover)
 
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 theorem orbit_trace_of_rank {γ κ : Ordinal V} {T X U graph code s : V}
@@ -28,7 +38,7 @@ theorem orbit_trace_of_rank {γ κ : Ordinal V} {T X U graph code s : V}
     (reads : ∀ x : ConstructiblePoint X, x.val ∈ X → ∀ y, At (fun a b : V => a ∈ b) code x.val y ↔ y = (w.classMap x).val) :
     OrbitTrace γ.val X U κ.val s := by
   let A := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seq : Seq s := ⟨IsFunction.of_mem trace.indexed,ω,domain_eq_of_mem_function trace.indexed,inferInstance⟩
   have len := seq.lh_eq_of (domain_eq_of_mem_function trace.indexed)
   have stages (n : V) (hn : n ∈ (ω : V)) := (mem_of_mem_functions trace.indexed (seq.znth (len.symm ▸ hn))).2
@@ -57,13 +67,13 @@ theorem choice_at_unforced_rank {γ κ : Ordinal V} {T X U graph code s : V}
     HistoryChoice γ.val := by
   let A := ConstructiblePoint X
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let e : MembershipEndEmbedding A V :=
     { toFun := Subtype.val
       inj' := Subtype.val_injective
       mem_image := fun y x => ⟨fun hy => ⟨⟨y,class_mem x.property hy⟩,hy,rfl⟩,fun ⟨_,hy,eq⟩ => eq.symm ▸ hy⟩ }
-  let H : A := ⟨γ,class_ordinal X γ⟩
-  let h := ((class_ordinal_iff H).mpr γ.ordinal).toOrdinal
+  let H : A := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class X γ⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr γ.ordinal).toOrdinal
   let seq : Seq s := ⟨IsFunction.of_mem trace.indexed,ω,domain_eq_of_mem_function trace.indexed,inferInstance⟩
   have len := seq.lh_eq_of (domain_eq_of_mem_function trace.indexed)
   have stages (n : V) (hn : n ∈ (ω : V)) := (mem_of_mem_functions trace.indexed (seq.znth (len.symm ▸ hn))).2
@@ -72,17 +82,17 @@ theorem choice_at_unforced_rank {γ κ : Ordinal V} {T X U graph code s : V}
   obtain ⟨seqA,lenA,orbit⟩ := class_orbit_of_trace w clock
   have innerDC := rank_constructible_pointed γ closed w.naturals_below_height w.carrier dc
   have present : RelativeConstructible X (cumulativeLevel γ.succ.val) := w.carrier ▸ base_in_class X
-  have ranks (a : Ordinal V) (le : a ≤ γ.succ) := TransitiveClass.cumulativeLevel_val γ.succ present (class_ordinal X) a le
+  have ranks (a : Ordinal V) (le : a ≤ γ.succ) := TransitiveClass.cumulativeLevel_val γ.succ present (Turing.SetTheory.Classes.ordinal_in_class X) a le
   have lev : (cumulativeLevel h.val).val = cumulativeLevel γ.val := ranks γ γ.lt_succ.le
   have Cpow : C = ℘ (cumulativeLevel h.val) := by
     rw [← Turing.SetTheory.Rank.level_succ h]
-    have idx : h.succ.val = (⟨γ.succ,class_ordinal X γ.succ⟩ : A) := Subtype.ext (TransitiveClass.succ_val H)
+    have idx : h.succ.val = (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class X γ.succ⟩ : A) := Subtype.ext (TransitiveClass.succ_val H)
     exact Subtype.ext (w.carrier.trans ((idx.symm ▸ ranks γ.succ le_rfl).symm))
   have powers : e.toEmbedding (℘ (cumulativeLevel h.val)) = ℘ (cumulativeLevel γ.val) :=
     (congrArg (fun x : A => x.val) Cpow).symm.trans (w.carrier.trans (Turing.SetTheory.Rank.level_succ γ))
   have within : Turing.SetTheory.Rank.SuccClosed h := by
     intro a ah
-    let ord : Ordinal V := ⟨a.val.val,(class_ordinal_iff a.val).mp a.ordinal⟩
+    let ord : Ordinal V := ⟨a.val.val,(TransitiveClass.ordinal_iff a.val).mp a.ordinal⟩
     change (succ a.val).val ∈ γ.val
     rw [TransitiveClass.succ_val]
     have lowOrd : a.val.val ∈ γ.val := Ordinal.lt_def.mp ah
@@ -91,12 +101,12 @@ theorem choice_at_unforced_rank {γ κ : Ordinal V} {T X U graph code s : V}
   apply trace.history_choice sup dc
   intro n hn
   let α := (γ.ordinal.of_mem (stages n hn)).toOrdinal
-  let a : A := ⟨α,class_ordinal X α⟩
-  let α' := ((class_ordinal_iff a).mpr α.ordinal).toOrdinal
+  let a : A := ⟨α,Turing.SetTheory.Classes.ordinal_in_class X α⟩
+  let α' := ((TransitiveClass.ordinal_iff a).mpr α.ordinal).toOrdinal
   have aH : α' < h := stages n hn
   have localChoice := w.history_choice_below_height closed innerDC _ a inside orbit seqA lenA aH
     (fun δ dh _ _ => lower_power_history_choice γ closed present α' δ (stages n hn) dh
-      (short α ((class_ordinal_iff δ.val).mp δ.ordinal).toOrdinal (stages n hn) dh))
+      (short α ((TransitiveClass.ordinal_iff δ.val).mp δ.ordinal).toOrdinal (stages n hn) dh))
   have carrierChoice : HistoryChoiceOn α.val (℘ (cumulativeLevel γ.val)) := by
     apply e.carrier_history_choice_of_agreement h α' γ α rfl within closed
       (subset_trans (h.ordinal.toIsTransitive.transitive _ aH) (Turing.SetTheory.Rank.ordinal_subset_level h)) lev powers

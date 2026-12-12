@@ -15,12 +15,12 @@ open _root_.FFL.FirstOrder.Entailment
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V]
 
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- Induction over typed ℒₒᵣ terms for a Σ1 family of provable codes. -/
 theorem term_ind {n : ℕ} (U : Theory Target) [U.Δ₁] (C : V → V) (hC : 𝚺ᴬ₁-Function₁ C)
     (hbvar : ∀ z : Fin n, Bootstrapping.Provable U (C (Bootstrapping.Semiterm.bvar z :

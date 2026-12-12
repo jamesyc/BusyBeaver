@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 public import Turing.Theory.I0.Iteration.FiniteIteration
 public import Turing.Theory.I0.Iteration.InverseReflection.PrefixChart
@@ -6,11 +7,24 @@ public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 open Turing.OmegaInterpretation (add succ_add add_succ)
 
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
@@ -40,7 +54,7 @@ theorem shift_orbit_trace {height κ W X U graph q s : V} (w : Witness height κ
   have old (n : V) (hn : n ∈ (ω : V)) := trace.2.2.2.2.1 n hn
   have initial : znth s 1 = ν := by
     have e : MapAt X U κ (znth s 1) := (trace.2.2.2.1) ▸ (old 0 zero_mem_ω).2.2
-    let k : ConstructiblePoint X := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let k : ConstructiblePoint X := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     exact (w.classMap_value k _ e).symm.trans (w.classMap_value k _ cAt)
   have inside : t ∈ X := by
     rw [w.carrier_eq_power_lower,mem_power_iff]
@@ -58,7 +72,7 @@ theorem shift_orbit_trace {height κ W X U graph q s : V} (w : Witness height κ
     have further := old _ (ω_succ_closed hn)
     rw [read n hn,read _ (ω_succ_closed hn)]
     exact ⟨further.1,further.2.1,w.advance_commutes closed adv
-      (class_ordinal X (w.heightOrdinal.of_mem here.1).toOrdinal) here.2.2 further.2.2⟩
+      (Turing.SetTheory.Classes.ordinal_in_class X (w.heightOrdinal.of_mem here.1).toOrdinal) here.2.2 further.2.2⟩
   · intro a h
     obtain ⟨n,hn,small⟩ := trace.2.2.2.2.2 a h
     refine ⟨n,hn,?_⟩
@@ -143,17 +157,17 @@ induction together with the witness history. -/
 theorem orbit_trace_of_class {height κ W X U graph : V} (w : Witness height κ W X U graph) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
-    ∀ s : P, s ∈ carrierPoint X → Seq s → lh s = (ω : P) →
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
+    ∀ s : P, s ∈ basePoint X → Seq s → lh s = (ω : P) →
       ClassOrbit H K s w.classMap → OrbitTrace height X U κ s.val := by
   letI := class_zf X
   let P := ConstructiblePoint X
-  let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   dsimp only
   intro s sIn seq len orbit
-  have omega := class_omega_val (X := X)
+  have omega := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)
   let time (n : V) (hn : n ∈ (ω : V)) : P := ⟨n,class_mem (ω : P).property (omega.symm ▸ hn)⟩
   have timeIn (n : V) (hn : n ∈ (ω : V)) : time n hn ∈ (ω : P) := by
     change n ∈ (ω : P).val
@@ -171,7 +185,7 @@ theorem orbit_trace_of_class {height κ W X U graph : V} (w : Witness height κ 
     exact e
   have start : znth s.val 0 = κ := by
     have eq := congrArg Subtype.val orbit.first
-    rw [class_znth_val s (0 : P),show (0 : P).val = (0 : V) from class_empty_val] at eq
+    rw [class_znth_val s (0 : P),show (0 : P).val = (0 : V) from TransitiveClass.empty_val] at eq
     exact eq
   have growth : ∀ n ∈ (ω : V), znth s.val n ∈ znth s.val (SetTheory.succ n) := by
     apply naturalNumber_induction (fun n => znth s.val n ∈ znth s.val (SetTheory.succ n)) (by definability)
@@ -182,13 +196,13 @@ theorem orbit_trace_of_class {height κ W X U graph : V} (w : Witness height κ 
       rw [e] at rises
       rwa [start]
     · intro n hn ih
-      exact (w.map_mem_iff (class_ordinal X (w.heightOrdinal.of_mem (bound n hn)).toOrdinal)
-        (class_ordinal X (w.heightOrdinal.of_mem (bound _ (ω_succ_closed hn))).toOrdinal)
+      exact (w.map_mem_iff (Turing.SetTheory.Classes.ordinal_in_class X (w.heightOrdinal.of_mem (bound n hn)).toOrdinal)
+        (Turing.SetTheory.Classes.ordinal_in_class X (w.heightOrdinal.of_mem (bound _ (ω_succ_closed hn))).toOrdinal)
         (atStep n hn) (atStep _ (ω_succ_closed hn))).mp ih
   refine ⟨sIn,(class_seq_iff s).mp seq,(class_lh_val s).symm.trans ((congrArg Subtype.val len).trans omega),start,
     fun n hn => ⟨bound n hn,growth n hn,atStep n hn⟩,?_⟩
   intro a ha
-  let point : P := ⟨a,class_ordinal X (w.heightOrdinal.of_mem ha).toOrdinal⟩
+  let point : P := ⟨a,Turing.SetTheory.Classes.ordinal_in_class X (w.heightOrdinal.of_mem ha).toOrdinal⟩
   obtain ⟨i,hi,atI⟩ := orbit.cofinal point ha
   have hiω : i.val ∈ (ω : V) := omega ▸ (show i.val ∈ (ω : P).val from hi)
   exact ⟨i.val,hiω,(class_znth_val s i) ▸ atI⟩
@@ -199,20 +213,20 @@ theorem class_orbit_of_trace {height κ W X U graph s : V} (w : Witness height �
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     let v : P := ⟨s,class_mem (base_in_class X) trace.1⟩
     Seq v ∧ lh v = (ω : P) ∧ ClassOrbit H K v w.classMap := by
   letI := class_zf X
   let P := ConstructiblePoint X
-  let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   let v : P := ⟨s,class_mem (base_in_class X) trace.1⟩
-  let low := ⋃ˢ carrierPoint X
+  let low := ⋃ˢ basePoint X
   let g : P := ⟨graph,w.proper⟩
-  have hOrd := (class_ordinal_iff H).mpr w.heightOrdinal
-  have kOrd := (class_ordinal_iff K).mpr w.criticalOrdinal
-  have ωeq := class_omega_val (X := X)
+  have hOrd := (TransitiveClass.ordinal_iff H).mpr w.heightOrdinal
+  have kOrd := (TransitiveClass.ordinal_iff K).mpr w.criticalOrdinal
+  have ωeq := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)
   have lowEq : cumulativeLevel H = low := w.source_orbit_levels.1
   have typed := w.source_orbit_seed.1
   have reads := w.source_orbit_seed.2
@@ -221,7 +235,7 @@ theorem class_orbit_of_trace {height κ W X U graph s : V} (w : Witness height �
     have law := w.classMap_at low
     rw [w.classMap_lower,w.lowerPoint_val] at law
     exact law
-  have inClass : Turing.SetTheory.Coding.ZFModel.RelativeConstructible X W := w.lowerPoint_val ▸ low.property
+  have inClass : Turing.SetTheory.Classes.RelativeConstructible X W := w.lowerPoint_val ▸ low.property
   obtain ⟨r,sub,coded,entries⟩ := w.restricts_fixed_transitive inClass trW lowAt
   have exactGraph : r = graph := by
     apply mem_ext_iff.mpr
@@ -252,7 +266,7 @@ theorem class_orbit_of_trace {height κ W X U graph s : V} (w : Witness height �
       (trace.2.2.2.2.1 _ time).2.2
     rw [← class_znth_val v i,← TransitiveClass.succ_val i,← class_znth_val v (SetTheory.succ i)] at e
     exact Subtype.ext (w.classMap_value _ _ e)
-  have zero : (0 : P).val = (0 : V) := class_empty_val
+  have zero : (0 : P).val = (0 : V) := TransitiveClass.empty_val
   have start : znth v (0 : P) = K := by
     apply Subtype.ext
     rw [class_znth_val v (0 : P),zero]

@@ -5,15 +5,21 @@ public import Turing.SetTheory.Classes.Coded.WordCodes
 
 public section
 
+open Turing.SetTheory.Classes (DefinedSubset definableSubsets mem_definableSubsets)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
 open Turing.SetTheory (PreservesSatisfactionOn)
 open Turing.SetTheory.Coding.SetAssignments (ReadsTuple PreservesSatisfaction CodedElementary mem_universe at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (DefinedSubset definableSubsets mem_definableSubsets)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -166,7 +172,7 @@ theorem class_preservesSatisfactionOn_of_ambient {A d target g : Point}
   have arity : lh args.val = nodeArity word.val index.val := by
     simpa only [class_lh_val, class_nodeArity_val] using congrArg Subtype.val tuple.2.1
   have inDomain : range args.val ⊆ A.val :=
-    class_range_val args ▸ (class_subset_iff (range args) A).mp tuple.2.2
+    class_range_val args ▸ (TransitiveClass.subset_iff (range args) A).mp tuple.2.2
   have transferred := preserves word.val ((class_formula_word_iff word).mp formed) index.val
     (class_lh_val word ▸ inside) args.val ⟨(class_seq_iff args).mp tuple.1, arity, inDomain⟩
     images.val (class_readsTuple_iff.mp reads)
@@ -228,7 +234,7 @@ theorem numeric_word_in_class {w : V} (formed : IsFormulaWord w) (numeric : Nume
   have recordsValue : records.val = (ω : V) ×ˢ ((ω : V) ×ˢ ((ω : V) ×ˢ (ω : V))) := by
     simp only [records, class_product_val, omegaValue]
   apply tuple_in_class records
-  apply (Turing.SetTheory.Coding.SetFormulaPrograms.mem_tupleUniverse _ _).mpr
+  apply (Turing.SetTheory.Coding.FormulaWords.mem_tupleUniverse _ _).mpr
   refine ⟨formed.1, formed.2.1, fun z hz => ?_⟩
   obtain ⟨i, entry⟩ := mem_range_iff.mp hz
   obtain ⟨a, ha, b, hb, c, hc, d, hd, shape⟩ := numeric i (formed.1.lt_lh_of_mem entry)
@@ -263,7 +269,7 @@ theorem class_preservesSatisfactionOn_iff {A d target g : Point} (function : g �
     ((mem_tupleUniverse _ _).mpr ⟨reads.sequence, reads.length.symm ▸ finite, imageBounds⟩)⟩
   have localTuple : Tuple A labels (nodeArity word index) := by
     refine ⟨(class_seq_iff labels).mpr tuple.1, ?_,
-      (class_subset_iff (range labels) A).mpr ((class_range_val labels).symm ▸ tuple.2.2)⟩
+      (TransitiveClass.subset_iff (range labels) A).mpr ((class_range_val labels).symm ▸ tuple.2.2)⟩
     apply Subtype.ext
     rw [class_lh_val, class_nodeArity_val]
     exact tuple.2.1.trans (arities i hi).symm
@@ -299,7 +305,7 @@ theorem definableSubsets_val (d : Point) : (definableSubsets d).val = definableS
   · intro found
     let y : Point := ⟨x, TransitiveClass.mem (definableSubsets d).property found⟩
     obtain ⟨sub, w, wf, i, hi, params, good, arity, holds⟩ := (mem_definableSubsets y d).mp found
-    refine ⟨(class_subset_iff y d).mp sub, w.val, (class_formula_word_iff w).mp wf, i.val,
+    refine ⟨(TransitiveClass.subset_iff y d).mp sub, w.val, (class_formula_word_iff w).mp wf, i.val,
       class_lh_val w ▸ hi, params.val, (class_tuple_iff d params).mp good, ?_, ?_⟩
     · simpa only [class_nodeArity_val, TransitiveClass.succ_val, class_lh_val] using congrArg Subtype.val arity
     · intro a ha

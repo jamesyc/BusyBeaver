@@ -1,5 +1,7 @@
 module
 public import Turing.Calculus.CGB2.Primitive
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Emitter
@@ -21,9 +23,9 @@ inductive Expr where
 def Expr.eval (ρ : Nat → Nat) : Expr → Nat
   | .lit n => n
   | .input i => ρ i
-  | .pair a b => cPair (a.eval ρ) (b.eval ρ)
-  | .first a => cFst (a.eval ρ)
-  | .second a => cSnd (a.eval ρ)
+  | .pair a b => Cantor.pair (a.eval ρ) (b.eval ρ)
+  | .first a => Cantor.unpairLeft (a.eval ρ)
+  | .second a => Cantor.unpairRight (a.eval ρ)
   | .scaled a => 4 * a.eval ρ
   | .add a n => a.eval ρ + n
 
@@ -51,20 +53,20 @@ def tagExpr (tag : Nat) (a b : Expr) : Expr :=
   addExpr (.scaled (pairExpr a b)) tag
 
 @[simp] theorem eval_pairExpr (ρ : Nat → Nat) (a b : Expr) :
-    (pairExpr a b).eval ρ = cPair (a.eval ρ) (b.eval ρ) := by
+    (pairExpr a b).eval ρ = Cantor.pair (a.eval ρ) (b.eval ρ) := by
   cases a <;> cases b <;> simp [pairExpr, Expr.eval]
-  split <;> simp_all [Expr.eval, cPair, Turing.Encoding.Pairing.Cantor.pair]
+  split <;> simp_all [Expr.eval, Cantor.pair, Turing.Encoding.Pairing.Cantor.pair]
 
 @[simp] theorem eval_firstExpr (ρ : Nat → Nat) (a : Expr) :
-    (firstExpr a).eval ρ = cFst (a.eval ρ) := by
+    (firstExpr a).eval ρ = Cantor.unpairLeft (a.eval ρ) := by
   cases a <;> simp [firstExpr, Expr.eval]
-  split <;> simp_all [Expr.eval, cFst,
+  split <;> simp_all [Expr.eval, Cantor.unpairLeft,
     Turing.Encoding.Pairing.Cantor.unpair, Turing.Encoding.Pairing.Cantor.locate]
 
 @[simp] theorem eval_secondExpr (ρ : Nat → Nat) (a : Expr) :
-    (secondExpr a).eval ρ = cSnd (a.eval ρ) := by
+    (secondExpr a).eval ρ = Cantor.unpairRight (a.eval ρ) := by
   cases a <;> simp [secondExpr, Expr.eval]
-  split <;> simp_all [Expr.eval, cSnd,
+  split <;> simp_all [Expr.eval, Cantor.unpairRight,
     Turing.Encoding.Pairing.Cantor.unpair, Turing.Encoding.Pairing.Cantor.locate]
 
 @[simp] theorem eval_addExpr (ρ : Nat → Nat) (a : Expr) (n : Nat) :
@@ -73,7 +75,7 @@ def tagExpr (tag : Nat) (a b : Expr) : Expr :=
   all_goals split <;> simp_all [Expr.eval]
 
 @[simp] theorem eval_tagExpr (ρ : Nat → Nat) (tag : Nat) (a b : Expr) :
-    (tagExpr tag a b).eval ρ = 4 * cPair (a.eval ρ) (b.eval ρ) + tag := by
+    (tagExpr tag a b).eval ρ = 4 * Cantor.pair (a.eval ρ) (b.eval ρ) + tag := by
   simp [tagExpr, Expr.eval]
 
 def Formula.expr : Formula → Expr
@@ -99,8 +101,8 @@ structure Registers (α : Type) where
   deriving DecidableEq, Repr
 
 def executeOp : Op → Registers Nat → Registers Nat
-  | .push, r => ⟨0, cPair r.top r.stack⟩
-  | .imp, r => ⟨cI (cFst r.stack) r.top, cSnd r.stack⟩
+  | .push, r => ⟨0, Cantor.pair r.top r.stack⟩
+  | .imp, r => ⟨cI (Cantor.unpairLeft r.stack) r.top, Cantor.unpairRight r.stack⟩
   | .inc, r => ⟨r.top + 1, r.stack⟩
 
 def symbolicOp : Op → Registers Expr → Registers Expr

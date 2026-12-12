@@ -9,12 +9,12 @@ namespace Turing.SquareRepresentation.SquareContext.ClassUpdate
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
 
 private theorem cut_value {R : SetRecursion N} {i cut : V}
     (spec : R.domain = U.domain) (relation : R.before = N.mem)
     (hi : N.mem i U.domain) (h : R.IsCut i cut) : cut = i := by
-  apply N.ext
+  apply N.operations.extensional
   intro z
   exact (h z).trans (by rw [spec, relation]; exact ⟨And.right,fun hz => ⟨U.ordered.transitive i hi z hz,hz⟩⟩)
 
@@ -33,21 +33,21 @@ set_option maxHeartbeats 1600000 in
 relation. A first recursion bounds the output ranks, then a set
 wellorder chooses outputs within those bounds. -/
 theorem class_recursion_of_wellOrdering {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular)
-    (wellOrder : ∀ height stage, N.Rank height stage → ∃ r, N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) stage) :
+    (wellOrder : ∀ height stage, N.Rank height stage → ∃ r, Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem r) stage) :
     ∃ graph, Turing.SetTheory.Arithmetic.FunctionOn N.mem graph U.domain ∧
-      ∀ i, N.mem i U.domain → ∃ prior value, N.Restricts graph i prior ∧
+      ∀ i, N.mem i U.domain → ∃ prior value, Turing.SetTheory.Membership.Restricts N.mem graph i prior ∧
         Turing.SetTheory.Arithmetic.At N.mem graph i value ∧ U.choices U.key i prior value := by
   let budget := U.boundsRecursor omega regular
   obtain ⟨bounds, enveloped⟩ := budget.solution_exists
-  have ordinals {i h : V} (edge : Turing.SetTheory.Arithmetic.At N.mem bounds i h) : N.Ordinal h := by
+  have ordinals {i h : V} (edge : Turing.SetTheory.Arithmetic.At N.mem bounds i h) : Turing.SetTheory.Membership.Ordinal N.mem h := by
     have inside := SetRecursion.at_domain enveloped.functionOn edge
     obtain ⟨_,_,value,_,_,stored,cases_⟩ := enveloped.agrees i inside
     obtain ⟨_,_,unique⟩ := enveloped.functionOn.1 i inside
     have same := (unique value stored).trans (unique h edge).symm
     subst value
     exact U.boundStep_ordinal (i := i) cases_
-  let sup := N.union (N.range bounds)
-  have supOrd : N.Ordinal sup := N.ordinal_union _ fun h membership => by
+  let sup := N.operations.unionSet.union (N.range bounds)
+  have supOrd : Turing.SetTheory.Membership.Ordinal N.mem sup := N.ordinal_union _ fun h membership => by
     obtain ⟨i,edge⟩ := (N.mem_range _ _).mp membership
     exact ordinals edge
   obtain ⟨ambient,ambientRank⟩ := N.rank_exists supOrd
@@ -58,25 +58,25 @@ theorem class_recursion_of_wellOrdering {w : V} (omega : Turing.SetTheory.Arithm
     ambient := ambient
     wellOrder := wellorder
     within := fun i h s edge rank => N.rank_subset rank ambientRank fun a ha =>
-      (N.mem_union _ _).mpr ⟨h,(N.mem_range _ _).mpr ⟨i,edge⟩,ha⟩
+      (N.operations.unionSet.mem_union _ _).mpr ⟨h,(N.mem_range _ _).mpr ⟨i,edge⟩,ha⟩
   }
   let machine := U.choosingRecursor selector
   obtain ⟨graph, computed⟩ := machine.solution_exists
   have justified (i : V) (hi : N.mem i U.domain)
       (earlier : ∀ j, N.mem j i → ∀ h s y, Turing.SetTheory.Arithmetic.At N.mem bounds j h → N.Rank h s →
         Turing.SetTheory.Arithmetic.At N.mem graph j y → N.mem y s) :
-      ∃ prior, N.Restricts graph i prior ∧
+      ∃ prior, Turing.SetTheory.Membership.Restricts N.mem graph i prior ∧
         ∀ y, Turing.SetTheory.Arithmetic.At N.mem graph i y → U.Candidate U.key bounds i prior y := by
     obtain ⟨cut, history, nextHeight, domain, sub, atHeight, boundStep⟩ := enveloped.agrees i hi
     have sameCut : cut = i := U.cut_value rfl rfl hi domain
     subst cut
-    let height := N.union (N.range history)
-    have hOrd : N.Ordinal height := N.ordinal_union _ (fun a membership => by
+    let height := N.operations.unionSet.union (N.range history)
+    have hOrd : Turing.SetTheory.Membership.Ordinal N.mem height := N.ordinal_union _ (fun a membership => by
       obtain ⟨j,h⟩ := (N.mem_range _ _).mp membership
-      exact ordinals ((N.restricts_value sub).mp h).2)
+      exact ordinals ((Turing.SetTheory.Membership.Restricts.value sub).mp h).2)
     obtain ⟨stage, earlierRank⟩ := N.rank_exists hOrd
     have supRank : N.SupRank history stage :=
-      ⟨N.range history,height,N.mem_range history,N.mem_union (N.range history),earlierRank⟩
+      ⟨N.range history,height,N.mem_range history,N.operations.unionSet.mem_union (N.range history),earlierRank⟩
     obtain ⟨key, dom, pair, cases_⟩ := boundStep
     have read : Turing.SetTheory.Arithmetic.OrderedPair N.mem U.key U.domain budget.updateKey := N.orderedPair_intro _ _
     obtain ⟨same, so⟩ := Internal.orderedPair_injective pair read
@@ -99,9 +99,9 @@ theorem class_recursion_of_wellOrdering {w : V} (omega : Turing.SetTheory.Arithm
       obtain ⟨src, curRank⟩ := N.rank_exists (ordinals jBound)
       have lives := earlier j hj beta src y jBound curRank atOutput
       have betaIn : N.mem beta (N.range history) := (N.mem_range _ _).mpr
-        ⟨j,(N.restricts_value sub).mpr ⟨hj,jBound⟩⟩
-      have subRank : N.Subset beta height := fun v hv =>
-        (N.mem_union _ _).mpr ⟨beta,betaIn,hv⟩
+        ⟨j,(Turing.SetTheory.Membership.Restricts.value sub).mpr ⟨hj,jBound⟩⟩
+      have subRank : Turing.SetTheory.Membership.Subset N.mem beta height := fun v hv =>
+        (N.operations.unionSet.mem_union _ _).mpr ⟨beta,betaIn,hv⟩
       exact ⟨j,y,jIn,N.rank_subset curRank earlierRank subRank y lives,code⟩
     obtain ⟨v, inside, choice⟩ := outputCovers i hi prior typedGraph
     have candidate : U.Candidate U.key bounds i prior v := ⟨nextHeight,out,atHeight,outRank,inside,choice⟩

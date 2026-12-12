@@ -3,7 +3,15 @@ public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.SetTheory
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

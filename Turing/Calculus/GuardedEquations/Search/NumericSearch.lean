@@ -27,8 +27,9 @@ theorem numericStep_sound {next : Nat} (s : RawTerm) (step : NumericStep s.encod
     (chosen.1.instantiate values) (chosen.2.instantiate values) accepted
   refine ⟨ctx.fill _, output, ?_⟩
   rw [← current]
-  apply Derives.context
-  have equality := Derives.instanceOf listed values (Dictionary.capture_guarded _)
+  apply Turing.Rewriting.GuardedPattern.DerivesUnder.context
+  have equality : Derives (eq.1.instantiate values) (eq.2.instantiate values) :=
+    Turing.Rewriting.GuardedPattern.DerivesUnder.instanceOf listed values (Dictionary.capture_guarded _)
   cases reverse
   · exact equality
   · exact equality.symm

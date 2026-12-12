@@ -1,7 +1,7 @@
 module
 public import Turing.SetTheory.Rank.FoundationSemantics
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 public import Turing.SetTheory.Rank.CodedStage
 public import Turing.SetTheory.Rank.CodedWitness

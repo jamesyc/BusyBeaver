@@ -1,16 +1,25 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.BoundedSupports
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Graphs Turing.SetTheory.RankStage
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

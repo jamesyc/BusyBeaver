@@ -12,7 +12,7 @@ public import ZF171.Interop.RegisterMachine.ArithDefinability
 
 namespace ZF171.Interop.RegisterMachine
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZfcIndependentTm.Sigma1
 

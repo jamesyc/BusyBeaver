@@ -6,14 +6,15 @@ open Turing
 
 namespace Turing.Compiler
 
-variable {Reg : Type} [DecidableEq Reg]
+variable {V : Type v} {Reg : Type u} [DecidableEq Reg]
+variable [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
 
 def nop : (Program Reg) := .op (.break_ 0)
 
 omit [DecidableEq Reg] in
 theorem nop_closed : (nop (Reg := Reg)).closed := rfl
 
-theorem executes_nop {s t : (Store Nat Reg)} {out : Flow} : Executes nop s out t ↔ out = .normal ∧ t = s := by
+theorem executes_nop {s t : (Store V Reg)} {out : Flow} : Executes nop s out t ↔ out = .normal ∧ t = s := by
   constructor
   · intro execution
     cases execution
@@ -21,12 +22,12 @@ theorem executes_nop {s t : (Store Nat Reg)} {out : Flow} : Executes nop s out t
   · rintro ⟨rfl, rfl⟩
     exact .instruction _ _
 
-theorem Equivalent.nop_left {p : (Program Reg)} (hp : p.closed) : Equivalent (.seq nop p) p := by
+theorem Equivalent.nop_left {p : (Program Reg)} (hp : p.closed) : Equivalent V (.seq nop p) p := by
   intro s out t
   rw [closed_sequence nop_closed hp]
   simp [executes_nop]
 
-theorem Equivalent.nop_right {p : (Program Reg)} (hp : p.closed) : Equivalent (.seq p nop) p := by
+theorem Equivalent.nop_right {p : (Program Reg)} (hp : p.closed) : Equivalent V (.seq p nop) p := by
   intro s out t
   rw [closed_sequence hp nop_closed]
   cases out with
@@ -47,7 +48,7 @@ theorem Equivalent.nop_right {p : (Program Reg)} (hp : p.closed) : Equivalent (.
       simp at impossible
     simpa [executes_nop] using no
 
-theorem executes_inc {r : Reg} {s t : (Store Nat Reg)} {out : Flow} :
+theorem executes_inc {r : Reg} {s t : (Store V Reg)} {out : Flow} :
     Executes (.op (.inc r)) s out t ↔ out = .normal ∧ t = s.set r (s r + 1) := by
   constructor
   · intro execution
@@ -57,7 +58,7 @@ theorem executes_inc {r : Reg} {s t : (Store Nat Reg)} {out : Flow} :
     exact .instruction _ _
 
 theorem Equivalent.comm_inc (a b : Reg) :
-    Equivalent (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a))) := by
+    Equivalent V (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a))) := by
   intro s out t
   rw [closed_sequence (p := .op (.inc a)) (q := .op (.inc b)) rfl rfl,
     closed_sequence (p := .op (.inc b)) (q := .op (.inc a)) rfl rfl]
@@ -65,7 +66,7 @@ theorem Equivalent.comm_inc (a b : Reg) :
 
 /-- The local program laws used by normalization, independently of
 whether executions have standard or model-valued lengths. -/
-structure NormalizationLaws (Reg : Type) where
+structure NormalizationLaws (Reg : Type u) where
   equivalent : (Program Reg) → (Program Reg) → Prop
   reflexive : ∀ p, equivalent p p
   symmetric : ∀ {p q}, equivalent p q → equivalent q p
@@ -78,16 +79,16 @@ structure NormalizationLaws (Reg : Type) where
   commuteIncrements : ∀ a b,
     equivalent (.seq (.op (.inc a)) (.op (.inc b))) (.seq (.op (.inc b)) (.op (.inc a)))
 
-def standardNormalizationLaws : (NormalizationLaws Reg) where
-  equivalent := Equivalent
-  reflexive := Equivalent.refl
-  symmetric := Equivalent.symm
-  transitive := Equivalent.trans
-  sequence := Equivalent.seq
-  associate := reassociate
-  nopLeft := Equivalent.nop_left
-  nopRight := Equivalent.nop_right
-  commuteIncrements := Equivalent.comm_inc
+def executionNormalizationLaws (V : Type v) [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] : (NormalizationLaws Reg) where
+  equivalent := Equivalent V
+  reflexive := Equivalent.refl (V := V)
+  symmetric := Equivalent.symm (V := V)
+  transitive := Equivalent.trans (V := V)
+  sequence := Equivalent.seq (V := V)
+  associate := reassociate (V := V)
+  nopLeft := Equivalent.nop_left (V := V)
+  nopRight := Equivalent.nop_right (V := V)
+  commuteIncrements := Equivalent.comm_inc (V := V)
 
 variable (laws : (NormalizationLaws Reg))
 
@@ -188,7 +189,7 @@ theorem orderIncrements_sound {ps : List (Program Reg)} (h : ∀ p ∈ ps, p.clo
       refine ⟨fun a ha => prepend.1 a (List.mem_cons.mpr (mem_insertInc.mp ha)), ?_⟩
       exact laws.transitive prepend.2 (insertInc_sound laws r closed)
 
-inductive Layout (Reg : Type) where
+inductive Layout (Reg : Type u) where
   | atom (p : (Program Reg))
   | block (parts : List (Program Reg))
 
@@ -236,6 +237,7 @@ private theorem Layout.atom_valid {p q : (Program Reg)} (needs : p.needs = q.nee
       | succ n => exact single rfl
     | inc | decNZ | continue_ | halt => exact single rfl
 
+omit [DecidableEq Reg] in
 private theorem layout_sound (p : (Program Reg)) :
     (layout p).1 = p.needs ∧ (layout p).2.Valid laws p ∧ (layout p).2.render.needs = p.needs := by
   induction p with
@@ -270,17 +272,19 @@ private theorem layout_sound (p : (Program Reg)) :
 counts unchanged. Sorting occurs once per maximal block. -/
 def normalize (p : (Program Reg)) : (Program Reg) := (layout p).2.render
 
+omit [DecidableEq Reg] in
 theorem normalize_sound (p : (Program Reg)) : laws.equivalent p (normalize p) :=
   (layout_sound laws p).2.1.1
 
 theorem normalize_needs (p : (Program Reg)) : (normalize p).needs = p.needs :=
-  (layout_sound standardNormalizationLaws p).2.2
+  (layout_sound (executionNormalizationLaws Nat) p).2.2
 
+omit [DecidableEq Reg] in
 theorem equivalent_under_laws {p q : (Program Reg)} (h : normalize p = normalize q) : laws.equivalent p q :=
   laws.transitive (normalize_sound laws p) (h ▸ laws.symmetric (normalize_sound laws q))
 
-theorem equivalent_of_normalized {p q : (Program Reg)} (h : normalize p = normalize q) : Equivalent p q :=
-  equivalent_under_laws standardNormalizationLaws h
+theorem equivalent_of_normalized {p q : (Program Reg)} (h : normalize p = normalize q) : Equivalent V p q :=
+  equivalent_under_laws (executionNormalizationLaws V) h
 
 /-- Structural equality checks only constructors and the small operation
 payloads. This keeps the computation separate from the equality proof. -/

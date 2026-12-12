@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Coding.TruthSupport
 
 @[expose] public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -14,7 +16,7 @@ local notation "E" => (fun (x y : V) => x ∈ y)
 
 theorem SameExcept.of_agree {d i g h : V} (hi : i ∈ d) (gU : g ∈ assignments d) (hU : h ∈ assignments d)
     (agree : Agree E i g h) : SameExcept d i g h := by
-  let ops := ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   obtain ⟨f, gCode⟩ := (is_map_iff_encodes ops).mp ((mem_universe _ _).mp gU)
   obtain ⟨k, hCode⟩ := (is_map_iff_encodes ops).mp ((mem_universe _ _).mp hU)
   intro x hx different y
@@ -29,7 +31,7 @@ theorem replace_assignment_value {d g i value : V} (gU : g ∈ assignments d)
     (iD : i ∈ d) (valueD : value ∈ d) :
     ∃ h ∈ assignments d, At E h i value ∧ Agree E i g h := by
   classical
-  let ops := ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   let label : Domain E d := ⟨i, iD⟩
   obtain ⟨f, code⟩ := (is_map_iff_encodes ops).mp ((mem_universe d g).mp gU)
   obtain ⟨h, changed, stays⟩ := code.replace ops label ⟨value, valueD⟩

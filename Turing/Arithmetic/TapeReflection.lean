@@ -15,7 +15,7 @@ theorem encode_row_parts (n : Nat) : RowFormat.encode (RowFormat.decode n) = n :
     rcases Nat.mod_two_eq_zero_or_one (n / 2) with write | write <;>
     simp [RowFormat.encode,RowFormat.decode,dir,write] <;> omega
 
-theorem tick_row (machine : StandardMachine) (q : Fin machine.workingStates) (read : Bool)
+theorem tick_row {format : RowFormat} (machine : Machine format) (q : Fin machine.workingStates) (read : Bool)
     (l r : M) :
     let row := RowFormat.decode (machine.rowCode q read)
     tick machine (encode (q.val : M) l (pushBit read r)) =
@@ -56,7 +56,8 @@ noncomputable def reflectTape (code : M) : M :=
   exact input.symm
 
 /-- Rowwise tape reflection extends uniformly to nonstandard clock indices. -/
-theorem reflectTape_tick {source target : StandardMachine}
+theorem reflectTape_tick {sourceFormat targetFormat : RowFormat}
+    {source : Machine sourceFormat} {target : Machine targetFormat}
     (sameSize : source.workingStates = target.workingStates)
     (rows : ∀ (q : Fin source.workingStates) (b : Bool),
       RowFormat.decode (target.table.lookup (2*q.val+b.toNat)) =

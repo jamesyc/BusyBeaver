@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 theorem absolute_pair (a b p : N.Active) :
     Turing.SetTheory.Arithmetic.Pair N.localMem a b p ↔ Turing.SetTheory.Arithmetic.Pair N.mem a.val b.val p.val := by
@@ -101,10 +101,10 @@ theorem absolute_omega (a : N.Active) :
   · intro internal
     obtain ⟨w, wh, omega⟩ := N.active_omega_exists
     let member : N.Active := ⟨w, wh⟩
-    have aw : N.Subset a.val w := (N.absolute_subset a member).mp
+    have aw : Turing.SetTheory.Membership.Subset N.mem a.val w := (N.absolute_subset a member).mp
       (internal.2 member ((N.absolute_inductive member).mpr omega.1))
-    have wa : N.Subset w a.val := omega.2 a.val ((N.absolute_inductive a).mp internal.1)
-    exact (N.subset_antisymm aw wa).symm ▸ omega
+    have wa : Turing.SetTheory.Membership.Subset N.mem w a.val := omega.2 a.val ((N.absolute_inductive a).mp internal.1)
+    exact (Turing.SetTheory.Membership.Subset.antisymm N.operations.extensional aw wa).symm ▸ omega
   · exact fun h => ⟨(N.absolute_inductive a).mpr h.1, fun x ind y hy =>
       h.2 x.val ((N.absolute_inductive x).mp ind) y.val hy⟩
 

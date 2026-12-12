@@ -1,19 +1,33 @@
 module
+public import Turing.SetTheory.Coding.TupleHistories
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullClass
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse)
 open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_function functionGraphOver_apply mem_functionGraphOver tupleUniverse_eq_histories tupleMapGraph tupleMapGraphDef tupleMapGraph_defines tupleMapGraph_spec)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_function functionGraphOver_apply mem_functionGraphOver tupleMapGraph tupleMapGraphDef tupleMapGraph_defines tupleMapGraph_spec)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -75,19 +89,19 @@ theorem hullParameterChart_unique {C p g h : V} (left : HullParameterChart C p g
 theorem Witness.hull_parameter_chart {height κ W X U graph : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ p : ConstructiblePoint X, ∃ g ∈ insert p (insert C C) ^ C,
       range g = insert p (insert C C) ∧ HullParameterChart C p g := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro p
   let D := insert p (insert C C)
   let γ := w.heightOrdinal.toOrdinal
   have naturals : (ω : Point) ⊆ C := by
     intro a ha
-    have finite : a.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show a.val ∈ (ω : Point).val from ha)
+    have finite : a.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show a.val ∈ (ω : Point).val from ha)
     change a.val ∈ X
     have level : a.val ∈ cumulativeLevel (γ.succ : V) :=
       Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (w.naturals_below_height _ finite)
@@ -96,9 +110,9 @@ theorem Witness.hull_parameter_chart {height κ W X U graph : V}
   have oneIn : (1 : Point) ∈ C := naturals _ (ofNat_mem_ω 1)
   have twoIn : (2 : Point) ∈ C := naturals _ (ofNat_mem_ω 2)
   have twoZero : (2 : Point) ≠ 0 := fun equal =>
-    (by decide : (2 : Nat) ≠ 0) (Turing.SetTheory.Coding.ZFModel.ofNat_injective (V := Point) equal)
+    (by decide : (2 : Nat) ≠ 0) (Turing.OmegaInterpretation.ofNat_injective (V := Point) equal)
   have twoOne : (2 : Point) ≠ 1 := fun equal =>
-    (by decide : (2 : Nat) ≠ 1) (Turing.SetTheory.Coding.ZFModel.ofNat_injective (V := Point) equal)
+    (by decide : (2 : Nat) ≠ 1) (Turing.OmegaInterpretation.ofNat_injective (V := Point) equal)
   obtain ⟨square, fn, onto, chart⟩ := class_carrier_square_decoding C γ closed w.naturals_below_height w.carrier
   let F (c : Point) := hullParameterValue C p (value square c)
   have defined : ℒₛₑₜ-function₁[Point] F := by
@@ -109,7 +123,7 @@ theorem Witness.hull_parameter_chart {height κ W X U graph : V}
   have output (c : Point) (hc : c ∈ C) : F c ∈ D := by
     letI := IsFunction.of_mem fn
     obtain ⟨y, hy, entry⟩ := exists_of_mem_function fn c hc
-    have reads := Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry
+    have reads := Turing.SetTheory.Graphs.value_of_entry entry
     unfold F
     rw [reads]
     obtain ⟨a, ha, tag, _, rfl⟩ := mem_prod_iff.mp hy
@@ -129,7 +143,7 @@ theorem Witness.hull_parameter_chart {height κ W X U graph : V}
     letI := IsFunction.of_mem fn
     have reads : hullParameterValue C p (⟨carrier,tag⟩ₖ : Point) = F c := by
       unfold F
-      rw [Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry]
+      rw [Turing.SetTheory.Graphs.value_of_entry entry]
     exact mem_range_of_kpair_mem ((functionGraphOver_apply _ F defined c _).mpr ⟨(mem_of_mem_functions fn entry).1, reads⟩)
   refine ⟨g, function, mem_ext_iff.mpr (fun y => ?_), square, chart, fun e => mem_functionGraphOver _ _ _ e⟩
   constructor
@@ -160,7 +174,7 @@ def hullTupleReadDef : SetTheorySemisentence 5 :=
 theorem hullTupleRead_defines : Defined (fun v : Fin 5 → V =>
     HullTupleRead (v 0) (v 1) (v 2) (v 3) (v 4)) hullTupleReadDef :=
   .mk fun v => by simp [hullTupleReadDef, HullTupleRead, sUnion.defined.iff, ω.defined.iff,
-    historyDecoderChart_defines.iff, hullParameterChart_defines.iff, kpair.defined.iff, at_defines.iff,
+    historyDecoderChart_defines.iff, hullParameterChart_defines.iff, kpair.defined.iff, Turing.SetTheory.Coding.SetAssignments.at_defines.iff,
     at_iff_mem_kpair, tupleMapGraph_defines.iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 /-- Every internal hull-parameter tuple has a unique reading from
@@ -168,13 +182,13 @@ one carrier element and a natural number. -/
 theorem Witness.hull_tuple_descriptions {height κ W X U graph : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ p args : ConstructiblePoint X, args ∈ tupleUniverse (insert p (insert C C)) →
       ∃ code ∈ C, ∃ n ∈ (ω : ConstructiblePoint X), HullTupleRead C p code n args ∧
         ∀ other, HullTupleRead C p code n other → other = args := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro p args inside
   obtain ⟨chart, function, onto, canonical⟩ := w.hull_parameter_chart closed p
@@ -186,7 +200,7 @@ theorem Witness.hull_tuple_descriptions {height κ W X U graph : V}
     carrier_enumerates_finite_sequences_decoding w.heightOrdinal.toOrdinal closed w.naturals_below_height rank
   have reads : (⟨cumulativeLevel (w.heightOrdinal.toOrdinal.succ : V),rank⟩ : Point) = C := Subtype.ext w.carrier.symm
   rw [reads] at histFn histOnto histCanonical
-  have prior : before ∈ Turing.SetTheory.Graphs.DefinableClosure.historySpace (ω : Point) C := tupleUniverse_eq_histories C ▸ beforeIn
+  have prior : before ∈ Turing.SetTheory.Graphs.historySpace (ω : Point) C := tupleUniverse_eq_histories C ▸ beforeIn
   obtain ⟨key, recovers⟩ := mem_range_iff.mp (histOnto.symm ▸ prior)
   obtain ⟨code, hc, n, hn, rfl⟩ := mem_prod_iff.mp (mem_of_mem_functions histFn recovers).1
   refine ⟨code, hc, n, hn, ⟨histories, chart, before, histCanonical, canonical, recovers, entry⟩, ?_⟩

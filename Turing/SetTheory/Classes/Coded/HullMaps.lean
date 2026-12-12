@@ -5,7 +5,11 @@ public import Mathlib.Tactic.FinCases
 
 public section
 
-open Turing.SetTheory.Classes (arityDef formulaWordDef tupleUniverseDef)
+
+open Turing.OmegaInterpretation
+
+
+open Turing.SetTheory.Coding.FormulaWords (arityDef formulaWordDef tupleUniverseDef)
 
 open Turing.SetTheory
 namespace Turing.SetTheory.RelativeHierarchy
@@ -14,9 +18,11 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (ReadsTuple at_iff_mem_kpair readsTuple_defines)
-open Turing.SetTheory.Classes (readsTupleDef)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Graphs.DefinableClosure (boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
+
+open Turing.SetTheory.Coding.FormulaWords (readsTupleDef)
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.SetTheory.Graphs (boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

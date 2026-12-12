@@ -59,13 +59,13 @@ lemma nth_qVec_succ {k w i : V} (hw : IsUTermVec Target k w) (hi : i < k) :
 /-- Substitution into a template instance. -/
 lemma subst_eqAt {k m u ε a b : V} (hu : IsSemitermVec Target k m u) (he : IsSemiterm Target k ε)
     (ha : IsSemiterm Target k a) (hb : IsSemiterm Target k b) :
-    subst Target u (eqAt ι ε a b) =
-      eqAt ι (termSubst Target u ε) (termSubst Target u a) (termSubst Target u b) := by
+    subst Target u (CodedRelational.eqAt ι.eq ε a b) =
+      CodedRelational.eqAt ι.eq (termSubst Target u ε) (termSubst Target u a) (termSubst Target u b) := by
   have h3 : IsSemiformula Target 3 (tq ι.eq : V) := by simpa using tq_semiformula (V := V) ι.eq
   have hw : IsSemitermVec Target 3 k (ε ∷ a ∷ b ∷ (0 : V)) := by
     rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]; simp [he, ha, hb]
   have hw2 : IsUTermVec Target 2 (a ∷ b ∷ (0 : V)) := by simp [ha.isUTerm, hb.isUTerm]
-  unfold eqAt
+  unfold CodedRelational.eqAt
   rw [substs_substs h3 hu hw, show (3 : V) = 2 + 1 by norm_num,
     termSubstVec_cons he.isUTerm hw2, termSubstVec_cons₂ ha.isUTerm hb.isUTerm]
 
@@ -105,22 +105,20 @@ lemma nth_qVec2_succ_succ {k m w i : V} (hw : IsSemitermVec Target k m w) (hi : 
     (qVec Target (qVec Target w)).[i + 1 + 1] = termBShift Target (termBShift Target w.[i]) := by
   rw [nth_qVec_succ hw.qVec.isUTerm (by simpa using hi), nth_qVec_succ hw.isUTerm hi]
 
-lemma VarVec.termSubst_bv2 {n m w i : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w)
-    (hi : i < n) :
-    termSubst Target (bv2 (Target := Target) m) w.[i] = termBShift Target (termBShift Target w.[i]) := by
+lemma VarVec.termSubst_boundVars (d : ℕ) {n m w i : V}
+    (hw : IsSemitermVec Target n m w) (hv : VarVec n w) (hi : i < n) :
+    termSubst Target (boundVars (Target := Target) d m) w.[i] =
+      (termBShift Target)^[d] w.[i] := by
   rcases hv.cases hi with ⟨z, hz⟩ | ⟨x, hx⟩
   · have hzm : z < m := by have := hw.nth hi; rw [hz] at this; simpa using this
-    rw [hz, termSubst_bvar, nth_bv2 hzm]; simp [add_assoc, one_add_one_eq_two]
-  · rw [hx]; simp
-
-lemma VarVec.termSubst_bv3 {n m w i : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w)
-    (hi : i < n) :
-    termSubst Target (bv3 (Target := Target) m) w.[i] =
-      termBShift Target (termBShift Target (termBShift Target w.[i])) := by
-  rcases hv.cases hi with ⟨z, hz⟩ | ⟨x, hx⟩
-  · have hzm : z < m := by have := hw.nth hi; rw [hz] at this; simpa using this
-    rw [hz, termSubst_bvar, nth_bv3 hzm]; simp [add_assoc]; norm_num
-  · rw [hx]; simp
+    rw [hz, termSubst_bvar, nth_boundVars d hzm]
+    induction d with
+    | zero => simp
+    | succ d ih => simpa [Function.iterate_succ_apply', Nat.cast_succ, add_assoc] using congrArg (termBShift Target) ih
+  · rw [hx, termSubst_fvar]
+    induction d with
+    | zero => rfl
+    | succ d ih => simpa [Function.iterate_succ_apply'] using congrArg (termBShift Target) ih
 
 lemma nth_qVec2_lt_two {k m w c : V} (hw : IsSemitermVec Target k m w) (hc : c < 2) :
     (qVec Target (qVec Target w)).[c] = ^#c := by
@@ -133,9 +131,9 @@ lemma nth_qVec2_lt_two {k m w c : V} (hw : IsSemitermVec Target k m w) (hc : c <
 
 /-- The re-indexing vectors of atoms commute with a substitution of variables. -/
 lemma atom_vec {n m w c : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w) (hc : c < 2) :
-    termSubstVec Target (n + 1) (qVec Target (qVec Target w)) (^#c ∷ bv2 (Target := Target) n) =
-      termSubstVec Target (n + 1) (^#c ∷ bv2 (Target := Target) m) (^#0 ∷ termBShiftVec Target n w) := by
-  have h1 : IsUTermVec Target (n + 1) (^#c ∷ bv2 (Target := Target) n) := (bv2_semitermVec n).isUTerm.adjoin (by simp)
+    termSubstVec Target (n + 1) (qVec Target (qVec Target w)) (^#c ∷ boundVars (Target := Target) 2 n) =
+      termSubstVec Target (n + 1) (^#c ∷ boundVars (Target := Target) 2 m) (^#0 ∷ termBShiftVec Target n w) := by
+  have h1 : IsUTermVec Target (n + 1) (^#c ∷ boundVars (Target := Target) 2 n) := (boundVars_semitermVec 2 n).isUTerm.adjoin (by simp)
   have h2 : IsUTermVec Target (n + 1) (^#0 ∷ termBShiftVec Target n w) :=
     hw.termBShiftVec.isUTerm.adjoin (by simp)
   apply nth_ext' (n + 1) (by simp [h1]) (by simp [h2])
@@ -145,19 +143,20 @@ lemma atom_vec {n m w c : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w)
   · simp [nth_qVec2_lt_two hw hc]
   · have hj : j < n := by simpa using hi
     have hwj := hw.nth hj
-    rw [nth_adjoin_succ, nth_adjoin_succ, nth_bv2 hj, termSubst_bvar,
-      show j + 2 = j + 1 + 1 by simp [add_assoc, one_add_one_eq_two],
+    rw [nth_adjoin_succ, nth_adjoin_succ, nth_boundVars 2 hj, termSubst_bvar,
+      show j + (2 : ℕ) = j + 1 + 1 by norm_num [add_assoc],
       nth_qVec2_succ_succ hw hj, nth_termBShiftVec hw.isUTerm hj, substs_cons_bShift hwj,
-      hv.termSubst_bv2 hw hj]
+      hv.termSubst_boundVars 2 hw hj]
+    rfl
 
 /-- The re-indexing vectors of graphs commute with a substitution of variables. -/
 lemma graph_vec {n m w c : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w) (hc : c < 2) :
     termSubstVec Target (n + 1) (qVec Target (qVec Target (^#0 ∷ termBShiftVec Target n w)))
-        (^#c ∷ bv3 (Target := Target) n) =
-      termSubstVec Target (n + 1) (^#c ∷ bv3 (Target := Target) m) (^#0 ∷ termBShiftVec Target n w) := by
+        (^#c ∷ boundVars (Target := Target) 3 n) =
+      termSubstVec Target (n + 1) (^#c ∷ boundVars (Target := Target) 3 m) (^#0 ∷ termBShiftVec Target n w) := by
   have hu : IsSemitermVec Target (n + 1) (m + 1) (^#0 ∷ termBShiftVec Target n w) :=
     IsSemitermVec.cons_iff.mpr ⟨by simp, hw.termBShiftVec⟩
-  have h1 : IsUTermVec Target (n + 1) (^#c ∷ bv3 (Target := Target) n) := (bv3_semitermVec n).isUTerm.adjoin (by simp)
+  have h1 : IsUTermVec Target (n + 1) (^#c ∷ boundVars (Target := Target) 3 n) := (boundVars_semitermVec 3 n).isUTerm.adjoin (by simp)
   apply nth_ext' (n + 1) (by simp [h1]) (by simp [hu.isUTerm])
   intro i hi
   rw [nth_termSubstVec h1 hi, nth_termSubstVec hu.isUTerm hi]
@@ -165,10 +164,11 @@ lemma graph_vec {n m w c : V} (hw : IsSemitermVec Target n m w) (hv : VarVec n w
   · simp [nth_qVec2_lt_two hu hc]
   · have hj : j < n := by simpa using hi
     have hwj := hw.nth hj
-    rw [nth_adjoin_succ, nth_adjoin_succ, nth_bv3 hj, termSubst_bvar,
-      show j + 3 = j + 1 + 1 + 1 by simp [add_assoc]; norm_num,
+    rw [nth_adjoin_succ, nth_adjoin_succ, nth_boundVars 3 hj, termSubst_bvar,
+      show j + (3 : ℕ) = j + 1 + 1 + 1 by norm_num [add_assoc],
       nth_qVec2_succ_succ hu (by simpa using hj), nth_adjoin_succ,
-      nth_termBShiftVec hw.isUTerm hj, substs_cons_bShift hwj, hv.termSubst_bv3 hw hj]
+      nth_termBShiftVec hw.isUTerm hj, substs_cons_bShift hwj, hv.termSubst_boundVars 3 hw hj]
+    rfl
 
 /-! ## Graphs, atoms and formulas -/
 
@@ -214,10 +214,10 @@ lemma subst_binG (φ : Semisentence Target 4) {n m w ε A B : V} (hw : IsSemiter
     IsSemitermVec.cons_iff.mpr ⟨by simp, hw.termBShiftVec⟩
   have h4 : IsSemiformula Target 4 (tq φ : V) := by simpa using tq_semiformula (V := V) φ
   have e : ∀ k : V, k + 1 + 1 + 1 = k + 3 := fun k => by rw [add_assoc, add_assoc]; norm_num
-  have l : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1 + 1) (^#1 ∷ bv3 (Target := Target) k) := fun k =>
-    vec_bvar_cons (lt_add_three one_lt_three') (by rw [e]; exact bv3_semitermVec k)
-  have r : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1 + 1) (^#0 ∷ bv3 (Target := Target) k) := fun k =>
-    vec_bvar_cons (lt_add_three zero_lt_three') (by rw [e]; exact bv3_semitermVec k)
+  have l : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1 + 1) (^#1 ∷ boundVars (Target := Target) 3 k) := fun k =>
+    vec_bvar_cons (lt_add_three one_lt_three') (by rw [e]; exact boundVars_semitermVec 3 k)
+  have r : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1 + 1) (^#0 ∷ boundVars (Target := Target) 3 k) := fun k =>
+    vec_bvar_cons (lt_add_three zero_lt_three') (by rw [e]; exact boundVars_semitermVec 3 k)
   have o : IsSemitermVec Target 4 (n + 1 + 1 + 1) (bs (Target := Target) (bs (Target := Target) (bs (Target := Target) ε)) ∷ ^#1 ∷ ^#0 ∷ ^#2 ∷ (0 : V)) := by
     rw [show (4 : V) = 0 + 1 + 1 + 1 + 1 by norm_num]
     exact IsSemitermVec.cons_iff.mpr ⟨bs_semiterm (bs_semiterm (bs_semiterm he)),
@@ -348,10 +348,10 @@ lemma subst_atomJ {ε n m w R t₀ t₁ : V} (hw : IsSemitermVec ℒₒᵣ n m w
   have hu : IsSemitermVec Target (n + 1) (m + 1) (^#0 ∷ termBShiftVec Target n w) :=
     IsSemitermVec.cons_iff.mpr ⟨by simp, hws.termBShiftVec⟩
   have e : ∀ k : V, k + 1 + 1 = k + 2 := fun k => by rw [add_assoc, one_add_one_eq_two]
-  have l : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1) (^#1 ∷ bv2 (Target := Target) k) := fun k =>
-    vec_bvar_cons (lt_add_two one_lt_two) (by rw [e]; exact bv2_semitermVec k)
-  have r : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1) (^#0 ∷ bv2 (Target := Target) k) := fun k =>
-    vec_bvar_cons (lt_add_two zero_lt_two') (by rw [e]; exact bv2_semitermVec k)
+  have l : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1) (^#1 ∷ boundVars (Target := Target) 2 k) := fun k =>
+    vec_bvar_cons (lt_add_two one_lt_two) (by rw [e]; exact boundVars_semitermVec 2 k)
+  have r : ∀ k : V, IsSemitermVec Target (k + 1) (k + 1 + 1) (^#0 ∷ boundVars (Target := Target) 2 k) := fun k =>
+    vec_bvar_cons (lt_add_two zero_lt_two') (by rw [e]; exact boundVars_semitermVec 2 k)
   have o : IsSemitermVec Target 3 (n + 1 + 1) (bs (Target := Target) (bs (Target := Target) ε) ∷ ^#1 ∷ ^#0 ∷ (0 : V)) := by
     rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]
     exact IsSemitermVec.cons_iff.mpr ⟨bs_semiterm (bs_semiterm he),

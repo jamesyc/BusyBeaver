@@ -1,23 +1,30 @@
 module
-public import Turing.SetTheory.Coding.AssignmentTuples
-public import Turing.SetTheory.Coding.SetFormulaPrograms
-public import Init.Data.Fin.Lemmas
+public import Turing.SetTheory.Coding.FormulaWords
+public import Foundation.FirstOrder.SetTheory.Basic.Model
+public import Mathlib.Data.Fin.Rev
+public import Turing.SetTheory.Omega.NaturalBounds
 
+/-! Represent finite parameter vectors by internal sequence objects. -/
 @[expose] public section
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
+
+open Turing.SetTheory.Coding.FormulaWords
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.ZFModel
+open Turing.OmegaInterpretation
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
-local notation "E" => (fun (x y : V) => x ∈ y)
+abbrev StagePoint (d : V) := {x : V // x ∈ d}
 
-structure MatchesArguments {d : V} {n : Nat} (args : V) (v : Fin n → Domain E d) : Prop where
+instance stagePointSetStructure (d : V) : SetStructure (StagePoint d) := submodel (U := {x | x ∈ d})
+
+structure MatchesArguments {d : V} {n : Nat} (args : V) (v : Fin n → StagePoint d) : Prop where
   tuple : Tuple d args (n : V)
   reads : ∀ i : Fin n, znth args (i.rev.val : V) = (v i).val
 
-theorem matching_arguments_exist {d : V} {n : Nat} (v : Fin n → Domain E d) :
+theorem matching_arguments_exist {d : V} {n : Nat} (v : Fin n → StagePoint d) :
     ∃ args, MatchesArguments args v := by
   let contents (i : Fin n) := (v i.rev).val
   let args := vecToSeq contents
@@ -33,8 +40,8 @@ theorem matching_arguments_exist {d : V} {n : Nat} (v : Fin n → Domain E d) :
   have eq := (seq.znth_eq_of_mem entry).symm.trans (read slot)
   exact eq.symm ▸ (v slot.rev).property
 
-theorem MatchesArguments.append {d args : V} {n : Nat} {v : Fin n → Domain E d}
-    (previous : MatchesArguments args v) (value : Domain E d) :
+theorem MatchesArguments.append {d args : V} {n : Nat} {v : Fin n → StagePoint d}
+    (previous : MatchesArguments args v) (value : StagePoint d) :
     MatchesArguments (args ⁀' value.val) (Fin.cases value v) := by
   have tuple := previous.tuple.append value.property
   have length : succ (n : V) = ((n + 1 : Nat) : V) := (num_succ_def n).symm
@@ -57,18 +64,4 @@ theorem MatchesArguments.append {d args : V} {n : Nat} {v : Fin n → Domain E d
     exact (new.znth_eq_of_mem ((Seq.mem_seqCons_iff_of_lt earlier).mpr (sequence.znth earlier))).trans
       (previous.reads i)
 
-theorem MatchesArguments.readsTuple {d j first second : V} {n : Nat}
-    {f : Domain E d → Domain E d} (graph : Encodes E d j f) {v : Fin n → Domain E d}
-    (args : MatchesArguments first v) (images : MatchesArguments second (f ∘ v)) :
-    ReadsTuple j first second := by
-  refine ⟨images.tuple.1, images.tuple.2.1.trans args.tuple.2.1.symm, ?_⟩
-  intro i inside
-  obtain ⟨slot, rfl⟩ := mem_ofNat_iff.mp (args.tuple.2.1 ▸ inside)
-  have left : znth first (slot.val : V) = (v slot.rev).val := by
-    simpa only [Fin.rev_rev] using args.reads slot.rev
-  have right : znth second (slot.val : V) = (f (v slot.rev)).val := by
-    simpa only [Fin.rev_rev, Function.comp_apply] using images.reads slot.rev
-  rw [left, right]
-  exact (graph.at_iff (v slot.rev) _).mpr rfl
-
-end Turing.SetTheory.Coding.SetFormulaPrograms
+end Turing.SetTheory.Coding.FormulaWords

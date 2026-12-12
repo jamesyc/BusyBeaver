@@ -4,7 +4,11 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterFamily
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -13,7 +17,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair assignments mem_universe)
 
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def activeChildFormula : SetTheorySemisentence 3 :=

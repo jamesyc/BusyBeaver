@@ -1,6 +1,7 @@
 module
 public import Turing.Calculus.CGB2.Certificates.Theory
-public import Turing.Arithmetic.Interpretation.MembershipLanguage
+public import Turing.FirstOrder.MembershipLanguage
+public import Turing.Arithmetic.Interpretation.AxStep
 public import Turing.Arithmetic.Interpretation.CodeFunction
 public import Turing.Arithmetic.Interpretation.Marker
 public import Turing.Arithmetic.Presentation.PaddingProof

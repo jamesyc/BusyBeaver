@@ -1,6 +1,7 @@
 module
 
-public import Turing.Theory.ZF.ModelGraphs
+public import Turing.SetTheory.Membership.DefinableHistory
+public import Turing.SetTheory.Membership.ZF
 public import ZF171.Logic.ArithmeticSyntax
 public import ZF171.Logic.History
 
@@ -8,7 +9,7 @@ open Turing.Logic.Membership
 
 @[expose] public section
 namespace ZF171.Logic.ModelGraphs
-open Turing.Theory.ZF Turing.Theory.ZF.ModelGraphs Turing.SetTheory.Arithmetic
+open Turing.Theory.ZF Turing.SetTheory.Membership Turing.SetTheory.Arithmetic
 
 variable {V : Type u} {E : V → V → Prop}
 
@@ -25,7 +26,11 @@ theorem internalHalts_of_definable_run (M : Model E) {k dom z : V} {q l r : V �
     (last : Numeral E 120 (q k) ∧ ∃ t, BitCons E false t (r k)) :
     RunSemantics.InternalHalts E := by
   obtain ⟨hqk, t, hrk⟩ := last
-  exact history_of_definable_run M hk hd hz member0 hq hl hr ⟨hq0, hl0, hr0⟩ step
+  exact history_of_definable_run
+    (Turing.Logic.FirstOrder.ZFModel.extensional M (fun _ => z))
+    (Turing.Logic.FirstOrder.ZFModel.pairing M (fun _ => z))
+    (Turing.Logic.FirstOrder.ZFModel.pureSchemas M).replacement hk hd hz member0 hq hl hr
+    ⟨hq0, hl0, hr0⟩ step
     ⟨t, hqk, hrk⟩
 
 end ZF171.Logic.ModelGraphs

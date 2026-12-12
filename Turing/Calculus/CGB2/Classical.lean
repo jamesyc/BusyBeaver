@@ -2,6 +2,8 @@ module
 public import Turing.Calculus.CGB2.Codes
 public import Turing.Calculus.SevenHead.Generic.RestrictedImplication
 public import Turing.Calculus.SevenHead.Generic.Logic
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2
@@ -14,10 +16,10 @@ def implicationRules : RestrictedImplication.Rules cI Nat.le (fun p => PLift (CG
   row a b c u h := ⟨.axA7 c a b u h⟩
   refl := Nat.le_refl
   boundLeft := fun {u a} b h => by
-    have := right_le_cPair b a
+    have := Cantor.right_le b a
     exact Nat.le_trans h (by simp only [cI]; omega)
   boundRight := fun {u b} a h => by
-    have := left_le_cPair b a
+    have := Cantor.left_le b a
     exact Nat.le_trans h (by simp only [cI]; omega)
 
 theorem proof_k (a b : Nat) : CGB2Proof (cI a (cI b a)) :=

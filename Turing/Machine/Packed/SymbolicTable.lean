@@ -103,19 +103,19 @@ theorem step_symbolicTable (m : Machine format) (start : Nat)
 
 theorem run_symbolicTable (m : Machine format) (start : Nat)
     (c : Binary.Configuration (StateLabel m start)) (n : Nat) :
-    (Binary.execute (symbolicTable m start) c n).map
+    (Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c n).map
       (Correspondence.packConfiguration ∘ forgetLabel) =
-      run m n (Correspondence.packConfiguration (forgetLabel c)) := by
-  rw [run_eq_advance]
+      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) n := by
+
   exact PartialRun.advance_map _ (step_symbolicTable m start) c n
 
 /-- The symbolic table is absent at exactly the same transition count. -/
 theorem haltsAfter_symbolicTable_iff (m : Machine format) (start : Nat)
     (c : Binary.Configuration (StateLabel m start)) (n : Nat) :
-    (Binary.execute (symbolicTable m start) c n ≠ none ∧
-      Binary.execute (symbolicTable m start) c (n + 1) = none) ↔
-    (run m n (Correspondence.packConfiguration (forgetLabel c)) ≠ none ∧
-      run m (n + 1) (Correspondence.packConfiguration (forgetLabel c)) = none) := by
+    (Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c n ≠ none ∧
+      Turing.PartialRun.advance (Binary.step (symbolicTable m start)) c (n + 1) = none) ↔
+    (Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) n ≠ none ∧
+      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (Correspondence.packConfiguration (forgetLabel c)) (n + 1) = none) := by
   simp only [← run_symbolicTable, ne_eq, Option.map_eq_none_iff]
 
 end Turing.Machine.Packed

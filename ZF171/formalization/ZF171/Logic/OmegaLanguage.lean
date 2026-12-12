@@ -13,7 +13,7 @@ structure whose internal natural numbers and operations are given. -/
 namespace ZF171.Logic
 
 open Turing.Theory.ZF
-open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
 open Turing.SetTheory.Arithmetic Turing.Theory.ZF
 
 /-- A presentation of the natural numbers of a membership model, with the
@@ -30,16 +30,16 @@ structure OmegaPresentation (A : Type) [L_arith.Structure A]
   members : ∀ v a, E v (val a) ↔ ∃ i, val i = v ∧ ltA A i a
 
 namespace OmegaPresentation
-open Scoped
+open ScopedFormula
 
-def termGraph {α : Type} : {n : Nat} → (α → Fin n) → Fin n → L_arith.Term α → Scoped n
-  | _, ρ, y, .var x => eq y (ρ x)
+def termGraph {α : Type} : {n : Nat} → (α → Fin n) → Fin n → L_arith.Term α → ScopedFormula n
+  | _, ρ, y, .var x => eqAt y (ρ x)
   | _, _, y, .func .zero _ => emptyF y
-  | _, ρ, y, .func .succ ts => ex (conj (termGraph (fun i => (ρ i).succ) 0 (ts 0)) (succF 0 y.succ))
-  | _, ρ, y, .func .add ts => ex (ex (conj (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
-      (conj (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (addF 1 0 y.succ.succ))))
-  | _, ρ, y, .func .mul ts => ex (ex (conj (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
-      (conj (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (mulF 1 0 y.succ.succ))))
+  | _, ρ, y, .func .succ ts => ex (both (termGraph (fun i => (ρ i).succ) 0 (ts 0)) (succF 0 y.succ))
+  | _, ρ, y, .func .add ts => ex (ex (both (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
+      (both (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (addF 1 0 y.succ.succ))))
+  | _, ρ, y, .func .mul ts => ex (ex (both (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
+      (both (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (mulF 1 0 y.succ.succ))))
 
 variable {A : Type} [L_arith.Structure A] {V : Type u} {E : V → V → Prop}
 variable (I : OmegaPresentation A E)
@@ -47,7 +47,7 @@ variable (I : OmegaPresentation A E)
 theorem termGraph_correct {α : Type} (t : L_arith.Term α) (v : α → A)
     {n : Nat} (ρ : α → Fin n) (y : Fin n) (s : Nat → V)
     (hv : ∀ i, s (ρ i) = I.val (v i)) :
-    Holds E s (termGraph ρ y t) ↔ s y = I.val (t.realize v) := by
+    Turing.Logic.Membership.eval E (termGraph ρ y t).formula s ↔ s y = I.val (t.realize v) := by
   induction t generalizing n s with
   | var i => simp [termGraph,hv]
   | func f ts ih =>
@@ -58,14 +58,14 @@ theorem termGraph_correct {α : Type} (t : L_arith.Term α) (v : α → A)
         congrArg (Structure.funMap (L := L_arith) ArithFunc.zero) (Subsingleton.elim _ _)
       rw [hz]
     | succ =>
-      simp only [termGraph,holds_ex,holds_conj,holds_succF]
+      simp only [termGraph,eval_formula_ex,eval_formula_both,holds_succF]
       have sub (w : V) := ih 0 (fun i => (ρ i).succ) 0 (pushValue s w) hv
       simp only [sub, Fin.val_zero, pushValue, Fin.val_succ]
       have e : (fun i => (ts i).realize v) = ![(ts 0).realize v] := by
         funext i; rw [Subsingleton.elim i (0 : Fin 1)]; rfl
       simp [I.succ, Term.realize,succA,e]
     | add | mul =>
-      simp only [termGraph,holds_ex,holds_conj,holds_addF,holds_mulF]
+      simp only [termGraph,eval_formula_ex,eval_formula_both,holds_addF,holds_mulF]
       have sub0 (w x : V) := ih 0 (fun i => (ρ i).succ.succ) 1
         (pushValue (pushValue s w) x) hv
       have sub1 (w x : V) := ih 1 (fun i => (ρ i).succ.succ) 0
@@ -75,22 +75,22 @@ theorem termGraph_correct {α : Type} (t : L_arith.Term α) (v : α → A)
         funext i; rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> rfl
       simp [I.add,I.mul,Term.realize,addA,mulA,e]
 
-def formulaGraph : {k n : Nat} → (Fin k → Fin n) → L_arith.BoundedFormula _root_.Empty k → Scoped n
-  | _, _, _, .falsum => bot
+def formulaGraph : {k n : Nat} → (Fin k → Fin n) → L_arith.BoundedFormula _root_.Empty k → ScopedFormula n
+  | _, _, _, .falsum => falsity
   | _, _, _, .rel r _ => _root_.Empty.elim r
-  | _, _, ρ, .equal t u => ex (conj (termGraph (Sum.elim _root_.Empty.elim (fun i => (ρ i).succ)) 0 t)
+  | _, _, ρ, .equal t u => ex (both (termGraph (Sum.elim _root_.Empty.elim (fun i => (ρ i).succ)) 0 t)
       (termGraph (Sum.elim _root_.Empty.elim (fun i => (ρ i).succ)) 0 u))
-  | _, _, ρ, .imp p q => impl (formulaGraph ρ p) (formulaGraph ρ q)
-  | _, _, ρ, .all p => all (impl (natF 0) (formulaGraph (Fin.snoc (fun i => (ρ i).succ) 0) p))
+  | _, _, ρ, .imp p q => implies (formulaGraph ρ p) (formulaGraph ρ q)
+  | _, _, ρ, .all p => all (implies (natF 0) (formulaGraph (Fin.snoc (fun i => (ρ i).succ) 0) p))
 
 theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty k)
     {n : Nat} (ρ : Fin k → Fin n) (v : Fin k → A) (s : Nat → V)
-    (hv : ∀ i, s (ρ i) = I.val (v i)) : Holds E s (formulaGraph ρ p) ↔ p.Realize default v := by
+    (hv : ∀ i, s (ρ i) = I.val (v i)) : Turing.Logic.Membership.eval E (formulaGraph ρ p).formula s ↔ p.Realize default v := by
   induction p generalizing n s with
   | falsum => rfl
   | rel r => exact _root_.Empty.elim r
   | equal t u =>
-    simp only [formulaGraph,holds_ex,holds_conj,BoundedFormula.Realize]
+    simp only [formulaGraph,eval_formula_ex,eval_formula_both,BoundedFormula.Realize]
     have vars (w : V) : ∀ j, pushValue s w ((Sum.elim _root_.Empty.elim (fun i => (ρ i).succ) j) : Fin _) =
         I.val (Sum.elim default v j) := by
       rintro (j|j)
@@ -102,7 +102,7 @@ theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty 
     simp [I.injective.eq_iff]
   | imp p q ih jh => exact imp_congr (ih ρ v s hv) (jh ρ v s hv)
   | @all k p ih =>
-    simp only [formulaGraph,holds_all,holds_impl,holds_natF, Fin.val_zero,pushValue]
+    simp only [formulaGraph,eval_formula_all,eval_formula_implies,holds_natF, Fin.val_zero,pushValue]
     change (∀ w, NatObject E w → _) ↔ ∀ x, p.Realize default (Fin.snoc v x)
     have env (x : A) : ∀ i, pushValue s (I.val x) ((Fin.snoc (α := fun _ => Fin (n+1)) (fun j => (ρ j).succ) 0) i) =
         I.val ((Fin.snoc (α := fun _ => A) v x) i) := by
@@ -119,16 +119,16 @@ theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty 
 
 /-- Lift a definable PA function graph to the finite-parameter set language. -/
 theorem lift_definable {f : A → A} (df : DefinableFun1 A f) :
-    Turing.Theory.ZF.ModelGraphs.Definable₂ E (fun x y => ∃ a : A, I.val a = x ∧ I.val (f a) = y) := by
+    Turing.SetTheory.Membership.PureBinary E (fun x y => ∃ a : A, I.val a = x ∧ I.val (f a) = y) := by
   obtain ⟨k,ps,p,hp⟩ := df
   let base (i : Fin k) : Fin (k+2) := ⟨i.val+2,by omega⟩
   let ρ : Fin (k+2) → Fin (k+2) :=
     Fin.snoc (α := fun _ => Fin (k+2)) (Fin.snoc (α := fun _ => Fin (k+2)) base 0) 1
   let env : Nat → V := fun i => if h : i < k then I.val (ps ⟨i,h⟩) else I.val (zeroA A)
-  refine ⟨k,conj (natF 0) (conj (natF 1) (formulaGraph ρ p)),env,?_⟩
+  refine Turing.SetTheory.Membership.PureBinary.of_scoped (both (natF 0) (both (natF 1) (formulaGraph ρ p))) env ?_
   intro x y
-  change Holds E _ (conj _ (conj _ _)) ↔ _
-  simp only [holds_conj,holds_natF,Fin.val_zero,Fin.val_one,pushValue]
+  change Turing.Logic.Membership.eval E (both _ (both _ _)).formula _ ↔ _
+  simp only [eval_formula_both,holds_natF,Fin.val_zero,Fin.val_one,pushValue]
   have he (a b : A) : ∀ i, pushValue (pushValue env (I.val b)) (I.val a) (ρ i) =
           I.val ((Fin.snoc (α := fun _ => A) (Fin.snoc (α := fun _ => A) ps a) b) i) := by
     intro i

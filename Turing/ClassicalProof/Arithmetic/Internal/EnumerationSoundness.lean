@@ -5,20 +5,22 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 module
 
 public import Turing.ClassicalProof.Arithmetic.CertificateVerification
+public import Turing.Arithmetic.Model.PA.Sequences
 
 /-! Arithmetic specifications for certificate codes and proof-enumerator witnesses. -/
 
 @[expose] public section
 
 namespace Turing.Arithmetic.Model
+open Turing.FirstOrder
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 
 /-! ## 1. Closure Properties of `CProofA A` Inside Any `A ⊨ PA` -/
 
 section CProofAClosure
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 private theorem pa_four_pos : ltA A (zeroA A) (ofNatA A 4) :=
@@ -194,84 +196,6 @@ theorem cProofA_gen (d : A) {φ : A} (hφ : CProofA A φ) : CProofA A (cQA A d �
       · rw [hs, hagree len hlt, hend]
   · simpa [cFstA, cSndA, pa_cUnpair_cPair hPA] using hs
 
-/-- Concatenate two `β`-sequences: `[0..k₁] ↦ beta a₁ b₁` and `[k₁+1 .. k₁+1+k₂] ↦ beta a₂ b₂`. -/
-private theorem pa_beta_concat_seq (k₁ a₁ b₁ k₂ a₂ b₂ : A) :
-    ∃ a b : A,
-      (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-      (∀ j : A, leA A j k₂ → betaA A a b (addA A (succA A k₁) j) = betaA A a₂ b₂ j) := by
-  let off := succA A k₁
-  have hP : Definable1 A (fun m => ∃ a b : A,
-      (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-      (∀ j : A, leA A j m → betaA A a b (addA A off j) = betaA A a₂ b₂ j)) := by
-    let fm : A → A := cFstA A
-    let fa : A → A := fun u => cFstA A (cSndA A u)
-    let fb : A → A := fun u => cSndA A (cSndA A u)
-    have hfm : DefinableFun1 A fm := pa_definableFun1_cFst hPA
-    have hfa : DefinableFun1 A fa := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
-    have hfb : DefinableFun1 A fb := (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
-    have hbeta_u_i : DefinableFun2 A (fun u i => betaA A (fa u) (fb u) i) := by
-      have heq : (fun u i => betaA A (fa u) (fb u) i) =
-          fun u i => modA A (fa u) (addA A (ofNatA A 1) (mulA A (succA A i) (fb u))) := by
-        funext u i; simp [betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-      rw [heq]
-      exact DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfa)
-        (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-          (DefinableFun2.app2 DefinableFun2.mul (DefinableFun2.comp_right DefinableFun1.succ)
-            (DefinableFun2.comp_left hfb)))
-    have hbeta_u_oj : DefinableFun2 A (fun u j => betaA A (fa u) (fb u) (addA A off j)) := by
-      have heq : (fun u j => betaA A (fa u) (fb u) (addA A off j)) =
-          fun u j => modA A (fa u) (addA A (ofNatA A 1)
-            (mulA A (addA A (ofNatA A 1) (addA A off j)) (fb u))) := by
-        funext u j; simp [betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-      rw [heq]
-      exact DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfa)
-        (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-          (DefinableFun2.app2 DefinableFun2.mul
-            (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-              (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const off) DefinableFun2.snd))
-            (DefinableFun2.comp_left hfb)))
-    have hb1 : DefinableFun1 A (fun i => betaA A a₁ b₁ i) :=
-      pa_definableFun1_beta hPA (DefinableFun1.const a₁) (DefinableFun1.const b₁) DefinableFun1.id
-    have hb2 : DefinableFun1 A (fun j => betaA A a₂ b₂ j) :=
-      pa_definableFun1_beta hPA (DefinableFun1.const a₂) (DefinableFun1.const b₂) DefinableFun1.id
-    have hc1 : Definable1 A (fun u => ∀ i : A,
-      leA A i k₁ → betaA A (fa u) (fb u) i = betaA A a₁ b₁ i) :=
-      Definable1.all ((Definable2.app2 Definable2.le DefinableFun2.snd (DefinableFun2.const k₁)).imp
-        (Definable2.eq_fun2 hbeta_u_i (DefinableFun2.comp_right hb1)))
-    have hc2 : Definable1 A (fun u => ∀ j : A,
-      leA A j (fm u) → betaA A (fa u) (fb u) (addA A off j) = betaA A a₂ b₂ j) :=
-      Definable1.all ((Definable2.app2 Definable2.le DefinableFun2.snd
-        (DefinableFun2.comp_left hfm)).imp
-        (Definable2.eq_fun2 hbeta_u_oj (DefinableFun2.comp_right hb2)))
-    exact Definable1.ex_pair hPA
-      (R := fun m a b =>
-        (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-        (∀ j : A, leA A j m → betaA A a b (addA A off j) = betaA A a₂ b₂ j))
-      (hc1.and hc2)
-  have hall : ∀ m : A, ∃ a b : A,
-      (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-      (∀ j : A, leA A j m → betaA A a b (addA A off j) = betaA A a₂ b₂ j) := by
-    refine pa_induction hPA hP ?_ ?_
-    · rcases pa_beta_extend hPA a₁ b₁ off (betaA A a₂ b₂ (zeroA A)) with ⟨a', b', hag, hs⟩
-      refine ⟨a', b', fun i hi => hag i ((pa_lt_succ_iff_le hPA).mpr hi), fun j hj => ?_⟩
-      rw [pa_le_antisymm hPA hj (pa_zero_le hPA j), (basicLaws_of_model hPA).add_zero, hs]
-    · rintro m ⟨a, b, ha1, ha2⟩
-      rcases pa_beta_extend hPA a b (addA A off (succA A m)) (betaA A a₂ b₂ (succA A m)) with
-        ⟨a', b', hag, hs⟩
-      refine ⟨a', b', fun i hi => ?_, fun j hj => ?_⟩
-      · have hilt : ltA A i (addA A off (succA A m)) := by
-          rcases hi with ⟨d, hd⟩
-          refine ⟨addA A d (succA A m), ?_⟩
-          rw [(basicLaws_of_model hPA).add_succ, ← pa_add_assoc hPA, hd, ← pa_succ_add hPA]
-        exact (hag i hilt).trans (ha1 i hi)
-      · rcases (pa_le_succ_iff_le_or_eq hPA).mp hj with hjm | rfl
-        · have hjlt : ltA A (addA A off j) (addA A off (succA A m)) := by
-            rcases hjm with ⟨d, hd⟩
-            exact ⟨d, by rw [← hd, (basicLaws_of_model hPA).add_succ, pa_add_assoc hPA, (basicLaws_of_model hPA).add_succ]⟩
-          exact (hag _ hjlt).trans (ha2 j hjm)
-        · exact hs
-  exact hall k₂
-
 theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A φ) :
     CProofA A ψ := by
   rcases himp with ⟨n₁, hst1, hend1⟩
@@ -282,7 +206,12 @@ theorem cProofA_mp {φ ψ : A} (himp : CProofA A (cIA A φ ψ)) (hφ : CProofA A
   let k₂ := cFstA A n₂
   let a₂ := cFstA A (cSndA A n₂)
   let b₂ := cSndA A (cSndA A n₂)
-  rcases pa_beta_concat_seq hPA k₁ a₁ b₁ k₂ a₂ b₂ with ⟨a₀, b₀, ha1, ha2⟩
+  obtain ⟨a₀, b₀, ha1, ha2⟩ := pa_beta_splice hPA k₁ a₁ b₁ k₂ a₂ b₂ (succA A k₁)
+    ((pa_le_succ_iff_le_or_eq hPA).mpr (Or.inl (pa_le_refl hPA k₁))) (by
+      intro same
+      have before := (pa_lt_succ_iff_le hPA).mpr (pa_le_refl hPA k₁)
+      rw [← same] at before
+      exact (pa_lt_irrefl hPA k₁ before).elim)
   let kEnd := succA A (addA A (succA A k₁) k₂)
   rcases pa_beta_extend hPA a₀ b₀ kEnd ψ with ⟨a, b, hag, hψ⟩
   refine ⟨cPairA A kEnd (cPairA A a b), ?_, ?_⟩
@@ -342,7 +271,7 @@ end CProofAClosure
 
 section CProofSwAClosure
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 end CProofSwAClosure
@@ -351,7 +280,7 @@ end CProofSwAClosure
 
 section StoreProofInv
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 end StoreProofInv

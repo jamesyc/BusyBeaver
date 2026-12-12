@@ -7,14 +7,20 @@ public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage stage_in_class stages_subset stages_transitive)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint RelativeStage includeStage class_zf containing_parameters)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (domainMem relativeConstructibleStage)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.MembershipFormula (lower lower_eval toFormula toFormula_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval toFormula toFormula_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -24,9 +30,9 @@ local notation "E" => (fun (a b : V) => a ∈ b)
 attribute [local instance] stageSetStructure
 
 private theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetTheorySemisentence n}
-    (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → Stage X α) :
+    (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → RelativeStage X α) :
     φ.Evalb v ↔ φ.Evalb (includeStage X α ∘ v) := by
-  let inclusion : Stage X α ↪ₛ[ℒₛₑₜ] ConstructiblePoint X :=
+  let inclusion : RelativeStage X α ↪ₛ[ℒₛₑₜ] ConstructiblePoint X :=
     { toFun := includeStage X α
       func' := fun symbol _ => nomatch symbol
       rel' := by
@@ -61,13 +67,15 @@ private theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetT
     Bounding.bounded_absolute inclusion bounded v Empty.elim
 
 theorem bounded_stage_truth {X : V} (α : Ordinal V) {n : Nat} {φ : SetTheorySemisentence n}
-    (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → Stage X α) :
+    (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → RelativeStage X α) :
     (lower φ id Empty.elim).eval (domainMem (relativeConstructibleStage X α)) v ↔
       φ.Evalb (includeStage X α ∘ v) := by
   have semantics : (lower φ id Empty.elim).eval (domainMem (relativeConstructibleStage X α)) v ↔
       φ.Evalb v := by
-    simpa only [Semiformula.Evalb.eq_1, Function.comp_id, Empty.eq_elim, stage_mem] using
-      lower_eval (V := Stage X α) φ id Empty.elim v
+    have membership : (fun x y : RelativeStage X α => x ∈ y) =
+        domainMem (relativeConstructibleStage X α) := rfl
+    simpa only [Semiformula.Evalb.eq_1, Function.comp_id, Empty.eq_elim, membership] using
+      lower_eval (V := RelativeStage X α) φ id Empty.elim v
   exact semantics.trans (bounded_stage_eval α bounded v)
 
 /-- The proper embedding preserves all bounded formulas of the
@@ -80,7 +88,7 @@ theorem Witness.classMap_preserves_bounded {height κ W X U graph : V} (w : Witn
   obtain ⟨b, g, bOrd, _, _, restriction, preserves⟩ := (stage_graphs X U).mp w.stages α α.ordinal
   let β := bOrd.toOrdinal
   obtain ⟨f, acts, elementary⟩ := restriction.elementary preserves
-  let args (i : Fin n) : Stage X α := ⟨(v i).val, parameters i⟩
+  let args (i : Fin n) : RelativeStage X α := ⟨(v i).val, parameters i⟩
   have source : includeStage X α ∘ args = v := funext fun _ => Subtype.ext rfl
   have target : includeStage X β ∘ (f ∘ args) = w.classMap ∘ v := by
     funext i
@@ -126,8 +134,8 @@ theorem Witness.classMap_value {height κ W X U graph : V} (w : Witness height �
   exact (restriction.map_unique inside).unique (w.classMap_at a) maps
 
 theorem Witness.classMap_carrier {height κ W X U graph : V} (w : Witness height κ W X U graph) :
-    w.classMap (carrierPoint X) = carrierPoint X :=
-  Subtype.ext (w.classMap_value (carrierPoint X) X w.fixesCarrier)
+    w.classMap (basePoint X) = basePoint X :=
+  Subtype.ext (w.classMap_value (basePoint X) X w.fixesCarrier)
 
 section SetOperations
 

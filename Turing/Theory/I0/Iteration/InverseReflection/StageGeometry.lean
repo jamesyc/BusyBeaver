@@ -4,15 +4,20 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Sequence
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary mem_universe at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Pt" => Subtype P
@@ -31,12 +36,12 @@ theorem reserve_rank_geometry (height : Ordinal V) (w c : Pt)
   · apply Subtype.ext
     apply mem_ext_iff.mpr
     intro z
-    rw [TransitiveClass.mem_class_power]
+    rw [TransitiveClass.power_mem_iff]
     exact ⟨fun e => ⟨mem_power_iff.mp (power ▸ e),TransitiveClass.mem c.property e⟩,
       fun ⟨sub,_⟩ => power.symm ▸ mem_power_iff.mpr sub⟩
   · intro α le
     let a : Pt := ⟨α,has α le⟩
-    have named := (class_ordinal_iff a).mpr α.ordinal
+    have named := (TransitiveClass.ordinal_iff a).mpr α.ordinal
     exact ⟨a,rfl,named,TransitiveClass.cumulativeLevel_val_through height (lower ▸ w.property) has α le⟩
 
 private theorem assignment_of_function {D g : V} (fn : g ∈ D ^ D) : g ∈ Turing.SetTheory.Coding.SetAssignments.assignments D := by
@@ -67,7 +72,7 @@ theorem critical_factor_from_reserve [TransitiveClass.ContainsOmega P] {D c k : 
     (critIn : c ∈ D) (transitive : IsTransitive D.val) (level : (cumulativeLevel c).val = cumulativeLevel c.val)
     (contains : (cumulativeLevel c).val ⊆ D.val) : CriticalFactor D.val c.val k.val := by
   obtain ⟨ord,fn,coded,moves,below,rank⟩ := factor
-  have order := (class_ordinal_iff c).mp ord
+  have order := (TransitiveClass.ordinal_iff c).mp ord
   refine ⟨order,(class_function_iff k D D).mp fn,coded_from_reserve fn coded,fun eq => moves ?_,?_,?_⟩
   · exact Subtype.ext ((class_value_at fn critIn).trans eq)
   · intro u hu

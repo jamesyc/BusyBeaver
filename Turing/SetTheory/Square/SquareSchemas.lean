@@ -10,13 +10,15 @@ open Turing.SetTheory.Axioms
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Manifest
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 
 private theorem parameter_assignment (s : Nat → Point) (n : Nat) (x y : Point) :
     ∀ i, i < n + 2 →

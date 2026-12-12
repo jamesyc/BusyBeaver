@@ -7,11 +7,19 @@ public import Turing.Theory.I0.Iteration.Hulls.StableHullIteration
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -25,7 +33,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ index p : Point,
       (∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) index.val index.val) →
       (∀ n ∈ (ω : V), MapAt X (kpair.π₁ (znth history n)) p.val p.val) →
@@ -35,7 +43,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
         MapAt X (kpair.π₁ (znth history m.val)) a.val a.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let low := ⋃ˢ C
   dsimp only
   intro index p indexFixed parametersFixed
@@ -52,7 +60,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
   have advance (n : Point) (hn : n ∈ (ω : Point)) (a : Point)
       (least : LeastUnstableOrdinal H (znth tails n) a) :
       LeastUnstableOrdinal H (znth tails (SetTheory.succ n)) (value (znth (znth tails n) 0) a) := by
-    have raw : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+    have raw : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
     obtain ⟨_, _, state⟩ := (each n.val raw).1
     let j := state.classMap
     have stateClosed : Turing.SetTheory.Rank.SuccClosed state.heightOrdinal.toOrdinal :=
@@ -76,7 +84,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
     rw [first] at head
     letI := IsFunction.of_mem (system.function n hn)
     have atA : value (znth maps n) a = j a :=
-      Turing.SetTheory.Graphs.DefinableClosure.value_of_entry ((reads n hn a least.1.1 _).mpr (state.classMap_at a))
+      Turing.SetTheory.Graphs.value_of_entry ((reads n hn a least.1.1 _).mpr (state.classMap_at a))
     rwa [← head, atA]
   have stable := fixed_hull_ordinals_eventually_stable shifts advance
   intro a ha ordinal
@@ -85,7 +93,7 @@ theorem Witness.fixed_hull_ordinals_stabilize {height κ W X U graph history : V
   letI := IsFunction.of_mem (system.function m hm)
   obtain ⟨b, _, entry⟩ := exists_of_mem_function (system.function m hm) a ha
   have read := fixed m hm later
-  rw [first, Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry] at read
+  rw [first, Turing.SetTheory.Graphs.value_of_entry entry] at read
   subst b
   exact (reads m hm a ha a).mp entry
 

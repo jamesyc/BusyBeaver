@@ -13,7 +13,7 @@ def Formula.rename : {n m : Nat} → Formula n → (Fin n → Fin m) → Formula
   | _, _, .imp p q, f => .imp (p.rename f) (q.rename f)
   | _, _, .ex p, f => .ex (p.rename (Fin.cases 0 (Fin.succ ∘ f)))
 
-theorem Formula.rename_eval {A : Type} (E : Relation A) {n m} (φ : Formula n)
+theorem Formula.rename_eval {A : Type u} (E : Relation A) {n m} (φ : Formula n)
     (f : Fin n → Fin m) (v : Fin m → A) :
     (φ.rename f).eval E v ↔ φ.eval E (v ∘ f) := by
   induction φ generalizing m with
@@ -36,14 +36,14 @@ theorem and_eval {A n} (E : Relation A) (p q : Formula n) (v : Fin n → A) :
   simp [andF, Formula.eval]
 
 /-- The object-language projections each have only two free variables. -/
-structure PairCoding {A : Type} (E : Relation A) where
+structure PairCoding {A : Type u} (E : Relation A) where
   pair : A → A → A
   injective : ∀ {x y a b}, pair x y = pair a b → x = a ∧ y = b
   left : Formula 2
   right : Formula 2
   graphs : ∀ c x y, (left.eval E (two c x) ∧ right.eval E (two c y)) ↔ c = pair x y
 
-variable {A : Type} {E : Relation A}
+variable {A : Type u} {E : Relation A}
 
 def skipCode {n} : Fin (n+2) → Fin (n+3) :=
   Fin.cases 0 (Fin.cases 1 fun i => i.succ.succ.succ)
@@ -53,7 +53,7 @@ def PairCoding.merge (C : PairCoding E) {n} (φ : Formula (n+2)) : Formula (n+1)
   .ex (.ex (andF (andF (C.left.rename (two 2 0)) (C.right.rename (two 2 1)))
     (φ.rename skipCode)))
 
-private theorem pair_env {A B : Type} (f : A → B) (x y : A) :
+private theorem pair_env {A : Type u} {B : Type v} (f : A → B) (x y : A) :
     f ∘ two x y = two (f x) (f y) := by
   funext i
   cases i using Fin.cases <;> rfl
@@ -126,7 +126,7 @@ theorem PairCoding.elementary (C : PairCoding E) {j : A → A} (h : BinaryAgreem
 
 /-- Totality and equality reflection identify a single embedding before any
 tuple coding is available. -/
-theorem Covered.embedding {P : Type} {pairs : P → Relation A} {L : Layers E pairs}
+theorem Covered.embedding {P : Type w} {pairs : P → Relation A} {L : Layers E pairs}
     {g : Relation A} (cover : Covered L g) (ext : Extensional E)
     (total : ∀ x, ∃ y, g x y) :
     ∃ j : A → A, (∀ x y, g x y ↔ y = j x) ∧
@@ -140,7 +140,7 @@ theorem Covered.embedding {P : Type} {pairs : P → Relation A} {L : Layers E pa
 
 /-- The graph obtained from directed tokens and totality is an elementary
 self-embedding whenever the domain admits definable pair codes. -/
-theorem Covered.elementary {P : Type} {pairs : P → Relation A} {L : Layers E pairs}
+theorem Covered.elementary {P : Type w} {pairs : P → Relation A} {L : Layers E pairs}
     {g : Relation A} (cover : Covered L g) (ext : Extensional E)
     (total : ∀ x, ∃ y, g x y) (C : PairCoding E) :
     ∃ j : A → A, (∀ x y, g x y ↔ y = j x) ∧

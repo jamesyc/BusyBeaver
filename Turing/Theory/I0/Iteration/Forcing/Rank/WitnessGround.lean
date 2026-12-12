@@ -3,19 +3,29 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.UnforcedChoice
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 /-- In a ground where every subset of the carrier is constructible,
@@ -26,13 +36,13 @@ theorem witness_ground {height κ W X U graph s : V} (w : Witness height κ W X 
     (clock : OrbitTrace height X U κ s) (all : ∀ a ⊆ X, RelativeConstructible X a) :
     letI := class_zf X
     ∃ k : V, DiagonalGround X k ∧
-      (∀ x ∈ ℘ (carrierPoint X), At (fun a b : V => a ∈ b) k x.val (w.classMap x).val) ∧
+      (∀ x ∈ ℘ (basePoint X), At (fun a b : V => a ∈ b) k x.val (w.classMap x).val) ∧
       ∀ φ : ArithmeticSentence, letI := class_zf (extensionBase X k)
         V↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
         (ExtendedPoint X k)↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by
   letI := class_zf X
   let A := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let D := ℘ C
   let γ := w.heightOrdinal.toOrdinal
   obtain ⟨k,bounds,coded,edges,moves⟩ := w.restricts_class_power
@@ -53,12 +63,12 @@ theorem witness_ground {height κ W X U graph s : V} (w : Witness height κ W X 
   have model := ForwardConsistency.rank_model (extension_pointed_of_agreement tr
     (ForwardConsistency.graph_members_constructible fn) agree chart choice) rank
   obtain ⟨seq,len,orbit⟩ := class_orbit_of_trace w clock
-  let h : A := ⟨height,class_ordinal X γ⟩
-  have same : succ h = (⟨γ.succ,class_ordinal X γ.succ⟩ : A) := Subtype.ext (TransitiveClass.succ_val h)
+  let h : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X γ⟩
+  have same : succ h = (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class X γ.succ⟩ : A) := Subtype.ext (TransitiveClass.succ_val h)
   have lev : C = cumulativeLevel (succ h) := by
     rw [same]
     exact Subtype.ext (w.carrier.trans (TransitiveClass.cumulativeLevel_val γ.succ
-      (w.carrier ▸ C.property) (class_ordinal X) γ.succ le_rfl).symm)
+      (w.carrier ▸ C.property) (Turing.SetTheory.Classes.ordinal_in_class X) γ.succ le_rfl).symm)
   refine ⟨k,⟨tr,agree,model,fn,chart,choice,w.classMap,w.classMap_elementary,read,_,_,_,orbit,seq,lev⟩,read,?_⟩
   have omega := TransitiveClass.ContainsOmega.omega_mem (P := RelativeConstructible (extensionBase X k))
   exact fun φ => (RelativeHierarchy.arithmetic_iff (X := extensionBase X k) φ).symm
@@ -75,7 +85,7 @@ theorem source_for_first_stage (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory
         OrbitTrace height X U κ s ∧ Turing.SetTheory.Choice.PointedDC N ∧
         ∃ k : N, DiagonalGround X k ∧
           (letI := class_zf X
-           ∀ x ∈ ℘ (carrierPoint X), At (fun a b : N => a ∈ b) k x.val (w.classMap x).val) ∧
+           ∀ x ∈ ℘ (basePoint X), At (fun a b : N => a ∈ b) k x.val (w.classMap x).val) ∧
           ∀ φ : ArithmeticSentence, letI := class_zf (extensionBase X k)
             V↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ ↔
             (ExtendedPoint X k)↓[ℒₛₑₜ] ⊧ Turing.OmegaInterpretation.arithmeticTranslation.translate φ := by

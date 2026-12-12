@@ -5,14 +5,22 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Reserve
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
-open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Forcing Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -42,7 +50,7 @@ theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels 
     (ωD : (ω : V) ∈ cumulativeLevel δ.val) (γCut : γ ∈ cumulativeLevel (znth cuts 0))
     (cS : C ∈ znth levels 1) (γS : γ ∈ znth levels 1)
     (φ : Formula 2)
-    (bad : (lower (locatedStageDef φ) id Empty.elim).eval (Turing.SetTheory.Coding.ZFModel.domainMem (znth levels 1))
+    (bad : (lower (locatedStageDef φ) id Empty.elim).eval (Turing.SetTheory.Coding.SetElementarity.domainMem (znth levels 1))
       (![⟨C,cS⟩,⟨γ,γS⟩] : Fin 2 → Domain (fun a b : V => a ∈ b) (znth levels 1))) :
     ∃ ξ : Ordinal V, StageTest φ (℘ (cumulativeLevel δ.val)) γ ξ.val := by
   let D := cumulativeLevel δ.val

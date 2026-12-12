@@ -3,6 +3,8 @@ public import Turing.SetTheory.Classes.SequenceInsert
 public import Turing.SetTheory.Classes.FoundationElementarity
 
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 namespace Turing.SetTheory.Classes.TupleSplit
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes

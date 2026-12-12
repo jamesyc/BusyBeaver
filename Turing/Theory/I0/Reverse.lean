@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.ReverseModel
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.Theory.I0
 

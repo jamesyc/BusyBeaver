@@ -4,7 +4,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
-public import Turing.ClassicalProof.Arithmetic.Internal.TreeRecursion
+public import Turing.ClassicalProof.Arithmetic.Internal.TreeRecursion.Algebra
 
 /-! Internal syntax for named formulas, occurrence tests, and coded constructors in arithmetic
 models. -/
@@ -18,12 +18,10 @@ open Turing.ClassicalProof.Arithmetic.PAM
 
 section Helpers
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 omit [PAModel M] in
-
--- `paFun_ite` follows the definability-by-cases convention used in
-omit [PAModel M] in
+/-- A definable case distinction combines definable arithmetic functions. -/
 theorem paFun_ite {k : ℕ} {P : (Fin k → PAM M) → Prop} [DecidablePred P]
     {f g : (Fin k → PAM M) → PAM M}
     (hP : PADefN k P) (hf : PAFunN k f) (hg : PAFunN k g) :
@@ -112,7 +110,7 @@ end Helpers
 
 section VarLists
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Nonempty variable list code `mPair x xs + 1`. -/
 noncomputable def fConsA (x xs : PAM M) : PAM M := mPair x xs + 1
@@ -184,7 +182,7 @@ theorem listHasStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v r�
     · exact absurd hc2 hc
     · rw [hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2]
 
-noncomputable def listHasSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listHasSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listHasStep
   mono := listHasStep_mono
   det := listHasStep_det
@@ -273,7 +271,7 @@ theorem listFreshStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c ar
     · exact absurd hc2 hc
     · rw [hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2]
 
-noncomputable def listFreshSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listFreshSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listFreshStep
   mono := listFreshStep_mono
   det := listFreshStep_det
@@ -358,10 +356,10 @@ end VarLists
 
 section FormulaAST
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Internal `⊥` code. -/
-abbrev fBotA (M : Type) [PAStructure M] : PAM M := 0
+abbrev fBotA (M : Type*) [PAStructure M] : PAM M := 0
 
 /-- Internal `x = y` code. -/
 noncomputable def fEqA (x y : PAM M) : PAM M := 6 * mPair x y + 1
@@ -605,552 +603,206 @@ end FormulaAST
 
 section Vars
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
-private theorem fTag_absurd {c : PAM M} (a b : ℕ)
-    (ha : fTagA c = ((a : ℕ) : PAM M)) (hb : fTagA c = ((b : ℕ) : PAM M))
-    (hab : a ≠ b := by decide) : False :=
-  hab (natCast_inj_pam.mp (ha.symm.trans hb))
+/-- Recursive shapes for the exact six-tag named-formula coding. Codes with
+zero tag remain leaves even when their payload is nonzero. -/
+noncomputable def formulaTreeShape (M : Type*) [PAStructure M] [PAModel M] : TreeShape M where
+  isBinary c := fTagA c = 4
+  isUnary c := fTagA c = 5
+  disjoint _ binary binder := by
+    exact tag_ne (by decide : 4 ≠ 5) (binary.symm.trans binder)
+  left := fArg1A
+  right := fArg2A
+  left_lt c binary := by
+    refine (fArg_lt_of_fTag_ne_zero (φ := c) ?_).1
+    intro zero
+    exact tag_ne (by decide : 0 ≠ 4) (zero.symm.trans binary)
+  right_lt c recursive := by
+    apply (fArg_lt_of_fTag_ne_zero (φ := c) ?_).2
+    intro zero
+    rcases recursive with binary | binder
+    · exact tag_ne (by decide : 0 ≠ 4) (zero.symm.trans binary)
+    · exact tag_ne (by decide : 0 ≠ 5) (zero.symm.trans binder)
+  isBinary_def h := paDef_eq (paFun_fTagA h) (paFun_const 4)
+  isUnary_def h := paDef_eq (paFun_fTagA h) (paFun_const 5)
+  left_fun := paFun_fArg1A
+  right_fun := paFun_fArg2A
 
-private theorem tag12_disj {c : PAM M} (ht1 : fTagA c = 1 ∨ fTagA c = 2)
-    (b : ℕ) (hb : fTagA c = ((b : ℕ) : PAM M)) (hb1 : 1 ≠ b := by decide) (hb2 : 2 ≠
-      b := by decide) :
-    False := by
-  rcases ht1 with h | h
-  · exact fTag_absurd 1 b (by simpa only [Nat.cast_one] using h) hb hb1
-  · exact fTag_absurd 2 b (by simpa only [Nat.cast_ofNat] using h) hb hb2
+/-- Interpret the nonrecursive tags. The equality and membership handler receives
+both the code and auxiliary argument, so consumers can distinguish their tags. -/
+noncomputable def formulaLeaf (zero atom predicate : PAM M → PAM M → PAM M)
+    (c arg : PAM M) : PAM M :=
+  if fTagA c = 0 then zero c arg else if fTagA c = 3 then predicate c arg else atom c arg
 
-private theorem tag03_disj {c : PAM M}
-    (ht : fTagA c = 0 ∨ fTagA c = 1 ∨ fTagA c = 2 ∨ fTagA c = 3)
-    (b : ℕ) (hb : fTagA c = ((b : ℕ) : PAM M))
-    (hb0 : 0 ≠ b := by decide) (hb1 : 1 ≠ b := by decide)
-    (hb2 : 2 ≠ b := by decide) (hb3 : 3 ≠ b := by decide) : False := by
-  rcases ht with h | h | h | h
-  · exact fTag_absurd 0 b (by simpa only [Nat.cast_zero] using h) hb hb0
-  · exact fTag_absurd 1 b (by simpa only [Nat.cast_one] using h) hb hb1
-  · exact fTag_absurd 2 b (by simpa only [Nat.cast_ofNat] using h) hb hb2
-  · exact fTag_absurd 3 b (by simpa only [Nat.cast_ofNat] using h) hb hb3
+theorem paFun_formulaLeaf {k : ℕ} {zero atom predicate : PAM M → PAM M → PAM M}
+    {fc fa : (Fin k → PAM M) → PAM M} (hc : PAFunN k fc)
+    (hz : PAFunN k (fun xs ↦ zero (fc xs) (fa xs)))
+    (hatom : PAFunN k (fun xs ↦ atom (fc xs) (fa xs)))
+    (hp : PAFunN k (fun xs ↦ predicate (fc xs) (fa xs))) :
+    PAFunN k (fun xs ↦ formulaLeaf zero atom predicate (fc xs) (fa xs)) :=
+  paFun_ite (paDef_eq (paFun_fTagA hc) (paFun_const 0)) hz
+    (paFun_ite (paDef_eq (paFun_fTagA hc) (paFun_const 3)) hp hatom)
 
-def usesVarStep (L : PAM M → PAM M → PAM M → Prop) (c v res : PAM M) : Prop :=
-  (fTagA c = 0 ∧ res = 0) ∨
-  ((fTagA c = 1 ∨ fTagA c = 2) ∧ res = bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c))) ∨
-  (fTagA c = 3 ∧ res = fListHasA v (fArg2A c)) ∨
-  (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) v r₁ ∧ L (fArg2A c) v r₂ ∧ res = bOrA r₁ r₂) ∨
-  (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) v r₁ ∧ res = bOrA (bEqA v (fArg1A c)) r₁)
+@[simp] theorem formulaLeaf_eq (zero atom predicate : PAM M → PAM M → PAM M)
+    (x y arg : PAM M) :
+    formulaLeaf zero atom predicate (fEqA x y) arg = atom (fEqA x y) arg := by
+  have notPredicate : (1 : PAM M) ≠ 3 := by
+    simpa only [Nat.cast_one, Nat.cast_ofNat] using tag_ne (M := M) (by decide : 1 ≠ 3)
+  simp only [formulaLeaf, fTagA_eq, ite_eq_right one_ne_zero_pam, ite_eq_right notPredicate]
 
-theorem usesVarStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v res : PAM M}
-    (hm : ∀ c' v' r', c' < c → L₁ c' v' r' → L₂ c' v' r')
-    (h : usesVarStep L₁ c v res) : usesVarStep L₂ c v res := by
-  rcases h with h0 | h12 | h3 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · exact Or.inr (Or.inl h12)
-  · exact Or.inr (Or.inr (Or.inl h3))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂,
-      rfl⟩)))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)))
+@[simp] theorem formulaLeaf_mem (zero atom predicate : PAM M → PAM M → PAM M)
+    (x y arg : PAM M) :
+    formulaLeaf zero atom predicate (fMemA x y) arg = atom (fMemA x y) arg := by
+  have notZero : (2 : PAM M) ≠ 0 := by
+    simpa only [Nat.cast_zero, Nat.cast_ofNat] using tag_ne (M := M) (by decide : 2 ≠ 0)
+  have notPredicate : (2 : PAM M) ≠ 3 := by
+    simpa only [Nat.cast_ofNat] using tag_ne (M := M) (by decide : 2 ≠ 3)
+  simp only [formulaLeaf, fTagA_mem, ite_eq_right notZero, ite_eq_right notPredicate]
 
-theorem usesVarStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v r₁ r₂ : PAM M}
-    (hd : ∀ c' v' s₁ s₂, c' < c → L₁ c' v' s₁ → L₂ c' v' s₂ → s₁ = s₂)
-    (h1 : usesVarStep L₁ c v r₁) (h2 : usesVarStep L₂ c v r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, a1, b1, ha1, hb1, rfl⟩ | ⟨ht1, a1,
-    ha1, rfl⟩
-  · rcases h2 with ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · rfl
-    · exact False.elim (tag12_disj ht2 0 (by simpa only [Nat.cast_zero] using ht1))
-    · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (tag12_disj ht1 0 (by simpa only [Nat.cast_zero] using ht2))
-    · rfl
-    · exact False.elim (tag12_disj ht1 3 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 4 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 5 (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 3 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 3 (by simpa only [Nat.cast_ofNat] using ht1))
-    · rfl
-    · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, b2, ha2, hb2, rfl⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 4 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 4 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.1 ha1 ha2, hd _ _ _ _ hlt.2 hb1 hb2]
-    · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, ha2, rfl⟩
-    · exact False.elim (fTag_absurd 5 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 5 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.2 ha1 ha2]
+@[simp] theorem formulaLeaf_pred (zero atom predicate : PAM M → PAM M → PAM M)
+    (i xs arg : PAM M) :
+    formulaLeaf zero atom predicate (fPredA i xs) arg = predicate (fPredA i xs) arg := by
+  have notZero : (3 : PAM M) ≠ 0 := by
+    simpa only [Nat.cast_zero, Nat.cast_ofNat] using tag_ne (M := M) (by decide : 3 ≠ 0)
+  simp [formulaLeaf, notZero]
 
-noncomputable def usesVarSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := usesVarStep
-  mono := usesVarStep_mono
-  det := usesVarStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfv := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd0 := paDef_and (paDef_eq htag (paFun_const 0)) (paDef_eq hfr (paFun_const 0))
-    have hd12 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 1)) (paDef_eq htag (paFun_const 2)))
-      (paDef_eq hfr (paFun_bOrA (paFun_bEqA hfv ha1) (paFun_bEqA hfv ha2)))
-    have hd3 := paDef_and (paDef_eq htag (paFun_const 3))
-      (paDef_eq hfr (paFun_fListHasA hfv ha2))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_bOrA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfv) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_bOrA (paFun_bEqA (paFun_weaken hfv) (paFun_weaken ha1))
-            (paFun_proj (Fin.last 3))))))
-    exact paDef_or hd0 (paDef_or hd12 (paDef_or hd3 (paDef_or hd4 hd5)))
-  step_ex c v ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := usesVarStep) usesVarStep_mono c v 0 (Or.inl ⟨ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := usesVarStep) usesVarStep_mono c v
-          (bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c)))
-          (Or.inr (Or.inl ⟨Or.inl ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := usesVarStep) usesVarStep_mono c v
-          (bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c)))
-          (Or.inr (Or.inl ⟨Or.inr ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := usesVarStep) usesVarStep_mono c v (fListHasA v (fArg2A c))
-          (Or.inr (Or.inr (Or.inl ⟨ht, rfl⟩)))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 v
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := usesVarStep) usesVarStep_mono ht1 hl1 ht2 hl2 c v
-          (bOrA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := usesVarStep) usesVarStep_mono ht1 hl1 c v
-          (bOrA (bEqA v (fArg1A c)) r1) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
+private theorem formula_leaf_shape {c : PAM M} (tag : ℕ) (small : tag < 4)
+    (encoded : fTagA c = (tag : PAM M)) :
+    ¬ (formulaTreeShape M).isBinary c ∧ ¬ (formulaTreeShape M).isUnary c := by
+  constructor
+  · intro binary
+    exact tag_ne (by omega : tag ≠ 4) (encoded.symm.trans binary)
+  · intro binder
+    exact tag_ne (by omega : tag ≠ 5) (encoded.symm.trans binder)
 
-/-- Internal `usesVar` predicate (`1` iff variable `v` occurs in formula code `φ`, else `0`). -/
-noncomputable def usesVarA (v φ : PAM M) : PAM M :=
-  (usesVarSpec M).eval φ v
+/-- Interpret occurrence by disjunction, counting the bound variable itself. -/
+noncomputable def usesVarAlgebra (M : Type*) [PAStructure M] [PAModel M] : TreeAlgebra M where
+  toTreeShape := formulaTreeShape M
+  childArg _ arg _ := arg
+  leaf := formulaLeaf (fun _ _ ↦ 0)
+    (fun c v ↦ bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c)))
+    (fun c v ↦ fListHasA v (fArg2A c))
+  binary _ _ := bOrA
+  unary c v body := bOrA (bEqA v (fArg1A c)) body
+  childArg_fun _ h _ := h
+  leaf_fun hc hv := paFun_formulaLeaf hc (paFun_const 0)
+    (paFun_bOrA (paFun_bEqA hv (paFun_fArg1A hc)) (paFun_bEqA hv (paFun_fArg2A hc)))
+    (paFun_fListHasA hv (paFun_fArg2A hc))
+  binary_fun _ _ := paFun_bOrA
+  unary_fun hc hv hr := paFun_bOrA (paFun_bEqA hv (paFun_fArg1A hc)) hr
+
+/-- Free occurrence uses the same interpretation, suppressing a matching binder. -/
+noncomputable def hasFreeAlgebra (M : Type*) [PAStructure M] [PAModel M] : TreeAlgebra M :=
+  { usesVarAlgebra M with
+    unary := fun c v body ↦ bAndA (bNotA (bEqA v (fArg1A c))) body
+    unary_fun := fun hc hv hr ↦ paFun_bAndA (paFun_bNotA (paFun_bEqA hv (paFun_fArg1A hc))) hr }
+
+/-- Bound occurrence ignores leaves and otherwise shares occurrence's operations. -/
+noncomputable def hasBoundAlgebra (M : Type*) [PAStructure M] [PAModel M] : TreeAlgebra M :=
+  { usesVarAlgebra M with
+    leaf := fun _ _ ↦ 0
+    leaf_fun := fun _ _ ↦ paFun_const 0 }
+
+/-- Freshness takes maxima of successor variable bounds. The auxiliary argument
+is intentionally reset to zero for every child. -/
+noncomputable def freshVarAlgebra (M : Type*) [PAStructure M] [PAModel M] : TreeAlgebra M where
+  toTreeShape := formulaTreeShape M
+  childArg _ _ _ := 0
+  leaf := formulaLeaf (fun _ _ ↦ 0)
+    (fun c _ ↦ max (fArg1A c + 1) (fArg2A c + 1))
+    (fun c _ ↦ fListFreshA (fArg2A c))
+  binary _ _ := max
+  unary c _ body := max (fArg1A c + 1) body
+  childArg_fun _ _ _ := paFun_const 0
+  leaf_fun hc _ := paFun_formulaLeaf hc (paFun_const 0)
+    (paFun_max (paFun_add (paFun_fArg1A hc) (paFun_const 1))
+      (paFun_add (paFun_fArg2A hc) (paFun_const 1)))
+    (paFun_fListFreshA (paFun_fArg2A hc))
+  binary_fun _ _ := paFun_max
+  unary_fun hc _ hr := paFun_max (paFun_add (paFun_fArg1A hc) (paFun_const 1)) hr
+
+/-- Internal occurrence, free or bound for every model-valued formula code. -/
+noncomputable def usesVarA (v φ : PAM M) : PAM M := (usesVarAlgebra M).toSpec.eval φ v
 
 theorem paFun_usesVarA {k : ℕ} {fv fφ : (Fin k → PAM M) → PAM M}
     (hv : PAFunN k fv) (hφ : PAFunN k fφ) :
     PAFunN k (fun xs ↦ usesVarA (fv xs) (fφ xs)) :=
-  (usesVarSpec M).paFun_app hφ hv
+  (usesVarAlgebra M).toSpec.paFun_app hφ hv
 
 @[simp] theorem usesVarA_of_fTag_zero {v φ : PAM M} (hz : fTagA φ = 0) : usesVarA v φ = 0 := by
-  have h := (usesVarSpec M).spec φ v
-  unfold usesVarA
-  rcases h with ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact hr
-  · exact False.elim (tag12_disj ht 0 (by simpa only [Nat.cast_zero] using hz))
-  · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 0 (by decide) hz
+  simpa only [usesVarA, usesVarAlgebra, formulaLeaf, hz, ↓reduceIte] using
+    (usesVarAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem usesVarA_eq (v x y : PAM M) :
     usesVarA v (fEqA x y) = bOrA (bEqA v x) (bEqA v y) := by
-  have h := (usesVarSpec M).spec (fEqA x y) v
-  unfold usesVarA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 1 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_one] using fTagA_eq x y))
-  · simp only [fArg1A_eq, fArg2A_eq] at hr; exact hr
-  · exact False.elim (fTag_absurd 1 3 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 4 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 5 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 1 (by decide) (by simpa only [Nat.cast_one] using fTagA_eq x y)
+  simpa [usesVarA, usesVarAlgebra] using
+    (usesVarAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem usesVarA_mem (v x y : PAM M) :
     usesVarA v (fMemA x y) = bOrA (bEqA v x) (bEqA v y) := by
-  have h := (usesVarSpec M).spec (fMemA x y) v
-  unfold usesVarA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 2 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_mem x y))
-  · simp only [fArg1A_mem, fArg2A_mem] at hr; exact hr
-  · exact False.elim (fTag_absurd 2 3 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 4 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 5 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 2 (by decide) (fTagA_mem x y)
+  simpa [usesVarA, usesVarAlgebra] using
+    (usesVarAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem usesVarA_pred (v i xs : PAM M) :
     usesVarA v (fPredA i xs) = fListHasA v xs := by
-  have h := (usesVarSpec M).spec (fPredA i xs) v
-  unfold usesVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · exact False.elim (tag12_disj ht 3 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · simp only [fArg2A_pred] at hr; exact hr
-  · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 3 (by decide) (fTagA_pred i xs)
+  simpa [usesVarA, usesVarAlgebra] using
+    (usesVarAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem usesVarA_imp (v φ ψ : PAM M) :
     usesVarA v (fImpA φ ψ) = bOrA (usesVarA v φ) (usesVarA v ψ) := by
-  have h := (usesVarSpec M).spec (fImpA φ ψ) v
-  unfold usesVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (tag12_disj ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [usesVarA, usesVarAlgebra, formulaTreeShape, fArg1A_imp, fArg2A_imp] using
+    (usesVarAlgebra M).eval_binary v (fTagA_imp φ ψ)
 
 @[simp] theorem usesVarA_all (v x φ : PAM M) :
     usesVarA v (fAllA x φ) = bOrA (bEqA v x) (usesVarA v φ) := by
-  have h := (usesVarSpec M).spec (fAllA x φ) v
-  unfold usesVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (tag12_disj ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
+  simpa only [usesVarA, usesVarAlgebra, formulaTreeShape, fArg1A_all, fArg2A_all] using
+    (usesVarAlgebra M).eval_unary v (fTagA_all x φ)
 
-def hasFreeStep (L : PAM M → PAM M → PAM M → Prop) (c v res : PAM M) : Prop :=
-  (fTagA c = 0 ∧ res = 0) ∨
-  ((fTagA c = 1 ∨ fTagA c = 2) ∧ res = bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c))) ∨
-  (fTagA c = 3 ∧ res = fListHasA v (fArg2A c)) ∨
-  (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) v r₁ ∧ L (fArg2A c) v r₂ ∧ res = bOrA r₁ r₂) ∨
-  (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) v r₁ ∧ res = bAndA (bNotA (bEqA v (fArg1A c))) r₁)
-
-theorem hasFreeStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v res : PAM M}
-    (hm : ∀ c' v' r', c' < c → L₁ c' v' r' → L₂ c' v' r')
-    (h : hasFreeStep L₁ c v res) : hasFreeStep L₂ c v res := by
-  rcases h with h0 | h12 | h3 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · exact Or.inr (Or.inl h12)
-  · exact Or.inr (Or.inr (Or.inl h3))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂,
-      rfl⟩)))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)))
-
-theorem hasFreeStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v r₁ r₂ : PAM M}
-    (hd : ∀ c' v' s₁ s₂, c' < c → L₁ c' v' s₁ → L₂ c' v' s₂ → s₁ = s₂)
-    (h1 : hasFreeStep L₁ c v r₁) (h2 : hasFreeStep L₂ c v r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, a1, b1, ha1, hb1, rfl⟩ | ⟨ht1, a1,
-    ha1, rfl⟩
-  · rcases h2 with ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · rfl
-    · exact False.elim (tag12_disj ht2 0 (by simpa only [Nat.cast_zero] using ht1))
-    · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (tag12_disj ht1 0 (by simpa only [Nat.cast_zero] using ht2))
-    · rfl
-    · exact False.elim (tag12_disj ht1 3 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 4 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 5 (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 3 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 3 (by simpa only [Nat.cast_ofNat] using ht1))
-    · rfl
-    · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, b2, ha2, hb2, rfl⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 4 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 4 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.1 ha1 ha2, hd _ _ _ _ hlt.2 hb1 hb2]
-    · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, ha2, rfl⟩
-    · exact False.elim (fTag_absurd 5 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 5 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.2 ha1 ha2]
-
-noncomputable def hasFreeSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := hasFreeStep
-  mono := hasFreeStep_mono
-  det := hasFreeStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfv := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd0 := paDef_and (paDef_eq htag (paFun_const 0)) (paDef_eq hfr (paFun_const 0))
-    have hd12 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 1)) (paDef_eq htag (paFun_const 2)))
-      (paDef_eq hfr (paFun_bOrA (paFun_bEqA hfv ha1) (paFun_bEqA hfv ha2)))
-    have hd3 := paDef_and (paDef_eq htag (paFun_const 3))
-      (paDef_eq hfr (paFun_fListHasA hfv ha2))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_bOrA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfv) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_bAndA (paFun_bNotA (paFun_bEqA (paFun_weaken hfv) (paFun_weaken ha1)))
-            (paFun_proj (Fin.last 3))))))
-    exact paDef_or hd0 (paDef_or hd12 (paDef_or hd3 (paDef_or hd4 hd5)))
-  step_ex c v ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasFreeStep) hasFreeStep_mono c v 0 (Or.inl ⟨ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasFreeStep) hasFreeStep_mono c v
-          (bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c)))
-          (Or.inr (Or.inl ⟨Or.inl ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasFreeStep) hasFreeStep_mono c v
-          (bOrA (bEqA v (fArg1A c)) (bEqA v (fArg2A c)))
-          (Or.inr (Or.inl ⟨Or.inr ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasFreeStep) hasFreeStep_mono c v (fListHasA v (fArg2A c))
-          (Or.inr (Or.inr (Or.inl ⟨ht, rfl⟩)))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 v
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := hasFreeStep) hasFreeStep_mono ht1 hl1 ht2 hl2 c v
-          (bOrA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := hasFreeStep) hasFreeStep_mono ht1 hl1 c v
-          (bAndA (bNotA (bEqA v (fArg1A c))) r1) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
-
-/-- Internal `hasFree` predicate (`1` iff variable `v` occurs free in formula code `φ`, else `0`).
--/
-noncomputable def hasFreeA (v φ : PAM M) : PAM M :=
-  (hasFreeSpec M).eval φ v
+/-- Internal free occurrence for every model-valued formula code. -/
+noncomputable def hasFreeA (v φ : PAM M) : PAM M := (hasFreeAlgebra M).toSpec.eval φ v
 
 theorem paFun_hasFreeA {k : ℕ} {fv fφ : (Fin k → PAM M) → PAM M}
     (hv : PAFunN k fv) (hφ : PAFunN k fφ) :
     PAFunN k (fun xs ↦ hasFreeA (fv xs) (fφ xs)) :=
-  (hasFreeSpec M).paFun_app hφ hv
+  (hasFreeAlgebra M).toSpec.paFun_app hφ hv
 
 @[simp] theorem hasFreeA_of_fTag_zero {v φ : PAM M} (hz : fTagA φ = 0) : hasFreeA v φ = 0 := by
-  have h := (hasFreeSpec M).spec φ v
-  unfold hasFreeA
-  rcases h with ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact hr
-  · exact False.elim (tag12_disj ht 0 (by simpa only [Nat.cast_zero] using hz))
-  · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 0 (by decide) hz
+  simpa only [hasFreeA, hasFreeAlgebra, usesVarAlgebra, formulaLeaf, hz, ↓reduceIte] using
+    (hasFreeAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem hasFreeA_eq (v x y : PAM M) :
     hasFreeA v (fEqA x y) = bOrA (bEqA v x) (bEqA v y) := by
-  have h := (hasFreeSpec M).spec (fEqA x y) v
-  unfold hasFreeA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 1 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_one] using fTagA_eq x y))
-  · simp only [fArg1A_eq, fArg2A_eq] at hr; exact hr
-  · exact False.elim (fTag_absurd 1 3 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 4 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 5 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 1 (by decide) (by simpa only [Nat.cast_one] using fTagA_eq x y)
+  simpa [hasFreeA, hasFreeAlgebra, usesVarAlgebra] using
+    (hasFreeAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem hasFreeA_mem (v x y : PAM M) :
     hasFreeA v (fMemA x y) = bOrA (bEqA v x) (bEqA v y) := by
-  have h := (hasFreeSpec M).spec (fMemA x y) v
-  unfold hasFreeA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 2 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_mem x y))
-  · simp only [fArg1A_mem, fArg2A_mem] at hr; exact hr
-  · exact False.elim (fTag_absurd 2 3 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 4 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 5 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 2 (by decide) (fTagA_mem x y)
+  simpa [hasFreeA, hasFreeAlgebra, usesVarAlgebra] using
+    (hasFreeAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem hasFreeA_pred (v i xs : PAM M) :
     hasFreeA v (fPredA i xs) = fListHasA v xs := by
-  have h := (hasFreeSpec M).spec (fPredA i xs) v
-  unfold hasFreeA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · exact False.elim (tag12_disj ht 3 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · simp only [fArg2A_pred] at hr; exact hr
-  · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 3 (by decide) (fTagA_pred i xs)
+  simpa [hasFreeA, hasFreeAlgebra, usesVarAlgebra] using
+    (hasFreeAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem hasFreeA_imp (v φ ψ : PAM M) :
     hasFreeA v (fImpA φ ψ) = bOrA (hasFreeA v φ) (hasFreeA v ψ) := by
-  have h := (hasFreeSpec M).spec (fImpA φ ψ) v
-  unfold hasFreeA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (tag12_disj ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [hasFreeA, hasFreeAlgebra, usesVarAlgebra, formulaTreeShape, fArg1A_imp, fArg2A_imp] using
+    (hasFreeAlgebra M).eval_binary v (fTagA_imp φ ψ)
 
 @[simp] theorem hasFreeA_all (v x φ : PAM M) :
     hasFreeA v (fAllA x φ) = bAndA (bNotA (bEqA v x)) (hasFreeA v φ) := by
-  have h := (hasFreeSpec M).spec (fAllA x φ) v
-  unfold hasFreeA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (tag12_disj ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
+  simpa only [hasFreeA, hasFreeAlgebra, usesVarAlgebra, formulaTreeShape, fArg1A_all, fArg2A_all] using
+    (hasFreeAlgebra M).eval_unary v (fTagA_all x φ)
 
 theorem hasFreeA_bit (v φ : PAM M) : hasFreeA v φ = 0 ∨ hasFreeA v φ = 1 := by
   rcases fCasesA φ with hz | h | h | h | h | h
@@ -1161,152 +813,23 @@ theorem hasFreeA_bit (v φ : PAM M) : hasFreeA v φ = 0 ∨ hasFreeA v φ = 1 :=
   · rw [h, hasFreeA_imp]; unfold bOrA; split_ifs <;> simp
   · rw [h, hasFreeA_all]; unfold bAndA; split_ifs <;> simp
 
-def hasBoundStep (L : PAM M → PAM M → PAM M → Prop) (c v res : PAM M) : Prop :=
-  ((fTagA c = 0 ∨ fTagA c = 1 ∨ fTagA c = 2 ∨ fTagA c = 3) ∧ res = 0) ∨
-  (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) v r₁ ∧ L (fArg2A c) v r₂ ∧ res = bOrA r₁ r₂) ∨
-  (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) v r₁ ∧ res = bOrA (bEqA v (fArg1A c)) r₁)
-
-theorem hasBoundStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v res : PAM M}
-    (hm : ∀ c' v' r', c' < c → L₁ c' v' r' → L₂ c' v' r')
-    (h : hasBoundStep L₁ c v res) : hasBoundStep L₂ c v res := by
-  rcases h with h03 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h03
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂, rfl⟩)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)
-
-theorem hasBoundStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c v r₁ r₂ : PAM M}
-    (hd : ∀ c' v' s₁ s₂, c' < c → L₁ c' v' s₁ → L₂ c' v' s₂ → s₁ = s₂)
-    (h1 : hasBoundStep L₁ c v r₁) (h2 : hasBoundStep L₂ c v r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, a1, b1, ha1, hb1, rfl⟩ | ⟨ht1, a1, ha1, rfl⟩
-  · rcases h2 with ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · rfl
-    · exact False.elim (tag03_disj ht1 4 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag03_disj ht1 5 (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨_, a2, b2, ha2, hb2, rfl⟩ | ⟨ht2, _⟩
-    · exact False.elim (tag03_disj ht2 4 (by simpa only [Nat.cast_ofNat] using ht1))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.1 ha1 ha2, hd _ _ _ _ hlt.2 hb1 hb2]
-    · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, ha2, rfl⟩
-    · exact False.elim (tag03_disj ht2 5 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.2 ha1 ha2]
-
-noncomputable def hasBoundSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := hasBoundStep
-  mono := hasBoundStep_mono
-  det := hasBoundStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfv := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd03 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 0))
-        (paDef_or (paDef_eq htag (paFun_const 1))
-          (paDef_or (paDef_eq htag (paFun_const 2)) (paDef_eq htag (paFun_const 3)))))
-      (paDef_eq hfr (paFun_const 0))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfv)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_bOrA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfv) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_bOrA (paFun_bEqA (paFun_weaken hfv) (paFun_weaken ha1))
-            (paFun_proj (Fin.last 3))))))
-    exact paDef_or hd03 (paDef_or hd4 hd5)
-  step_ex c v ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasBoundStep) hasBoundStep_mono c v 0 (Or.inl ⟨Or.inl ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasBoundStep) hasBoundStep_mono c v 0
-          (Or.inl ⟨Or.inr (Or.inl ht), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasBoundStep) hasBoundStep_mono c v 0
-          (Or.inl ⟨Or.inr (Or.inr (Or.inl ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := hasBoundStep) hasBoundStep_mono c v 0
-          (Or.inl ⟨Or.inr (Or.inr (Or.inr ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 v
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := hasBoundStep) hasBoundStep_mono ht1 hl1 ht2 hl2 c v
-          (bOrA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 v
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := hasBoundStep) hasBoundStep_mono ht1 hl1 c v
-          (bOrA (bEqA v (fArg1A c)) r1) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-
-/-- Internal `hasBound` predicate (`1` iff variable `v` is bound in `φ`, else `0`). -/
-noncomputable def hasBoundA (v φ : PAM M) : PAM M :=
-  (hasBoundSpec M).eval φ v
+/-- Internal bound occurrence for every model-valued formula code. -/
+noncomputable def hasBoundA (v φ : PAM M) : PAM M := (hasBoundAlgebra M).toSpec.eval φ v
 
 theorem paFun_hasBoundA {k : ℕ} {fv fφ : (Fin k → PAM M) → PAM M}
     (hv : PAFunN k fv) (hφ : PAFunN k fφ) :
     PAFunN k (fun xs ↦ hasBoundA (fv xs) (fφ xs)) :=
-  (hasBoundSpec M).paFun_app hφ hv
+  (hasBoundAlgebra M).toSpec.paFun_app hφ hv
 
 @[simp] theorem hasBoundA_of_fTag_le_three {v φ : PAM M}
     (ht : fTagA φ = 0 ∨ fTagA φ = 1 ∨ fTagA φ = 2 ∨ fTagA φ = 3) : hasBoundA v φ = 0 := by
-  have h := (hasBoundSpec M).spec φ v
-  unfold hasBoundA
-  rcases h with ⟨_, hr⟩ | ⟨h4, _⟩ | ⟨h5, _⟩
-  · exact hr
-  · exact False.elim (tag03_disj ht 4 (by simpa only [Nat.cast_ofNat] using h4))
-  · exact False.elim (tag03_disj ht 5 (by simpa only [Nat.cast_ofNat] using h5))
+  have shape : ¬ (formulaTreeShape M).isBinary φ ∧ ¬ (formulaTreeShape M).isUnary φ := by
+    rcases ht with ht | ht | ht | ht
+    · exact formula_leaf_shape 0 (by decide) ht
+    · exact formula_leaf_shape 1 (by decide) (by simpa only [Nat.cast_one] using ht)
+    · exact formula_leaf_shape 2 (by decide) ht
+    · exact formula_leaf_shape 3 (by decide) ht
+  exact (hasBoundAlgebra M).eval_leaf v shape.1 shape.2
 
 @[simp] theorem hasBoundA_eq (v x y : PAM M) : hasBoundA v (fEqA x y) = 0 :=
   hasBoundA_of_fTag_le_three (Or.inr (Or.inl (fTagA_eq x y)))
@@ -1319,23 +842,13 @@ theorem paFun_hasBoundA {k : ℕ} {fv fφ : (Fin k → PAM M) → PAM M}
 
 @[simp] theorem hasBoundA_imp (v φ ψ : PAM M) :
     hasBoundA v (fImpA φ ψ) = bOrA (hasBoundA v φ) (hasBoundA v ψ) := by
-  have h := (hasBoundSpec M).spec (fImpA φ ψ) v
-  unfold hasBoundA
-  rcases h with ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (tag03_disj ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [hasBoundA, hasBoundAlgebra, usesVarAlgebra, formulaTreeShape, fArg1A_imp, fArg2A_imp] using
+    (hasBoundAlgebra M).eval_binary v (fTagA_imp φ ψ)
 
 @[simp] theorem hasBoundA_all (v x φ : PAM M) :
     hasBoundA v (fAllA x φ) = bOrA (bEqA v x) (hasBoundA v φ) := by
-  have h := (hasBoundSpec M).spec (fAllA x φ) v
-  unfold hasBoundA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (tag03_disj ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
+  simpa only [hasBoundA, hasBoundAlgebra, usesVarAlgebra, formulaTreeShape, fArg1A_all, fArg2A_all] using
+    (hasBoundAlgebra M).eval_unary v (fTagA_all x φ)
 
 theorem hasBoundA_bit (v φ : PAM M) : hasBoundA v φ = 0 ∨ hasBoundA v φ = 1 := by
   rcases fCasesA φ with hz | h | h | h | h | h
@@ -1346,244 +859,44 @@ theorem hasBoundA_bit (v φ : PAM M) : hasBoundA v φ = 0 ∨ hasBoundA v φ = 1
   · rw [h, hasBoundA_imp]; unfold bOrA; split_ifs <;> simp
   · rw [h, hasBoundA_all]; unfold bOrA; split_ifs <;> simp
 
-def freshVarStep (L : PAM M → PAM M → PAM M → Prop) (c _arg res : PAM M) : Prop :=
-  (fTagA c = 0 ∧ res = 0) ∨
-  ((fTagA c = 1 ∨ fTagA c = 2) ∧ res = max (fArg1A c + 1) (fArg2A c + 1)) ∨
-  (fTagA c = 3 ∧ res = fListFreshA (fArg2A c)) ∨
-  (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) 0 r₁ ∧ L (fArg2A c) 0 r₂ ∧ res = max r₁ r₂) ∨
-  (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) 0 r₁ ∧ res = max (fArg1A c + 1) r₁)
-
-theorem freshVarStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
-    (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : freshVarStep L₁ c arg res) : freshVarStep L₂ c arg res := by
-  rcases h with h0 | h12 | h3 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · exact Or.inr (Or.inl h12)
-  · exact Or.inr (Or.inr (Or.inl h3))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂,
-      rfl⟩)))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)))
-
-theorem freshVarStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r₁ r₂ : PAM M}
-    (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : freshVarStep L₁ c arg r₁) (h2 : freshVarStep L₂ c arg r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, a1, b1, ha1, hb1, rfl⟩ | ⟨ht1, a1,
-    ha1, rfl⟩
-  · rcases h2 with ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · rfl
-    · exact False.elim (tag12_disj ht2 0 (by simpa only [Nat.cast_zero] using ht1))
-    · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (tag12_disj ht1 0 (by simpa only [Nat.cast_zero] using ht2))
-    · rfl
-    · exact False.elim (tag12_disj ht1 3 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 4 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag12_disj ht1 5 (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 3 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 3 (by simpa only [Nat.cast_ofNat] using ht1))
-    · rfl
-    · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, b2, ha2, hb2, rfl⟩ | ⟨ht2, _⟩
-    · exact False.elim (fTag_absurd 4 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 4 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.1 ha1 ha2, hd _ _ _ _ hlt.2 hb1 hb2]
-    · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, ha2, rfl⟩
-    · exact False.elim (fTag_absurd 5 0 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_zero] using ht2))
-    · exact False.elim (tag12_disj ht2 5 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.2 ha1 ha2]
-
-noncomputable def freshVarSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := freshVarStep
-  mono := freshVarStep_mono
-  det := freshVarStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd0 := paDef_and (paDef_eq htag (paFun_const 0)) (paDef_eq hfr (paFun_const 0))
-    have hd12 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 1)) (paDef_eq htag (paFun_const 2)))
-      (paDef_eq hfr (paFun_max (paFun_add ha1 (paFun_const 1)) (paFun_add ha2 (paFun_const 1))))
-    have hd3 := paDef_and (paDef_eq htag (paFun_const 3))
-      (paDef_eq hfr (paFun_fListFreshA ha2))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_const 0) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_const 0) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_max (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_const 0) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_max (paFun_add (paFun_weaken ha1) (paFun_const 1)) (paFun_proj (Fin.last 3))))))
-    exact paDef_or hd0 (paDef_or hd12 (paDef_or hd3 (paDef_or hd4 hd5)))
-  step_ex c arg ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := freshVarStep) freshVarStep_mono c arg 0 (Or.inl ⟨ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := freshVarStep) freshVarStep_mono c arg
-          (max (fArg1A c + 1) (fArg2A c + 1)) (Or.inr (Or.inl ⟨Or.inl ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := freshVarStep) freshVarStep_mono c arg
-          (max (fArg1A c + 1) (fArg2A c + 1)) (Or.inr (Or.inl ⟨Or.inr ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := freshVarStep) freshVarStep_mono c arg
-          (fListFreshA (fArg2A c)) (Or.inr (Or.inr (Or.inl ⟨ht, rfl⟩)))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 0
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 0
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := freshVarStep) freshVarStep_mono ht1 hl1 ht2 hl2 c arg
-          (max r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 0
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := freshVarStep) freshVarStep_mono ht1 hl1 c arg
-          (max (fArg1A c + 1) r1) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))))
-      exact ⟨n, a, d, res, htr, hb⟩
-
-/-- Fresh variable strictly above all variables occurring (free or bound) in formula code `φ`. -/
-noncomputable def freshVarA (φ : PAM M) : PAM M :=
-  (freshVarSpec M).eval φ 0
+/-- A strict upper bound on the variables in every model-valued formula code. -/
+noncomputable def freshVarA (φ : PAM M) : PAM M := (freshVarAlgebra M).toSpec.eval φ 0
 
 theorem paFun_freshVarA {k : ℕ} {fφ : (Fin k → PAM M) → PAM M} (hφ : PAFunN k fφ) :
     PAFunN k (fun xs ↦ freshVarA (fφ xs)) :=
-  (freshVarSpec M).paFun_app hφ (paFun_const 0)
+  (freshVarAlgebra M).toSpec.paFun_app hφ (paFun_const 0)
 
-@[simp] theorem freshVarA_eq (x y : PAM M) : freshVarA (fEqA x y) = max (x + 1) (y + 1) := by
-  have h := (freshVarSpec M).spec (fEqA x y) 0
-  unfold freshVarA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 1 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_one] using fTagA_eq x y))
-  · simp only [fArg1A_eq, fArg2A_eq] at hr; exact hr
-  · exact False.elim (fTag_absurd 1 3 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 4 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 1 5 (by simpa only [Nat.cast_one] using fTagA_eq x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+@[simp] theorem freshVarA_of_fTag_zero {φ : PAM M} (hz : fTagA φ = 0) : freshVarA φ = 0 := by
+  have shape := formula_leaf_shape 0 (by decide) hz
+  simpa only [freshVarA, freshVarAlgebra, formulaLeaf, hz, ↓reduceIte] using
+    (freshVarAlgebra M).eval_leaf 0 shape.1 shape.2
 
-@[simp] theorem freshVarA_mem (x y : PAM M) : freshVarA (fMemA x y) = max (x + 1) (y + 1) := by
-  have h := (freshVarSpec M).spec (fMemA x y) 0
-  unfold freshVarA
-  rcases h with ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 2 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_mem x y))
-  · simp only [fArg1A_mem, fArg2A_mem] at hr; exact hr
-  · exact False.elim (fTag_absurd 2 3 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 4 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 2 5 (by simpa only [Nat.cast_ofNat] using fTagA_mem x y)
-      (by simpa only [Nat.cast_ofNat] using ht))
+@[simp] theorem freshVarA_eq (x y : PAM M) :
+    freshVarA (fEqA x y) = max (x + 1) (y + 1) := by
+  have shape := formula_leaf_shape 1 (by decide) (by simpa only [Nat.cast_one] using fTagA_eq x y)
+  simpa [freshVarA, freshVarAlgebra] using
+    (freshVarAlgebra M).eval_leaf 0 shape.1 shape.2
+
+@[simp] theorem freshVarA_mem (x y : PAM M) :
+    freshVarA (fMemA x y) = max (x + 1) (y + 1) := by
+  have shape := formula_leaf_shape 2 (by decide) (fTagA_mem x y)
+  simpa [freshVarA, freshVarAlgebra] using
+    (freshVarAlgebra M).eval_leaf 0 shape.1 shape.2
 
 @[simp] theorem freshVarA_pred (i xs : PAM M) : freshVarA (fPredA i xs) = fListFreshA xs := by
-  have h := (freshVarSpec M).spec (fPredA i xs) 0
-  unfold freshVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 3 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · exact False.elim (tag12_disj ht 3 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs))
-  · simp only [fArg2A_pred] at hr; exact hr
-  · exact False.elim (fTag_absurd 3 4 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 3 5 (by simpa only [Nat.cast_ofNat] using fTagA_pred i xs)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  have shape := formula_leaf_shape 3 (by decide) (fTagA_pred i xs)
+  simpa [freshVarA, freshVarAlgebra] using
+    (freshVarAlgebra M).eval_leaf 0 shape.1 shape.2
 
 @[simp] theorem freshVarA_imp (φ ψ : PAM M) :
     freshVarA (fImpA φ ψ) = max (freshVarA φ) (freshVarA ψ) := by
-  have h := (freshVarSpec M).spec (fImpA φ ψ) 0
-  unfold freshVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (fTag_absurd 0 4 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (tag12_disj ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · exact False.elim (fTag_absurd 4 3 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [freshVarA, freshVarAlgebra, formulaTreeShape, fArg1A_imp, fArg2A_imp] using
+    (freshVarAlgebra M).eval_binary 0 (fTagA_imp φ ψ)
 
 @[simp] theorem freshVarA_all (x φ : PAM M) :
     freshVarA (fAllA x φ) = max (x + 1) (freshVarA φ) := by
-  have h := (freshVarSpec M).spec (fAllA x φ) 0
-  unfold freshVarA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (fTag_absurd 0 5 (by simpa only [Nat.cast_zero] using ht)
-      (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (tag12_disj ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd 5 3 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · exact False.elim (fTag_absurd 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
+  simpa only [freshVarA, freshVarAlgebra, formulaTreeShape, fArg1A_all, fArg2A_all] using
+    (freshVarAlgebra M).eval_unary 0 (fTagA_all x φ)
 
 /-- `usesVarA` splits into `hasFreeA ∨ hasBoundA` inside every `PAModel`. -/
 theorem usesVarA_eq_bOrA_hasFreeA_hasBoundA (v φ : PAM M) :

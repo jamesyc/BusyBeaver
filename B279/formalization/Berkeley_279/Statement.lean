@@ -2,7 +2,8 @@ module
 public import Berkeley_279.Machine.Literal
 public import Berkeley_279.Theory.Soundness
 public import Turing.Logic.PackedHaltingFormula
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -20,12 +21,12 @@ theorem haltingSentence_closed : Closed haltingSentence :=
 /-- Exact literal-machine consistency calibration required by the intended
 independence proof. This is a proposition to prove, not an assumed axiom. -/
 def MachineConsistencyGoal : Prop :=
-  (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent
+  (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent
 
 /-- The requested two-hypothesis conclusion, proved by `exactClaim` in
 `Berkeley_279.Proof.Independence`. -/
 def IndependenceChallenge : Prop :=
-  (Theory.Consistent → ¬HaltsFrom Machine.machine blank ∧
+  (Theory.Consistent → ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank ∧
     ¬Theory.Provable (Neg haltingSentence)) ∧
   (Theory.ArithmeticSigma1Sound → ¬Theory.Provable haltingSentence ∧
     ¬Theory.Provable (Neg haltingSentence))

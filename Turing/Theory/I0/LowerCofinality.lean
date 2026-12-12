@@ -1,12 +1,17 @@
 module
 public import Turing.Theory.I0.ClassMap
 public import Turing.Theory.I0.OrdinalAction
-public import Turing.SetTheory.Classes.RelativeConstructibleRanks
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
+public import Turing.SetTheory.Classes.TransitiveClassRanks
 
 /-! Cofinality of the lower restriction at a successor-closed height. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
 
 namespace Turing.Theory.I0
 
@@ -35,7 +40,8 @@ theorem Witness.lower_map_cofinal {height κ lower X U graph : V} (w : Witness h
   have below : α < H := closed _ hβ
   let p : ConstructiblePoint X := ⟨α, ordinal_in_class X α⟩
   let a : ConstructiblePoint X := cumulativeLevel p
-  have aEval : a.val = cumulativeLevel α.val := class_level_val H base α (le_of_lt below)
+  have aEval : a.val = cumulativeLevel α.val :=
+    TransitiveClass.cumulativeLevel_val H base (ordinal_in_class X) α (le_of_lt below)
   obtain ⟨z, ⟨ord, edge⟩, _⟩ := w.ordinal_image α
   let γ := ord.toOrdinal
   have γbelow : γ < H := (w.ordinal_lt_iff (α := α) (β := H) edge w.fixesHeight).mp below
@@ -46,7 +52,7 @@ theorem Witness.lower_map_cofinal {height κ lower X U graph : V} (w : Witness h
       (cumulativeLevel_defines (V := ConstructiblePoint X)) ![p]
   have value : (w.classMap a).val = cumulativeLevel γ.val := by
     rw [image, jα]
-    exact class_level_val H base γ (le_of_lt γbelow)
+    exact TransitiveClass.cumulativeLevel_val H base (ordinal_in_class X) γ (le_of_lt γbelow)
   refine ⟨a.val, ?_, (w.classMap a).val, w.classMap_at a, ?_⟩
   · rw [aEval, w.lowerLevel]
     exact (mem_cumulativeLevel H).mpr ⟨α.val, below, fun _ h => h⟩

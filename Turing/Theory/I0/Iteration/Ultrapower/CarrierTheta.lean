@@ -1,20 +1,26 @@
 module
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Rank.SuccessorClosure
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair At_definable)
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function value_of_entry)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply functionGraphOver_function value_of_entry)
 open Turing.SetTheory.Choice (compose_onto)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

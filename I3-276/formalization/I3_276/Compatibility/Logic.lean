@@ -113,9 +113,9 @@ theorem zfAxiom {p : Formula} (h : PalomarI3380.Logic.Axiom p) : Turing.Theory.Z
 theorem i3Axiom {p : Formula} (h : PalomarI3380.Logic.ZFCI3Axiom p) :
     Turing.Theory.I3.ZFCI3Axiom (formula p) := by
   rcases h with h | rfl | rfl
-  · exact Or.inl (zfAxiom h)
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr rfl)
+  · exact Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_base (zfAxiom h))
+  · exact Turing.Logic.AxiomSet.mem_adjoin_base (Turing.Logic.AxiomSet.mem_adjoin_sentence _ _)
+  · exact Turing.Logic.AxiomSet.mem_adjoin_sentence _ _
 
 theorem provable {p : Formula} (h : PalomarI3380.Logic.ZFCI3Provable p) :
     Turing.Theory.I3.ZFCI3Provable (formula p) := by
@@ -228,7 +228,7 @@ theorem zfAxiom {p : Formula} (h : Turing.Theory.ZF.Axiom p) : PalomarI3380.Logi
 
 theorem i3Axiom {p : Formula} (h : Turing.Theory.I3.ZFCI3Axiom p) :
     PalomarI3380.Logic.ZFCI3Axiom (formula p) := by
-  rcases h with h | rfl | rfl
+  rcases h with (h | rfl) | rfl
   · exact Or.inl (zfAxiom h)
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)

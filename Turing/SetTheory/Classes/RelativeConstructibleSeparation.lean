@@ -4,6 +4,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleReflection
 /-! Separation in a relative constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -22,18 +24,6 @@ theorem containing_parameters {X : V} {n : Nat} (v : Fin n → ConstructiblePoin
     cases i using Fin.cases with
     | zero => exact stages_subset X (le_max_right a β) _ head
     | succ i => exact stages_subset X (le_max_left a β) _ (tail i)
-
-theorem class_inter {X a b : V} (ha : RelativeConstructible X a) (hb : RelativeConstructible X b) :
-    RelativeConstructible X (a ∩ b) := by
-  obtain ⟨α, cover⟩ := containing_parameters (![⟨a, ha⟩, ⟨b, hb⟩] : Fin 2 → ConstructiblePoint X)
-  let S := relativeConstructibleStage X α.val
-  let args : Fin 2 → StagePoint S := ![⟨a, cover 0⟩, ⟨b, cover 1⟩]
-  have bounded : a ∩ b ⊆ S := fun z hz => (stages_transitive X α).transitive a (cover 0) z (mem_inter_iff.mp hz).1
-  have reads (z : StagePoint S) : z.val ∈ a ∩ b ↔
-      (“z a b. z ∈ a ∧ z ∈ b” : SetTheorySemisentence 3).Evalb (Fin.cases z args) := by
-    change z.val ∈ a ∩ b ↔ z.val ∈ a ∧ z.val ∈ b
-    exact mem_inter_iff
-  exact ⟨α.succ, α.succ.ordinal, (stage_successor X α).symm ▸ subset_defined_in_stage _ args bounded reads⟩
 
 /-- The separation schema with finitely many specified class parameters. -/
 theorem class_separation {X : V} (A : ConstructiblePoint X) {n : Nat} (φ : SetTheorySemisentence (n + 1))

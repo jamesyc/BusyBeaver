@@ -25,13 +25,13 @@ theorem induction (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ 1) (params : ξ �
     ∀ n : D.Points, p.Eval (fun _ => n) params := by
   let form := translateFormula p (.named D.omega) (fun _ => .variable 0)
     (fun i => .named (params i).val)
-  let P := fun x => eval E G form (fun _ => x)
+  let P := fun x => eval E G id form (fun _ => x)
   let R := fun x (_ : V) => P x
   have scope : Bound form 1 :=
     translateFormula_scope p trivial (fun _ => Nat.zero_lt_succ _) (fun _ => trivial)
   have describes : Binary E G R :=
     ⟨form,bound_extension scope (by decide),fun env =>
-      eval_congr E G form scope (fun i hi => by
+      eval_congr E G id form scope (fun i hi => by
         have eq : i = 0 := by omega
         subst i
         rfl)⟩

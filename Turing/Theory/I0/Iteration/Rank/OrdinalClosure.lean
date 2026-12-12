@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedOrdinals
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function value_of_entry)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply functionGraphOver_function value_of_entry)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

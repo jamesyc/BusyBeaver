@@ -6,9 +6,11 @@ public section
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.OmegaInterpretation (add add_mem_omega add_succ succ_add)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

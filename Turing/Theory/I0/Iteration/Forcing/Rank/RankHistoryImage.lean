@@ -1,21 +1,30 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankGraphTransfer
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryNames
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHull
 
 @[expose] public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {C D : Stage V} (J : StageEmbedding C D)
 

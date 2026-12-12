@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Rank.RegularRanks
 
 open Turing.Logic.Membership
@@ -9,28 +10,28 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 theorem least_definable_ordinal (params : List V) (anchor : V) {P : (Nat → V) → Prop}
     (defn : N.square.Definable (params.length + 2) P)
-    (known : ∃ a, N.Ordinal a ∧ P (parameterEnv params a anchor)) :
-    ∃ a, N.Ordinal a ∧ P (parameterEnv params a anchor) ∧
+    (known : ∃ a, Turing.SetTheory.Membership.Ordinal N.mem a ∧ P (parameterEnv params a anchor)) :
+    ∃ a, Turing.SetTheory.Membership.Ordinal N.mem a ∧ P (parameterEnv params a anchor) ∧
       ∀ b, N.mem b a → ¬P (parameterEnv params b anchor) := by
   obtain ⟨bound,ordinal,good⟩ := known
   let domain := N.succ bound
   have boundOrd := N.ordinal_succ ordinal
   obtain ⟨candidates,spec⟩ := N.separate params defn domain anchor
-  have nonempty : N.NonemptySet candidates :=
+  have nonempty : Turing.SetTheory.Membership.NonemptySet N.mem candidates :=
     ⟨bound,(spec bound).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl),good⟩⟩
-  have sub : N.Subset candidates domain := fun x hx => ((spec x).mp hx).1
+  have sub : Turing.SetTheory.Membership.Subset N.mem candidates domain := fun x hx => ((spec x).mp hx).1
   obtain ⟨a,where_,minimal⟩ := boundOrd.ordered.least candidates sub nonempty
   obtain ⟨ha,hP⟩ := (spec a).mp where_
-  refine ⟨a,boundOrd.of_mem N ha,hP,fun b below hB => ?_⟩
+  refine ⟨a,boundOrd.of_mem ha,hP,fun b below hB => ?_⟩
   have hb := boundOrd.transitive a ha b below
   have inCandidates := (spec b).mpr ⟨hb,hB⟩
   rcases minimal b inCandidates with same | reverse
   · exact boundOrd.ordered.irrefl a ha (same.symm ▸ below)
-  · exact WellOrderOn.asymm N boundOrd.ordered hb ha below reverse
+  · exact Turing.SetTheory.Membership.WellOrderOn.asymm boundOrd.ordered hb ha below reverse
 
 def WitnessInRank (R : V → V → V → Prop) (key x height : V) : Prop :=
   ∃ y, R key x y ∧ N.RankMember y height
@@ -53,7 +54,7 @@ theorem leastWitnessRank_def {R : V → V → V → Prop} (defn : Definable.Rela
 
 theorem witnessRank_unique {R : V → V → V → Prop} {k x a b : V}
     (ha : N.LeastWitnessRank R k x a) (hb : N.LeastWitnessRank R k x b) : a = b := by
-  have ordinal {h : V} (witness : N.WitnessInRank R k x h) : N.Ordinal h := by
+  have ordinal {h : V} (witness : N.WitnessInRank R k x h) : Turing.SetTheory.Membership.Ordinal N.mem h := by
     obtain ⟨_,_,_,hr,_⟩ := witness
     exact hr.1
   rcases N.ordinal_compare (ordinal ha.1) (ordinal hb.1) with less | same | more
@@ -79,8 +80,8 @@ theorem collect_in_rank {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem
     (by decide) (by decide) (by decide)
   obtain ⟨heights,contents⟩ := N.image [key] described
     (fun _ _ _ => N.witnessRank_unique) domain
-  let height := N.union heights
-  have ord : N.Ordinal height := N.ordinal_union heights fun a ha => by
+  let height := N.operations.unionSet.union heights
+  have ord : Turing.SetTheory.Membership.Ordinal N.mem height := N.ordinal_union heights fun a ha => by
     obtain ⟨x,_,⟨y,_,t,rank,hIn⟩,_⟩ := (contents a).mp ha
     exact rank.1
   obtain ⟨stage,rank⟩ := N.rank_exists ord
@@ -88,7 +89,7 @@ theorem collect_in_rank {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem
   obtain ⟨a,first⟩ := least x existsY
   obtain ⟨y,hy,t,ranked,belongs⟩ := first.1
   have aHit : N.mem a heights := (contents a).mpr ⟨x,hx,first⟩
-  have subset : N.Subset a height := fun i hi => (N.mem_union _ _).mpr ⟨a,aHit,hi⟩
+  have subset : Turing.SetTheory.Membership.Subset N.mem a height := fun i hi => (N.operations.unionSet.mem_union _ _).mpr ⟨a,aHit,hi⟩
   exact ⟨y,N.rank_subset ranked rank subset y belongs,hy⟩
 
 end Turing.SquareRepresentation.SquareContext

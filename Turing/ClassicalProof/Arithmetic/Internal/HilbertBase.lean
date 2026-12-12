@@ -10,6 +10,7 @@ public import Turing.ClassicalProof.Arithmetic.Internal.EnumerationSoundness
 /-! Internal Hilbert derivability and basic equality and quantifier rules on coded formulas. -/
 
 @[expose] public section
+open Turing.ClassicalProof.Arithmetic.Translation
 
 namespace Turing.ClassicalProof.Arithmetic.Internal
 
@@ -21,7 +22,7 @@ open Turing.Arithmetic.Model
 
 section CProofCombinators
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem pam_cast_0' : (0 : PAM M) = ((0 : ℕ) : PAM M) := by simp
 
@@ -950,7 +951,7 @@ end CProofCombinators
 
 section RawCodes
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem rc_fstC_pam_eq (z : PAM M) : fstC (PAM M) z = (mUnpair z).2 := by
   have hre : pairC (PAM M) (fstC (PAM M) z) (sndC (PAM M) z) = z :=
@@ -1172,7 +1173,7 @@ theorem cPureMemStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c ar
   · exact Or.inr (Or.inr (Or.inr (Or.inl h2)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr h3)))
 
-noncomputable def cPureMemSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def cPureMemSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := cPureMemStep
   mono := cPureMemStep_mono
   det {L₁ L₂ c arg r₁ r₂} hdet hs1 hs2 := by
@@ -1415,7 +1416,7 @@ theorem cUsesVarStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c ar
   · exact Or.inr (Or.inr (Or.inr (Or.inl h2)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr h3)))
 
-noncomputable def cUsesVarSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def cUsesVarSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := cUsesVarStep
   mono := cUsesVarStep_mono
   det {L₁ L₂ c arg r₁ r₂} hdet hs1 hs2 := by
@@ -1706,7 +1707,7 @@ end RawCodes
 
 section VacQuant
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 theorem cProof_cImp_vacQuant (v a b : PAM M)
     (ha : CProofA (PAM M) (cIA (PAM M) a (cQA (PAM M) v a)))

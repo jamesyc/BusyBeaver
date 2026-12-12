@@ -9,10 +9,15 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterTarget
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -32,10 +37,10 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
     letI := class_zf X
     letI := class_zf (extensionBase X k)
     let A := ConstructiblePoint X
-    let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+    let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
     ∀ [Nonempty (Points h)] [(Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
-      (∀ x ∈ ℘ (carrierPoint X), At (fun a b : V => a ∈ b) k x.val (w.classMap x).val) →
+      (∀ x ∈ ℘ (basePoint X), At (fun a b : V => a ∈ b) k x.val (w.classMap x).val) →
       (∃ θ : Ordinal (Points h), ¬HistoryChoice θ.val) →
         ∃ (M : Type) (_ : Nonempty M) (structureM : SetStructure M), letI := structureM
           M↓[ℒₛₑₜ] ⊧* Turing.Theory.I0.zfcI0 ∧ ∀ φ : ArithmeticSentence,
@@ -44,9 +49,9 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
   letI := class_zf X
   letI := class_zf (extensionBase X k)
   let A := ConstructiblePoint X
-  let C := carrierPoint X
-  let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+  let C := basePoint X
+  let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   let j := w.classMap
   have elem : Elementary (· ∈ ·) j := w.classMap_elementary
   dsimp only
@@ -55,7 +60,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
   obtain ⟨ωh,clock,past,groundDC⟩ := class_orbit_ground_clock w closed dc trace
   have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro a ah
-    let b : Ordinal V := ⟨a.val.val,(class_ordinal_iff a.val).mp a.ordinal⟩
+    let b : Ordinal V := ⟨a.val.val,(TransitiveClass.ordinal_iff a.val).mp a.ordinal⟩
     have small : a.val.val ∈ height := Ordinal.lt_def.mp ah
     change (succ a.val).val ∈ height
     rw [TransitiveClass.succ_val]
@@ -79,7 +84,7 @@ private theorem forcing_case {height κ W X U graph s k : V} (w : Witness height
     rw [graphEq,rank]
     exact outer_full_poset_subset h hclosed fn
   have topFix := (topThread_elementary elem h.val).trans (congrArg topThread orbit.fixedHeight)
-  let c : A := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let c : A := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   have move : ∃ x ∈ h.val, j x ≠ x :=
     ⟨c,orbit.below,fun eq => mem_irrefl c ((congrArg (fun x : A => c ∈ x) eq).mp orbit.rises)⟩
   apply d.target_from_master j elem h reads hclosed ωh rank orbit.fixedHeight w.classMap_fixes_naturals move

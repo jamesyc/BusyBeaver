@@ -1,5 +1,7 @@
 module
-public import Turing.Theory.ZF.Extension
+public import Turing.Logic.Membership.ExtensionModels
+public import Turing.Theory.ZF.SchemaScope
+public import Turing.Theory.ZF.Deduction
 public import Turing.Theory.Berkeley.ZF
 public import Turing.Theory.ZF.FoundationModels
 public import Turing.Theory.Berkeley.CriticalBound
@@ -45,8 +47,9 @@ theorem extensionConsistent_iff_of_graph {p : Formula} (closed : Closed p)
     (reads : ∀ {U : Type} (mem : U → U → Prop), Nonempty U → Turing.Theory.ZF.Model mem →
       ∀ s : Nat → U,
       eval mem p s ↔ GraphSentenceMeaning mem) :
-    Turing.Theory.ZF.ExtensionConsistent p ↔ zfBerkeley.Consistent := by
-  apply Turing.Theory.ZF.extensionConsistent_iff_of_eval_iff closed berkeleyAxiom_closed
+    Turing.Logic.Membership.Theory.Consistent (Turing.Logic.AxiomSet.adjoin Turing.Theory.ZF.Axiom p) ↔ zfBerkeley.Consistent := by
+  apply Turing.Logic.Membership.Theory.consistent_adjoin_iff_of_eval_iff Turing.Theory.ZF.Axiom
+    (fun _ => Turing.Theory.ZF.Axiom.closed) Turing.Theory.ZF.equalityDerivations closed berkeleyAxiom_closed
   intro U mem inhabited zf s
   letI : Nonempty U := inhabited
   letI : SetStructure U := ⟨fun y x => mem x y⟩

@@ -6,126 +6,106 @@ public import Turing.Calculus.CGB2.BeforeAX.Internal.Traces
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {E : ExtraAxioms A}
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {E : AxiomPrefix A}
 include hPA
-
-theorem sub_succ_one (w : A) : subA A (succA A w) (ofNatA A 1) = w :=
-  pa_sub_eq_of_add_eq hPA (by
-    rw [pa_add_comm hPA,pa_ofNat_succ,pa_ofNat_zero,(basicLaws_of_model hPA).add_succ,(basicLaws_of_model hPA).add_zero])
-
-theorem sub_defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
-    DefinableFun1 A (fun x => subA A (f x) (g x)) :=
-  DefinableFun1.app2 (pa_definableFun2_sub hPA) hf hg
-
-omit hPA in
-theorem add_defined {f g : A → A} (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
-    DefinableFun1 A (fun x => addA A (f x) (g x)) :=
-  DefinableFun1.app2 DefinableFun2.add hf hg
-
-theorem stepPl_le {code tail : A} {m out : CMemA A}
-    (step : stepPl E code m = some (tail,out)) : leA A tail code := by
-  classical
-  rw [stepPl_dispatch] at step
-  split at step <;> exact pa_cStepPlA_snd_le hPA step
 
 omit hPA in
 open Classical in
-theorem enum_some_iff (s t : CStoreA A) :
-    (enumStep E s = some t) ↔
+theorem enum_some_iff (s t : EnumeratorState A) :
+    ((stepEnumerator (arithmeticOperations A)) E s = some t) ↔
       t.np = (if s.pl = zeroA A then succA A s.np else s.np) ∧
-      stepPl E (if s.pl = zeroA A then pairC A (zeroA A) s.np else subA A s.pl (ofNatA A 1)) s.mem =
+      (stepWord (arithmeticOperations A)) E (if s.pl = zeroA A then pairC A (zeroA A) s.np else subA A s.pl (ofNatA A 1)) s.mem =
         some (t.pl,t.mem) := by
   classical
-  unfold enumStep
-  cases h : stepPl E (if s.pl = zeroA A then pairC A (zeroA A) s.np else
+  unfold stepEnumerator
+  cases h : (stepWord (arithmeticOperations A)) E (if s.pl = zeroA A then pairC A (zeroA A) s.np else
       subA A s.pl (ofNatA A 1)) s.mem with
-  | none => simp
+  | none => simp [h]
   | some out =>
     cases out
     cases t
-    simp [eq_comm,and_comm,and_left_comm,and_assoc]
+    simp [h, eq_comm]
 
-theorem stepPl_defined {fc fm ft fo : A → A}
-    (hc : DefinableFun1 A fc) (hm : DefinableFun1 A fm)
-    (ht : DefinableFun1 A ft) (ho : DefinableFun1 A fo) :
-    Definable1 A (fun x => stepPl E (fc x) (decodeCMemA A (fm x)) =
-      some (ft x,decodeCMemA A (fo x))) := by
-  have d := Definable1.comp2 (tailStep_defined hPA E)
-    (pair_defined hPA (DefinableFun1.succ.comp hc) hm) (pair_defined hPA ht ho)
-  apply Definable1.equiv (fun x => ?_) d
-  simp only [TailStepCode,cFstA,cSndA,pa_cUnpair_cPair hPA]
+theorem stepWord_defined {n : Nat} {fc fm ft fo : (Fin n → A) → A}
+    (hc : FiniteDefinableFunction L_arith A fc) (hm : FiniteDefinableFunction L_arith A fm)
+    (ht : FiniteDefinableFunction L_arith A ft) (ho : FiniteDefinableFunction L_arith A fo) :
+    FiniteDefinable L_arith A (fun args => (stepWord (arithmeticOperations A)) E (fc args) (decodeMemory A (fm args)) =
+      some (ft args, decodeMemory A (fo args))) := by
+  have defined := (tailStep_defined hPA E).app₂
+    ((pa_definableFun2_cPair hPA).app₂ (definable_succ.comp hc) hm)
+    ((pa_definableFun2_cPair hPA).app₂ ht ho)
+  refine FiniteDefinable.equiv (fun args => ?_) defined
+  simp only [TailStepCode, cFstA, cSndA, pa_cUnpair_cPair hPA]
   constructor
   · intro h
-    exact ⟨fc x,rfl,h⟩
-  · rintro ⟨w,eq,h⟩
+    exact ⟨fc args, rfl, h⟩
+  · rintro ⟨word, eq, h⟩
     rwa [←(basicLaws_of_model hPA).succ_inj eq] at h
 
-theorem stepCode_defined : Definable2 A (StepCode E) := by
+theorem stepCode_defined :
+    FiniteDefinable L_arith A (fun args : Fin 2 → A => StepCode E (args 0) (args 1)) := by
   classical
-  apply Definable2.of_pair hPA
-  have sx := pa_definableFun1_cFst hPA
-  have sy := pa_definableFun1_cSnd hPA
-  have np := fst_defined hPA sx
-  have pl := fst_defined hPA (snd_defined hPA sx)
-  have mem := snd_defined hPA (snd_defined hPA sx)
-  have nextNp := fst_defined hPA sy
-  have nextPl := fst_defined hPA (snd_defined hPA sy)
-  have nextMem := snd_defined hPA (snd_defined hPA sy)
-  have empty := Definable1.eq_const_right (c := zeroA A) pl
-  have opened := (Definable1.eq_funs nextNp (DefinableFun1.succ.comp np)).and
-    (stepPl_defined hPA (E := E) (pairC_defined hPA (DefinableFun1.const (zeroA A)) np) mem nextPl nextMem)
-  have continued := (Definable1.eq_funs nextNp np).and
-    (stepPl_defined hPA (E := E) (sub_defined hPA pl (DefinableFun1.const (ofNatA A 1))) mem nextPl nextMem)
-  apply Definable1.equiv (fun x => ?_) ((empty.and opened).or (empty.not.and continued))
-  rw [StepCode,enum_some_iff]
-  simp only [decodeCStoreA]
-  by_cases h : cFstA A (cSndA A (cFstA A x)) = zeroA A <;> simp [h]
+  have sx := FiniteDefinableFunction.proj (L := L_arith) (A := A) (0 : Fin 2)
+  have sy := FiniteDefinableFunction.proj (L := L_arith) (A := A) (1 : Fin 2)
+  have np := (pa_definableFun1_cFst hPA).comp sx
+  have pl := (pa_definableFun1_cFst hPA).comp ((pa_definableFun1_cSnd hPA).comp sx)
+  have mem := (pa_definableFun1_cSnd hPA).comp ((pa_definableFun1_cSnd hPA).comp sx)
+  have nextNp := (pa_definableFun1_cFst hPA).comp sy
+  have nextPl := (pa_definableFun1_cFst hPA).comp ((pa_definableFun1_cSnd hPA).comp sy)
+  have nextMem := (pa_definableFun1_cSnd hPA).comp ((pa_definableFun1_cSnd hPA).comp sy)
+  have empty := pl.eq (.const (zeroA A))
+  have opened := (nextNp.eq (definable_succ.comp np)).and
+    (stepWord_defined hPA (E := E)
+      ((pa_definableFun2_pairC hPA).app₂ (.const (zeroA A)) np) mem nextPl nextMem)
+  have continued := (nextNp.eq np).and
+    (stepWord_defined hPA (E := E)
+      ((pa_definableFun2_sub hPA).app₂ pl (.const (ofNatA A 1))) mem nextPl nextMem)
+  refine FiniteDefinable.equiv (fun args => ?_) ((empty.and opened).or (empty.not.and continued))
+  rw [StepCode, enum_some_iff]
+  simp only [decodeEnumeratorState]
+  by_cases h : cFstA A (cSndA A (args 0)) = zeroA A <;> simp [h]
 
-theorem enumNone_defined {f : A → A} (hf : DefinableFun1 A f) :
-    Definable1 A (fun x => enumStep E (decodeCStoreA A (f x)) = none) := by
+theorem enumNone_defined {n : Nat} {f : (Fin n → A) → A}
+    (hf : FiniteDefinableFunction L_arith A f) :
+    FiniteDefinable L_arith A (fun args => (stepEnumerator (arithmeticOperations A)) E (decodeEnumeratorState A (f args)) = none) := by
   classical
-  apply Definable1.equiv (fun x => ?_) (pa_definable1_cEnumStepNone hPA hf)
-  let s := decodeCStoreA A (f x)
-  change (enumStep E s = none) ↔ (cEnumStepA A s = none)
-  simp only [enumStep,Option.map_eq_none_iff,stepPl_none_iff]
-  rw [←pa_cStepPlA_none_iff]
-  unfold cEnumStepA
-  dsimp only
-  cases h : cStepPlA A (if s.pl = zeroA A then pairC A (zeroA A) s.np else subA A s.pl (ofNatA A 1)) s.mem <;> simp [h]
+  refine FiniteDefinable.equiv (fun args => ?_) (pa_definable_stepEnumerator_none hPA hf)
+  let s := decodeEnumeratorState A (f args)
+  change ((stepEnumerator (arithmeticOperations A)) E s = none) ↔ ((stepEnumerator (arithmeticOperations A) ⟨[]⟩) s = none)
+  simp only [stepEnumerator, Option.map_eq_none_iff, stepWord_none_iff]
 
-theorem reaches_defined {fk fa fb fs ft : A → A}
-    (hk : DefinableFun1 A fk) (ha : DefinableFun1 A fa) (hb : DefinableFun1 A fb)
-    (hs : DefinableFun1 A fs) (ht : DefinableFun1 A ft) :
-    Definable1 A (fun x => Reaches E (fk x) (fa x) (fb x)
-      (decodeCStoreA A (fs x)) (decodeCStoreA A (ft x))) := by
-  have first := pa_definableFun1_beta hPA ha hb (DefinableFun1.const (zeroA A))
-  have last := pa_definableFun1_beta hPA ha hb hk
-  have steps := Definable2.app2 (stepCode_defined hPA (E := E))
-    (beta_defined hPA ha hb DefinableFun1.id) (beta_defined hPA ha hb DefinableFun1.succ)
-  have all := Definable1.all
-    ((Definable2.app2 Definable2.lt DefinableFun2.snd (DefinableFun2.comp_left hk)).imp steps)
-  apply Definable1.equiv (fun x => ?_) ((Definable1.eq_funs first hs).and
-    (all.and (Definable1.eq_funs last ht)))
-  simp only [Reaches,pa_encodeCStoreA_decode hPA]
+theorem reaches_defined {n : Nat} {fk fa fb fs ft : (Fin n → A) → A}
+    (hk : FiniteDefinableFunction L_arith A fk) (ha : FiniteDefinableFunction L_arith A fa)
+    (hb : FiniteDefinableFunction L_arith A fb) (hs : FiniteDefinableFunction L_arith A fs)
+    (ht : FiniteDefinableFunction L_arith A ft) :
+    FiniteDefinable L_arith A (fun args => Reaches E (fk args) (fa args) (fb args)
+      (decodeEnumeratorState A (fs args)) (decodeEnumeratorState A (ft args))) := by
+  have first := pa_definable_beta hPA ha hb (.const (zeroA A))
+  have last := pa_definable_beta hPA ha hb hk
+  have steps := (stepCode_defined hPA (E := E)).app₂
+    (pa_definable_beta hPA (ha.reindex Fin.castSucc) (hb.reindex Fin.castSucc) (.proj (Fin.last n)))
+    (pa_definable_beta hPA (ha.reindex Fin.castSucc) (hb.reindex Fin.castSucc)
+      (definable_succ.comp (.proj (Fin.last n))))
+  have allSteps : FiniteDefinable L_arith A (fun args => ∀ i, ltA A i (fk args) →
+      StepCode E (betaA A (fa args) (fb args) i) (betaA A (fa args) (fb args) (succA A i))) := by
+    apply FiniteDefinable.all
+    simpa only [Fin.init_def, Function.comp_def] using
+      (definable_lt.app₂ (.proj (Fin.last n)) (hk.reindex Fin.castSucc)).imp steps
+  refine FiniteDefinable.equiv (fun args => ?_) ((first.eq hs).and (allSteps.and (last.eq ht)))
+  simp only [Reaches, Turing.Arithmetic.BetaTraces.Trace, pa_encodeEnumeratorState_decode hPA]
 
-theorem enum_refl (s : CStoreA A) : ∃ a b, Reaches E (zeroA A) a b s s :=
-  Turing.Arithmetic.BetaTraces.refl hPA (encodeCStoreA A s)
-
-theorem enum_single {s t : CStoreA A} (step : enumStep E s = some t) :
+theorem enum_single {s t : EnumeratorState A} (step : (stepEnumerator (arithmeticOperations A)) E s = some t) :
     ∃ a b, Reaches E (ofNatA A 1) a b s t := by
   apply Turing.Arithmetic.BetaTraces.single hPA
-  simpa only [StepCode,pa_decodeCStoreA_encode hPA] using step
+  simpa only [StepCode,pa_decodeEnumeratorState_encode hPA] using step
 
-theorem enum_trans {k a b n c d : A} {s t u : CStoreA A}
-    (first : Reaches E k a b s t) (second : Reaches E n c d t u) :
-    ∃ e f, Reaches E (addA A k n) e f s u := Turing.Arithmetic.BetaTraces.trans hPA first second
-
-theorem halt_of_reach {k a b : A} {s : CStoreA A}
-    (first : Reaches E k a b (cInitStoreA A) s)
-    (rest : ∃ n c d t, Reaches E n c d s t ∧ enumStep E t = none) : Halts E := by
+theorem halt_of_reach {k a b : A} {s : EnumeratorState A}
+    (first : Reaches E k a b ((initialState (arithmeticOperations A))) s)
+    (rest : ∃ n c d t, Reaches E n c d s t ∧ (stepEnumerator (arithmeticOperations A)) E t = none) : Halts E := by
   obtain ⟨n,c,d,t,second,stop⟩ := rest
-  obtain ⟨e,f,together⟩ := enum_trans hPA first second
+  obtain ⟨e,f,together⟩ := Turing.Arithmetic.BetaTraces.trans hPA first second
   exact ⟨addA A k n,e,f,t,together,stop⟩
 
 end Turing.Calculus.CGB2.BeforeAX.Internal

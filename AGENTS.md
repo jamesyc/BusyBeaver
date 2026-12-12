@@ -46,9 +46,10 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
   the proof uses. Keep pure schemas available when a model carries an order or embedding. Update the
   [object-theory and Lean axiom reports](Turing/Assumptions.md) and their audit when assumptions change.
 - Import Foundation under its own name and publish local declarations under Turing. Check public
-  declarations and aliases with `lake env lean --run .github/checks/NamespaceOwnership.lean`. Compile
-  public consumer examples with their actual imports. Test distinct import boundaries in separate Lean
-  processes.
+  declarations and aliases with `lake env lean --run .github/audit/NamespaceOwnership.lean`. Compile
+  public consumer examples with their actual imports. Put Lean examples under `.github/tests/<area>/`
+  and optional Cryptids consumers under `.github/tests/Bridge/`. CI runs each file in a separate Lean
+  process. Register isolated package builds in `.github/ci/check_consumers.py`.
 - Keep modified dependencies, licenses, original validation records, and pinned provenance in `Vendor/`.
   Mirror the complete upstream Cryptids module folder in `Vendor/Cryptids/Cryptids/`. Keep compatibility
   patches in `Vendor/CryptidsPort/` and optional translations in its `Bridge/` package. Core Turing must
@@ -74,8 +75,9 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 - Add new machine folder names to the dropdown in `.github/workflows/palomar-preflight.yml`.
   Preflight finds the project at `<machine>/formalization` or the machine root in the selected commit.
   Keep paper, metadata, and README links synchronized.
-- Publication CI discovers machines via their check scripts and Lake manifests. Keep new package paths and
-  build inputs covered by `.github/ci.py`. The `publication` job aggregates the selected checks.
+- Publication CI cross-checks `comparator.json` projects against `scripts/check.sh` and the preflight
+  dropdown. It uses Lake manifests and Lean imports to select dependent builds. Keep new build inputs
+  covered by `.github/ci/publication.py`. The `publication` job requires every selected check to pass.
 - Run `bash check.sh` for packaging changes. For proof, dependency, or import changes, build affected
   targets and consumers, audit axioms, and independently replay substantial changes. Record the actual
   toolchain, checked statements, and completed replay results for the verified source.

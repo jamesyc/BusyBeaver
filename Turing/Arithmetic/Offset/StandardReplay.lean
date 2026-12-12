@@ -11,15 +11,15 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 private theorem totalRun_of_run {table : Table} {n : Nat} {first last : Config}
-    (ran : run table n first = some last) : totalRun table n first = last := by
+    (ran : Turing.PartialRun.advance (Turing.Machine.Offset.step table) first n = some last) : totalRun table n first = last := by
   induction n generalizing first with
   | zero => exact Option.some.inj ran
   | succ n ih =>
     cases edge : step table first with
-    | none => simp [run,edge] at ran
+    | none => simp [Turing.PartialRun.advance,edge] at ran
     | some next =>
-      simpa [totalRun,totalStep,edge] using ih (show run table n next = some last by
-        simpa [run,edge] using ran)
+      simpa [totalRun,totalStep,edge] using ih (show Turing.PartialRun.advance (Turing.Machine.Offset.step table) next n = some last by
+        simpa [Turing.PartialRun.advance,edge] using ran)
 
 private theorem checkpoint_eval (table : Table) (state n : V) :
     (machineBlueprint table).resultDef.val.Evalb ![state,n] ↔ state = atTime table n := by
@@ -28,7 +28,7 @@ private theorem checkpoint_eval (table : Table) (state n : V) :
 
 /-- Lift a finite run from the blank tape to any arithmetic model. -/
 theorem replay_of_run {table : Table} {n : Nat} {c : Config}
-    (ran : run table n (blank 0) = some c) :
+    (ran : Turing.PartialRun.advance (Turing.Machine.Offset.step table) (blank 0) n = some c) :
     atTime table (n : V) = modelConfig c.state (c.left : V) (c.right : V) := by
   let code : Nat := encodeConfig c
   have standard : (machineBlueprint table).resultDef.val.Evalb (![code,n] : Fin 2 → Nat) := by

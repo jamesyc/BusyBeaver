@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Graphs.GraphRange
 
 open Turing.Logic.Membership
@@ -10,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V}
 
 namespace Definable
 
@@ -28,7 +29,7 @@ structure SetRecursion (N : SquareContext M V) where
   updateKey : V
   order : V → V → V → Prop
   order_formula : Definable.Relation3 N order
-  wellOrder : N.WellOrderOn (order orderKey) domain
+  wellOrder : Turing.SetTheory.Membership.WellOrderOn N.mem (order orderKey) domain
   update : V → V → V → V → Prop
   update_formula : Definable.Relation4 N update
   update_exists : ∀ x graph, ∃ y, update updateKey x graph y
@@ -47,7 +48,7 @@ def IsThrough (x bound : V) : Prop :=
   ∀ y, N.mem y bound ↔ N.mem y R.domain ∧ (R.before y x ∨ y = x)
 
 def Initial (bound : V) : Prop :=
-  N.Subset bound R.domain ∧
+  Turing.SetTheory.Membership.Subset N.mem bound R.domain ∧
     ∀ y, N.mem y bound → ∀ x, N.mem x R.domain → R.before x y → N.mem x bound
 
 theorem cut_definable {n i j k l : Nat} (hi : i < n) (hj : j < n) (hk : k < n) (hl : l < n) :
@@ -86,22 +87,22 @@ theorem through_initial {x a : V} (hx : N.mem x R.domain) (ha : R.IsThrough x a)
     (fun eq => eq ▸ pred))⟩
 
 theorem cut_eq {x a b : V} (ha : R.IsCut x a) (hb : R.IsCut x b) : a = b :=
-  N.ext a b fun y => (ha y).trans (hb y).symm
+  N.operations.extensional a b fun y => (ha y).trans (hb y).symm
 
 theorem through_eq {x a b : V} (ha : R.IsThrough x a) (hb : R.IsThrough x b) : a = b :=
-  N.ext a b fun y => (ha y).trans (hb y).symm
+  N.operations.extensional a b fun y => (ha y).trans (hb y).symm
 
 theorem cut_in_initial {x a b : V} (hx : N.mem x a) (init : R.Initial a) (cut : R.IsCut x b) :
-    N.Subset b a :=
+    Turing.SetTheory.Membership.Subset N.mem b a :=
   fun y hy => let ⟨dy, ordered⟩ := (cut y).mp hy; init.2 x hx y dy ordered
 
 theorem through_in_initial {x a b : V} (hx : N.mem x a) (init : R.Initial a) (cut : R.IsThrough x b) :
-    N.Subset b a := fun y hy =>
+    Turing.SetTheory.Membership.Subset N.mem b a := fun y hy =>
       let ⟨dy, where_⟩ := (cut y).mp hy
       where_.elim (init.2 x hx y dy) (fun same => same.symm ▸ hx)
 
 theorem initial_domain : R.Initial R.domain :=
-  ⟨N.subset_refl _, fun _ _ _ h _ => h⟩
+  ⟨Turing.SetTheory.Membership.Subset.refl (E := N.mem) _, fun _ _ _ h _ => h⟩
 
 theorem initial_inter {a b : V} (ha : R.Initial a) (hb : R.Initial b) : R.Initial (N.inter a b) := by
   refine ⟨fun x hx => ha.1 x ((N.mem_inter _ _ _).mp hx).1, fun x hx y hy h => ?_⟩
@@ -113,22 +114,22 @@ determined using its own restriction to all predecessors of that argument. -/
 structure Solution (R : SetRecursion N) (segment graph : V) : Prop where
   functionOn : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph segment
   agrees : ∀ x, N.mem x segment → ∃ cut prior value,
-    R.IsCut x cut ∧ N.Restricts graph cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem graph x value ∧
+    R.IsCut x cut ∧ Turing.SetTheory.Membership.Restricts N.mem graph cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem graph x value ∧
       R.update R.updateKey x prior value
 
 def FullSolution (x graph : V) : Prop :=
   ∃ segment, R.IsThrough x segment ∧ R.Solution segment graph
 
 theorem solution_restrict {a b f g : V} (h : R.Solution a f)
-    (sub : N.Subset b a) (init : R.Initial b) (restriction : N.Restricts f b g) :
+    (sub : Turing.SetTheory.Membership.Subset N.mem b a) (init : R.Initial b) (restriction : Turing.SetTheory.Membership.Restricts N.mem f b g) :
     R.Solution b g := by
-  refine ⟨N.restricts_function h.functionOn sub restriction, fun x hx => ?_⟩
+  refine ⟨Turing.SetTheory.Membership.Restricts.function h.functionOn sub restriction, fun x hx => ?_⟩
   obtain ⟨cut, old, value, hcut, hOld, hValue, update⟩ := h.agrees x (sub x hx)
   have cutBelow := R.cut_in_initial hx init hcut
   let prior := N.restrictGraph g cut
   have restr := N.restricts_canonical g cut
-  have priorEq : prior = old := N.restricts_unique (N.restricts_nested cutBelow restriction restr) hOld
-  exact ⟨cut, prior, value, hcut, restr, (N.restricts_value restriction).mpr ⟨hx, hValue⟩,
+  have priorEq : prior = old := Turing.SetTheory.Membership.Restricts.unique N.operations.extensional (Turing.SetTheory.Membership.Restricts.nested cutBelow restriction restr) hOld
+  exact ⟨cut, prior, value, hcut, restr, (Turing.SetTheory.Membership.Restricts.value restriction).mpr ⟨hx, hValue⟩,
     priorEq.symm ▸ update⟩
 
 end SetRecursion

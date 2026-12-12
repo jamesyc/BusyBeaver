@@ -4,15 +4,22 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankHistoryImage
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {C D : Stage V} (J : StageEmbedding C D)

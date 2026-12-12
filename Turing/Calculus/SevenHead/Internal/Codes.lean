@@ -1,7 +1,6 @@
 module
 public import Turing.Encoding.Pairing.Model
-public import Turing.Calculus.SevenHead.Standard.Kernel
-public import Turing.Calculus.SevenHead.Codes.Encoding
+public import Turing.Calculus.SevenHead.Gate.Code
 public import Mathlib.Tactic.Ring
 @[expose] public section
 /-! # The machine's code constructors in models of arithmetic

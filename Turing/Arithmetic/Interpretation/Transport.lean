@@ -17,14 +17,14 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-open RelationalLanguage
+open Turing.FirstOrder.RelationalLanguage
 
 attribute [local instance] Classical.propDecidable
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (ι : Interp Target)
 
 section
-variable [RelationalLanguage Target V]
+variable [Turing.FirstOrder.RelationalLanguage Target V]
 
 /-- A closed target-language term is a free variable, so shifting past a binder fixes it. -/
 lemma bs_closed {ε : V} (he : IsSemiterm Target 0 ε) : bs (Target := Target) ε = ε :=
@@ -81,7 +81,7 @@ namespace JSet
 
 noncomputable def blueprint (ι : Interp Target) : PR.Blueprint 2 where
   zero := .mkSigma “y s e. y = 0”
-  succ := .mkSigma “y z n s e. (n ∈ s ∧ ∃ j, !(JDef ι) j e 0 n ∧
+  succ := .mkSigma “y z n s e. (n ∈ s ∧ ∃ j, !(CodedRelational.translateDef ℒₒᵣ (JRec.blueprint ι)) j e 0 n ∧
     !insertDef y j z) ∨ (n ∉ s ∧ y = z)”
 
 noncomputable def construction : PR.Construction V (blueprint ι) where
@@ -89,7 +89,7 @@ noncomputable def construction : PR.Construction V (blueprint ι) where
   succ v n z := if n ∈ v 0 then insert (J ι (v 1) 0 n) z else z
   zero_defined := .mk fun v => by simp [blueprint]
   succ_defined := .mk fun v => by
-    by_cases h : v 2 ∈ v 3 <;> simp [blueprint, h, (J_defined ι).iff]
+    by_cases h : v 2 ∈ v 3 <;> simp [blueprint, J, h, (CodedRelational.translate_defined (Source := ℒₒᵣ) (JRec.construction ι)).iff]
 
 end JSet
 
@@ -241,7 +241,7 @@ lemma insert_sub {a b s : V} (ha : a ∈ s) (hb : b ∈ s) : insert a (insert b 
 
 lemma fv_closed (x : V) : IsSemiterm Target 0 (^&x : V) := by simp
 
-variable [RelationalLanguage Target V]
+variable [Turing.FirstOrder.RelationalLanguage Target V]
 
 /-- The marker-guarded arithmetic translation instantiates the generic sequent map. -/
 noncomputable def sequentMap : Turing.Logic.ProofTransfer.SequentMap ℒₒᵣ Target V where

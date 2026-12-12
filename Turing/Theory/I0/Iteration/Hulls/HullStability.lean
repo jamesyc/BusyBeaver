@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Limit.CarrierLimitWellFounded
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 

@@ -3,12 +3,18 @@ public import Turing.Theory.I0.Iteration.Limit.InnerBadPoints
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage stage_in_class stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Badness of a raw representative is read at its canonical limit point. -/

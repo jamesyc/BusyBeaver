@@ -1,6 +1,7 @@
 module
 public import I0_387.Source.NativePositions
 public import Turing.SetTheory.Classes.TypeBasis
+public import Turing.SetTheory.Coding.FormulaWords
 
 @[expose] public section
 
@@ -9,6 +10,7 @@ revised rank sentence. All layers and their family are sets of the model. -/
 namespace I0_387Native.NativeGameLayers
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes
+open Turing.SetTheory.Coding.FormulaWords (Tuple mem_tupleUniverse)
 open I0_387.Source NativeTokens NativePositions
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x∈y)

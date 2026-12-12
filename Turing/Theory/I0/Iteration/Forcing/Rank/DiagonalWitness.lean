@@ -4,8 +4,15 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -14,7 +21,7 @@ open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph at_iff_mem_kpair)
-open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -150,26 +157,26 @@ of the normalized diagonal, inside the model that contains its graph. -/
 
 theorem DiagonalGround.proper_witness [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     let code : B := ⟨k,extension_has_parameter Y k⟩
-    Nonempty (DiagonalRankWitness (d.inclusion.toEmbedding (carrierPoint Y)) code) := by
+    Nonempty (DiagonalRankWitness (d.inclusion.toEmbedding (basePoint Y)) code) := by
   let e := d.inclusion
   let f := e.toEmbedding
-  let C := carrierPoint Y
+  let C := basePoint Y
   let D := ℘ C
   let code : B := ⟨k,extension_has_parameter Y k⟩
   obtain ⟨j,el,reads,h,c,s,orbit,seq,rank⟩ := d.embedding
   let γ := (e.map_ordinal h orbit.heightOrdinal).toOrdinal
   let X := cumulativeLevel γ.succ.val
 
-  let η := ((class_ordinal_iff h).mp orbit.heightOrdinal).toOrdinal
-  have sameOrdinal : (⟨η.succ,class_ordinal Y η.succ⟩ : A) = succ h := Subtype.ext (TransitiveClass.succ_val h).symm
+  let η := ((TransitiveClass.ordinal_iff h).mp orbit.heightOrdinal).toOrdinal
+  have sameOrdinal : (⟨η.succ,Turing.SetTheory.Classes.ordinal_in_class Y η.succ⟩ : A) = succ h := Subtype.ext (TransitiveClass.succ_val h).symm
   have agreement (z : V) (hz : z ⊆ Y) :=
     Iff.intro (extension_contains_class d.transitive k) (d.subsets z hz)
-  have yrank : (cumulativeLevel (⟨η.succ,class_ordinal Y η.succ⟩ : A)).val = Y :=
+  have yrank : (cumulativeLevel (⟨η.succ,Turing.SetTheory.Classes.ordinal_in_class Y η.succ⟩ : A)).val = Y :=
     sameOrdinal.symm ▸ congrArg (fun x : A => x.val) rank.symm
-  have sameNew : γ.succ.val = (⟨η.succ,class_ordinal (extensionBase Y k) η.succ⟩ : B) := Subtype.ext (TransitiveClass.succ_val (f h))
+  have sameNew : γ.succ.val = (⟨η.succ,Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k) η.succ⟩ : B) := Subtype.ext (TransitiveClass.succ_val (f h))
   have level : cumulativeLevel γ.succ.val = f C := by
     rw [sameNew]
-    exact Subtype.ext (relative_rank_agreement (class_ordinal Y) (class_ordinal (extensionBase Y k)) η.succ Y yrank agreement)
+    exact Subtype.ext (relative_rank_agreement (Turing.SetTheory.Classes.ordinal_in_class Y) (Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k)) η.succ Y yrank agreement)
   have low : cumulativeLevel h ⊆ C := by
     rw [show C = cumulativeLevel (succ h) from rank]
     exact cumulativeLevel_mono (le_of_lt orbit.heightOrdinal.toOrdinal.lt_succ)

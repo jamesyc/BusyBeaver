@@ -102,7 +102,7 @@ theorem scanLeft {table : Table} {q : Nat} {read write : Bool}
   ⟨n, model_scan_left edge n l r⟩
 
 theorem window {table : Table} {first last : Window} {n : Nat}
-    (ran : first.run table n = some last) (l r : V) :
+    (ran : Turing.PartialRun.advance (Window.step table) first n = some last) (l r : V) :
     ModelReaches table (modelWindow first l r) (modelWindow last l r) :=
   ⟨n, model_window_run ran l r⟩
 

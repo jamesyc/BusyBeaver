@@ -106,7 +106,7 @@ open Turing.Logic.Membership
 namespace FirstOrder
 def sigmaReading : Membership.ArithmeticReading SigmaFormula where
   closed p := p.bound 0
-  standard := SigmaFormula.natEval
+  standard := SigmaFormula.value (V := Nat)
   internal := fun p => p.internalEval
 end FirstOrder
 end
@@ -153,6 +153,35 @@ def zfBerkeley : Membership.Theory := withBerkeley ZF.Axiom
 end Berkeley
 end
 
+-- Turing/Machine/Packed.lean
+section
+open Turing
+namespace Packed
+open Turing.Machine.Packed
+variable {format : RowFormat}
+def run (m : Machine format) : Nat → Configuration → Option Configuration
+  | 0, c => some c
+  | n + 1, c => match step m c with
+    | some next => run m n next
+    | none => none
+end Packed
+end
+
+-- Turing/Machine/Packed/Simulation.lean
+section
+open Turing
+namespace Packed
+open Turing.Machine.Packed
+variable {format : RowFormat}
+def HaltsFrom (m : Machine format) (c : Configuration) : Prop :=
+  ∃ n terminal, run m n c = some terminal ∧ step m terminal = none
+namespace RunSimulation
+variable {State : Type} {next : State → Option State} {m : Machine format}
+variable {frame : State → Configuration → Prop}
+end RunSimulation
+end Packed
+end
+
 -- Berkeley_279/Machine/Literal.lean
 section
 namespace Machine
@@ -187,7 +216,7 @@ section
 open Turing.Logic.Membership
 namespace Statement
 open Turing.Logic.FirstOrder
-open Turing.Machine.Packed
+open Turing.Machine.Packed Packed
 def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 def MachineConsistencyGoal : Prop :=
   (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent

@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.SetModel
+public import Turing.SetTheory.Membership.Ordinal
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -10,48 +11,9 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
-/-- Least means least among the members of an actual set of the model.
-A subset of the external carrier does not enter this definition. -/
-def Least (r : V → V → Prop) (a x : V) : Prop :=
-  N.mem x a ∧ ∀ y, N.mem y a → x = y ∨ r x y
-
-abbrev WellOrderOn (r : V → V → Prop) (a : V) :=
-  Turing.SetTheory.Membership.WellOrderOn N.mem r a
-
-theorem WellOrderOn.restrict {r : V → V → Prop} {a b : V} (h : N.WellOrderOn r a) (hab : N.Subset b a) :
-    N.WellOrderOn r b where
-  irrefl x hx := h.irrefl x (hab x hx)
-  trans x y z hx hy hz := h.trans x y z (hab x hx) (hab y hy) (hab z hz)
-  compare x y hx hy := h.compare x y (hab x hx) (hab y hy)
-  least c hc := h.least c (N.subset_trans hc hab)
-
-theorem WellOrderOn.asymm {r : V → V → Prop} {a x y : V} (h : N.WellOrderOn r a)
-    (hx : N.mem x a) (hy : N.mem y a) (hxy : r x y) (hyx : r y x) : False :=
-  h.irrefl x hx (h.trans x y x hx hy hx hxy hyx)
-
-/-- Use model-internal wellordering before establishing Foundation.
-The transitivity requirements agree with the usual ordinal definition
-once Foundation is available. -/
-structure Ordinal (a : V) : Prop where
-  transitive : N.Transitive a
-  members_transitive : ∀ x, N.mem x a → N.Transitive x
-  ordered : N.WellOrderOn N.mem a
-
-theorem Ordinal.of_mem {a b : V} (h : N.Ordinal a) (hb : N.mem b a) : N.Ordinal b where
-  transitive := h.members_transitive b hb
-  members_transitive x hx := h.members_transitive x (h.transitive b hb x hx)
-  ordered := WellOrderOn.restrict N h.ordered (h.transitive b hb)
-
-theorem Ordinal.not_mem_self {a : V} (h : N.Ordinal a) : ¬N.mem a a :=
-  fun ha => h.ordered.irrefl a ha ha
-
-theorem Ordinal.exists_least {a b : V} (h : N.Ordinal a) (hb : N.Subset b a)
-    (nonempty : N.NonemptySet b) : ∃ x, N.Least N.mem b x :=
-  h.ordered.least b hb nonempty
-
-theorem ordinal_empty : N.Ordinal N.empty where
+theorem ordinal_empty : Turing.SetTheory.Membership.Ordinal N.mem N.empty where
   transitive := N.transempty
   members_transitive x hx := (N.empty_mem x hx).elim
   ordered := ⟨fun x hx => (N.empty_mem x hx).elim,
@@ -59,80 +21,80 @@ theorem ordinal_empty : N.Ordinal N.empty where
     fun x _ hx => (N.empty_mem x hx).elim,
     fun _ subset ⟨x, hx⟩ => (N.empty_mem x (subset x hx)).elim⟩
 
-theorem initial_segment {a b : V} (ha : N.Ordinal a) (sub : N.Subset b a)
+theorem initial_segment {a b : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (sub : Turing.SetTheory.Membership.Subset N.mem b a)
     (initial : ∀ x, N.mem x b → ∀ y, N.mem y x → N.mem y b) :
     b = a ∨ N.mem b a := by
   classical
   by_cases same : b = a
   · exact Or.inl same
-  · have excluded : N.NonemptySet (N.difference a b) := by
+  · have excluded : Turing.SetTheory.Membership.NonemptySet N.mem (N.difference a b) := by
       apply Classical.byContradiction
       intro no
       apply same
-      apply N.subset_antisymm sub
+      apply Turing.SetTheory.Membership.Subset.antisymm N.operations.extensional sub
       intro x hx
       exact Classical.byContradiction fun absent =>
         no ⟨x, (N.mem_difference a b x).mpr ⟨hx, absent⟩⟩
-    have contained : N.Subset (N.difference a b) a :=
+    have contained : Turing.SetTheory.Membership.Subset N.mem (N.difference a b) a :=
       fun x hx => ((N.mem_difference a b x).mp hx).1
     obtain ⟨x, hx, smallest⟩ := ha.ordered.least (N.difference a b) contained excluded
     have ha₀ := (N.mem_difference a b x).mp hx
-    have first : N.Subset x b := by
+    have first : Turing.SetTheory.Membership.Subset N.mem x b := by
       intro y hy
       apply Classical.byContradiction
       intro missing
       have ya := ha.transitive x ha₀.1 y hy
       rcases smallest y ((N.mem_difference a b y).mpr ⟨ya, missing⟩) with eq | reverse
       · exact ha.ordered.irrefl x ha₀.1 (eq ▸ hy)
-      · exact WellOrderOn.asymm N ha.ordered ya ha₀.1 hy reverse
-    have second : N.Subset b x := by
+      · exact Turing.SetTheory.Membership.WellOrderOn.asymm ha.ordered ya ha₀.1 hy reverse
+    have second : Turing.SetTheory.Membership.Subset N.mem b x := by
       intro y hy
       rcases ha.ordered.compare y x (sub y hy) ha₀.1 with less | eq | above
       · exact less
       · exact (ha₀.2 (eq ▸ hy)).elim
       · exact (ha₀.2 (initial y hy x above)).elim
-    exact Or.inr ((N.subset_antisymm second first) ▸ ha₀.1)
+    exact Or.inr ((Turing.SetTheory.Membership.Subset.antisymm N.operations.extensional second first) ▸ ha₀.1)
 
-theorem ordinal_compare {a b : V} (ha : N.Ordinal a) (hb : N.Ordinal b) :
+theorem ordinal_compare {a b : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (hb : Turing.SetTheory.Membership.Ordinal N.mem b) :
     N.mem a b ∨ a = b ∨ N.mem b a := by
   let both := N.inter a b
-  have inA : N.Subset both a := fun x hx => ((N.mem_inter a b x).mp hx).1
-  have inB : N.Subset both b := fun x hx => ((N.mem_inter a b x).mp hx).2
-  have initial : N.Transitive both := N.trans_inter ha.transitive hb.transitive
+  have inA : Turing.SetTheory.Membership.Subset N.mem both a := fun x hx => ((N.mem_inter a b x).mp hx).1
+  have inB : Turing.SetTheory.Membership.Subset N.mem both b := fun x hx => ((N.mem_inter a b x).mp hx).2
+  have initial : Turing.SetTheory.Membership.Transitive N.mem both := N.trans_inter ha.transitive hb.transitive
   rcases N.initial_segment ha inA initial with eqA | contA <;>
     rcases N.initial_segment hb inB initial with eqB | contB
   · exact Or.inr (Or.inl (eqA.symm.trans eqB))
   · exact Or.inl (eqA ▸ contB)
   · exact Or.inr (Or.inr (eqB ▸ contA))
-  · exact ((ha.of_mem N contA).not_mem_self N ((N.mem_inter a b both).mpr ⟨contA, contB⟩)).elim
+  · exact ((ha.of_mem contA).not_mem_self ((N.mem_inter a b both).mpr ⟨contA, contB⟩)).elim
 
-theorem ordinal_subset_iff {a b : V} (ha : N.Ordinal a) (hb : N.Ordinal b) :
-    N.Subset a b ↔ N.mem a b ∨ a = b := by
+theorem ordinal_subset_iff {a b : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (hb : Turing.SetTheory.Membership.Ordinal N.mem b) :
+    Turing.SetTheory.Membership.Subset N.mem a b ↔ N.mem a b ∨ a = b := by
   constructor
   · intro h
     rcases N.ordinal_compare ha hb with ab | eq | ba
     · exact Or.inl ab
     · exact Or.inr eq
-    · exact (hb.not_mem_self N (h b ba)).elim
+    · exact (hb.not_mem_self (h b ba)).elim
   · rintro (h | rfl)
     · exact hb.transitive a h
-    · exact N.subset_refl a
+    · exact Turing.SetTheory.Membership.Subset.refl (E := N.mem) a
 
-theorem ordinal_succ {a : V} (ha : N.Ordinal a) : N.Ordinal (N.succ a) := by
-  have cover : ∀ x, N.mem x (N.succ a) → N.Ordinal x := by
+theorem ordinal_succ {a : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) : Turing.SetTheory.Membership.Ordinal N.mem (N.succ a) := by
+  have cover : ∀ x, N.mem x (N.succ a) → Turing.SetTheory.Membership.Ordinal N.mem x := by
     intro x hx
     rcases (N.mem_succ a x).mp hx with before | rfl
-    · exact ha.of_mem N before
+    · exact ha.of_mem before
     · exact ha
   refine ⟨N.trans_succ ha.transitive, fun x hx => (cover x hx).transitive, ?_⟩
-  refine ⟨fun x hx => (cover x hx).not_mem_self N, ?_,
+  refine ⟨fun x hx => (cover x hx).not_mem_self, ?_,
     fun x y hx hy => N.ordinal_compare (cover x hx) (cover y hy), ?_⟩
   · intro x y z _ _ hz xy yz
     exact (cover z hz).transitive y yz x xy
   · intro b sub nonempty
     classical
-    by_cases before : N.NonemptySet (N.inter b a)
-    · have small : N.Subset (N.inter b a) a := fun x hx => ((N.mem_inter b a x).mp hx).2
+    by_cases before : Turing.SetTheory.Membership.NonemptySet N.mem (N.inter b a)
+    · have small : Turing.SetTheory.Membership.Subset N.mem (N.inter b a) a := fun x hx => ((N.mem_inter b a x).mp hx).2
       obtain ⟨x, hit, least⟩ := ha.ordered.least _ small before
       have found := (N.mem_inter b a x).mp hit
       refine ⟨x, found.1, fun y hy => ?_⟩
@@ -145,10 +107,10 @@ theorem ordinal_succ {a : V} (ha : N.Ordinal a) : N.Ordinal (N.succ a) := by
       obtain ⟨x, hx⟩ := nonempty
       exact ⟨x, hx, fun y hy => Or.inl ((all x hx).trans (all y hy).symm)⟩
 
-theorem ordinal_of_transitive_members {a : V} (trans : N.Transitive a)
-    (below : ∀ x, N.mem x a → N.Ordinal x) : N.Ordinal a := by
+theorem ordinal_of_transitive_members {a : V} (trans : Turing.SetTheory.Membership.Transitive N.mem a)
+    (below : ∀ x, N.mem x a → Turing.SetTheory.Membership.Ordinal N.mem x) : Turing.SetTheory.Membership.Ordinal N.mem a := by
   refine ⟨trans, fun x hx => (below x hx).transitive, ?_⟩
-  refine ⟨fun x hx => (below x hx).not_mem_self N, ?_,
+  refine ⟨fun x hx => (below x hx).not_mem_self, ?_,
     fun x y hx hy => N.ordinal_compare (below x hx) (below y hy), ?_⟩
   · intro x y z _ _ hz xy yz
     exact (below z hz).transitive y yz x xy
@@ -156,8 +118,8 @@ theorem ordinal_of_transitive_members {a : V} (trans : N.Transitive a)
     have hxOrd := below x (belongs x hx)
     have ss := N.ordinal_succ hxOrd
     let bounded := N.inter b (N.succ x)
-    have bound : N.Subset bounded (N.succ x) := fun y hy => ((N.mem_inter _ _ _).mp hy).2
-    have inhabited : N.NonemptySet bounded :=
+    have bound : Turing.SetTheory.Membership.Subset N.mem bounded (N.succ x) := fun y hy => ((N.mem_inter _ _ _).mp hy).2
+    have inhabited : Turing.SetTheory.Membership.NonemptySet N.mem bounded :=
       ⟨x, (N.mem_inter _ _ _).mpr ⟨hx, (N.mem_succ _ _).mpr (Or.inr rfl)⟩⟩
     obtain ⟨y, hit, least⟩ := ss.ordered.least bounded bound inhabited
     have inBoth := (N.mem_inter _ _ _).mp hit
@@ -170,10 +132,10 @@ theorem ordinal_of_transitive_members {a : V} (trans : N.Transitive a)
       · exact (below z (belongs z hz)).transitive x later y belowX
       · exact same.symm ▸ later
 
-theorem ordinal_union (a : V) (all : ∀ x, N.mem x a → N.Ordinal x) : N.Ordinal (N.union a) := by
+theorem ordinal_union (a : V) (all : ∀ x, N.mem x a → Turing.SetTheory.Membership.Ordinal N.mem x) : Turing.SetTheory.Membership.Ordinal N.mem (N.operations.unionSet.union a) := by
   apply N.ordinal_of_transitive_members (N.trans_union fun x hx => (all x hx).transitive)
   intro x hx
-  obtain ⟨b, hb, belongs⟩ := (N.mem_union a x).mp hx
-  exact (all b hb).of_mem N belongs
+  obtain ⟨b, hb, belongs⟩ := (N.operations.unionSet.mem_union a x).mp hx
+  exact (all b hb).of_mem belongs
 
 end Turing.SquareRepresentation.SquareContext

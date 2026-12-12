@@ -54,7 +54,7 @@ theorem compressJumps_simulation [DecidableEq R] (source : Program R Q) (fuel : 
       simpa only [step, row] using moved, rfl⟩
 
 theorem halts_compressJumps_iff [DecidableEq R] (source : Program R Q) (fuel : Nat) (s : State R Q) :
-    Halts (compressJumps source fuel) s ↔ Halts source s :=
+    Turing.PartialRun.Halts (step (compressJumps source fuel)) s ↔ Turing.PartialRun.Halts (step source) s :=
   ((compressJumps_simulation source fuel).halts_iff rfl).symm
 
 /-- In a region containing only jumps and closed under them, compression
@@ -77,7 +77,7 @@ theorem compressJumps_eq_on_jump_region (source : Program R Q) (live : Q → Pro
 /-- A closed jump-only region allows no reachable halt. -/
 theorem not_halts_on_jump_region [DecidableEq R] (source : Program R Q) (live : Q → Prop)
     (loops : ∀ q, live q → ∃ dst, live dst ∧ source q = .jmp dst)
-    (s : State R Q) (inside : live s.pc) : ¬ Halts source s := by
+    (s : State R Q) (inside : live s.pc) : ¬ Turing.PartialRun.Halts (step source) s := by
   rintro ⟨n, finish, ran, stopped⟩
   have retained : live finish.pc := Turing.PartialRun.invariant
     (P := fun t : State R Q => live t.pc) (fun {a b} alive moved => by

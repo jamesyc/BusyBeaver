@@ -3,11 +3,17 @@ public import Turing.Theory.I0.Iteration.Hulls.TailRuns
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.RelativeHierarchy
 

@@ -5,16 +5,27 @@ public import Turing.SetTheory.Classes.Coded.SetOperations
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.RankStage
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver mem_functionGraphOver functionGraphOver_apply functionGraphOver_function historySpace mem_historySpace boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
+open Turing.SetTheory.Graphs (functionGraphOver mem_functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (historySpace mem_historySpace boundedRelationGraph boundedRelationGraph_reads mem_boundedRelationGraph)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -103,7 +114,7 @@ theorem carrier_histories_in_class (γ : Ordinal V) (closed : Turing.SetTheory.R
   have decodes {i y : V} (hi : i ∈ A) (value : (⟨i, y⟩ₖ : V) ∈ f) :
       (read ⟨i, class_mem domain.property hi⟩).val = y := by
     unfold read
-    rw [class_preimage_val, class_singleton_val]
+    rw [class_preimage_val, TransitiveClass.singleton_val]
     exact decode_row γ closed indices function value
   have same : g.val = f := by
     apply mem_ext_iff.mpr
@@ -210,7 +221,7 @@ theorem carrier_enumerates_histories_decoding (γ : Ordinal V) (closed : Turing.
         obtain ⟨y, _, pair⟩ := exists_of_mem_function valid i hi
         have value : (reads code i).val = y.val := by
           change (boundedPreimage lower code ({i} : Point)).val = y.val
-          rw [class_preimage_val, class_singleton_val]
+          rw [class_preimage_val, TransitiveClass.singleton_val]
           exact decode_row γ closed (indices n hn) ((class_function_iff f n X).mp valid) ((class_entry_iff f i y).mp pair)
         exact (Subtype.ext value).symm ▸ pair
       have input : (⟨code, n⟩ₖ : Point) ∈ X ×ˢ height := mem_prod_iff.mpr ⟨code, tableIn, n, hn, rfl⟩
@@ -246,7 +257,7 @@ theorem carrier_enumerates_finite_sequences (γ : Ordinal V) (closed : Turing.Se
     ∃ g ∈ historySpace (ω : Point) X ^ (X ×ˢ (ω : Point)), range g = historySpace (ω : Point) X := by
   apply carrier_enumerates_histories γ closed carrier (ω : Point)
   intro n hn
-  have inOmega : n.val ∈ (ω : V) := by simpa only [class_omega_val] using (show n.val ∈ (ω : Point).val from hn)
+  have inOmega : n.val ∈ (ω : V) := by simpa only [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] using (show n.val ∈ (ω : Point).val from hn)
   exact subset_trans ((show IsOrdinal (ω : V) from inferInstance).toIsTransitive.transitive _ inOmega) naturals
 
 theorem carrier_enumerates_finite_sequences_decoding (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
@@ -257,7 +268,7 @@ theorem carrier_enumerates_finite_sequences_decoding (γ : Ordinal V) (closed : 
       range g = historySpace (ω : Point) X ∧ HistoryDecoderChart (⋃ˢ X) X (ω : Point) g := by
   apply carrier_enumerates_histories_decoding γ closed carrier (ω : Point)
   intro n hn
-  have inOmega : n.val ∈ (ω : V) := by simpa only [class_omega_val] using (show n.val ∈ (ω : Point).val from hn)
+  have inOmega : n.val ∈ (ω : V) := by simpa only [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] using (show n.val ∈ (ω : Point).val from hn)
   exact subset_trans ((show IsOrdinal (ω : V) from inferInstance).toIsTransitive.transitive _ inOmega) naturals
 
 end Turing.SetTheory.RelativeHierarchy

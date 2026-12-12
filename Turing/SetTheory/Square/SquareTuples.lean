@@ -5,13 +5,15 @@ public import Turing.Logic.Membership
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation.QuasiProjections
 
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.Membership (pushValue)
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 variable (P : QuasiProjections S)
 
 /-- Nested pairs represent a finite initial interval of an assignment. -/

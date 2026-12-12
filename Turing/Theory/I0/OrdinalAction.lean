@@ -6,6 +6,8 @@ public import Turing.SetTheory.Rank.FoundationOmega
 /-! The action of the ultrapower witness on ambient ordinals. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

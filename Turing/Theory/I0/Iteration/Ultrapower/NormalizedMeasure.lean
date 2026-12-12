@@ -4,15 +4,23 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (boundedCollection_of_zf)
 open Turing.SetTheory.RelativeHierarchy
 
@@ -48,7 +56,7 @@ section Constructible
 variable {height κ W X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 local notation "Rel" => (fun (a b : Point) => a ∈ b)
 
 theorem image_graph_function {j : Point → Point} (elementary : Turing.FirstOrder.MembershipFragment.Elementary Rel j)
@@ -141,7 +149,7 @@ private theorem local_collapse_of_seed_values {μ : V}
     obtain ⟨_, b, hb, eligible, reads⟩ := (inCodes a).mp ha
     refine ⟨b, ⟨hb, eligible, reads⟩, fun d hd =>
       (total a eligible).unique ⟨class_mem T.property hd.1, hd.2.2⟩ ⟨class_mem T.property hb, reads⟩⟩
-  obtain ⟨g, fn, reads⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists codes T.val located locDef localValue
+  obtain ⟨g, fn, reads⟩ := Turing.SetTheory.Graphs.relation_graph_exists codes T.val located locDef localValue
     (fun _ _ _ h => h.1)
   have edge (a b : V) (ha : a ∈ codes) : At E g a b ↔ located a b :=
     (at_iff_mem_kpair g a b).trans (reads a ha b)

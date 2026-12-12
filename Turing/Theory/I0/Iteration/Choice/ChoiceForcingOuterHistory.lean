@@ -4,15 +4,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleStages
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -70,7 +75,7 @@ theorem outer_history_with_prefixes (height : Ordinal V) {κ s : V} {j : V → V
         ForcesRegular (limitPoset S C k) (limitOrder S O C k) (topThread k) (value (priorWidths W) k) ∧
           Nonempty (BoundedOuterPrefix height W k) := by
     let pt : Points height := ⟨k,Turing.SetTheory.Rank.ordinal_subset_level height _ hk⟩
-    let i := ((class_ordinal_iff (P := U) pt).mpr (height.ordinal.of_mem hk)).toOrdinal
+    let i := ((TransitiveClass.ordinal_iff (P := U) pt).mpr (height.ordinal.of_mem hk)).toOrdinal
     let len := i.succ
     obtain ⟨w,sw,dom,rows,h,graph,valid⟩ := rank_schedule_total height elem orbit seq closed seed nat seedRegular seedShort len
     have widthRead (t : Points height) (ht : t ∈ len.val) :

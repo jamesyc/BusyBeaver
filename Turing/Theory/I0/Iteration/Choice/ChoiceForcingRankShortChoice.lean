@@ -4,8 +4,13 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularTail
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -13,7 +18,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipEndEmbedding
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -77,13 +82,13 @@ theorem zf_of_membership_equiv {M : Type} [SetStructure M] [Nonempty M] (e : V �
   intro σ hσ
   have known := Theory.models V 𝗭𝗙 hσ
   let args : Fin 0 → V := ![]
-  let φ := MembershipFormula.lower σ id Empty.elim
+  let φ := Turing.FirstOrder.MembershipFragment.lower σ id Empty.elim
   have left : φ.eval (· ∈ ·) args ↔ σ.Evalb args := by
     simpa only [φ,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval σ id Empty.elim args
+      Turing.FirstOrder.MembershipFragment.lower_eval σ id Empty.elim args
   have right : φ.eval (· ∈ ·) (e ∘ args) ↔ σ.Evalb (e ∘ args) := by
     simpa only [φ,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval σ id Empty.elim (e ∘ args)
+      Turing.FirstOrder.MembershipFragment.lower_eval σ id Empty.elim (e ∘ args)
   have moved := right.mp ((Turing.FirstOrder.MembershipFragment.Formula.eval_equiv e (· ∈ ·) (· ∈ ·) edges φ args).mp
     (left.mpr ((models_iff).mp known)))
   have same : e ∘ args = (![] : Fin 0 → M) := Subsingleton.elim _ _
@@ -140,9 +145,9 @@ theorem early_generic_carrier_choice (height : Ordinal V) [Nonempty (Points heig
     change IsOrdinal (E (check laws.2.1 H laws.1 one κ.val)).val
     rw [checks]
     exact c.map_ordinal _ (inc.map_ordinal _ κ.ordinal)
-  let α := ((class_ordinal_iff (P := U) a).mpr rawOrd).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (P := U) a).mpr rawOrd).toOrdinal
   have small : ℘ (cumulativeLevel δ.val) ∈ cumulativeLevel h.val :=
-    RankGround.power_small h hClosed ⟨_,RankStatement.level_in_level h (Ordinal.lt_def.mp dh)⟩
+    RankGround.power_small h hClosed ⟨_,Turing.SetTheory.Rank.level_in_level h (Ordinal.lt_def.mp dh)⟩
   have choice : HistoryChoice a := (history_choice_equiv E edges _).mp dc
   have lifted := rank_history_choice_on h hClosed α ⟨_,small⟩ choice
   change HistoryChoiceOn (E (check laws.2.1 H laws.1 one κ.val)).val (℘ (cumulativeLevel δ.val)) at lifted
@@ -168,7 +173,7 @@ theorem rank_regular_length_iff (height : Ordinal V) [Nonempty (Points height)]
     let f : Points height := ⟨g,RankGround.subset_small height box.property (eq.symm ▸ subset_prod_of_mem_function gf)⟩
     have ff := (class_function_iff (P := U) f α θ).mpr gf
     obtain ⟨b,hb,bound⟩ := regular α ha f ff
-    have values := (class_subset_iff (P := U) (range f) b).mp bound
+    have values := (TransitiveClass.subset_iff (P := U) (range f) b).mp bound
     have rEq : (range f).val = range g := class_range_val (P := U) f
     exact ⟨b.val,hb,rEq ▸ values⟩
   · intro regular a ha g gf
@@ -176,7 +181,7 @@ theorem rank_regular_length_iff (height : Ordinal V) [Nonempty (Points height)]
     obtain ⟨b,hb,bound⟩ := regular a.val ha g.val ff
     let β : Points height := ⟨b,tr.transitive _ θ.property _ hb⟩
     have rEq : (range g).val = range g.val := class_range_val (P := U) g
-    exact ⟨β,hb,(class_subset_iff (P := U) (range g) β).mpr (rEq.symm ▸ bound)⟩
+    exact ⟨β,hb,(TransitiveClass.subset_iff (P := U) (range g) β).mpr (rEq.symm ▸ bound)⟩
 
 theorem early_generic_width_regular (height : Ordinal V) [Nonempty (Points height)]
     [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Q o one : Points height}

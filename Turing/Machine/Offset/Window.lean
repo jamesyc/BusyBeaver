@@ -52,10 +52,6 @@ def Window.stepFast (table : Table) (window : Window) : Option Window :=
     w.stepFast table = w.step table := by
   simp only [Window.stepFast, Window.step, funext (fun q => funext (rowFast_eq table q))]
 
-def Window.run (table : Table) : Nat → Window → Option Window
-  | 0, window => some window
-  | n + 1, window => (window.step table).bind (Window.run table n)
-
 theorem Window.step_extend {table : Table} {a b : Window}
     (result : a.step table = some b) (left right : Nat) :
     Turing.Machine.Offset.step table (a.extend left right) = some (b.extend left right) := by
@@ -78,18 +74,9 @@ theorem Window.step_extend {table : Table} {a b : Window}
         simp [Window.extend, Turing.Machine.Offset.step, h, move, direction]
 
 theorem Window.run_extend {table : Table} {a b : Window} {n : Nat}
-    (result : a.run table n = some b) (left right : Nat) :
-    Turing.Machine.Offset.run table n (a.extend left right) = some (b.extend left right) := by
-  induction n generalizing a with
-  | zero =>
-    simp [Window.run] at result
-    subst b
-    rfl
-  | succ n ih =>
-    cases h : a.step table with
-    | none => simp [Window.run, h] at result
-    | some next =>
-      rw [Turing.Machine.Offset.run, Window.step_extend h]
-      exact ih (by simpa [Window.run, h] using result)
+    (result : Turing.PartialRun.advance (Window.step table) a n = some b) (left right : Nat) :
+    Turing.PartialRun.advance (Turing.Machine.Offset.step table) (a.extend left right) n = some (b.extend left right) := by
+  exact Turing.PartialRun.advance_preserves (fun window => window.extend left right)
+    (fun moved => Window.step_extend moved left right) result
 
 end Turing.Machine.Offset

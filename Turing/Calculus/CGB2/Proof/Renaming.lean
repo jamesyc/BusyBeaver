@@ -4,9 +4,10 @@ public import Turing.Calculus.SevenHead.Generic.RestrictedImplication
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 
-structure SwProofRules {A : Type} [L_arith.Structure A] (P : A → Prop) : Prop where
+structure SwProofRules {A : Type*} [L_arith.Structure A] (P : A → Prop) : Prop where
   zero : P (zeroA A)
   a16 : ∀ a d h, P (cAxA16SwA A a d h)
   a5 : ∀ a d h, P (cAxA5'SwA A a d h)
@@ -16,7 +17,7 @@ structure SwProofRules {A : Type} [L_arith.Structure A] (P : A → Prop) : Prop 
   mp : ∀ {a b}, P (cISwA A a b) → P a → P b
   gen : ∀ x {p}, P p → P (cQSwA A x p)
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {P : A → Prop}
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA) {P : A → Prop}
 include hPA
 
 /-- The order restriction in AX is eliminated propositionally before swapping
@@ -32,9 +33,10 @@ theorem SwProofRules.a7_all (rules : SwProofRules P) (a d h u : A) :
     boundRight := fun a below => pa_le_trans hPA below (pa_right_le_cISw hPA a _) }
   exact (Turing.Calculus.SevenHead.RestrictedImplication.rho8All implication d h a u).down
 
-theorem cProof_eliminate_sw (defined : Definable1 A P) (rules : SwProofRules P)
+theorem cProof_eliminate_sw (defined : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0))) (rules : SwProofRules P)
     {p : A} (proof : CProofA A p) : P (swA A hPA p) := by
-  apply cProof_eliminate hPA (defined.comp_fun (pa_definableFun1_swA hPA)) (p := p) _ proof
+  apply cProof_eliminate hPA (P := fun x => P (swA A hPA x))
+    (defined.comp (f := fun xs => swA A hPA (xs 0)) (pa_definableFun1_swA hPA)) _ proof
   exact {
     zero := by simpa only [pa_swA_zero hPA] using rules.zero
     a16 := fun a d h => by simpa only [pa_swA_cAxA16A hPA] using rules.a16 (swA A hPA a) (swA A hPA d) (swA A hPA h)

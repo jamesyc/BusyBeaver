@@ -27,9 +27,9 @@ open Turing.Machine.Packed
 the literal machine. -/
 theorem verifiedComputationalComponents :
     Machine.machine.workingStates = 279 ∧
-    run Machine.machine 72604 blank = some Machine.boot ∧
-    (HaltsFrom Machine.prequotientMachine blank ↔ HaltsFrom Machine.machine blank) ∧
-    (HaltsFrom Machine.machine blank ↔ Turing.Calculus.CGB2.BeforeAX.Inconsistent Source.extraAxioms) :=
+    Turing.PartialRun.advance (Turing.Machine.Packed.step Machine.machine) blank 72604 = some Machine.boot ∧
+    (Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.prequotientMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ∧
+    (Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank ↔ Turing.Calculus.CGB2.BeforeAX.Inconsistent Source.extraAxioms) :=
   ⟨Machine.working_states, Machine.blank_to_boot,
     Machine.blank_quotient_halting_iff, Search.blank_halting_iff_inconsistent⟩
 
@@ -37,7 +37,7 @@ theorem verifiedComputationalComponents :
 nonhalting. Existence of such a model is an explicit hypothesis. -/
 theorem machine_nonhalting_of_model {V : Type u} [Nonempty V]
     {mem : V → V → Prop} (model : Interpretation.Model mem) :
-    ¬HaltsFrom Machine.machine blank :=
+    ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank :=
   Search.blank_nonhalting_iff_consistent.mpr (Interpretation.consistent_of_model model)
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory in
@@ -47,7 +47,7 @@ the graph sentence remain explicit premises. -/
 theorem machine_nonhalting_of_ZF_with_graph {V : Type} [SetStructure V] [Nonempty V]
     [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (graph : Turing.SetTheory.Graph.GraphSentenceMeaning (fun x y : V => x ∈ y)) :
-    ¬HaltsFrom Machine.machine blank :=
+    ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank :=
   machine_nonhalting_of_model (Interpretation.model_of_ZF_with_graph graph)
 
 end Berkeley_279

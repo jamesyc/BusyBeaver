@@ -5,7 +5,12 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullClass
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -54,11 +59,11 @@ theorem Witness.fixed_point_has_fixed_chart_address {height κ W X U graph histo
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) (x : ConstructiblePoint X)
     (fixed : FixedByIteration X history x.val) :
     letI := class_zf X
-    ∃ a i c : ConstructiblePoint X, c ∈ carrierPoint X ∧ CommonFixedOrdinal X history a.val ∧
-      CommonFixedOrdinal X history i.val ∧ CanonicalStageRead (carrierPoint X) a c i x := by
+    ∃ a i c : ConstructiblePoint X, c ∈ basePoint X ∧ CommonFixedOrdinal X history a.val ∧
+      CommonFixedOrdinal X history i.val ∧ CanonicalStageRead (basePoint X) a c i x := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let Candidate (a : Point) := ∃ i, chartAddress C x a i
   have defCandidate : ℒₛₑₜ-predicate[Point] Candidate := by
     letI := (chartAddress_defines (V := Point)).to_definable
@@ -87,7 +92,7 @@ theorem Witness.fixed_point_has_fixed_chart_address {height κ W X U graph histo
     rw [state.classMap_carrier, atX] at moved
     obtain ⟨left,right⟩ := leastChartAddress_unique moved least
     exact ⟨by simpa only [left] using state.classMap_at α.val, by simpa only [right] using state.classMap_at ι.val⟩
-  exact ⟨α.val,ι.val,c',hc', ⟨(class_ordinal_iff α.val).mp α.ordinal, fun n hn => (fixedBoth n hn).1⟩,
-    ⟨(class_ordinal_iff ι.val).mp ι.ordinal, fun n hn => (fixedBoth n hn).2⟩, atAddress⟩
+  exact ⟨α.val,ι.val,c',hc', ⟨(TransitiveClass.ordinal_iff α.val).mp α.ordinal, fun n hn => (fixedBoth n hn).1⟩,
+    ⟨(TransitiveClass.ordinal_iff ι.val).mp ι.ordinal, fun n hn => (fixedBoth n hn).2⟩, atAddress⟩
 
 end Turing.Theory.I0.Iteration

@@ -1082,7 +1082,7 @@ theorem haltsFrom_iff_halts_live {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW
     (checked : ∀ pc, (hw.decoderChecks M f sitePath).checkLiveSite prog live pc = true)
     (s : State (Fin R) (Fin P)) (hstart : live s.pc = true) (n : Nat) :
     M.HaltsFrom (hw.frameZConfig sitePath base ρ s.pc s.regs n).toConfig ↔
-      Turing.RegisterMachine.Halts prog s := by
+      Turing.PartialRun.Halts (Turing.RegisterMachine.step prog) s := by
   have frame : hw.Rep sitePath base ρ s
       (hw.frameZConfig sitePath base ρ s.pc s.regs n).toConfig := ⟨n, rfl⟩
   have simulation := (hw.decoderChecks M f sitePath).segmentSimulation prog live checked

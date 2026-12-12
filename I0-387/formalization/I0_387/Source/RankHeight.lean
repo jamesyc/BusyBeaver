@@ -2,6 +2,7 @@ module
 public import Turing.SetTheory.Rank.OrdinalCases
 public import I0_387.Source.RankGraph
 public import Turing.SetTheory.Rank.FoundationEmbedding
+public import Turing.SetTheory.Coding.FormulaArguments
 
 @[expose] public section
 
@@ -11,6 +12,7 @@ namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank Turing.SetTheory.Classes
+open Turing.SetTheory.Coding.FormulaWords (StagePoint)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

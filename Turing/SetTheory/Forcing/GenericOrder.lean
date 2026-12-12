@@ -10,14 +10,14 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 def Dense (class_ : V → Prop) : Prop :=
   ∀ p, N.OrderCondition p → ∃ q, N.Refines q p ∧ class_ q
 
 def GroundUnary (class_ : V → Prop) : Prop :=
   ∃ formula : Expanded.Formula V, Expanded.Bound formula 1 ∧
-    ∀ env, Expanded.eval N.mem (fun _ _ => False) formula env ↔ class_ (env 0)
+    ∀ env, Expanded.eval N.mem (fun _ _ => False) id formula env ↔ class_ (env 0)
 
 structure GenericOrder (N : SetContextWithChoice M V) where
   filter : V → Prop
@@ -27,7 +27,7 @@ structure GenericOrder (N : SetContextWithChoice M V) where
   meets : ∀ pred, N.GroundUnary pred → N.Dense pred → ∃ p, filter p ∧ pred p
 
 def ReadClass (formula : Expanded.Formula V) (x : V) : Prop :=
-  Expanded.eval N.mem (fun _ _ => False) formula (fun _ => x)
+  Expanded.eval N.mem (fun _ _ => False) id formula (fun _ => x)
 
 noncomputable def meetNext (listing : Listing V) (n : Nat) (p : {p : V // N.OrderCondition p}) :
     {q : V // N.OrderCondition q} := by

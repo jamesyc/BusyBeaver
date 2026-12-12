@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 def Moved (x : V) : Prop :=
   ∃ y, N.square.rel (M.constant .J) x y ∧ x ≠ y
@@ -50,8 +50,8 @@ theorem critical_exists : ∃ point stage : N.Active, N.Critical point stage := 
       (Definable.boundedEx (S := N.square) (n := 3) (i := 0) (by decide) _
         (N.moved_def (n := 4) (i := 0) (by decide))))
   obtain ⟨candidates, spec⟩ := N.separate [] defi bound v
-  have sub : N.Subset candidates bound := fun z hz => ((spec z).mp hz).1
-  have inhabited : N.NonemptySet candidates :=
+  have sub : Turing.SetTheory.Membership.Subset N.mem candidates bound := fun z hz => ((spec z).mp hz).1
+  have inhabited : Turing.SetTheory.Membership.NonemptySet N.mem candidates :=
     ⟨a, (spec a).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl), v, ranked, x, contains, y, edge, moved⟩⟩
   obtain ⟨least, hit, minimal⟩ := boundOrd.ordered.least candidates sub inhabited
   obtain ⟨boundHit, found, leastRank, z, belongs, movesZ⟩ := (spec least).mp hit
@@ -62,7 +62,7 @@ theorem critical_exists : ∃ point stage : N.Active, N.Critical point stage := 
     have bad := (spec b).mpr ⟨beforeBound, before, beforeRank, w, hw, changes⟩
     rcases minimal b bad with same | after
     · exact boundOrd.ordered.irrefl least boundHit (same.symm ▸ previous)
-    · exact SquareContext.WellOrderOn.asymm N.toSquareContext boundOrd.ordered beforeBound boundHit previous after
+    · exact Turing.SetTheory.Membership.WellOrderOn.asymm boundOrd.ordered beforeBound boundHit previous after
   have activeA := active_subset N.laws activeV (N.rank_contains_ordinal ranked)
   have activeB : N.square.activePoint b := by
     rcases (N.mem_succ a b).mp beforeBound with pre | same
@@ -73,7 +73,7 @@ theorem critical_exists : ∃ point stage : N.Active, N.Critical point stage := 
   have fixed (w : N.Active) (hw : N.localMem w stage) : N.embedding w = w :=
     Classical.byContradiction fun h => earlierFixed w.val hw ((N.moved_iff w).mpr h)
   have bOrd := (N.preserves_ordinal point).mp beforeRank.1
-  have bigger : N.Subset b (N.embedding point).val := by
+  have bigger : Turing.SetTheory.Membership.Subset N.mem b (N.embedding point).val := by
     intro w hw
     let p : N.Active := ⟨w, active_transitive N.laws activeB hw⟩
     have pFix := fixed p (N.rank_contains_ordinal beforeRank w hw)

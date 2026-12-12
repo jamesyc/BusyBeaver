@@ -4,12 +4,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.OuterPrefixReflection
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.SetTheory.Forcing.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy RankGround Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice InverseReflection
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy RankGround Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice InverseReflection
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -22,9 +30,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
-    let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
-    let K : A := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+    let K : A := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     ∀ [Nonempty (Points h)] [(Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙],
       (∃ θ : Ordinal (Points h), ¬HistoryChoice θ.val) →
       ∃ seed : Ordinal (Points h), (ω : Points h) ⊆ seed.val ∧ Ordinal.ω < seed ∧
@@ -47,22 +55,22 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.actual_master_of_rank_failure
               ∀ G : GroundGeneric P (Refines R), G.holds p → ∀ q, G.holds q → G.holds (w.classMap q) := by
   letI := class_zf X
   let A := ConstructiblePoint X
-  let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+  let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   dsimp only
   intro _ _ fails
   have hclosed : Turing.SetTheory.Rank.SuccClosed h := by
     intro i ih
     change (SetTheory.succ i.val).val ∈ height
     rw [TransitiveClass.succ_val]
-    exact closed ((class_ordinal_iff i.val).mp i.ordinal).toOrdinal ih
+    exact closed ((TransitiveClass.ordinal_iff i.val).mp i.ordinal).toOrdinal ih
   obtain ⟨seq,_,orbit⟩ := class_orbit_of_trace w trace
   have elem : Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) w.classMap := w.classMap_elementary
   have hω : (ω : A) ∈ h.val := by
     have small := omega_below_critical elem orbit.criticalOrdinal.toOrdinal orbit.rises orbit.fixed
     exact h.ordinal.toIsTransitive.transitive _ orbit.below _ small
   have ambientNat : (ω : V) ⊆ cumulativeLevel height := by
-    have small : (ω : V) ∈ height := class_omega_val (X := X) ▸ (show (ω : A).val ∈ height from hω)
+    have small : (ω : V) ∈ height := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show (ω : A).val ∈ height from hω)
     exact subset_trans (w.heightOrdinal.toIsTransitive.transitive _ small) (Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal)
   have oldDC : Turing.SetTheory.Choice.PointedDC A :=
     rank_constructible_pointed w.heightOrdinal.toOrdinal closed ambientNat w.carrier dc

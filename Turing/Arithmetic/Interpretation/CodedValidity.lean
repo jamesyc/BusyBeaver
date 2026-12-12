@@ -16,42 +16,6 @@ variable {Source Target : Language} [Source.Encodable] [Source.LORDefinable]
 variable [Target.Encodable] [Target.LORDefinable]
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private noncomputable def translateDef (Source : Language) [Source.Encodable] [Source.LORDefinable]
-    (blueprint : UformulaRec1.Blueprint) : 𝚺ᴬ₁.Semisentence 4 :=
-  .mkSigma “y e n p. ∃ q, !pairDef q n e ∧ !(blueprint.result Source) y q p”
-
-private lemma translate_defined {blueprint : UformulaRec1.Blueprint}
-    (kernel : UformulaRec1.Construction V blueprint) :
-    𝚺ᴬ₁-Function₃ (translate Source kernel) via translateDef Source blueprint := .mk fun v => by
-  simp [translateDef, translate, (kernel.result_defined (L := Source)).iff]
-
-private noncomputable def termGraphDef (Source : Language) [Source.Encodable] [Source.LORDefinable]
-    (blueprint : Language.TermRec.Blueprint 2) : 𝚺ᴬ₁.Semisentence 4 :=
-  (blueprint.result Source).rew (Rew.subst ![#0, #3, #2, #1])
-
-private theorem termGraph_defined {blueprint : Language.TermRec.Blueprint 2}
-    (kernel : Language.TermRec.Construction V blueprint) :
-    𝚺ᴬ₁-Function₃ (termGraph Source kernel) via termGraphDef Source blueprint := .mk fun v => by
-  have h := (kernel.result_defined (L := Source)).iff (v := ![v 0, v 3, v 2, v 1])
-  have tail : (fun i : Fin 2 => (![v 0, v 3, v 2, v 1] : Fin 4 → V) i.succ.succ) = ![v 2, v 1] := by
-    funext i
-    match i with
-    | 0 => rfl
-    | 1 => rfl
-  simp only [termGraphDef, Bounding.HierarchySymbol.Semiformula.val_rew, Semiformula.eval_rew,
-    Function.comp_def]
-  simpa [termGraph, tail, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using h
-
-private theorem equality_valid (equality : Semisentence Target 3) {ε n a b : V}
-    (marker : IsSemiterm Target n ε) (ha : IsSemiterm Target n a) (hb : IsSemiterm Target n b) :
-    IsSemiformula Target n (eqAt equality ε a b) := by
-  have h : IsSemiformula Target 3 (tq equality : V) := by
-    rw [tq_eq]
-    simpa only [Nat.cast_ofNat] using (Sentence.quote_isSemiformula (V := V) equality)
-  exact h.subst (m := n) (by
-    rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]
-    simp [marker, ha, hb])
-
 /-- Term graphs are well-formed when the supplied function handler preserves scope on valid
 argument vectors and well-formed argument graphs. -/
 theorem termConstruction_valid (equality : Semisentence Target 3)

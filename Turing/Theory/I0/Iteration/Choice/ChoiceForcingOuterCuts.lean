@@ -1,17 +1,25 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingFixedStages
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterSchedule
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -103,7 +111,7 @@ theorem outer_columns_below_orbit (height : Ordinal V) {κ s : V} {j : V → V}
     rfl
   have tr := Turing.SetTheory.Rank.level_transitive big.1.toOrdinal
   have rawIn := (congrArg (fun z : V => z ∈ cumulativeLevel (znth s n)) eq).mp inside
-  have fields := Turing.SetTheory.Coding.ZFModel.pair_components_in tr (Turing.SetTheory.Coding.ZFModel.pair_components_in tr rawIn).1
+  have fields := Turing.SetTheory.Graphs.pair_components_in tr (Turing.SetTheory.Graphs.pair_components_in tr rawIn).1
   have iw : i ∈ domain W := (congrArg (fun D : V => i ∈ D) (domain_eq_of_mem_function fn)).mpr ih
   have cuts := stage_columns_at iw
   have rowEq := (atW i ih).trans eq

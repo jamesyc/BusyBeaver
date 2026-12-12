@@ -16,7 +16,7 @@ local instance : PAModel V := Turing.Arithmetic.NativePA.model
 
 /-- Internal Foundation refutations compile to a halting native proof word,
 provided each internal axiom has its actual native translation compiled. -/
-theorem refutation_words (E : ExtraAxioms (PAM V))
+theorem refutation_words (E : AxiomPrefix (PAM V))
     (reset : Reset E)
     (U : Theory ℒₛₑₜ) [U.Δ₁]
     (axioms : ∀ p ∈ U.Δ₁Class (V := V), ∀ m,

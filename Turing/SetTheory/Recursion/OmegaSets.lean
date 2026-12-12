@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace Definable
 
@@ -33,7 +33,7 @@ namespace SquareContext
 variable (N : SquareContext M V)
 
 theorem omega_unique {w z : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w) (hz : Turing.SetTheory.Arithmetic.Omega N.mem z) : w = z :=
-  N.subset_antisymm (hw.2 z hz.1) (hz.2 w hw.1)
+  Turing.SetTheory.Membership.Subset.antisymm N.operations.extensional (hw.2 z hz.1) (hz.2 w hw.1)
 
 theorem omega_zero {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) : N.mem N.empty w :=
   by
@@ -65,7 +65,7 @@ theorem omega_induction {w : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
       exact ⟨N.succ x, N.mem_succ x, (spec _).mpr ⟨closed x h.1, next x h.1 h.2⟩⟩⟩
   exact fun x hx => ((spec x).mp (hw.2 cut inductiveSet x hx)).2
 
-theorem omega_ordinal {w : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w) : N.Ordinal w := by
+theorem omega_ordinal {w : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w) : Turing.SetTheory.Membership.Ordinal N.mem w := by
   have definable := (Definable.ordinal (N := N) (n := 2) (i := 0) (by decide)).and
     (Definable.subset (N := N) (n := 2) (i := 0) (j := 1) (by decide) (by decide))
   have all := N.omega_induction hw [] definable w ⟨N.ordinal_empty, fun x hx => (N.empty_mem x hx).elim⟩

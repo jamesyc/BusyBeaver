@@ -5,12 +5,20 @@ public import Turing.Theory.I0.Iteration.Limit.StableDiagonalGraph
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy TransitiveClosure
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

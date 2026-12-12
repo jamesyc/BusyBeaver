@@ -58,11 +58,11 @@ theorem arithmeticTemplate_eval {n : Nat} (p : UncheckedSetFormula) (bound : Tur
 
 theorem markedTemplate_eval {n : Nat} (p : UncheckedSetFormula) (bound : Turing.Logic.Membership.Bound (p n) n)
     (env : Fin n → A) (marker : A) (default : C.Representative) :
-    letI := graphStructure (A := A)
+    letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
     (markedTemplate n p).Evalb (marker :> env) ↔ UncheckedSetFormula.holds C.mem p n
       (naturalLevels C D env default) (C.asPoint default) := by
-  letI := graphStructure (A := A)
-  rw [markedTemplate,graphFormula_eval,Semiformula.eval_bShift]
+  letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
+  rw [markedTemplate,Turing.FirstOrder.Relationalization.graphFormula_eval,Semiformula.eval_bShift]
   exact arithmeticTemplate_eval C D p bound env default
 
 end Turing.Calibration

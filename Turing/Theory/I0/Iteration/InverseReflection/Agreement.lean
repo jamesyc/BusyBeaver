@@ -1,18 +1,26 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.InverseReflection.LocalRoot
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (elementary_preserves_kpair)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.SetElementarity (elementary_preserves_kpair)
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Agreement on one sequence implies agreement on every internally

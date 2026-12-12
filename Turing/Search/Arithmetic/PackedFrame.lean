@@ -1,5 +1,7 @@
 module
-public import Turing.Search.Arithmetic.FrameNormalForm
+public import Turing.Search.Compiler.Paths
+public import Turing.Store.FiniteList
+public import Turing.Search.Arithmetic.StoreCode
 public import Turing.RegisterMachine.Tape.Words
 
 open Turing.Encoding.Bits
@@ -17,9 +19,6 @@ open Turing.ArithmeticMachine
 open Turing.ArithmeticMachine.Reference (registers cell)
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-theorem trimPC_idem (path : List Bool) : trimPC (trimPC path) = trimPC path :=
-  List.rdropWhile_idempotent (!·) path
 
 private theorem pushBit_definable (bit : Bool) : 𝚺ᴬ₁-Function₁ (pushBit (M := M) bit) :=
   (show 𝚺ᴬ₁-Function₁ (pushBit (M := M) bit) via pushBitDef bit from
@@ -58,7 +57,7 @@ private theorem registerList_definable₁ (fields : List (M → M))
     exact Bounding.HierarchySymbol.DefinableFunction₁.comp (F := pushBit false) repeated
 
 private theorem frameRegister_definable₁ (stem : List M) :
-    𝚺ᴬ₁-Function₁ (fun code => registers (stem ++ (Store.ofCode (count := count) code).file) 0) := by
+    𝚺ᴬ₁-Function₁ (fun code => registers (stem ++ (Store.ofCode (count := count) code).toList) 0) := by
   let fields := stem.map (fun value => fun _ : M => value) ++
     (List.ofFn (fun r : (Fin count) => fun code : M => Store.ofCode code r)).reverse
   have every (f : M → M) (entry : f ∈ fields) : 𝚺ᴬ₁-Function₁ f := by
@@ -70,12 +69,12 @@ private theorem frameRegister_definable₁ (stem : List M) :
   have graph := registerList_definable₁ fields every
   have identity : List.map (fun x : M => x) stem = stem := List.map_id stem
   simpa only [fields,List.map_append,List.map_map,List.map_reverse,List.map_ofFn,
-    Function.comp_def,identity,Store.file] using graph
+    Function.comp_def,identity,Store.toList] using graph
 
 theorem packedFrame_definable₂ (root : Nat) (stem : List M) (path : List Bool) :
     𝚺ᴬ₁-Function₂ (fun gap code => cell root 1
-      (packWord (trimPC path) (repeatBit false gap (registers (stem ++ (Store.ofCode (count := count) code).file) 0)))) := by
-  let buffer := fun code => registers (stem ++ (Store.ofCode (count := count) code).file) 0
+      (packWord (trimPC path) (repeatBit false gap (registers (stem ++ (Store.ofCode (count := count) code).toList) 0)))) := by
+  let buffer := fun code => registers (stem ++ (Store.ofCode (count := count) code).toList) 0
   letI : 𝚺ᴬ₁-Function₁ buffer := frameRegister_definable₁ (count := count) stem
   have takeStore : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => v 1) := by definability
   have load : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => buffer (v 1)) :=

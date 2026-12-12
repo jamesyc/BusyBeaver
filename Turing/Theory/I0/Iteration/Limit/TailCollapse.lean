@@ -4,14 +4,22 @@ public import Turing.Theory.I0.Iteration.Limit.FirstLimitModel
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.OmegaInterpretation (add add_succ succ_add zero_add add_mem_omega)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

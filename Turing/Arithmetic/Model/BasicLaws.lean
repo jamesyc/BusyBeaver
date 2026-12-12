@@ -3,13 +3,15 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
-public import Turing.Arithmetic.Model.Parameters
+public import Turing.FirstOrder.FiniteParameters
+public import Turing.Arithmetic.Model.Semantics
 
 /-! The elementary arithmetic equations, without an induction principle. -/
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ParameterVector
 
 /-- Axiom `∀ x, S x ≠ 0`. -/

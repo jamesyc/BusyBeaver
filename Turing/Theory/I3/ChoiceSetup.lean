@@ -43,7 +43,7 @@ theorem choiceSetup_of_countable_model {V : Type} {E : V → V → Prop}
   obtain ⟨w, height, stage, j, omega, rank, limit, mapping, ⟨x, y, _, _, edge, different⟩,
     elementary⟩ := model.has_i3 (fun _ => v)
   let ctx := axioms.contextWithChoice inhabited
-  have realRank := ctx.rank_from_internal (axioms.ordinary.foundation (fun _ => ctx.empty)) rank
+  have realRank := ctx.rank_from_internal (axioms.ordinary.zf.foundation (fun _ => ctx.empty)) rank
   exact ⟨G, ⟨⟨inhabited, axioms, minimum, w, height, stage, j, x, y, omega,
     realRank, limit, mapping, elementary, edge, different⟩⟩⟩
 

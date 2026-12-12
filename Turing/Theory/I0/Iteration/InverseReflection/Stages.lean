@@ -6,13 +6,23 @@ public import Turing.Theory.I0.Iteration.Theta
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure InverseReflection
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs InverseReflection
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair CodedElementary)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -36,7 +46,7 @@ theorem Witness.internal_stage_restriction {height κ W X U seed : V} (w : Witne
     (fixed : w.classMap d = d) (contains : X ⊆ d.val)
     (available : ∃ T g, RelativeConstructible X g ∧ Restricts X U d.val T g) :
     ∃ h ∈ d ^ d, CodedElementary d h ∧ (∀ x ∈ d, value h x = w.classMap x) ∧
-      (h ↾ (⋃ˢ (carrierPoint X))).val = seed := by
+      (h ↾ (⋃ˢ (basePoint X))).val = seed := by
   let Point := ConstructiblePoint X
   obtain ⟨T,g,known,restriction⟩ := available
   let h : Point := ⟨g,known⟩

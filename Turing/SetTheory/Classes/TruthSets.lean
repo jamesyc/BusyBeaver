@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SquareContext
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 theorem first_before {a i t x y : V} (valid : Internal.ValidRow N.mem a i t x y)
     (recursive : Turing.SetTheory.Arithmetic.Numeral N.mem 2 t ∨ Turing.SetTheory.Arithmetic.Numeral N.mem 3 t) : N.mem x i := by
@@ -63,10 +63,10 @@ assignments, which is also available in the active domain. -/
 theorem truthSet_exists {w arity count rows : V} (hw : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (code : Internal.SyntaxCode N.mem w arity count rows) (stage : V) :
     ∃ space sat, (∀ env, N.mem env space ↔ Internal.FunctionInto N.mem env arity stage) ∧
-      N.Subset sat (N.PairBound count space) ∧ Internal.TruthSet N.mem arity count rows stage sat := by
+      Turing.SetTheory.Membership.Subset N.mem sat (N.PairBound count space) ∧ Internal.TruthSet N.mem arity count rows stage sat := by
   obtain ⟨space, context⟩ := N.assignment_space arity stage
   let data : TruthInput V := ⟨space,rows,arity,stage⟩
-  have countOrdinal := (N.omega_ordinal hw).of_mem N code.2.1
+  have countOrdinal := (N.omega_ordinal hw).of_mem code.2.1
   obtain ⟨family, computed⟩ := (N.truthRecursor data countOrdinal).solution_exists
   let bound := N.PairBound count space
   have hSpec (i env : V) (h : N.FamilyTruth family i env) : N.mem i count ∧ N.mem env space := by
@@ -118,7 +118,7 @@ theorem truth_value_unique {w a c r stage left right : V} (omega : Turing.SetThe
     (first : Internal.TruthSet N.mem a c r stage left) (second : Internal.TruthSet N.mem a c r stage right) :
     ∀ i, N.mem i c → ∀ env, Internal.FunctionInto N.mem env a stage →
       (Turing.SetTheory.Arithmetic.At N.mem left i env ↔ Turing.SetTheory.Arithmetic.At N.mem right i env) := by
-  have ord := (N.omega_ordinal omega).of_mem N code.2.1
+  have ord := (N.omega_ordinal omega).of_mem code.2.1
   have typed := Definable.functionInto (N := N) (n := 7) (i := 0) (j := 3) (k := 4)
     (by decide) (by decide) (by decide)
   have yes := Definable.graphValue (N := N) (n := 7) (i := 5) (j := 1) (k := 0)

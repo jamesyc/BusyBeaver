@@ -1,6 +1,7 @@
 module
 public import I3_276.Machine.ArithmeticRows
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 public import Turing.Machine.Step
 @[expose] public section
 
@@ -15,7 +16,7 @@ open Turing.Machine.Packed
 /-- At some time the head sees the indicated low-order word, with arbitrary
 higher tape bits. The first bit read has weight one. -/
 def ReachesWord (q width word : Nat) : Prop :=
-  ∃ n l tail, run machine n blank = some ⟨q, l, width * tail + word⟩
+  ∃ n l tail, Turing.PartialRun.advance (Turing.Machine.Packed.step machine) blank n = some ⟨q, l, width * tail + word⟩
 
 private def UniqueEdge (q bit dst : Nat) : Prop :=
   ∀ (s : Fin 276) (b : Fin 2), machine.table.lookup (2 * s.val + b.val) / 4 = dst →
@@ -32,14 +33,14 @@ private theorem incoming :
   all_goals decide +kernel
 
 private theorem last_step {n : Nat} {a d : Configuration}
-    (h : run machine (n+1) a = some d) :
-    ∃ c, run machine n a = some c ∧ step machine c = some d := by
-  rw [run_add] at h
-  cases hrs : run machine n a with
+    (h : Turing.PartialRun.advance (Turing.Machine.Packed.step machine) a (n+1) = some d) :
+    ∃ c, Turing.PartialRun.advance (Turing.Machine.Packed.step machine) a n = some c ∧ step machine c = some d := by
+  rw [Turing.PartialRun.advance_append] at h
+  cases hrs : Turing.PartialRun.advance (Turing.Machine.Packed.step machine) a n with
   | none => simp [hrs] at h
   | some c =>
     refine ⟨c, rfl, ?_⟩
-    cases hs : step machine c <;> simpa [hrs, run, hs] using h
+    cases hs : step machine c <;> simpa [hrs, Turing.PartialRun.advance, hs] using h
 
 private theorem inspect_right {s t : Configuration} (success : step machine s = some t) :
     ∃ _valid : s.state < 276,
@@ -65,7 +66,7 @@ private theorem rewind {q bit dst width word : Nat} (nz : dst ≠ 0)
   cases n with
   | zero =>
     have e := congrArg (Option.map Configuration.state) reach
-    simp [run, blank] at e
+    simp [Turing.PartialRun.advance, blank] at e
     omega
   | succ n =>
     obtain ⟨s, prefixRun, success⟩ := last_step reach
@@ -82,7 +83,7 @@ private theorem rewind {q bit dst width word : Nat} (nz : dst ≠ 0)
       rw [Nat.mul_assoc]
       omega
 
-private theorem state_bound {n : Nat} {d : Configuration} (h : run machine n blank = some d) :
+private theorem state_bound {n : Nat} {d : Configuration} (h : Turing.PartialRun.advance (Turing.Machine.Packed.step machine) blank n = some d) :
     d.state ≤ 276 := by
   cases n with
   | zero =>
@@ -114,14 +115,14 @@ private theorem advance {q bit dst width word : Nat} (valid : q < 276) (hb : bit
       2 * l + (4 * dst + 2 * bit + 1) / 2 % 2, r / 2⟩ : Configuration) = _
     rw [arithmetic.2]
     congr 2 <;> omega
-  refine ⟨n+1, 2*l+bit, tail, join_run reach ?_⟩
-  change (match step machine ⟨q,l,r⟩ with | some c => some c | none => none) = _
-  rw [tick]
+  refine ⟨n+1, 2*l+bit, tail, Turing.PartialRun.advance_join reach ?_⟩
+  simpa only [Turing.PartialRun.advance_succ, Turing.PartialRun.advance_zero,
+    Option.bind_some] using tick
 
 /-- Exact characterization of actual blank-tape halting as reaching the
 decoder at state 78 with physical read word 0000010, nearest cell first. -/
 theorem halts_iff_reaches_accept_word :
-    HaltsFrom machine blank ↔ ReachesWord 78 128 32 := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ↔ ReachesWord 78 128 32 := by
   obtain ⟨e1,e2,e3,e4,e5,e6,e7⟩ := incoming
   constructor
   · rintro ⟨n, c, hit, done⟩

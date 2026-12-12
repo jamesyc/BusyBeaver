@@ -4,7 +4,9 @@ public import Turing.Theory.I0.ReverseRank
 /-! Cumulative-rank traces for locating a moved ordinal in a coded rank map. -/
 @[expose] public section
 
-open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+open Turing.SetTheory.Rank (level_in_level cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 
 namespace Turing.Theory.I0
 
@@ -17,10 +19,6 @@ private def StageTrace (g h W : V) : Prop :=
   (∀ i ∈ h, ∃ a ∈ W, ⟨i,a⟩ₖ ∈ g) ∧
     (∀ i ∈ h, ∀ a ∈ W, ⟨i,a⟩ₖ ∈ g → ∀ z,
       z ∈ a ↔ ∃ k ∈ i, ∃ b ∈ W, ⟨k,b⟩ₖ ∈ g ∧ z ⊆ b)
-
-private theorem level_in_level (α : Ordinal V) {β : V} (below : β ∈ α.val) :
-    cumulativeLevel β ∈ cumulativeLevel α.val :=
-  (mem_cumulativeLevel α).mpr ⟨β, below, subset_refl _⟩
 
 private theorem trace_correct (γ : Ordinal V) {g W : V} (trace : StageTrace g γ.val W) :
     ∀ i ∈ γ.val, ∀ a ∈ W, ⟨i,a⟩ₖ ∈ g → a = cumulativeLevel i := by

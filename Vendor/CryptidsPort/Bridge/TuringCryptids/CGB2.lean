@@ -16,14 +16,15 @@ namespace TuringCryptids.CGB2
 
 open ConjectureMachines.Zf173
 open Turing.Calculus.CGB2 (CGB2Proof)
+open Turing.Encoding.Pairing
 
-private theorem tri_eq (n : Nat) : Turing.Calculus.CGB2.tri n = CGB2Calc.tri n := by
+private theorem tri_eq (n : Nat) : Cantor.triangle n = CGB2Calc.tri n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [Turing.Calculus.CGB2.tri_succ, CGB2Calc.tri_succ, ih]
+  | succ n ih => rw [Cantor.triangle_succ, CGB2Calc.tri_succ, ih]
 
-private theorem pair_eq (x y : Nat) : Turing.Calculus.CGB2.cPair x y = CGB2Calc.cPair x y := by
-  rw [Turing.Calculus.CGB2.cPair_as_tri, CGB2Calc.cPair, tri_eq]
+private theorem pair_eq (x y : Nat) : Cantor.pair x y = CGB2Calc.cPair x y := by
+  rw [Cantor.pair_as_triangle, CGB2Calc.cPair, tri_eq]
 
 private theorem cI_eq (a b : Nat) : Turing.Calculus.CGB2.cI a b = CGB2Calc.cI a b := by
   simp only [Turing.Calculus.CGB2.cI, CGB2Calc.cI, pair_eq]

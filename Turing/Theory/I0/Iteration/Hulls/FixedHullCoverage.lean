@@ -1,16 +1,24 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Hulls.HullLiftAgreement
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.RelativeHierarchy
 
@@ -29,12 +37,12 @@ private theorem hullMembership_defines : ℒₛₑₜ-relation₄[V] hullMembers
 
 private theorem hullMembership_iff {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (transitive : IsTransitive X) (b z y : ConstructiblePoint X) (ordinal : IsOrdinal b) :
-    hullMembership (carrierPoint X) b z y ↔ hullMembership X b.val z.val y.val := by
+    hullMembership (basePoint X) b z y ↔ hullMembership X b.val z.val y.val := by
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
-  let β := ((class_ordinal_iff b).mp ordinal).toOrdinal
+  let C := basePoint X
+  let β := ((TransitiveClass.ordinal_iff b).mp ordinal).toOrdinal
   have stage : (relativeConstructibleStage C b).val = relativeConstructibleStage X b.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) β
+    TransitiveClass.stage_val_at_ambient_ordinal C transitive (Turing.SetTheory.Classes.ordinal_in_class X) β
   have support : (insert z (insert C C) : Point).val = insert z.val (insert X X) := fixed_hull_support_val C z
   change y.val ∈ (definableHull (insert z (insert C C)) (relativeConstructibleStage C b)).val ↔
     y.val ∈ definableHull (insert z.val (insert X X)) (relativeConstructibleStage X b.val)
@@ -49,7 +57,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
     (x : ConstructiblePoint X) : FixedHullMember X history x.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨e, elementary, reads⟩ := w.hull_uncollapse closed clock pairs onto states
   let i : Point → Point := Subtype.val ∘ e
   have injective : Function.Injective i := fun _ _ h => e.injective (Subtype.ext h)
@@ -64,7 +72,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
     have same := injective (commutes.trans imageFixed)
     simpa only [same] using j.classMap_at a
   obtain ⟨a,p,aFixed,pFixed,member⟩ := (e x).property
-  have aConstructible := class_ordinal X aFixed.1.toOrdinal
+  have aConstructible := Turing.SetTheory.Classes.ordinal_in_class X aFixed.1.toOrdinal
   have aIn := w.fixed_hull_contains_parameters closed clock pairs onto states
     (p := a) ⟨aConstructible,aFixed.2⟩ a (mem_insert.mpr (.inl rfl))
   have pIn := w.fixed_hull_contains_parameters closed clock pairs onto states pFixed p (mem_insert.mpr (.inl rfl))
@@ -74,7 +82,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
   let param := e.symm pPoint
   have preA : i α = aPoint.val := congrArg Subtype.val (e.apply_symm_apply aPoint)
   have preP : i param = pPoint.val := congrArg Subtype.val (e.apply_symm_apply pPoint)
-  have ordA : IsOrdinal (i α) := preA.symm ▸ (class_ordinal_iff aPoint.val).mpr aFixed.1
+  have ordA : IsOrdinal (i α) := preA.symm ▸ (TransitiveClass.ordinal_iff aPoint.val).mpr aFixed.1
   have αOrd : IsOrdinal α := (SetTheoryMap.relation elementary IsOrdinal.defined ![α]).mpr ordA
   have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have target : hullMembership C (i α) (i param) (i x) := by
@@ -86,7 +94,7 @@ theorem Witness.fixed_hulls_cover {height κ W X U graph history square : V}
     apply (SetTheoryMap.relation elementary hullMembership_defines ![C,α,param,x]).mpr
     change hullMembership (i C) (i α) (i param) (i x)
     simpa only [fixedC] using target
-  exact ⟨α.val, param.val, ⟨(class_ordinal_iff α).mp αOrd, fixedPreimage α (by simpa only [preA] using aFixed.2)⟩,
+  exact ⟨α.val, param.val, ⟨(TransitiveClass.ordinal_iff α).mp αOrd, fixedPreimage α (by simpa only [preA] using aFixed.2)⟩,
     ⟨param.property, fixedPreimage param (by simpa only [preP] using pFixed.2)⟩,
     (hullMembership_iff transitive α param x αOrd).mp original⟩
 
@@ -100,16 +108,16 @@ theorem Witness.iteration_ordinals_eventually_fixed {height κ W X U graph histo
     (α : Ordinal V) : ∃ n ∈ (ω : V), ∀ m ∈ (ω : V), n ∈ m → MapAt X (kpair.π₁ (znth history m)) α.val α.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let x : Point := ⟨α.val, class_ordinal X α⟩
+  let x : Point := ⟨α.val, Turing.SetTheory.Classes.ordinal_in_class X α⟩
   obtain ⟨a, p, fa, fp, contained⟩ := w.fixed_hulls_cover closed clock pairs onto (fun n hn => (each n hn).1) x
-  let index : Point := ⟨a, class_ordinal X fa.1.toOrdinal⟩
+  let index : Point := ⟨a, Turing.SetTheory.Classes.ordinal_in_class X fa.1.toOrdinal⟩
   let support : Point := ⟨p, fp.1⟩
-  have ordinal : IsOrdinal index := (class_ordinal_iff index).mpr fa.1
+  have ordinal : IsOrdinal index := (TransitiveClass.ordinal_iff index).mpr fa.1
   have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have inHull := (hullMembership_iff transitive index support x ordinal).mpr contained
   obtain ⟨n, hn, fixed⟩ := w.fixed_hull_ordinals_stabilize closed start each index support fa.2 fp.2 x inHull
-    ((class_ordinal_iff x).mpr α.ordinal)
-  have omega := class_omega_val (X := X)
+    ((TransitiveClass.ordinal_iff x).mpr α.ordinal)
+  have omega := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)
   refine ⟨n.val, omega ▸ (show n.val ∈ (ω : Point).val from hn), fun m hm later => ?_⟩
   let t : Point := ⟨m, class_mem (ω : Point).property (omega.symm ▸ hm)⟩
   exact fixed t (show t.val ∈ (ω : Point).val from omega.symm ▸ hm) later

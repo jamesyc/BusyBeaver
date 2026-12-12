@@ -3,13 +3,21 @@ public import Turing.Theory.I0.Iteration.Limit.InnerLimitComparison
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -18,8 +26,8 @@ private noncomputable def traceFormula (X : V) : SetTheorySemiformula V 4 :=
 
 private theorem traceFormula_eval {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (s c t : ConstructiblePoint X) :
-    (traceFormula X).Eval ![X,s.val,c.val,t.val] id ↔ InnerHullTrace (carrierPoint X) s c t := by
-  let v := ![carrierPoint X,s,c,t]
+    (traceFormula X).Eval ![X,s.val,c.val,t.val] id ↔ InnerHullTrace (basePoint X) s c t := by
+  let v := ![basePoint X,s,c,t]
   have env : (fun i : Fin 4 => (v i).val) = ![X,s.val,c.val,t.val] := by
     funext i
     fin_cases i <;> rfl
@@ -60,7 +68,7 @@ theorem traceCorresponds_definable (X history seed : V) :
 
 theorem traceCorresponds_iff {X history : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (seed code : ConstructiblePoint X) (p : V) :
-    TraceCorresponds X history seed.val code.val p ↔ ∃ t : ConstructiblePoint X, InnerHullTrace (carrierPoint X) seed code t ∧
+    TraceCorresponds X history seed.val code.val p ↔ ∃ t : ConstructiblePoint X, InnerHullTrace (basePoint X) seed code t ∧
       ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth t.val n⟩ₖ : V) p := by
   constructor
   · rintro ⟨_,t,known,trace,reads⟩
@@ -92,7 +100,7 @@ theorem Witness.correspondence_unique {c p q : V} (one : TraceCorresponds X hist
 
 theorem Witness.correspondence_membership (a b : ConstructiblePoint X) :
     letI := class_zf X
-    InnerHullCompare (fun x y => x ∈ y) (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) a b ↔
+    InnerHullCompare (fun x y => x ∈ y) (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) a b ↔
       ∃ p q, TraceCorresponds X history graph a.val p ∧ TraceCorresponds X history graph b.val q ∧
         AmbientCompare (fun x y : V => x ∈ y) X history p q := by
   letI := class_zf X
@@ -120,7 +128,7 @@ theorem Witness.bound_trace_representatives {height κ W X U graph history squar
     (start : znth history 0 = (⟨U,graph⟩ₖ : V))
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧ Advances X (znth history n) (znth history (SetTheory.succ n)))
     (nodes : ∀ p ∈ A, AmbientLimitNode X history p) :
-    ∃ β : Ordinal V, ∀ p ∈ A, ∃ c ∈ Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage X β.val, TraceCorresponds X history graph c p := by
+    ∃ β : Ordinal V, ∀ p ∈ A, ∃ c ∈ Turing.SetTheory.Classes.relativeConstructibleStage X β.val, TraceCorresponds X history graph c p := by
   letI := class_zf X
   let seed : ConstructiblePoint X := ⟨graph,w.proper⟩
   let representsCode (p c : V) := TraceCorresponds X history graph c p
@@ -131,7 +139,7 @@ theorem Witness.bound_trace_representatives {height κ W X U graph history squar
     DefinableRel.comp (P := RelativeConstructible) (DefinableFunction.const X) (DefinableFunction.projection 0)
   let codes := sep pool (RelativeConstructible X) present
   have codeIn {c : V} : c ∈ codes ↔ c ∈ pool ∧ RelativeConstructible X c := mem_sep_iff
-  obtain ⟨β, bound⟩ := members_in_stage (X := X) (A := codes) (fun _ h => (codeIn.mp h).2)
+  obtain ⟨β, bound⟩ := class_set_stage (X := X) (A := codes) (fun _ h => (codeIn.mp h).2)
   refine ⟨β, fun p hp => ?_⟩
   obtain ⟨c,t,trace,tail⟩ := w.inner_trace_onto closed clock pairs onto start each (nodes p hp)
   have existsCode : ∃ c, representsCode p c := ⟨c.val,(traceCorresponds_iff seed c p).mpr ⟨t,trace,tail⟩⟩

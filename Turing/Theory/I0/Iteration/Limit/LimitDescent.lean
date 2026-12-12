@@ -3,13 +3,21 @@ public import Turing.Theory.I0.Iteration.Limit.FirstLimitIdentification
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ W X U graph history square : V}
@@ -96,18 +104,18 @@ theorem Witness.subset_from_coherent_pullbacks {n Y S : V} (hn : n ∈ (ω : V))
     (w.ambient_limit_wellFounded closed clock pairs onto each)
   obtain ⟨j,graph,elementary⟩ := w.first_limit_elementary closed clock pairs onto each hn
   let a : Point := ⟨F n,known n hn (subset_refl n)⟩
-  let C := carrierPoint X
+  let C := basePoint X
   have hit : LimitValueAt X history n (F n) (j a).val := (graph a _).mpr rfl
   have along := w.limit_value_along closed clock pairs onto each hn F defined known steps hit
   let subsetTest : Turing.FirstOrder.MembershipFragment.Formula 2 := (.imp (.mem 0 1) (.mem 0 2) : Turing.FirstOrder.MembershipFragment.Formula 3).universal
-  have source : subsetTest.eval (domainMemClass X) ![a,C] := by
+  have source : subsetTest.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) ![a,C] := by
     simp only [subsetTest,Turing.FirstOrder.MembershipFragment.Formula.eval_universal,Turing.FirstOrder.MembershipFragment.Formula.eval]
     exact fun z hz => subset z.val hz
   have mapSub := (elementary subsetTest ![a,C]).mp source
   simp only [subsetTest,Turing.FirstOrder.MembershipFragment.Formula.eval_universal,Turing.FirstOrder.MembershipFragment.Formula.eval] at mapSub
   have inside : (j a).val ⊆ Y := by
     rw [(graph C _).mp carrier]
-    exact (class_subset_iff (j a) (j C)).mp mapSub
+    exact (TransitiveClass.subset_iff (j a) (j C)).mp mapSub
   suffices (j a).val = S from this ▸ (j a).property
   apply mem_ext_iff.mpr
   intro y

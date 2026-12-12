@@ -2,11 +2,14 @@ module
 public import Turing.SetTheory.Coding.RelativizedWord
 public import Turing.SetTheory.Coding.SetSatisfaction
 
+/-! Correctness of relativization for internally finite formula words. -/
 @[expose] public section
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -102,4 +105,4 @@ theorem relativized_satisfaction {D M word translated i args longer : V}
   rw [Satisfies.iff_mem wf old, Satisfies.iff_mem newWf new]
   exact relativized_evaluation transitive contained named wf compiled old new i inside args tuple longer expanded
 
-end Turing.SetTheory.Coding.SetFormulaPrograms
+end Turing.SetTheory.Coding.FormulaWords

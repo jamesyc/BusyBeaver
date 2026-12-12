@@ -4,13 +4,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCutoffs
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -38,7 +42,7 @@ theorem inaccessible_witness_bound (δ : Ordinal V) (big : Iteration.Inaccessibl
     · exact no.2 ▸ δ.ordinal.toIsTransitive.transitive _ big.2.1 _ empty_mem_ω
   let f := functionGraphOver (cumulativeLevel a) F defF
   have fn : f ∈ δ.val ^ cumulativeLevel a := functionGraphOver_function _ _ _ _ fun x _ => ord x
-  obtain ⟨b,hb,all⟩ := RankGround.bound_on_small big (RankStatement.level_in_level δ ha) fn
+  obtain ⟨b,hb,all⟩ := RankGround.bound_on_small big (Turing.SetTheory.Rank.level_in_level δ ha) fn
   refine ⟨b,hb,fun x hx ⟨y,hy,hit⟩ => ?_⟩
   obtain ⟨t,ht,sub⟩ := (mem_cumulativeLevel δ).mp hy
   let t' := (δ.ordinal.of_mem ht).toOrdinal

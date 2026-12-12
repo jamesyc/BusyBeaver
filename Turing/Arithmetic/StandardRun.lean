@@ -86,18 +86,18 @@ theorem clock_nat (m : Machine format) (n : Nat) (c : Configuration) :
   exact runEq
 
 theorem totalRun_of_run (m : Machine format) {n : Nat} {start stop : Configuration}
-    (runTo : run m n start = some stop) : totalRun m n start = stop := by
+    (runTo : Turing.PartialRun.advance (Turing.Machine.Packed.step m) start n = some stop) : totalRun m n start = stop := by
   induction n generalizing start with
   | zero => exact Option.some.inj runTo
   | succ n ih =>
     cases first : Turing.Machine.Packed.step m start with
-    | none => simp [run,first] at runTo
+    | none => simp [Turing.PartialRun.advance,first] at runTo
     | some next =>
       simpa only [totalRun,totalStep,first,Option.getD_some] using
-        ih (by simpa only [run,first] using runTo)
+        ih (by simpa only [Turing.PartialRun.advance,first,Option.bind_some] using runTo)
 
 theorem halts_iff_totalRun (m : Machine format) (start : Configuration) :
-    HaltsFrom m start ↔ ∃ n, Turing.Machine.Packed.step m (totalRun m n start) = none := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step m) start ↔ ∃ n, Turing.Machine.Packed.step m (totalRun m n start) = none := by
   constructor
   · rintro ⟨n,finish,h,stop⟩
     exact ⟨n,(totalRun_of_run m h).symm ▸ stop⟩
@@ -109,16 +109,16 @@ theorem halts_iff_totalRun (m : Machine format) (start : Configuration) :
       | none => exact ⟨0,start,rfl,first⟩
       | some next =>
         obtain ⟨m,finish,running,stop⟩ := ih next (by simpa [totalRun,totalStep,first] using h)
-        exact ⟨m+1,finish,by simpa only [run,first] using running,stop⟩
+        exact ⟨m+1,finish,by simpa only [Turing.PartialRun.advance,first,Option.bind_some] using running,stop⟩
 
 theorem haltsFromDef_nat (m : Machine format) (start : Configuration) :
-    (haltsFromDef m (encodeLiteral start)).val.Evalb (![] : Fin 0 → Nat) ↔ HaltsFrom m start := by
+    (haltsFromDef m (encodeLiteral start)).val.Evalb (![] : Fin 0 → Nat) ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step m) start := by
   rw [haltsFromDef, (nativeCoding m start).reaches_iff, halts_iff_totalRun]
   change (∃ c n, c = start ∧ Turing.Machine.Packed.step m ((totalStep m)^[n] c) = none) ↔ _
   simp [iterate_totalStep]
 
 theorem eval_blankHalting_iff_halts (m : Machine format) :
-    (haltsDef m).val.Evalb (![] : Fin 0 → Nat) ↔ HaltsFrom m blank := by
+    (haltsDef m).val.Evalb (![] : Fin 0 → Nat) ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step m) blank := by
   simpa [haltsDef] using haltsFromDef_nat m blank
 
 

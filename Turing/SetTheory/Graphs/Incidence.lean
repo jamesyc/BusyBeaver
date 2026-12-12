@@ -10,7 +10,7 @@ The relation may itself talk about internally finite syntax and assignments. -/
 namespace Turing.SetTheory.Graph
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-inductive Vertex (V : Type) (arity : Nat)
+inductive Vertex (V : Type u) (arity : Nat)
   | point (x : V)
   | copy (position : Fin arity) (x : V)
   | tuple (code : V)

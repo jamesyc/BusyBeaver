@@ -57,8 +57,8 @@ theorem translateTerm_scope (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
         (fun i => Argument.bound_shift (Argument.bound_shift (b i)))
         (fun i => Argument.bound_shift (Argument.bound_shift (f i))) (Nat.zero_lt_succ _)
       have out := Argument.bound_shift (Argument.bound_shift r)
-      have left : (Argument.variable (V := V) 1).bound (d+2) := by change 1 < d+2; omega
-      have right : (Argument.variable (V := V) 0).bound (d+2) := Nat.zero_lt_succ _
+      have left : (Argument.variable (Name := V) 1).bound (d+2) := by change 1 < d+2; omega
+      have right : (Argument.variable (Name := V) 0).bound (d+2) := Nat.zero_lt_succ _
       simp only [translateTerm,Bound]
       refine ⟨first,second,?_⟩
       first
@@ -71,43 +71,43 @@ variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : Ome
 theorem translateTerm_eval (t : FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
     (bound : Fin n → Argument V) (free : ξ → Argument V) (out : Argument V) (env : Nat → V)
     (values : Fin n → D.Points) (params : ξ → D.Points)
-    (bv : ∀ i, (bound i).value env = (values i).val)
-    (fv : ∀ i, (free i).value env = (params i).val) :
-    eval E G (translateTerm t bound free out) env ↔ out.value env = (t.val values params).val := by
+    (bv : ∀ i, (bound i).value id env = (values i).val)
+    (fv : ∀ i, (free i).value id env = (params i).val) :
+    eval E G id (translateTerm t bound free out) env ↔ out.value id env = (t.val values params).val := by
   induction t generalizing bound free out env with
   | bvar i =>
-    change out.value env = (bound i).value env ↔ out.value env = (values i).val
+    change out.value id env = (bound i).value id env ↔ out.value id env = (values i).val
     rw [bv i]
   | fvar i =>
-    change out.value env = (free i).value env ↔ out.value env = (params i).val
+    change out.value id env = (free i).value id env ↔ out.value id env = (params i).val
     rw [fv i]
   | func op operands ih =>
     cases op with
     | zero =>
-      exact (numeralAt_eval _ _ _).trans ((L.squareContext inhabited).numeral_def 0 _)
+      exact (numeralAt_eval id _ _ _).trans ((L.squareContext inhabited).numeral_def 0 _)
     | one =>
-      exact (numeralAt_eval _ _ _).trans ((L.squareContext inhabited).numeral_def 1 _)
+      exact (numeralAt_eval id _ _ _).trans ((L.squareContext inhabited).numeral_def 1 _)
     | add | mul =>
       let left := (operands 0).val values params
       let right := (operands 1).val values params
       have first (x : V) := ih 0 (Argument.up ∘ bound) (Argument.up ∘ free) (.variable 0) (pushValue env x)
-        (fun i => (Argument.value_shift _ _ _).trans (bv i))
-        (fun i => (Argument.value_shift _ _ _).trans (fv i))
+        (fun i => (Argument.value_shift id _ _ _).trans (bv i))
+        (fun i => (Argument.value_shift id _ _ _).trans (fv i))
       have second (x y : V) := ih 1 (Argument.up ∘ Argument.up ∘ bound) (Argument.up ∘ Argument.up ∘ free)
         (.variable 0) (pushValue (pushValue env x) y)
-        (fun i => (Argument.value_shift _ _ _).trans ((Argument.value_shift _ _ _).trans (bv i)))
-        (fun i => (Argument.value_shift _ _ _).trans ((Argument.value_shift _ _ _).trans (fv i)))
+        (fun i => (Argument.value_shift id _ _ _).trans ((Argument.value_shift id _ _ _).trans (bv i)))
+        (fun i => (Argument.value_shift id _ _ _).trans ((Argument.value_shift id _ _ _).trans (fv i)))
       simp only [translateTerm,eval,first,second,additionAt_eval,multiplicationAt_eval,Argument.up,Argument.value_shift]
       first
       | case add =>
-          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Add E x y (out.value env)) ↔
-            out.value env = (left+right).val
+          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Add E x y (out.value id env)) ↔
+            out.value id env = (left+right).val
           rw [exists_eq_left,exists_eq_left]
-          exact D.add_result left right (out.value env)
+          exact D.add_result left right (out.value id env)
       | case mul =>
-          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Mul E x y (out.value env)) ↔
-            out.value env = (left*right).val
+          change (∃ x, x = left.val ∧ ∃ y, y = right.val ∧ Turing.SetTheory.Arithmetic.Mul E x y (out.value id env)) ↔
+            out.value id env = (left*right).val
           rw [exists_eq_left,exists_eq_left]
-          exact D.mul_result left right (out.value env)
+          exact D.mul_result left right (out.value id env)
 
 end Turing.Logic.FirstOrder.Expanded

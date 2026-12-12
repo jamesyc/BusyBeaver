@@ -1,11 +1,12 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.SetTheory.Coding.CodedRestrictions
 public import Turing.SetTheory.Coding.ElementaryOrdinals
 public import Turing.SetTheory.Classes.UltrapowerSyntax
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Rank.FoundationSyntax
 public import Turing.SetTheory.Classes.Coded.BoundedPreimage
 public import Turing.SetTheory.Rank.SuccessorClosure
@@ -14,13 +15,19 @@ public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.ElementarySets
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
-public import Turing.SetTheory.Coding.Relativize
+public import Turing.FirstOrder.MembershipElementarity
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Classes.Coded.Sequences
 public import Turing.SetTheory.Rank.CodedLevels
 public import Mathlib.Order.Defs.PartialOrder
 
 public section
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_inter class_sdiff relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
@@ -30,7 +37,7 @@ open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.ZFModel
+open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments Turing.SetTheory.Coding.SetElementarity
 open Turing.SetTheory.Classes (constructibleUltrafilterDef)
 open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
 

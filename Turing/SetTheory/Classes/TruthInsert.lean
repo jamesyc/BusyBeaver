@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Classes.WordInsert
 
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 namespace Turing.SetTheory.Classes.WordInsert
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Recursion

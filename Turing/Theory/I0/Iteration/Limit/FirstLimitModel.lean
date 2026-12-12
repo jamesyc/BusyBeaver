@@ -3,10 +3,15 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientWellFounded
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
 open Turing.FirstOrder.MembershipFragment (Formula)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -39,7 +44,7 @@ theorem Witness.first_limit_elementary {n : V} (hn : n ∈ (ω : V)) :
     ∃ j : ConstructiblePoint X → Subtype (AmbientCollapsed X history),
       (∀ a x, LimitValueAt X history n a.val x ↔ x = (j a).val) ∧
       ∀ {k : Nat} (φ : Formula k) (v : Fin k → ConstructiblePoint X),
-        φ.eval (domainMemClass X) v ↔ φ.eval (· ∈ ·) (j ∘ v) := by
+        φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) v ↔ φ.eval (· ∈ ·) (j ∘ v) := by
   let Point := ConstructiblePoint X
   let states := fun i hi => (each i hi).1
   have wf := w.ambient_limit_wellFounded closed clock pairs onto each

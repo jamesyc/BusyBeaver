@@ -8,7 +8,7 @@ open Turing.Machine.Packed
 
 /-- Exact consistency calibration of the literal 279-state machine. -/
 theorem nonhalting_iff_consistency :
-    (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent :=
+    (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent :=
   Search.blank_nonhalting_iff_consistent.trans
     (Interpretation.consistent_iff_graph.trans Theory.graph_berkeley_equiConsistent)
 

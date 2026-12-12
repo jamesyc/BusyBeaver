@@ -1,60 +1,69 @@
 module
 public import Turing.Logic.ExpandedTemplates
 public import Turing.Logic.SetScope
+public import Mathlib.Data.Fin.VecNotation
 
 open Turing.Logic.Membership
 @[expose] public section
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type} {E G : V → V → Prop}
+universe u v
+variable {Name : Type u} {V : Type v} {E G : V → V → Prop}
 
-def numeralAt (n : Nat) (a : Argument V) : Formula V :=
-  applyTemplate (UncheckedSetFormula.numeral n 0) 1 (fun _ => a)
+def numeralAt (n : Nat) (a : Argument Name) : Formula Name :=
+  instantiateTemplate ⟨UncheckedSetFormula.numeral n 0 1,
+    UncheckedSetFormula.scope_numeral n (Nat.zero_lt_succ 0)⟩ ![a]
 
-theorem numeralAt_scope {n k : Nat} {a : Argument V} (ha : a.bound k) : Bound (numeralAt n a) k :=
-  applyTemplate_scope _ (UncheckedSetFormula.scope_numeral n (Nat.zero_lt_succ 0)) _ (fun _ _ => ha)
+theorem numeralAt_scope {n k : Nat} {a : Argument Name} (ha : a.bound k) : Bound (numeralAt n a) k := by
+  apply instantiateTemplate_scope
+  exact Fin.cases ha (fun i => i.elim0)
 
-theorem numeralAt_eval (n : Nat) (a : Argument V) (env : Nat → V) :
-    eval E G (numeralAt n a) env ↔ Turing.SetTheory.Arithmetic.Numeral E n (a.value env) :=
-  (applyTemplate_eval _ (UncheckedSetFormula.scope_numeral n (Nat.zero_lt_succ 0)) _ env).trans
-    (UncheckedSetFormula.holds_numeral n (Nat.zero_lt_succ 0))
+theorem numeralAt_eval (names : Name → V) (n : Nat) (a : Argument Name) (env : Nat → V) :
+    eval E G names (numeralAt n a) env ↔ Turing.SetTheory.Arithmetic.Numeral E n (a.value names env) := by
+  have bridge := (instantiateTemplate_eval (E := E) (G := G) _ ![a] names env).trans
+    (UncheckedSetFormula.eval_scoped (UncheckedSetFormula.numeral n 0)
+      (UncheckedSetFormula.scope_numeral n (Nat.zero_lt_succ 0))
+      (fun i => (![a] i).value names env) (env 0))
+  exact bridge.trans (by simpa (disch := decide) [ScopedFormula.extendEnv] using
+    (UncheckedSetFormula.holds_numeral (E := E) (env := ScopedFormula.extendEnv (fun i => (![a] i).value names env) (env 0)) n (Nat.zero_lt_succ 0)))
 
-def threeArgs (a b c : Argument V) : Nat → Argument V
-  | 0 => a
-  | 1 => b
-  | _ => c
+def additionAt (a b c : Argument Name) : Formula Name :=
+  instantiateTemplate ⟨UncheckedSetFormula.addition 0 1 2 3,
+    UncheckedSetFormula.scope_addition (by decide) (by decide) (by decide)⟩ ![a, b, c]
 
-theorem threeArgs_scope {n : Nat} {a b c : Argument V}
-    (ha : a.bound n) (hb : b.bound n) (hc : c.bound n) : ∀ i, (threeArgs a b c i).bound n
-  | 0 => ha
-  | 1 => hb
-  | _+2 => hc
+theorem additionAt_scope {n : Nat} {a b c : Argument Name}
+    (ha : a.bound n) (hb : b.bound n) (hc : c.bound n) : Bound (additionAt a b c) n := by
+  apply instantiateTemplate_scope
+  exact Fin.cases ha (Fin.cases hb (Fin.cases hc (fun i => i.elim0)))
 
-def additionAt (a b c : Argument V) : Formula V :=
-  applyTemplate (UncheckedSetFormula.addition 0 1 2) 3 (threeArgs a b c)
+theorem additionAt_eval (names : Name → V) (a b c : Argument Name) (env : Nat → V) :
+    eval E G names (additionAt a b c) env ↔
+      Turing.SetTheory.Arithmetic.Add E (a.value names env) (b.value names env) (c.value names env) := by
+  have bridge := (instantiateTemplate_eval (E := E) (G := G) _ ![a, b, c] names env).trans
+    (UncheckedSetFormula.eval_scoped (UncheckedSetFormula.addition 0 1 2)
+      (UncheckedSetFormula.scope_addition (by decide) (by decide) (by decide))
+      (fun i => (![a, b, c] i).value names env) (env 0))
+  exact bridge.trans (by simpa (disch := decide) [ScopedFormula.extendEnv] using
+    (UncheckedSetFormula.holds_addition (E := E) (d := 3) (a := 0) (b := 1) (c := 2) (env := ScopedFormula.extendEnv (fun i => (![a, b, c] i).value names env) (env 0)) (by decide) (by decide) (by decide)))
 
-theorem additionAt_scope {n : Nat} {a b c : Argument V}
-    (ha : a.bound n) (hb : b.bound n) (hc : c.bound n) : Bound (additionAt a b c) n :=
-  applyTemplate_scope _ (UncheckedSetFormula.scope_addition (by decide) (by decide) (by decide)) _
-    (fun i _ => threeArgs_scope ha hb hc i)
+def multiplicationAt (a b c : Argument Name) : Formula Name :=
+  instantiateTemplate ⟨UncheckedSetFormula.multiplication 0 1 2 3,
+    UncheckedSetFormula.scope_multiplication (by decide) (by decide) (by decide)⟩ ![a, b, c]
 
-theorem additionAt_eval (a b c : Argument V) (env : Nat → V) :
-    eval E G (additionAt a b c) env ↔ Turing.SetTheory.Arithmetic.Add E (a.value env) (b.value env) (c.value env) :=
-  (applyTemplate_eval _ (UncheckedSetFormula.scope_addition (by decide) (by decide) (by decide)) _ env).trans
-    (UncheckedSetFormula.holds_addition (by decide) (by decide) (by decide))
+theorem multiplicationAt_scope {n : Nat} {a b c : Argument Name}
+    (ha : a.bound n) (hb : b.bound n) (hc : c.bound n) : Bound (multiplicationAt a b c) n := by
+  apply instantiateTemplate_scope
+  exact Fin.cases ha (Fin.cases hb (Fin.cases hc (fun i => i.elim0)))
 
-def multiplicationAt (a b c : Argument V) : Formula V :=
-  applyTemplate (UncheckedSetFormula.multiplication 0 1 2) 3 (threeArgs a b c)
-
-theorem multiplicationAt_scope {n : Nat} {a b c : Argument V}
-    (ha : a.bound n) (hb : b.bound n) (hc : c.bound n) : Bound (multiplicationAt a b c) n :=
-  applyTemplate_scope _ (UncheckedSetFormula.scope_multiplication (by decide) (by decide) (by decide)) _
-    (fun i _ => threeArgs_scope ha hb hc i)
-
-theorem multiplicationAt_eval (a b c : Argument V) (env : Nat → V) :
-    eval E G (multiplicationAt a b c) env ↔ Turing.SetTheory.Arithmetic.Mul E (a.value env) (b.value env) (c.value env) :=
-  (applyTemplate_eval _ (UncheckedSetFormula.scope_multiplication (by decide) (by decide) (by decide)) _ env).trans
-    (UncheckedSetFormula.holds_multiplication (by decide) (by decide) (by decide))
+theorem multiplicationAt_eval (names : Name → V) (a b c : Argument Name) (env : Nat → V) :
+    eval E G names (multiplicationAt a b c) env ↔
+      Turing.SetTheory.Arithmetic.Mul E (a.value names env) (b.value names env) (c.value names env) := by
+  have bridge := (instantiateTemplate_eval (E := E) (G := G) _ ![a, b, c] names env).trans
+    (UncheckedSetFormula.eval_scoped (UncheckedSetFormula.multiplication 0 1 2)
+      (UncheckedSetFormula.scope_multiplication (by decide) (by decide) (by decide))
+      (fun i => (![a, b, c] i).value names env) (env 0))
+  exact bridge.trans (by simpa (disch := decide) [ScopedFormula.extendEnv] using
+    (UncheckedSetFormula.holds_multiplication (E := E) (d := 3) (a := 0) (b := 1) (c := 2) (env := ScopedFormula.extendEnv (fun i => (![a, b, c] i).value names env) (env 0)) (by decide) (by decide) (by decide)))
 
 end Turing.Logic.FirstOrder.Expanded

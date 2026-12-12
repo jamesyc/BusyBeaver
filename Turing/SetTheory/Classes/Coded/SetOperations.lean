@@ -8,13 +8,15 @@ public import Mathlib.Basic.Logic.Basic
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.RelativeSetOperations
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment Turing.SetTheory.Coding.AssignmentCode
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 local notation "Point" => Domain (fun (x y : V) => x ∈ y)
 

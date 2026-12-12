@@ -4,6 +4,9 @@ public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 

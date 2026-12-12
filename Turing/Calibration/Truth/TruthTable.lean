@@ -63,7 +63,7 @@ theorem formulaUpdate_definable (laws : GuardedArithmeticModel E G base) (inhabi
 structure TruthTable (P : Presentation D) where
   family : V
   row : ∀ p : D.Points, ∃ prior,
-    (context D).Restricts family p.val prior ∧
+    Turing.SetTheory.Membership.Restricts (context D).mem family p.val prior ∧
     ∀ env : D.Points, (context D).FamilyTruth family p.val env.val ↔
       FormulaLayer (context D) (P.data D) p.val prior env.val
 
@@ -86,7 +86,7 @@ def TruthTable.holds {P : Presentation D} (T : TruthTable D P) (p env : D.Points
   (context D).FamilyTruth T.family p.val env.val
 
 theorem TruthTable.prior_holds {P : Presentation D} (T : TruthTable D P)
-    {p : D.Points} {prior : V} (restricted : (context D).Restricts T.family p.val prior)
+    {p : D.Points} {prior : V} (restricted : Turing.SetTheory.Membership.Restricts (context D).mem T.family p.val prior)
     {q env : D.Points} (earlier : q < p) :
     (context D).FamilyTruth prior q.val env.val ↔ T.holds D q env :=
   (context D).familyTruth_restrict restricted earlier

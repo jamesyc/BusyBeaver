@@ -1,9 +1,12 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Graphs.TruthRelation
 public import Turing.SetTheory.Graphs.ModelEnvelope
 
 open Turing.Logic.Membership
 @[expose] public section
+
+open Turing.SetTheory.Graphs (pair_components_in)
 
 namespace Turing.SetTheory.Graph
 

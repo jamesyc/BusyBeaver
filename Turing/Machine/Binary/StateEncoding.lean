@@ -8,7 +8,7 @@ namespace Turing.Machine.Binary
 
 /-- The enumeration fixes the order of rows in generated formulas. The embedding
 fixes their numeral labels, which may be sparse and need not follow that order. -/
-structure StateEncoding (Q : Type) where
+structure StateEncoding (Q : Type*) where
   states : List Q
   covers : ∀ q, q ∈ states
   code : Q ↪ Nat

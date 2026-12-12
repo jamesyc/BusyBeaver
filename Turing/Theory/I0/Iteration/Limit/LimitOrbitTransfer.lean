@@ -4,17 +4,27 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalLowerGraph
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfaction_defines at_iff_mem_kpair)
-open Turing.SetTheory.Classes (preservesSatisfactionDef)
+
+open Turing.SetTheory.Coding.FormulaWords (preservesSatisfactionDef)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -85,35 +95,35 @@ variable (w : Witness height κ W X U g) (closed : Turing.SetTheory.Rank.SuccClo
 variable (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
 variable (first : znth s 0 = (⟨U,g⟩ₖ : V))
 variable (each : ∀ n ∈ (ω : V), IterationState height W X (znth s n) ∧ Advances X (znth s n) (znth s (succ n)))
-variable (ident : ∀ x, AmbientCollapsed X s x ↔ Turing.SetTheory.Coding.ZFModel.RelativeConstructible Y x)
+variable (ident : ∀ x, AmbientCollapsed X s x ↔ Turing.SetTheory.Classes.RelativeConstructible Y x)
 local notation "A" => ConstructiblePoint X
 local notation "B" => ConstructiblePoint Y
 
 /-- Identify the two rank levels used by the source class orbit. -/
 theorem Witness.source_orbit_levels [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
-    let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    cumulativeLevel h = ⋃ˢ carrierPoint X ∧ cumulativeLevel (succ h) = carrierPoint X := by
-  let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let low := ⋃ˢ carrierPoint X
-  have named : (⟨w.heightOrdinal.toOrdinal.succ,class_ordinal X w.heightOrdinal.toOrdinal.succ⟩ : A) = succ h :=
+    let h : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    cumulativeLevel h = ⋃ˢ basePoint X ∧ cumulativeLevel (succ h) = basePoint X := by
+  let h : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let low := ⋃ˢ basePoint X
+  have named : (⟨w.heightOrdinal.toOrdinal.succ,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal.succ⟩ : A) = succ h :=
     Subtype.ext (TransitiveClass.succ_val h).symm
   have localLevel (a : Ordinal V) (le : a ≤ w.heightOrdinal.toOrdinal.succ) :
-      (cumulativeLevel (⟨a,class_ordinal X a⟩ : A)).val = cumulativeLevel a.val :=
+      (cumulativeLevel (⟨a,Turing.SetTheory.Classes.ordinal_in_class X a⟩ : A)).val = cumulativeLevel a.val :=
     TransitiveClass.cumulativeLevel_val w.heightOrdinal.toOrdinal.succ
-      (w.carrier ▸ (carrierPoint X).property) (class_ordinal X) a le
+      (w.carrier ▸ (basePoint X).property) (Turing.SetTheory.Classes.ordinal_in_class X) a le
   have lowEq : cumulativeLevel h = low := Subtype.ext
     ((localLevel w.heightOrdinal.toOrdinal w.heightOrdinal.toOrdinal.lt_succ.le).trans (w.lowerLevel.symm.trans w.lowerPoint_val.symm))
-  have carrierEq : cumulativeLevel (succ h) = carrierPoint X := by
+  have carrierEq : cumulativeLevel (succ h) = basePoint X := by
     rw [← named]
     exact Subtype.ext ((localLevel w.heightOrdinal.toOrdinal.succ le_rfl).trans w.carrier.symm)
   exact ⟨lowEq,carrierEq⟩
 
 /-- The set-coded seed presents the class map on the lower rank level. -/
 theorem Witness.source_orbit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
-    let low := ⋃ˢ carrierPoint X
+    let low := ⋃ˢ basePoint X
     let seed : A := ⟨g,w.proper⟩
     seed ∈ low ^ low ∧ ∀ a ∈ low, value seed a = w.classMap a := by
-  let low := ⋃ˢ carrierPoint X
+  let low := ⋃ˢ basePoint X
   let seed : A := ⟨g,w.proper⟩
   have lowVal : low.val = W := w.lowerPoint_val
   have atLow : seed ∈ low ^ low := (class_function_iff seed low low).mpr (by
@@ -157,19 +167,19 @@ theorem Witness.diagonal_has_orbit [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[ℒ�
     (carrier : LimitValueAt X s 0 X Y) (tr : IsTransitive Y) (J : B → B)
     (acts : ∀ x z, DiagonalAt X s x.val z ↔ z = (J x).val)
     (v : A) (sq : Seq v)
-    (source : ClassOrbit (⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩ : A)
-      (⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩ : A) v w.classMap) :
-    ∃ h k u : B, ClassOrbit h k u J ∧ Seq u ∧ carrierPoint Y = cumulativeLevel (succ h) := by
+    (source : ClassOrbit (⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩ : A)
+      (⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩ : A) v w.classMap) :
+    ∃ h k u : B, ClassOrbit h k u J ∧ Seq u ∧ basePoint Y = cumulativeLevel (succ h) := by
   obtain ⟨f,legs,elem⟩ := w.constructible_limit_leg closed clock pairs onto each ident zero_mem_ω
-  let h : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let k : A := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let h : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let k : A := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   let seed : A := ⟨g,w.proper⟩
-  let low := ⋃ˢ carrierPoint X
+  let low := ⋃ˢ basePoint X
   obtain ⟨lowEq,carrierEq⟩ := w.source_orbit_levels
   obtain ⟨atLow,atSeed⟩ := w.source_orbit_seed
   have rep (a : A) (ha : a ∈ cumulativeLevel h) : value seed a = w.classMap a := atSeed a (lowEq ▸ ha)
   obtain ⟨lower,next,typed,targetSeq⟩ := transport_rank_parameters f elem lowEq atLow sq
-  have present : f (carrierPoint X) = carrierPoint Y := Subtype.ext ((legs (carrierPoint X) Y).mp carrier).symm
+  have present : f (basePoint X) = basePoint Y := Subtype.ext ((legs (basePoint X) Y).mp carrier).symm
   have fixed : J (f h) = f h := by
     apply Subtype.ext
     exact ((acts (f h) (f h).val).mp ⟨0,zero_mem_ω,h.val,h.val,(legs h _).mpr rfl,

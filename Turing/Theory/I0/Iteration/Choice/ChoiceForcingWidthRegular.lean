@@ -3,12 +3,16 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularDense
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

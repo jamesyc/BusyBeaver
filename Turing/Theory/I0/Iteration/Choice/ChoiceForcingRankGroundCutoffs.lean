@@ -4,15 +4,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.Cutoffs
 
 @[expose] public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto subset_retraction)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing.Iteration Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Graphs Turing.SetTheory.Forcing.Iteration Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -62,9 +67,9 @@ theorem inaccessible_in_rank (γ : Ordinal V) [Nonempty (Points γ)] [(Points γ
   let K := big.1.toOrdinal
   have subset : (cumulativeLevel β).val ⊆ cumulativeLevel β.val := Turing.SetTheory.Forcing.RankForcing.map_level_subset e idx
   have small : (cumulativeLevel β).val ∈ cumulativeLevel k.val :=
-    subset_small K (RankStatement.level_in_level K (show β.val ∈ k.val from hβ)) subset
+    subset_small K (Turing.SetTheory.Rank.level_in_level K (show β.val ∈ k.val from hβ)) subset
   obtain ⟨b,hb,rangeBound⟩ := bound_on_small big small ((class_function_iff (P := P) g _ k).mp fn)
   let t : Points γ := ⟨b,TransitiveClass.mem k.property hb⟩
-  exact ⟨t,hb,(class_subset_iff (P := P) (range g) t).mpr ((class_range_val (P := P) g).symm ▸ rangeBound)⟩
+  exact ⟨t,hb,(TransitiveClass.subset_iff (P := P) (range g) t).mpr ((class_range_val (P := P) g).symm ▸ rangeBound)⟩
 
 end Turing.Theory.I0.Iteration.RankGround

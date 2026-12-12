@@ -1,18 +1,27 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.InverseReflection.PolicyTransfer
 
 public section
+
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [TransitiveClass.ContainsOmega P]
 variable [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -58,7 +67,7 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
     obtain ⟨t,ht,vs⟩ := b
     change u.val ∈ w.val
     rw [wRank]
-    exact (Turing.SetTheory.Rank.mem_cumulativeLevel H).mpr ⟨t,ht,subset_trans ((class_subset_iff u v).mp uv) vs⟩
+    exact (Turing.SetTheory.Rank.mem_cumulativeLevel H).mpr ⟨t,ht,subset_trans ((TransitiveClass.subset_iff u v).mp uv) vs⟩
   have critD : κ ∈ d := trD.transitive height.val heightIn κ.val critBelow
   have jump : κ ∈ j κ := by
     change κ.val ∈ (j κ).val
@@ -66,7 +75,7 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
     exact (action.2.2.2.2.2.2.1 κ.val critBelow).2.2.1 (subset_refl _)
   have prior (u : Pt) (hu : u ∈ κ) : u ∈ d ∧ j u = u := ⟨trD.transitive κ.val critD u.val hu,
     Subtype.ext ((computes u).trans (old.2.2.2.2.1 u.val hu))⟩
-  have ordinal := (class_ordinal_iff κ).mpr old.1
+  have ordinal := (TransitiveClass.ordinal_iff κ).mpr old.1
   have rankIn := (TransitiveClass.transitive_iff d).mpr trD
   have timeIn (i : Pt) (hi : i ∈ (ω : Pt)) : znth orbit i ∈ d := by
     have hi' : i.val ∈ (ω : V) := TransitiveClass.omega_val (TransitiveClass.ContainsOmega.omega_mem (P := P)) ▸
@@ -77,7 +86,7 @@ theorem refine_at_reserve {S graph : V} (state : ∀ x, P x ↔ x ∈ S) (j : Pt
   obtain ⟨v,vκ,k,bv,factor,rise,square,kLow,policy,⟨pre,preD,preimage⟩,agree⟩ :=
     root_with_policy elem dFixed localAction lockFixed fn reads subsets chart onto wd (cd lower lowerC) nat ordinal
       (rankIn.transitive (cumulativeLevel κ) (rank κ critBelow).2) critD jump prior below testsIn seq bIn rankIn wIn cIn heightIn
-      ((class_subset_iff lock d).mpr lockIn) (fun t ht => (rank t ht).2) timeIn
+      ((TransitiveClass.subset_iff lock d).mpr lockIn) (fun t ht => (rank t ht).2) timeIn
   have fnK := (class_function_iff k d d).mp factor.2.1
   letI := IsFunction.of_mem fnK
   have atValue (x : Pt) (hx : x ∈ d) : value k.val x.val = (value k x).val :=

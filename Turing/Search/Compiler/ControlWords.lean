@@ -1,16 +1,10 @@
 module
-public import Turing.Machine.Tape.Encoding
+public import Turing.Encoding.Bits
 
 open Turing.Encoding.Bits
 @[expose] public section
 
 namespace Turing.Compiler.ControlWords
-
-open Turing.Engine
-
-open Turing.Machine.Packed
-
-open scoped Turing.Engine
 
 /-- Number of consecutive zeros next to the head, in a reversed path. -/
 def leadingZeros : List Bool → Nat
@@ -90,11 +84,11 @@ theorem break_padding_after_marks (skip : Bool) (n : Nat) (reversed : List Bool)
     rw [breakPadding, ih]
     cases skip <;> simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero, Nat.add_assoc]
 
-def registerValue {V : Type} [OfNat V 0] [OfNat V 1] [Sub V] [Add V] [DecidableEq V]
+def registerValue {V : Type u} [OfNat V 0] [OfNat V 1] [Sub V] [Add V] [DecidableEq V]
     (dec : Bool) (value : V) : V :=
   if dec then (if value = 0 then 0 else value - 1) else value + 1
 
-def zeroDecrement {V : Type} [OfNat V 0] [DecidableEq V] (dec : Bool) (value : V) : Bool :=
+def zeroDecrement {V : Type u} [OfNat V 0] [DecidableEq V] (dec : Bool) (value : V) : Bool :=
   dec && decide (value = 0)
 
 end Turing.Compiler.ControlWords

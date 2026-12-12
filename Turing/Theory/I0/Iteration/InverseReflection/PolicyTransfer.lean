@@ -3,15 +3,20 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Policy
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [TransitiveClass.ContainsOmega P]
 variable [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -36,10 +41,10 @@ theorem action_in_reserve {j : Pt → Pt} (elem : Elementary (· ∈ ·) j) {g :
     exact ⟨p,ha,(congrArg (fun v : V => b.val ∈ v) (map p)).mpr y⟩
   · intro t ht
     obtain ⟨jt,le,move,_⟩ := ord t.val ht
-    refine ⟨(congrArg (fun v : V => v ∈ height.val) (map t)).mpr jt,(class_subset_iff t (j t)).mpr
+    refine ⟨(congrArg (fun v : V => v ∈ height.val) (map t)).mpr jt,(TransitiveClass.subset_iff t (j t)).mpr
       ((congrArg (fun v : V => t.val ⊆ v) (map t)).mpr le),fun small => ?_,
       SetTheoryMap.preservesFunction elem cumulativeLevel_defines ![t]⟩
-    exact (congrArg (fun v : V => t.val ∈ v) (map t)).mpr (move ((class_subset_iff κ t).mp small))
+    exact (congrArg (fun v : V => t.val ∈ v) (map t)).mpr (move ((TransitiveClass.subset_iff κ t).mp small))
   · intro i hi
     have raw : i.val ∈ (ω : V) := omega ▸ (show i.val ∈ (ω : Pt).val from hi)
     apply Subtype.ext
@@ -77,8 +82,8 @@ theorem action_from_reserve {d k w c height s lock κ : Pt} (fn : k ∈ d ^ d)
     obtain ⟨bIn,le,move,rank⟩ := ord a ht
     have eq := read a (tr.transitive height.val hd t ht)
     refine ⟨(congrArg (fun v : V => v ∈ height.val) eq).mpr bIn,(congrArg (fun v : V => t ⊆ v) eq).mpr
-      ((class_subset_iff a (value k a)).mp le),fun small => (congrArg (fun v : V => t ∈ v) eq).mpr
-      (move ((class_subset_iff κ a).mpr small)),?_⟩
+      ((TransitiveClass.subset_iff a (value k a)).mp le),fun small => (congrArg (fun v : V => t ∈ v) eq).mpr
+      (move ((TransitiveClass.subset_iff κ a).mpr small)),?_⟩
     have left := levels a ht
     have right := levels (value k a) bIn
     rw [← left.1,read _ left.2,eq,← right.1]

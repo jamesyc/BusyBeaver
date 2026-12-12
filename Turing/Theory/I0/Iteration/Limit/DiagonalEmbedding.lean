@@ -4,12 +4,20 @@ public import Turing.Theory.I0.Iteration.Limit.DiagonalTrace
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem common_witness_time {k : Nat} (P : Fin k → V → Prop) (late : ∀ i, EventuallyOnOmega (P i)) :

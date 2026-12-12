@@ -3,13 +3,18 @@ public import Turing.Theory.I0.Iteration.Hulls.HullCoreModel
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -25,7 +30,7 @@ theorem Witness.hull_core_contains_ordinals {height κ W X U graph history squar
   letI := class_zf X
   obtain ⟨f, reads, elementary⟩ := w.hull_core_preserves_formulas closed clock pairs onto states
   have base := w.fixed_hull_contains_base closed clock pairs onto states X (mem_insert.mpr (.inl rfl))
-  letI : Nonempty Core := ⟨f (⟨carrierPoint X, base⟩ : Point)⟩
+  letI : Nonempty Core := ⟨f (⟨basePoint X, base⟩ : Point)⟩
   letI := w.hull_core_zf closed clock pairs onto states
   have ordered (a : Point) (ha : IsOrdinal a.val.val) : IsOrdinal (f a).val := by
     have read {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (x : M) :
@@ -34,14 +39,14 @@ theorem Witness.hull_core_contains_ordinals {height κ W X U graph history squar
         lower_eval IsOrdinal.dfn id Empty.elim ![x] : _ ↔ IsOrdinal.dfn.Evalb ![x]).trans
         (by simpa only [Matrix.vec_single_eq_const] using IsOrdinal.defined.iff (![x] : Fin 1 → M))
     have iff := elementary (lower IsOrdinal.dfn id Empty.elim) ![a]
-    have transfer : (lower IsOrdinal.dfn id Empty.elim).eval (domainMemClass X) ![a.val] ↔
+    have transfer : (lower IsOrdinal.dfn id Empty.elim).eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) ![a.val] ↔
         (lower IsOrdinal.dfn id Empty.elim).eval (· ∈ ·) ![f a] := by
       simpa only [Matrix.vec_single_eq_const, Function.comp_def] using iff
-    have source := (read a.val).mpr ((class_ordinal_iff a.val).mpr ha)
+    have source := (read a.val).mpr ((TransitiveClass.ordinal_iff a.val).mpr ha)
     exact (TransitiveClass.ordinal_iff (f a)).mp ((read (f a)).mp (transfer.mp source))
   have from_graph {p x : V} (edge : HullCoreAt X history p x) :
       ∃ a : Point, a.val.val = p ∧ (f a).val = x := by
-    let belongs : FixedHullMember X history p := CollapseRecursion.LocalCollapseAt.source edge
+    let belongs : FixedHullMember X history p := Collapse.LocalCollapseAt.source edge
     let a : Point := ⟨⟨p, belongs.constructible⟩, belongs⟩
     exact ⟨a, rfl, (w.hull_core_at_unique closed clock pairs onto states belongs).unique (reads a) edge⟩
   by_contra missing
@@ -64,7 +69,7 @@ theorem Witness.hull_core_contains_ordinals {height κ W X U graph history squar
   have ordRead {p : V} : p ∈ ordinals ↔ p ∈ preimages ∧ IsOrdinal p := mem_sep_iff
   let bound := (IsOrdinal.sUnion (fun p (hp : p ∈ ordinals) => (ordRead.mp hp).2)).toOrdinal
   obtain ⟨β, above, fixed⟩ := w.common_fixed_ordinals_of_clock closed clock states bound
-  have support : CommonFixedPoint X history β.val := ⟨class_ordinal X β, fixed⟩
+  have support : CommonFixedPoint X history β.val := ⟨Turing.SetTheory.Classes.ordinal_in_class X β, fixed⟩
   have member := w.fixed_hull_contains_parameters closed clock pairs onto states support β.val (mem_insert.mpr (.inl rfl))
   let a : Point := ⟨⟨β.val, support.1⟩, member⟩
   have target : (f a).val ∈ θ.val := by

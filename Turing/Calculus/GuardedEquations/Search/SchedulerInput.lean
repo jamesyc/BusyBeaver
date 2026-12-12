@@ -74,7 +74,8 @@ theorem run_fill_proposal (s : (Store Nat Reg)) :
   induction n generalizing s with
   | zero =>
     simp only [Nat.add_zero]
-    rw [← input,Store.set_same,Store.set_same,Store.set_same]
+    have cleared : s.set tok 0 = s := by rw [← input, Store.set_same]
+    rw [cleared, Store.set_same, Store.set_same]
     exact whileDecrementing_zero input
   | succ n ih =>
     let w := s.set tok n

@@ -15,7 +15,11 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
 /-! The elementary class map of the proper ultrapower witness. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+
+open Turing.SetTheory.Classes (ConstructiblePoint RelativeStage includeStage class_zf)
 
 namespace Turing.Theory.I0
 

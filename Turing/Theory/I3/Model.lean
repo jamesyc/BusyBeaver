@@ -1,7 +1,7 @@
 module
 public import Turing.Theory.I3.Extension
 public import Turing.Logic.SatisfactionSemantics
-public import Turing.Logic.Membership.TheorySemantics
+public import Turing.Logic.Membership.Extensions
 
 open Turing.Logic.Membership
 
@@ -55,14 +55,8 @@ variable {V : Type u} {E : V → V → Prop}
 /-- The semantic contribution of I₃ is independent of the chosen base theory. -/
 theorem Membership.models_withI3_iff (base : Turing.Logic.Membership.Theory) (inh : Nonempty V) :
     Turing.Logic.Membership.Theory.Models (Membership.withI3 base) E ↔
-      base.Models E ∧ Turing.Logic.FirstOrder.Internal.HasI3 E := by
-  constructor
-  · intro model
-    obtain ⟨v⟩ := inh
-    exact ⟨fun p hp => model p (.inl hp),
-      UncheckedSetFormula.holds_i3.mp (model _ (.inr rfl) (fun _ => v))⟩
-  · rintro ⟨model, embedding⟩ p (hp | rfl) s
-    · exact model p hp s
-    · exact UncheckedSetFormula.holds_i3.mpr embedding
+      base.Models E ∧ Turing.Logic.FirstOrder.Internal.HasI3 E :=
+  Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base i3Axiom E inh
+    (fun _ => UncheckedSetFormula.holds_i3)
 
 end Turing.Theory.I3

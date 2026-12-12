@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGenericEmbeddin
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration

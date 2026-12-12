@@ -2,6 +2,8 @@ module
 public import I0_387.Source.RankLayers
 public import I0_387.Source.RankHeight
 public import Turing.SetTheory.Classes.FoundationElementarity
+public import Turing.SetTheory.Coding.FoundationFormulaEncoding
+public import Turing.SetTheory.Omega.NaturalBounds
 
 @[expose] public section
 
@@ -11,6 +13,9 @@ namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Classes.InternalGame
+open Turing.SetTheory.Coding.FormulaWords (IsFormulaWord nodeArity Tuple Satisfies
+  encode_foundation_formula matching_arguments_exist StagePoint)
+open Turing.OmegaInterpretation (mem_ofNat_iff ofNat_mem_of_lt)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

@@ -1,20 +1,27 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullDescriptions
 public import Mathlib.Logic.Equiv.Fin.Basic
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
-open Turing.SetTheory.MembershipFormula (lower lower_eval toFormula toFormula_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval toFormula toFormula_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -90,17 +97,17 @@ theorem Witness.fixed_hull_closed_under_formula {height κ W X U graph history s
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
     (φ : Formula (k + 1)) (x : ConstructiblePoint X) (args : Fin k → ConstructiblePoint X)
     (belongs : ∀ i, FixedHullMember X history (args i).val)
-    (defines : ∀ y : ConstructiblePoint X, φ.eval (domainMemClass X) (Fin.cases y args) ↔ y = x) :
+    (defines : ∀ y : ConstructiblePoint X, φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y args) ↔ y = x) :
     FixedHullMember X history x.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨support, fixed, words, nodes, codes, lengths, readings⟩ :=
     w.fixed_hull_assignment_descriptions closed states args belongs
   let γ := w.heightOrdinal.toOrdinal
   have finiteIn (n : Nat) : (n : Point) ∈ C := by
     change (n : Point).val ∈ X
-    have cast : (n : Point).val = (n : V) := class_ofNat_val n
+    have cast : (n : Point).val = (n : V) := TransitiveClass.ofNat_val n
     rw [cast, w.carrier]
     exact cumulativeLevel_mono (le_of_lt γ.lt_succ) _ (w.naturals_below_height _ (ofNat_mem_ω n))
   let fields (i : Fin k) : Fin 6 → Point := ![((i.castAdd k).val : Point), ((Fin.natAdd k i).val : Point),
@@ -147,14 +154,14 @@ theorem Witness.fixed_hull_closed_under_formula {height κ W X U graph history s
   let actual : Fin (2 + k * 6) → Turing.SetTheory.Coding.AssignmentCode.Domain (fun a b : V => a ∈ b) D.val :=
     fun i => ⟨(params i).val, inD i⟩
   let formula := substituteHullDescriptions φ row
-  have identifies (y : Point) : formula.eval (domainMemClass X) (Fin.cases y params) ↔ y = x :=
+  have identifies (y : Point) : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y params) ↔ y = x :=
     (substituteHullDescriptions_eval φ row params args (fun i y => description i y) y).trans (defines y)
   obtain ⟨δ, indexFixed, member⟩ := w.fixed_stage_hull_of_formula closed clock pairs onto states formula support x actual identifies
-  let index : Point := ⟨δ, class_ordinal X δ⟩
-  let S := Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage C index
+  let index : Point := ⟨δ, Turing.SetTheory.Classes.ordinal_in_class X δ⟩
+  let S := Turing.SetTheory.Classes.relativeConstructibleStage C index
   have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
-  have stage : S.val = Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage X δ.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) δ
+  have stage : S.val = Turing.SetTheory.Classes.relativeConstructibleStage X δ.val :=
+    TransitiveClass.stage_val_at_ambient_ordinal C transitive (Turing.SetTheory.Classes.ordinal_in_class X) δ
   refine ⟨δ.val, support.val, indexFixed, fixed, ?_⟩
   have actualHull : x.val ∈ (definableHull D S).val := member
   have readD : D.val = insert support.val (insert X X) := fixed_hull_support_val C support

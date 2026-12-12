@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : NamedModel M V}
 
 theorem CriticalRun.pairwise {w heights stages : V} (run : N.CriticalRun w heights stages)
     (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) :
@@ -51,27 +51,27 @@ theorem CriticalRun.pairwise {w heights stages : V} (run : N.CriticalRun w heigh
 limit rank lies in an actual earlier stage of the sequence. -/
 theorem CriticalRun.limitRank {w heights stages : V} (run : N.CriticalRun w heights stages)
     (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) :
-    ∃ limit, N.Rank (N.union (N.range heights)) limit ∧
-      (∀ n a, Turing.SetTheory.Arithmetic.At N.mem heights n a → N.mem a (N.union (N.range heights))) ∧
+    ∃ limit, N.Rank (N.operations.unionSet.union (N.range heights)) limit ∧
+      (∀ n a, Turing.SetTheory.Arithmetic.At N.mem heights n a → N.mem a (N.operations.unionSet.union (N.range heights))) ∧
       ∀ x, N.mem x limit ↔ ∃ n stage, Turing.SetTheory.Arithmetic.At N.mem stages n stage ∧ N.mem x stage := by
-  let height := N.union (N.range heights)
-  have ordinals (x : V) (hx : N.mem x (N.range heights)) : N.Ordinal x := by
+  let height := N.operations.unionSet.union (N.range heights)
+  have ordinals (x : V) (hx : N.mem x (N.range heights)) : Turing.SetTheory.Membership.Ordinal N.mem x := by
     obtain ⟨n, value⟩ := (N.mem_range _ _).mp hx
     have time := SetRecursion.at_domain run.heightSequence.functionOn value
     obtain ⟨s, hs, _⟩ := run.stageSequence.functionOn.1 n time
     exact (run.ranks n x s value hs).1
-  have ho : N.Ordinal height := N.ordinal_union (N.range heights) ordinals
+  have ho : Turing.SetTheory.Membership.Ordinal N.mem height := N.ordinal_union (N.range heights) ordinals
   obtain ⟨limit, hLimit⟩ := N.rank_exists ho
   have below (i a : V) (current : Turing.SetTheory.Arithmetic.At N.mem heights i a) : N.mem a height := by
     have inW := SetRecursion.at_domain run.heightSequence.functionOn current
     obtain ⟨b, next, _⟩ := run.heightSequence.functionOn.1 (N.succ i) (N.omega_succ omega inW)
-    exact (N.mem_union _ _).mpr ⟨b, (N.mem_range _ _).mpr ⟨N.succ i,next⟩,
+    exact (N.operations.unionSet.mem_union _ _).mpr ⟨b, (N.mem_range _ _).mpr ⟨N.succ i,next⟩,
       run.increasing i inW a b current next⟩
   refine ⟨limit,hLimit,below,fun x => ?_⟩
   constructor
   · intro hx
     obtain ⟨a, stage, ha, hRank, sub⟩ := (N.mem_rank_iff hLimit x).mp hx
-    obtain ⟨b, hb, earlier⟩ := (N.mem_union _ _).mp ha
+    obtain ⟨b, hb, earlier⟩ := (N.operations.unionSet.mem_union _ _).mp ha
     obtain ⟨i, atHeight⟩ := (N.mem_range _ _).mp hb
     have onW := SetRecursion.at_domain run.heightSequence.functionOn atHeight
     obtain ⟨s, atStage, _⟩ := run.stageSequence.functionOn.1 i onW
@@ -83,22 +83,22 @@ theorem CriticalRun.limitRank {w heights stages : V} (run : N.CriticalRun w heig
     exact N.rank_subset (run.ranks i a s atHeight hStage) hLimit (ho.transitive a (below i a atHeight)) x hx
 
 theorem CriticalRun.limit_inductive {w heights stages limit : V} (run : N.CriticalRun w heights stages)
-    (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (rank : N.Rank (N.union (N.range heights)) limit)
-    (below : ∀ n a, Turing.SetTheory.Arithmetic.At N.mem heights n a → N.mem a (N.union (N.range heights))) :
-    Turing.SetTheory.Arithmetic.Inductive N.mem (N.union (N.range heights)) := by
-  let sup := N.union (N.range heights)
+    (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (rank : N.Rank (N.operations.unionSet.union (N.range heights)) limit)
+    (below : ∀ n a, Turing.SetTheory.Arithmetic.At N.mem heights n a → N.mem a (N.operations.unionSet.union (N.range heights))) :
+    Turing.SetTheory.Arithmetic.Inductive N.mem (N.operations.unionSet.union (N.range heights)) := by
+  let sup := N.operations.unionSet.union (N.range heights)
   have ord := rank.1
   obtain ⟨a, ha, _⟩ := run.heightSequence.functionOn.1 N.empty (N.omega_zero omega)
   have nonempty : sup ≠ N.empty := fun h => N.empty_mem a (h ▸ below N.empty a ha)
   have zero : N.mem N.empty sup := ((N.ordinal_subset_iff N.ordinal_empty ord).mp
     (fun x hx => (N.empty_mem x hx).elim)).resolve_right (fun h => nonempty h.symm)
   refine ⟨⟨N.empty,N.empty_mem,zero⟩,fun x hx => ?_⟩
-  obtain ⟨a, level, member⟩ := (N.mem_union _ _).mp hx
+  obtain ⟨a, level, member⟩ := (N.operations.unionSet.mem_union _ _).mp hx
   obtain ⟨i, value⟩ := (N.mem_range _ _).mp level
   have aIn := below i a value
-  have aOrd := ord.of_mem N.toSquareContext aIn
-  have xOrd := aOrd.of_mem N.toSquareContext member
-  have sub : N.Subset (N.succ x) a := fun y hy =>
+  have aOrd := ord.of_mem aIn
+  have xOrd := aOrd.of_mem member
+  have sub : Turing.SetTheory.Membership.Subset N.mem (N.succ x) a := fun y hy =>
     ((N.mem_succ x y).mp hy).elim (aOrd.transitive x member y) (fun h => h.symm ▸ member)
   have successorIncluded : N.mem (N.succ x) sup :=
     ((N.ordinal_subset_iff (N.ordinal_succ xOrd) aOrd).mp sub).elim

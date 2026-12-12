@@ -5,7 +5,7 @@ public import Turing.Calculus.CGB2.Named.Hulls
 @[expose] public section
 
 namespace Berkeley_279.NamedTheory
-open Turing.ClassicalProof.Named Turing.Calculus.CGB2.Named
+open Turing.ClassicalProof.Named Turing.ClassicalProof.CGB2Iso Turing.Calculus.CGB2.Named
 open Turing.Calculus.CGB2.Primitive Turing.Calculus.CGB2.Semantics
 
 /-- An ordinary model of the explicitly stated named theory, with genuine

@@ -6,14 +6,22 @@ public import Turing.SetTheory.Rank.CarrierHistories
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -76,10 +84,10 @@ theorem lower_power_history_choice (limitRank : Ordinal V) (closed : Turing.SetT
     (γ δ : Ordinal Point) (γBelow : γ.val.val ∈ limitRank.val) (δBelow : δ.val.val ∈ limitRank.val)
     (ambient : OrdinalChoice.HistoryChoiceOn γ.val.val (℘ (cumulativeLevel δ.val.val))) :
     OrdinalChoice.HistoryChoiceOn γ.val (℘ (cumulativeLevel δ.val)) := by
-  let d := ((class_ordinal_iff δ.val).mp δ.ordinal).toOrdinal
+  let d := ((TransitiveClass.ordinal_iff δ.val).mp δ.ordinal).toOrdinal
   have dLow : d < limitRank := δBelow
   have levIn : RelativeConstructible base (cumulativeLevel d.val) :=
-    class_mem carrier (RankStatement.level_in_level _ (dLow.trans limitRank.lt_succ))
+    class_mem carrier (Turing.SetTheory.Rank.level_in_level _ (dLow.trans limitRank.lt_succ))
   have ords (a : Ordinal V) (h : a ≤ d) : RelativeConstructible base a.val :=
     class_mem carrier ((Turing.SetTheory.Rank.ordinal_mem_level_iff a limitRank.succ).mpr (lt_of_le_of_lt h (dLow.trans limitRank.lt_succ)))
   have level : (cumulativeLevel δ.val).val = cumulativeLevel d.val := by
@@ -89,7 +97,7 @@ theorem lower_power_history_choice (limitRank : Ordinal V) (closed : Turing.SetT
   have powers : (℘ (cumulativeLevel δ.val)).val = ℘ (cumulativeLevel d.val) := by
     apply mem_ext_iff.mpr
     intro p
-    rw [TransitiveClass.mem_class_power,level,mem_power_iff]
+    rw [TransitiveClass.power_mem_iff,level,mem_power_iff]
     exact ⟨And.left,fun sub => ⟨sub,class_mem carrier ((Turing.SetTheory.Rank.level_succ limitRank).symm ▸
       mem_power_iff.mpr (subset_trans sub (Turing.SetTheory.Rank.cumulativeLevel_mono dLow.le)))⟩⟩
   have indices : γ.val.val ⊆ cumulativeLevel limitRank.val :=
@@ -98,7 +106,7 @@ theorem lower_power_history_choice (limitRank : Ordinal V) (closed : Turing.SetT
     rw [powers,← Turing.SetTheory.Rank.level_succ d]
     exact Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt (closed d dLow))
   apply bounded_history_choice_on limitRank closed carrier γ.val (℘ (cumulativeLevel δ.val))
-    ((class_ordinal_iff γ.val).mp γ.ordinal) indices values
+    ((TransitiveClass.ordinal_iff γ.val).mp γ.ordinal) indices values
   rw [powers]
   exact ambient
 

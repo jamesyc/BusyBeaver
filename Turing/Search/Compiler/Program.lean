@@ -49,8 +49,9 @@ def Flow.fromRight : Flow → Option Flow
 
 /-- Structured evaluation of the binary register program. The loop rule
 only applies after a continue at the owning right edge. -/
-inductive Executes {Reg : Type u} [DecidableEq Reg] : Program Reg → Store Nat Reg → Flow → Store Nat Reg → Prop where
-  | instruction (op : Op Reg) (s : Store Nat Reg) : Executes (.op op) s (op.effect s).1 (op.effect s).2
+inductive Executes {V : Type v} {Reg : Type u} [DecidableEq Reg]
+    [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] : Program Reg → Store V Reg → Flow → Store V Reg → Prop where
+  | instruction (op : Op Reg) (s : Store V Reg) : Executes (.op op) s (op.effect s).1 (op.effect s).2
   | leftExit {flow : Flow} : Executes left s flow t → flow.fromLeft = some out →
       Executes (.seq left right) s out t
   | rightExit {flow : Flow} : Executes left s .normal middle → Executes right middle flow t →
@@ -108,7 +109,8 @@ theorem rightFits {flow out : Flow} {l r : Nat × Nat}
       simp only [Flow.fits] at h ⊢
       omega
 
-theorem Executes.bounded {Reg : Type u} [DecidableEq Reg] {p : Program Reg} {s t : Store Nat Reg} {control : Flow} (h : Executes p s control t) :
+theorem Executes.bounded {V : Type v} {Reg : Type u} [DecidableEq Reg]
+    [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] {p : Program Reg} {s t : Store V Reg} {control : Flow} (h : Executes p s control t) :
     control.fits p.needs := by
   induction h with
   | instruction op s =>
@@ -130,7 +132,8 @@ theorem Program.closed_seq {Reg : Type u} {p q : Program Reg} (hp : p.closed) (h
   simp only [Program.closed] at hp hq ⊢
   simp [Program.needs, hp, hq]
 
-theorem Executes.closed_flow {Reg : Type u} [DecidableEq Reg] {p : Program Reg} {s t : Store Nat Reg} {out : Flow}
+theorem Executes.closed_flow {V : Type v} {Reg : Type u} [DecidableEq Reg]
+    [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] {p : Program Reg} {s t : Store V Reg} {out : Flow}
     (hp : p.closed) (h : Executes p s out t) :
     out = .normal ∨ out = .halt := by
   have fits := h.bounded

@@ -4,9 +4,14 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleClosure
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -14,7 +19,7 @@ open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.MembershipFormula
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs Turing.FirstOrder.MembershipFragment
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -38,7 +43,7 @@ private def Table (W h D seed : V) : Prop :=
 
 private theorem table_defines : ℒₛₑₜ-relation₄[V] Table via scheduleTableDef := by
   exact .mk fun v => by simp [scheduleTableDef,Table,Turing.SetTheory.Graphs.functionGraph_defines.iff,
-    at_defines.iff,at_iff_mem_kpair,stageRow_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
+    Turing.SetTheory.Coding.SetAssignments.at_defines.iff,at_iff_mem_kpair,stageRow_defines.iff,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 /-- One outer set of rank at most λ contains all canonical rows of the
 rank-ground recursion. Any outer elementary map fixing λ and the seed

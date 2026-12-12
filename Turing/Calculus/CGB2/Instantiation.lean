@@ -1,6 +1,8 @@
 module
 public import Turing.Calculus.CGB2.Primitive
 public import Turing.Calculus.CGB2.Quantifiers
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2
@@ -28,23 +30,23 @@ theorem fresh_of_code_le (p : Formula) {x : Nat} (hx : p.code ≤ x) : p.Fresh x
   induction p with
   | F => trivial
   | I p q hp hq =>
-    have hl := right_le_cPair q.code p.code
-    have hr := left_le_cPair q.code p.code
+    have hl := Cantor.right_le q.code p.code
+    have hr := Cantor.left_le q.code p.code
     simp only [code, cI] at hx
     exact ⟨hp (by omega), hq (by omega)⟩
   | Q y p hp =>
-    have hl := left_le_cPair y p.code
-    have hr := right_le_cPair y p.code
+    have hl := Cantor.left_le y p.code
+    have hr := Cantor.right_le y p.code
     simp only [code, cQ] at hx
     exact ⟨by omega, hp (by omega)⟩
   | N y z =>
-    have hl := left_le_cPair y z
-    have hr := right_le_cPair y z
+    have hl := Cantor.left_le y z
+    have hr := Cantor.right_le y z
     simp only [code, cM] at hx
     exact ⟨by omega, by omega⟩
   | E y z =>
-    have hl := left_le_cPair y z
-    have hr := right_le_cPair y z
+    have hl := Cantor.left_le y z
+    have hr := Cantor.right_le y z
     simp only [code, cE] at hx
     exact ⟨by omega, by omega⟩
 
@@ -132,9 +134,9 @@ theorem proof_selfInstance (x : Nat) (p : Formula) (pure : p.Pure) :
   by_cases h : (Formula.I p .F).code = x
   · apply selfInstance_aux x p.code (.I (.I (.I p .F) .F) .F)
       ⟨⟨⟨pure, trivial⟩, trivial⟩, trivial⟩
-    · have a := right_le_cPair cF p.code
-      have b := right_le_cPair cF (cI p.code cF)
-      have c := right_le_cPair cF (cI (cI p.code cF) cF)
+    · have a := Cantor.right_le cF p.code
+      have b := Cantor.right_le cF (cI p.code cF)
+      have c := Cantor.right_le cF (cI (cI p.code cF) cF)
       simp only [Formula.code, cI] at h ⊢
       unfold cI at a b c
       omega

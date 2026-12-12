@@ -4,12 +4,18 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullClosure
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -21,11 +27,11 @@ theorem Witness.fixed_hull_exists_witness {height κ W X U graph history square 
     (clock : CarrierRangeClock X) (pairs : square ∈ (X ×ˢ X) ^ X) (onto : range square = X ×ˢ X)
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat}
     (φ : Formula (k + 1)) (args : Fin k → ConstructiblePoint X) (given : ∀ i, FixedHullMember X history (args i).val)
-    (available : ∃ y : ConstructiblePoint X, φ.eval (domainMemClass X) (Fin.cases y args)) :
-    ∃ y : ConstructiblePoint X, FixedHullMember X history y.val ∧ φ.eval (domainMemClass X) (Fin.cases y args) := by
+    (available : ∃ y : ConstructiblePoint X, φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y args)) :
+    ∃ y : ConstructiblePoint X, FixedHullMember X history y.val ∧ φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y args) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨c, hc, y, describes, uniqueness⟩ := w.least_chart_witness_exists closed φ args available
   have fixedC : CommonFixedPoint X history X := ⟨base_in_class X, fun n hn => by
     obtain ⟨_, state⟩ := (states n hn).2
@@ -41,12 +47,12 @@ theorem Witness.fixed_hull_exists_witness {height κ W X U graph history square 
       | succ i => exact given i
   let schema := leastChartWitnessDef φ
   let formula := lower schema id Empty.elim
-  have identifies (z : Point) : formula.eval (domainMemClass X) (Fin.cases z params) ↔ z = y := by
+  have identifies (z : Point) : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases z params) ↔ z = y := by
     have assignments : (Fin.cases z params : Fin (k + 3) → Point) = z :> C :> c :> args := by
       funext i
       cases i using Fin.cases <;> rfl
-    have selection : formula.eval (domainMemClass X) (Fin.cases z params) ↔ LeastChartWitness C c φ args z := by
-      have exactRead : formula.eval (domainMemClass X) (Fin.cases z params) ↔ schema.Evalb (z :> C :> c :> args) := by
+    have selection : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases z params) ↔ LeastChartWitness C c φ args z := by
+      have exactRead : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases z params) ↔ schema.Evalb (z :> C :> c :> args) := by
         rw [assignments]
         change (lower schema id Empty.elim).eval (fun a b : Point => a ∈ b) _ ↔ _
         simpa only [Function.comp_id, Empty.eq_elim, Semiformula.Evalb.eq_1] using
@@ -65,7 +71,7 @@ theorem Witness.fixed_hull_elementary {height κ W X U graph history square : V}
     (states : ∀ n ∈ (ω : V), IterationState height W X (znth history n)) {k : Nat} (φ : Formula k) :
     ∀ params : Fin k → FixedHullPoint X history,
       φ.eval (fun a b : FixedHullPoint X history => a.val.val ∈ b.val.val) params ↔
-        φ.eval (domainMemClass X) (Subtype.val ∘ params) := by
+        φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Subtype.val ∘ params) := by
   induction φ with
   | mem => exact fun _ => Iff.rfl
   | eq => exact fun _ => Subtype.ext_iff
@@ -74,7 +80,7 @@ theorem Witness.fixed_hull_elementary {height κ W X U graph history square : V}
   | @ex k body ih =>
     intro params
     change (∃ y : FixedHullPoint X history, body.eval (fun a b : FixedHullPoint X history => a.val.val ∈ b.val.val)
-      (Fin.cases y params)) ↔ ∃ y : ConstructiblePoint X, body.eval (domainMemClass X) (Fin.cases y (Subtype.val ∘ params))
+      (Fin.cases y params)) ↔ ∃ y : ConstructiblePoint X, body.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y (Subtype.val ∘ params))
     have assigns (y : FixedHullPoint X history) : Subtype.val ∘ Fin.cases y params =
         Fin.cases y.val (Subtype.val ∘ params) := by
       funext i

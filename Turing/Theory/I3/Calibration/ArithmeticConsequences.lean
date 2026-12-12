@@ -23,7 +23,7 @@ theorem source_model_of_filterTheory {A : Type} [Nonempty A]
     (model : A↓[FilterLanguage] ⊧* filterTheory) :
     ∃ C : FilterModel A, Nonempty C.Domain ∧ Turing.Theory.I3.ZFCI3Model C.mem := by
   obtain ⟨C,N,membership⟩ := named_model_of_filterTheory model
-  exact ⟨C,N.inhabited,membership ▸ N.recovered_model⟩
+  exact ⟨C,N.operations.inhabited,membership ▸ N.recovered_model⟩
 
 def interpretArithmetic (φ : ArithmeticSentence) : FFL.FirstOrder.Sentence FilterLanguage :=
   interpretSentence (Turing.Logic.FirstOrder.readArithmetic φ)

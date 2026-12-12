@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Coding.NaturalBounds
+public import Turing.SetTheory.Omega.NaturalBounds
 public import Turing.SetTheory.Coding.TruthFamily
 
 /-! Every generated relation ignores all sufficiently high natural
@@ -12,7 +12,7 @@ namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
-open Turing.SetTheory.Coding.ZFModel (common_nat_bound avoid_nat_label)
+open Turing.OmegaInterpretation (common_nat_bound avoid_nat_label)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -89,7 +89,7 @@ theorem step_independent {d i R S k : V} (hi : i ∈ d)
   classical
   let U := assignments d
   let index : Domain E d := ⟨i, hi⟩
-  let ops := ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   have decode (a : V) (member : a ∈ U) : ∃ f, Encodes E d a f :=
     (is_map_iff_encodes ops).mp ((mem_universe d a).mp member)
   have move (g h : V) (gU : g ∈ U) (hU : h ∈ U) (together : SameExcept d k g h) :

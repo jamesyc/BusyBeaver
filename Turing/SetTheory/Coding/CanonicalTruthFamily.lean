@@ -2,6 +2,8 @@ module
 public import Turing.SetTheory.Coding.TruthOperations
 
 @[expose] public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

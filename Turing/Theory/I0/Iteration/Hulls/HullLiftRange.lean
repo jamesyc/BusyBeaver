@@ -5,7 +5,12 @@ public import Turing.Theory.I0.Iteration.Ultrapower.SeedElementarity
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -13,7 +18,7 @@ open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_defines)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -50,9 +55,9 @@ private theorem unique_description_in_range {M : Type} [SetStructure M] {j : M �
 
 private theorem fixes_carrier_graph {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {e : ConstructiblePoint X → ConstructiblePoint X} (elementary : Elementary (· ∈ ·) e)
-    (fixed : e (carrierPoint X) = carrierPoint X) (each : ∀ p ∈ carrierPoint X, e p = p)
-    (f : Representative X) (into : f.graph ∈ (carrierPoint X) ^ (carrierPoint X)) : f.image elementary fixed = f := by
-  let C := carrierPoint X
+    (fixed : e (basePoint X) = basePoint X) (each : ∀ p ∈ basePoint X, e p = p)
+    (f : Representative X) (into : f.graph ∈ (basePoint X) ^ (basePoint X)) : f.image elementary fixed = f := by
+  let C := basePoint X
   let B := C ×ˢ C
   have fixedB : e B = B := by
     have moved := SetTheoryMap.preservesFunction elementary prod.defined ![C,C]
@@ -122,7 +127,7 @@ theorem Witness.hull_uncollapse_lift {n crit : V} (hn : n ∈ (ω : V))
       (∀ p, p ∈ Set.range lift ↔ FixedHullMember X history p.val) ∧
       (∀ x y, HullLiftAt X history (kpair.π₁ (znth history n)) (kpair.π₂ (znth history n)) x.val y.val ↔ lift x = y) ∧
       ∀ x, lift (j.classMap x) = j.classMap (e x).val := by
-  let C := carrierPoint X
+  let C := basePoint X
   let s : Point := ⟨_, j.proper⟩
   let i : Point → Point := Subtype.val ∘ e
   have jClosed : Turing.SetTheory.Rank.SuccClosed j.heightOrdinal.toOrdinal :=

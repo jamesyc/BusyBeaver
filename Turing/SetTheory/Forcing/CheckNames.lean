@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Forcing.NameEquality
 
 public section

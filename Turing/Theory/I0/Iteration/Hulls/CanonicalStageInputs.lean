@@ -1,22 +1,36 @@
 module
+public import Turing.SetTheory.Coding.TupleHistories
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.SetTheory.Classes.Coded.StageRecursion
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stage_in_class stage_zero_of_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
-open Turing.SetTheory.Graphs.DefinableClosure (coverSelfCode coverOrdinalCode coverBaseCode coverSelfCodeDef coverOrdinalCodeDef coverBaseCodeDef coverSelfCode_defines coverOrdinalCode_defines coverBaseCode_defines coverSelfCode_spec coverOrdinalCode_spec coverBaseCode_spec tupleUniverse_eq_histories)
+open Turing.SetTheory.Graphs (coverSelfCode coverOrdinalCode coverBaseCode coverSelfCodeDef coverOrdinalCodeDef coverBaseCodeDef coverSelfCode_defines coverOrdinalCode_defines coverBaseCode_defines coverSelfCode_spec coverOrdinalCode_spec coverBaseCode_spec)
 open Turing.SetTheory.Choice (CoverCode)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -53,15 +67,15 @@ theorem canonical_stage_inputs_unique {C data first data' first' : V}
 theorem Witness.canonical_stage_inputs {height κ W X U graph : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ data first : ConstructiblePoint X, CanonicalStageInputs C data first ∧
       w.classMap data = data ∧ w.classMap first = first ∧ ∀ β : Ordinal V,
         let S : ConstructiblePoint X := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
-        let state := stageCoverAt (⟨β,class_ordinal X β⟩ : ConstructiblePoint X) data first
+        let state := stageCoverAt (⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩ : ConstructiblePoint X) data first
         kpair.π₁ state = S ∧ CoverCode C S (kpair.π₂ state) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let γ := w.heightOrdinal.toOrdinal
   obtain ⟨pairs, pairFn, pairOnto, pairChart⟩ := class_carrier_square_decoding C γ closed w.naturals_below_height w.carrier
   have rankIn : RelativeConstructible X (cumulativeLevel (γ.succ : V)) := w.carrier ▸ C.property
@@ -120,17 +134,17 @@ def canonicalStageReadDef : SetTheorySemisentence 5 :=
 theorem canonicalStageRead_defines : Defined (fun v : Fin 5 → V =>
     CanonicalStageRead (v 0) (v 1) (v 2) (v 3) (v 4)) canonicalStageReadDef :=
   .mk fun v => by simp [canonicalStageReadDef, CanonicalStageRead, canonicalStageInputs_defines.iff,
-    stageCoverAt_defines.iff, kpair.π₂.defined.iff, kpair.defined.iff, at_defines.iff, at_iff_mem_kpair,
+    stageCoverAt_defines.iff, kpair.π₂.defined.iff, kpair.defined.iff, Turing.SetTheory.Coding.SetAssignments.at_defines.iff, at_iff_mem_kpair,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
 theorem Witness.canonical_stage_read_unique {height κ W X U graph : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∀ {index c i x y : ConstructiblePoint X}, IsOrdinal index →
-      CanonicalStageRead (carrierPoint X) index c i x → CanonicalStageRead (carrierPoint X) index c i y → x = y := by
+      CanonicalStageRead (basePoint X) index c i x → CanonicalStageRead (basePoint X) index c i y → x = y := by
   letI := class_zf X
   intro index c i x y ordinal one two
-  let β := ((class_ordinal_iff index).mp ordinal).toOrdinal
+  let β := ((TransitiveClass.ordinal_iff index).mp ordinal).toOrdinal
   obtain ⟨data, first, normal, _, _, enumerates⟩ := w.canonical_stage_inputs closed
   obtain ⟨data₁, first₁, input₁, edge₁⟩ := one
   obtain ⟨data₂, first₂, input₂, edge₂⟩ := two
@@ -138,7 +152,7 @@ theorem Witness.canonical_stage_read_unique {height κ W X U graph : V}
   obtain ⟨sameData₂, sameFirst₂⟩ := canonical_stage_inputs_unique input₂ normal
   rw [sameData₁, sameFirst₁] at edge₁
   rw [sameData₂, sameFirst₂] at edge₂
-  have indexName : (⟨β,class_ordinal X β⟩ : ConstructiblePoint X) = index := Subtype.ext rfl
+  have indexName : (⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩ : ConstructiblePoint X) = index := Subtype.ext rfl
   have cover := (enumerates β).2
   rw [indexName] at cover
   letI := IsFunction.of_mem cover.2.1
@@ -150,16 +164,16 @@ theorem Witness.constructible_elements_defined_by_ordinals {height κ W X U grap
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     ∀ x : ConstructiblePoint X, ∃ index i : ConstructiblePoint X,
-      IsOrdinal index ∧ IsOrdinal i ∧ ∃ c ∈ carrierPoint X,
-        CanonicalStageRead (carrierPoint X) index c i x ∧
-          ∀ y : ConstructiblePoint X, CanonicalStageRead (carrierPoint X) index c i y → y = x := by
+      IsOrdinal index ∧ IsOrdinal i ∧ ∃ c ∈ basePoint X,
+        CanonicalStageRead (basePoint X) index c i x ∧
+          ∀ y : ConstructiblePoint X, CanonicalStageRead (basePoint X) index c i y → y = x := by
   letI := class_zf X
   intro x
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨a, ordered, occurs⟩ := x.property
   let β := ordered.toOrdinal
-  let index : Point := ⟨β,class_ordinal X β⟩
+  let index : Point := ⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩
   obtain ⟨data, first, canonical, _, _, enumerates⟩ := w.canonical_stage_inputs closed
   let state := stageCoverAt index data first
   let code := kpair.π₂ state
@@ -168,7 +182,7 @@ theorem Witness.constructible_elements_defined_by_ordinals {height κ W X U grap
   have xIn : x ∈ S := occurs
   obtain ⟨p, entry⟩ := mem_range_iff.mp (cover.2.2.symm ▸ xIn)
   obtain ⟨c, hc, i, hi, rfl⟩ := mem_prod_iff.mp (mem_of_mem_functions cover.2.1 entry).1
-  refine ⟨index, i, (class_ordinal_iff index).mpr ordered, cover.1.of_mem hi,
+  refine ⟨index, i, (TransitiveClass.ordinal_iff index).mpr ordered, cover.1.of_mem hi,
     c, hc, ⟨data, first, canonical, entry⟩, fun y read => ?_⟩
   obtain ⟨otherData, otherFirst, other, hit⟩ := read
   obtain ⟨sameData, sameFirst⟩ := canonical_stage_inputs_unique other canonical

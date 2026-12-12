@@ -1,18 +1,27 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLevyRank
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrderReflection
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open InverseReflection (edgeDef pairDef edge_defines pair_defines edge_bounded pair_bounded bex_bound ball_bound imp_bound bounded_set_absolute)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (pair_components_in domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -116,11 +125,11 @@ theorem reflected_levy_conditions (b θ : Ordinal V) (bc : Turing.SetTheory.Rank
       φ.eval (domainMem (cumulativeLevel b.val)) v ↔ φ.eval (domainMem (cumulativeLevel θ.val)) (j ∘ v))
     (P γ X : Domain (fun x y : V => x ∈ y) (cumulativeLevel b.val))
     (image : (j P).val = levy (j γ).val (j X).val) : P.val = levy γ.val X.val := by
-  let φ := MembershipFormula.lower conditionExpr id Empty.elim
+  let φ := Turing.FirstOrder.MembershipFragment.lower conditionExpr id Empty.elim
   have check (η : Ordinal V) (cl : Turing.SetTheory.Rank.SuccClosed η)
       (v : Fin 3 → Domain (fun x y : V => x ∈ y) (cumulativeLevel η.val)) :
       φ.eval (domainMem (cumulativeLevel η.val)) v ↔ (v 0).val ∈ levy (v 1).val (v 2).val := by
-    have lowered := MembershipFormula.lower_eval conditionExpr id Empty.elim v
+    have lowered := Turing.FirstOrder.MembershipFragment.lower_eval conditionExpr id Empty.elim v
     apply Iff.trans _ (condition_in_stage η cl v)
     simpa only [φ,Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1,Turing.Theory.I0.Iteration.stage_mem] using lowered
   have actual (p : Domain (fun x y : V => x ∈ y) (cumulativeLevel b.val)) :

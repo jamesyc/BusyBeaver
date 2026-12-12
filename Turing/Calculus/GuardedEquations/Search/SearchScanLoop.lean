@@ -87,7 +87,8 @@ theorem run_scanLoop (slot : Fin 4) (s : (Store Nat Reg)) (clean : Scratch s) :
     | zero =>
       have empty : scanRaw (bias slot) (s tmp) 0 = ([], s tmp) := by rw [scanRaw]
       simp only [scanLoopEffect, pending, empty, scanMatch, Prod.fst, Prod.snd, markedIf, ↓reduceIte]
-      rw [← pending, Store.set_same, Store.set_same, Store.set_same, Store.set_same]
+      have cleared : s.set goal 0 = s := by rw [← pending, Store.set_same]
+      rw [cleared, Store.set_same, Store.set_same, Store.set_same]
       exact whileDecrementing_zero pending
     | succ n =>
       let start := s.set goal n

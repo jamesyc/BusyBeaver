@@ -4,6 +4,10 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 
 /-! A bounded history transports constructible levels without assuming the ground image is definable. -/
 @[expose] public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

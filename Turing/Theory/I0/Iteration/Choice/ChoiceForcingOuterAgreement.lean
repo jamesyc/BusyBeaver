@@ -4,16 +4,21 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankQuotient
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (height : Ordinal V) [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -69,8 +74,8 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
       exact (e.mem_iff _ _).mpr (h.legal idx hk)
     · intro c hc oc fits
       let d : Points height := ⟨c,RankGround.subset_small height i.val.property fits⟩
-      let dc := ((class_ordinal_iff (P := U) d).mpr oc).toOrdinal
-      have le : dc ≤ i := (class_subset_iff (P := U) d i.val).mpr fits
+      let dc := ((TransitiveClass.ordinal_iff (P := U) d).mpr oc).toOrdinal
+      have le : dc ≤ i := (TransitiveClass.subset_iff (P := U) d i.val).mpr fits
       obtain ⟨β,hβ,quiet⟩ := h.support d ((cuts dc le).mp hc) dc.ordinal le
       refine ⟨β.val,hβ,fun k hk late => ?_⟩
       let idx : Points height := ⟨k,(Turing.SetTheory.Rank.level_transitive height).transitive _ d.property _ hk⟩
@@ -88,7 +93,7 @@ private theorem rank_thread_iff (i : Ordinal (Points height)) {S C : Points heig
       exact h.legal k.val hk
     · intro c hc oc fit
       let dc := oc.toOrdinal
-      have bound := (class_subset_iff (P := U) c i.val).mp fit
+      have bound := (TransitiveClass.subset_iff (P := U) c i.val).mp fit
       obtain ⟨β,hβ,quiet⟩ := h.support c.val ((cuts dc fit).mpr hc) (e.map_ordinal c oc) bound
       let d : Points height := ⟨β,(Turing.SetTheory.Rank.level_transitive height).transitive _ c.property _ hβ⟩
       refine ⟨d,hβ,fun k hk late => e.toEmbedding.injective ?_⟩

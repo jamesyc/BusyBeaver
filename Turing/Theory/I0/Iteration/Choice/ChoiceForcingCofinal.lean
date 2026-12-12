@@ -1,14 +1,19 @@
 module
+public import Turing.SetTheory.Graphs.FunctionFamilies
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -71,26 +76,6 @@ theorem extend_legal_branch {short long : Ordinal V} {Y r p : V} (le : short ≤
       rw [← eq,restrict_restrict_of_subset (short.ordinal.toIsTransitive.transitive i early)]
     exact same.symm ▸ prior.2 i early y oldHit
   · exact ok
-
-/-- A directed union of partial functions is a function on the union of
-their domains, including when that domain is empty. -/
-theorem directed_union_function {D Y F : V}
-    (stages : ∀ f ∈ F, domain f ⊆ D ∧ f ∈ Y ^ domain f)
-    (directed : ∀ f ∈ F, ∀ g ∈ F, ∃ h ∈ F, f ⊆ h ∧ g ⊆ h)
-    (covers : ∀ i ∈ D, ∃ f ∈ F, i ∈ domain f) : (⋃ˢ F) ∈ Y ^ D := by
-  apply mem_function.intro
-  · intro p hp
-    obtain ⟨f,hf,hit⟩ := mem_sUnion_iff.mp hp
-    obtain ⟨i,hi,y,hy,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function (stages f hf).2 p hit)
-    exact mem_prod_iff.mpr ⟨i,(stages f hf).1 i hi,y,hy,rfl⟩
-  · intro i hi
-    obtain ⟨f,hf,found⟩ := covers i hi
-    obtain ⟨y,hy⟩ := mem_domain_iff.mp found
-    refine ⟨y,mem_sUnion_iff.mpr ⟨f,hf,hy⟩,fun z hz => ?_⟩
-    obtain ⟨g,hg,hit⟩ := mem_sUnion_iff.mp hz
-    obtain ⟨h,hh,lf,rg⟩ := directed f hf g hg
-    letI := IsFunction.of_mem (stages h hh).2
-    exact IsFunction.unique (rg _ hit) (lf _ hy)
 
 /-- The union of a directed family of legal branches is a legal branch
 at the supremum of their lengths. Directedness replaces any global choice

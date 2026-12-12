@@ -4,7 +4,13 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerRepresentatives
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -20,11 +26,11 @@ local notation "E" => (fun (x y : V) => x ∈ y)
 local notation "Point" => ConstructiblePoint X
 
 noncomputable def event (P : Point → Prop) (defined : ℒₛₑₜ-predicate P) : Point :=
-  sep (carrierPoint X) P defined
+  sep (basePoint X) P defined
 
 theorem mem_event (P : Point → Prop) (defined : ℒₛₑₜ-predicate P) (t : Point) :
     t.val ∈ (event P defined).val ↔ t.val ∈ X ∧ P t := by
-  change t ∈ event P defined ↔ t ∈ carrierPoint X ∧ P t
+  change t ∈ event P defined ↔ t ∈ basePoint X ∧ P t
   rw [event, mem_sep_iff]
 
 theorem event_subset (P : Point → Prop) (defined : ℒₛₑₜ-predicate P) : (event P defined).val ⊆ X := by

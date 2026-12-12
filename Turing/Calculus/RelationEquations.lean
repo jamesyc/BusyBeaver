@@ -2,13 +2,15 @@ module
 public import Std
 @[expose] public section
 
+universe u v w
+
 namespace Turing.Calculus.RelationEquations
 
 inductive Constant where
   | D | J | U | E | I | T | S
   deriving DecidableEq, Repr
 
-inductive Term (Var : Type) where
+inductive Term (Var : Type v) where
   | var : Var → Term Var
   | const : Constant → Term Var
   | neg : Term Var → Term Var
@@ -20,7 +22,7 @@ inductive Term (Var : Type) where
   | node : Term Var → Term Var → Term Var → Term Var
   deriving DecidableEq, Repr
 
-def Term.subst {V W : Type} (σ : V → Term W) : Term V → Term W
+def Term.subst {V : Type v} {W : Type w} (σ : V → Term W) : Term V → Term W
   | .var x => σ x
   | .const c => .const c
   | .neg x => .neg (x.subst σ)
@@ -31,7 +33,7 @@ def Term.subst {V W : Type} (σ : V → Term W) : Term V → Term W
   | .product x y => .product (x.subst σ) (y.subst σ)
   | .node x y z => .node (x.subst σ) (y.subst σ) (z.subst σ)
 
-structure Algebra (A : Type) where
+structure Algebra (A : Type u) where
   constant : Constant → A
   neg : A → A
   converse : A → A
@@ -41,9 +43,9 @@ structure Algebra (A : Type) where
   product : A → A → A
   node : A → A → A → A
 
-def Algebra.inf {A : Type} (M : Algebra A) (x y : A) : A := M.neg (M.nand x y)
+def Algebra.inf {A : Type u} (M : Algebra A) (x y : A) : A := M.neg (M.nand x y)
 
-def Algebra.eval {A V : Type} (M : Algebra A) (v : V → A) : Term V → A
+def Algebra.eval {A : Type u} {V : Type v} (M : Algebra A) (v : V → A) : Term V → A
   | .var x => v x
   | .const c => M.constant c
   | .neg x => M.neg (M.eval v x)
@@ -54,17 +56,17 @@ def Algebra.eval {A V : Type} (M : Algebra A) (v : V → A) : Term V → A
   | .product x y => M.product (M.eval v x) (M.eval v y)
   | .node x y z => M.node (M.eval v x) (M.eval v y) (M.eval v z)
 
-theorem Algebra.eval_subst {A V W : Type} (M : Algebra A) (v : W → A)
+theorem Algebra.eval_subst {A : Type u} {V : Type v} {W : Type w} (M : Algebra A) (v : W → A)
     (σ : V → Term W) (t : Term V) :
     M.eval v (t.subst σ) = M.eval (fun x => M.eval v (σ x)) t := by
   induction t <;> simp_all [Term.subst, Algebra.eval]
 
 abbrev Equation := Term (Fin 3) × Term (Fin 3)
 
-def Algebra.Satisfies {A : Type} (M : Algebra A) (e : Equation) : Prop :=
+def Algebra.Satisfies {A : Type u} (M : Algebra A) (e : Equation) : Prop :=
   ∀ v : Fin 3 → A, M.eval v e.1 = M.eval v e.2
 
-def Algebra.Models {A : Type} (M : Algebra A) (equations : List Equation) : Prop :=
+def Algebra.Models {A : Type u} (M : Algebra A) (equations : List Equation) : Prop :=
   ∀ e ∈ equations, M.Satisfies e
 
 namespace Manifest
@@ -76,9 +78,9 @@ local infixl:70 " ⋆ " => product
 def a : Term (Fin 3) := .var 0
 def b : Term (Fin 3) := .var 1
 def c : Term (Fin 3) := .var 2
-def meet {V : Type} (x y : Term V) : Term V := neg (nand x y)
-def subset {V : Type} : Term V := neg (converse (const .E) ⋆ neg (const .E))
-def stage {V : Type} (t : Term V) : Term V := converse (choice t) ⋆ choice t
+def meet {V : Type v} (x y : Term V) : Term V := neg (nand x y)
+def subset {V : Type v} : Term V := neg (converse (const .E) ⋆ neg (const .E))
+def stage {V : Type v} (t : Term V) : Term V := converse (choice t) ⋆ choice t
 
 def meredith1 : Equation := (meet (neg (meet (neg a) b)) a, a)
 def meredith2 : Equation := (meet (neg (meet (neg a) b)) (meet c b), meet b (meet c a))
@@ -152,7 +154,7 @@ def retained : List Equation :=
 def preceding : List Equation :=
   [meredith1, meredith2, defineSubset, defineStages] ++ retained
 
-def expand {V : Type} : Term V → Term V
+def expand {V : Type v} : Term V → Term V
   | .const .T => subset
   | .const .S => stage subset
   | .const c => .const c

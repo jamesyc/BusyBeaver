@@ -6,14 +6,22 @@ public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (boundedRelationGraph boundedRelationGraph_reads relation_graph_exists value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (relation_graph_exists value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (boundedRelationGraph boundedRelationGraph_reads)
 open Turing.SetTheory.Choice (compose_onto definable_ordinal_selector)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -147,8 +155,8 @@ theorem Witness.fixes_ordinal_of_bounded_ranges (w : Witness height κ W X U gra
   let j := w.classMap
   have elementary : Elementary (fun a b : Point => a ∈ b) j := w.classMap_elementary
   have imageOrdinal : IsOrdinal (j δ) := (SetTheoryMap.relation elementary IsOrdinal.defined ![δ]).mp ordinal
-  have grows : δ.val ⊆ (j δ).val := w.ordinal_le_image ((class_ordinal_iff δ).mp ordinal).toOrdinal
-    ((class_ordinal_iff (j δ)).mp imageOrdinal).toOrdinal (w.classMap_at δ)
+  have grows : δ.val ⊆ (j δ).val := w.ordinal_le_image ((TransitiveClass.ordinal_iff δ).mp ordinal).toOrdinal
+    ((TransitiveClass.ordinal_iff (j δ)).mp imageOrdinal).toOrdinal (w.classMap_at δ)
   have imageIncluded : j δ ⊆ δ := by
     intro z hz
     obtain ⟨f, entry⟩ := w.proper_seed_generates closed z
@@ -163,6 +171,6 @@ theorem Witness.fixes_ordinal_of_bounded_ranges (w : Witness height κ W X U gra
     have cropped : z ∈ j (range f.graph ∩ δ) := by rw [cutoffMoves]; exact mem_inter_iff.mpr ⟨rangeHit, hz⟩
     have inside : j (range f.graph ∩ δ) ⊆ j a := w.classMap_subset cutoff
     exact ordinal.toIsTransitive.transitive _ (closedUnderMap _ ha) _ (inside z cropped)
-  exact Subtype.ext (subset_antisymm ((class_subset_iff (j δ) δ).mp imageIncluded) grows)
+  exact Subtype.ext (subset_antisymm ((TransitiveClass.subset_iff (j δ) δ).mp imageIncluded) grows)
 
 end Turing.Theory.I0.Iteration

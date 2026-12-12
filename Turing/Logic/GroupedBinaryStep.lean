@@ -10,7 +10,7 @@ namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.Machine.Binary
 open Turing.SetTheory.Arithmetic
-variable {Q : Type}
+variable {Q : Type*}
 
 def groupedBinaryStep (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
     (s t : Levels) : UncheckedSetFormula :=

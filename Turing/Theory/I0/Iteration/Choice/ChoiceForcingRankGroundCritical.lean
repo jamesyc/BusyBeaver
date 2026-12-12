@@ -3,14 +3,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundClosure
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage
+open Turing.SetTheory.Graphs Turing.SetTheory.RankStage
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -99,7 +103,7 @@ theorem bounded_ordinal_range (A : V) (small : A ∈ cumulativeLevel κ.val) {g 
 include elem rises fix in
 theorem critical_bounds_rank_maps (β : Ordinal V) (below : β < κ) {g : V}
     (fn : g ∈ κ.val ^ cumulativeLevel β.val) : ∃ b ∈ κ.val, range g ⊆ b :=
-  bounded_ordinal_range elem κ rises fix _ (RankStatement.level_in_level κ below) fn
+  bounded_ordinal_range elem κ rises fix _ (Turing.SetTheory.Rank.level_in_level κ below) fn
 
 include elem rises fix in
 theorem critical_zf [Nonempty (Points κ)] : (Points κ)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=

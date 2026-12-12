@@ -17,7 +17,7 @@ namespace Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder
 open Turing.Machine.Binary Turing.Machine.Binary.TapeEncoding
 
-variable {Q : Type} {V : Type u}
+variable {Q : Type*} {V : Type u}
 
 /-- The state and both tape stacks of a specified starting zipper. -/
 def ZipperStart (E : V → V → Prop) (code : Q ↪ Nat) (start : Zipper Q)
@@ -38,7 +38,7 @@ namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Binary Turing.Machine.Binary.TapeEncoding
 open Turing.SetTheory.Arithmetic
 
-variable {Q : Type}
+variable {Q : Type*}
 
 /-- Compile the exact state and head-relative tape of a finite input. -/
 def zipperStart (code : Q ↪ Nat) (start : Zipper Q) (c : Levels) : UncheckedSetFormula :=

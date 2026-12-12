@@ -4,17 +4,22 @@ public import Turing.Theory.I0.Iteration.Rank.RankCriticalHeight
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction preservesSatisfaction_defines at_iff_mem_kpair)
-open Turing.SetTheory.Classes (preservesSatisfactionDef)
-open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs.DefinableClosure
+
+open Turing.SetTheory.Coding.FormulaWords (preservesSatisfactionDef)
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -89,7 +94,7 @@ theorem rank_capture_of_critical_orbit (γ κ : Ordinal V) {W g s : V} (rank : W
   have kIn := ordIn below
   have θIn := ordIn hi
   have cutIn := ordIn (γ.ordinal.toIsTransitive.transitive κ.val below cut low)
-  have dIn : D ∈ W := rank.symm ▸ level_in_level γ hi
+  have dIn : D ∈ W := rank.symm ▸ Turing.SetTheory.Rank.level_in_level γ hi
   have aIn : A ∈ W := rank.symm ▸ cumulativeLevel_mono (le_of_lt hi) A inTarget
   have critical : ∀ n ∈ (ω : V), value (F n) κ.val = znth s n := by
     apply naturalNumber_induction (fun n => value (F n) κ.val = znth s n) (by definability)

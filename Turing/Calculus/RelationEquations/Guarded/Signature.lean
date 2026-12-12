@@ -13,34 +13,12 @@ abbrev Pattern := GuardedPattern (Fin 4)
 
 abbrev Instruction := PatternInstruction (Fin 4)
 
-abbrev Pattern.capture := @GuardedPattern.capture (Fin 4)
-abbrev Pattern.constant := @GuardedPattern.constant (Fin 4)
-abbrev Pattern.unary := @GuardedPattern.unary (Fin 4)
-abbrev Pattern.binary := @GuardedPattern.binary (Fin 4)
-
-abbrev Instruction.literal := @PatternInstruction.literal (Fin 4)
-abbrev Instruction.capture := @PatternInstruction.capture (Fin 4)
-abbrev Instruction.reverse := @PatternInstruction.reverse (Fin 4)
-
-abbrev Pattern.instructions (p : Pattern) : List Instruction :=
-  GuardedPattern.instructions p
-
-abbrev Pattern.instantiate (values : Fin 4 → RawTerm) (p : Pattern) : RawTerm :=
-  GuardedPattern.instantiate values p
-
 /-- Slot d ranges over closed terms whose tags are all at least three,
 including uninterpreted symbols. -/
 def Guarded (t : RawTerm) : Prop := ∀ token ∈ t.tokens, 3 ≤ token.tag
 
 /-- The other three capture slots are unrestricted. -/
 def admissible (values : Fin 4 → RawTerm) : Prop := Guarded (values 3)
-
-abbrev substituteInstruction := @PatternInstruction.substitute (Fin 4)
-
-theorem Pattern.instantiate_instructions (values : Fin 4 → RawTerm) (pattern : Pattern) :
-    (pattern.instantiate values).tokens =
-      pattern.instructions.flatMap (substituteInstruction values) :=
-  GuardedPattern.instantiate_instructions values pattern
 
 abbrev Equation := GuardedPattern.Equation (Fin 4)
 
@@ -148,3 +126,11 @@ theorem template_shape :
   decide +kernel
 
 end Turing.Calculus.RelationEquations.Guarded.Templates
+
+namespace Turing.Equational
+
+/-- Ground derivability for a supplied table with the fourth-slot guard. -/
+abbrev DerivesFrom := Turing.Rewriting.GuardedPattern.DerivesUnder
+  Turing.Calculus.RelationEquations.Guarded.Templates.admissible
+
+end Turing.Equational

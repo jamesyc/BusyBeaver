@@ -15,21 +15,21 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-open RelationalLanguage
+open Turing.FirstOrder.RelationalLanguage
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V]
 
 /-- Every target-language semiterm vector consists of variables. -/
 lemma varVec_of_relational {n m w : V} (hw : IsSemitermVec Target n m w) : VarVec n w :=
   VarVec.of_cases fun i hi => by
-    rcases (Turing.RelationalTerms.term_cases (noFunc (Target := Target))).mp (hw.nth hi) with ⟨z, _, h⟩ | ⟨x, h⟩
+    rcases (Turing.RelationalTerms.term_cases (noFunc (L := Target))).mp (hw.nth hi) with ⟨z, _, h⟩ | ⟨x, h⟩
     · exact Or.inl ⟨z, h⟩
     · exact Or.inr ⟨x, h⟩
 
 /-- A target-language term read as an ℒₒᵣ term. -/
 noncomputable def lv {n : ℕ} (s : Bootstrapping.Semiterm V Target n) : Bootstrapping.Semiterm V ℒₒᵣ n :=
   ⟨s.val, by
-    rcases (Turing.RelationalTerms.term_cases (noFunc (Target := Target))).mp s.isSemiterm with ⟨z, hz, h⟩ | ⟨x, h⟩
+    rcases (Turing.RelationalTerms.term_cases (noFunc (L := Target))).mp s.isSemiterm with ⟨z, hz, h⟩ | ⟨x, h⟩
     · rw [h]; simp [hz]
     · rw [h]; simp⟩
 
@@ -39,9 +39,9 @@ noncomputable def lv {n : ℕ} (s : Bootstrapping.Semiterm V Target n) : Bootstr
 @[simp] lemma lv_fvar {n : ℕ} (x : V) :
     lv (Bootstrapping.Semiterm.fvar x : Bootstrapping.Semiterm V Target n) = Bootstrapping.Semiterm.fvar x := by ext; simp
 @[simp] lemma lv_shift {n : ℕ} (s : Bootstrapping.Semiterm V Target n) : lv s.shift = (lv s).shift := by
-  rcases (Turing.RelationalTerms.term_cases (noFunc (Target := Target))).mp s.isSemiterm with ⟨z, _, h⟩ | ⟨x, h⟩ <;> ext <;> simp [h]
+  rcases (Turing.RelationalTerms.term_cases (noFunc (L := Target))).mp s.isSemiterm with ⟨z, _, h⟩ | ⟨x, h⟩ <;> ext <;> simp [h]
 @[simp] lemma lv_bShift {n : ℕ} (s : Bootstrapping.Semiterm V Target n) : lv s.bShift = (lv s).bShift := by
-  rcases (Turing.RelationalTerms.term_cases (noFunc (Target := Target))).mp s.isSemiterm with ⟨z, _, h⟩ | ⟨x, h⟩ <;> ext <;> simp [h]
+  rcases (Turing.RelationalTerms.term_cases (noFunc (L := Target))).mp s.isSemiterm with ⟨z, _, h⟩ | ⟨x, h⟩ <;> ext <;> simp [h]
 
 lemma lv_vec_val {k n : ℕ} (w : SemitermVec V Target k n) : SemitermVec.val (lv ⨟ w) = w.val := rfl
 
@@ -93,7 +93,7 @@ noncomputable def jt {n : ℕ} (e : Bootstrapping.Term V Target)
 @[simp] lemma jt_val {n : ℕ} (e : Bootstrapping.Term V Target) (p : Bootstrapping.Semiformula V ℒₒᵣ n) :
     (jt ι e p).val = J ι e.val (n : V) p.val := rfl
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma tmpl_val {k : ℕ} (σ : Semisentence Target k) :
     (⌜σ⌝ : Bootstrapping.Semiformula V Target k).val = (tq σ : V) := by
   rw [tq_eq]; rfl

@@ -1,5 +1,6 @@
 module
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 @[expose] public section
 
 namespace Turing.Machine.Packed
@@ -50,14 +51,12 @@ theorem Mirrors.step_map (h : Mirrors source target) (c : Configuration) :
     simp only [step, reflectConfiguration, h.states, stopped, ↓reduceIte, Option.map_none]
 
 theorem Mirrors.run_map (h : Mirrors source target) (c : Configuration) (n : Nat) :
-    (run source n c).map reflectConfiguration =
-      run target n (reflectConfiguration c) := by
-  simpa only [run_eq_advance] using
-    Turing.PartialRun.advance_map reflectConfiguration h.step_map c n
+    (Turing.PartialRun.advance (Turing.Machine.Packed.step source) c n).map reflectConfiguration =
+      Turing.PartialRun.advance (Turing.Machine.Packed.step target) (reflectConfiguration c) n :=
+  Turing.PartialRun.advance_map reflectConfiguration h.step_map c n
 
 theorem Mirrors.halts_iff (h : Mirrors source target) (c : Configuration) :
-    HaltsFrom source c ↔ HaltsFrom target (reflectConfiguration c) := by
-  simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
-    Turing.PartialRun.halts_map_iff reflectConfiguration h.step_map c
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step source) c ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step target) (reflectConfiguration c) :=
+  Turing.PartialRun.halts_map_iff reflectConfiguration h.step_map c
 
 end Turing.Machine.Packed

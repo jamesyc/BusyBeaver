@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGeneric
 public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationOrder
 
 public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.MembershipEndEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory.Forcing

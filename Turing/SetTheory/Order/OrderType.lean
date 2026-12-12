@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Recursion.RecursionExistence
 
 open Turing.Logic.Membership
@@ -10,9 +11,9 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
-theorem order_induction {r : V → V → Prop} {a : V} (ordered : N.WellOrderOn r a)
+theorem order_induction {r : V → V → Prop} {a : V} (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem r a)
     (params : List V) {P : (Nat → V) → Prop}
     (definable : N.square.Definable (params.length + 2) P)
     (step : ∀ x, N.mem x a → (∀ y, N.mem y a → r y x → P (parameterEnv params y a)) →
@@ -20,7 +21,7 @@ theorem order_induction {r : V → V → Prop} {a : V} (ordered : N.WellOrderOn 
     ∀ x, N.mem x a → P (parameterEnv params x a) := by
   classical
   obtain ⟨bad, desc⟩ := N.separate params definable.not a a
-  have subset : N.Subset bad a := fun x hx => ((desc x).mp hx).1
+  have subset : Turing.SetTheory.Membership.Subset N.mem bad a := fun x hx => ((desc x).mp hx).1
   intro x hx
   apply Classical.byContradiction
   intro absent
@@ -33,10 +34,10 @@ theorem order_induction {r : V → V → Prop} {a : V} (ordered : N.WellOrderOn 
   have wrong := (desc y).mpr ⟨ay, no⟩
   rcases minimum y wrong with same | reverse
   · exact ordered.irrefl x₀ (subset x₀ hx₀) (same.symm ▸ yx)
-  · exact WellOrderOn.asymm N ordered ay (subset x₀ hx₀) yx reverse
+  · exact Turing.SetTheory.Membership.WellOrderOn.asymm ordered ay (subset x₀ hx₀) yx reverse
 
 structure OrderTypeWitness (r : V → V → Prop) (domain height graph : V) : Prop where
-  ordinal : N.Ordinal height
+  ordinal : Turing.SetTheory.Membership.Ordinal N.mem height
   functionOn : Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain
   onto : N.IsRange graph height
   order : ∀ x₁ x₂ y₁ y₂, Turing.SetTheory.Arithmetic.At N.mem graph x₁ y₁ → Turing.SetTheory.Arithmetic.At N.mem graph x₂ y₂ →
@@ -48,7 +49,7 @@ def OrderType (r : V → V → Prop) (domain height : V) : Prop :=
 variable {R : V → V → V → Prop}
 
 private def typeRecursion (domain key : V) (definition : Definable.Relation3 N R)
-    (ordered : N.WellOrderOn (R key) domain) : SetRecursion N where
+    (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (R key) domain) : SetRecursion N where
   domain := domain
   orderKey := key
   updateKey := key
@@ -61,7 +62,7 @@ private def typeRecursion (domain key : V) (definition : Definable.Relation3 N R
   update_unique _ _ _ _ := N.range_unique
 
 private theorem type_recurrence (domain key : V) (definition : Definable.Relation3 N R)
-    (ordered : N.WellOrderOn (R key) domain) {f x y : V}
+    (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (R key) domain) {f x y : V}
     (sol : (N.typeRecursion domain key definition ordered).Solution domain f) (hx : N.mem x domain)
     (value : Turing.SetTheory.Arithmetic.At N.mem f x y) :
     ∀ z, N.mem z y ↔ ∃ a, N.mem a domain ∧ R key a x ∧ Turing.SetTheory.Arithmetic.At N.mem f a z := by
@@ -73,23 +74,23 @@ private theorem type_recurrence (domain key : V) (definition : Definable.Relatio
   refine (computes z).trans ?_
   constructor
   · rintro ⟨a, ha⟩
-    obtain ⟨before, out⟩ := (N.restricts_value restr).mp ha
+    obtain ⟨before, out⟩ := (Turing.SetTheory.Membership.Restricts.value restr).mp ha
     obtain ⟨dom, order⟩ := (hcut a).mp before
     exact ⟨a, dom, order, out⟩
   · rintro ⟨a, ha, before, value⟩
-    exact ⟨a, (N.restricts_value restr).mpr ⟨(hcut a).mpr ⟨ha, before⟩, value⟩⟩
+    exact ⟨a, (Turing.SetTheory.Membership.Restricts.value restr).mpr ⟨(hcut a).mpr ⟨ha, before⟩, value⟩⟩
 
 /-- Every model-internal set wellorder is isomorphic to a unique ordinal.
 The construction uses the range of the graph computed up to each point. -/
 theorem orderType_exists (domain key : V) (formula : Definable.Relation3 N R)
-    (ordered : N.WellOrderOn (R key) domain) :
+    (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (R key) domain) :
     ∃ height, N.OrderType (R key) domain height := by
   let recursion := N.typeRecursion domain key formula ordered
   obtain ⟨f, sol⟩ := recursion.solution_exists
   let height := N.range f
   have fAt (x y : V) (hx : N.mem x domain) (hxy : Turing.SetTheory.Arithmetic.At N.mem f x y) :=
     N.type_recurrence domain key formula ordered sol hx hxy
-  have allOrd : ∀ x, N.mem x domain → ∀ y, Turing.SetTheory.Arithmetic.At N.mem f x y → N.Ordinal y := by
+  have allOrd : ∀ x, N.mem x domain → ∀ y, Turing.SetTheory.Arithmetic.At N.mem f x y → Turing.SetTheory.Membership.Ordinal N.mem y := by
     let defn := Definable.all
       ((Definable.graphValue (N := N) (n := 4) (i := 3) (j := 1) (k := 0) (by decide) (by decide) (by decide)).implies
         (Definable.ordinal (N := N) (n := 4) (i := 0) (by decide)))
@@ -110,13 +111,13 @@ theorem orderType_exists (domain key : V) (formula : Definable.Relation3 N R)
   have one {x z y : V} (hx : N.mem x domain) (hz : N.mem z domain)
       (fXY : Turing.SetTheory.Arithmetic.At N.mem f x y) (fZY : Turing.SetTheory.Arithmetic.At N.mem f z y) : x = z := by
     rcases ordered.compare x z hx hz with first | same | second
-    · exact ((allOrd x hx y fXY).not_mem_self N (order hx hz fXY fZY first)).elim
+    · exact ((allOrd x hx y fXY).not_mem_self (order hx hz fXY fZY first)).elim
     · exact same
-    · exact ((allOrd x hx y fXY).not_mem_self N (order hz hx fZY fXY second)).elim
-  have inHeight (y : V) (hy : N.mem y height) : N.Ordinal y := by
+    · exact ((allOrd x hx y fXY).not_mem_self (order hz hx fZY fXY second)).elim
+  have inHeight (y : V) (hy : N.mem y height) : Turing.SetTheory.Membership.Ordinal N.mem y := by
     obtain ⟨x, h⟩ := (N.mem_range f y).mp hy
     exact allOrd x (SetRecursion.at_domain sol.functionOn h) y h
-  have ht : N.Transitive height := by
+  have ht : Turing.SetTheory.Membership.Transitive N.mem height := by
     intro y hy z hz
     obtain ⟨x, atXY⟩ := (N.mem_range f y).mp hy
     obtain ⟨u, hu, pred, fUZ⟩ := (fAt x y (SetRecursion.at_domain sol.functionOn atXY) atXY z).mp hz
@@ -130,7 +131,7 @@ theorem orderType_exists (domain key : V) (formula : Definable.Relation3 N R)
   exact one hu hx found hfy ▸ earlier
 
 theorem orderType_unique (domain key : V) (definition : Definable.Relation3 N R)
-    (ordered : N.WellOrderOn (R key) domain) {a b : V}
+    (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (R key) domain) {a b : V}
     (ha : N.OrderType (R key) domain a) (hb : N.OrderType (R key) domain b) :
     a = b := by
   let recursion := N.typeRecursion domain key definition ordered
@@ -146,10 +147,10 @@ theorem orderType_unique (domain key : V) (definition : Definable.Relation3 N R)
     constructor
     · intro zy
       obtain ⟨t, tGraph⟩ := (h.onto z).mp (h.ordinal.transitive y yIn z zy)
-      exact ⟨t, (N.restricts_value hPrior).mpr ⟨(hCut t).mpr
+      exact ⟨t, (Turing.SetTheory.Membership.Restricts.value hPrior).mpr ⟨(hCut t).mpr
         ⟨SetRecursion.at_domain h.functionOn tGraph, (h.order _ _ _ _ tGraph hY).mpr zy⟩, tGraph⟩⟩
     · rintro ⟨t, ht⟩
-      have ⟨inside, value⟩ := (N.restricts_value hPrior).mp ht
+      have ⟨inside, value⟩ := (Turing.SetTheory.Membership.Restricts.value hPrior).mp ht
       exact (h.order _ _ _ _ value hY).mp ((hCut t).mp inside).2
   obtain ⟨f, hf⟩ := ha
   obtain ⟨g, hg⟩ := hb

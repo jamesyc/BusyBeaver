@@ -2,15 +2,19 @@ module
 public import Turing.SetTheory.Coding.CanonicalTruthFamily
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Coding.FormulaWordConstructors
-public import Turing.SetTheory.Coding.SetSequenceConcat
+public import Turing.SetTheory.Recursion.FoundationSequenceConcat
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Recursion
 
 open Turing.SetTheory.Recursion (functionFromRelation)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.ZFModel Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.AssignmentCode  Turing.SetTheory.Coding.FormulaWords
 open Turing.OmegaInterpretation (add_mem_omega)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -79,7 +83,7 @@ private theorem atomic_representable {d i k : V} (iD : i ∈ d) (kD : k ∈ d) :
   have atX := aligned i x xEntry
   have atY := aligned k y yEntry
   rw [mem_atomicSet, and_iff_right gU, meaning tuple]
-  obtain ⟨f, code⟩ := (is_map_iff_encodes ZFModel.setOperations).mp ((mem_universe d g).mp gU)
+  obtain ⟨f, code⟩ := (is_map_iff_encodes Turing.SetTheory.Coding.FoundationOperations.setOperations).mp ((mem_universe d g).mp gU)
   constructor
   · exact fun a => a _ _ atX atY
   · intro belongs a b left right

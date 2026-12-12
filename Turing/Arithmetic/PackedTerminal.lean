@@ -50,8 +50,8 @@ theorem first_clock_halt {witness : W} (hwitness : ¬(clockAt machine D witness)
       ∀ i : W, i < first → (clockAt machine D i).state < (machine.workingStates : W) := by
   let halted := fun x (_ : V) => ∃ h : E x D.omega, ¬(clockAt machine D ⟨x,h⟩).state < (machine.workingStates : W)
   obtain ⟨cut,spec⟩ := L.schemas.separation halted (terminal_class machine D) D.omega D.omega
-  have sub : (K).Subset cut D.omega := fun x hx => ((spec x).mp hx).1
-  have someTerminal : (K).NonemptySet cut :=
+  have sub : Turing.SetTheory.Membership.Subset (K).mem cut D.omega := fun x hx => ((spec x).mp hx).1
+  have someTerminal : Turing.SetTheory.Membership.NonemptySet (K).mem cut :=
     ⟨witness.val,(spec _).mpr ⟨witness.property,witness.property,hwitness⟩⟩
   obtain ⟨first,inside,least⟩ := ((K).omega_ordinal D.specification).ordered.least cut sub someTerminal
   obtain ⟨_,typed,stop⟩ := (spec first).mp inside

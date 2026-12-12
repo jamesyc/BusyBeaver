@@ -1,6 +1,6 @@
 module
 public import Turing.Calibration.Filters.NamedRepresentatives
-public import Turing.SetTheory.Definable
+public import Turing.SetTheory.Square.SquareAxioms
 @[expose] public section
 
 namespace Turing.Calibration

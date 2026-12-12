@@ -3,15 +3,19 @@ public import Turing.SetTheory.Forcing.Rank.ClosedChoiceFusion
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (subset_retraction)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Forcing.ClosedChoice Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Forcing.ClosedChoice Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

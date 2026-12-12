@@ -46,9 +46,9 @@ theorem step_restrict [DecidableEq R] (p : Program R Q) {live : Q → Prop}
     (step (p.restrict closed) s).map State.forgetLabel = step p s.forgetLabel :=
   step_restrict_instruction (p s.pc.val) (closed s.pc.val s.pc.property) s
 
-theorem run_restrict [DecidableEq R] (p : Program R Q) {live : Q → Prop}
+theorem advance_restrict [DecidableEq R] (p : Program R Q) {live : Q → Prop}
     (closed : p.ClosedLabels live) (s : State R {q // live q}) (n : Nat) :
-    (run (p.restrict closed) n s).map State.forgetLabel = run p n s.forgetLabel :=
+    (Turing.PartialRun.advance (Turing.RegisterMachine.step (p.restrict closed)) s n).map State.forgetLabel = Turing.PartialRun.advance (Turing.RegisterMachine.step p) s.forgetLabel n :=
   Turing.PartialRun.advance_map _ (step_restrict p closed) s n
 
 /-- Drop other rows and renumber the retained labels with the given bijection. -/
@@ -56,12 +56,12 @@ def Program.compact (p : Program R Q) {live : Q → Prop}
     (closed : p.ClosedLabels live) (number : {q // live q} ≃ L) : Program R L :=
   (p.restrict closed).rename (Equiv.refl R) number
 
-theorem run_compact [DecidableEq R] (p : Program R Q) {live : Q → Prop}
+theorem advance_compact [DecidableEq R] (p : Program R Q) {live : Q → Prop}
     (closed : p.ClosedLabels live) (number : {q // live q} ≃ L)
     (s : State R {q // live q}) (n : Nat) :
-    (run (p.compact closed number) n (s.rename (Equiv.refl R) number)).map
-      (fun t => (t.rename (Equiv.refl R) number.symm).forgetLabel) = run p n s.forgetLabel := by
-  rw [Program.compact, ← run_rename, Option.map_map, ← run_restrict p closed]
+    (Turing.PartialRun.advance (Turing.RegisterMachine.step (p.compact closed number)) (s.rename (Equiv.refl R) number) n).map
+      (fun t => (t.rename (Equiv.refl R) number.symm).forgetLabel) = Turing.PartialRun.advance (Turing.RegisterMachine.step p) s.forgetLabel n := by
+  rw [Program.compact, ← advance_rename, Option.map_map, ← advance_restrict p closed]
   congr 1
   funext t
   simp [State.rename, State.forgetLabel]

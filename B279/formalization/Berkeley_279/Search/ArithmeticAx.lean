@@ -6,11 +6,11 @@ public import Berkeley_279.Search.ArithmeticMacros
 public import Berkeley_279.Search.AxiomTokens
 
 @[expose] public section
+open Turing.Calculus.CGB2
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
-open Turing.Calculus.CGB2.RegisterLayout (registers)
 open Turing.Calculus.CGB2
 open FirstOrder FirstOrder.Language
 open Turing.RegisterMachine (ProgramTree DAGPrim)
@@ -23,12 +23,9 @@ open Turing.Calculus.CGB2.AxiomProgram Berkeley_279.Search.AxiomTokens
 section AxSymArith
 abbrev AxSymA (A : Type) := AxState A
 
-noncomputable def foldStkA {A : Type} [L_arith.Structure A] (w0 : A) : List A → A :=
-  stackCode (pairC A) w0
-
 noncomputable def AxSymA.toRegs {A : Type} [L_arith.Structure A] (s : AxSymA A) :
     Fin registerCount → A :=
-  registers s.np s.t (foldStkA s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
+  registers s.np s.t ((List.foldr (pairC A)) s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
 
 noncomputable abbrev modelAxOps (A : Type) [L_arith.Structure A] : AxOps A :=
   ⟨zeroA A, (fun x => addA A x (ofNatA A 1)), addA A, fstC A, sndC A, cISwA A⟩
@@ -58,35 +55,35 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
   cases a
   · simp only [axSymStepNormA, stepNormal, modelAxOps, Option.some.injEq] at h; subst h
     dsimp only [AxSymA.toRegs]
+    dsimp only [Berkeley_279.Search.registers]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
           rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero],
-        ← RegisterLayout.write_1 s.np s.t (foldStkA s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
-          (succA A s.t)]
+        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_59_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_59_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_63_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_63_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_69_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_69_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_83_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_83_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
@@ -95,20 +92,20 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     | nil => cases h
     | cons top rest =>
       simp only [Option.some.injEq] at h; subst h
-      simpa only [AxSymA.toRegs, foldStkA, stackCode, pa_fstC_pairC hPA, pa_sndC_pairC hPA] using
-        dagNd_75_runsA hPA np t (pairC A top (foldStkA w0 rest)) a0 d h0 pl
+      simpa only [AxSymA.toRegs, List.foldr_cons, List.foldr_nil, pa_fstC_pairC hPA, pa_sndC_pairC hPA] using
+        dagNd_75_runsA hPA np t (pairC A top ((List.foldr (pairC A)) w0 rest)) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_79_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_79_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
     split_ifs at h with hss
     rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
-    exact dagNd_86_runsA hPA np t (foldStkA w0 stk) a0 d h0 pl
+    exact dagNd_86_runsA hPA np t ((List.foldr (pairC A)) w0 stk) a0 d h0 pl
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     by_cases hss : s1 = zeroA A ∧ s2 = zeroA A
     · have h0_eq : some (AxState.mk np t stk w0 (zeroA A) d h0 a0 a0 pl) = some s' :=
@@ -116,7 +113,7 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
       rcases Option.some.inj h0_eq with rfl
       rcases hss with ⟨rfl, rfl⟩
       simpa only [AxSymA.toRegs, pa_zero_add hPA] using
-        dagNd_141_runsA hPA np t (foldStkA w0 stk) d h0 pl a0 (zeroA A) (zeroA A)
+        dagNd_141_runsA hPA np t ((List.foldr (pairC A)) w0 stk) d h0 pl a0 (zeroA A) (zeroA A)
     · exact absurd (Eq.trans (ite_eq_right hss).symm h) (by simp)
   · cases h
 
@@ -140,7 +137,7 @@ private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.ProgramTree regi
         rcases gate with ⟨rfl, rfl⟩
         subst hs
         simpa only [atomTree, AxSymA.toRegs] using
-          dagNd_148_runsA hPA np t0 (foldStkA w0 stk) d h0 s1 pl
+          dagNd_148_runsA hPA np t0 ((List.foldr (pairC A)) w0 stk) d h0 s1 pl
       · rw [ite_eq_right hok] at gate; cases gate)
     (subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA) (subExecA_nodeSeqBrk (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (by decide : 0 < 1)) t xs s s' ex parsed ran
 
@@ -331,7 +328,7 @@ theorem dagNd_164_runsA (np t w a d h pl : A) :
     let p2 := unpairC A p1.2
     let d2 := addA A d p2.1
     let h2 := addA A h p1.1
-    let mem' := (cStepCmdA A (.ax a p2.1 p1.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A,
+    let mem' := ((stepCommand (arithmeticOperations A) ⟨[]⟩) (.ax a p2.1 p1.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A,
       zeroA A⟩
     SubExecA registerDAG (fun _ => .halt) A registerNode_164 (registers np t w a d h (zeroA A) (zeroA A) pl)
       (if a = d2 then .norm else .brk 1)
@@ -340,11 +337,11 @@ theorem dagNd_164_runsA (np t w a d h pl : A) :
   have hex := axSymExecA_brk_of_ax hPA np t w a d h pl
   have hd := parseAxAtoms_soundA hPA registerNode_164 axTokensGate _ _ _
     parseAxAtoms_registerNode_164 hex
-  simpa [AxSymA.toRegs, foldStkA, stackCode, cStepCmdA] using hd
+  simpa [AxSymA.toRegs, List.foldr_cons, List.foldr_nil, stepCommand, shiftMemory, axOutput] using hd
 
 theorem dagNd_168_runsA (np t w d h pl : A) :
     let p := unpairC A pl
-    let mem' := (cStepCmdA A (.mp p.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
+    let mem' := ((stepCommand (arithmeticOperations A) ⟨[]⟩) (.mp p.1) ⟨t, w, d, h⟩).getD ⟨zeroA A, zeroA A, zeroA A, zeroA A⟩
     SubExecA registerDAG (fun _ => .halt) A registerNode_168 (registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
       (registers np mem'.t mem'.w (zeroA A) mem'.d mem'.h (zeroA A) (zeroA A) p.2) := by
   set x := fstC A pl
@@ -355,7 +352,7 @@ theorem dagNd_168_runsA (np t w d h pl : A) :
   rw [pa_zero_add hPA] at h53
   have h11 := dagNd_11_runsA hPA np (zeroA A) w (zeroA A) (addA A d x) h
     (cISwA A t (addA A d x)) (zeroA A) pl'
-  dsimp only [cStepCmdA, fstC, sndC]
+  dsimp only [stepCommand, shiftMemory, axOutput, fstC, sndC]
   by_cases heq : h = cISwA A t (addA A d x)
   · dsimp only [x, fstC] at heq
     rw [ite_eq_left heq]
@@ -375,7 +372,7 @@ theorem dagNd_173_runsA (np t w d h pl : A) :
   rw [pa_zero_add hPA] at h53 h69
   exact subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h53 h69
 
-noncomputable def storeToRegsA (A : Type) [L_arith.Structure A] (st : CStoreA A) :
+noncomputable def storeToRegsA (A : Type) [L_arith.Structure A] (st : EnumeratorState A) :
     Fin registerCount → A :=
   registers st.np st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A) st.pl
 

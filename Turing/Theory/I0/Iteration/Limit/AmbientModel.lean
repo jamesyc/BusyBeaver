@@ -4,14 +4,20 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientElementarity
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.MembershipFormula (lower closed_eval)
-open Turing.SetTheory.CollapseRecursion (InternallyWellFounded)
+open Turing.FirstOrder.MembershipFragment (lower closed_eval)
+open Turing.SetTheory.Collapse (InternallyWellFounded)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

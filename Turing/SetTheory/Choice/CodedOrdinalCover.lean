@@ -1,16 +1,16 @@
 module
 public import Turing.SetTheory.Choice.OrdinalCover
 public import Turing.SetTheory.Graphs.DefinableGraphs
-public import Turing.SetTheory.Order.CodedOrdinalOrder
+public import Turing.SetTheory.Collapse.OrdinalOrder
 
 public section
 
 open Turing.SetTheory
-namespace Turing.SetTheory.Graphs.DefinableClosure
+namespace Turing.SetTheory.Graphs
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Choice
-open Turing.SetTheory.CollapseRecursion (productListing productListing_spec productListingDef productListing_defines)
+open Turing.SetTheory.Collapse (productListing productListing_spec productListingDef productListing_defines)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -495,7 +495,7 @@ theorem unionCoverCode_spec {C F : V} (D : Ordinal V)
 theorem _root_.Turing.SetTheory.Choice.OrdinalCover.indexedUnion {C F : V} (D : Ordinal V)
     (well : ∀ i ∈ (D : V), IsOrdinal (indexedLength F i) ∧
       indexedGraph F i ∈ (indexedSet F i) ^ (C ×ˢ indexedLength F i) ∧
-      range (indexedGraph F i) = indexedSet F i) : OrdinalCover C (Turing.SetTheory.Graphs.DefinableClosure.indexedUnion (D : V) F) :=
+      range (indexedGraph F i) = indexedSet F i) : OrdinalCover C (Turing.SetTheory.Graphs.indexedUnion (D : V) F) :=
   (unionCoverCode_spec D well).cover
 
-end Turing.SetTheory.Graphs.DefinableClosure
+end Turing.SetTheory.Graphs

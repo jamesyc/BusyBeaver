@@ -12,7 +12,7 @@ bounded arithmetic formulas and the ordinary membership-only set language. -/
 @[expose] public section
 
 namespace ZF171.Logic.NamedPA
-open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
 open ConjectureMachines ConjectureMachines.Semantics.PA
 open ConjectureMachines.Semantics.PA.Zf173
 
@@ -165,14 +165,14 @@ theorem halts_of_refutation (hPA : A ⊨ PA) (h : A ⊨ refutationBF) :
 end ZF171.Logic.NamedPA
 
 namespace ZF171.Logic
-open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
 open Turing.Theory.ZF
 
 def orearRefutation : Turing.Logic.Membership.Formula :=
-  (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).body
+  (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).formula
 
 theorem orearRefutation_closed : Closed orearRefutation :=
-  (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).bound_ok
+  (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).bound
 
 theorem internalHalts_of_orear {A : Type} [L_arith.Structure A] {V : Type u} {E : V → V → Prop}
     (I : OmegaPresentation A E) (hA : A ⊨ PA) (M : Model E) (s : Nat → V)

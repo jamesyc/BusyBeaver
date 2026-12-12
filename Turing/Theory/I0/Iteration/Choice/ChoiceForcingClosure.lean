@@ -1,14 +1,19 @@
 module
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingDistributive
+public import Turing.SetTheory.Choice.HistorySurjection
 
 public section
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -87,7 +92,7 @@ theorem surjection_chain_closed {θ γ : Ordinal V} {X p : V}
     rcases chain' hf hg with h | h
     · exact ⟨g,hg,h,subset_refl _⟩
     · exact ⟨f,hf,subset_refl _,h⟩
-  obtain ⟨condition,all⟩ := union_surjection_condition cond directed (lt_of_le_of_lt supSmall cap)
+  obtain ⟨condition,all⟩ := Choice.union_surjection_condition cond directed (lt_of_le_of_lt supSmall cap)
   exact ⟨_,condition,all p (mem_insert.mpr (.inl rfl)),fun i hi => all _ (among i hi)⟩
 
 end Turing.SetTheory.OrdinalChoice

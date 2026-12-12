@@ -29,7 +29,7 @@ open Turing.PartialRun (Schedule)
 open TuringCryptids.RegisterMachine (state encodeState)
 
 private theorem prefixCheck {k : Nat} {x y : RMState registerCount registerProgramSize}
-    (ran : Turing.RegisterMachine.run nativeInlineRegisterProgram k (state x) = some (state y)) :
+    (ran : Turing.PartialRun.advance (Turing.RegisterMachine.step nativeInlineRegisterProgram) (state x) k = some (state y)) :
     ((rmSteps program k x).map (rmStateEq · y)).getD false = true := by
   have mapped := TuringCryptids.RegisterMachine.run_map program k x
   rw [program, inlineRegisterProgram, TuringCryptids.RegisterMachine.program_encodeProgram,

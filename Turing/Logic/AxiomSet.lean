@@ -15,6 +15,21 @@ def extend (base extra : AxiomSet S) : AxiomSet S := fun p => base p ∨ extra p
 def adjoin (base : AxiomSet S) (sentence : S) : AxiomSet S :=
   extend base (· = sentence)
 
+/-- Inclusion of the base in a theory with one adjoined sentence. -/
+theorem mem_adjoin_base {base : AxiomSet S} {sentence p : S} (h : base p) :
+    adjoin base sentence p := .inl h
+
+/-- The sentence named by an extension is an axiom of that extension. -/
+theorem mem_adjoin_sentence (base : AxiomSet S) (sentence : S) :
+    adjoin base sentence sentence := .inr rfl
+
+/-- Check any property on an adjoined theory without depending on its representation. -/
+theorem forall_adjoin_iff (base : AxiomSet S) (sentence : S) (property : S → Prop) :
+    (∀ p, adjoin base sentence p → property p) ↔
+      (∀ p, base p → property p) ∧ property sentence :=
+  ⟨fun h => ⟨fun p hp => h p (mem_adjoin_base hp), h sentence (mem_adjoin_sentence base sentence)⟩,
+    fun h p hp => hp.elim (h.1 p) (fun same => same.symm ▸ h.2)⟩
+
 /-- Translate every axiom through a selected syntax map. -/
 def map (translate : S → T) (axioms : AxiomSet S) : AxiomSet T :=
   fun q => ∃ p, axioms p ∧ translate p = q

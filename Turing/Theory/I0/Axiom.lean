@@ -12,7 +12,8 @@ from V_{λ+2} into V_{λ+2}*, Definition 2.7 and Proposition 3.5. -/
 
 open Turing.SetTheory.Rank (cumulativeLevelDef)
 
-open Turing.SetTheory.Classes (preservesSatisfactionDef relativeConstructibleStageDef relativeConstructibleDef)
+open Turing.SetTheory.Classes (relativeConstructibleStageDef relativeConstructibleDef)
+open Turing.SetTheory.Coding.FormulaWords (preservesSatisfactionDef)
 open Turing.SetTheory.Graphs (atDef)
 
 namespace Turing.Theory.I0

@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 abbrev Injection (source target graph : V) :=
   Turing.SetTheory.Membership.Injection N.mem source target graph
@@ -20,19 +20,19 @@ abbrev Injects (source target : V) :=
   Turing.SetTheory.Membership.Injects N.mem source target
 
 theorem injection_restrict {source target graph a b : V} (f : N.Injection source target graph)
-    (sub : N.Subset a source) (sub' : ∀ x y, N.mem x a → Turing.SetTheory.Arithmetic.At N.mem graph x y → N.mem y b) :
+    (sub : Turing.SetTheory.Membership.Subset N.mem a source) (sub' : ∀ x y, N.mem x a → Turing.SetTheory.Arithmetic.At N.mem graph x y → N.mem y b) :
     N.Injects a b := by
   let g := N.restrictGraph graph a
   have restr := N.restricts_canonical graph a
-  exact ⟨g, N.restricts_function f.functionOn sub restr, fun x y atG =>
-    let ⟨hx, original⟩ := (N.restricts_value restr).mp atG; sub' x y hx original,
-    fun x y z hx hy => f.unique x y z ((N.restricts_value restr).mp hx).2 ((N.restricts_value restr).mp hy).2⟩
+  exact ⟨g, Turing.SetTheory.Membership.Restricts.function f.functionOn sub restr, fun x y atG =>
+    let ⟨hx, original⟩ := (Turing.SetTheory.Membership.Restricts.value restr).mp atG; sub' x y hx original,
+    fun x y z hx hy => f.unique x y z ((Turing.SetTheory.Membership.Restricts.value restr).mp hx).2 ((Turing.SetTheory.Membership.Restricts.value restr).mp hy).2⟩
 
 /-- The ordinal order transported onto the range of an internal
 injection is itself a coded set relation. -/
-theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a X f) :
-    ∃ r, N.Subset r (N.power (N.power X)) ∧
-      N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) (N.range f) ∧
+theorem ordinal_order_image {a X f : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (inj : N.Injection a X f) :
+    ∃ r, Turing.SetTheory.Membership.Subset N.mem r (N.power (N.power X)) ∧
+      Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem r) (N.range f) ∧
         N.OrderType (Turing.SetTheory.Arithmetic.At N.mem r) (N.range f) a := by
   let E := N.mem
   let pred := fun s : Nat → V =>
@@ -86,7 +86,7 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
     exact sameX ▸ sameY ▸ order
   have gInv {x y : V} (hx : Turing.SetTheory.Arithmetic.At E g x y) : E y a :=
     (gOnto y).mpr ⟨x, hx⟩
-  have ordered : N.WellOrderOn (Turing.SetTheory.Arithmetic.At E r) range := by
+  have ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At E r) range := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro x hx h
       obtain ⟨y, atY, _⟩ := gOn.1 x hx
@@ -110,8 +110,8 @@ theorem ordinal_order_image {a X f : V} (ha : N.Ordinal a) (inj : N.Injection a 
       have definable := Definable.boundedEx (S := N.square) (n := 3) (i := 1) (by decide) _
         (Definable.graphValue (N := N) (n := 4) (i := 3) (j := 1) (k := 0) (by decide) (by decide) (by decide))
       obtain ⟨selected, pulled⟩ := N.separate [f] definable a subset
-      have hSub : N.Subset selected a := fun x hx => ((pulled x).mp hx).1
-      have hSome : N.NonemptySet selected := by
+      have hSub : Turing.SetTheory.Membership.Subset N.mem selected a := fun x hx => ((pulled x).mp hx).1
+      have hSome : Turing.SetTheory.Membership.NonemptySet N.mem selected := by
         obtain ⟨y, hy⟩ := inhabited
         obtain ⟨x, hx⟩ := (N.mem_range f y).mp (contained y hy)
         exact ⟨x, (pulled x).mpr ⟨SetRecursion.at_domain inj.functionOn hx, y, hy, hx⟩⟩

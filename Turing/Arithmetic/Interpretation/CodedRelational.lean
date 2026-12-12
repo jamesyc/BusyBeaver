@@ -63,22 +63,24 @@ instance idv_defined : 𝚺ᴬ₁-Function₁ (idv (Target := Target) : V → V)
 instance idv_definable : 𝚺ᴬ₁-Function₁ (idv (Target := Target) : V → V) := idv_defined.to_definable
 instance idv_definable' (Γ m) : Γᴬ_[m + 1]-Function₁ (idv (Target := Target) : V → V) := .of_sigmaOne idv_definable
 
-/-- `bv2 n = [#2, …, #(n+1)]`, `bv3 n = [#3, …, #(n+2)]`. -/
-noncomputable def bv2 (n : V) : V := termBShiftVec Target n (termBShiftVec Target n (idv (Target := Target) n))
-noncomputable def bv3 (n : V) : V := termBShiftVec Target n (bv2 (Target := Target) n)
+/-- The internally coded vector `[#d, …, #(n+d-1)]`, for any standard binder offset. -/
+noncomputable def boundVars : ℕ → V → V
+  | 0, n => idv (Target := Target) n
+  | d + 1, n => termBShiftVec Target n (boundVars d n)
 
-noncomputable def bv2Def : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “y n. ∃ i, !(idvDef (Target := Target)) i n ∧ ∃ a, !(termBShiftVecGraph Target) a n i ∧
-    !(termBShiftVecGraph Target) y n a”
+noncomputable def boundVarsDef : ℕ → 𝚺ᴬ₁.Semisentence 2
+  | 0 => idvDef (Target := Target)
+  | d + 1 => .mkSigma
+    “y n. ∃ b, !(boundVarsDef d) b n ∧ !(termBShiftVecGraph Target) y n b”
 
-noncomputable def bv3Def : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “y n. ∃ b, !(bv2Def (Target := Target)) b n ∧ !(termBShiftVecGraph Target) y n b”
-
-instance bv2_defined : 𝚺ᴬ₁-Function₁ (bv2 (Target := Target) : V → V) via (bv2Def (Target := Target)) := .mk fun v => by
-  simp [bv2Def, bv2, idv_defined.iff, termBShiftVec.defined.iff]
-
-instance bv3_defined : 𝚺ᴬ₁-Function₁ (bv3 (Target := Target) : V → V) via (bv3Def (Target := Target)) := .mk fun v => by
-  simp [bv3Def, bv3, bv2_defined.iff, termBShiftVec.defined.iff]
+instance boundVars_defined (d : ℕ) :
+    𝚺ᴬ₁-Function₁ (boundVars (Target := Target) d : V → V)
+      via (boundVarsDef (Target := Target) d) := by
+  induction d with
+  | zero => exact idv_defined
+  | succ d ih =>
+    exact .mk fun v => by
+      simp [boundVarsDef, boundVars, ih.iff, termBShiftVec.defined.iff]
 
 end
 
@@ -96,7 +98,7 @@ noncomputable def un (op : ℕ) (ε a : V) : V := subst Target (ε ∷ a ∷ 0) 
 /-- A binary operation: `∃∃ (G a [#1] ∧ G b [#0] ∧ op(e, #1, #0, #2))`; `ε` is the marker for
 terms with `n` bound variables. -/
 noncomputable def binG (op : ℕ) (ε n a b : V) : V :=
-  ^∃ ^∃ ((subst Target (^#1 ∷ bv3 (Target := Target) n) a ^⋏ subst Target (^#0 ∷ bv3 (Target := Target) n) b) ^⋏
+  ^∃ ^∃ ((subst Target (^#1 ∷ boundVars (Target := Target) 3 n) a ^⋏ subst Target (^#0 ∷ boundVars (Target := Target) 3 n) b) ^⋏
     subst Target (bs (Target := Target) (bs (Target := Target) (bs (Target := Target) ε)) ∷ ^#1 ∷ ^#0 ∷ ^#2 ∷ 0) (op : V))
 
 end
@@ -107,7 +109,7 @@ noncomputable def unDef (op : ℕ) : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y e a. ∃ w₁, !adjoinDef w₁ a 0 ∧ ∃ w, !adjoinDef w e w₁ ∧ !(substsGraph Target) y w ↑op”
 
 noncomputable def binGDef (op : ℕ) : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
-  “y e n a b. ∃ v, !(bv3Def (Target := Target)) v n ∧ ∃ b₁, !qqBvarDef b₁ 1 ∧ ∃ b₀, !qqBvarDef b₀ 0 ∧
+  “y e n a b. ∃ v, !(boundVarsDef (Target := Target) 3) v n ∧ ∃ b₁, !qqBvarDef b₁ 1 ∧ ∃ b₀, !qqBvarDef b₀ 0 ∧
     ∃ b₂, !qqBvarDef b₂ 2 ∧ ∃ l, !adjoinDef l b₁ v ∧ ∃ r, !adjoinDef r b₀ v ∧
     ∃ sa, !(substsGraph Target) sa l a ∧ ∃ sb, !(substsGraph Target) sb r b ∧
     ∃ e₁, !(bsDef (Target := Target)) e₁ e ∧ ∃ e₂, !(bsDef (Target := Target)) e₂ e₁ ∧ ∃ e₃, !(bsDef (Target := Target)) e₃ e₂ ∧
@@ -129,7 +131,7 @@ lemma un_defined (op : ℕ) : 𝚺ᴬ₁-Function₂ (un (Target := Target) op :
 
 lemma binG_defined (op : ℕ) : 𝚺ᴬ₁-Function₄ (binG (Target := Target) op : V → V → V → V → V) via (binGDef (Target := Target)) op :=
   .mk fun v => by
-    simp [binGDef, binG, bv3_defined.iff, subst.defined.iff, bs_defined.iff, numeral_eq_natCast]
+    simp [binGDef, binG, (boundVars_defined 3).iff, subst.defined.iff, bs_defined.iff, numeral_eq_natCast]
 
 end
 
@@ -275,6 +277,44 @@ noncomputable def translateTyped {blueprint : UformulaRec1.Blueprint}
     (formula : Bootstrapping.Semiformula V Source n) :
     (translateTyped Source kernel valid marker formula).val =
       translate Source kernel marker.val (n : V) formula.val := rfl
+
+variable {Source}
+
+noncomputable def translateDef (Source : Language) [Source.Encodable] [Source.LORDefinable]
+    (blueprint : UformulaRec1.Blueprint) : 𝚺ᴬ₁.Semisentence 4 :=
+  .mkSigma “y e n p. ∃ q, !pairDef q n e ∧ !(blueprint.result Source) y q p”
+
+lemma translate_defined {blueprint : UformulaRec1.Blueprint}
+    (kernel : UformulaRec1.Construction V blueprint) :
+    𝚺ᴬ₁-Function₃ (translate Source kernel) via translateDef Source blueprint := .mk fun v => by
+  simp [translateDef, translate, (kernel.result_defined (L := Source)).iff]
+
+noncomputable def termGraphDef (Source : Language) [Source.Encodable] [Source.LORDefinable]
+    (blueprint : Language.TermRec.Blueprint 2) : 𝚺ᴬ₁.Semisentence 4 :=
+  (blueprint.result Source).rew (Rew.subst ![#0, #3, #2, #1])
+
+theorem termGraph_defined {blueprint : Language.TermRec.Blueprint 2}
+    (kernel : Language.TermRec.Construction V blueprint) :
+    𝚺ᴬ₁-Function₃ (termGraph Source kernel) via termGraphDef Source blueprint := .mk fun v => by
+  have h := (kernel.result_defined (L := Source)).iff (v := ![v 0, v 3, v 2, v 1])
+  have tail : (fun i : Fin 2 => (![v 0, v 3, v 2, v 1] : Fin 4 → V) i.succ.succ) = ![v 2, v 1] := by
+    funext i
+    match i with
+    | 0 => rfl
+    | 1 => rfl
+  simp only [termGraphDef, Bounding.HierarchySymbol.Semiformula.val_rew, Semiformula.eval_rew,
+    Function.comp_def]
+  simpa [termGraph, tail, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using h
+
+theorem equality_valid (equality : Semisentence Target 3) {ε n a b : V}
+    (marker : IsSemiterm Target n ε) (ha : IsSemiterm Target n a) (hb : IsSemiterm Target n b) :
+    IsSemiformula Target n (eqAt equality ε a b) := by
+  have h : IsSemiformula Target 3 (tq equality : V) := by
+    rw [tq_eq]
+    simpa only [Nat.cast_ofNat] using (Sentence.quote_isSemiformula (V := V) equality)
+  exact h.subst (m := n) (by
+    rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]
+    simp [marker, ha, hb])
 
 end CodedRelational
 

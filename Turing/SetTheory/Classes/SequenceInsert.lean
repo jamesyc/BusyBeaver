@@ -1,10 +1,14 @@
 module
-public import Turing.SetTheory.Classes.FoundationTuplePrepend
+public import Turing.SetTheory.Coding.SetSequencePrepend
 public import Turing.SetTheory.Recursion.FoundationSequences
+public import Turing.SetTheory.Omega.OrderArithmetic
 
 /-! Insert one argument at an internally numbered slot. The proof is
 uniform over every natural number of the set-theoretic model. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.OmegaInterpretation (omega_succ_lt_succ)
 
 open Turing.SetTheory.Recursion (sequenceFromRelation)
 namespace Turing.SetTheory.Classes.SequenceInsert

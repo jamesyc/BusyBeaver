@@ -4,11 +4,19 @@ public import Turing.Theory.I0.Iteration.Limit.StableHierarchy
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -42,7 +50,7 @@ theorem Witness.stable_diagonal_restriction {D k : V} (domain : AmbientCollapsed
     RelativeConstructible X k ∧ EventuallyFixed X history k := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seed (i : V) (hi : i ∈ (ω : V)) : Point := ⟨_,((each i hi).1.2.choose_spec).proper⟩
   obtain ⟨d,hd,_⟩ := (w.inner_limit_model_iff closed clock pairs onto each start D).mp domain
   let data (i : V) (hi : i ∈ (ω : V)) (p : Point) :=

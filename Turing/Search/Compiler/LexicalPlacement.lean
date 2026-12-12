@@ -8,7 +8,7 @@ public import Turing.RegisterMachine.Basic
 namespace Turing.Compiler.Lexical
 
 /-- A program boundary that exposes only its optional native instruction rows. -/
-abbrev Rows (Reg : Type) := Nat → Option (Turing.RegisterMachine.Instruction Reg Nat)
+abbrev Rows (Reg : Type u) := Nat → Option (Turing.RegisterMachine.Instruction Reg Nat)
 
 abbrev Cont := Flow → Nat
 
@@ -20,7 +20,7 @@ def right (k : Cont) (entry : Nat) : Cont := fun f =>
 
 /-- A lexical break or continue occupies no flat instruction. A pair of
 nested blocks shares the same entry and may have a backward edge. -/
-inductive Placed {Reg Target : Type} [DecidableEq Reg] (allocate : Reg → Target)
+inductive Placed {Reg : Type u} {Target : Type v} [DecidableEq Reg] (allocate : Reg → Target)
     (rows : Rows Target) : Program Reg → Nat → Cont → Prop
   | inc : rows i = some (.inc (allocate r) (k .normal)) → Placed allocate rows (.op (.inc r)) i k
   | dec : rows i = some (.decNZ (allocate r) (k (.escape 0)) (k .normal)) → Placed allocate rows (.op (.decNZ r)) i k

@@ -8,18 +8,26 @@ public import Turing.SetTheory.Choice.FromChoice
 public import Turing.Theory.I0.ZFC
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 
 @[expose] public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.ForwardConsistency
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Choice Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Choice Turing.FirstOrder.MembershipFragment
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -42,10 +50,10 @@ private theorem consistent_from_model (model : V↓[ℒₛₑₜ] ⊧* Turing.Se
   simpa [models_iff] using models_of_provable model proof
 
 theorem graph_members_constructible {Y k : V}
-    (fn : letI := class_zf Y; k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val) :
+    (fn : letI := class_zf Y; k ∈ (℘ (basePoint Y)).val ^ (℘ (basePoint Y)).val) :
     ∀ p ∈ k, RelativeConstructible Y p := by
   let := class_zf Y
-  let D := ℘ (carrierPoint Y)
+  let D := ℘ (basePoint Y)
   intro p hp
   obtain ⟨a,ha,b,hb,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function fn p hp)
   let u : ConstructiblePoint Y := ⟨a,class_mem D.property ha⟩
@@ -67,14 +75,14 @@ theorem first_limit_choice {height κ W X U graph history square Y : V}
     (carrier : LimitValueAt X history 0 X Y)
     (ident : ∀ x, AmbientCollapsed X history x ↔ RelativeConstructible Y x) :
     let := class_zf Y
-    CarrierPresentation (carrierPoint Y) ∧ PointedDC (ConstructiblePoint Y) := by
+    CarrierPresentation (basePoint Y) ∧ PointedDC (ConstructiblePoint Y) := by
   let := class_zf X
   let := class_zf Y
-  let C := carrierPoint X
-  let D := carrierPoint Y
+  let C := basePoint X
+  let D := basePoint Y
   let maps (P : V → Prop) := ∃ f : ConstructiblePoint X → Subtype P,
     (∀ a x, LimitValueAt X history 0 a.val x ↔ x = (f a).val) ∧
-    ∀ {n : Nat} (φ : Formula n) (v : Fin n → ConstructiblePoint X), φ.eval (domainMemClass X) v ↔
+    ∀ {n : Nat} (φ : Formula n) (v : Fin n → ConstructiblePoint X), φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) v ↔
       φ.eval (fun a b : Subtype P => a.val ∈ b.val) (f ∘ v)
   have before : maps (AmbientCollapsed X history) := w.first_limit_elementary closed clock pairs onto each zero_mem_ω
   have classes : AmbientCollapsed X history = RelativeConstructible Y := funext fun x => propext (ident x)
@@ -109,8 +117,8 @@ def NoNewDiagonalSubsets (V : Type) [SetStructure V] [Nonempty V] [V↓[ℒₛ�
     LimitValueAt X history 0 X Y → IsTransitive Y →
     (∀ x, AmbientCollapsed X history x ↔ RelativeConstructible Y x) →
     letI := class_zf Y
-    k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val →
-    (∀ x ∈ (℘ (carrierPoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ DiagonalAt X history x y) →
+    k ∈ (℘ (basePoint Y)).val ^ (℘ (basePoint Y)).val →
+    (∀ x ∈ (℘ (basePoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ DiagonalAt X history x y) →
     ∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a
 
 theorem rank_model_at_witness {height κ W X U graph : V} (w : Witness height κ W X U graph)
@@ -121,9 +129,9 @@ theorem rank_model_at_witness {height κ W X U graph : V} (w : Witness height κ
   rcases rank_or_limit_height w with rank | closed
   · exact .inl (rank_model ambientDC rank)
   let := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨q,fn,qOnto⟩ := RankStage.class_carrier_square C w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier
-  have pairs : q.val ∈ (X ×ˢ X) ^ X := by simpa only [class_product_val,C,carrierPoint] using (class_function_iff q C (C ×ˢ C)).mp fn
+  have pairs : q.val ∈ (X ×ˢ X) ^ X := by simpa only [class_product_val,C,basePoint] using (class_function_iff q C (C ×ˢ C)).mp fn
   have onto : range q.val = X ×ˢ X := (class_range_val q).symm.trans ((congrArg Subtype.val qOnto).trans (class_product_val C C))
   have clock := w.carrier_clock_of_choice choice pairs onto
   obtain ⟨history,_,_,start,each⟩ := w.iteration_history closed

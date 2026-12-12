@@ -33,4 +33,13 @@ theorem DerivabilityData.no_proof_of_internal_consistency {F : Type u} {D : Impl
   have noG := D.compose (D.apply_under second (B.iterate g)) hcon
   exact consistent (D.apply_imp noG (B.necessitate (D.apply_imp back noG)))
 
+/-- Consequences of a boxed contradiction inherit negative unprovability. -/
+theorem DerivabilityData.no_negative_of_refutation_implications
+    {F : Type u} {D : ImplicationalDeduction F} {R P : F}
+    (B : DerivabilityData D) (consistent : ¬ D.proves D.falsum)
+    (boxed : D.proves (D.imp (B.box D.falsum) R))
+    (consequence : D.proves (D.imp R P)) : ¬ D.proves (D.imp P D.falsum) :=
+  fun negative => B.no_proof_of_internal_consistency consistent
+    (D.compose boxed (D.compose consequence negative))
+
 end Turing.Logic

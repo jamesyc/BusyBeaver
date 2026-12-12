@@ -3,6 +3,7 @@ public import Berkeley_279.Search.ArithmeticEmitter
 public import Turing.Calculus.CGB2.BeforeAX.Internal.Words
 
 @[expose] public section
+open Turing.Calculus.CGB2
 
 namespace Berkeley_279.Source
 open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
@@ -27,8 +28,8 @@ theorem first_noncollisionA :
 
 /-- The original model-valued reset word for the four literal formulas. -/
 noncomputable def pushWordA (tail : A) : A :=
-  cConsCmdA A (.ax (zeroA A) (ofNatA A 1) (zeroA A))
-    (cWordShiftRepA A 9 (cConsCmdA A (.mp (zeroA A)) tail))
+  (consCommand (arithmeticOperations A)) (.ax (zeroA A) (ofNatA A 1) (zeroA A))
+    ((shiftWord (arithmeticOperations A)) 9 ((consCommand (arithmeticOperations A)) (.mp (zeroA A)) tail))
 
 noncomputable def resetA : Turing.Calculus.CGB2.BeforeAX.Internal.Reset (extraAxiomsA (A := A)) :=
   Turing.Calculus.CGB2.BeforeAX.Internal.Reset.ofSuffix hPA

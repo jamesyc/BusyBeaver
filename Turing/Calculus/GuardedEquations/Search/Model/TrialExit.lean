@@ -9,7 +9,7 @@ namespace Turing.Equational.SearchProgram
 variable {count : Nat} [RegisterLayout (Fin count)]
 
 open Turing.Calculus.RelationEquations Turing.Compiler
-open Turing.Compiler.Source (CodedLines block inc clear move ifZeroElseDecrement decrementIfPositive halt store_ext coded_clear coded_move coded_increment coded_ifZeroElseDecrement_zero coded_ifZeroElseDecrement_positive coded_decrement_zero coded_decrement_positive)
+open Turing.Compiler.Source (CodedLines block inc clear move ifZeroElseDecrement decrementIfPositive halt coded_clear coded_move coded_increment coded_ifZeroElseDecrement_zero coded_ifZeroElseDecrement_positive coded_decrement_zero coded_decrement_positive)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

@@ -11,6 +11,11 @@ def triangle : Nat → Nat
   | 0 => 0
   | n + 1 => triangle n + (n + 1)
 
+@[simp] theorem triangle_zero : triangle 0 = 0 := rfl
+
+theorem triangle_succ (n : Nat) : triangle (n + 1) = triangle n + n + 1 := by
+  simp only [triangle, Nat.add_assoc]
+
 theorem triangle_twice (n : Nat) : 2 * triangle n = n * (n + 1) := by
   induction n with
   | zero => rfl
@@ -122,7 +127,13 @@ def unpair (n : Nat) : Nat × Nat :=
   let second := n - diagonalStart sum
   (sum - second, second)
 
-theorem pair_unpair (n : Nat) : pair (unpair n).1 (unpair n).2 = n := by
+/-- First coordinate of a decoded Cantor pair. -/
+def unpairLeft (n : Nat) : Nat := (unpair n).1
+
+/-- Second coordinate of a decoded Cantor pair. -/
+def unpairRight (n : Nat) : Nat := (unpair n).2
+
+@[simp] theorem pair_unpair (n : Nat) : pair (unpair n).1 (unpair n).2 = n := by
   let sum := locate n n 0 n
   let base := diagonalStart sum
   let y := n - base
@@ -137,9 +148,15 @@ theorem pair_unpair (n : Nat) : pair (unpair n).1 (unpair n).2 = n := by
   dsimp only [base, y] at *
   omega
 
-theorem unpair_pair (a b : Nat) : unpair (pair a b) = (a, b) := by
+@[simp] theorem unpair_pair (a b : Nat) : unpair (pair a b) = (a, b) := by
   have h := pair_eq (pair_unpair (pair a b))
   exact Prod.ext h.1 h.2
+
+@[simp] theorem unpairLeft_pair (a b : Nat) : unpairLeft (pair a b) = a :=
+  congrArg Prod.fst (unpair_pair a b)
+
+@[simp] theorem unpairRight_pair (a b : Nat) : unpairRight (pair a b) = b :=
+  congrArg Prod.snd (unpair_pair a b)
 
 theorem right_lt_of_left_pos {a : Nat} (h : 0 < a) (b : Nat) : b < pair a b := by
   have ht := diagonalStart_lower (a + b)

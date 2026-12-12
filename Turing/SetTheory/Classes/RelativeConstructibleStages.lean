@@ -1,9 +1,11 @@
 module
 public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
-public import Turing.SetTheory.Classes.FoundationFormulaEncoding
+public import Turing.SetTheory.Coding.FoundationFormulaEncoding
 
 /-! Closure and monotonicity of the relative constructible stages. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 
@@ -226,5 +228,12 @@ theorem ordinals_in_stage (X : V) (α : Ordinal V) :
 /-- The constructible class contains all the ambient ordinals. -/
 theorem ordinal_in_class (X : V) (α : Ordinal V) : RelativeConstructible X (α : V) :=
   ⟨α.succ, α.succ.ordinal, ordinals_in_stage X α.succ α (mem_succ_self _)⟩
+
+theorem same_stage {X a b : V} (hasA : RelativeConstructible X a) (hasB : RelativeConstructible X b) :
+    ∃ α : Ordinal V, a ∈ relativeConstructibleStage X (α : V) ∧ b ∈ relativeConstructibleStage X (α : V) := by
+  obtain ⟨i, iOrd, inI⟩ := hasA
+  obtain ⟨j, jOrd, inJ⟩ := hasB
+  exact ⟨max iOrd.toOrdinal jOrd.toOrdinal, stages_subset X (le_max_left _ _) _ inI,
+    stages_subset X (le_max_right _ _) _ inJ⟩
 
 end Turing.SetTheory.Classes

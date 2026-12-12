@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace Definable
 
@@ -37,7 +37,7 @@ namespace SquareContext
 
 variable (N : SquareContext M V)
 
-theorem injects_sub {a b : V} (h : N.Subset a b) : N.Injects a b := by
+theorem injects_sub {a b : V} (h : Turing.SetTheory.Membership.Subset N.mem a b) : N.Injects a b := by
   obtain ⟨f, onFunction, values⟩ := N.functionOf [] (Definable.eq (S := N.square)
     (n := 2) (i := 0) (j := 1) (by decide) (by decide)) (fun _ _ _ hy hz => hy.symm.trans hz)
     a (fun x _ => ⟨x, rfl⟩)
@@ -85,12 +85,12 @@ theorem injects_trans {a b c : V} (ab : N.Injects a b) (bc : N.Injects b c) : N.
 /-- Mutual embeddability in this context, witnessed by two internal injection graphs. -/
 abbrev MutuallyEmbeddable (a b : V) := Turing.SetTheory.Membership.MutuallyEmbeddable N.mem a b
 
-theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : N.WellOrderOn r a)
+theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : Turing.SetTheory.Membership.WellOrderOn N.mem r a)
     (type : N.OrderType r a height) : N.MutuallyEmbeddable a height := by
   obtain ⟨f, hf⟩ := type
   have into (x y : V) (h : Turing.SetTheory.Arithmetic.At N.mem f x y) : N.mem y height := (hf.onto y).mpr ⟨x, h⟩
   have injection (x y z : V) (hx : Turing.SetTheory.Arithmetic.At N.mem f x z) (hy : Turing.SetTheory.Arithmetic.At N.mem f y z) : x = y := by
-    have no := (hf.ordinal.of_mem N (into x z hx)).not_mem_self N
+    have no := (hf.ordinal.of_mem (into x z hx)).not_mem_self
     rcases wellOrder.compare x y (SetRecursion.at_domain hf.functionOn hx)
       (SetRecursion.at_domain hf.functionOn hy) with left | same | right
     · exact (no ((hf.order _ _ _ _ hx hy).mp left)).elim
@@ -111,7 +111,7 @@ theorem orderType_cardinal {a height : V} {r : V → V → Prop} (wellOrder : N.
 /-- Least ordinal admitting injections in both directions. Only the two
 directions of comparison are needed, so no bijection choice is stored. -/
 structure Cardinal (a height : V) : Prop where
-  ordinal : N.Ordinal height
+  ordinal : Turing.SetTheory.Membership.Ordinal N.mem height
   mutuallyEmbeddable : N.MutuallyEmbeddable a height
   minimal : ∀ x, N.mem x height → ¬N.MutuallyEmbeddable a x
 
@@ -138,7 +138,7 @@ namespace SquareContext
 
 variable (N : SquareContext M V)
 
-theorem cardinal_exists_of_wellOrder (a relation : V) (ordered : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem relation) a) :
+theorem cardinal_exists_of_wellOrder (a relation : V) (ordered : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem relation) a) :
     ∃ height, N.Cardinal a height := by
   obtain ⟨o, ht⟩ := N.orderType_exists a relation (Definable.graph_relation (N := N)) ordered
   obtain ⟨_, info⟩ := ht

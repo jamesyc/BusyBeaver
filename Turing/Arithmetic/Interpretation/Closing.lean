@@ -15,9 +15,9 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V]
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma subst_closed_fml {p m u : V} (hp : IsFormula Target p) (hu : IsSemitermVec Target 1 m u) :
     subst Target u p = p := by
   have e0 : subst Target 0 p = p := subst_eq_self hp (by simp) (by simp)
@@ -25,14 +25,14 @@ lemma subst_closed_fml {p m u : V} (hp : IsFormula Target p) (hu : IsSemitermVec
     _ = subst Target (termSubstVec Target 0 u 0) p := substs_substs hp hu (by simp)
     _ = p := by simp [e0]
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma singleton_formulaSet {p : V} (hp : IsFormula Target p) : IsFormulaSet Target (insert p (0 : V)) := by
   intro y hy
   rcases mem_bitInsert_iff.mp hy with rfl | hy
   · exact hp
   · simp at hy
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma setShift_zero : setShift Target (0 : V) = 0 :=
   mem_ext fun y => by simp [mem_setShift_iff]
 
@@ -74,10 +74,10 @@ lemma unshift₁ {θ : V} (hθ : IsFormula Target θ) (h : Derivable U (insert (
 end
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [RelationalLanguage Target V] (ι : Interp Target)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [Turing.FirstOrder.RelationalLanguage Target V] (ι : Interp Target)
 variable {U : Theory Target} [U.Δ₁]
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma markAt_free : free Target (neg Target (markAt ι (^#0 : V))) = neg Target (markAt ι (^&0 : V)) := by
   have hm : IsSemiformula Target 1 (markAt ι (^#0 : V)) := markAt_semiformula ι (by simp)
   have h1 : IsSemiformula Target 1 (tq ι.mark : V) := by simpa using tq_semiformula (V := V) ι.mark

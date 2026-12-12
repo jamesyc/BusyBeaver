@@ -14,8 +14,8 @@ def natSys : Generic.Sys Nat where
   toCodes := natCodes
   Prov := ExactProvable
   le := (· ≤ ·)
-  mp := fun ha hab => provable_mp ha hab
-  gen := fun x {_} h => provable_gen x h
+  mp := fun ha hab => HistoryRules.proved_mp ha hab
+  gen := fun x {_} h => HistoryRules.proved_gen x h
   h1 := fun d h => (Derivation.h1 d h).provable
   h2 := fun d a h => (Derivation.h2 d a h).provable
   h3 := fun h d a => (Derivation.h3 h d a).provable

@@ -1,20 +1,24 @@
 module
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Forcing.Rank.Below
 public import Turing.SetTheory.Forcing.Rank.Separative
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def belowDef : SetTheorySemisentence 4 :=
@@ -25,21 +29,21 @@ private def Compatible (S o p q : V) : Prop :=
 
 private theorem below_defines : ℒₛₑₜ-relation₄[V] Compatible via belowDef :=
   .mk fun v => by
-    simp [belowDef,Compatible,Refines,at_defines.iff,at_iff_mem_kpair,
+    simp [belowDef,Compatible,Refines,Turing.SetTheory.Coding.SetAssignments.at_defines.iff,at_iff_mem_kpair,
       Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 private def chainGuardDef : SetTheorySemisentence 5 :=
   “s F S o a. !Turing.SetTheory.Graphs.functionGraph s S a ∧ !range.dfn F s ∧
     ∀ p ∈ F, ∀ q ∈ F, !belowDef S o p q ∨ !belowDef S o q p”
 
-private def chainGuardExpr := MembershipFormula.lower chainGuardDef id Empty.elim
+private def chainGuardExpr := Turing.FirstOrder.MembershipFragment.lower chainGuardDef id Empty.elim
 
 private theorem chainGuard_eval (s F S o a : V) :
     chainGuardExpr.eval (· ∈ ·) ![s,F,S,o,a] ↔
       s ∈ S ^ a ∧ F = range s ∧ ∀ p ∈ F, ∀ q ∈ F, Compatible S o p q ∨ Compatible S o q p := by
   have read : chainGuardExpr.eval (· ∈ ·) ![s,F,S,o,a] ↔ chainGuardDef.Evalb ![s,F,S,o,a] := by
     simpa only [chainGuardExpr,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval (V := V) chainGuardDef id Empty.elim ![s,F,S,o,a]
+      Turing.FirstOrder.MembershipFragment.lower_eval (V := V) chainGuardDef id Empty.elim ![s,F,S,o,a]
   apply read.trans
   simp [chainGuardDef,Turing.SetTheory.Graphs.functionGraph_defines.iff,range.defined.iff,below_defines.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]

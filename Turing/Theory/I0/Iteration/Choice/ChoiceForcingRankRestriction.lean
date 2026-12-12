@@ -1,14 +1,19 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankPowers
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary PreservesSatisfaction ReadsTuple at_iff_mem_kpair)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (Prepends prepends_exists cases_mem_succ_nat)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Coding.FormulaWords (Prepends prepends_exists cases_mem_succ_nat)
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (x y : V) => x ∈ y)

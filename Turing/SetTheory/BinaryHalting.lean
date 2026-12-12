@@ -16,14 +16,14 @@ open Turing.Logic.Membership.UncheckedSetFormula
 open Turing.Machine.Binary
 open Turing.SetTheory.Arithmetic
 
-variable {Q : Type} (code : Q ↪ Nat) (table : Transition Q)
+variable {Q : Type*} (code : Q ↪ Nat) (table : Transition Q)
 
 /-- A model-internal blank-tape history exists precisely when a finite
 executable run reaches its undefined transition. -/
 theorem blankHaltingHistory_iff_run (start : Q) :
     HaltingHistory memSet (BinaryStep memSet code table)
         (BlankStart memSet (code start)) (MissingBinaryRow memSet code table) ↔
-      ∃ n z, Zipper.run table (Zipper.blank start) n = some z ∧ table z.state z.head = none := by
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) (Zipper.blank start) n = some z ∧ table z.state z.head = none := by
   have endpoints :
       HaltingHistory memSet (BinaryStep memSet code table)
           (BlankStart memSet (code start)) (MissingBinaryRow memSet code table) ↔
@@ -36,7 +36,7 @@ theorem blankHaltingHistory_iff_run (start : Q) :
 theorem eval_binaryHalting_iff_run (labels : StateEncoding Q) (table : Transition Q)
     (start : Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryHalting labels table start) valuation ↔
-      ∃ n z, Zipper.run table (Zipper.blank start) n = some z ∧ table z.state z.head = none :=
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) (Zipper.blank start) n = some z ∧ table z.state z.head = none :=
   (eval_binaryHalting labels table start memSet valuation).trans
     (blankHaltingHistory_iff_run labels.code table start)
 
@@ -45,7 +45,7 @@ eventually has no configuration. -/
 theorem eval_binaryHalting_iff_halts (labels : StateEncoding Q) (table : Transition Q)
     (start : Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryHalting labels table start) valuation ↔
-      ∃ n, Zipper.run table (Zipper.blank start) n = none := by
+      ∃ n, Turing.PartialRun.advance (Zipper.step table) (Zipper.blank start) n = none := by
   rw [eval_binaryHalting_iff_run labels table]
   constructor
   · rintro ⟨n, z, run, missing⟩
@@ -58,21 +58,21 @@ theorem eval_binaryHalting_iff_halts (labels : StateEncoding Q) (table : Transit
 theorem eval_finBinaryHalting_iff_halts {n : Nat} (table : Transition (Fin n))
     (start : Fin n) (valuation : Nat → ZFSet.{0}) :
     eval memSet (finBinaryHalting table start) valuation ↔
-      ∃ k, Zipper.run table (Zipper.blank start) k = none :=
+      ∃ k, Turing.PartialRun.advance (Zipper.step table) (Zipper.blank start) k = none :=
   eval_binaryHalting_iff_halts (.fin n) table start valuation
 
 /-- The generated sentence is true iff the native binary execution stops. -/
 theorem eval_binaryHalting_iff_execute (labels : StateEncoding Q) (table : Transition Q)
     (start : Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryHalting labels table start) valuation ↔
-      ∃ n, execute table (Zipper.blank start).project n = none := by
+      ∃ n, Turing.PartialRun.advance (Turing.Machine.Binary.step table) (Zipper.blank start).project n = none := by
   rw [eval_binaryHalting_iff_halts labels table]
-  simp only [← Zipper.run_project, Option.map_eq_none_iff]
+  simp only [← Zipper.advance_project, Option.map_eq_none_iff]
 
 theorem eval_finBinaryHalting_iff_execute {n : Nat} (table : Transition (Fin n))
     (start : Fin n) (valuation : Nat → ZFSet.{0}) :
     eval memSet (finBinaryHalting table start) valuation ↔
-      ∃ k, execute table (Zipper.blank start).project k = none :=
+      ∃ k, Turing.PartialRun.advance (Turing.Machine.Binary.step table) (Zipper.blank start).project k = none :=
   eval_binaryHalting_iff_execute (.fin n) table start valuation
 
 end Turing.SetTheory.Standard

@@ -4,13 +4,15 @@ public import Turing.Logic.History
 
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
 open Manifest
 
-variable {A Point : Type} {M : Algebra A}
+variable {A : Type u} {Point : Type v} {M : Algebra A}
 
 structure QuasiProjections (S : SquareRepresentation M Point) where
   first : A

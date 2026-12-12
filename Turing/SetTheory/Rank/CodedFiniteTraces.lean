@@ -5,13 +5,15 @@ public import Turing.FirstOrder.MembershipFragment
 public import Turing.Store
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Coding.TruthOperations
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.SetTheory.Rank.CodedWitness
 public import Init.Core
 public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStatement
@@ -40,7 +42,7 @@ variable {D U C : V}
 variable {P Q : Map D → Prop}
 
 private theorem encodes_mem (family : TruthSets E D U C) {g : V} {f : Map D} (code : Encodes E D g f) : g ∈ U :=
-  (family.codes g).mpr ((is_map_iff_encodes (Turing.SetTheory.Coding.ZFModel.setOperations (V := V))).mpr ⟨f, code⟩)
+  (family.codes g).mpr ((is_map_iff_encodes (Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V))).mpr ⟨f, code⟩)
 
 theorem atom (family : TruthSets E D U C) (x y : Point D) : Trace C (fun f => (f x).val ∈ (f y).val) := by
   obtain ⟨R, hR, spec⟩ := family.atom x y
@@ -66,8 +68,8 @@ theorem imply (family : TruthSets E D U C) (i : Point D) (a : Trace C P) (b : Tr
   obtain ⟨R, hR, spec⟩ := family.close i A B hA hB
   refine ⟨R, hR, fun g f code => (spec g (encodes_mem family code)).trans ⟨?_, ?_⟩⟩
   · rintro ⟨u, hu, imp, agree⟩ premise
-    obtain ⟨k, codeK⟩ := (is_map_iff_encodes (Turing.SetTheory.Coding.ZFModel.setOperations (V := V))).mp ((family.codes u).mp hu)
-    have same : SameAway i f k := fun x hx => (agree.preserves (Turing.SetTheory.Coding.ZFModel.setOperations (V := V)) code codeK hx).symm
+    obtain ⟨k, codeK⟩ := (is_map_iff_encodes (Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V))).mp ((family.codes u).mp hu)
+    have same : SameAway i f k := fun x hx => (agree.preserves (Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)) code codeK hx).symm
     exact (right f k same).mpr ((specB u k codeK).mp (imp ((specA u k codeK).mpr ((left f k same).mp premise))))
   · intro implication
     exact ⟨g, encodes_mem family code, fun ha => (specB g f code).mpr (implication ((specA g f code).mp ha)),
@@ -84,7 +86,7 @@ theorem exists_at (family : TruthSets E D U C) (i : Point D) (a : Trace C P) : T
   obtain ⟨T, hT, full⟩ := verum family i
   obtain ⟨A, hA, specA⟩ := a
   obtain ⟨R, hR, spec⟩ := family.close i T A hT hA
-  let ops := Turing.SetTheory.Coding.ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   refine ⟨R, hR, fun g f code => (spec g (encodes_mem family code)).trans ⟨?_, ?_⟩⟩
   · rintro ⟨u, hu, imp, agree⟩
     obtain ⟨k, codeK⟩ := (is_map_iff_encodes ops).mp ((family.codes u).mp hu)

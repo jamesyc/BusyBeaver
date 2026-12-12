@@ -75,12 +75,14 @@ theorem embed_start : embedState physicalStart = start := by
 /-- Logical source halting, selective clear-loop bypass, numerical-register
 embedding, and the native termination predicate have exactly the same scope. -/
 theorem logical_halting_iff_native :
-    Halts logicalProgram logicalStart ↔ Turing.Machine.Simulation.Terminates step start := by
+    Turing.PartialRun.Halts (Turing.RegisterMachine.step logicalProgram) logicalStart ↔
+      Turing.Machine.Simulation.Terminates step start := by
   have rename := Turing.PartialRun.halts_map_iff
     (fun s => s.rename registerEquiv (Equiv.refl (Fin graph.size)))
     (step_rename logicalProgram registerEquiv (Equiv.refl (Fin graph.size))) logicalStart
-  change Halts logicalProgram logicalStart ↔
-    Halts (logicalProgram.rename registerEquiv (Equiv.refl (Fin graph.size)))
+  change Turing.PartialRun.Halts (Turing.RegisterMachine.step logicalProgram) logicalStart ↔
+    Turing.PartialRun.Halts
+      (Turing.RegisterMachine.step (logicalProgram.rename registerEquiv (Equiv.refl (Fin graph.size))))
       (logicalStart.rename registerEquiv (Equiv.refl (Fin graph.size))) at rename
   rw [rename_logical_program, rename_start] at rename
   refine rename.trans ((halts_bypass_iff physicalProgram finiteCommand selective_bypass physicalStart).trans ?_)

@@ -47,7 +47,7 @@ theorem consistency_of_checker_implication {H : Turing.Logic.Membership.Formula}
   let s : Nat → V := fun _ => ∅
   exact Turing.Logic.models_consistency_of_refutation_implies (M := arithmeticTranslation.Model V)
     (theoryT tmpl) (fun h => forces V s (checker_of_internal_refutation tmpl interpFacts markAx_U h))
-    (Turing.SetTheory.Representation.NDSemantics.source_sound (fun x y : V => x ∈ y)
+    (Turing.Logic.Membership.Theory.provable_valid (fun x y : V => x ∈ y)
       (Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid V) hn s)
 
 /-- The checker-to-sentence implication excludes a proof of the negated

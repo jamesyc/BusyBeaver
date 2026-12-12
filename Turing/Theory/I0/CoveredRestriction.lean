@@ -5,9 +5,13 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! Restrictions to sets enumerated by the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Recursion (functionFromRelation)
 
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
 
 namespace Turing.Theory.I0
 
@@ -17,7 +21,7 @@ open Turing.SetTheory.Classes Turing.SetTheory.Graphs Turing.SetTheory.Recursion
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {height κ lower X U graph : V}
 local notation "W" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 attribute [local irreducible] MapAt Witness.classMap
 
 theorem Witness.classMap_preserves_defined (w : Witness height κ lower X U graph)

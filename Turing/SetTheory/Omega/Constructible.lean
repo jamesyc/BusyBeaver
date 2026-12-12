@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Classes.RelativeConstructibleClass
+public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 public import Turing.SetTheory.Classes.TransitiveClassGraphs
 public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Omega.EndEmbedding
@@ -7,6 +7,10 @@ public import Turing.SetTheory.Omega.EndEmbedding
 /-! Arithmetic absoluteness between a relative constructible class and
 its ambient Foundation model. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
 
 namespace Turing.OmegaInterpretation
 
@@ -27,11 +31,11 @@ theorem class_of_nat {n : V} (hn : n ∈ (ω : V)) : RelativeConstructible X n :
 
 theorem lift_nat {n : V} (hn : n ∈ (ω : V)) : (⟨n, class_of_nat hn⟩ : W) ∈ (ω : W) := by
   change n ∈ (ω : W).val
-  rwa [class_omega_val]
+  rwa [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
 
 theorem lower_nat {n : W} (h : n ∈ (ω : W)) : n.val ∈ (ω : V) := by
   change n.val ∈ (ω : W).val at h
-  rwa [class_omega_val] at h
+  rwa [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] at h
 
 /-- The relative constructible class is transitive, so its inclusion creates
 no new members of any set in its image. -/

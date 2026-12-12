@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 private theorem order_parts (source : V) :
     ∃ heights graphs,
@@ -73,25 +73,25 @@ theorem close_order_conditions (conditions : V)
       ∀ p, N.mem p conditions → N.Refines code p := by
   obtain ⟨heights,graphs,hA,hR⟩ := N.order_parts conditions
   obtain ⟨containsHeight,containsGraph⟩ := N.index_parts valid hA hR
-  let height := N.union heights
-  let graph := N.union graphs
-  have ordinal : N.Ordinal height := N.ordinal_union heights fun a ha => by
+  let height := N.operations.unionSet.union heights
+  let graph := N.operations.unionSet.union graphs
+  have ordinal : Turing.SetTheory.Membership.Ordinal N.mem height := N.ordinal_union heights fun a ha => by
     obtain ⟨p,s,r,hp,cond⟩ := (containsHeight a).mp ha
     exact cond.ranked.1
   obtain ⟨stage,rank⟩ := N.rank_exists ordinal
-  have upper {p a s r : V} (hp : N.mem p conditions) (h : N.RankOrder p a s r) : N.Subset a height :=
-    fun x hx => (N.mem_union _ _).mpr ⟨a,(containsHeight a).mpr ⟨p,s,r,hp,h⟩,hx⟩
-  have fits {p a s r : V} (hp : N.mem p conditions) (h : N.RankOrder p a s r) : N.Subset s stage :=
+  have upper {p a s r : V} (hp : N.mem p conditions) (h : N.RankOrder p a s r) : Turing.SetTheory.Membership.Subset N.mem a height :=
+    fun x hx => (N.operations.unionSet.mem_union _ _).mpr ⟨a,(containsHeight a).mpr ⟨p,s,r,hp,h⟩,hx⟩
+  have fits {p a s r : V} (hp : N.mem p conditions) (h : N.RankOrder p a s r) : Turing.SetTheory.Membership.Subset N.mem s stage :=
     N.rank_subset h.ranked rank (upper hp h)
   have cofinal (x : V) (hx : N.mem x stage) :
       ∃ p a s r, N.mem p conditions ∧ N.RankOrder p a s r ∧ N.mem x s := by
     obtain ⟨α,b,inside,rankB,hs⟩ := (N.mem_rank_iff rank x).mp hx
-    obtain ⟨β,seen,ancestor⟩ := (N.mem_union heights α).mp inside
+    obtain ⟨β,seen,ancestor⟩ := (N.operations.unionSet.mem_union heights α).mp inside
     obtain ⟨p,s,r,member,cond⟩ := (containsHeight β).mp seen
     exact ⟨p,β,s,r,member,cond,(N.mem_rank_iff cond.ranked x).mpr ⟨α,b,ancestor,rankB,hs⟩⟩
   have relation {x y : V} : Turing.SetTheory.Arithmetic.At N.mem graph x y ↔
       ∃ p a s r, N.mem p conditions ∧ N.RankOrder p a s r ∧ Turing.SetTheory.Arithmetic.At N.mem r x y := by
-    simp only [N.at_pair,graph,N.mem_union,containsGraph]
+    simp only [N.at_pair,graph,N.operations.unionSet.mem_union,containsGraph]
     constructor
     · rintro ⟨r,⟨p,a,s,hp,cond⟩,edge⟩
       exact ⟨p,a,s,r,hp,cond,edge⟩
@@ -119,11 +119,11 @@ theorem close_order_conditions (conditions : V)
       · exact (notIn (N.rank_subset other.ranked cond.ranked (N.refines_transport other cond ex).height y yIn)).elim
   have jointly {p q a b s t r g : V} (hp : N.mem p conditions) (hq : N.mem q conditions)
       (first : N.RankOrder p a s r) (second : N.RankOrder q b t g) :
-      ∃ k β u f, N.mem k conditions ∧ N.RankOrder k β u f ∧ N.Subset s u ∧ N.Subset t u := by
+      ∃ k β u f, N.mem k conditions ∧ N.RankOrder k β u f ∧ Turing.SetTheory.Membership.Subset N.mem s u ∧ Turing.SetTheory.Membership.Subset N.mem t u := by
     rcases chain p q hp hq with ex | ex
-    · exact ⟨p,a,s,r,hp,first,N.subset_refl _,N.rank_subset second.ranked first.ranked (N.refines_transport second first ex).height⟩
-    · exact ⟨q,b,t,g,hq,second,N.rank_subset first.ranked second.ranked (N.refines_transport first second ex).height,N.subset_refl _⟩
-  have order : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem graph) stage := by
+    · exact ⟨p,a,s,r,hp,first,Turing.SetTheory.Membership.Subset.refl (E := N.mem) _,N.rank_subset second.ranked first.ranked (N.refines_transport second first ex).height⟩
+    · exact ⟨q,b,t,g,hq,second,N.rank_subset first.ranked second.ranked (N.refines_transport first second ex).height,Turing.SetTheory.Membership.Subset.refl (E := N.mem) _⟩
+  have order : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem graph) stage := by
     refine ⟨?_,?_,?_,?_⟩
     · intro x hx edge
       obtain ⟨p,a,s,r,hp,cond,inside⟩ := cofinal x hx
@@ -153,7 +153,7 @@ theorem close_order_conditions (conditions : V)
       obtain ⟨x, hx⟩ := has
       obtain ⟨p,h,s,r,hp,cond,xIn⟩ := cofinal x (sub x hx)
       let cut := N.inter a s
-      have contained : N.Subset cut s := fun z hz => ((N.mem_inter _ _ _).mp hz).2
+      have contained : Turing.SetTheory.Membership.Subset N.mem cut s := fun z hz => ((N.mem_inter _ _ _).mp hz).2
       obtain ⟨z, hz, smallest⟩ := cond.order.least cut contained
         ⟨x,(N.mem_inter _ _ _).mpr ⟨hx,xIn⟩⟩
       obtain ⟨inA,inStage⟩ := (N.mem_inter _ _ _).mp hz
@@ -166,7 +166,7 @@ theorem close_order_conditions (conditions : V)
       · exact Or.inr (incl.initial z inStage y (sub y hy) hyS)
   have shape : N.RelationOn graph stage := by
     intro pair hp
-    obtain ⟨f, inGraph, member⟩ := (N.mem_union _ _).mp hp
+    obtain ⟨f, inGraph, member⟩ := (N.operations.unionSet.mem_union _ _).mp hp
     obtain ⟨p,a,s,hp,cond⟩ := (containsGraph f).mp inGraph
     obtain ⟨x,y,hx,hy,code⟩ := cond.shaped pair member
     exact ⟨x,y,fits hp cond x hx,fits hp cond y hy,code⟩

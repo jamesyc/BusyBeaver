@@ -14,16 +14,12 @@ public import Cryptids.Zf173.Core.CProofArith
 namespace ZfcIndependentTm.Sigma1
 open Turing.Calculus.CGB2
 
--- Expose the shared register layout directly for rewrites by RegisterLayout.write_*.
-local macro:max "mkRegsA " A:term:max : term => `(RegisterLayout.registers (A := $A))
-
 open Turing.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 open ZF171.Interop.RegisterMachine (treeProgram)
 
-open ZF171.Interop.RegisterMachine (pa_definableFun1_cPairA_f)
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZF171.Verification
 open ZF171.Interop.RegisterMachine.DAG
@@ -41,8 +37,7 @@ noncomputable def mkRegsCodeA (A : Type) [L_arith.Structure A] (np t w a d h s1 
 
 omit hPA in
 theorem packFinA_mkRegsA (np t w a d h s1 s2 pl : A) :
-    packFinA A (mkRegsA A np t w a d h s1 s2 pl) = mkRegsCodeA A np t w a d h s1 s2 pl := by
-  simp [packFinA, RegisterLayout.registers, mkRegsCodeA]
+    packFinA A (ZF171.VM.registers np t w a d h s1 s2 pl) = mkRegsCodeA A np t w a d h s1 s2 pl := rfl
 
 omit hPA in
 def SubReachesRegsA (A : Type) [L_arith.Structure A] (k₀ tgt : Fin registerDAG.size)
@@ -94,24 +89,24 @@ private theorem pa_definable1_subReachesRegsA (k₀ tgt : Fin registerDAG.size)
     (hg3 : DefinableFun1 A g3) (hg4 : DefinableFun1 A g4) (hg5 : DefinableFun1 A g5)
     (hg6 : DefinableFun1 A g6) (hg7 : DefinableFun1 A g7) (hg8 : DefinableFun1 A g8) :
     Definable1 A (fun x => SubReachesRegsA A k₀ tgt
-      (mkRegsA A (f0 x) (f1 x) (f2 x) (f3 x) (f4 x) (f5 x) (f6 x) (f7 x) (f8 x))
-      (mkRegsA A (g0 x) (g1 x) (g2 x) (g3 x) (g4 x) (g5 x) (g6 x) (g7 x) (g8 x))) := by
+      (ZF171.VM.registers (f0 x) (f1 x) (f2 x) (f3 x) (f4 x) (f5 x) (f6 x) (f7 x) (f8 x))
+      (ZF171.VM.registers (g0 x) (g1 x) (g2 x) (g3 x) (g4 x) (g5 x) (g6 x) (g7 x) (g8 x))) := by
   have hmc0 : DefinableFun1 A (fun x => cPairA A (ofNatA A k₀.val)
       (mkRegsCodeA A (f0 x) (f1 x) (f2 x) (f3 x) (f4 x) (f5 x) (f6 x) (f7 x) (f8 x))) :=
-    pa_definableFun1_cPairA_f hPA (DefinableFun1.const _)
-      (pa_definableFun1_cPairA_f hPA hf0 (pa_definableFun1_cPairA_f hPA hf1
-        (pa_definableFun1_cPairA_f hPA hf2 (pa_definableFun1_cPairA_f hPA hf3
-          (pa_definableFun1_cPairA_f hPA hf4 (pa_definableFun1_cPairA_f hPA hf5
-            (pa_definableFun1_cPairA_f hPA hf6 (pa_definableFun1_cPairA_f hPA hf7
-              (pa_definableFun1_cPairA_f hPA hf8 (DefinableFun1.const (zeroA A)))))))))))
+    DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _)
+      (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf0 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf1
+        (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf2 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf3
+          (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf4 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf5
+            (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf6 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf7
+              (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf8 (DefinableFun1.const (zeroA A)))))))))))
   have hmc1 : DefinableFun1 A (fun x => cPairA A (ofNatA A tgt.val)
       (mkRegsCodeA A (g0 x) (g1 x) (g2 x) (g3 x) (g4 x) (g5 x) (g6 x) (g7 x) (g8 x))) :=
-    pa_definableFun1_cPairA_f hPA (DefinableFun1.const _)
-      (pa_definableFun1_cPairA_f hPA hg0 (pa_definableFun1_cPairA_f hPA hg1
-        (pa_definableFun1_cPairA_f hPA hg2 (pa_definableFun1_cPairA_f hPA hg3
-          (pa_definableFun1_cPairA_f hPA hg4 (pa_definableFun1_cPairA_f hPA hg5
-            (pa_definableFun1_cPairA_f hPA hg6 (pa_definableFun1_cPairA_f hPA hg7
-              (pa_definableFun1_cPairA_f hPA hg8 (DefinableFun1.const (zeroA A)))))))))))
+    DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _)
+      (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg0 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg1
+        (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg2 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg3
+          (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg4 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg5
+            (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg6 (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg7
+              (DefinableFun1.app2 (pa_definableFun2_cPair hPA) hg8 (DefinableFun1.const (zeroA A)))))))))))
   refine Definable1.equiv (fun x => ?_)
     (Definable1.comp2 (pa_definable2_arithRMReachesExists hPA (treeProgram registerDAG)) hmc0 hmc1)
   simp only [SubReachesRegsA, packFinA_mkRegsA]
@@ -154,47 +149,48 @@ private theorem pa_definable1_all' {P : A → A → Prop}
 
 -- `registerNode_3 .. registerNode_11`: equality test `h = s1`
 private theorem registerNode_3_zeroA (np t w a d h s2 pl : A) :
-    SubExecA A registerNode_3 (mkRegsA A np t w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np t w a d h (zeroA A) s2 pl) :=
+    SubExecA A registerNode_3 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)
 
 private theorem registerNode_3_succA (np t w a d h v s2 pl : A) :
-    SubExecA A registerNode_3 (mkRegsA A np t w a d h (succA A v) s2 pl) (.cont 1)
-      (mkRegsA A np t w a d h v s2 pl) := by
-  have hdec : SubExecA A registerNode_1 (mkRegsA A np t w a d h (succA A v) s2 pl) .norm
-      (mkRegsA A np t w a d h v s2 pl) := by
-    rw [← RegisterLayout.write_6 np t w a d h (succA A v) s2 pl v]
+    SubExecA A registerNode_3 (ZF171.VM.registers np t w a d h (succA A v) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w a d h v s2 pl) := by
+  have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h (succA A v) s2 pl) .norm
+      (ZF171.VM.registers np t w a d h v s2 pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A v), s2, pl⟩ v)]
     exact subExecA_decSucc hPA rfl
   exact subExecA_nodeSeqContEsc hPA hdec (subExecA_continueTo hPA 2 _)
 
 private theorem registerNode_5_zeroA (np t w a d h s2 pl : A) :
-    SubExecA A registerNode_5 (mkRegsA A np t w a d h (zeroA A) s2 pl) (.brk 1)
-      (mkRegsA A np t w a d h (zeroA A) s2 pl) :=
+    SubExecA A registerNode_5 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) (.brk 1)
+      (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeSeqBrk hPA (by decide) (registerNode_3_zeroA hPA np t w a d h s2 pl)
     (subExecA_breakTo hPA 1 _)
 
 private theorem registerNode_5_succA (np t w a d h v s2 pl : A) :
-    SubExecA A registerNode_5 (mkRegsA A np t w a d h (succA A v) s2 pl) (.cont 1)
-      (mkRegsA A np t w a d h v s2 pl) :=
+    SubExecA A registerNode_5 (ZF171.VM.registers np t w a d h (succA A v) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w a d h v s2 pl) :=
   subExecA_nodeLeftCont (by decide) (registerNode_3_succA hPA np t w a d h v s2 pl)
 
 private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
     ∀ h s1 : A,
-      (h = s1 → SubExecA A registerNode_6 (mkRegsA A np t w a d h s1 s2 pl) .norm
-        (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
+      (h = s1 → SubExecA A registerNode_6 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+        (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
       (h ≠ s1 →
-        (∃ h' : A, SubExecA A registerNode_6 (mkRegsA A np t w a d h s1 s2 pl) (.brk 1)
-          (mkRegsA A np t w a d h' (zeroA A) s2 pl)) ∨
+        (∃ h' : A, SubExecA A registerNode_6 (ZF171.VM.registers np t w a d h s1 s2 pl) (.brk 1)
+          (ZF171.VM.registers np t w a d h' (zeroA A) s2 pl)) ∨
         (∃ s1' : A, ltA A (zeroA A) s1' ∧
-          SubExecA A registerNode_6 (mkRegsA A np t w a d h s1 s2 pl) .norm
-            (mkRegsA A np t w a d (zeroA A) s1' s2 pl))) := by
+          SubExecA A registerNode_6 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+            (ZF171.VM.registers np t w a d (zeroA A) s1' s2 pl))) := by
   intro h s1
-  have heq_case : ∀ n : A, SubExecA A registerNode_6 (mkRegsA A np t w a d n n s2 pl) .norm
-      (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl) := by
+  have heq_case : ∀ n : A, SubExecA A registerNode_6 (ZF171.VM.registers np t w a d n n s2 pl) .norm
+      (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl) := by
     intro n pref k₀ hsub hloc tgt htgt
     rw [← subReachesRegsA_iff hPA]
     have hP : Definable1 A (fun n => SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d n n s2 pl) (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl)) :=
+        (ZF171.VM.registers np t w a d n n s2 pl) (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl)) :=
       pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
           (DefinableFun1.const a)
@@ -208,9 +204,10 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
     · exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
     · intro m ih
-      have hdec5 : SubExecA A registerNode_0 (mkRegsA A np t w a d (succA A m) (succA A m) s2 pl) .norm
-          (mkRegsA A np t w a d m (succA A m) s2 pl) := by
-        rw [← RegisterLayout.write_5 np t w a d (succA A m) (succA A m) s2 pl m]
+      have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) (succA A m) s2 pl) .norm
+          (ZF171.VM.registers np t w a d m (succA A m) s2 pl) := by
+        dsimp only [ZF171.VM.registers]
+        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (succA A m), s2, pl⟩ m)]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d m m s2 pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -223,13 +220,13 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
         (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
   have hlt_case : ∀ n d1 : A, ltA A (zeroA A) d1 →
-      SubExecA A registerNode_6 (mkRegsA A np t w a d n (addA A n d1) s2 pl) .norm
-        (mkRegsA A np t w a d (zeroA A) d1 s2 pl) := by
+      SubExecA A registerNode_6 (ZF171.VM.registers np t w a d n (addA A n d1) s2 pl) .norm
+        (ZF171.VM.registers np t w a d (zeroA A) d1 s2 pl) := by
     intro n d1 _ pref k₀ hsub hloc tgt htgt
     rw [← subReachesRegsA_iff hPA]
     have hP : Definable1 A (fun n => SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d n (addA A n d1) s2 pl)
-        (mkRegsA A np t w a d (zeroA A) d1 s2 pl)) :=
+        (ZF171.VM.registers np t w a d n (addA A n d1) s2 pl)
+        (ZF171.VM.registers np t w a d (zeroA A) d1 s2 pl)) :=
       pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
           (DefinableFun1.const a)
@@ -247,12 +244,13 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
     · intro m ih
       have hsucc_eq : addA A (succA A m) d1 = succA A (addA A m d1) := pa_succ_add hPA m d1
       have hdec5 :
-        SubExecA A registerNode_0 (mkRegsA A np t w a d (succA A m) (addA A (succA A m) d1) s2 pl) .norm
-          (mkRegsA A np t w a d m (addA A (succA A m) d1) s2 pl) := by
-        rw [← RegisterLayout.write_5 np t w a d (succA A m) (addA A (succA A m) d1) s2 pl m]
+        SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) (addA A (succA A m) d1) s2 pl) .norm
+          (ZF171.VM.registers np t w a d m (addA A (succA A m) d1) s2 pl) := by
+        dsimp only [ZF171.VM.registers]
+        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (addA A (succA A m) d1), s2, pl⟩ m)]
         exact subExecA_decSucc hPA rfl
-      have h5 : SubExecA A registerNode_5 (mkRegsA A np t w a d m (addA A (succA A m) d1) s2 pl) (.cont 1)
-          (mkRegsA A np t w a d m (addA A m d1) s2 pl) := by
+      have h5 : SubExecA A registerNode_5 (ZF171.VM.registers np t w a d m (addA A (succA A m) d1) s2 pl) (.cont 1)
+          (ZF171.VM.registers np t w a d m (addA A m d1) s2 pl) := by
         rw [hsucc_eq]
         exact registerNode_5_succA hPA np t w a d m (addA A m d1) s2 pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -265,13 +263,13 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
         (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
       exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
   have hgt_case : ∀ n d1 : A,
-      SubExecA A registerNode_6 (mkRegsA A np t w a d (addA A n (succA A d1)) n s2 pl) (.brk 1)
-        (mkRegsA A np t w a d d1 (zeroA A) s2 pl) := by
+      SubExecA A registerNode_6 (ZF171.VM.registers np t w a d (addA A n (succA A d1)) n s2 pl) (.brk 1)
+        (ZF171.VM.registers np t w a d d1 (zeroA A) s2 pl) := by
     intro n d1 pref k₀ hsub hloc tgt htgt
     rw [← subReachesRegsA_iff hPA]
     have hP : Definable1 A (fun n => SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d (addA A n (succA A d1)) n s2 pl)
-        (mkRegsA A np t w a d d1 (zeroA A) s2 pl)) :=
+        (ZF171.VM.registers np t w a d (addA A n (succA A d1)) n s2 pl)
+        (ZF171.VM.registers np t w a d d1 (zeroA A) s2 pl)) :=
       pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
           (DefinableFun1.const a)
@@ -284,9 +282,10 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
         (DefinableFun1.const s2) (DefinableFun1.const pl)
     refine (pa_induction hPA hP ?_ ?_) n
     · rw [pa_zero_add hPA]
-      have hdec5 : SubExecA A registerNode_0 (mkRegsA A np t w a d (succA A d1) (zeroA A) s2 pl) .norm
-          (mkRegsA A np t w a d d1 (zeroA A) s2 pl) := by
-        rw [← RegisterLayout.write_5 np t w a d (succA A d1) (zeroA A) s2 pl d1]
+      have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A d1) (zeroA A) s2 pl) .norm
+          (ZF171.VM.registers np t w a d d1 (zeroA A) s2 pl) := by
+        dsimp only [ZF171.VM.registers]
+        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A d1), (zeroA A), s2, pl⟩ d1)]
         exact subExecA_decSucc hPA rfl
       exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeSeqBrk hPA (by decide) hdec5 (registerNode_5_zeroA hPA np t w a d d1 s2 pl))
@@ -295,11 +294,11 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
       have hsucc_eq : addA A (succA A m) (succA A d1) = succA A (addA A m (succA A d1)) :=
         pa_succ_add hPA m (succA A d1)
       have hdec5 : SubExecA A registerNode_0
-          (mkRegsA A np t w a d (addA A (succA A m) (succA A d1)) (succA A m) s2 pl) .norm
-          (mkRegsA A np t w a d (addA A m (succA A d1)) (succA A m) s2 pl) := by
+          (ZF171.VM.registers np t w a d (addA A (succA A m) (succA A d1)) (succA A m) s2 pl) .norm
+          (ZF171.VM.registers np t w a d (addA A m (succA A d1)) (succA A m) s2 pl) := by
+        dsimp only [ZF171.VM.registers]
         rw [hsucc_eq,
-          ← RegisterLayout.write_5 np t w a d (succA A (addA A m (succA A d1))) (succA A m) s2 pl
-          (addA A m (succA A d1))]
+          ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A (addA A m (succA A d1))), (succA A m), s2, pl⟩ (addA A m (succA A d1)))]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d (addA A m (succA A d1)) m s2 pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -325,12 +324,12 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
       rw [← hd1]; exact hgt_case s1 d1
 
 private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
-    SubExecA A registerNode_9 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a d (zeroA A) s1 s2 pl) := by
+    SubExecA A registerNode_9 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a d (zeroA A) s1 s2 pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun h => SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl) (mkRegsA A np t w a d (zeroA A) s1 s2 pl)) :=
+      (ZF171.VM.registers np t w a d h s1 s2 pl) (ZF171.VM.registers np t w a d (zeroA A) s1 s2 pl)) :=
     pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
         (DefinableFun1.const a)
@@ -344,9 +343,10 @@ private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
   · exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih
-    have hdec5 : SubExecA A registerNode_0 (mkRegsA A np t w a d (succA A m) s1 s2 pl) .norm
-        (mkRegsA A np t w a d m s1 s2 pl) := by
-      rw [← RegisterLayout.write_5 np t w a d (succA A m) s1 s2 pl m]
+    have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) s1 s2 pl) .norm
+        (ZF171.VM.registers np t w a d m s1 s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), s1, s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -354,18 +354,18 @@ private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
       (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).1
       (ProgramTree.locate_subtree_node registerDAG registerNode_0 registerNode_8 2 pref 0 k₀.val hsub hloc).1 hrTgt
     have h2 :=
-      subReachesRegsA_of_subExecA hPA (subExecA_continueTo hPA 1 (mkRegsA A np t w a d m s1 s2 pl))
+      subReachesRegsA_of_subExecA hPA (subExecA_continueTo hPA 1 (ZF171.VM.registers np t w a d m s1 s2 pl))
       (ProgramTree.subtree_append_node registerDAG registerNode_0 registerNode_8 2 pref hsub).2 hrLoc
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih)
 
 private theorem registerNode_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
-    SubExecA A registerNode_10 (mkRegsA A np t w a d h s1 s2 pl) (.brk 1)
-      (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl) := by
+    SubExecA A registerNode_10 (ZF171.VM.registers np t w a d h s1 s2 pl) (.brk 1)
+      (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s1 => ∀ h : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl) (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl) (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -395,46 +395,47 @@ private theorem registerNode_10_runsA (np t w a d s2 pl : A) (h s1 : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 (ih (zeroA A)))
 
 theorem registerNode_11_runsA (np t w a d h s1 s2 pl : A) :
-    (h = s1 → SubExecA A registerNode_11 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
-    (h ≠ s1 → SubExecA A registerNode_11 (mkRegsA A np t w a d h s1 s2 pl) (.brk 1)
-      (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl)) := by
+    (h = s1 → SubExecA A registerNode_11 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl)) ∧
+    (h ≠ s1 → SubExecA A registerNode_11 (ZF171.VM.registers np t w a d h s1 s2 pl) (.brk 1)
+      (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl)) := by
   constructor
   · intro heq
     have h6 := (registerNode_6_runsA hPA np t w a d s2 pl h s1).1 heq
-    have h7 : SubExecA A registerNode_7 (mkRegsA A np t w a d h s1 s2 pl) (.brk 1)
-        (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl) :=
+    have h7 : SubExecA A registerNode_7 (ZF171.VM.registers np t w a d h s1 s2 pl) (.brk 1)
+        (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl) :=
       subExecA_nodeSeqBrk hPA (by decide) h6 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)
     exact subExecA_nodeLeftBrk1 h7
   · intro hne
     rcases (registerNode_6_runsA hPA np t w a d s2 pl h s1).2 hne with ⟨h', h6⟩ | ⟨s1', hs1', h6⟩
-    · have h7 : SubExecA A registerNode_7 (mkRegsA A np t w a d h s1 s2 pl) .norm
-          (mkRegsA A np t w a d h' (zeroA A) s2 pl) :=
+    · have h7 : SubExecA A registerNode_7 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+          (ZF171.VM.registers np t w a d h' (zeroA A) s2 pl) :=
         subExecA_nodeLeftBrk1 h6
       exact subExecA_nodeSeqBrk hPA (by decide) h7 (registerNode_10_runsA hPA np t w a d s2 pl h'
         (zeroA A))
     · rcases pa_cases hPA s1' with hzs | ⟨v', rfl⟩
       · exact absurd hzs (fun hz => pa_lt_irrefl hPA _ (hz ▸ hs1'))
-      · have hdec6 : SubExecA A registerNode_1 (mkRegsA A np t w a d (zeroA A) (succA A v') s2 pl) .norm
-            (mkRegsA A np t w a d (zeroA A) v' s2 pl) := by
-          rw [← RegisterLayout.write_6 np t w a d (zeroA A) (succA A v') s2 pl v']
+      · have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d (zeroA A) (succA A v') s2 pl) .norm
+            (ZF171.VM.registers np t w a d (zeroA A) v' s2 pl) := by
+          dsimp only [ZF171.VM.registers]
+          rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, (zeroA A), (succA A v'), s2, pl⟩ v')]
           exact subExecA_decSucc hPA rfl
-        have h7 : SubExecA A registerNode_7 (mkRegsA A np t w a d h s1 s2 pl) .norm
-            (mkRegsA A np t w a d (zeroA A) v' s2 pl) :=
+        have h7 : SubExecA A registerNode_7 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+            (ZF171.VM.registers np t w a d (zeroA A) v' s2 pl) :=
           subExecA_nodeSeqNorm hPA h6 hdec6
         exact subExecA_nodeSeqBrk hPA (by decide) h7 (registerNode_10_runsA hPA np t w a d s2 pl
           (zeroA A) v')
 
 -- Helper: move/copy loops `registerNode_19`, `registerNode_26`, `registerNode_29`
 private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
-    SubExecA A registerNode_19 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a d h (addA A s1 s2) (zeroA A) pl) := by
+    SubExecA A registerNode_19 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a d h (addA A s1 s2) (zeroA A) pl) := by
   intro pref k₀ hsub hloc tgt htgt
   -- Note `k` unused; induct on `s2` generalizing `s1`
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s2 => ∀ s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w a d h (addA A s1 s2) (zeroA A) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w a d h (addA A s1 s2) (zeroA A) pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -452,13 +453,15 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
-    have hdec7 : SubExecA A registerNode_17 (mkRegsA A np t w a d h s1' (succA A m) pl) .norm
-        (mkRegsA A np t w a d h s1' m pl) := by
-      rw [← RegisterLayout.write_7 np t w a d h s1' (succA A m) pl m]
+    have hdec7 : SubExecA A registerNode_17 (ZF171.VM.registers np t w a d h s1' (succA A m) pl) .norm
+        (ZF171.VM.registers np t w a d h s1' m pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1', (succA A m), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc6 : SubExecA A registerNode_18 (mkRegsA A np t w a d h s1' m pl) (.cont 1)
-        (mkRegsA A np t w a d h (succA A s1') m pl) := by
-      rw [← RegisterLayout.write_6 np t w a d h s1' m pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_18 (ZF171.VM.registers np t w a d h s1' m pl) (.cont 1)
+        (ZF171.VM.registers np t w a d h (succA A s1') m pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s1', m, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -473,13 +476,13 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
-    SubExecA A registerNode_25 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t (addA A w s2) a d h s1 (zeroA A) pl) := by
+    SubExecA A registerNode_25 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t (addA A w s2) a d h s1 (zeroA A) pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s2 => ∀ w : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t (addA A w s2) a d h s1 (zeroA A) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t (addA A w s2) a d h s1 (zeroA A) pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (pa_definableFun1_cSnd hPA)
@@ -496,13 +499,15 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih w'
-    have hdec7 : SubExecA A registerNode_17 (mkRegsA A np t w' a d h s1 (succA A m) pl) .norm
-        (mkRegsA A np t w' a d h s1 m pl) := by
-      rw [← RegisterLayout.write_7 np t w' a d h s1 (succA A m) pl m]
+    have hdec7 : SubExecA A registerNode_17 (ZF171.VM.registers np t w' a d h s1 (succA A m) pl) .norm
+        (ZF171.VM.registers np t w' a d h s1 m pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w', a, d, h, s1, (succA A m), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc2 : SubExecA A registerNode_24 (mkRegsA A np t w' a d h s1 m pl) (.cont 1)
-        (mkRegsA A np t (succA A w') a d h s1 m pl) := by
-      rw [← RegisterLayout.write_2 np t w' a d h s1 m pl (succA A w')]
+    have hinc2 : SubExecA A registerNode_24 (ZF171.VM.registers np t w' a d h s1 m pl) (.cont 1)
+        (ZF171.VM.registers np t (succA A w') a d h s1 m pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, w', a, d, h, s1, m, pl⟩ (succA A w'))]
       exact subExecA_incContinue hPA ⟨2, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -517,13 +522,13 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
-    SubExecA A registerNode_28 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a d (addA A h s1) (zeroA A) s2 pl) := by
+    SubExecA A registerNode_28 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a d (addA A h s1) (zeroA A) s2 pl) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s1 => ∀ h : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w a d (addA A h s1) (zeroA A) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w a d (addA A h s1) (zeroA A) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -541,13 +546,15 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih h'
-    have hdec6 : SubExecA A registerNode_1 (mkRegsA A np t w a d h' (succA A m) s2 pl) .norm
-        (mkRegsA A np t w a d h' m s2 pl) := by
-      rw [← RegisterLayout.write_6 np t w a d h' (succA A m) s2 pl m]
+    have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h' (succA A m) s2 pl) .norm
+        (ZF171.VM.registers np t w a d h' m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h', (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc5 : SubExecA A registerNode_27 (mkRegsA A np t w a d h' m s2 pl) (.cont 1)
-        (mkRegsA A np t w a d (succA A h') m s2 pl) := by
-      rw [← RegisterLayout.write_5 np t w a d h' m s2 pl (succA A h')]
+    have hinc5 : SubExecA A registerNode_27 (ZF171.VM.registers np t w a d h' m s2 pl) (.cont 1)
+        (ZF171.VM.registers np t w a d (succA A h') m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, h', m, s2, pl⟩ (succA A h'))]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -563,53 +570,56 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
 
 -- Cantor unpairing `registerNode_23` (on `w`)
 private theorem registerNode_16_zeroA (np t w a d h s2 pl : A) :
-    SubExecA A registerNode_16 (mkRegsA A np t w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np t w a d h (zeroA A) s2 pl) :=
+    SubExecA A registerNode_16 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) :=
   subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)
 
 private theorem registerNode_16_succA (np t w a d h c s2 pl : A) :
-    SubExecA A registerNode_16 (mkRegsA A np t w a d h (succA A c) s2 pl) (.cont 1)
-      (mkRegsA A np t w a d h c (succA A s2) pl) := by
-  have hdec6 : SubExecA A registerNode_1 (mkRegsA A np t w a d h (succA A c) s2 pl) .norm
-      (mkRegsA A np t w a d h c s2 pl) := by
-    rw [← RegisterLayout.write_6 np t w a d h (succA A c) s2 pl c]
+    SubExecA A registerNode_16 (ZF171.VM.registers np t w a d h (succA A c) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w a d h c (succA A s2) pl) := by
+  have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h (succA A c) s2 pl) .norm
+      (ZF171.VM.registers np t w a d h c s2 pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A c), s2, pl⟩ c)]
     exact subExecA_decSucc hPA rfl
-  have hinc7 : SubExecA A registerNode_15 (mkRegsA A np t w a d h c s2 pl) (.cont 2)
-      (mkRegsA A np t w a d h c (succA A s2) pl) := by
-    rw [← RegisterLayout.write_7 np t w a d h c s2 pl (succA A s2)]
+  have hinc7 : SubExecA A registerNode_15 (ZF171.VM.registers np t w a d h c s2 pl) (.cont 2)
+      (ZF171.VM.registers np t w a d h c (succA A s2) pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, c, s2, pl⟩ (succA A s2))]
     exact subExecA_incContinue hPA ⟨7, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc hPA hdec6 hinc7
 
 private theorem registerNode_22_step_zeroA (np t w a d h s2 pl : A) :
-    SubExecA A registerNode_22 (mkRegsA A np t w a d h (zeroA A) s2 pl) (.cont 1)
-      (mkRegsA A np t w a d h (succA A s2) (zeroA A) pl) := by
+    SubExecA A registerNode_22 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w a d h (succA A s2) (zeroA A) pl) := by
   have h16 := registerNode_16_zeroA hPA np t w a d h s2 pl
   have h19 := registerNode_19_runsA hPA np t w a d h pl (zeroA A) (zeroA A) s2
   rw [pa_zero_add hPA] at h19
-  have h20 : SubExecA A registerNode_20 (mkRegsA A np t w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np t w a d h s2 (zeroA A) pl) :=
+  have h20 : SubExecA A registerNode_20 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np t w a d h s2 (zeroA A) pl) :=
     subExecA_nodeSeqNorm hPA h16 h19
-  have hinc6 : SubExecA A registerNode_21 (mkRegsA A np t w a d h s2 (zeroA A) pl) (.cont 2)
-      (mkRegsA A np t w a d h (succA A s2) (zeroA A) pl) := by
-    rw [← RegisterLayout.write_6 np t w a d h s2 (zeroA A) pl (succA A s2)]
+  have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np t w a d h s2 (zeroA A) pl) (.cont 2)
+      (ZF171.VM.registers np t w a d h (succA A s2) (zeroA A) pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s2, (zeroA A), pl⟩ (succA A s2))]
     exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc hPA h20 hinc6
 
 private theorem registerNode_22_step_succA (np t w a d h c s2 pl : A) :
-    SubExecA A registerNode_22 (mkRegsA A np t w a d h (succA A c) s2 pl) (.cont 1)
-      (mkRegsA A np t w a d h c (succA A s2) pl) :=
+    SubExecA A registerNode_22 (ZF171.VM.registers np t w a d h (succA A c) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w a d h c (succA A s2) pl) :=
   subExecA_nodeLeftCont (by decide)
     (subExecA_nodeLeftCont (by decide) (registerNode_16_succA hPA np t w a d h c s2 pl))
 
 private theorem registerNode_23_leA (np t a d_r h pl : A) :
     ∀ k c s2 : A, leA A k c →
-      SubExecA A registerNode_23 (mkRegsA A np t k a d_r h c s2 pl) .norm
-        (mkRegsA A np t (zeroA A) a d_r h (subA A c k) (addA A s2 k) pl) := by
+      SubExecA A registerNode_23 (ZF171.VM.registers np t k a d_r h c s2 pl) .norm
+        (ZF171.VM.registers np t (zeroA A) a d_r h (subA A c k) (addA A s2 k) pl) := by
   intro k c s2 hle pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun k => ∀ cs : A, leA A k (cFstA A cs) → SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t k a d_r h (cFstA A cs) (cSndA A cs) pl)
-      (mkRegsA A np t (zeroA A) a d_r h (subA A (cFstA A cs) k) (addA A (cSndA A cs) k) pl)) := by
+      (ZF171.VM.registers np t k a d_r h (cFstA A cs) (cSndA A cs) pl)
+      (ZF171.VM.registers np t (zeroA A) a d_r h (subA A (cFstA A cs) k) (addA A (cSndA A cs) k) pl)) := by
     let fk : A → A := cFstA A
     let fcs : A → A := cSndA A
     let fc : A → A := fun u => cFstA A (fcs u)
@@ -644,13 +654,14 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
         rcases hle' with ⟨d', hd'⟩
         exact ⟨d', pa_succ_inj hPA (by rw [← pa_succ_add hPA, hd', hc''])⟩
       have hdec2 :
-        SubExecA A registerNode_14 (mkRegsA A np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
-          (mkRegsA A np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
-        rw [← RegisterLayout.write_2 np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl m]
+        SubExecA A registerNode_14 (ZF171.VM.registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
+          (ZF171.VM.registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
+        dsimp only [ZF171.VM.registers]
+        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d_r, h, (cFstA A cs), (cSndA A cs), pl⟩ m)]
         exact subExecA_decSucc hPA rfl
       have h23 :
-        SubExecA A registerNode_22 (mkRegsA A np t m a d_r h (cFstA A cs) (cSndA A cs) pl) (.cont 1)
-          (mkRegsA A np t m a d_r h c'' (succA A (cSndA A cs)) pl) := by
+        SubExecA A registerNode_22 (ZF171.VM.registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) (.cont 1)
+          (ZF171.VM.registers np t m a d_r h c'' (succA A (cSndA A cs)) pl) := by
         rw [hc'']
         exact registerNode_22_step_succA hPA np t m a d_r h c'' (cSndA A cs) pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -681,20 +692,20 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
     (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c s2 k' r1 r2 : A,
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t k' a d_r h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) pl)
-        (mkRegsA A np t (zeroA A) a d_r h r1 r2 pl) →
+        (ZF171.VM.registers np t k' a d_r h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) pl)
+        (ZF171.VM.registers np t (zeroA A) a d_r h r1 r2 pl) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t (addA A k' (addA A c (ofNatA A 1))) a d_r h c s2 pl)
-        (mkRegsA A np t (zeroA A) a d_r h r1 r2 pl) := by
+        (ZF171.VM.registers np t (addA A k' (addA A c (ofNatA A 1))) a d_r h c s2 pl)
+        (ZF171.VM.registers np t (zeroA A) a d_r h r1 r2 pl) := by
   intro c s2 k' r1 r2 hnext'
   have hP : Definable1 A (fun c => ∀ u : A,
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t (cSndA A u) a d_r h (addA A (addA A c (cFstA A u)) (ofNatA A 1))
+        (ZF171.VM.registers np t (cSndA A u) a d_r h (addA A (addA A c (cFstA A u)) (ofNatA A 1))
           (zeroA A) pl)
-        (mkRegsA A np t (zeroA A) a d_r h r1 r2 pl) →
+        (ZF171.VM.registers np t (zeroA A) a d_r h r1 r2 pl) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t (addA A (cSndA A u) (addA A c (ofNatA A 1))) a d_r h c (cFstA A u) pl)
-        (mkRegsA A np t (zeroA A) a d_r h r1 r2 pl)) := by
+        (ZF171.VM.registers np t (addA A (cSndA A u) (addA A c (ofNatA A 1))) a d_r h c (cFstA A u) pl)
+        (ZF171.VM.registers np t (zeroA A) a d_r h r1 r2 pl)) := by
     let fc : A → A := cFstA A
     let fu : A → A := cSndA A
     let fs2 : A → A := fun x => cFstA A (fu x)
@@ -728,12 +739,12 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
       rw [pa_zero_add hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
         pa_add_zero hPA]
     have hdec2 : SubExecA A registerNode_14
-        (mkRegsA A np t (addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1))) a d_r h (zeroA A)
+        (ZF171.VM.registers np t (addA A (cSndA A u) (addA A (zeroA A) (ofNatA A 1))) a d_r h (zeroA A)
           (cFstA A u) pl) .norm
-        (mkRegsA A np t (cSndA A u) a d_r h (zeroA A) (cFstA A u) pl) := by
+        (ZF171.VM.registers np t (cSndA A u) a d_r h (zeroA A) (cFstA A u) pl) := by
+      dsimp only [ZF171.VM.registers]
       rw [hadd_eq,
-        ← RegisterLayout.write_2 np t (succA A (cSndA A u)) a d_r h (zeroA A) (cFstA A u) pl
-        (cSndA A u)]
+        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (cSndA A u)), a, d_r, h, (zeroA A), (cFstA A u), pl⟩ (cSndA A u))]
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t (cSndA A u) a d_r h (cFstA A u) pl
     have hsuc_eq : succA A (cFstA A u) = addA A (addA A (zeroA A) (cFstA A u)) (ofNatA A 1) := by
@@ -754,13 +765,13 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
         succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))) := by
       rw [pa_succ_add hPA, pa_add_succ hPA]
     have hdec2 : SubExecA A registerNode_14
-        (mkRegsA A np t (addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1))) a d_r h (succA A m)
+        (ZF171.VM.registers np t (addA A (cSndA A u) (addA A (succA A m) (ofNatA A 1))) a d_r h (succA A m)
           (cFstA A u) pl) .norm
-        (mkRegsA A np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h (succA A m)
+        (ZF171.VM.registers np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h (succA A m)
           (cFstA A u) pl) := by
+      dsimp only [ZF171.VM.registers]
       rw [hadd_eq,
-        ← RegisterLayout.write_2 np t (succA A (addA A (cSndA A u) (addA A m (ofNatA A 1))))
-        a d_r h (succA A m) (cFstA A u) pl (addA A (cSndA A u) (addA A m (ofNatA A 1)))]
+        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (addA A (cSndA A u) (addA A m (ofNatA A 1)))), a, d_r, h, (succA A m), (cFstA A u), pl⟩ (addA A (cSndA A u) (addA A m (ofNatA A 1))))]
       exact subExecA_decSucc hPA rfl
     have h23 :=
       registerNode_22_step_succA hPA np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h m
@@ -784,8 +795,8 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
-    SubExecA A registerNode_23 (mkRegsA A np t w a d_r h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t (zeroA A) a d_r h (fstC A w) (sndC A w) pl) := by
+    SubExecA A registerNode_23 (ZF171.VM.registers np t w a d_r h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t (zeroA A) a d_r h (fstC A w) (sndC A w) pl) := by
   let x := fstC A w
   let y := sndC A w
   have hw_eq : w = pairC A x y := (pa_pairC_unpairC hPA w).symm
@@ -795,8 +806,8 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun t_rem => ∀ d : A, addA A d t_rem = addA A x y →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t (addA A (subA A (triA A (addA A x y)) (triA A d)) y) a d_r h d (zeroA A) pl)
-        (mkRegsA A np t (zeroA A) a d_r h x y pl)) := by
+        (ZF171.VM.registers np t (addA A (subA A (triA A (addA A x y)) (triA A d)) y) a d_r h d (zeroA A) pl)
+        (ZF171.VM.registers np t (zeroA A) a d_r h x y pl)) := by
     let ft : A → A := cFstA A
     let fd : A → A := cSndA A
     have hft : DefinableFun1 A ft := pa_definableFun1_cFst hPA
@@ -841,9 +852,9 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
         rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
       rw [hsub_d, hsuc, pa_add_assoc hPA, pa_add_comm hPA (addA A d (ofNatA A 1)) (addA A rem y)]
     have hih : SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t (addA A rem y) a d_r h (addA A (addA A d (zeroA A)) (ofNatA A 1))
+        (ZF171.VM.registers np t (addA A rem y) a d_r h (addA A (addA A d (zeroA A)) (ofNatA A 1))
           (zeroA A) pl)
-        (mkRegsA A np t (zeroA A) a d_r h x y pl) := by
+        (ZF171.VM.registers np t (zeroA A) a d_r h x y pl) := by
       have hs1 : addA A (addA A d (zeroA A)) (ofNatA A 1) = succA A d := by
         rw [pa_add_zero hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
           pa_add_zero hPA]
@@ -854,26 +865,26 @@ private theorem registerNode_23_diagA (np t a d_r h pl : A) (w : A) :
       (addA A rem y) x y hih
 
 private theorem registerNode_26_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_26 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t (sndC A w) a d h (fstC A w) (zeroA A) pl) := by
+    SubExecA A registerNode_26 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t (sndC A w) a d h (fstC A w) (zeroA A) pl) := by
   have h24 := registerNode_23_diagA hPA np t a d h pl w
   have h26 := registerNode_25_runsA hPA np t a d h (fstC A w) pl (zeroA A) (sndC A w)
   rw [pa_zero_add hPA] at h26
   exact subExecA_nodeSeqNorm hPA h24 h26
 
 private theorem registerNode_29_runsA (np t w a d pl : A) :
-    SubExecA A registerNode_29 (mkRegsA A np t w a d (zeroA A) (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_29 (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl) := by
   have h27 := registerNode_26_runsA hPA np t w a d (zeroA A) pl
   have h29 := registerNode_28_runsA hPA np t (sndC A w) a d pl (zeroA A) (fstC A w) (zeroA A)
   rw [pa_zero_add hPA] at h29
   exact subExecA_nodeSeqNorm hPA h27 h29
 
 theorem registerNode_30_runsA (np t w a d h s1 pl : A) :
-    (h = s1 → SubExecA A registerNode_30 (mkRegsA A np t w a d h s1 (zeroA A) pl) .halt
-      (mkRegsA A np t w a d (zeroA A) (zeroA A) (zeroA A) pl)) ∧
-    (h ≠ s1 → SubExecA A registerNode_30 (mkRegsA A np t w a d h s1 (zeroA A) pl) .norm
-      (mkRegsA A np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl)) := by
+    (h = s1 → SubExecA A registerNode_30 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .halt
+      (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) (zeroA A) pl)) ∧
+    (h ≠ s1 → SubExecA A registerNode_30 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .norm
+      (ZF171.VM.registers np t (sndC A w) a d (fstC A w) (zeroA A) (zeroA A) pl)) := by
   constructor
   · intro heq
     exact subExecA_nodeLeftHalt (subExecA_nodeSeqHalt hPA
@@ -918,13 +929,13 @@ private theorem pa_definableFun1_mul_f {f g : A → A}
 
 -- `registerNode_36 .. registerNode_50`: pop/fetch next proof-word code from `(np, pl)` to `(a, pl')`
 private theorem registerNode_36_runsA (t w a d h pl : A) :
-    ∀ np s1 s2 : A, SubExecA A registerNode_36 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl) := by
+    ∀ np s1 s2 : A, SubExecA A registerNode_36 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl) := by
   intro np s1 s2 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun np => ∀ s1 s2 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl)) := by
     refine pa_definable1_all2' hPA ?_
     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have hs1 : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -943,20 +954,23 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨0, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1' s2'
-    have hdec0 : SubExecA A registerNode_33 (mkRegsA A (succA A m) t w a d h s1' s2' pl) .norm
-        (mkRegsA A m t w a d h s1' s2' pl) := by
-      rw [← RegisterLayout.write_0 (succA A m) t w a d h s1' s2' pl m]
+    have hdec0 : SubExecA A registerNode_33 (ZF171.VM.registers (succA A m) t w a d h s1' s2' pl) .norm
+        (ZF171.VM.registers m t w a d h s1' s2' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨(succA A m), t, w, a, d, h, s1', s2', pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc7 : SubExecA A registerNode_34 (mkRegsA A m t w a d h s1' s2' pl) .norm
-        (mkRegsA A m t w a d h s1' (succA A s2') pl) := by
-      rw [← RegisterLayout.write_7 m t w a d h s1' s2' pl (succA A s2')]
+    have hinc7 : SubExecA A registerNode_34 (ZF171.VM.registers m t w a d h s1' s2' pl) .norm
+        (ZF171.VM.registers m t w a d h s1' (succA A s2') pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨m, t, w, a, d, h, s1', s2', pl⟩ (succA A s2'))]
       exact subExecA_inc hPA ⟨7, by decide⟩ _
-    have hinc6 : SubExecA A registerNode_21 (mkRegsA A m t w a d h s1' (succA A s2') pl) (.cont 2)
-        (mkRegsA A m t w a d h (succA A s1') (succA A s2') pl) := by
-      rw [← RegisterLayout.write_6 m t w a d h s1' (succA A s2') pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers m t w a d h s1' (succA A s2') pl) (.cont 2)
+        (ZF171.VM.registers m t w a d h (succA A s1') (succA A s2') pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨m, t, w, a, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
-    have h37 : SubExecA A registerNode_35 (mkRegsA A m t w a d h s1' s2' pl) (.cont 1)
-        (mkRegsA A m t w a d h (succA A s1') (succA A s2') pl) :=
+    have h37 : SubExecA A registerNode_35 (ZF171.VM.registers m t w a d h s1' s2' pl) (.cont 1)
+        (ZF171.VM.registers m t w a d h (succA A s1') (succA A s2') pl) :=
       subExecA_nodeSeqContEsc hPA hinc7 hinc6
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -971,13 +985,13 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
-    ∀ np s1 : A, SubExecA A registerNode_39 (mkRegsA A np t w a d h s1 s2 pl) (.contBrk 1)
-      (mkRegsA A (succA A (addA A np s1)) t w a d h (zeroA A) s2 pl) := by
+    ∀ np s1 : A, SubExecA A registerNode_39 (ZF171.VM.registers np t w a d h s1 s2 pl) (.contBrk 1)
+      (ZF171.VM.registers (succA A (addA A np s1)) t w a d h (zeroA A) s2 pl) := by
   intro np s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s1 => ∀ np : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A (succA A (addA A np s1)) t w a d h (zeroA A) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers (succA A (addA A np s1)) t w a d h (zeroA A) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (pa_definableFun1_cSnd hPA) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -991,21 +1005,24 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
   refine (pa_induction hPA hP ?_ ?_) s1 np
   · intro np'
     rw [pa_add_zero hPA]
-    have hinc0 : SubExecA A registerNode_37 (mkRegsA A np' t w a d h (zeroA A) s2 pl) .norm
-        (mkRegsA A (succA A np') t w a d h (zeroA A) s2 pl) := by
-      rw [← RegisterLayout.write_0 np' t w a d h (zeroA A) s2 pl (succA A np')]
+    have hinc0 : SubExecA A registerNode_37 (ZF171.VM.registers np' t w a d h (zeroA A) s2 pl) .norm
+        (ZF171.VM.registers (succA A np') t w a d h (zeroA A) s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A np'))]
       exact subExecA_inc hPA ⟨0, by decide⟩ _
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrkEsc hPA hinc0 (subExecA_decCont1_zero hPA ⟨6, by decide⟩ rfl))
       hsub hloc htgt
   · intro m ih np'
-    have hinc0 : SubExecA A registerNode_37 (mkRegsA A np' t w a d h (succA A m) s2 pl) .norm
-        (mkRegsA A (succA A np') t w a d h (succA A m) s2 pl) := by
-      rw [← RegisterLayout.write_0 np' t w a d h (succA A m) s2 pl (succA A np')]
+    have hinc0 : SubExecA A registerNode_37 (ZF171.VM.registers np' t w a d h (succA A m) s2 pl) .norm
+        (ZF171.VM.registers (succA A np') t w a d h (succA A m) s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (succA A m), s2, pl⟩ (succA A np'))]
       exact subExecA_inc hPA ⟨0, by decide⟩ _
-    have hdec6 : SubExecA A registerNode_38 (mkRegsA A (succA A np') t w a d h (succA A m) s2 pl) (.cont 1)
-        (mkRegsA A (succA A np') t w a d h m s2 pl) := by
-      rw [← RegisterLayout.write_6 (succA A np') t w a d h (succA A m) s2 pl m]
+    have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers (succA A np') t w a d h (succA A m) s2 pl) (.cont 1)
+        (ZF171.VM.registers (succA A np') t w a d h m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨(succA A np'), t, w, a, d, h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decCont1_succ hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1021,13 +1038,13 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
 
 open Classical in
 private theorem registerNode_41_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_41 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A (if pl = zeroA A then succA A np else np) t w a d h (zeroA A) (if pl = zeroA A then np else zeroA A)
+    SubExecA A registerNode_41 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers (if pl = zeroA A then succA A np else np) t w a d h (zeroA A) (if pl = zeroA A then np else zeroA A)
         (if pl = zeroA A then zeroA A else subA A pl (ofNatA A 1))) := by
   rcases pa_cases hPA pl with rfl | ⟨p, rfl⟩
   · simp only [↓reduceIte]
-    have h32 : SubExecA A registerNode_32 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (zeroA A)) .norm
-        (mkRegsA A np t w a d h (zeroA A) (zeroA A) (zeroA A)) :=
+    have h32 : SubExecA A registerNode_32 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) (zeroA A)) .norm
+        (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) (zeroA A)) :=
       subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨8, by decide⟩ rfl)
     have h36 := registerNode_36_runsA hPA t w a d h (zeroA A) np (zeroA A) (zeroA A)
     simp only [pa_zero_add hPA] at h36
@@ -1039,16 +1056,17 @@ private theorem registerNode_41_runsA (np t w a d h pl : A) :
       rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_comm hPA (succA A (zeroA A)) p,
         pa_add_succ hPA, pa_add_zero hPA]
     simp only [pa_succ_ne_zero hPA p, ↓reduceIte, hsub_one]
-    have hdec : SubExecA A registerNode_31 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (succA A p)) .norm
-        (mkRegsA A np t w a d h (zeroA A) (zeroA A) p) := by
-      rw [← RegisterLayout.write_8 np t w a d h (zeroA A) (zeroA A) (succA A p) p]
+    have hdec : SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) (succA A p)) .norm
+        (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) p) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (zeroA A), (succA A p)⟩ p)]
       exact subExecA_decSucc hPA rfl
     exact subExecA_nodeLeftBrk1 (subExecA_nodeSeqBrk hPA (by decide) hdec
       (subExecA_breakTo hPA 1 _))
 
 private theorem registerNode_42_zeroA (np t w a d h s1 s2 : A) :
-    SubExecA A registerNode_42 (mkRegsA A np t w a d h s1 s2 (zeroA A)) .norm
-      (mkRegsA A np t w a d h s1 s2 (zeroA A)) :=
+    SubExecA A registerNode_42 (ZF171.VM.registers np t w a d h s1 s2 (zeroA A)) .norm
+      (ZF171.VM.registers np t w a d h s1 s2 (zeroA A)) :=
   subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨8, by decide⟩ rfl)
 
 private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
@@ -1057,14 +1075,15 @@ private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
     (hloc : registerDAG.locate pref 0 = some k₀.val)
     (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt)
     (ih : SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h c (succA A s2) k)
-      (mkRegsA A np t w a d h r1 r2 (zeroA A))) :
+      (ZF171.VM.registers np t w a d h c (succA A s2) k)
+      (ZF171.VM.registers np t w a d h r1 r2 (zeroA A))) :
     SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h (succA A c) s2 (succA A k))
-      (mkRegsA A np t w a d h r1 r2 (zeroA A)) := by
-  have hdec8 : SubExecA A registerNode_31 (mkRegsA A np t w a d h (succA A c) s2 (succA A k)) .norm
-      (mkRegsA A np t w a d h (succA A c) s2 k) := by
-    rw [← RegisterLayout.write_8 np t w a d h (succA A c) s2 (succA A k) k]
+      (ZF171.VM.registers np t w a d h (succA A c) s2 (succA A k))
+      (ZF171.VM.registers np t w a d h r1 r2 (zeroA A)) := by
+  have hdec8 : SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (succA A c) s2 (succA A k)) .norm
+      (ZF171.VM.registers np t w a d h (succA A c) s2 k) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (succA A c), s2, (succA A k)⟩ k)]
     exact subExecA_decSucc hPA rfl
   have h22 := registerNode_22_step_succA hPA np t w a d h c s2 k
   rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1079,14 +1098,14 @@ private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
 
 private theorem registerNode_42_leA (np t w a d h : A) :
     ∀ k c s2 : A, leA A k c →
-      SubExecA A registerNode_42 (mkRegsA A np t w a d h c s2 k) .norm
-        (mkRegsA A np t w a d h (subA A c k) (addA A s2 k) (zeroA A)) := by
+      SubExecA A registerNode_42 (ZF171.VM.registers np t w a d h c s2 k) .norm
+        (ZF171.VM.registers np t w a d h (subA A c k) (addA A s2 k) (zeroA A)) := by
   intro k c s2 hk pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun k => ∀ cs : A, leA A k (cFstA A cs) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (cFstA A cs) (cSndA A cs) k)
-        (mkRegsA A np t w a d h (subA A (cFstA A cs) k) (addA A (cSndA A cs) k) (zeroA A))) := by
+        (ZF171.VM.registers np t w a d h (cFstA A cs) (cSndA A cs) k)
+        (ZF171.VM.registers np t w a d h (subA A (cFstA A cs) k) (addA A (cSndA A cs) k) (zeroA A))) := by
     refine pa_definable1_all' hPA ?_
     have hfk : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have hfc : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -1120,8 +1139,8 @@ private theorem registerNode_42_leA (np t w a d h : A) :
       have ih' := ih (cPairA A c' (succA A (cSndA A cs)))
       simp only [cFstA, cSndA, pa_cUnpair_cPair hPA] at ih'
       have ih'' := ih' hm'
-      have hc_eq : mkRegsA A np t w a d h (succA A c') (cSndA A cs) (succA A m) =
-          mkRegsA A np t w a d h (cFstA A cs) (cSndA A cs) (succA A m) := by rw [hc']
+      have hc_eq : ZF171.VM.registers np t w a d h (succA A c') (cSndA A cs) (succA A m) =
+          ZF171.VM.registers np t w a d h (cFstA A cs) (cSndA A cs) (succA A m) := by rw [hc']
       rw [← hc_eq]
       refine registerNode_42_step_succA hPA np t w a d h c' (cSndA A cs) m
         (subA A (cFstA A cs) (succA A m)) (addA A (cSndA A cs) (succA A m))
@@ -1143,19 +1162,19 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     (htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c s2 k' r1 r2 : A,
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) k')
-        (mkRegsA A np t w a d h r1 r2 (zeroA A)) →
+        (ZF171.VM.registers np t w a d h (addA A (addA A c s2) (ofNatA A 1)) (zeroA A) k')
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A)) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h c s2 (addA A k' (addA A c (ofNatA A 1))))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A)) := by
+        (ZF171.VM.registers np t w a d h c s2 (addA A k' (addA A c (ofNatA A 1))))
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A)) := by
   intro c s2 k' r1 r2 hnext'
   have hP : Definable1 A (fun c => ∀ u : A,
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (addA A (addA A c (cFstA A u)) (ofNatA A 1)) (zeroA A) (cSndA A u))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A)) →
+        (ZF171.VM.registers np t w a d h (addA A (addA A c (cFstA A u)) (ofNatA A 1)) (zeroA A) (cSndA A u))
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A)) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h c (cFstA A u) (addA A (cSndA A u) (addA A c (ofNatA A 1))))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A))) := by
+        (ZF171.VM.registers np t w a d h c (cFstA A u) (addA A (cSndA A u) (addA A c (ofNatA A 1))))
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A))) := by
     refine pa_definable1_all' hPA ?_
     let fc : A → A := cFstA A
     let fs2 : A → A := fun z => cFstA A (cSndA A z)
@@ -1166,9 +1185,9 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     have hfk' : DefinableFun1 A fk' :=
       (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
     have h1 : Definable1 A (fun z => SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h
+        (ZF171.VM.registers np t w a d h
           (addA A (addA A (fc z) (fs2 z)) (ofNatA A 1)) (zeroA A) (fk' z))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A))) :=
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A))) :=
       pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
@@ -1179,9 +1198,9 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
         (DefinableFun1.const r1) (DefinableFun1.const r2) (DefinableFun1.const (zeroA A))
     have h2 : Definable1 A (fun z => SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (fc z) (fs2 z)
+        (ZF171.VM.registers np t w a d h (fc z) (fs2 z)
           (addA A (fk' z) (addA A (fc z) (ofNatA A 1))))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A))) :=
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A))) :=
       pa_definable1_subReachesRegsA hPA k₀ tgt
         (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
         (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
@@ -1193,9 +1212,9 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     exact h1.imp h2
   have hrun := (pa_induction hPA hP ?_ ?_) c (cPairA A s2 k')
   · have hnext'' : SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (addA A (addA A c (cFstA A (cPairA A s2 k'))) (ofNatA A 1))
+        (ZF171.VM.registers np t w a d h (addA A (addA A c (cFstA A (cPairA A s2 k'))) (ofNatA A 1))
           (zeroA A) (cSndA A (cPairA A s2 k')))
-        (mkRegsA A np t w a d h r1 r2 (zeroA A)) := by
+        (ZF171.VM.registers np t w a d h r1 r2 (zeroA A)) := by
       simpa only [cFstA, cSndA, pa_cUnpair_cPair hPA] using hnext'
     simpa only [cFstA, cSndA, pa_cUnpair_cPair hPA] using hrun hnext''
   · intro u hu
@@ -1208,10 +1227,10 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     rw [h01]
     rw [h02] at hu
     have hdec8 :
-      SubExecA A registerNode_31 (mkRegsA A np t w a d h (zeroA A) (cFstA A u) (succA A (cSndA A u))) .norm
-        (mkRegsA A np t w a d h (zeroA A) (cFstA A u) (cSndA A u)) := by
-      rw [← RegisterLayout.write_8 np t w a d h (zeroA A) (cFstA A u) (succA A (cSndA A u))
-        (cSndA A u)]
+      SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (zeroA A) (cFstA A u) (succA A (cSndA A u))) .norm
+        (ZF171.VM.registers np t w a d h (zeroA A) (cFstA A u) (cSndA A u)) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (cFstA A u), (succA A (cSndA A u))⟩ (cSndA A u))]
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t w a d h (cFstA A u) (cSndA A u)
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1239,8 +1258,8 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
     exact ih' hm_next
 
 private theorem registerNode_42_diagA (np t w a d h pl : A) :
-    SubExecA A registerNode_42 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t w a d h (fstC A pl) (sndC A pl) (zeroA A)) := by
+    SubExecA A registerNode_42 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t w a d h (fstC A pl) (sndC A pl) (zeroA A)) := by
   intro pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   let x := fstC A pl
@@ -1251,9 +1270,9 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
   have hP : Definable1 A (fun rem => ∀ d_loop : A,
       addA A d_loop rem = addA A x y →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h d_loop (zeroA A)
+        (ZF171.VM.registers np t w a d h d_loop (zeroA A)
           (addA A (subA A (triA A (addA A x y)) (triA A d_loop)) y))
-        (mkRegsA A np t w a d h x y (zeroA A))) := by
+        (ZF171.VM.registers np t w a d h x y (zeroA A))) := by
     refine pa_definable1_all' hPA ?_
     let fd : A → A := cSndA A
     let frem : A → A := cFstA A
@@ -1301,9 +1320,9 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
       rw [hsub_d, hsuc, pa_add_assoc hPA,
         pa_add_comm hPA (addA A d_loop (ofNatA A 1)) (addA A rem y)]
     have hih : SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t w a d h (addA A (addA A d_loop (zeroA A)) (ofNatA A 1)) (zeroA A)
+        (ZF171.VM.registers np t w a d h (addA A (addA A d_loop (zeroA A)) (ofNatA A 1)) (zeroA A)
           (addA A rem y))
-        (mkRegsA A np t w a d h x y (zeroA A)) := by
+        (ZF171.VM.registers np t w a d h x y (zeroA A)) := by
       have hs1 : addA A (addA A d_loop (zeroA A)) (ofNatA A 1) = succA A d_loop := by
         rw [pa_add_zero hPA, show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA,
           pa_add_zero hPA]
@@ -1314,13 +1333,13 @@ private theorem registerNode_42_diagA (np t w a d h pl : A) :
       (addA A rem y) x y hih
 
 private theorem registerNode_44_runsA (np t w a d h s1 : A) :
-    ∀ pl s2 : A, SubExecA A registerNode_44 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a d h s1 (zeroA A) (addA A pl s2)) := by
+    ∀ pl s2 : A, SubExecA A registerNode_44 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a d h s1 (zeroA A) (addA A pl s2)) := by
   intro pl s2 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s2 => ∀ pl : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w a d h s1 (zeroA A) (addA A pl s2))) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w a d h s1 (zeroA A) (addA A pl s2))) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -1336,13 +1355,15 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨7, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih pl'
-    have hdec : SubExecA A registerNode_17 (mkRegsA A np t w a d h s1 (succA A m) pl') .norm
-        (mkRegsA A np t w a d h s1 m pl') := by
-      rw [← RegisterLayout.write_7 np t w a d h s1 (succA A m) pl' m]
+    have hdec : SubExecA A registerNode_17 (ZF171.VM.registers np t w a d h s1 (succA A m) pl') .norm
+        (ZF171.VM.registers np t w a d h s1 m pl') := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1, (succA A m), pl'⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_43 (mkRegsA A np t w a d h s1 m pl') (.cont 1)
-        (mkRegsA A np t w a d h s1 m (succA A pl')) := by
-      rw [← RegisterLayout.write_8 np t w a d h s1 m pl' (succA A pl')]
+    have hinc : SubExecA A registerNode_43 (ZF171.VM.registers np t w a d h s1 m pl') (.cont 1)
+        (ZF171.VM.registers np t w a d h s1 m (succA A pl')) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, s1, m, pl'⟩ (succA A pl'))]
       exact subExecA_incContinue hPA ⟨8, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1357,21 +1378,21 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_45_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_45 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t w a d h (fstC A pl) (zeroA A) (sndC A pl)) := by
+    SubExecA A registerNode_45 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t w a d h (fstC A pl) (zeroA A) (sndC A pl)) := by
   have h43 := registerNode_42_diagA hPA np t w a d h pl
   have h45 := registerNode_44_runsA hPA np t w a d h (fstC A pl) (zeroA A) (sndC A pl)
   rw [pa_zero_add hPA] at h45
   exact subExecA_nodeSeqNorm hPA h43 h45
 
 private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
-    ∀ a s1 : A, SubExecA A registerNode_47 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w (addA A a s1) d h (zeroA A) s2 pl) := by
+    ∀ a s1 : A, SubExecA A registerNode_47 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w (addA A a s1) d h (zeroA A) s2 pl) := by
   intro a s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s1 => ∀ a : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w (addA A a s1) d h (zeroA A) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w (addA A a s1) d h (zeroA A) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -1387,13 +1408,15 @@ private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih a'
-    have hdec : SubExecA A registerNode_1 (mkRegsA A np t w a' d h (succA A m) s2 pl) .norm
-        (mkRegsA A np t w a' d h m s2 pl) := by
-      rw [← RegisterLayout.write_6 np t w a' d h (succA A m) s2 pl m]
+    have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a' d h (succA A m) s2 pl) .norm
+        (ZF171.VM.registers np t w a' d h m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a', d, h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_46 (mkRegsA A np t w a' d h m s2 pl) (.cont 1)
-        (mkRegsA A np t w (succA A a') d h m s2 pl) := by
-      rw [← RegisterLayout.write_3 np t w a' d h m s2 pl (succA A a')]
+    have hinc : SubExecA A registerNode_46 (ZF171.VM.registers np t w a' d h m s2 pl) (.cont 1)
+        (ZF171.VM.registers np t w (succA A a') d h m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, a', d, h, m, s2, pl⟩ (succA A a'))]
       exact subExecA_incContinue hPA ⟨3, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1411,8 +1434,8 @@ open Classical in
 theorem registerNode_49_runsA (np t w d h pl : A) :
     let code := if pl = zeroA A then pairC A (zeroA A) np else subA A pl (ofNatA A 1)
     let np' := if pl = zeroA A then succA A np else np
-    SubExecA A registerNode_49 (mkRegsA A np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np' t w (fstC A code) d h (zeroA A) (zeroA A) (sndC A code)) := by
+    SubExecA A registerNode_49 (ZF171.VM.registers np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np' t w (fstC A code) d h (zeroA A) (zeroA A) (sndC A code)) := by
   intro code np'
   have h42 := registerNode_41_runsA hPA np t w (zeroA A) d h pl
   rcases pa_cases hPA pl with rfl | ⟨p, rfl⟩
@@ -1434,13 +1457,13 @@ theorem registerNode_49_runsA (np t w d h pl : A) :
 
 -- `registerNode_51 .. registerNode_59`: `PAIR_CORE_5` (`decCont1`-based Cantor pairing) & `p0`
 private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
-    ∀ w s1 : A, SubExecA A registerNode_51 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t (zeroA A) a d h (addA A s1 w) s2 pl) := by
+    ∀ w s1 : A, SubExecA A registerNode_51 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t (zeroA A) a d h (addA A s1 w) s2 pl) := by
   intro w s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun w => ∀ s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t (zeroA A) a d h (addA A s1 w) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t (zeroA A) a d h (addA A s1 w) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (pa_definableFun1_cFst hPA)
@@ -1456,13 +1479,15 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨2, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
-    have hdec : SubExecA A registerNode_14 (mkRegsA A np t (succA A m) a d h s1' s2 pl) .norm
-        (mkRegsA A np t m a d h s1' s2 pl) := by
-      rw [← RegisterLayout.write_2 np t (succA A m) a d h s1' s2 pl m]
+    have hdec : SubExecA A registerNode_14 (ZF171.VM.registers np t (succA A m) a d h s1' s2 pl) .norm
+        (ZF171.VM.registers np t m a d h s1' s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d, h, s1', s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_18 (mkRegsA A np t m a d h s1' s2 pl) (.cont 1)
-        (mkRegsA A np t m a d h (succA A s1') s2 pl) := by
-      rw [← RegisterLayout.write_6 np t m a d h s1' s2 pl (succA A s1')]
+    have hinc : SubExecA A registerNode_18 (ZF171.VM.registers np t m a d h s1' s2 pl) (.cont 1)
+        (ZF171.VM.registers np t m a d h (succA A s1') s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, m, a, d, h, s1', s2, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1477,13 +1502,13 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_54_runsA (np w a d h s2 pl : A) :
-    ∀ t s1 : A, SubExecA A registerNode_54 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np (zeroA A) w a d h (addA A s1 t) s2 pl) := by
+    ∀ t s1 : A, SubExecA A registerNode_54 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np (zeroA A) w a d h (addA A s1 t) s2 pl) := by
   intro t s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun t => ∀ s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np (zeroA A) w a d h (addA A s1 t) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np (zeroA A) w a d h (addA A s1 t) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (pa_definableFun1_cFst hPA) (DefinableFun1.const w)
@@ -1499,13 +1524,15 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨1, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1'
-    have hdec : SubExecA A registerNode_53 (mkRegsA A np (succA A m) w a d h s1' s2 pl) .norm
-        (mkRegsA A np m w a d h s1' s2 pl) := by
-      rw [← RegisterLayout.write_1 np (succA A m) w a d h s1' s2 pl m]
+    have hdec : SubExecA A registerNode_53 (ZF171.VM.registers np (succA A m) w a d h s1' s2 pl) .norm
+        (ZF171.VM.registers np m w a d h s1' s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A m), w, a, d, h, s1', s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_18 (mkRegsA A np m w a d h s1' s2 pl) (.cont 1)
-        (mkRegsA A np m w a d h (succA A s1') s2 pl) := by
-      rw [← RegisterLayout.write_6 np m w a d h s1' s2 pl (succA A s1')]
+    have hinc : SubExecA A registerNode_18 (ZF171.VM.registers np m w a d h s1' s2 pl) (.cont 1)
+        (ZF171.VM.registers np m w a d h (succA A s1') s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, m, w, a, d, h, s1', s2, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1520,18 +1547,18 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_56_step_succA (np t w ar d h c s2 pl : A) :
-    SubExecA A registerNode_56 (mkRegsA A np t w ar d h (succA A c) s2 pl) (.cont 1)
-      (mkRegsA A np t w ar d h c (succA A s2) pl) :=
+    SubExecA A registerNode_56 (ZF171.VM.registers np t w ar d h (succA A c) s2 pl) (.cont 1)
+      (ZF171.VM.registers np t w ar d h c (succA A s2) pl) :=
   subExecA_nodeLeftCont (by decide)
     (subExecA_nodeLeftCont (by decide) (registerNode_16_succA hPA np t w ar d h c s2 pl))
 
 private theorem registerNode_56_zero_zeroA (np w ar d h k pl : A) :
-    SubExecA A registerNode_56 (mkRegsA A np (zeroA A) w ar d h (zeroA A) k pl) (.contBrk 1)
-      (mkRegsA A np (zeroA A) w ar d h (zeroA A) k pl) := by
+    SubExecA A registerNode_56 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) (.contBrk 1)
+      (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) := by
   have h54 := registerNode_54_runsA hPA np w ar d h k pl (zeroA A) (zeroA A)
   rw [pa_add_zero hPA] at h54
-  have h55 : SubExecA A registerNode_55 (mkRegsA A np (zeroA A) w ar d h (zeroA A) k pl) .norm
-      (mkRegsA A np (zeroA A) w ar d h (zeroA A) k pl) :=
+  have h55 : SubExecA A registerNode_55 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) .norm
+      (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k pl) :=
     subExecA_nodeSeqNorm hPA (registerNode_16_zeroA hPA np (zeroA A) w ar d h k pl) h54
   exact subExecA_nodeSeqContBrkEsc hPA h55 (subExecA_decCont1_zero hPA ⟨6, by decide⟩ rfl)
 
@@ -1542,19 +1569,19 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
     ∀ c t_c k_c : A, addA A t_c c = succA A m →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
+        (ZF171.VM.registers np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t_c w ar d h c k_c pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
+        (ZF171.VM.registers np t_c w ar d h c k_c pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
   intro c t_c k_c hsum hnext
   have hP : Definable1 A (fun c => ∀ t_c k_c : A, addA A t_c c = succA A m →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
+        (ZF171.VM.registers np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t_c w ar d h c k_c pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) r_s2 pl)) := by
+        (ZF171.VM.registers np t_c w ar d h c k_c pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl)) := by
     refine pa_definable1_all2' hPA ?_
     let fc : A → A := cFstA A
     let ft : A → A := fun u => cFstA A (cSndA A u)
@@ -1583,26 +1610,28 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
   refine (pa_induction hPA hP ?_ ?_) c t_c k_c hsum hnext
   · intro t' k' htc hnx
     rw [pa_add_zero hPA] at htc hnx
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w ar d h (zeroA A) k' pl) .norm
-        (mkRegsA A np (succA A t') w ar d h (zeroA A) k' pl) := by
-      rw [← RegisterLayout.write_1 np t' w ar d h (zeroA A) k' pl (succA A t')]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w ar d h (zeroA A) k' pl) .norm
+        (ZF171.VM.registers np (succA A t') w ar d h (zeroA A) k' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h54 := registerNode_54_runsA hPA np w ar d h k' pl (succA A t') (zeroA A)
     rw [pa_zero_add hPA] at h54
-    have h55 : SubExecA A registerNode_55 (mkRegsA A np (succA A t') w ar d h (zeroA A) k' pl) .norm
-        (mkRegsA A np (zeroA A) w ar d h (succA A t') k' pl) :=
+    have h55 : SubExecA A registerNode_55 (ZF171.VM.registers np (succA A t') w ar d h (zeroA A) k' pl) .norm
+        (ZF171.VM.registers np (zeroA A) w ar d h (succA A t') k' pl) :=
       subExecA_nodeSeqNorm hPA (registerNode_16_zeroA hPA np (succA A t') w ar d h k' pl) h54
-    have hdec6 : SubExecA A registerNode_38 (mkRegsA A np (zeroA A) w ar d h (succA A t') k' pl) (.cont 1)
-        (mkRegsA A np (zeroA A) w ar d h t' k' pl) := by
-      rw [← RegisterLayout.write_6 np (zeroA A) w ar d h (succA A t') k' pl t']
+    have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers np (zeroA A) w ar d h (succA A t') k' pl) (.cont 1)
+        (ZF171.VM.registers np (zeroA A) w ar d h t' k' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
       exact subExecA_decCont1_succ hPA rfl
-    have h56s : SubExecA A registerNode_56 (mkRegsA A np (zeroA A) w ar d h t' k' pl) (.cont 1)
-        (mkRegsA A np (zeroA A) w ar d h m (succA A k') pl) := by
+    have h56s : SubExecA A registerNode_56 (ZF171.VM.registers np (zeroA A) w ar d h t' k' pl) (.cont 1)
+        (ZF171.VM.registers np (zeroA A) w ar d h m (succA A k') pl) := by
       rw [htc]
       exact registerNode_56_step_succA hPA np (zeroA A) w ar d h m k' pl
     have h56_full :
-      SubExecA A registerNode_56 (mkRegsA A np (succA A t') w ar d h (zeroA A) k' pl) (.cont 1)
-        (mkRegsA A np (zeroA A) w ar d h m (succA A k') pl) :=
+      SubExecA A registerNode_56 (ZF171.VM.registers np (succA A t') w ar d h (zeroA A) k' pl) (.cont 1)
+        (ZF171.VM.registers np (zeroA A) w ar d h m (succA A k') pl) :=
       subExecA_nodeSeqContLoop hPA h55 hdec6 h56s
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1614,9 +1643,10 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
       (ProgramTree.exitTarget_cont_one_append_true registerDAG pref k₀ hloc)
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 hnx)
   · intro c' ihc t' k' htc hnx
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w ar d h (succA A c') k' pl) .norm
-        (mkRegsA A np (succA A t') w ar d h (succA A c') k' pl) := by
-      rw [← RegisterLayout.write_1 np t' w ar d h (succA A c') k' pl (succA A t')]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w ar d h (succA A c') k' pl) .norm
+        (ZF171.VM.registers np (succA A t') w ar d h (succA A c') k' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h56s := registerNode_56_step_succA hPA np (succA A t') w ar d h c' k' pl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1630,22 +1660,22 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have htc' : addA A (succA A t') c' = succA A m := by
       rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact htc
     have hnx' : SubReachesRegsA A k₀ tgt
-        (mkRegsA A np (zeroA A) w ar d h m (succA A (addA A (succA A k') c')) pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
+        (ZF171.VM.registers np (zeroA A) w ar d h m (succA A (addA A (succA A k') c')) pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
       rw [pa_succ_add hPA, ← pa_add_succ hPA]; exact hnx
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 (ihc (succA A t')
       (succA A k') htc' hnx'))
 
 /-- `PAIR_CORE_5` (`registerNode_57`) inside `A ⊨ PA`: `(t, s1, k) → (0, 0, k + pairC A t s1)`. -/
 private theorem registerNode_57_runsA (np w ar d h pl : A) :
-    ∀ t s1 k : A, SubExecA A registerNode_57 (mkRegsA A np t w ar d h s1 k pl) .norm
-      (mkRegsA A np (zeroA A) w ar d h (zeroA A) (addA A k (pairC A t s1)) pl) := by
+    ∀ t s1 k : A, SubExecA A registerNode_57 (ZF171.VM.registers np t w ar d h s1 k pl) .norm
+      (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) (addA A k (pairC A t s1)) pl) := by
   intro t s1 k pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun S => ∀ t0 s10 k0 : A, addA A t0 s10 = S →
       SubReachesRegsA A k₀ tgt
-        (mkRegsA A np t0 w ar d h s10 k0 pl)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) (addA A k0 (pairC A t0 s10)) pl)) := by
+        (ZF171.VM.registers np t0 w ar d h s10 k0 pl)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) (addA A k0 (pairC A t0 s10)) pl)) := by
     refine pa_definable1_all3' hPA ?_
     let fS : A → A := cFstA A
     let ft : A → A := fun u => cFstA A (cSndA A u)
@@ -1662,7 +1692,7 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
     have heq : Definable1 A (fun u => addA A (ft u) (fs1 u) = fS u) :=
       Definable1.eq_funs (pa_definableFun1_add_f hft hfs1) hS
     have hpc : DefinableFun1 A (fun u => pairC A (ft u) (fs1 u)) :=
-      pa_definableFun1_cPairA_f hPA hfs1 hft
+      DefinableFun1.app2 (pa_definableFun2_pairC hPA) hft hfs1
     have hr := pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) hft (DefinableFun1.const w) (DefinableFun1.const ar)
       (DefinableFun1.const d) (DefinableFun1.const h) hfs1 hfk (DefinableFun1.const pl)
@@ -1673,18 +1703,20 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
   refine (pa_induction hPA hP ?_ ?_) (addA A t s1) t s1 k rfl
   · intro t0 s10 k0 h0
     rcases (pa_add_eq_zero_iff hPA).mp h0 with ⟨rfl, rfl⟩
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
-        (mkRegsA A np (ofNatA A 1) w ar d h (zeroA A) k0 pl) := by
-      rw [← RegisterLayout.write_1 np (zeroA A) w ar d h (zeroA A) k0 pl (ofNatA A 1)]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
+        (ZF171.VM.registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h54 := registerNode_54_runsA hPA np w ar d h k0 pl (ofNatA A 1) (zeroA A)
     rw [pa_zero_add hPA] at h54
-    have h55 : SubExecA A registerNode_55 (mkRegsA A np (ofNatA A 1) w ar d h (zeroA A) k0 pl) .norm
-        (mkRegsA A np (zeroA A) w ar d h (ofNatA A 1) k0 pl) :=
+    have h55 : SubExecA A registerNode_55 (ZF171.VM.registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) .norm
+        (ZF171.VM.registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) :=
       subExecA_nodeSeqNorm hPA (registerNode_16_zeroA hPA np (ofNatA A 1) w ar d h k0 pl) h54
-    have hdec6 : SubExecA A registerNode_38 (mkRegsA A np (zeroA A) w ar d h (ofNatA A 1) k0 pl) (.cont 1)
-        (mkRegsA A np (zeroA A) w ar d h (zeroA A) k0 pl) := by
-      rw [← RegisterLayout.write_6 np (zeroA A) w ar d h (ofNatA A 1) k0 pl (zeroA A)]
+    have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) (.cont 1)
+        (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k0 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
       exact subExecA_decCont1_succ hPA rfl
     have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
       change cPairA A (zeroA A) (zeroA A) = zeroA A
@@ -1713,8 +1745,8 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
       hsub hloc htgt s10 t0 k0 hsum ih'
 
 theorem registerNode_59_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_59 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_59 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
   have h51 := registerNode_51_runsA hPA np t a d h (zeroA A) pl w (zeroA A)
   have h57 := registerNode_57_runsA hPA np (zeroA A) a d h pl t w (zeroA A)
   have h25 := registerNode_25_runsA hPA np (zeroA A) a d h (zeroA A) pl (zeroA A) (pairC A t w)
@@ -1722,13 +1754,13 @@ theorem registerNode_59_runsA (np t w a d h pl : A) :
   exact subExecA_nodeSeqNorm hPA h51 (subExecA_nodeSeqNorm hPA h57 h25)
 
 private theorem registerNode_61_runsA (np w a d pl : A) :
-    ∀ t h s1 : A, SubExecA A registerNode_61 (mkRegsA A np t w a d h s1 (zeroA A) pl) .norm
-      (mkRegsA A np (addA A t h) w a d (zeroA A) (addA A s1 h) (zeroA A) pl) := by
+    ∀ t h s1 : A, SubExecA A registerNode_61 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .norm
+      (ZF171.VM.registers np (addA A t h) w a d (zeroA A) (addA A s1 h) (zeroA A) pl) := by
   intro t h s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun h => ∀ t s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 (zeroA A) pl)
-      (mkRegsA A np (addA A t h) w a d (zeroA A) (addA A s1 h) (zeroA A) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 (zeroA A) pl)
+      (ZF171.VM.registers np (addA A t h) w a d (zeroA A) (addA A s1 h) (zeroA A) pl)) := by
     refine pa_definable1_all2' hPA ?_
     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have ht : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -1747,20 +1779,23 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨5, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
-    have hdec : SubExecA A registerNode_0 (mkRegsA A np t' w a d (succA A m) s1' (zeroA A) pl) .norm
-        (mkRegsA A np t' w a d m s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_5 np t' w a d (succA A m) s1' (zeroA A) pl m]
+    have hdec : SubExecA A registerNode_0 (ZF171.VM.registers np t' w a d (succA A m) s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t', w, a, d, (succA A m), s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w a d m s1' (zeroA A) pl) .norm
-        (mkRegsA A np (succA A t') w a d m s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_1 np t' w a d m s1' (zeroA A) pl (succA A t')]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np (succA A t') w a d m s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, d, m, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
-    have hinc6 : SubExecA A registerNode_21 (mkRegsA A np (succA A t') w a d m s1' (zeroA A) pl) (.cont 2)
-        (mkRegsA A np (succA A t') w a d m (succA A s1') (zeroA A) pl) := by
-      rw [← RegisterLayout.write_6 np (succA A t') w a d m s1' (zeroA A) pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w a d m s1' (zeroA A) pl) (.cont 2)
+        (ZF171.VM.registers np (succA A t') w a d m (succA A s1') (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, d, m, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
-    have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w a d m s1' (zeroA A) pl) (.cont 1)
-        (mkRegsA A np (succA A t') w a d m (succA A s1') (zeroA A) pl) :=
+    have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) (.cont 1)
+        (ZF171.VM.registers np (succA A t') w a d m (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1775,16 +1810,16 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_62_runsA (np t w a d h s1 pl : A) :
-    SubExecA A registerNode_62 (mkRegsA A np t w a d h s1 (zeroA A) pl) .norm
-      (mkRegsA A np (addA A t h) w a d (addA A s1 h) (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_62 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .norm
+      (ZF171.VM.registers np (addA A t h) w a d (addA A s1 h) (zeroA A) (zeroA A) pl) := by
   have h68 := registerNode_61_runsA hPA np w a d pl t h s1
   have h29 := registerNode_28_runsA hPA np (addA A t h) w a d pl (zeroA A) (addA A s1 h) (zeroA A)
   rw [pa_zero_add hPA] at h29
   exact subExecA_nodeSeqNorm hPA h68 h29
 
 theorem registerNode_63_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_63 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np h (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_63 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np h (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
   have h65 := registerNode_59_runsA hPA np t w a d h pl
   have h69 := registerNode_62_runsA hPA np (zeroA A) (pairC A t w) a d h (zeroA A) pl
   simp only [pa_zero_add hPA] at h69
@@ -1792,13 +1827,13 @@ theorem registerNode_63_runsA (np t w a d h pl : A) :
 
 -- `registerNode_65 .. registerNode_172`: `d`/`a`/`opI`/`unpH`/`a7Head`/`aToT`/`gate` blocks
 private theorem registerNode_65_runsA (np w a h pl : A) :
-    ∀ t d s1 : A, SubExecA A registerNode_65 (mkRegsA A np t w a d h s1 (zeroA A) pl) .norm
-      (mkRegsA A np (addA A t d) w a (zeroA A) h (addA A s1 d) (zeroA A) pl) := by
+    ∀ t d s1 : A, SubExecA A registerNode_65 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .norm
+      (ZF171.VM.registers np (addA A t d) w a (zeroA A) h (addA A s1 d) (zeroA A) pl) := by
   intro t d s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun d => ∀ t s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 (zeroA A) pl)
-      (mkRegsA A np (addA A t d) w a (zeroA A) h (addA A s1 d) (zeroA A) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 (zeroA A) pl)
+      (ZF171.VM.registers np (addA A t d) w a (zeroA A) h (addA A s1 d) (zeroA A) pl)) := by
     refine pa_definable1_all2' hPA ?_
     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have ht : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -1817,20 +1852,23 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨4, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
-    have hdec : SubExecA A registerNode_64 (mkRegsA A np t' w a (succA A m) h s1' (zeroA A) pl) .norm
-        (mkRegsA A np t' w a m h s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_4 np t' w a (succA A m) h s1' (zeroA A) pl m]
+    have hdec : SubExecA A registerNode_64 (ZF171.VM.registers np t' w a (succA A m) h s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t', w, a, (succA A m), h, s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w a m h s1' (zeroA A) pl) .norm
-        (mkRegsA A np (succA A t') w a m h s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_1 np t' w a m h s1' (zeroA A) pl (succA A t')]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np (succA A t') w a m h s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, m, h, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
-    have hinc6 : SubExecA A registerNode_21 (mkRegsA A np (succA A t') w a m h s1' (zeroA A) pl) (.cont 2)
-        (mkRegsA A np (succA A t') w a m h (succA A s1') (zeroA A) pl) := by
-      rw [← RegisterLayout.write_6 np (succA A t') w a m h s1' (zeroA A) pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w a m h s1' (zeroA A) pl) (.cont 2)
+        (ZF171.VM.registers np (succA A t') w a m h (succA A s1') (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, m, h, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
-    have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w a m h s1' (zeroA A) pl) (.cont 1)
-        (mkRegsA A np (succA A t') w a m h (succA A s1') (zeroA A) pl) :=
+    have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) (.cont 1)
+        (ZF171.VM.registers np (succA A t') w a m h (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1845,13 +1883,13 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
-    ∀ d s1 : A, SubExecA A registerNode_67 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a (addA A d s1) h (zeroA A) s2 pl) := by
+    ∀ d s1 : A, SubExecA A registerNode_67 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a (addA A d s1) h (zeroA A) s2 pl) := by
   intro d s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun s1 => ∀ d : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w a (addA A d s1) h (zeroA A) s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w a (addA A d s1) h (zeroA A) s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -1868,13 +1906,15 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨6, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih d'
-    have hdec : SubExecA A registerNode_1 (mkRegsA A np t w a d' h (succA A m) s2 pl) .norm
-        (mkRegsA A np t w a d' h m s2 pl) := by
-      rw [← RegisterLayout.write_6 np t w a d' h (succA A m) s2 pl m]
+    have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d' h (succA A m) s2 pl) .norm
+        (ZF171.VM.registers np t w a d' h m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d', h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_66 (mkRegsA A np t w a d' h m s2 pl) (.cont 1)
-        (mkRegsA A np t w a (succA A d') h m s2 pl) := by
-      rw [← RegisterLayout.write_4 np t w a d' h m s2 pl (succA A d')]
+    have hinc : SubExecA A registerNode_66 (ZF171.VM.registers np t w a d' h m s2 pl) (.cont 1)
+        (ZF171.VM.registers np t w a (succA A d') h m s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, d', h, m, s2, pl⟩ (succA A d'))]
       exact subExecA_incContinue hPA ⟨4, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1889,58 +1929,60 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_69_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_69 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np d (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_69 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np d (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
   have h65 := registerNode_59_runsA hPA np t w a d h pl
   have h72 := registerNode_65_runsA hPA np (pairC A t w) a h pl (zeroA A) d (zeroA A)
   have h74 := registerNode_67_runsA hPA np (addA A (zeroA A) d) (pairC A t w) a h (zeroA A) pl
     (zeroA A) (addA A (zeroA A) d)
   simp only [pa_zero_add hPA] at h72 h74
   have h75 :
-    SubExecA A registerNode_68 (mkRegsA A np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np d (pairC A t w) a d h (zeroA A) (zeroA A) pl) :=
+    SubExecA A registerNode_68 (ZF171.VM.registers np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np d (pairC A t w) a d h (zeroA A) (zeroA A) pl) :=
     subExecA_nodeSeqNorm hPA h72 h74
   exact subExecA_nodeSeqNorm hPA h65 h75
 
 private theorem registerNode_71_runsA (np w a d h s2 pl : A) (t : A) :
-    SubExecA A registerNode_71 (mkRegsA A np t w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
-  have hi1 : SubExecA A registerNode_52 (mkRegsA A np t w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np (succA A t) w a d h (zeroA A) s2 pl) := by
-    rw [← RegisterLayout.write_1 np t w a d h (zeroA A) s2 pl (succA A t)]
+    SubExecA A registerNode_71 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
+  have hi1 : SubExecA A registerNode_52 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np (succA A t) w a d h (zeroA A) s2 pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A t))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
-  have hi2 : SubExecA A registerNode_52 (mkRegsA A np (succA A t) w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np (succA A (succA A t)) w a d h (zeroA A) s2 pl) := by
-    rw [← RegisterLayout.write_1 np (succA A t) w a d h (zeroA A) s2 pl (succA A (succA A t))]
+  have hi2 : SubExecA A registerNode_52 (ZF171.VM.registers np (succA A t) w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A t), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A t)))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
-  have hi3 : SubExecA A registerNode_52 (mkRegsA A np (succA A (succA A t)) w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) := by
-    rw [← RegisterLayout.write_1 np (succA A (succA A t)) w a d h (zeroA A) s2 pl
-      (succA A (succA A (succA A t)))]
+  have hi3 : SubExecA A registerNode_52 (ZF171.VM.registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) := by
+    dsimp only [ZF171.VM.registers]
+    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A t)), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A t))))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   have hi4 :
-    SubExecA A registerNode_52 (mkRegsA A np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
-      (mkRegsA A np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
+    SubExecA A registerNode_52 (ZF171.VM.registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
+      (ZF171.VM.registers np (addA A t (ofNatA A 4)) w a d h (zeroA A) s2 pl) := by
     have hs4 : succA A (succA A (succA A (succA A t))) = addA A t (ofNatA A 4) := by
       rw [show ofNatA A 4 = succA A (ofNatA A 3) from rfl, pa_add_succ hPA,
         show ofNatA A 3 = succA A (ofNatA A 2) from rfl, pa_add_succ hPA,
         show ofNatA A 2 = succA A (ofNatA A 1) from rfl, pa_add_succ hPA,
         show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]
-    rw [← hs4, ← RegisterLayout.write_1 np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl
-      (succA A (succA A (succA A (succA A t))))]
+    dsimp only [ZF171.VM.registers]
+    rw [← hs4, ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   exact subExecA_nodeSeqNorm hPA (subExecA_nodeSeqNorm hPA hi1 hi2)
     (subExecA_nodeSeqNorm hPA hi3 hi4)
 
 private theorem registerNode_73_runsA (np w a d h pl : A) :
-    ∀ m t : A, SubExecA A registerNode_73 (mkRegsA A np t w a d h (zeroA A) m pl) (.contBrk 1)
-      (mkRegsA A np (addA A t (mulA A (ofNatA A 4) (succA A m))) w a d h (zeroA A) (zeroA A) pl) :=
+    ∀ m t : A, SubExecA A registerNode_73 (ZF171.VM.registers np t w a d h (zeroA A) m pl) (.contBrk 1)
+      (ZF171.VM.registers np (addA A t (mulA A (ofNatA A 4) (succA A m))) w a d h (zeroA A) (zeroA A) pl) :=
         by
   intro m t pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun m => ∀ t : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h (zeroA A) m pl)
-      (mkRegsA A np (addA A t (mulA A (ofNatA A 4) (succA A m))) w a d h (zeroA A) (zeroA A) pl)) :=
+      (ZF171.VM.registers np t w a d h (zeroA A) m pl)
+      (ZF171.VM.registers np (addA A t (mulA A (ofNatA A 4) (succA A m))) w a d h (zeroA A) (zeroA A) pl)) :=
         by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
@@ -1966,10 +2008,11 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
   · intro m' ih t'
     have h71 := registerNode_71_runsA hPA np w a d h (succA A m') pl t'
     have hdec7 :
-      SubExecA A registerNode_72 (mkRegsA A np (addA A t' (ofNatA A 4)) w a d h (zeroA A) (succA A m') pl)
+      SubExecA A registerNode_72 (ZF171.VM.registers np (addA A t' (ofNatA A 4)) w a d h (zeroA A) (succA A m') pl)
       (.cont 1)
-        (mkRegsA A np (addA A t' (ofNatA A 4)) w a d h (zeroA A) m' pl) := by
-      rw [← RegisterLayout.write_7 np (addA A t' (ofNatA A 4)) w a d h (zeroA A) (succA A m') pl m']
+        (ZF171.VM.registers np (addA A t' (ofNatA A 4)) w a d h (zeroA A) m' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, (addA A t' (ofNatA A 4)), w, a, d, h, (zeroA A), (succA A m'), pl⟩ m')]
       exact subExecA_decCont1_succ hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1988,8 +2031,8 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_75_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_75 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_75 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) := by
   have h26 := registerNode_26_runsA hPA np t w a d h pl
   have h57 := registerNode_57_runsA hPA np (sndC A w) a d h pl t (fstC A w) (zeroA A)
   have h73 := registerNode_73_runsA hPA np (sndC A w) a d h pl (pairC A t (fstC A w)) (zeroA A)
@@ -1997,46 +2040,46 @@ theorem registerNode_75_runsA (np t w a d h pl : A) :
   have hci : mulA A (ofNatA A 4) (succA A (pairC A t (fstC A w))) = cISwA A (fstC A w) t :=
     pa_mul_succ hPA (ofNatA A 4) (pairC A t (fstC A w))
   rw [hci] at h73
-  have h74 : SubExecA A registerNode_74 (mkRegsA A np t (sndC A w) a d h (fstC A w) (zeroA A) pl) .norm
-      (mkRegsA A np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) :=
+  have h74 : SubExecA A registerNode_74 (ZF171.VM.registers np t (sndC A w) a d h (fstC A w) (zeroA A) pl) .norm
+      (ZF171.VM.registers np (cISwA A (fstC A w) t) (sndC A w) a d h (zeroA A) (zeroA A) pl) :=
     subExecA_nodeSeqContBrk1 hPA h57 h73
   exact subExecA_nodeSeqNorm hPA h26 h74
 
 theorem registerNode_79_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_79 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t w a d (addA A h (fstC A pl)) (zeroA A) (zeroA A) (sndC A pl)) :=
+    SubExecA A registerNode_79 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t w a d (addA A h (fstC A pl)) (zeroA A) (zeroA A) (sndC A pl)) :=
   subExecA_nodeSeqNorm hPA (registerNode_45_runsA hPA np t w a d h pl)
     (registerNode_28_runsA hPA np t w a d (sndC A pl) h (fstC A pl) (zeroA A))
 
 theorem registerNode_86_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_86 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np (cISwA A t (addA A d (fstC A pl))) w a (addA A d (fstC A pl)) h
+    SubExecA A registerNode_86 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np (cISwA A t (addA A d (fstC A pl))) w a (addA A d (fstC A pl)) h
         (zeroA A) (zeroA A) (sndC A pl)) := by
   have h45 := registerNode_45_runsA hPA np t w a d h pl
   have h67 := registerNode_67_runsA hPA np t w a h (zeroA A) (sndC A pl) d (fstC A pl)
   have h87 : SubExecA A registerNode_85
-      (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np t w a (addA A d (fstC A pl)) h (zeroA A) (zeroA A) (sndC A pl)) :=
+      (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np t w a (addA A d (fstC A pl)) h (zeroA A) (zeroA A) (sndC A pl)) :=
     subExecA_nodeSeqNorm hPA h45 h67
   have h69 := registerNode_69_runsA hPA np t w a (addA A d (fstC A pl)) h (sndC A pl)
   have h76 := registerNode_75_runsA hPA np (addA A d (fstC A pl)) (pairC A t w) a
     (addA A d (fstC A pl)) h (sndC A pl)
   rw [pa_fstC_pairC hPA, pa_sndC_pairC hPA] at h76
   have h85 : SubExecA A registerNode_76
-      (mkRegsA A np t w a (addA A d (fstC A pl)) h (zeroA A) (zeroA A) (sndC A pl)) .norm
-      (mkRegsA A np (cISwA A t (addA A d (fstC A pl))) w a (addA A d (fstC A pl)) h
+      (ZF171.VM.registers np t w a (addA A d (fstC A pl)) h (zeroA A) (zeroA A) (sndC A pl)) .norm
+      (ZF171.VM.registers np (cISwA A t (addA A d (fstC A pl))) w a (addA A d (fstC A pl)) h
         (zeroA A) (zeroA A) (sndC A pl)) :=
     subExecA_nodeSeqNorm hPA h69 h76
   exact subExecA_nodeSeqNorm hPA h87 h85
 
 private theorem registerNode_81_runsA (np w d h pl : A) :
-    ∀ t a s1 : A, SubExecA A registerNode_81 (mkRegsA A np t w a d h s1 (zeroA A) pl) .norm
-      (mkRegsA A np (addA A t a) w (zeroA A) d h (addA A s1 a) (zeroA A) pl) := by
+    ∀ t a s1 : A, SubExecA A registerNode_81 (ZF171.VM.registers np t w a d h s1 (zeroA A) pl) .norm
+      (ZF171.VM.registers np (addA A t a) w (zeroA A) d h (addA A s1 a) (zeroA A) pl) := by
   intro t a s1 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun a => ∀ t s1 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 (zeroA A) pl)
-      (mkRegsA A np (addA A t a) w (zeroA A) d h (addA A s1 a) (zeroA A) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 (zeroA A) pl)
+      (ZF171.VM.registers np (addA A t a) w (zeroA A) d h (addA A s1 a) (zeroA A) pl)) := by
     refine pa_definable1_all2' hPA ?_
     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have ht : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -2056,20 +2099,23 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨3, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih t' s1'
-    have hdec : SubExecA A registerNode_50 (mkRegsA A np t' w (succA A m) d h s1' (zeroA A) pl) .norm
-        (mkRegsA A np t' w m d h s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_3 np t' w (succA A m) d h s1' (zeroA A) pl m]
+    have hdec : SubExecA A registerNode_50 (ZF171.VM.registers np t' w (succA A m) d h s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t', w, (succA A m), d, h, s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc1 : SubExecA A registerNode_52 (mkRegsA A np t' w m d h s1' (zeroA A) pl) .norm
-        (mkRegsA A np (succA A t') w m d h s1' (zeroA A) pl) := by
-      rw [← RegisterLayout.write_1 np t' w m d h s1' (zeroA A) pl (succA A t')]
+    have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) .norm
+        (ZF171.VM.registers np (succA A t') w m d h s1' (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, m, d, h, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
-    have hinc6 : SubExecA A registerNode_21 (mkRegsA A np (succA A t') w m d h s1' (zeroA A) pl) (.cont 2)
-        (mkRegsA A np (succA A t') w m d h (succA A s1') (zeroA A) pl) := by
-      rw [← RegisterLayout.write_6 np (succA A t') w m d h s1' (zeroA A) pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w m d h s1' (zeroA A) pl) (.cont 2)
+        (ZF171.VM.registers np (succA A t') w m d h (succA A s1') (zeroA A) pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, m, d, h, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
-    have h67 : SubExecA A registerNode_60 (mkRegsA A np t' w m d h s1' (zeroA A) pl) (.cont 1)
-        (mkRegsA A np (succA A t') w m d h (succA A s1') (zeroA A) pl) :=
+    have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) (.cont 1)
+        (ZF171.VM.registers np (succA A t') w m d h (succA A s1') (zeroA A) pl) :=
       subExecA_nodeSeqContEsc hPA hinc1 hinc6
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -2084,27 +2130,27 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
 
 theorem registerNode_83_runsA (np t w a d h pl : A) :
-    SubExecA A registerNode_83 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np a (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
+    SubExecA A registerNode_83 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np a (pairC A t w) a d h (zeroA A) (zeroA A) pl) := by
   have h65 := registerNode_59_runsA hPA np t w a d h pl
   have h87 := registerNode_81_runsA hPA np (pairC A t w) d h pl (zeroA A) a (zeroA A)
   have h48 := registerNode_47_runsA hPA np (addA A (zeroA A) a) (pairC A t w) d h (zeroA A) pl
     (zeroA A) (addA A (zeroA A) a)
   simp only [pa_zero_add hPA] at h87 h48
   have h88 :
-    SubExecA A registerNode_82 (mkRegsA A np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) .norm
-      (mkRegsA A np a (pairC A t w) a d h (zeroA A) (zeroA A) pl) :=
+    SubExecA A registerNode_82 (ZF171.VM.registers np (zeroA A) (pairC A t w) a d h (zeroA A) (zeroA A) pl) .norm
+      (ZF171.VM.registers np a (pairC A t w) a d h (zeroA A) (zeroA A) pl) :=
     subExecA_nodeSeqNorm hPA h87 h48
   exact subExecA_nodeSeqNorm hPA h65 h88
 
 theorem registerNode_141_runsA (np t w d h pl : A) :
-    ∀ a s1 s2 : A, SubExecA A registerNode_141 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w (zeroA A) d h (addA A s1 a) (addA A s2 a) pl) := by
+    ∀ a s1 s2 : A, SubExecA A registerNode_141 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w (zeroA A) d h (addA A s1 a) (addA A s2 a) pl) := by
   intro a s1 s2 pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun a => ∀ s1 s2 : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w (zeroA A) d h (addA A s1 a) (addA A s2 a) pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w (zeroA A) d h (addA A s1 a) (addA A s2 a) pl)) := by
     refine pa_definable1_all2' hPA ?_
     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
     have hs1 : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
@@ -2123,20 +2169,23 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨3, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih s1' s2'
-    have hdec : SubExecA A registerNode_50 (mkRegsA A np t w (succA A m) d h s1' s2' pl) .norm
-        (mkRegsA A np t w m d h s1' s2' pl) := by
-      rw [← RegisterLayout.write_3 np t w (succA A m) d h s1' s2' pl m]
+    have hdec : SubExecA A registerNode_50 (ZF171.VM.registers np t w (succA A m) d h s1' s2' pl) .norm
+        (ZF171.VM.registers np t w m d h s1' s2' pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, (succA A m), d, h, s1', s2', pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc7 : SubExecA A registerNode_139 (mkRegsA A np t w m d h s1' s2' pl) .norm
-        (mkRegsA A np t w m d h s1' (succA A s2') pl) := by
-      rw [← RegisterLayout.write_7 np t w m d h s1' s2' pl (succA A s2')]
+    have hinc7 : SubExecA A registerNode_139 (ZF171.VM.registers np t w m d h s1' s2' pl) .norm
+        (ZF171.VM.registers np t w m d h s1' (succA A s2') pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, m, d, h, s1', s2', pl⟩ (succA A s2'))]
       exact subExecA_inc hPA ⟨7, by decide⟩ _
-    have hinc6 : SubExecA A registerNode_21 (mkRegsA A np t w m d h s1' (succA A s2') pl) (.cont 2)
-        (mkRegsA A np t w m d h (succA A s1') (succA A s2') pl) := by
-      rw [← RegisterLayout.write_6 np t w m d h s1' (succA A s2') pl (succA A s1')]
+    have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np t w m d h s1' (succA A s2') pl) (.cont 2)
+        (ZF171.VM.registers np t w m d h (succA A s1') (succA A s2') pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, m, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
-    have h56 : SubExecA A registerNode_140 (mkRegsA A np t w m d h s1' s2' pl) (.cont 1)
-        (mkRegsA A np t w m d h (succA A s1') (succA A s2') pl) :=
+    have h56 : SubExecA A registerNode_140 (ZF171.VM.registers np t w m d h s1' s2' pl) (.cont 1)
+        (ZF171.VM.registers np t w m d h (succA A s1') (succA A s2') pl) :=
       subExecA_nodeSeqContEsc hPA hinc7 hinc6
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -2152,27 +2201,28 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
 
 open Classical in
 private theorem registerNode_144_runsA (np t w a d h s1 s2 pl : A) :
-    SubExecA A registerNode_144 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np (if h = s1 then zeroA A else t) w a d (zeroA A) (zeroA A) s2 pl) := by
+    SubExecA A registerNode_144 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np (if h = s1 then zeroA A else t) w a d (zeroA A) (zeroA A) s2 pl) := by
   by_cases heq : h = s1
   · rw [ite_eq_left heq]
     have h11 := (registerNode_11_runsA hPA np t w a d h s1 s2 pl).1 heq
-    have hclr : SubExecA A registerNode_143 (mkRegsA A np t w a d (zeroA A) (zeroA A) s2 pl) .norm
-        (mkRegsA A np (zeroA A) w a d (zeroA A) (zeroA A) s2 pl) := by
-      rw [← RegisterLayout.write_1 np t w a d (zeroA A) (zeroA A) s2 pl (zeroA A)]
+    have hclr : SubExecA A registerNode_143 (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl) .norm
+        (ZF171.VM.registers np (zeroA A) w a d (zeroA A) (zeroA A) s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, (zeroA A), (zeroA A), s2, pl⟩ (zeroA A))]
       exact subExecA_clrDec hPA ⟨1, by decide⟩ _
     exact subExecA_nodeSeqNorm hPA h11 hclr
   · rw [ite_eq_right heq]
     exact subExecA_nodeLeftBrk1 ((registerNode_11_runsA hPA np t w a d h s1 s2 pl).2 heq)
 
 private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
-    ∀ h d : A, SubExecA A registerNode_146 (mkRegsA A np t w a d h s1 s2 pl) .norm
-      (mkRegsA A np t w a (zeroA A) (addA A h d) s1 s2 pl) := by
+    ∀ h d : A, SubExecA A registerNode_146 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
+      (ZF171.VM.registers np t w a (zeroA A) (addA A h d) s1 s2 pl) := by
   intro h d pref k₀ hsub hloc tgt htgt
   rw [← subReachesRegsA_iff hPA]
   have hP : Definable1 A (fun d => ∀ h : A, SubReachesRegsA A k₀ tgt
-      (mkRegsA A np t w a d h s1 s2 pl)
-      (mkRegsA A np t w a (zeroA A) (addA A h d) s1 s2 pl)) := by
+      (ZF171.VM.registers np t w a d h s1 s2 pl)
+      (ZF171.VM.registers np t w a (zeroA A) (addA A h d) s1 s2 pl)) := by
     refine pa_definable1_all' hPA ?_
     exact pa_definable1_subReachesRegsA hPA k₀ tgt
       (DefinableFun1.const np) (DefinableFun1.const t) (DefinableFun1.const w)
@@ -2188,13 +2238,15 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨4, by decide⟩ rfl)) hsub hloc htgt
   · intro m ih h'
-    have hdec : SubExecA A registerNode_64 (mkRegsA A np t w a (succA A m) h' s1 s2 pl) .norm
-        (mkRegsA A np t w a m h' s1 s2 pl) := by
-      rw [← RegisterLayout.write_4 np t w a (succA A m) h' s1 s2 pl m]
+    have hdec : SubExecA A registerNode_64 (ZF171.VM.registers np t w a (succA A m) h' s1 s2 pl) .norm
+        (ZF171.VM.registers np t w a m h' s1 s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, (succA A m), h', s1, s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
-    have hinc : SubExecA A registerNode_27 (mkRegsA A np t w a m h' s1 s2 pl) (.cont 1)
-        (mkRegsA A np t w a m (succA A h') s1 s2 pl) := by
-      rw [← RegisterLayout.write_5 np t w a m h' s1 s2 pl (succA A h')]
+    have hinc : SubExecA A registerNode_27 (ZF171.VM.registers np t w a m h' s1 s2 pl) (.cont 1)
+        (ZF171.VM.registers np t w a m (succA A h') s1 s2 pl) := by
+      dsimp only [ZF171.VM.registers]
+      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, m, h', s1, s2, pl⟩ (succA A h'))]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -2210,9 +2262,9 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
 
 open Classical in
 theorem registerNode_148_runsA (np t w d h a pl : A) :
-    SubExecA A registerNode_148 (mkRegsA A np t w (zeroA A) d h a a pl)
+    SubExecA A registerNode_148 (ZF171.VM.registers np t w (zeroA A) d h a a pl)
       (if a = d then .norm else .brk 1)
-      (mkRegsA A np (if a = h then zeroA A else t) w (zeroA A) (zeroA A)
+      (ZF171.VM.registers np (if a = h then zeroA A else t) w (zeroA A) (zeroA A)
         (zeroA A) (zeroA A) (zeroA A) pl) := by
   have h141a := registerNode_144_runsA hPA np t w (zeroA A) d h a a pl
   have h19 := registerNode_19_runsA hPA np (if h = a then zeroA A else t) w (zeroA A) d (zeroA A) pl
@@ -2221,8 +2273,8 @@ theorem registerNode_148_runsA (np t w d h a pl : A) :
     (addA A (zeroA A) a) (zeroA A) pl (zeroA A) d
   simp only [pa_zero_add hPA] at h19 h143
   have h141 : SubExecA A registerNode_145
-      (mkRegsA A np t w (zeroA A) d h a a pl) .norm
-      (mkRegsA A np (if h = a then zeroA A else t) w (zeroA A) d (zeroA A) a (zeroA A) pl) :=
+      (ZF171.VM.registers np t w (zeroA A) d h a a pl) .norm
+      (ZF171.VM.registers np (if h = a then zeroA A else t) w (zeroA A) d (zeroA A) a (zeroA A) pl) :=
     subExecA_nodeSeqNorm hPA h141a h19
   have hha : (if h = a then zeroA A else t) = (if a = h then zeroA A else t) := by
     by_cases hh : a = h <;> simp [hh, Ne.symm]

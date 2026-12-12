@@ -16,7 +16,7 @@ open Turing.Logic.FirstOrder Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary
 
-variable {Q : Type}
+variable {Q : Type*}
 
 theorem blankStart_iff (code : Q ↪ Nat) (start : Q) {zero : ZFSet.{0}} (hz : Empty memSet zero)
     (c : Internal.Configuration ZFSet.{0}) :
@@ -79,7 +79,7 @@ theorem eval_binaryHistory_iff_run (encoding : StateEncoding Q) (table : Transit
       (holds memSet (terminal c) d env default ↔ stops (levelValue env c)))
     (atZero : ∀ z c, Empty memSet z → (starts z c ↔ c = encodeZipper encoding.code start)) :
     eval memSet (binaryHistory encoding.states encoding.code table initial terminal 0) valuation ↔
-      ∃ n z, Zipper.run table start n = some z ∧ stops (encodeZipper encoding.code z) :=
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) start n = some z ∧ stops (encodeZipper encoding.code z) :=
   (eval_binaryHistory encoding.states encoding.code table encoding.covers initial terminal
     initialScope terminalScope memSet valuation starts stops initialSemantics terminalSemantics).trans
     ((haltingHistory_congr memSet atZero (fun _ => Iff.rfl)).trans
@@ -92,7 +92,7 @@ theorem eval_binaryObservation_iff_run (encoding : StateEncoding Q) (table : Tra
     (semantics : ∀ {d c env default}, inScope d c →
       (holds memSet (terminal c) d env default ↔ stops (levelValue env c))) :
     eval memSet (binaryObservation encoding table start terminal) valuation ↔
-      ∃ n z, Zipper.run table start n = some z ∧ stops (encodeZipper encoding.code z) :=
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) start n = some z ∧ stops (encodeZipper encoding.code z) :=
   eval_binaryHistory_iff_run encoding table start _ terminal
     (fun _ hc => scope_zipperStart encoding.code start hc) scope valuation _ stops
     (fun _ hc => holds_zipperStart encoding.code start hc) semantics
@@ -105,16 +105,16 @@ theorem eval_binaryObservation_iff_execute (encoding : StateEncoding Q) (table :
     (semantics : ∀ {d c env default}, inScope d c →
       (holds memSet (terminal c) d env default ↔ stops (levelValue env c))) :
     eval memSet (binaryObservation encoding table start terminal) valuation ↔
-      ∃ n c, execute table start.project n = some c ∧ stops (encodeConfiguration encoding.code c) := by
+      ∃ n c, Turing.PartialRun.advance (Turing.Machine.Binary.step table) start.project n = some c ∧ stops (encodeConfiguration encoding.code c) := by
   rw [eval_binaryObservation_iff_run encoding table start terminal scope valuation stops semantics]
   constructor
   · rintro ⟨n, z, run, stop⟩
     refine ⟨n, z.project, ?_, stop⟩
-    rw [← Zipper.run_project, run]
+    rw [← Zipper.advance_project, run]
     rfl
   · rintro ⟨n, c, run, stop⟩
-    rw [← Zipper.run_project] at run
-    cases h : Zipper.run table start n with
+    rw [← Zipper.advance_project] at run
+    cases h : Turing.PartialRun.advance (Zipper.step table) start n with
     | none => simp [h] at run
     | some z =>
       have eq : z.project = c := Option.some.inj (by simpa only [h, Option.map_some] using run)
@@ -124,7 +124,7 @@ theorem eval_binaryObservation_iff_execute (encoding : StateEncoding Q) (table :
 theorem eval_observeState_iff_execute (encoding : StateEncoding Q) (table : Transition Q)
     (start : Zipper Q) (state : Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryObservation encoding table start (observeState encoding.code state)) valuation ↔
-      ∃ n c, execute table start.project n = some c ∧ c.state = state := by
+      ∃ n c, Turing.PartialRun.advance (Turing.Machine.Binary.step table) start.project n = some c ∧ c.state = state := by
   rw [eval_binaryObservation_iff_execute encoding table start _
     (scope_observeState encoding.code state) valuation _ (holds_observeState encoding.code state)]
   simp only [stateObservation_iff]
@@ -133,7 +133,7 @@ theorem eval_binaryObservation_missingRow_iff_run (encoding : StateEncoding Q) (
     (start : Zipper Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryObservation encoding table start
         (missingRowFormula encoding.states encoding.code table)) valuation ↔
-      ∃ n z, Zipper.run table start n = some z ∧ table z.state z.head = none := by
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) start n = some z ∧ table z.state z.head = none := by
   rw [eval_binaryObservation_iff_run encoding table start _
     (scope_missingRowFormula encoding.states encoding.code table) valuation _
     (holds_missingRowFormula encoding.states encoding.code table encoding.covers)]

@@ -3,6 +3,10 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.PowerPresentation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualColumns
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -10,7 +14,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A ground relation on indices and conditions codes a subset of
@@ -29,7 +33,7 @@ def weightedImageDef : SetTheorySemisentence 5 :=
 theorem weightedImage_defines : ℒₛₑₜ-function₄[V] weightedImage via weightedImageDef := by
   refine .mk fun v => ?_
   rw [mem_ext_iff]
-  simp [weightedImageDef,weightedImage,mem_sep_iff,at_defines.iff,at_iff_mem_kpair,
+  simp [weightedImageDef,weightedImage,mem_sep_iff,Turing.SetTheory.Coding.SetAssignments.at_defines.iff,at_iff_mem_kpair,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 variable [Countable V] {P o one : V}

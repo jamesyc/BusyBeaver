@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Classes.ModelTuples
 
 open Turing.Logic.Membership
@@ -9,14 +10,14 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V}
 
 /-- A set-length recursion whose update relation is total but need not
 select a unique output. Its class of possible outputs has a fixed
 first-order definition. -/
 structure ClassUpdate (N : SquareContext M V) where
   domain : V
-  ordered : N.Ordinal domain
+  ordered : Turing.SetTheory.Membership.Ordinal N.mem domain
   key : V
   choices : V → V → V → V → Prop
   definable : Definable.Relation4 N choices
@@ -100,7 +101,7 @@ theorem leastBound_unique {key domain s a b : V}
 theorem leastBound_exists {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (regular : N.Regular) (preceding : V) :
     ∃ a, U.LeastBound U.key U.domain preceding a := by
   obtain ⟨bound, covered⟩ := U.possible_bound omega regular preceding
-  have ordinal : N.Ordinal bound := by
+  have ordinal : Turing.SetTheory.Membership.Ordinal N.mem bound := by
     obtain ⟨_,rank,_⟩ := covered
     exact rank.1
   have defn := U.coveredBy_def (n := 4) (k := 2) (d := 3) (s := 1) (a := 0)
@@ -148,7 +149,7 @@ theorem boundStep_unique (params i previous a b : V)
   · exact (none ⟨s,prior'⟩).elim
   · exact ((N.empty_unique a).mp emptyA).trans ((N.empty_unique b).mp emptyB).symm
 
-theorem boundStep_ordinal {params i previous a : V} (h : U.BoundStep params i previous a) : N.Ordinal a := by
+theorem boundStep_ordinal {params i previous a : V} (h : U.BoundStep params i previous a) : Turing.SetTheory.Membership.Ordinal N.mem a := by
   obtain ⟨k,d,code,step⟩ := h
   rcases step with ⟨s,sup,covered⟩ | ⟨no,empty⟩
   · obtain ⟨v,rank,_⟩ := covered.1

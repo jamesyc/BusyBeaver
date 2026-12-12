@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 theorem active_pairBound {a b : V} (ha : N.square.activePoint a) (hb : N.square.activePoint b) :
     N.square.activePoint (N.PairBound a b) :=

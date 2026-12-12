@@ -5,15 +5,25 @@ public import Turing.SetTheory.Graphs.DefinableGraphs
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem rank_table (α : Ordinal V) :
@@ -36,8 +46,8 @@ theorem relative_rank_agreement {P Q : V → Prop} [TransitiveClass P] [Transiti
     (cumulativeLevel (⟨γ,newOrd γ⟩ : Subtype Q)).val = Y := by
   let a (i : Ordinal V) : Subtype P := ⟨i,oldOrd i⟩
   let b (i : Ordinal V) : Subtype Q := ⟨i,newOrd i⟩
-  let ao (i : Ordinal V) := ((class_ordinal_iff (a i)).mpr i.ordinal).toOrdinal
-  let bo (i : Ordinal V) := ((class_ordinal_iff (b i)).mpr i.ordinal).toOrdinal
+  let ao (i : Ordinal V) := ((TransitiveClass.ordinal_iff (a i)).mpr i.ordinal).toOrdinal
+  let bo (i : Ordinal V) := ((TransitiveClass.ordinal_iff (b i)).mpr i.ordinal).toOrdinal
   obtain ⟨f,hf⟩ := rank_table (ao γ.succ)
   obtain ⟨g,hg⟩ := rank_table (bo γ.succ)
   have readF (i : Ordinal V) (hi : i ≤ γ) : znth f.val i.val = (cumulativeLevel (a i)).val := by
@@ -58,51 +68,51 @@ theorem relative_rank_agreement {P Q : V → Prop} [TransitiveClass P] [Transiti
       exact ih j ji bound
     have fits (j : Ordinal V) (ji : j < i) : (cumulativeLevel (a j)).val ⊆ Y := by
       rw [← carrier]
-      exact (class_subset_iff _ _).mp (cumulativeLevel_mono (a := ao j) (b := ao γ)
-        ((class_subset_iff _ _).mpr ((le_of_lt ji).trans (show i ≤ γ from hi))))
+      exact (TransitiveClass.subset_iff _ _).mp (cumulativeLevel_mono (a := ao j) (b := ao γ)
+        ((TransitiveClass.subset_iff _ _).mpr ((le_of_lt ji).trans (show i ≤ γ from hi))))
     constructor
     · intro hx
       let pt : Subtype P := ⟨x,TransitiveClass.mem (cumulativeLevel (a i)).property hx⟩
       obtain ⟨j,ji,sub⟩ := (mem_cumulativeLevel (z := pt) (ao i)).mp hx
       let k := (IsOrdinal.of_mem (show j.val ∈ i.val from ji)).toOrdinal
-      have low := (class_subset_iff pt (cumulativeLevel j)).mp sub
+      have low := (TransitiveClass.subset_iff pt (cumulativeLevel j)).mp sub
       have bounded := subset_trans low (fits k ji)
       let qt : Subtype Q := ⟨x,(agreement x bounded).mp pt.property⟩
-      exact (mem_cumulativeLevel (z := qt) (bo i)).mpr ⟨b k,ji,(class_subset_iff _ _).mpr (previous k ji ▸ low)⟩
+      exact (mem_cumulativeLevel (z := qt) (bo i)).mpr ⟨b k,ji,(TransitiveClass.subset_iff _ _).mpr (previous k ji ▸ low)⟩
     · intro hx
       let qt : Subtype Q := ⟨x,TransitiveClass.mem (cumulativeLevel (b i)).property hx⟩
       obtain ⟨j,ji,sub⟩ := (mem_cumulativeLevel (z := qt) (bo i)).mp hx
       let k := (IsOrdinal.of_mem (show j.val ∈ i.val from ji)).toOrdinal
-      have low : x ⊆ (cumulativeLevel (a k)).val := (previous k ji).symm ▸ (class_subset_iff qt (cumulativeLevel j)).mp sub
+      have low : x ⊆ (cumulativeLevel (a k)).val := (previous k ji).symm ▸ (TransitiveClass.subset_iff qt (cumulativeLevel j)).mp sub
       let pt : Subtype P := ⟨x,(agreement x (subset_trans low (fits k ji))).mpr qt.property⟩
-      exact (mem_cumulativeLevel (z := pt) (ao i)).mpr ⟨a k,ji,(class_subset_iff _ _).mpr low⟩
+      exact (mem_cumulativeLevel (z := pt) (ao i)).mpr ⟨a k,ji,(TransitiveClass.subset_iff _ _).mpr low⟩
   exact (readG γ le_rfl).symm.trans ((induct γ (subset_refl _)).symm.trans ((readF γ le_rfl).trans carrier))
 
 /-- The rank used here is computed in L(Y). In particular the conclusion
 applies when Y is the image carrier in the transitive first limit. -/
 theorem extension_models_relative_rank {Y k : V} (γ : Ordinal V)
     (rank : letI := class_zf Y
-            (cumulativeLevel (⟨γ.succ,class_ordinal Y γ.succ⟩ : ConstructiblePoint Y)).val = Y)
+            (cumulativeLevel (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class Y γ.succ⟩ : ConstructiblePoint Y)).val = Y)
     (noNew : ∀ x ⊆ Y, RelativeConstructible (extensionBase Y k) x → RelativeConstructible Y x)
-    (coded : letI := class_zf Y; CodedElementary (℘ (carrierPoint Y)).val k)
+    (coded : letI := class_zf Y; CodedElementary (℘ (basePoint Y)).val k)
     (moves : ∃ x ∈ Y, ¬At (fun a b : V => a ∈ b) k x x) :
     letI := class_zf (extensionBase Y k)
     (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence := by
   letI := class_zf Y
   letI := class_zf (extensionBase Y k)
-  let a : ConstructiblePoint Y := ⟨γ.succ,class_ordinal Y γ.succ⟩
+  let a : ConstructiblePoint Y := ⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class Y γ.succ⟩
   have trans : IsTransitive Y := rank ▸ (TransitiveClass.transitive_iff (cumulativeLevel a)).mp
-    (Turing.SetTheory.Rank.level_transitive ((class_ordinal_iff a).mpr γ.succ.ordinal).toOrdinal)
+    (Turing.SetTheory.Rank.level_transitive ((TransitiveClass.ordinal_iff a).mpr γ.succ.ordinal).toOrdinal)
   have agree (x : V) (sub : x ⊆ Y) := Iff.intro (extension_contains_class trans k) (noNew x sub)
   let C : ExtendedPoint Y k := ⟨Y,extension_has_base Y k⟩
-  let index : ExtendedPoint Y k := ⟨γ,class_ordinal (extensionBase Y k) γ⟩
-  let δ := ((class_ordinal_iff index).mpr γ.ordinal).toOrdinal
+  let index : ExtendedPoint Y k := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k) γ⟩
+  let δ := ((TransitiveClass.ordinal_iff index).mpr γ.ordinal).toOrdinal
   let graph : ExtendedPoint Y k := ⟨k,extension_has_parameter Y k⟩
-  have idx : δ.succ.val = (⟨γ.succ,class_ordinal (extensionBase Y k) γ.succ⟩ : ExtendedPoint Y k) :=
+  have idx : δ.succ.val = (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k) γ.succ⟩ : ExtendedPoint Y k) :=
     Subtype.ext (TransitiveClass.succ_val index)
   have level : cumulativeLevel δ.succ.val = C := by
     rw [idx]
-    exact Subtype.ext (relative_rank_agreement (class_ordinal Y) (class_ordinal (extensionBase Y k)) γ.succ Y rank agree)
+    exact Subtype.ext (relative_rank_agreement (Turing.SetTheory.Classes.ordinal_in_class Y) (Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k)) γ.succ Y rank agree)
   have power := (extension_power_agreement Y k).mpr agree
   have inner : CodedElementary (℘ C) graph := class_codedElementary_of_ambient (power ▸ coded)
   obtain ⟨x,hx,neq⟩ := moves

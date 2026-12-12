@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Rank.StagePairing
+public import Turing.SetTheory.Rank.FiniteRigidity
 public import Turing.SetTheory.Graphs.FoundationSyntax
 
 @[expose] public section
@@ -16,13 +17,6 @@ open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulati
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x∈y)
-
-theorem level_zero : cumulativeLevel (0 : V) = ∅ := by
-  apply mem_ext_iff.mpr
-  intro x
-  change x ∈ cumulativeLevel ((⊥ : Ordinal V) : V) ↔ x ∈ (∅ : V)
-  rw [mem_cumulativeLevel]
-  simp
 
 private def allF {n} (p : Formula (n+1)) : Formula n := .imp (.ex (.imp p .bot)) .bot
 private theorem all_eval {n A} (R : Relation A) (p : Formula (n+1)) (v : Fin n → A) :
@@ -64,10 +58,7 @@ private theorem power_eval (α : Ordinal V) (x y : Point (cumulativeLevel α.val
 
 private theorem binary_fragment (α : Ordinal V) (f : Point (cumulativeLevel α.val) → Point (cumulativeLevel α.val))
     (binary : BinaryAgreement (relation _) f) :
-    (∀ x y, x.val∈y.val ↔ (f x).val∈(f y).val) ∧
-    (∀ x y, x.val⊆y.val → (f x).val⊆(f y).val) ∧
-    (∀ x, x.val=∅ → (f x).val=∅) ∧
-    (∀ x y, y.val=℘ x.val → (f y).val=℘ (f x).val) := by
+    RankMapLaws f := by
   refine ⟨fun x y => binary (.mem 0 1) x y,?_,?_,?_⟩
   · intro x y h
     exact (sub_eval α 0 1 (two (f x) (f y))).mp
@@ -77,67 +68,18 @@ private theorem binary_fragment (α : Ordinal V) (f : Point (cumulativeLevel α.
   · intro x y h
     exact (power_eval α (f x) (f y)).mp ((binary powerF x y).mp ((power_eval α x y).mpr h))
 
-private def FixedBelow (g α n : V) :=
-  n⊆α → (∀ x∈cumulativeLevel n, ⟨x,x⟩ₖ ∈ g) ∧
-    (n∈α → ⟨cumulativeLevel n, cumulativeLevel n⟩ₖ ∈ g)
-private theorem fixedBelow_definable (g α : V) : ℒₛₑₜ-predicate (FixedBelow g α) := by
-  unfold FixedBelow
-  have edge := (at_defines (V := V)).to_definable
-  have level := cumulativeLevel_defined (V := V)
-  definability
-
 theorem binary_no_finite_level (α : Ordinal V) (g : V)
     (f : Point (cumulativeLevel α.val) → Point (cumulativeLevel α.val))
     (graph : ∀ x y, ⟨x.val,y.val⟩ₖ ∈ g ↔ y=f x)
     (binary : BinaryAgreement (relation _) f) (moved : ∃ x, f x≠x) : α.val∉(ω : V) := by
   intro finite
-  obtain ⟨member,subset,empty,power⟩ := binary_fragment α f binary
+  have laws := binary_fragment α f binary
   have fixed (x : Point (cumulativeLevel α.val)) : ⟨x.val,x.val⟩ₖ ∈ g ↔ f x=x :=
     (graph x x).trans eq_comm
-  have point (n : V) (below : n∈α.val) : cumulativeLevel n∈cumulativeLevel α.val :=
-    (mem_cumulativeLevel α).mpr ⟨n,below,subset_refl _⟩
-  have fixed_of_bounds (B x : Point (cumulativeLevel α.val))
-      (original : x.val⊆B.val) (image : (f x).val⊆B.val)
-      (pointwise : ∀ z : Point (cumulativeLevel α.val), z.val∈B.val → f z=z) : f x=x := by
-    apply Subtype.ext
-    apply mem_ext_iff.mpr
-    intro z
-    have reflects (hz : z∈B.val) : z∈x.val ↔ z∈(f x).val := by
-      let b : Point (cumulativeLevel α.val) := ⟨z,(Turing.SetTheory.Rank.level_transitive α).transitive _ B.property z hz⟩
-      have preserves := member b x
-      rw [pointwise b hz] at preserves
-      exact preserves
-    exact ⟨fun h => (reflects (image z h)).mpr h,fun h => (reflects (original z h)).mp h⟩
-  have invariant : ∀ n∈(ω : V), FixedBelow g α.val n := by
-    refine naturalNumber_induction (FixedBelow g α.val) (fixedBelow_definable g α.val) ?_ ?_
-    · intro _
-      refine ⟨fun x hx => ?_,fun below => ?_⟩
-      · rw [level_zero] at hx
-        exact (not_mem_empty hx).elim
-      · let e : Point (cumulativeLevel α.val) := ⟨cumulativeLevel (0 : V),point 0 below⟩
-        exact (fixed e).mpr (Subtype.ext ((empty e level_zero).trans
-          level_zero.symm))
-    · intro n hn ih bound
-      have nLe : n⊆α.val := fun z hz => bound z (mem_succ_iff.mpr (.inr hz))
-      have nIn : n∈α.val := bound n (mem_succ_self n)
-      have previous := ih nLe
-      let old : Point (cumulativeLevel α.val) := ⟨cumulativeLevel n,point n nIn⟩
-      have oldFixed : f old=old := (fixed old).mp (previous.2 nIn)
-      let β : Ordinal V := (IsOrdinal.nat hn).toOrdinal
-      have asPower : cumulativeLevel (SetTheory.succ n)=℘ old.val := Turing.SetTheory.Rank.level_succ β
-      refine ⟨fun x hx => ?_,fun below => ?_⟩
-      · have belongs : x∈cumulativeLevel α.val := cumulativeLevel_mono (a := β.succ) (b := α) bound x hx
-        let value : Point (cumulativeLevel α.val) := ⟨x,belongs⟩
-        have original : value.val⊆old.val := mem_power_iff.mp (asPower ▸ hx)
-        have image : (f value).val⊆old.val := oldFixed ▸ subset value old original
-        exact (fixed value).mpr (fixed_of_bounds old value original image
-          (fun z hz => (fixed z).mp (previous.1 z.val hz)))
-      · let next : Point (cumulativeLevel α.val) := ⟨cumulativeLevel (SetTheory.succ n),point _ below⟩
-        have preserves := power old next asPower
-        rw [oldFixed,←asPower] at preserves
-        exact (fixed next).mpr (Subtype.ext preserves)
+  have defined : ℒₛₑₜ-predicate[V] (fun x => ⟨x,x⟩ₖ ∈ g) := by definability
+  have identity := laws.identity_of_finite α rfl defined fixed finite
   obtain ⟨x,changed⟩ := moved
-  exact changed ((fixed x).mp ((invariant α.val finite (subset_refl _)).1 x.val x.property))
+  exact changed (identity x)
 
 noncomputable def pairing_of_binary (α : Ordinal V) (g : V)
     (f : Point (cumulativeLevel α.val) → Point (cumulativeLevel α.val))

@@ -6,16 +6,21 @@ public import Turing.SetTheory.Classes.Coded.WordCodes
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A coded restriction of a global elementary map preserves satisfaction

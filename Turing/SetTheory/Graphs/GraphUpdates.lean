@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def succDomain (a i : V) : V := N.union₂ a (N.singleton i)
 

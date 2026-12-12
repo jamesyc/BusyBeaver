@@ -15,10 +15,10 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-open RelationalLanguage
+open Turing.FirstOrder.RelationalLanguage
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V] (ι : Interp Target)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V] (ι : Interp Target)
 
 /-- The marker-closed translation of a sentence. -/
 noncomputable def jhat (σ : V) : V := J ι (^#0) 1 σ
@@ -33,12 +33,12 @@ lemma subst_closed_lor {p m u : V} (hp : IsFormula ℒₒᵣ p) (hu : IsSemiterm
     _ = subst ℒₒᵣ (termSubstVec ℒₒᵣ 0 u 0) p := substs_substs hp hu (by simp)
     _ = p := by simp [e0]
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma vec_closed {ε : V} (he : IsSemiterm Target 0 ε) : IsSemitermVec Target 1 0 (ε ∷ (0 : V)) := by
   rw [show (1 : V) = 0 + 1 by simp]; simp [he]
 
 lemma vec_closed_lor {ε : V} (he : IsSemiterm Target 0 ε) : IsSemitermVec ℒₒᵣ 1 0 (ε ∷ (0 : V)) := by
-  rcases (Turing.RelationalTerms.term_cases (noFunc (Target := Target))).mp he with ⟨z, hz, _⟩ | ⟨x, rfl⟩
+  rcases (Turing.RelationalTerms.term_cases (noFunc (L := Target))).mp he with ⟨z, hz, _⟩ | ⟨x, rfl⟩
   · simp at hz
   · rw [show (1 : V) = 0 + 1 by simp]; simp
 
@@ -62,11 +62,11 @@ lemma markAt_subst {ε : V} (he : IsSemiterm Target 0 ε) :
     termSubstVec_cons (by simp) (by simp)]
   simp
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma jhat_semiformula {σ : V} (hσ : IsFormula ℒₒᵣ σ) : IsSemiformula Target 1 (jhat ι σ) :=
   J_semiformula ι 1 σ ⟨hσ.isUFormula, le_trans hσ.bv_le (by simp)⟩ _ (by simp)
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- A sentence with no free variables has a marker axiom with no free variables. -/
 lemma kax_shift {σ : V} (hσ : IsFormula ℒₒᵣ σ) (hsh : shift ℒₒᵣ σ = σ) :
     shift Target (kax ι σ) = kax ι σ := by
@@ -80,7 +80,7 @@ lemma kax_shift {σ : V} (hσ : IsFormula ℒₒᵣ σ) (hsh : shift ℒₒᵣ �
     rw [shift_markAt ι (show IsSemiterm Target 1 (^#0 : V) by simp)]; simp
   simp [kax, imp, hm1.isUFormula, hj1.isUFormula, shift_neg hm1, em, ej]
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 /-- `⊤ⁿ` translates to itself. -/
 lemma J_verums (ε n : V) : ∀ k : V, J ι ε n (qqVerums k) = qqVerums k := by
   intro k
@@ -94,7 +94,7 @@ lemma J_verums (ε n : V) : ∀ k : V, J ι ε n (qqVerums k) = qqVerums k := by
 end
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [RelationalLanguage Target V] (ι : Interp Target)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [Turing.FirstOrder.RelationalLanguage Target V] (ι : Interp Target)
 variable {U : Theory Target} [U.Δ₁]
 
 lemma pair_formulaSet {a b : V} (ha : IsFormula Target a) (hb : IsFormula Target b) :

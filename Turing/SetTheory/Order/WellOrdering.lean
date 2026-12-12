@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 def Unused (a graph remaining : V) : Prop :=
   ∀ x, N.mem x remaining ↔ N.mem x a ∧ ¬∃ i, Turing.SetTheory.Arithmetic.At N.mem graph i x
@@ -20,12 +20,12 @@ theorem unused_exists (a graph : V) : ∃ remaining, N.Unused a graph remaining 
     (N.mem_difference _ _ _).trans (and_congr_right fun _ => not_congr (N.mem_range _ _))⟩
 
 theorem unused_unique {a graph b c : V} (hb : N.Unused a graph b) (hc : N.Unused a graph c) : b = c :=
-  N.ext b c fun x => (hb x).trans (hc x).symm
+  N.operations.extensional b c fun x => (hb x).trans (hc x).symm
 
 def SelectStep (key : V) (_ : V) (graph value : V) : Prop :=
   ∃ a chooser remaining, Turing.SetTheory.Arithmetic.OrderedPair N.mem a chooser key ∧
     N.Unused a graph remaining ∧
-    ((N.NonemptySet remaining ∧ Turing.SetTheory.Arithmetic.At N.mem chooser remaining value) ∨
+    ((Turing.SetTheory.Membership.NonemptySet N.mem remaining ∧ Turing.SetTheory.Arithmetic.At N.mem chooser remaining value) ∨
       (Turing.SetTheory.Arithmetic.Empty N.mem remaining ∧ Turing.SetTheory.Arithmetic.Empty N.mem value))
 
 private theorem selection_definable : Definable.Relation4 N (N.SelectStep) := by
@@ -46,11 +46,11 @@ private theorem selection_definable : Definable.Relation4 N (N.SelectStep) := by
   exact Definable.ex (Definable.ex (Definable.ex (hPair.and (hRemaining.and (hPick.or hExhausted)))))
 
 private theorem chooser_exists (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) :
-    ∃ chooser, ∀ a, N.Subset a X → N.NonemptySet a →
+    ∃ chooser, ∀ a, Turing.SetTheory.Membership.Subset N.mem a X → Turing.SetTheory.Membership.NonemptySet N.mem a →
       ∃ y, Turing.SetTheory.Arithmetic.At N.mem chooser a y ∧ N.mem y a ∧
         ∀ z, Turing.SetTheory.Arithmetic.At N.mem chooser a z → z = y := by
   let family := N.difference (N.power X) (N.singleton N.empty)
-  have inhabited (a : V) (h : N.mem a family) : N.NonemptySet a := by
+  have inhabited (a : V) (h : N.mem a family) : Turing.SetTheory.Membership.NonemptySet N.mem a := by
     apply Classical.byContradiction
     intro no
     have empty : Turing.SetTheory.Arithmetic.Empty N.mem a := fun x hx => no ⟨x, hx⟩
@@ -73,7 +73,7 @@ private theorem saturation_definable {n i j k : Nat} (hi : i < n) (hj : j < n) (
 
 /-- Internal Choice wellorders any set. Hartogs bounds the length of the
 recursion that repeatedly takes a selected unused element. -/
-theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) : ∃ r, N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) X := by
+theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem) (X : V) : ∃ r, Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem r) X := by
   classical
   obtain ⟨height, ordinal, noInjection⟩ := N.hartogs X
   obtain ⟨chooser, select⟩ := N.chooser_exists choice X
@@ -82,7 +82,7 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
     Internal.orderedPair_injective h (N.orderedPair_intro X chooser)
   have updateExists (x graph : V) : ∃ y, N.SelectStep key x graph y := by
     obtain ⟨remain, contents⟩ := N.unused_exists X graph
-    by_cases remaining : N.NonemptySet remain
+    by_cases remaining : Turing.SetTheory.Membership.NonemptySet N.mem remain
     · obtain ⟨y, chosen, _, _⟩ := select remain (fun z hz => ((contents z).mp hz).1) remaining
       exact ⟨y, X, chooser, remain, N.orderedPair_intro _ _, contents, Or.inl ⟨remaining, chosen⟩⟩
     · exact ⟨N.empty, X, chooser, remain, N.orderedPair_intro _ _, contents,
@@ -116,7 +116,7 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
     have same := (unique item atItem).trans (unique y hy).symm
     subst item
     have cutEq : cut = x := by
-      apply N.ext
+      apply N.operations.extensional
       intro z
       refine (hc z).trans ?_
       exact ⟨And.right, fun zIn => ⟨ordinal.transitive x hx z zIn, zIn⟩⟩
@@ -127,7 +127,7 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
     · obtain ⟨out, _, there, one⟩ := select remains (fun z hz => ((desc z).mp hz).1) nonempty
       have member : N.mem y remains := (one y chosen).symm ▸ there
       have ⟨inX, fresh⟩ := (desc y).mp member
-      exact ⟨inX, fun z hz old => fresh ⟨z, (N.restricts_value pres).mpr ⟨hz, old⟩⟩⟩
+      exact ⟨inX, fun z hz old => fresh ⟨z, (Turing.SetTheory.Membership.Restricts.value pres).mpr ⟨hz, old⟩⟩⟩
     · exfalso
       apply notDone
       intro z hz
@@ -135,26 +135,26 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
       intro missing
       have absent : ¬∃ j, Turing.SetTheory.Arithmetic.At N.mem prior j z := by
         rintro ⟨j, hj⟩
-        have hx := (N.restricts_value pres).mp hj
+        have hx := (Turing.SetTheory.Membership.Restricts.value pres).mp hj
         exact missing ⟨j, hx.1, hx.2⟩
       exact finished z ((desc z).mpr ⟨hz, absent⟩)
-  have injBefore (bound : V) (sub : N.Subset bound height)
+  have injBefore (bound : V) (sub : Turing.SetTheory.Membership.Subset N.mem bound height)
       (earlier : ∀ x, N.mem x bound → ¬N.Saturated X graph x) :
       N.Injection bound X (N.restrictGraph graph bound) := by
     have cut := N.restricts_canonical graph bound
-    refine ⟨N.restricts_function onGraph sub cut, fun x y atValue => ?_, fun x y z h k => ?_⟩
-    · obtain ⟨hx, atOriginal⟩ := (N.restricts_value cut).mp atValue
+    refine ⟨Turing.SetTheory.Membership.Restricts.function onGraph sub cut, fun x y atValue => ?_, fun x y z h k => ?_⟩
+    · obtain ⟨hx, atOriginal⟩ := (Turing.SetTheory.Membership.Restricts.value cut).mp atValue
       exact (selection (sub x hx) atOriginal (earlier x hx)).1
-    · obtain ⟨hx, fx⟩ := (N.restricts_value cut).mp h
-      obtain ⟨hy, fy⟩ := (N.restricts_value cut).mp k
+    · obtain ⟨hx, fx⟩ := (Turing.SetTheory.Membership.Restricts.value cut).mp h
+      obtain ⟨hy, fy⟩ := (Turing.SetTheory.Membership.Restricts.value cut).mp k
       rcases ordinal.ordered.compare x y (sub x hx) (sub y hy) with first | eq | second
       · exact ((selection (sub y hy) fy (earlier y hy)).2 x first fx).elim
       · exact eq
       · exact ((selection (sub x hx) fx (earlier x hx)).2 y second fy).elim
   obtain ⟨done, desc⟩ := N.separate [X, graph]
     (N.saturation_definable (n := 4) (i := 2) (j := 3) (k := 0) (by decide) (by decide) (by decide)) height height
-  have sub : N.Subset done height := fun _ h => ((desc _).mp h).1
-  by_cases someDone : N.NonemptySet done
+  have sub : Turing.SetTheory.Membership.Subset N.mem done height := fun _ h => ((desc _).mp h).1
+  by_cases someDone : Turing.SetTheory.Membership.NonemptySet N.mem done
   · obtain ⟨cut, cutIn, least⟩ := ordinal.ordered.least done sub someDone
     obtain ⟨hc, complete⟩ := (desc cut).mp cutIn
     have prior {x : V} (hx : N.mem x cut) : ¬N.Saturated X graph x := by
@@ -163,24 +163,25 @@ theorem wellOrdering (choice : Turing.SetTheory.Membership.ChoiceFunctions N.mem
       have hDone := (desc x).mpr ⟨hHeight, sat⟩
       rcases least x hDone with same | reverse
       · exact ordinal.ordered.irrefl cut hc (same ▸ hx)
-      · exact WellOrderOn.asymm N ordinal.ordered hHeight hc hx reverse
+      · exact Turing.SetTheory.Membership.WellOrderOn.asymm ordinal.ordered hHeight hc hx reverse
     have injects := injBefore cut (ordinal.transitive cut hc) fun _ => prior
     let g := N.restrictGraph graph cut
     have rangeEq : N.range g = X := by
-      apply N.ext
+      apply N.operations.extensional
       intro y
+      change N.mem y (N.range g) ↔ N.mem y X
       rw [N.mem_range]
       constructor
       · rintro ⟨x, h⟩
         exact injects.into x y h
       · intro hy
         obtain ⟨x, hx, h⟩ := complete y hy
-        exact ⟨x, (N.restricts_value (N.restricts_canonical _ _)).mpr ⟨hx, h⟩⟩
-    obtain ⟨r, _, order, _⟩ := N.ordinal_order_image (ordinal.of_mem N hc) injects
+        exact ⟨x, (Turing.SetTheory.Membership.Restricts.value (N.restricts_canonical _ _)).mpr ⟨hx, h⟩⟩
+    obtain ⟨r, _, order, _⟩ := N.ordinal_order_image (ordinal.of_mem hc) injects
     exact ⟨r, rangeEq ▸ order⟩
   · have prior (x : V) (hx : N.mem x height) : ¬N.Saturated X graph x :=
       fun h => someDone ⟨x, (desc x).mpr ⟨hx, h⟩⟩
-    exact (noInjection ⟨_, injBefore height (N.subset_refl _) prior⟩).elim
+    exact (noInjection ⟨_, injBefore height (Turing.SetTheory.Membership.Subset.refl (E := N.mem) _) prior⟩).elim
 
 end Turing.SquareRepresentation.SquareContext
 
@@ -188,8 +189,8 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 
-theorem wellOrdering {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V) (X : V) :
-    ∃ r, N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) X :=
+theorem wellOrdering {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V) (X : V) :
+    ∃ r, Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem r) X :=
   N.toSquareContext.wellOrdering N.choiceSet X
 
 end Turing.SquareRepresentation.SetContextWithChoice

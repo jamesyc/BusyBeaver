@@ -21,7 +21,7 @@ def BlankStart (start : Nat) (zero : V) (c : Turing.Logic.FirstOrder.Internal.Co
     c.left = zero ∧ c.right = zero
 
 /-- The current state and scanned bit select an undefined entry. -/
-def MissingBinaryRow {Q : Type} (code : Q ↪ Nat) (table : Transition Q)
+def MissingBinaryRow {Q : Type*} (code : Q ↪ Nat) (table : Transition Q)
     (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   ∃ q b tail, table q b = none ∧ Numeral E (code q) c.state ∧ BitCons E b tail c.right
 
@@ -32,7 +32,7 @@ namespace Turing.Logic.Membership.UncheckedSetFormula
 open Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary (Transition StateEncoding)
 
-variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
+variable {Q : Type*} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
 
 /-- The initial stacks are the time-zero object. A zero start code uses that object directly. -/
 def blankStart (start z : Nat) (c : Levels) : UncheckedSetFormula :=

@@ -11,9 +11,9 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
-theorem ordinal_in_rank {a stage b : V} (rank : N.Rank a stage) (ord : N.Ordinal b) :
+theorem ordinal_in_rank {a stage b : V} (rank : N.Rank a stage) (ord : Turing.SetTheory.Membership.Ordinal N.mem b) :
     N.mem b stage ↔ N.mem b a := by
   refine ⟨?_, N.rank_contains_ordinal rank b⟩
   let top := N.succ a
@@ -25,8 +25,8 @@ theorem ordinal_in_rank {a stage b : V} (rank : N.Rank a stage) (ord : N.Ordinal
   have induction_ := N.order_induction (a := top) ordTop.ordered [] defn
     (fun h ht ih v hv x hx xOrd => by
       obtain ⟨below, early, bh, eb, sub⟩ := (N.mem_rank_iff hv x).mp hx
-      have xSubset : N.Subset x below := fun z hz =>
-        ih below (ordTop.transitive h ht below bh) bh early eb z (sub z hz) (xOrd.of_mem N.toSquareContext hz)
+      have xSubset : Turing.SetTheory.Membership.Subset N.mem x below := fun z hz =>
+        ih below (ordTop.transitive h ht below bh) bh early eb z (sub z hz) (xOrd.of_mem hz)
       rcases (N.ordinal_subset_iff xOrd eb.1).mp xSubset with xb | eq
       · exact hv.1.transitive below bh x xb
       · exact eq.symm ▸ bh)
@@ -43,7 +43,7 @@ theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
     (active : N.square.activePoint a) : N.square.activePoint f := by
   let cover := N.union₂ (N.succ a) (N.succ stage)
   have both := N.active_union₂ (N.active_succ active) (N.active_succ (N.active_rank_value active h))
-  have bounded : N.Subset f (N.power (N.power cover)) := by
+  have bounded : Turing.SetTheory.Membership.Subset N.mem f (N.power (N.power cover)) := by
     intro p hp
     obtain ⟨k, v, hk, pair⟩ := graph.functionOn.2 p hp
     have code := (N.orderedPair_iff k v p).mp pair
@@ -52,7 +52,7 @@ theorem active_rank_graph {a stage f : V} (h : N.Rank a stage)
     have contents : N.mem v (N.succ stage) := by
       apply (N.mem_succ _ _).mpr
       rcases (N.mem_succ _ _).mp hk with earlier | same
-      · have rk := N.hierarchy_value_rank (h.1.of_mem N.toSquareContext earlier) h.1
+      · have rk := N.hierarchy_value_rank (h.1.of_mem earlier) h.1
           (h.1.transitive k earlier) graph atV
         exact Or.inl (N.rank_member rk h earlier)
       · subst k
@@ -66,7 +66,7 @@ private theorem absolute_stage_members (f b stage : N.Active) :
     (∀ x, N.localMem x stage ↔ ∃ a, N.localMem a b ∧ ∃ earlier,
       Turing.SetTheory.Arithmetic.At N.localMem f a earlier ∧ ∀ z, N.localMem z x → N.localMem z earlier) ↔
     (∀ x, N.mem x stage.val ↔ ∃ a, N.mem a b.val ∧ ∃ earlier,
-      Turing.SetTheory.Arithmetic.At N.mem f.val a earlier ∧ N.Subset x earlier) := by
+      Turing.SetTheory.Arithmetic.At N.mem f.val a earlier ∧ Turing.SetTheory.Membership.Subset N.mem x earlier) := by
   constructor
   · intro rel x
     constructor
@@ -126,9 +126,9 @@ theorem preserves_rank (a stage : N.Active) :
   rw [N.map_twoValues] at preserv
   exact (meaning a stage).symm.trans (preserv.trans (meaning _ _))
 
-theorem preserves_ordinal (a : N.Active) : N.Ordinal a.val ↔ N.Ordinal (N.embedding a).val := by
+theorem preserves_ordinal (a : N.Active) : Turing.SetTheory.Membership.Ordinal N.mem a.val ↔ Turing.SetTheory.Membership.Ordinal N.mem (N.embedding a).val := by
   have meaning (x : N.Active) :
-      UncheckedSetFormula.holds N.localMem (UncheckedSetFormula.ordinal 0) 1 (fun _ => x) x ↔ N.Ordinal x.val :=
+      UncheckedSetFormula.holds N.localMem (UncheckedSetFormula.ordinal 0) 1 (fun _ => x) x ↔ Turing.SetTheory.Membership.Ordinal N.mem x.val :=
     (UncheckedSetFormula.holds_ordinal (E := N.localMem) (env := fun _ => x) (default := x) (d := 1)
       (by decide)).trans (N.absolute_ordinal x)
   have h := N.preserves_builder (UncheckedSetFormula.ordinal 0) 1 (UncheckedSetFormula.scope_ordinal (by decide)) (fun _ => a) a

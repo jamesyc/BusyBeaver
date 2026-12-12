@@ -5,14 +5,18 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingTheta
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto definable_ordinal_selector)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -49,7 +53,7 @@ theorem small_of_rectangle {γ α β : Ordinal V} (reg : RegularLength γ.val) (
     (ha : α < γ) (hb : β < γ) {D e : V} (fn : e ∈ D ^ (α.val ×ˢ β.val)) (onto : range e = D) :
     SmallDomain γ.val D := by
   by_cases pop : IsNonempty D
-  · obtain ⟨ζ,u,uf,uo⟩ := CollapseRecursion.ordinal_product_enumeration α β
+  · obtain ⟨ζ,u,uf,uo⟩ := Collapse.ordinal_product_enumeration α β
     have dc := history_choice_on_of_enumeration γ ζ (compose_function uf fn) (compose_onto fn uo onto)
     obtain ⟨δ,hδ,q,qf,qo⟩ := enumerate_before_of_no_injection γ pop dc (by
       rintro ⟨g,gf,injects⟩

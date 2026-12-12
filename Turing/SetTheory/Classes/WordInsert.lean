@@ -1,8 +1,10 @@
 module
 public import Turing.SetTheory.Classes.SequenceInsert
-public import Turing.SetTheory.Classes.FoundationFormulaAppend
+public import Turing.SetTheory.Coding.FormulaWordConstructors
 
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 open Turing.SetTheory.Recursion (sequenceFromFunction)
 namespace Turing.SetTheory.Classes.WordInsert

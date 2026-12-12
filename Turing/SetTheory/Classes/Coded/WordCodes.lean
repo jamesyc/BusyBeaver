@@ -4,14 +4,23 @@ public import Turing.SetTheory.Rank.SuccessorClosure
 
 public section
 
+open Turing.SetTheory.Classes (DefinedSubset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (DefinedSubset ofNat_injective)
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation (ofNat_injective)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply mem_functionGraphOver functionGraphOver_function)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply mem_functionGraphOver functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

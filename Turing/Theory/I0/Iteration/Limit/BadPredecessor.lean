@@ -3,12 +3,18 @@ public import Turing.Theory.I0.Iteration.Limit.BadHullLevels
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A bad value has a bad member at a common later time. The accompanying
@@ -49,7 +55,7 @@ theorem Witness.bad_predecessor_at_later_time {height κ W X U graph history squ
   have restriction := reads k hk
   letI := IsFunction.of_mem restriction.1
   obtain ⟨v,_,entry⟩ := exists_of_mem_function restriction.1 (znth f k) (run.value_mem hk)
-  rw [run.after k hk active, Turing.SetTheory.Graphs.DefinableClosure.value_of_entry entry]
+  rw [run.after k hk active, Turing.SetTheory.Graphs.value_of_entry entry]
   exact (restriction.map_iff (run.value_mem hk)).mpr entry
 
 end Turing.Theory.I0.Iteration

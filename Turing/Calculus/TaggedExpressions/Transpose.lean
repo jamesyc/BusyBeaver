@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.TaggedExpressions
+public import Turing.Calculus.TaggedExpressions.Arithmetic
 public import Turing.Calculus.SevenHead.Internal.Codes
 public import Turing.Arithmetic.SequenceIteration
 

@@ -3,7 +3,15 @@ public import Turing.SetTheory.Classes.Coded.Sequences
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
+
 namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -204,14 +212,14 @@ theorem class_carrier_square_decoding (C : Point) (γ : Ordinal V) (closed : ∀
   let code (a b : Point) := taggedPair (0 : Point) 1 a b
   have codeIn (a b : Point) (ha : a ∈ C) (hb : b ∈ C) : code a b ∈ C := by
     change (taggedPair (0 : Point) 1 a b).val ∈ C.val
-    rw [class_taggedPair_val, show (0 : Point).val = (0 : V) from class_ofNat_val 0,
-      show (1 : Point).val = (1 : V) from class_ofNat_val 1, carrier]
+    rw [class_taggedPair_val, show (0 : Point).val = (0 : V) from TransitiveClass.ofNat_val 0,
+      show (1 : Point).val = (1 : V) from TransitiveClass.ofNat_val 1, carrier]
     exact taggedPair_rank γ closed (naturals _ (ofNat_mem_ω 0)) (naturals _ (ofNat_mem_ω 1))
       (carrier ▸ (show a.val ∈ C.val from ha)) (carrier ▸ (show b.val ∈ C.val from hb))
   let zero := (0 : Point)
   have zeroIn : zero ∈ C := by
     change zero.val ∈ C.val
-    rw [show zero.val = (0 : V) from class_ofNat_val 0, carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff, zero_def]
+    rw [show zero.val = (0 : V) from TransitiveClass.ofNat_val 0, carrier, Turing.SetTheory.Rank.level_succ, mem_power_iff, zero_def]
     exact empty_subset _
   let fallback : Point := ⟨zero, zero⟩ₖ
   let decodes (p y : Point) := ∃ a ∈ C, ∃ b ∈ C, p = code a b ∧ y = (⟨a, b⟩ₖ : Point)
@@ -234,7 +242,7 @@ theorem class_carrier_square_decoding (C : Point) (γ : Ordinal V) (closed : ∀
     rcases h with ⟨a, ha, b, hb, _, rfl⟩ | ⟨_, rfl⟩
     · exact mem_prod_iff.mpr ⟨a, ha, b, hb, rfl⟩
     · exact mem_prod_iff.mpr ⟨zero, zeroIn, zero, zeroIn, rfl⟩
-  obtain ⟨g, function, reads⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists C (C ×ˢ C) select selectedDef total bounded
+  obtain ⟨g, function, reads⟩ := Turing.SetTheory.Graphs.relation_graph_exists C (C ×ˢ C) select selectedDef total bounded
   refine ⟨g, function, mem_ext_iff.mpr (fun y => ?_), ?_⟩
   · constructor
     · rintro h

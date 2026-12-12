@@ -38,18 +38,10 @@ abbrev Proves {Word : Type u} := @ProvesFrom Word equations
 
 namespace Proves
 
-variable {Word : Type u} {fields : Word → Fin 4 → RawTerm}
-
-abbrev refl := @ProvesFrom.refl Word equations fields
-abbrev symm {s t} := @ProvesFrom.symm Word equations fields s t
-abbrev trans {r s t} := @ProvesFrom.trans Word equations fields r s t
-abbrev row {eq} := @ProvesFrom.row Word equations fields eq
-abbrev context (ctx : RawContext) {s t} (h : Proves fields s t) := ProvesFrom.context ctx h
-
 def congruence {Word : Type u} (fields : Word → Fin 4 → RawTerm) : TermCongruence where
   r := Proves fields
-  iseqv := ⟨refl, symm, trans⟩
-  context := fun ctx {_ _} proof => Proves.context ctx proof
+  iseqv := ⟨ProvesFrom.refl, ProvesFrom.symm, ProvesFrom.trans⟩
+  context := fun ctx {_ _} proof => ProvesFrom.context ctx proof
 
 end Proves
 
@@ -185,7 +177,7 @@ theorem proves_iff_derives {Word : Type u} {fields : Word → Fin 4 → RawTerm}
         obtain ⟨w, hd⟩ := cover.guarded d guard
         exact ⟨w, (congrArg quotient.classOf hd).trans (quotient.evalRaw_termAlgebra d).symm⟩
       · intro e he w
-        have row := (quotient.class_eq_iff).mpr (Proves.row he w)
+        have row := (quotient.class_eq_iff).mpr (ProvesFrom.row he w)
         rw [← quotient.evalRaw_termAlgebra, ← quotient.evalRaw_termAlgebra,
           NativeAlgebra.eval_instantiate, NativeAlgebra.eval_instantiate] at row
         have valuation : (quotient.termAlgebra).evalRaw ∘ fields w = v w :=

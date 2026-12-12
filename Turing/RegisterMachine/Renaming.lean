@@ -9,12 +9,6 @@ namespace Turing.RegisterMachine
 
 variable {R S Q L : Type*}
 
-def Instruction.map (register : R → S) (label : Q → L) : Instruction R Q → Instruction S L
-  | .inc r q => .inc (register r) (label q)
-  | .decNZ r z p => .decNZ (register r) (label z) (label p)
-  | .jmp q => .jmp (label q)
-  | .halt => .halt
-
 def Program.rename (program : Program R Q) (register : R ≃ S) (label : Q ≃ L) : Program S L :=
   fun q => (program (label.symm q)).map register label
 
@@ -39,10 +33,10 @@ theorem step_rename [DecidableEq R] [DecidableEq S] (program : Program R Q)
   | jmp q => rfl
   | halt => rfl
 
-theorem run_rename [DecidableEq R] [DecidableEq S] (program : Program R Q)
+theorem advance_rename [DecidableEq R] [DecidableEq S] (program : Program R Q)
     (register : R ≃ S) (label : Q ≃ L) (s : State R Q) (n : Nat) :
-    (run program n s).map (·.rename register label) =
-      run (program.rename register label) n (s.rename register label) :=
+    (Turing.PartialRun.advance (Turing.RegisterMachine.step program) s n).map (·.rename register label) =
+      Turing.PartialRun.advance (step (program.rename register label)) (s.rename register label) n :=
   Turing.PartialRun.advance_map _ (step_rename program register label) s n
 
 end Turing.RegisterMachine

@@ -10,7 +10,7 @@ be a standard external natural number. -/
 @[expose] public section
 
 namespace ZF171.Internal
-open FirstOrder FirstOrder.Language ZfcIndependentTm ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm ZfcIndependentTm.Sigma1
 open ZF171.Verification
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)

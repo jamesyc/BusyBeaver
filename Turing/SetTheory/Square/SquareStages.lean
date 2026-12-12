@@ -2,13 +2,15 @@ module
 public import Turing.SetTheory.Graphs.NamedPoints
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
 open Manifest
 
-variable {A Point : Type} {M : Algebra A}
+variable {A : Type u} {Point : Type v} {M : Algebra A}
 
 theorem named_edge (S : SquareRepresentation M Point) (hM : M.Models preceding) (r : A)
     {x y : Point} (edge : S.rel r x y) : ∃ u v, S.Named u ∧ S.Named v ∧ S.rel r u v := by

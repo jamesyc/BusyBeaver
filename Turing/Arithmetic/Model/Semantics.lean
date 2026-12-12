@@ -10,7 +10,7 @@ public import Mathlib.ModelTheory.Semantics
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 
 /-- Standard `L_arith`-structure on `ℕ`. -/
 instance instArithNat : L_arith.Structure ℕ where

@@ -1,12 +1,14 @@
 module
 public import Turing.Arithmetic.NativePA.Definability
 public import Turing.Arithmetic.FullInduction
+public import Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
 public import Turing.RegisterMachine.ModelArithmetic
 @[expose] public section
 
 namespace Turing.Arithmetic.NativePA
+open Turing.FirstOrder
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
+open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.Arithmetic.Model
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -31,11 +33,11 @@ theorem reaches_preserves {R P : Nat} (prog : Turing.RegisterMachine.Program (Fi
     (run : ArithRMReaches (PAM V) prog k a b s t) (initial : holds s) : holds t := by
   have hPA := pam_models_PA (M := V)
   letI : ℒₒᵣ-function₁ (fun i : V => (betaA (PAM V) a b ⟨i⟩).raw) :=
-    function1_raw (pa_definableFun1_beta hPA (.const a) (.const b) .id)
+    function_raw (pa_definable_beta hPA (.const a) (.const b) (.proj 0))
   letI := defined
   have invariant : ℒₒᵣ-predicate (fun i : V =>
       leA (PAM V) ⟨i⟩ k → predicate (betaA (PAM V) a b ⟨i⟩).raw) :=
-    (definable1_raw (Definable1.le_funs DefinableFun1.id (.const k))).imp
+    (definable_raw ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (.const k)))).imp
       (Language.DefinablePred.comp (P := predicate) (by definability))
   have all : ∀ i : V,
       leA (PAM V) ⟨i⟩ k → predicate (betaA (PAM V) a b ⟨i⟩).raw := by
@@ -61,13 +63,14 @@ theorem reaches_preserves {R P : Nat} (prog : Turing.RegisterMachine.Program (Fi
   exact all k.raw (pa_le_refl hPA k)
 
 theorem unpack_definable {n : Nat} (r : Fin n) :
-    DefinableFun1 (PAM V) (fun code => unpackFinA (PAM V) n code r) := by
+    FiniteDefinableFunction L_arith (PAM V) (fun arguments : Fin 1 → (PAM V) => ((fun code => unpackFinA (PAM V) n code r)) (arguments 0)) := by
   have hPA := pam_models_PA (M := V)
   induction n with
   | zero => exact r.elim0
   | succ n ih =>
     refine Fin.cases ?_ (fun j => ?_) r
     · exact pa_definableFun1_cFst hPA
-    · exact (ih j).comp (pa_definableFun1_cSnd hPA)
+    · exact FiniteDefinableFunction.comp
+        (f := fun code => unpackFinA (PAM V) n code j) (ih j) (pa_definableFun1_cSnd hPA)
 
 end Turing.Arithmetic.NativePA

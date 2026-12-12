@@ -1,13 +1,18 @@
 module
-public import Turing.SetTheory.Coding.SetFormulaPrograms
-public import Turing.SetTheory.Coding.SetSequenceConcat
+public import Turing.SetTheory.Recursion.FoundationSequences
+public import Turing.SetTheory.Omega.OrderArithmetic
+public import Turing.SetTheory.Coding.FormulaWords
 
+/-! Prepend a parameter to an internally finite assignment. -/
 @[expose] public section
-namespace Turing.SetTheory.Coding.ZFModel
+
+open Turing.SetTheory.Coding.FormulaWords
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.OmegaInterpretation (add succ_add zero_add omega_succ_lt_succ)
+open Turing.SetTheory.Recursion
+open Turing.OmegaInterpretation (omega_succ_lt_succ)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -40,22 +45,25 @@ theorem prepends_defined (first : V) : ℒₛₑₜ-relation (Prepends first) :=
 
 theorem prepends_exists (first original : V) (natural : lh original ∈ (ω : V)) :
     ∃ result, Prepends first original result := by
-  let front := (∅ : V) ⁀' first
-  have empty : Seq (∅ : V) := seq_empty
-  have sequence : Seq front := empty.seqCons _
-  have length : lh front = succ (0 : V) := by
-    rw [show front = (∅ : V) ⁀' first from rfl, empty.lh_seqCons, lh_empty, zero_def]
-  have naturalFront : lh front ∈ (ω : V) := length.symm ▸ ω_succ_closed zero_mem_ω
-  obtain ⟨result, joined⟩ := appendedSetPrefix_exists sequence naturalFront original (lh original) natural
-  have adds (i : V) (hi : i ∈ (ω : V)) : add (lh front) i = succ i := by
-    rw [length, succ_add _ _ hi, Turing.OmegaInterpretation.zero_add _ hi]
-  refine ⟨result, joined.sequence, joined.length.trans (adds _ natural), ?_, ?_⟩
-  · rw [joined.first 0 (length.symm ▸ mem_succ_self _)]
-    simpa only [lh_empty, zero_def] using sequence.znth_eq_of_mem (Seq.mem_seqCons (∅ : V) first)
-  · intro i within
-    have naturalI := (show IsTransitive (ω : V) from inferInstance).transitive _ natural _ within
-    have read := joined.last i within
-    rwa [adds i naturalI] at read
+  classical
+  let entry (i : V) := if i = 0 then first else znth original (⋃ˢ i)
+  have entryDef : ℒₛₑₜ-function₁ entry := by
+    have graph : ℒₛₑₜ-relation fun out i : V =>
+        i = (0 : V) ∧ out = first ∨ i ≠ (0 : V) ∧ out = znth original (⋃ˢ i) := by
+      definability
+    exact graph.of_iff fun v => by
+      by_cases h : v 1 = (0 : V) <;> simp [entry, h]
+  have sizeOrd : IsOrdinal (succ (lh original)) := .of_mem (ω_succ_closed natural)
+  obtain ⟨result, seq, length, read⟩ := sequenceFromFunction sizeOrd entry entryDef
+  refine ⟨result, seq, length, ?_, ?_⟩
+  · simpa [entry] using read 0 (cases_mem_succ_nat natural).1
+  · intro i inside
+    let : IsOrdinal (lh original) := .of_mem natural
+    have ordinal := IsOrdinal.of_mem inside
+    have nonzero : succ i ≠ (0 : V) := fun eq => not_mem_empty ((eq.trans (zero_def (V := V))) ▸ mem_succ_self i)
+    simpa [entry, nonzero, union_successor ordinal] using
+      read (succ i) (omega_succ_lt_succ _ _ ((show IsTransitive (ω : V) from inferInstance).transitive _ natural _ inside)
+        natural inside)
 
 theorem Prepends.tuple {d first original result n : V} (inserted : Prepends first original result)
     (tuple : Tuple d original n) (natural : n ∈ (ω : V)) (firstD : first ∈ d) :
@@ -97,4 +105,4 @@ theorem Prepends.append {first original result : V} (prepend : Prepends first or
       have right := q.znth_eq_of_mem ((Seq.mem_seqCons_iff_of_lt earlier).mpr (sequence.znth earlier))
       exact left.trans ((prepend.tail i earlier).trans right.symm)
 
-end Turing.SetTheory.Coding.ZFModel
+end Turing.SetTheory.Coding.FormulaWords

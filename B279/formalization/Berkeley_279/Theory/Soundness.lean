@@ -14,7 +14,7 @@ def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
 /-- The arithmetic soundness hypothesis of the published machine statement. -/
 def ArithmeticSigma1Sound : Prop :=
   ∀ phi, phi.bound 0 → ∀ sentence, RepresentsArithmetic phi sentence →
-    Provable sentence → ∀ env, phi.natEval env
+    Provable sentence → ∀ env : Nat → Nat, phi.value env
 
 /-- Interpret the frozen statement hypothesis through the generic assignment-space API. -/
 theorem sharedSoundness (sound : ArithmeticSigma1Sound) : sigmaReading.{0}.Sound Axiom := by

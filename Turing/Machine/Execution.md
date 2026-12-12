@@ -2,25 +2,25 @@
 
 | Use | Contract |
 | --- | --- |
-| `PartialRun.runExact next start n` | Execute exactly `n` successful transitions. At zero the result is the starting state. An undefined transition returns `none`. |
+| `PartialRun.advance next start n` | Execute exactly `n` successful transitions. At zero the result is the starting state. An undefined transition returns `none` immediately, without traversing the remaining fuel. |
 | `PartialRun.searchWithin next stop n start` | Test the starting state and every successful successor through step `n`. A match at step zero is allowed. |
 | `PartialRun.searchAfterFirst next stop n start` | Search the same transition budget starting at step one. A zero budget always returns `none`. |
 
 `searchWithin_sound` returns an exact run of length at most the budget.
 `searchAfterFirst_sound` also proves that the length is positive.
-`Machine.Correspondence` relates the packed and binary transition counts.
+Binary machines, finite binary zippers, register programs, packed machines, offset tables, and finite offset windows use `PartialRun.advance` with their own `step` functions. `PartialRun.Halts` and `Machine.Simulation.SegmentSimulation` supply their shared halting and simulation contracts. `Machine.Correspondence` relates the packed and binary transition counts.
 For an unbounded relation, `PartialRun.Moves` and `PartialRun.Positive`
 correspond to exact runs by their `iff_advance` theorems. Symbolic tape execution
 uses these same executors. `searchAfterFirst_trace` constructs an unframed trace;
 `searchWithin_trace` lifts a bounded search under a caller-proved frame law.
-`Trace.of_runExact` also accepts any map preserving successful symbolic steps.
+`Trace.of_advance` also accepts any map preserving successful symbolic steps.
 There are no independent symbolic replay or local-run implementations.
 
 For simulations with silent source steps, [StutteringSimulation](StutteringSimulation.lean)
 allows an empty target segment only when an explicit well-founded rank decreases.
 The rank may depend on both states and may use any well-founded relation.
 `halts_iff` reflects and preserves halting by combining rank descent with the
-remaining target run length. [Example](../../.github/checks/Imports/StutteringSimulation.lean)
+remaining target run length. [Example](../../.github/tests/Machine/StutteringSimulation.lean)
 
 ## Checked programs and source tables
 
@@ -56,12 +56,12 @@ retain the relationship between those bytes and the ordered row list.
 
 ## Diagnostic and symbolic execution
 
-`RowFormat.packRowsDiagnostic` identifies the first overflowing row by index,
-target, and capacity. `Window.runUntilDiagnostic` distinguishes a stop match,
+`RowFormat.packRows` identifies the first overflowing row by index,
+target, and capacity. `Window.runUntil` distinguishes a stop match,
 right edge, missing left cell, exhausted fuel, and a halt. A right-edge result
-forgets to the boundary window because the compact walk accepts that boundary.
-`SelectorTree.runDiagnostic` distinguishes fuel exhaustion, an explicit rejection,
-and empty dispatch. Each diagnostic has an equality that recovers the compact result.
+projects to the boundary window through `WalkOutcome.forget`. The walker has one scalar loop; projection does not replay transitions.
+`SelectorTree.run` distinguishes fuel exhaustion, an explicit rejection,
+and empty dispatch. Callers can project an `Except` result with `toOption` without repeating the traversal.
 
 `Worklist.inspect` distinguishes a closed exploration, rejected node and
 exhausted budget, retaining the visited set and pending queue. `resume`
@@ -70,7 +70,7 @@ queue removals, including duplicates and missing-row probes. Previously visited
 rows are not read again during resumption, so the decoder must agree there. `IndexedSuccessors` checks every successor
 in the returned list, without a binary-branch restriction.
 
-`PackedHeader.scanDetailed` distinguishes a matched state, an undefined next
+`PackedHeader.scan` distinguishes a matched state, an undefined next
 step and exhausted fuel. An eight-cell skip is allowed only after
 `clearPrefix` verifies all seven intermediate states against the supplied
 stop predicate. Scan fuel counts inspected scan positions, so a safe skip

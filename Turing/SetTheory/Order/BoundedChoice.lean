@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation.SquareContext.ClassUpdate
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V} (U : ClassUpdate N)
 
 def Candidate (key bounds i previous value : V) : Prop :=
   ∃ height stage, Turing.SetTheory.Arithmetic.At N.mem bounds i height ∧ N.Rank height stage ∧
@@ -54,8 +54,8 @@ structure Selector where
   bounds : V
   order : V
   ambient : V
-  wellOrder : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem order) ambient
-  within : ∀ i b s, Turing.SetTheory.Arithmetic.At N.mem bounds i b → N.Rank b s → N.Subset s ambient
+  wellOrder : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem order) ambient
+  within : ∀ i b s, Turing.SetTheory.Arithmetic.At N.mem bounds i b → N.Rank b s → Turing.SetTheory.Membership.Subset N.mem s ambient
 
 variable {U : ClassUpdate N}
 
@@ -71,9 +71,9 @@ theorem chooseStep_exists (S : Selector (N := N)) (i f : V) :
   · have defn := U.candidate_def (n := 6) (k := 2) (h := 3) (i := 4) (p := 5) (y := 0)
       (by decide) (by decide) (by decide) (by decide) (by decide)
     obtain ⟨set,spec⟩ := N.separate [U.key,S.bounds,i,f] defn S.ambient S.ambient
-    have within : N.Subset set S.ambient := fun x hx => ((spec x).mp hx).1
+    have within : Turing.SetTheory.Membership.Subset N.mem set S.ambient := fun x hx => ((spec x).mp hx).1
     obtain ⟨x, yes⟩ := response
-    have has : N.NonemptySet set := ⟨x,(spec x).mpr ⟨S.candidate_inside yes,yes⟩⟩
+    have has : Turing.SetTheory.Membership.NonemptySet N.mem set := ⟨x,(spec x).mpr ⟨S.candidate_inside yes,yes⟩⟩
     obtain ⟨y, hy, least⟩ := S.wellOrder.least set within has
     exact ⟨y,U.key,S.bounds,S.order,N.triple_intro _ _ _,Or.inl
       ⟨((spec y).mp hy).2,fun z hz => least z ((spec z).mpr ⟨S.candidate_inside hz,hz⟩)⟩⟩
@@ -98,7 +98,7 @@ theorem chooseStep_unique (S : Selector (N := N)) (i f x y : V)
     · exact same
     · rcases minB x left with same | yx
       · exact same.symm
-      · exact (WellOrderOn.asymm N S.wellOrder (S.candidate_inside left) (S.candidate_inside right) xy yx).elim
+      · exact (Turing.SetTheory.Membership.WellOrderOn.asymm S.wellOrder (S.candidate_inside left) (S.candidate_inside right) xy yx).elim
   · exact (none' ⟨x,left⟩).elim
   · exact (none ⟨y,right⟩).elim
   · exact ((N.empty_unique x).mp empty).trans ((N.empty_unique y).mp empty').symm

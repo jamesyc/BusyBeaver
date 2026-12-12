@@ -7,7 +7,13 @@ public import Turing.Theory.I0.Iteration.Rank.RankToI0
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -48,7 +54,7 @@ theorem minimal_rank_iteration (γ κ : Ordinal V) (closed : Turing.SetTheory.Ra
   have larger : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   have wide : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
   have fixed (i : ConstructiblePoint X) (hi : i ∈ (ω : ConstructiblePoint X)) : w.classMap i = i := by
-    have n : i.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show i.val ∈ (ω : ConstructiblePoint X).val from hi)
+    have n : i.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show i.val ∈ (ω : ConstructiblePoint X).val from hi)
     have here := larger _ (naturals i.val n)
     exact Subtype.ext ((agrees i here i.val).mp (fixes_natural_ordinals (Turing.SetTheory.Rank.level_transitive γ.succ.succ) coded _ n (wide _ here))).symm
   obtain ⟨s,inside,orbit,supremum⟩ := least_rank_orbit γ κ closed naturals coded least below moves before rfl w.classMap_elementary fixed agrees

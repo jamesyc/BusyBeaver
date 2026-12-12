@@ -1,8 +1,11 @@
 module
 public import Turing.SetTheory.Classes.RelativeConstructibleClosure
+public import Turing.SetTheory.Classes.TransitiveClass
 
 /-! Relativization of ordinary set formulas to a relative constructible class. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 
@@ -12,8 +15,17 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 abbrev ConstructiblePoint (X : V) := {x : V // RelativeConstructible X x}
 
-instance (X : V) : SetStructure (ConstructiblePoint X) :=
-  ⟨fun x y => y.val ∈ x.val⟩
+instance {X : V} : TransitiveClass (RelativeConstructible X) where
+  mem := class_mem
+  defined := by
+    have relation := (relativeConstructible_defines (V := V)).to_definable
+    definability
+
+instance {X : V} : TransitiveClass.ContainsOmega (RelativeConstructible X) :=
+  ⟨ordinal_in_class X (Ordinal.ω (V := V))⟩
+
+/-- The distinguished class point representing the hierarchy's base set. -/
+def basePoint (X : V) : ConstructiblePoint X := ⟨X, base_in_class X⟩
 
 def includeStage (X : V) (a : Ordinal V) :
     StagePoint (relativeConstructibleStage X (a : V)) → ConstructiblePoint X :=
@@ -33,7 +45,7 @@ def relativize (X : V) : {n : Nat} → SetTheorySemisentence n → SetTheorySemi
   | n, .exs p => .exs (guard X n ⋏ relativize X p)
   | n, .all p => .all (guard X n 🡒 relativize X p)
 
-instance (X : V) : Nonempty (ConstructiblePoint X) := ⟨⟨X, base_in_class X⟩⟩
+instance (X : V) : Nonempty (ConstructiblePoint X) := ⟨basePoint X⟩
 
 private theorem eval_guard (X : V) {n : Nat} (v : Fin (n + 1) → V) :
     (guard X n).Eval v id ↔ RelativeConstructible X (v 0) := by

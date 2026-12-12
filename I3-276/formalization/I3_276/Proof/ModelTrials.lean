@@ -33,7 +33,7 @@ theorem readWord_append (f : Fin 4 → M) (a b : List Instruction) :
 
 theorem readWord_template (v : M) (p : Pattern) :
     readWord (fun i : Fin 4 => v.[(i.val : M)]) p.instructions = modelTemplate v p := by
-  induction p <;> simp_all [readWord,Pattern.instructions,modelTemplate,modelApplication,joinVectors,readWord_append]
+  induction p <;> simp_all [readWord,Turing.Rewriting.GuardedPattern.instructions,modelTemplate,modelApplication,joinVectors,readWord_append]
 
 /-- The identity/associativity fork reads the residual raw word of slot 0. -/
 def SelectorAllows : Choice → M → Prop

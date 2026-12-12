@@ -3,12 +3,13 @@ The concatenation argument is generalized from Cryptids CProofArith.
 Copyright (c) 2026 Google LLC. Released under Apache 2.0.
 -/
 module
-public import Turing.ClassicalProof.Arithmetic.CertificateVerification
+public import Turing.Arithmetic.Model.PA.Sequences
 @[expose] public section
 
 namespace Turing.Arithmetic.BetaTraces
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-variable {A : Type} [L_arith.Structure A]
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
+variable {A : Type*} [L_arith.Structure A]
 
 /-- A bounded arithmetic trace for any relation on coded states. -/
 noncomputable def Trace (R : A → A → Prop) (n a b first last : A) : Prop :=
@@ -40,80 +41,8 @@ theorem trans {k₁ a₁ b₁ k₂ a₂ b₂ : A} {st₀ st₁ st₂ : A}
     (h1 : Trace R k₁ a₁ b₁ st₀ st₁)
     (h2 : Trace R k₂ a₂ b₂ st₁ st₂) :
     ∃ a b : A, Trace R (addA A k₁ k₂) a b st₀ st₂ := by
-  have hP : Definable1 A (fun m => ∃ a b : A,
-      (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-      (∀ j : A, leA A j m → betaA A a b (addA A k₁ j) = betaA A a₂ b₂ j)) := by
-    have h_b1 : DefinableFun1 A (betaA A a₁ b₁) :=
-      pa_definableFun1_beta hPA (DefinableFun1.const a₁) (DefinableFun1.const b₁) DefinableFun1.id
-    have h_b2 : DefinableFun1 A (betaA A a₂ b₂) :=
-      pa_definableFun1_beta hPA (DefinableFun1.const a₂) (DefinableFun1.const b₂) DefinableFun1.id
-    have h_mod2 : DefinableFun2 A (modA A) := pa_definableFun2_mod hPA
-    let fm : A → A := cFstA A
-    let fa : A → A := fun u => cFstA A (cSndA A u)
-    let fb : A → A := fun u => cSndA A (cSndA A u)
-    have hfm : DefinableFun1 A fm := pa_definableFun1_cFst hPA
-    have hfa : DefinableFun1 A fa := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
-    have hfb : DefinableFun1 A fb := (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
-    have hbeta_u_i : DefinableFun2 A (fun u i => betaA A (fa u) (fb u) i) := by
-      have heq : (fun u i => betaA A (fa u) (fb u) i) =
-          (fun u i => modA A (fa u) (addA A (ofNatA A 1) (mulA A (succA A i) (fb u)))) := by
-        funext u i; simp [betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-      rw [heq]
-      exact DefinableFun2.app2 h_mod2 (DefinableFun2.comp_left hfa)
-        (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-          (DefinableFun2.app2 DefinableFun2.mul (DefinableFun2.comp_right DefinableFun1.succ)
-            (DefinableFun2.comp_left hfb)))
-    have hbeta_u_kj : DefinableFun2 A (fun u j => betaA A (fa u) (fb u) (addA A k₁ j)) := by
-      have heq : (fun u j => betaA A (fa u) (fb u) (addA A k₁ j)) =
-          (fun u j => modA A (fa u) (addA A (ofNatA A 1)
-            (mulA A (addA A (ofNatA A 1) (addA A k₁ j)) (fb u)))) := by
-        funext u j; simp [betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-      rw [heq]
-      exact DefinableFun2.app2 h_mod2 (DefinableFun2.comp_left hfa)
-        (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-          (DefinableFun2.app2 DefinableFun2.mul
-            (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-              (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const k₁) DefinableFun2.snd))
-            (DefinableFun2.comp_left hfb)))
-    have hc1 : Definable1 A (fun u => ∀ i : A,
-      leA A i k₁ → betaA A (fa u) (fb u) i = betaA A a₁ b₁ i) :=
-      Definable1.all
-        ((Definable2.app2 Definable2.le DefinableFun2.snd (DefinableFun2.const k₁)).imp
-          (Definable2.eq_fun2 hbeta_u_i (DefinableFun2.comp_right h_b1)))
-    have hc2 : Definable1 A (fun u => ∀ j : A,
-      leA A j (fm u) → betaA A (fa u) (fb u) (addA A k₁ j) = betaA A a₂ b₂ j) :=
-      Definable1.all
-        ((Definable2.app2 Definable2.le DefinableFun2.snd (DefinableFun2.comp_left hfm)).imp
-          (Definable2.eq_fun2 hbeta_u_kj (DefinableFun2.comp_right h_b2)))
-    exact Definable1.ex_pair hPA
-      (R := fun m a b =>
-        (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-        (∀ j : A, leA A j m → betaA A a b (addA A k₁ j) = betaA A a₂ b₂ j))
-      (hc1.and hc2)
-  have hex : ∀ m : A, ∃ a b : A,
-      (∀ i : A, leA A i k₁ → betaA A a b i = betaA A a₁ b₁ i) ∧
-      (∀ j : A, leA A j m → betaA A a b (addA A k₁ j) = betaA A a₂ b₂ j) := by
-    refine pa_induction hPA hP ?_ ?_
-    · refine ⟨a₁, b₁, fun _ _ => rfl, fun j hj => ?_⟩
-      have hj0 : j = zeroA A := pa_le_antisymm hPA hj (pa_zero_le hPA j)
-      rw [hj0, (basicLaws_of_model hPA).add_zero, h1.2.2, h2.1]
-    · rintro m ⟨a, b, ha1, ha2⟩
-      rcases pa_beta_extend hPA a b (addA A k₁ (succA A m)) (betaA A a₂ b₂ (succA A m)) with
-        ⟨a', b', hagree, hs⟩
-      refine ⟨a', b', fun i hi => ?_, fun j hj => ?_⟩
-      · have hilt : ltA A i (addA A k₁ (succA A m)) := by
-          rcases hi with ⟨d, hd⟩
-          refine ⟨addA A d m, ?_⟩
-          rw [← (basicLaws_of_model hPA).add_succ, ← pa_add_assoc hPA, hd, (basicLaws_of_model hPA).add_succ]
-        rw [hagree i hilt, ha1 i hi]
-      · rcases (pa_le_succ_iff_le_or_eq hPA).mp hj with hjm | rfl
-        · have hjlt : ltA A (addA A k₁ j) (addA A k₁ (succA A m)) := by
-            rcases hjm with ⟨d, hd⟩
-            refine ⟨d, ?_⟩
-            rw [← hd, (basicLaws_of_model hPA).add_succ, pa_add_assoc hPA, (basicLaws_of_model hPA).add_succ]
-          rw [hagree _ hjlt, ha2 j hjm]
-        · exact hs
-  rcases hex k₂ with ⟨a, b, ha1, ha2⟩
+  obtain ⟨a, b, ha1, ha2⟩ := pa_beta_splice hPA k₁ a₁ b₁ k₂ a₂ b₂ k₁
+    (pa_le_refl hPA k₁) (fun _ => h1.2.2.trans h2.1.symm)
   refine ⟨a, b, ?_, ?_, ?_⟩
   · rw [ha1 (zeroA A) (pa_zero_le hPA k₁), h1.1]
   · intro i hi

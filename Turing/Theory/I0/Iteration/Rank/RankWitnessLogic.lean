@@ -3,14 +3,19 @@ public import Turing.Theory.I0.Iteration.Rank.RankTaggingLogic
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.MembershipFormula (rename rename_eval)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.FirstOrder.MembershipFragment (rename rename_eval)
 open Turing.SetTheory (boundedPreimage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

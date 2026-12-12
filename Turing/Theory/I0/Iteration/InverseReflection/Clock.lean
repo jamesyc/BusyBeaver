@@ -1,13 +1,21 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingLimit
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingTheta
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
+open Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs Turing.SetTheory.Choice
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

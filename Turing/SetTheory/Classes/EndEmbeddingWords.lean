@@ -3,10 +3,12 @@ public import Turing.SetTheory.Classes.EndEmbeddingTuples
 
 /-! Membership end embeddings preserve formula records and well-formed words. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Graphs
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {W : Type} [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V W)
 local notation "f" => j.toEmbedding

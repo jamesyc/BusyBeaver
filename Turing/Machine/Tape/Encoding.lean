@@ -15,9 +15,6 @@ def atRight (q : Nat) (left right : List Bool) : Configuration :=
 def atLeft (q : Nat) (left right : List Bool) : Configuration :=
   atRight q left.tail (left.headD false :: right)
 
-abbrev zeros (n : Nat) : List Bool := List.replicate n false
-abbrev ones (n : Nat) : List Bool := List.replicate n true
-
 @[simp] theorem atRight_pad (q : Nat) (l r : List Bool) (n : Nat) :
     atRight q l (r ++ zeros n) = atRight q l r := by
   simp only [atRight, bits_append_zeros]
@@ -25,15 +22,6 @@ abbrev ones (n : Nat) : List Bool := List.replicate n true
 @[simp] theorem atLeft_pad (q : Nat) (l r : List Bool) (n : Nat) :
     atLeft q l (r ++ zeros n) = atLeft q l r := by
   simp only [atLeft, ← List.cons_append, atRight_pad]
-
-theorem repeat_slide (b : Bool) (n : Nat) (l : List Bool) :
-    List.replicate n b ++ b :: l = b :: (List.replicate n b ++ l) := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [List.replicate_succ, List.cons_append, ih]
-
-@[simp] theorem reverse_ones (n : Nat) : (ones n).reverse = ones n := List.reverse_replicate
-@[simp] theorem reverse_zeros (n : Nat) : (zeros n).reverse = zeros n := List.reverse_replicate
 
 /-- Unary registers, with each positive block preceded by a separator. -/
 def registers (vs : List Nat) : List Bool :=

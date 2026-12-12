@@ -5,6 +5,12 @@ public import Turing.SetTheory.Classes.TransitiveClassStages
 /-! The same constructible functions represent the ultrapower in a transitive ZF
 class with all ordinals. Their equality and membership tests are absolute. -/
 public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Classes (TransitiveClass)
+
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Graphs

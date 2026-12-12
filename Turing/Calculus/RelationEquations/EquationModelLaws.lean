@@ -147,9 +147,9 @@ theorem models_preceding {w height stage j : V} (omega : Turing.SetTheory.Arithm
     exact ⟨fun ⟨⟨z,edge,missing⟩,mem⟩ _ => missing ⟨x,edge,mem⟩,fun h => (h trivial).elim⟩
   · apply ClassRelation.ext
     intro x y
-    change ((K).Subset x y ∧ (K).Subset y x) ↔ x = y
-    exact ⟨fun h => (K).ext x y fun z => ⟨h.1 z,h.2 z⟩,
-      fun h => by cases h; exact ⟨(K).subset_refl _, (K).subset_refl _⟩⟩
+    change (Turing.SetTheory.Membership.Subset (K).mem x y ∧ Turing.SetTheory.Membership.Subset (K).mem y x) ↔ x = y
+    exact ⟨fun h => (K).operations.extensional x y fun z => ⟨h.1 z,h.2 z⟩,
+      fun h => by cases h; exact ⟨Turing.SetTheory.Membership.Subset.refl (E := (K).mem) _, Turing.SetTheory.Membership.Subset.refl (E := (K).mem) _⟩⟩
   · apply ClassRelation.ext
     intro x y
     change ((select L inhabited (v 0)).holds x y ∧ (v 0).holds x y) ↔ _

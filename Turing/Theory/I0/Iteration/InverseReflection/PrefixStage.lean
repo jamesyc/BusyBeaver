@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCritical
 public import Turing.Theory.I0.Iteration.InverseReflection.Choice
 public import Turing.Theory.I0.Iteration.InverseReflection.ForcedRule
@@ -8,16 +9,29 @@ public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructibleStage stages_subset stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
-open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Forcing Turing.SetTheory.Forcing.RankForcing Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -90,9 +104,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects [Countabl
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let C := carrierPoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let C := basePoint X
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     Turing.SetTheory.Choice.PointedDC P →
     ∀ (s γ β : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       γ ∈ cumulativeLevel β → (ω : P) ∈ β → β ∈ K →
@@ -102,9 +116,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects [Countabl
   classical
   letI := class_zf X
   let P := ConstructiblePoint X
-  let C := carrierPoint X
-  let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let C := basePoint X
+  let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   dsimp only
   intro dc s γ β sC orbit seq len γβ ωβ βκ force
   let J := w.classMap
@@ -122,10 +136,10 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects [Countabl
     intro i hi
     change (SetTheory.succ i.val).val ∈ H.val
     rw [TransitiveClass.succ_val]
-    exact closed ((class_ordinal_iff i.val).mp i.ordinal).toOrdinal hi
+    exact closed ((TransitiveClass.ordinal_iff i.val).mp i.ordinal).toOrdinal hi
   have nat : (ω : P) ⊆ R := by
     intro i hi
-    have old : i.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show i.val ∈ (ω : P).val from hi)
+    have old : i.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show i.val ∈ (ω : P).val from hi)
     change i.val ∈ R.val
     rw [rVal,w.lowerLevel]
     exact w.naturals_below_height i.val old
@@ -158,7 +172,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects [Countabl
   have aθ' : a ∈ θ := by
     change a.val ∈ θ.val
     rw [TransitiveClass.succ_val]
-    exact θLimit ((class_ordinal_iff a₀).mp aOrd).toOrdinal aθ
+    exact θLimit ((TransitiveClass.ordinal_iff a₀).mp aOrd).toOrdinal aθ
   have nonzero : a ≠ ∅ := by
     intro eq
     have member : a₀ ∈ a := mem_succ_self a₀
@@ -170,11 +184,11 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects [Countabl
   have testA : StageTest forcedStageTest C γ a :=
     forced_stage_upward (aOrd.toOrdinal.lt_succ.le) first.2.1
   have extent (t : P) (tH : t ∈ H) : t ⊆ J t := by
-    have tOrd := (class_ordinal_iff t).mp (orbit.heightOrdinal.of_mem tH)
+    have tOrd := (TransitiveClass.ordinal_iff t).mp (orbit.heightOrdinal.of_mem tH)
     have jOrd : IsOrdinal (J t) := (SetTheoryMap.relation w.classMap_elementary IsOrdinal.defined ![t]).mp
       (orbit.heightOrdinal.of_mem tH)
-    exact (class_subset_iff t (J t)).mpr
-      (w.ordinal_le_image tOrd.toOrdinal ((class_ordinal_iff _).mp jOrd).toOrdinal (w.classMap_at t))
+    exact (TransitiveClass.subset_iff t (J t)).mpr
+      (w.ordinal_le_image tOrd.toOrdinal ((TransitiveClass.ordinal_iff _).mp jOrd).toOrdinal (w.classMap_at t))
   let par := peakNames R C H K s
   obtain ⟨M,str,inh,e,zf,levels,p,g,countable,elementary,record,guard,full⟩ :=
     w.full_reserve_extension closed peakActionTest dc θ a par least aθ' nonzero fixed (fun hh pp kk rr computes => by
@@ -267,9 +281,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.forced_rule_reflects_small [Co
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let C := carrierPoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let C := basePoint X
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     Turing.SetTheory.Choice.PointedDC P →
     ∀ (s x β : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       x ∈ cumulativeLevel β → (ω : P) ∈ β → β ∈ H → forcedRuleDef.Evalb ![C,x] →
@@ -306,10 +320,10 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.prefix_carrier_choice_from_ref
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let C := carrierPoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
-    let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+    let C := basePoint X
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
+    let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
     Turing.SetTheory.Choice.PointedDC P →
     ∀ (s : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
     ∀ (γ : Ordinal P), γ < h → ∀ Q o one : P, Q ∈ cumulativeLevel h.val → o ∈ cumulativeLevel h.val →
@@ -323,9 +337,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.prefix_carrier_choice_from_ref
       OrdinalChoice.HistoryChoiceOn (j γ.val) (℘ (cumulativeLevel (j h.val))) := by
   letI := class_zf X
   let P := ConstructiblePoint X
-  let C := carrierPoint X
-  let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+  let C := basePoint X
+  let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   dsimp only
   intro dc s sC orbit seq len γ γh Q o one qIn oIn supply laws G short
   letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
@@ -337,7 +351,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.prefix_carrier_choice_from_ref
     intro a ha
     change (SetTheory.succ a.val).val ∈ H.val
     rw [TransitiveClass.succ_val]
-    exact closed ((class_ordinal_iff a.val).mp a.ordinal).toOrdinal ha
+    exact closed ((TransitiveClass.ordinal_iff a.val).mp a.ordinal).toOrdinal ha
   have rankFacts := w.source_orbit_levels
   have cPower : C = ℘ (cumulativeLevel h.val) := rankFacts.2.symm.trans (Turing.SetTheory.Rank.level_succ h)
   have qW := (Turing.SetTheory.Rank.level_transitive h).transitive _ qIn

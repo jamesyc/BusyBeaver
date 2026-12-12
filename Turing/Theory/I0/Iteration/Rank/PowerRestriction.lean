@@ -1,20 +1,26 @@
 module
 public import Turing.SetTheory.Classes.TransitiveClassRanks
 public import Turing.SetTheory.Classes.Coded.TupleSemantics
-public import Turing.SetTheory.Classes.Coded.Replacement
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage same_stage stages_subset stages_transitive)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible domainMem relativeConstructibleStage)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -61,7 +67,7 @@ theorem Witness.ordinal_le_image {height κ lower X U graph : V} (w : Witness he
     intro a previous b bOrdinal atB x hx
     let i := (IsOrdinal.of_mem hx).toOrdinal
     obtain ⟨j, _, jOrdinal, mapped, _, _, _⟩ := (stage_graphs X U).mp w.stages i i.ordinal
-    have mappedIn : j ∈ b := (w.map_mem_iff (class_ordinal X i) (class_ordinal X a) mapped atB).mp hx
+    have mappedIn : j ∈ b := (w.map_mem_iff (Turing.SetTheory.Classes.ordinal_in_class X i) (Turing.SetTheory.Classes.ordinal_in_class X a) mapped atB).mp hx
     have earlier : i ≤ jOrdinal.toOrdinal := previous i hx j jOrdinal mapped
     exact lt_of_le_of_lt earlier (show jOrdinal.toOrdinal < bOrdinal.toOrdinal from mappedIn)
   exact leImage α β β.ordinal edge
@@ -83,9 +89,9 @@ The target stage contains all members of the source stage because
 the stage-index image is at least its preimage. -/
 theorem Witness.fixes_class_power {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
     letI := class_zf X
-    MapAt X U (℘ (carrierPoint X)).val (℘ (carrierPoint X)).val := by
+    MapAt X U (℘ (basePoint X)).val (℘ (basePoint X)).val := by
   letI := class_zf X
-  let Xpoint := carrierPoint X
+  let Xpoint := basePoint X
   let P := ℘ Xpoint
   obtain ⟨α, inP, inX⟩ := same_stage P.property Xpoint.property
   obtain ⟨b, g, bOrdinal, ordinalMap, _, restriction, preserves⟩ := (stage_graphs X U).mp w.stages α α.ordinal
@@ -98,13 +104,13 @@ theorem Witness.fixes_class_power {height κ lower X U graph : V} (w : Witness h
   have before : powerFormula.eval (domainMem D) args := by
     apply (power_eval (stages_transitive X α) args).mpr
     intro z
-    exact (TransitiveClass.mem_class_power Xpoint z.val).trans
+    exact (TransitiveClass.power_mem_iff Xpoint z.val).trans
       (and_iff_left (show RelativeConstructible X z.val from ⟨α, α.ordinal, z.property⟩))
   have after := (power_eval (stages_transitive X β) (f ∘ args)).mp ((elementary powerFormula args).mp before)
   have reads (z : Point T) : z.val ∈ (f (args 0)).val ↔ z.val ∈ P.val := by
     have inClass : RelativeConstructible X z.val := ⟨b, bOrdinal, z.property⟩
     exact ((after z).trans (Iff.of_eq (congrArg (fun set : V => z.val ⊆ set) fixed))).trans
-      ((TransitiveClass.mem_class_power Xpoint z.val).trans (and_iff_left inClass)).symm
+      ((TransitiveClass.power_mem_iff Xpoint z.val).trans (and_iff_left inClass)).symm
   have included : D ⊆ T := stages_subset X (w.ordinal_le_image α β ordinalMap)
   have image : (f (args 0)).val = P.val := by
     apply mem_ext_iff.mpr
@@ -118,21 +124,21 @@ theorem Witness.fixes_class_power {height κ lower X U graph : V} (w : Witness h
 and its graph moves the original critical point. -/
 theorem Witness.restricts_class_power {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
     letI := class_zf X
-    ∃ h, h ⊆ (℘ (carrierPoint X)).val ×ˢ (℘ (carrierPoint X)).val ∧
-      CodedElementary (℘ (carrierPoint X)).val h ∧
-      (∀ x ∈ (℘ (carrierPoint X)).val, ∀ y, At E h x y ↔ MapAt X U x y) ∧
+    ∃ h, h ⊆ (℘ (basePoint X)).val ×ˢ (℘ (basePoint X)).val ∧
+      CodedElementary (℘ (basePoint X)).val h ∧
+      (∀ x ∈ (℘ (basePoint X)).val, ∀ y, At E h x y ↔ MapAt X U x y) ∧
       ∃ x ∈ X, ¬At E h x x := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let P := ℘ C
   have carrierTransitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
-  have transitive : IsTransitive P.val := TransitiveClass.class_power_transitive C carrierTransitive
+  have transitive : IsTransitive P.val := TransitiveClass.power_transitive C carrierTransitive
   obtain ⟨h, bounds, coded, restriction⟩ := w.restricts_fixed_transitive P.property transitive w.fixes_class_power
   have xIn : κ ∈ X := by
     rw [w.carrier]
     exact (Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ))
       _ (w.lowerLevel ▸ w.moves_lower.1)
-  have xPower : κ ∈ P.val := (TransitiveClass.mem_class_power C κ).mpr
+  have xPower : κ ∈ P.val := (TransitiveClass.power_mem_iff C κ).mpr
     ⟨carrierTransitive.transitive κ xIn, class_mem C.property xIn⟩
   exact ⟨h, bounds, coded, restriction, κ, xIn, fun edge => w.movesCritical ((restriction κ xPower κ).mp edge)⟩
 

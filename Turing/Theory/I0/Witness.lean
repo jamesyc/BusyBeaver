@@ -6,9 +6,12 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 /-! The ultrapower witness in any Foundation model of ZF. -/
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 
-open Turing.SetTheory.Classes (preservesSatisfactionDef)
+
+open Turing.SetTheory.Coding.FormulaWords (preservesSatisfactionDef)
 
 open Turing.SetTheory.Classes Turing.SetTheory.Rank
 

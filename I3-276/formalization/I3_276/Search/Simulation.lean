@@ -137,14 +137,15 @@ private theorem sourceFrame_iff {s : State} {c : Configuration} :
 
 /-- Compose the folded-to-raw simulation with the checked raw-to-tape one. -/
 theorem source_simulation (sound : DecoderCorrect) :
-    RunSimulation (sourceStep sourceCode) machine SourceFrame := by
+    Turing.Machine.Simulation.SegmentSimulation (sourceStep sourceCode)
+      (Turing.Machine.Packed.step machine) SourceFrame := by
   have sim := foldedSimulation.comp (Decoder.simulation sound)
   constructor
   · intro s c represented stopped
-    simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
+    exact
       sim.halt (sourceFrame_iff.mp represented) stopped
   · intro s t c represented moved
     obtain ⟨n, d, pos, ran, related⟩ := sim.advance (sourceFrame_iff.mp represented) moved
-    exact ⟨n, d, pos, (run_eq_advance _ _ _).trans ran, sourceFrame_iff.mpr related⟩
+    exact ⟨n, d, pos, ran, sourceFrame_iff.mpr related⟩
 
 end I3_276.Search

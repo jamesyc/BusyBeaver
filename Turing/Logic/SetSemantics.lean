@@ -7,7 +7,7 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.Membership
 
-universe u
+universe u v
 
 theorem eval_congr_bound {V : Type u} {E : V → V → Prop} (p : Formula) {n : Nat}
     (hp : Bound p n) {s t : Nat → V} (h : ∀ i, i < n → s i = t i) :
@@ -37,7 +37,7 @@ theorem eval_congr_bound {V : Type u} {E : V → V → Prop} (p : Formula) {n : 
     | zero => rfl
     | succ i => exact h i (by omega)
 
-theorem eval_allPrefix {Point : Type} {E : Point → Point → Prop}
+theorem eval_allPrefix {Point : Type u} {E : Point → Point → Prop}
     {p : Formula} (h : ∀ s, eval E p s) (n : Nat) (s : Nat → Point) :
     eval E (allPrefix n p) s := by
   induction n generalizing s with
@@ -128,6 +128,17 @@ theorem holds_anyOf (ps : List UncheckedSetFormula) :
   induction ps with
   | nil => simp [anyOf, holds_falsity]
   | cons p ps ih => simp [anyOf, holds_either, ih]
+
+/-- A finite disjunction indexed by any carrier universe. -/
+theorem holds_anyOf_map {A : Type v} (xs : List A) (f : A → UncheckedSetFormula) :
+    holds E (anyOf (xs.map f)) d env default ↔ ∃ a ∈ xs, holds E (f a) d env default := by
+  rw [holds_anyOf]
+  constructor
+  · rintro ⟨p, member, truth⟩
+    obtain ⟨a, indexMember, rfl⟩ := List.mem_map.mp member
+    exact ⟨a, indexMember, truth⟩
+  · rintro ⟨a, member, truth⟩
+    exact ⟨f a, List.mem_map.mpr ⟨a, member, rfl⟩, truth⟩
 
 theorem holds_eachIn (domain : Nat) (body : Nat → UncheckedSetFormula) (hd : domain < d) :
     holds E (eachIn domain body) d env default ↔

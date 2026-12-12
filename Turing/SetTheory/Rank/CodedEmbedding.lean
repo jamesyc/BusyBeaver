@@ -1,7 +1,8 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.SetTheory.Coding.CodedRestrictions
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.SetTheory.Choice.CodedClosedChoice
 public import Turing.SetTheory.Rank.SuccessorClosure
 public import Turing.SetTheory.Classes.Coded.SetOperations
@@ -9,7 +10,7 @@ public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.Basic.Model
 public import Turing.SetTheory.Coding.ElementarySets
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
-public import Turing.SetTheory.Coding.Relativize
+public import Turing.FirstOrder.MembershipElementarity
 public import Turing.SetTheory.Rank.CodedFiniteTraces
 public import Turing.SetTheory.Rank.CodedElementarity
 public import Turing.SetTheory.Rank.CodedFiniteFixes
@@ -23,13 +24,17 @@ public import Mathlib.Order.Defs.PartialOrder
 
 @[expose] public section
 
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Rank (SuccClosed succ_or_closed)
 
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetAssignments
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -82,7 +87,7 @@ private theorem complement_at_limit (γ : Ordinal V) (closed : SuccClosed γ)
     · have present : w ∈ cumulativeLevel (γ : V) \ {x} := mem_sdiff_iff.mpr
         ⟨hw, fun h => same (mem_singleton_iff.mp h)⟩
       exact cumulativeLevel_mono (le_trans (le_max_right α β) (le_of_lt high.lt_succ)) _ (atB w present)
-  have marker := level_in_level γ (β := (high.succ : V)) (closed high below)
+  have marker := Turing.SetTheory.Rank.level_in_level γ (β := (high.succ : V)) (closed high below)
   exact mem_irrefl _ (covers _ marker)
 
 private theorem filled_of_elementary (γ : Ordinal V) {j : V}

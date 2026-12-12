@@ -3,13 +3,17 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterRow
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualInduction
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure FFL.FirstOrder.SetTheory.Replacement
+open Turing.SetTheory.Graphs FFL.FirstOrder.SetTheory.Replacement
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks graph : V} {κ b height : Ordinal V}
 variable (h : History cuts widths ranks height.val) (nonzero : (∅ : V) ∉ cuts)

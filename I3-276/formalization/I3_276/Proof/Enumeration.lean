@@ -3,7 +3,8 @@ public import I3_276.Proof.Selector
 public import I3_276.Proof.TokenTrial
 public import Turing.Calculus.GuardedEquations.Search.TrialInput
 public import Turing.Search.Scheduler
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 
 open Turing.Machine.Simulation (Terminates)
 @[expose] public section
@@ -56,7 +57,7 @@ private theorem choice_exists (b : Branch) : ∃ c : Choice, c.branch = b := by
 theorem choose_prefix (c : Choice) (dict tail : Nat) (ok : Allowed c.branch dict) :
     choose dict (prefixCode c tail) = (c,tail) := by
   cases c <;> simp [prefixCode,Choice.prefixPath,Choice.route,RouteStep.digit,choose,
-    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,
+    selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,
     Turing.Encoding.Pairing.Cantor.unpair_pair,Choice.branch,Allowed] at ok ⊢ <;>
     simp [ok,List.filterMap,RouteStep.digit]
 
@@ -69,7 +70,7 @@ private theorem choose_allowed (dict codes : Nat) : Allowed (choose dict codes).
   obtain ⟨c,t⟩ := p
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : afterA dict = 0 <;>
-    simp [choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
+    simp [choose,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
 
 private theorem remainder_le (n : Nat) : (unpair n).2 ≤ n := by
   simpa only [Turing.Encoding.Pairing.Cantor.pair_unpair] using
@@ -78,7 +79,7 @@ private theorem remainder_le (n : Nat) : (unpair n).2 ≤ n := by
 private theorem choose_tail (dict codes : Nat) : (choose dict codes).2 ≤ codes := by
   have picked :
       referenceTree.run unpair (fun value index => decide (value = index))
-        (fun () => afterA dict) selectorDepth codes = some (choose dict codes) :=
+        (fun () => afterA dict) selectorDepth codes = .ok (choose dict codes) :=
     referenceTree_run _ _ _ _
   exact Turing.Compiler.Source.SelectorTree.run_tail_le unpair _ _ remainder_le
     (choice := (choose dict codes).1) (tail := (choose dict codes).2) picked

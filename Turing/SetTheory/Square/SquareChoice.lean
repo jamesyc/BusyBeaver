@@ -6,13 +6,15 @@ public import Turing.Logic.SetScope
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Manifest
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 
 theorem internal_extensional (S : SquareRepresentation M Point) (hM : M.Models preceding) :
     Internal.Extensional (S.rel (M.constant .E)) := by

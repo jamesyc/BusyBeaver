@@ -26,20 +26,20 @@ theorem ones_push (n x : Nat) : ones n (2*x+1) = 2 * ones n x + 1 := by
 /-- A local move transfers one mark from the front to the rear, across
 a fixed string represented by the function `back`. -/
 def Slides (machine : Machine format) (q : Nat) (d : Bool) (back : Nat → Nat) (ticks : Nat) : Prop :=
-  ∀ rear front, run machine ticks (facing q d (back rear) (2*front+1)) =
+  ∀ rear front, Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (facing q d (back rear) (2*front+1)) ticks =
     some (facing q d (back (2*rear+1)) front)
 
 theorem slide_many {machine : Machine format} {q ticks : Nat} {d : Bool} {back : Nat → Nat}
     (localMove : Slides machine q d back ticks) (n x y : Nat) :
-    run machine (n*ticks) (facing q d (back x) (ones n y)) =
+    Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (facing q d (back x) (ones n y)) (n*ticks) =
       some (facing q d (back (ones n x)) y) := by
   induction n generalizing x with
-  | zero => simp [ones, run]
+  | zero => simp [ones]
   | succ n ih =>
-    rw [Nat.succ_mul, Nat.add_comm]
+    rw [Nat.succ_mul, Nat.add_comm (n * ticks) ticks]
     simp only [ones]
     rw [← ones_push n x]
-    exact join_run (localMove x (ones n y)) (ih (2*x+1))
+    exact Turing.PartialRun.advance_join (localMove x (ones n y)) (ih (2*x+1))
 
 theorem straight_slide {machine : Machine format} {q : Nat} {d : Bool}
     (lt : q < machine.workingStates)
@@ -47,7 +47,7 @@ theorem straight_slide {machine : Machine format} {q : Nat} {d : Bool}
     Slides machine q d id 1 := by
   have lt' : ¬machine.workingStates ≤ q := Nat.not_le_of_lt lt
   intro rear front
-  cases d <;> simp only [run, facing, step, lt', ↓reduceIte, id_eq,
+  cases d <;> simp only [Turing.PartialRun.advance, facing, step, lt', ↓reduceIte, id_eq,
     Bool.false_eq_true, Bool.toNat_false, Bool.toNat_true] at *
   all_goals simp [row, Nat.add_mod, Nat.add_div, Nat.mul_mod] <;> omega
 

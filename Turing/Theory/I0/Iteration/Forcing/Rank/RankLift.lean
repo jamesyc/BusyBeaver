@@ -4,15 +4,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTruth
 
 @[expose] public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 
 /-- The rank segment has finite-successor room above each of its

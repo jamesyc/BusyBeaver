@@ -4,7 +4,7 @@ public import Turing.Logic.Membership.Renaming
 @[expose] public section
 namespace Turing.Logic.Membership.Theory
 
-def add (T : Theory) (p : Formula) : Theory := fun q => q = p ∨ T q
+open Turing.Logic.AxiomSet (adjoin)
 
 variable {T U : Theory} {p q r : Formula}
 
@@ -53,35 +53,35 @@ theorem Derives.neg_elim (h : T.Derives (Neg (Neg p))) : T.Derives p := by
   apply ND.ii
   exact ND.exp (ND.ie (ND.wk (fun _ => List.mem_cons_of_mem _) proof) (ND.ctx (List.mem_cons_self)))
 
-theorem discharge (h : (T.add p).Derives q) : T.Derives (.imp p q) := by
+theorem discharge (h : Derives (adjoin T p) q) : T.Derives (.imp p q) := by
   classical
   obtain ⟨Γ,support,h⟩ := h
   let Δ := Γ.filter (fun a => decide (T a))
   have raw : ∀ a ∈ Δ, T a := by simp [Δ]
   refine ⟨Δ,raw,ND.ii (ND.wk (fun a ha => ?_) h)⟩
-  rcases support a ha with eq | base
-  · exact List.mem_cons.mpr (Or.inl eq)
+  rcases support a ha with base | eq
   · exact List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨ha,decide_eq_true base⟩)
+  · exact List.mem_cons.mpr (Or.inl eq)
 
-theorem consistent_add_iff_not_derives_neg : (T.add p).Consistent ↔ ¬T.Derives (Neg p) := by
+theorem consistent_adjoin_iff_not_derives_neg : Consistent (adjoin T p) ↔ ¬T.Derives (Neg p) := by
   constructor
   · intro extended denied
-    exact extended ((denied.mono (fun _ => Or.inr)).app (.of_axiom (Or.inl rfl)))
+    exact extended ((denied.mono (fun _ => Or.inl)).app (.of_axiom (Or.inr rfl)))
   · intro notDenied refutes
     exact notDenied (discharge refutes)
 
 theorem either_extension (h : T.Consistent) (p : Formula) :
-    (T.add p).Consistent ∨ (T.add (Neg p)).Consistent := by
+    Consistent (adjoin T p) ∨ Consistent (adjoin T (Neg p)) := by
   classical
-  by_cases first : (T.add p).Consistent
+  by_cases first : Consistent (adjoin T p)
   · exact Or.inl first
-  · refine Or.inr (consistent_add_iff_not_derives_neg.mpr fun notNot => ?_)
-    have denied := Classical.byContradiction (fun notDenied => first (consistent_add_iff_not_derives_neg.mpr notDenied))
+  · refine Or.inr (consistent_adjoin_iff_not_derives_neg.mpr fun notNot => ?_)
+    have denied := Classical.byContradiction (fun notDenied => first (consistent_adjoin_iff_not_derives_neg.mpr notDenied))
     exact h (denied.app notNot.neg_elim)
 
-theorem add_bounded {a : Formula} {n : Nat} (h : ∀ p, T p → Bound p n) (ha : Bound a n) :
-    ∀ p, (T.add a) p → Bound p n  :=
-  fun p hp => hp.elim (fun eq => eq.symm ▸ ha) (h p)
+theorem adjoin_bounded {a : Formula} {n : Nat} (h : ∀ p, T p → Bound p n) (ha : Bound a n) :
+    ∀ p, (adjoin T a) p → Bound p n  :=
+  fun p hp => hp.elim (h p) (fun eq => eq.symm ▸ ha)
 
 theorem fresh_to_head {a : Formula} {n : Nat} (h : Bound a (n+1)) :
     rename (fun i => if i = n then 0 else i + 1) (subst n a) = a := by
@@ -97,7 +97,7 @@ theorem fresh_to_head {a : Formula} {n : Nat} (h : Bound a (n+1)) :
 that theory derives its existential closure. -/
 theorem witness_consistent {a : Formula} {n : Nat} (h : T.Consistent)
     (bounded : ∀ p, T p → Bound p n) (ha : Bound a (n+1)) (some : T.Derives (.ex a)) :
-    (T.add (subst n a)).Consistent := by
+    Consistent (adjoin T (subst n a)) := by
   rintro ⟨Γ,valid,refutes⟩
   classical
   let f : Nat → Nat := fun i => if i = n then 0 else i + 1
@@ -108,8 +108,7 @@ theorem witness_consistent {a : Formula} {n : Nat} (h : T.Consistent)
   have related : ContextSub (Γ.map (rename f)) (a :: shiftContext C) := by
     intro q hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-    rcases valid p hp with rfl | original
-    · exact List.mem_cons.mpr (Or.inl (fresh_to_head ha))
+    rcases valid p hp with original | rfl
     · have compatible : rename f p = shift p := by
         apply rename_agree p (bounded p original)
         intro i hi
@@ -117,6 +116,7 @@ theorem witness_consistent {a : Formula} {n : Nat} (h : T.Consistent)
       rw [compatible]
       exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨p,List.mem_append_right _
         (List.mem_filter.mpr ⟨hp,decide_eq_true original⟩),rfl⟩)
+    · exact List.mem_cons.mpr (Or.inl (fresh_to_head ha))
   have after := ND.wk related (refutes.rename f)
   have finish : ND (.seq C .bot) :=
     ND.exE (ND.wk (fun _ hp => List.mem_append_left _ hp) someProof) after

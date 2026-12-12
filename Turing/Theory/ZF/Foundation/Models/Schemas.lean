@@ -1,6 +1,7 @@
 module
 public import Turing.Logic.Membership.Foundation.Semantics.FromSource
-public import Turing.Theory.ZF.Source.Models
+public import Turing.Theory.ZF.Source.Axioms
+public import Turing.Logic.Membership.TheorySemantics
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 
 open Turing.SetTheory.Axioms

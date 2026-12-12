@@ -3,14 +3,22 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Hull
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stage_in_class stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint RelativeStage includeStage class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage domainMem RelativeConstructible)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def conjoinAxioms (n : Nat) : List SetTheorySentence → Formula n
@@ -35,7 +43,7 @@ theorem finite_pointed_hull {X A : V} (height : Ordinal V) (closed : Turing.SetT
     (subset : A ⊆ X) (known : RelativeConstructible X A) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     let a : Point := ⟨A,known⟩
     ∀ (θ : Point), CarrierTheta C θ → ∀ (φ : Formula 2), φ.eval (· ∈ ·) ![C,a] →
       ∀ F : Finset {σ : SetTheorySentence // σ ∈ (𝗭𝗙 : SetTheory)}, ∃ (T : Point) (hc : C ∈ T) (ha : a ∈ T),
@@ -46,7 +54,7 @@ theorem finite_pointed_hull {X A : V} (height : Ordinal V) (closed : Turing.SetT
   classical
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let a : Point := ⟨A,known⟩
   dsimp only
   intro θ least φ truth F
@@ -58,18 +66,20 @@ theorem finite_pointed_hull {X A : V} (height : Ordinal V) (closed : Turing.SetT
     intro σ hσ
     obtain ⟨i,_,rfl⟩ := List.mem_map.mp hσ
     exact Theory.models Point 𝗭𝗙 i.property
-  obtain ⟨b,params⟩ := containing_parameters (![C,a] : Fin 2 → Point)
-  obtain ⟨δ,bδ,win⟩ := reflecting_stage X b formula
+  obtain ⟨b,params⟩ := Turing.SetTheory.Classes.containing_parameters (![C,a] : Fin 2 → Point)
+  obtain ⟨δ,bδ,win⟩ := Turing.SetTheory.Classes.reflecting_stage X b
+    (Turing.FirstOrder.MembershipFragment.toFormula formula)
   let raw := relativeConstructibleStage X δ.val
   have cS : X ∈ raw := stages_subset X (le_of_lt bδ) X (params 0)
   have aS : A ∈ raw := stages_subset X (le_of_lt bδ) A (params 1)
-  let args : Fin 2 → Stage X δ := ![⟨X,cS⟩,⟨A,aS⟩]
+  let args : Fin 2 → RelativeStage X δ := ![⟨X,cS⟩,⟨A,aS⟩]
   have names : includeStage X δ ∘ args = ![C,a] := by funext i; fin_cases i <;> rfl
-  have reflects := stage_eval_iff X δ formula win args
+  have reflects := win args
+  simp only [Turing.FirstOrder.MembershipFragment.toFormula_eval] at reflects
   rw [names] at reflects
   have atRaw := reflects.mpr good
   let S : Point := ⟨raw,stage_in_class X δ⟩
-  let eqv : Stage X δ ≃ Domain (fun x y : Point => x ∈ y) S :=
+  let eqv : RelativeStage X δ ≃ Domain (fun x y : Point => x ∈ y) S :=
     { toFun := fun z => ⟨⟨z.val,class_mem S.property z.property⟩,z.property⟩
       invFun := fun z => ⟨z.val.val,z.property⟩
       left_inv := fun _ => rfl

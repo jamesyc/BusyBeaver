@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierRepresentatives
 public import Turing.Theory.I0.Iteration.Rank.StageRestriction
 public import Turing.SetTheory.Rank.CodedEmbedding
@@ -7,13 +8,21 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
 

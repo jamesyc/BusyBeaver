@@ -4,14 +4,22 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerRepresentatives
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Z.Z
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Classes.Coded.Satisfaction
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 public import Turing.SetTheory.Rank.CodedLevels
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

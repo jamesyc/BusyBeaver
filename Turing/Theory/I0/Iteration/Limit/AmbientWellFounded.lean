@@ -5,12 +5,20 @@ public import Turing.Theory.I0.Iteration.Limit.BadLevelTransport
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
+
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -28,14 +36,14 @@ private theorem Witness.no_bad_at_time {n : V} (hn : n ∈ (ω : V)) (point : Co
     ¬ BadAt X history (⟨n,point.val⟩ₖ : V) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun k hk => (each k hk).1
   let H (a s : Point) := definableHull (insert s (insert C C)) (relativeConstructibleStage C a)
   let seed (k : V) (hk : k ∈ (ω : V)) : Point := ⟨_,((states k hk).2.choose_spec).proper⟩
   have cover (z : Point) : ∃ a s : Point, FixedOrdinalHull X history a s ∧ z ∈ H a s := by
     obtain ⟨δ,s,fa,seq,finite,ords,fs,member⟩ := w.fixed_ordinal_hulls_cover closed clock pairs onto states z
-    let a : Point := ⟨δ,class_ordinal X δ⟩
-    exact ⟨a,s,⟨(class_ordinal_iff a).mpr δ.ordinal,⟨seq,finite,ords⟩,fa.2,fs⟩,member⟩
+    let a : Point := ⟨δ,Turing.SetTheory.Classes.ordinal_in_class X δ⟩
+    exact ⟨a,s,⟨(TransitiveClass.ordinal_iff a).mpr δ.ordinal,⟨seq,finite,ords⟩,fa.2,fs⟩,member⟩
   intro bad
   obtain ⟨α,x,xLevel,xBad,least⟩ := least_bad_point (x := point) bad
   obtain ⟨m,hm,nm,f,y,atStart,below,yKnown,yBad,points,advances⟩ :=

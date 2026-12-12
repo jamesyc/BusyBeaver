@@ -5,13 +5,21 @@ public import Turing.Theory.I0.Iteration.Limit.TailCollapseRankMap
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -35,20 +43,20 @@ theorem Witness.first_limit_rank_extension {height κ W X U graph history square
     (start : znth history 0 = (⟨U,graph⟩ₖ : V)) (carrier : LimitValueAt X history 0 X Y)
     (ident : ∀ x, AmbientCollapsed X history x ↔ RelativeConstructible Y x) :
     letI := class_zf Y
-    ∃ k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val,
-      (∀ x ∈ (℘ (carrierPoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ DiagonalAt X history x y) ∧
+    ∃ k ∈ (℘ (basePoint Y)).val ^ (℘ (basePoint Y)).val,
+      (∀ x ∈ (℘ (basePoint Y)).val, ∀ y, At (fun a b : V => a ∈ b) k x y ↔ DiagonalAt X history x y) ∧
       ((∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a) →
         letI := class_zf (extensionBase Y k)
         (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence) := by
   letI := class_zf X
   letI := class_zf Y
-  let C := carrierPoint X
-  let D := carrierPoint Y
+  let C := basePoint X
+  let D := basePoint Y
   have classes : AmbientCollapsed X history = RelativeConstructible Y := funext fun x => propext (ident x)
   let maps (P : V → Prop) :=
     (∃ f : ConstructiblePoint X → Subtype P,
       (∀ a x, LimitValueAt X history 0 a.val x ↔ x = (f a).val) ∧
-      ∀ {k : Nat} (φ : Formula k) (v : Fin k → ConstructiblePoint X), φ.eval (domainMemClass X) v ↔
+      ∀ {k : Nat} (φ : Formula k) (v : Fin k → ConstructiblePoint X), φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) v ↔
         φ.eval (fun a b : Subtype P => a.val ∈ b.val) (f ∘ v)) ∧
     ∃ j : Subtype P → Subtype P, Elementary (fun a b : Subtype P => a.val ∈ b.val) j ∧
       ∀ x y, DiagonalAt X history x.val y ↔ y = (j x).val
@@ -70,19 +78,19 @@ theorem Witness.first_limit_rank_extension {height κ W X U graph history square
       _ ↔ φ.Evalb ![C]).symm.trans (step.trans (by
         simpa only [Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using target))
   let γ := w.heightOrdinal.toOrdinal
-  let idx : ConstructiblePoint X := ⟨γ,class_ordinal X γ⟩
-  let β := ((class_ordinal_iff idx).mpr γ.ordinal).toOrdinal
-  have top : β.succ.val = (⟨γ.succ,class_ordinal X γ.succ⟩ : ConstructiblePoint X) :=
+  let idx : ConstructiblePoint X := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class X γ⟩
+  let β := ((TransitiveClass.ordinal_iff idx).mpr γ.ordinal).toOrdinal
+  have top : β.succ.val = (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class X γ.succ⟩ : ConstructiblePoint X) :=
     Subtype.ext (TransitiveClass.succ_val idx)
   have rank : C = cumulativeLevel β.succ.val := by
     rw [top]
     exact Subtype.ext (w.carrier.trans (TransitiveClass.cumulativeLevel_val γ.succ
-      (Eq.mp (congrArg (RelativeConstructible X) w.carrier) C.property) (class_ordinal X) γ.succ le_rfl).symm)
+      (Eq.mp (congrArg (RelativeConstructible X) w.carrier) C.property) (Turing.SetTheory.Classes.ordinal_in_class X) γ.succ le_rfl).symm)
   obtain ⟨δ,equal⟩ := (successorRank_iff D).mp ((one successorRank).mp ((successorRank_iff C).mpr ⟨β,rank⟩))
-  let θ := ((class_ordinal_iff δ.val).mp δ.ordinal).toOrdinal
-  have θtop : δ.succ.val = (⟨θ.succ,class_ordinal Y θ.succ⟩ : ConstructiblePoint Y) :=
+  let θ := ((TransitiveClass.ordinal_iff δ.val).mp δ.ordinal).toOrdinal
+  have θtop : δ.succ.val = (⟨θ.succ,Turing.SetTheory.Classes.ordinal_in_class Y θ.succ⟩ : ConstructiblePoint Y) :=
     Subtype.ext (TransitiveClass.succ_val δ.val)
-  have bound : (cumulativeLevel (⟨θ.succ,class_ordinal Y θ.succ⟩ : ConstructiblePoint Y)).val = Y :=
+  have bound : (cumulativeLevel (⟨θ.succ,Turing.SetTheory.Classes.ordinal_in_class Y θ.succ⟩ : ConstructiblePoint Y)).val = Y :=
     θtop ▸ congrArg Subtype.val equal.symm
   have defined : ℒₛₑₜ-relation[V] (DiagonalAt X history) := by
     let _ := (diagonalAt_defines (V := V)).to_definable
@@ -92,7 +100,7 @@ theorem Witness.first_limit_rank_extension {height κ W X U graph history square
     ⟨0,zero_mem_ω,a.val,b.val,(legs a _).mpr rfl,by simpa only [start,kpair.π₁_kpair] using ab,(legs b _).mpr rfl⟩
   have fixes : j D = D := Subtype.ext ((reads D _).mp (image ▸ edge C C w.fixesCarrier)).symm
   apply rank_extension_of_class_map J θ bound defined reads fixes
-  let c : ConstructiblePoint X := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let c : ConstructiblePoint X := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   have inside : κ ∈ X := by
     rw [w.carrier]
     exact Turing.SetTheory.Rank.cumulativeLevel_mono (le_of_lt γ.lt_succ) κ (w.lowerLevel ▸ w.moves_lower.1)

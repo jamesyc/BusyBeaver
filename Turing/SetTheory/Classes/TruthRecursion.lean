@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Classes.DefinableTruth
 
 open Turing.Logic.Membership
@@ -10,9 +11,9 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SquareContext
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
-structure TruthInput (V : Type) where
+structure TruthInput (V : Type v) where
   space : V
   rows : V
   arity : V
@@ -111,21 +112,21 @@ theorem truthUpdate_unique (key i previous a b : V)
   obtain ⟨e, he, right⟩ := hb
   have same := N.truthKey_unique hd he
   subst e
-  exact N.ext a b fun x => (left x).trans (right x).symm
+  exact N.operations.extensional a b fun x => (left x).trans (right x).symm
 
-noncomputable def truthRecursor (data : TruthInput V) {count : V} (ho : N.Ordinal count) :
+noncomputable def truthRecursor (data : TruthInput V) {count : V} (ho : Turing.SetTheory.Membership.Ordinal N.mem count) :
     SetRecursion N :=
   ⟨count, count, N.truthKey data, fun _ => N.mem, Definable.membership_relation,
     ho.ordered, N.TruthUpdate, N.truthUpdate_formula, N.truthUpdate_exists data, N.truthUpdate_unique _⟩
 
-theorem familyTruth_value {data : TruthInput V} {count family i : V} {ho : N.Ordinal count}
+theorem familyTruth_value {data : TruthInput V} {count family i : V} {ho : Turing.SetTheory.Membership.Ordinal N.mem count}
     (computation : (N.truthRecursor data ho).Solution count family) (hi : N.mem i count) :
     ∃ previous,
-      N.Restricts family i previous ∧
+      Turing.SetTheory.Membership.Restricts N.mem family i previous ∧
         ∀ env, N.FamilyTruth family i env ↔ N.mem env data.space ∧
           N.TruthLayer data.rows data.arity data.stage i previous env := by
   obtain ⟨cut, past, value, cutSpec, uses, atValue, computes⟩ := computation.agrees i hi
-  have cutEq : cut = i := N.ext cut i fun z =>
+  have cutEq : cut = i := N.operations.extensional cut i fun z =>
     (cutSpec z).trans ⟨And.right, fun hz => ⟨ho.transitive i hi z hz, hz⟩⟩
   subst cut
   obtain ⟨params, reads, result⟩ := computes
@@ -139,10 +140,10 @@ theorem familyTruth_value {data : TruthInput V} {count family i : V} {ho : N.Ord
     exact same ▸ member
   · exact fun h => ⟨value, atValue, h⟩
 
-theorem familyTruth_restrict {f i past a x : V} (h : N.Restricts f i past) (ha : N.mem a i) :
+theorem familyTruth_restrict {f i past a x : V} (h : Turing.SetTheory.Membership.Restricts N.mem f i past) (ha : N.mem a i) :
     N.FamilyTruth past a x ↔ N.FamilyTruth f a x := by
   apply exists_congr
   intro value
-  exact and_congr ((N.restricts_value h).trans ⟨And.right, fun hv => ⟨ha,hv⟩⟩) Iff.rfl
+  exact and_congr ((Turing.SetTheory.Membership.Restricts.value h).trans ⟨And.right, fun hv => ⟨ha,hv⟩⟩) Iff.rfl
 
 end Turing.SquareRepresentation.SquareContext

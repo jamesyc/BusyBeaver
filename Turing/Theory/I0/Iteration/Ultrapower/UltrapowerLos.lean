@@ -1,6 +1,6 @@
 module
-public import Turing.SetTheory.Classes.Coded.Witnesses
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.SetTheory.Classes.RelativeConstructibleReflection
+public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Choice.OrdinalSelector
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 public import Foundation.FirstOrder.SetTheory.BST.BST
@@ -9,13 +9,12 @@ public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.ZF.Basic
 public import Foundation.FirstOrder.Tarski.Basic
-public import Turing.FirstOrder.MembershipFragment
 public import Turing.Store
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Coding.SetAssignments
-public import Turing.SetTheory.Classes.Coded.Collection
+public import Turing.SetTheory.Classes.RelativeConstructibleClosure
 public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 public import Init.Core
 public import Init.Data.Fin.Basic
 public import Init.Data.Fin.Lemmas
@@ -23,13 +22,21 @@ public import Mathlib.Order.Defs.LinearOrder
 
 public section
 
+open Turing.SetTheory.Classes (class_mem relativeConstructibleStage stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint RelativeStage includeStage class_set_stage)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X : V}
@@ -64,7 +71,7 @@ private theorem ranges_in_stage {n : Nat} (v : Fin n → Representative X) :
   | zero => exact ⟨⊥, fun i => Fin.elim0 i⟩
   | succ n ih =>
     obtain ⟨a, tail⟩ := ih (fun i => v i.succ)
-    obtain ⟨b, head⟩ := members_in_stage (X := X) (A := range (v 0).graph.val) fun y hy => by
+    obtain ⟨b, head⟩ := class_set_stage (X := X) (A := range (v 0).graph.val) fun y hy => by
       obtain ⟨t, edge⟩ := mem_range_iff.mp hy
       exact graph_value_in_class (v 0).graph ((at_iff_mem_kpair _ t y).mpr edge)
     refine ⟨max a b, fun i => ?_⟩
@@ -77,11 +84,13 @@ constructible stage contains witnesses at every point that has one. -/
 theorem pointwise_witness_stage {n : Nat} (φ : Formula (n + 1)) (v : Fin n → Representative X) :
     ∃ β : Ordinal V, ∀ t : Point, t.val ∈ X →
       (∃ a : Point, φ.eval C (Fin.cases a (fun i => (v i).value t))) →
-      ∃ a : Stage X β, φ.eval C (Fin.cases (includeStage X β a) (fun i => (v i).value t)) := by
+      ∃ a : RelativeStage X β, φ.eval C (Fin.cases (includeStage X β a) (fun i => (v i).value t)) := by
   obtain ⟨α, bound⟩ := ranges_in_stage v
-  obtain ⟨β, _, witnesses⟩ := exists_witness_stage X α φ
+  obtain ⟨β, _, witnesses⟩ := Turing.SetTheory.Classes.exists_witness_stage X α
+    (Turing.FirstOrder.MembershipFragment.toFormula φ)
+  simp only [Turing.FirstOrder.MembershipFragment.toFormula_eval] at witnesses
   refine ⟨β, fun t inside possible => ?_⟩
-  let params (i : Fin n) : Stage X α := by
+  let params (i : Fin n) : RelativeStage X α := by
     let f := v i
     have entry := (f.value_at t (f.value t) inside).mp rfl
     have inRange : (f.value t).val ∈ range f.graph.val :=
@@ -93,16 +102,16 @@ theorem pointwise_witness_stage {n : Nat} (φ : Formula (n + 1)) (v : Fin n → 
 
 theorem pointwise_definable {n : Nat} (φ : Formula n) (v : Fin n → Representative X) :
     ℒₛₑₜ-predicate fun t : Point => φ.eval C (fun i => (v i).value t) := by
-  have base : Defined (fun env : Fin n → Point => φ.eval C env) (MembershipFormula.toFormula φ) :=
-    .mk (MembershipFormula.toFormula_eval φ)
+  have base : Defined (fun env : Fin n → Point => φ.eval C env) (Turing.FirstOrder.MembershipFragment.toFormula φ) :=
+    .mk (Turing.FirstOrder.MembershipFragment.toFormula_eval φ)
   let values (i : Fin n) (g : Fin 1 → Point) := (v i).value (g 0)
   have parts (i : Fin n) : (ℒₛₑₜ).DefinableFunction (values i) := (v i).value_defined
   exact Definable.substitution (f := values) base.to_definable parts
 
 theorem pointwise_witness_definable {n : Nat} (φ : Formula (n + 1)) (v : Fin n → Representative X) :
     ℒₛₑₜ-relation fun t y : Point => φ.eval C (Fin.cases y (fun i => (v i).value t)) := by
-  have base : Defined (fun env : Fin (n + 1) → Point => φ.eval C env) (MembershipFormula.toFormula φ) :=
-    .mk (MembershipFormula.toFormula_eval φ)
+  have base : Defined (fun env : Fin (n + 1) → Point => φ.eval C env) (Turing.FirstOrder.MembershipFragment.toFormula φ) :=
+    .mk (Turing.FirstOrder.MembershipFragment.toFormula_eval φ)
   let values (i : Fin (n + 1)) (g : Fin 2 → Point) : Point :=
     (Fin.cases (motive := fun _ => Point) (g 1) (fun j => (v j).value (g 0))) i
   have parts (i : Fin (n + 1)) : (ℒₛₑₜ).DefinableFunction (values i) := by
@@ -195,11 +204,11 @@ theorem los_constants {U : V} (filter : UltrafilterOn X U) (witnesses : Existent
 sentences once the constructible witness selection is available. -/
 theorem ultrapower_sentence_iff {U : V} (filter : UltrafilterOn X U) (witnesses : ExistentialWitnesses (X := X) U)
     (σ : SetTheorySentence) : (Ultrapower U filter)↓[ℒₛₑₜ] ⊧ σ ↔ Point↓[ℒₛₑₜ] ⊧ σ := by
-  have transfer := los_constants filter witnesses (MembershipFormula.lower σ id Empty.elim) (![] : Fin 0 → Point)
+  have transfer := los_constants filter witnesses (Turing.FirstOrder.MembershipFragment.lower σ id Empty.elim) (![] : Fin 0 → Point)
   have empty : (fun i : Fin 0 => ofRepresentative filter (Representative.constant ((![] : Fin 0 → Point) i))) = ![] :=
     Subsingleton.elim _ _
   rw [empty] at transfer
-  exact (MembershipFormula.closed_eval σ).symm.trans (transfer.trans (MembershipFormula.closed_eval σ))
+  exact (Turing.FirstOrder.MembershipFragment.closed_eval σ).symm.trans (transfer.trans (Turing.FirstOrder.MembershipFragment.closed_eval σ))
 
 theorem ultrapower_models_zf {U : V} (filter : UltrafilterOn X U)
     (witnesses : ExistentialWitnesses (X := X) U) : (Ultrapower U filter)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=

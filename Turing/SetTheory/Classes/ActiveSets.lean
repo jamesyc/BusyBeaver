@@ -10,12 +10,12 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 theorem recovered_zfc (p : Formula) (h : Turing.Theory.ZF.Axiom p ∨ p = choiceAxiom) (env : Nat → V) :
     eval N.mem p env := by
   have basic (h : SquareRepresentation.BaseAxiom p) :=
-    N.square.base_axioms N.projections N.laws N.names N.pairs p h env
+    N.square.base_axioms N.projections N.laws N.names N.operations.pairs p h env
   rcases h with axiom_ | choice
   · rcases axiom_ with fixed | separation | replacement
     · rcases fixed with h | h | h | h | h | h | h | h | h | h | h
@@ -35,19 +35,19 @@ theorem active_empty : N.square.activePoint N.empty := by
   exact active_subset N.laws hw (fun x hx => (N.empty_mem x hx).elim)
 
 theorem active_pair {a b : V} (ha : N.square.activePoint a) (hb : N.square.activePoint b) :
-    N.square.activePoint (N.pair a b) := by
+    N.square.activePoint (N.operations.pairs.pair a b) := by
   obtain ⟨p, hp, pair⟩ := N.active_closure.pairs ha hb
-  have same := Internal.pair_unique N.ext pair (N.mem_pair a b)
+  have same := Internal.pair_unique N.operations.extensional pair (N.operations.pairs.mem_pair a b)
   exact same ▸ hp
 
 theorem active_singleton {a : V} (h : N.square.activePoint a) : N.square.activePoint (N.singleton a) :=
   N.active_pair h h
 
-theorem active_union {a : V} (ha : N.square.activePoint a) : N.square.activePoint (N.union a) := by
+theorem active_union {a : V} (ha : N.square.activePoint a) : N.square.activePoint (N.operations.unionSet.union a) := by
   obtain ⟨_, v, ranked, activeV, aIn⟩ := N.active_rank ha
   apply active_subset N.laws activeV
   intro z hz
-  obtain ⟨u, uIn, member⟩ := (N.mem_union _ _).mp hz
+  obtain ⟨u, uIn, member⟩ := (N.operations.unionSet.mem_union _ _).mp hz
   have tv := N.rank_transitive ranked
   exact tv u (tv a aIn u uIn) z member
 
@@ -79,7 +79,7 @@ theorem active_graph_coordinates {f a b : V} (h : Turing.SetTheory.Arithmetic.At
   exact N.orderedPair_coordinates pair (active_transitive N.laws active hp)
 
 theorem absolute_transitive (a : N.Active) :
-    (∀ x, N.localMem x a → ∀ y, N.localMem y x → N.localMem y a) ↔ N.Transitive a.val := by
+    (∀ x, N.localMem x a → ∀ y, N.localMem y x → N.localMem y a) ↔ Turing.SetTheory.Membership.Transitive N.mem a.val := by
   constructor
   · intro h x hx y hy
     let p : N.Active := ⟨x, active_transitive N.laws a.property hx⟩
@@ -90,7 +90,7 @@ theorem absolute_transitive (a : N.Active) :
 theorem absolute_ordinal (a : N.Active) :
     ((∀ x, N.localMem x a → ∀ y, N.localMem y x → N.localMem y a) ∧
       ∀ x, N.localMem x a → ∀ y, N.localMem y x → ∀ z, N.localMem z y → N.localMem z x) ↔
-        N.Ordinal a.val := by
+        Turing.SetTheory.Membership.Ordinal N.mem a.val := by
   constructor
   · rintro ⟨h, xTrans⟩
     apply N.ordinal_of_transitives ((N.absolute_transitive a).mp h)

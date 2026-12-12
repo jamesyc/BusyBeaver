@@ -68,7 +68,7 @@ theorem translateFormula_scope (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ n)
     | lt => exact ⟨arithmeticAtom_scope true terms hb hf,trivial⟩
   | and p q ip iq | or p q ip iq => exact ⟨ip hw hb hf,iq hw hb hf⟩
   | all p ih | exs p ih =>
-    have atZero : (Argument.variable (V := V) 0).bound (d+1) := Nat.zero_lt_succ _
+    have atZero : (Argument.variable (Name := V) 0).bound (d+1) := Nat.zero_lt_succ _
     have inside := Argument.bound_shift hw
     refine ⟨⟨atZero,inside⟩,ih inside (fun i => ?_) (fun j => Argument.bound_shift (hf j))⟩
     exact Fin.cases atZero (fun j => Argument.bound_shift (hb j)) i
@@ -79,18 +79,18 @@ variable {L : GuardedArithmeticModel E G base} {inhabited : Nonempty V} (D : Ome
 theorem arithmeticAtom_eval (less : Bool) (terms : Fin 2 → FFL.FirstOrder.Semiterm ℒₒᵣ ξ n)
     (bound : Fin n → Argument V) (free : ξ → Argument V) (env : Nat → V)
     (values : Fin n → D.Points) (params : ξ → D.Points)
-    (bv : ∀ i, (bound i).value env = (values i).val)
-    (fv : ∀ i, (free i).value env = (params i).val) :
-    eval E G (arithmeticAtom less terms bound free) env ↔
+    (bv : ∀ i, (bound i).value id env = (values i).val)
+    (fv : ∀ i, (free i).value id env = (params i).val) :
+    eval E G id (arithmeticAtom less terms bound free) env ↔
     if less then (terms 0).val values params < (terms 1).val values params
     else (terms 0).val values params = (terms 1).val values params := by
   have hleft (x : V) := translateTerm_eval D (terms 0) (Argument.up ∘ bound) (Argument.up ∘ free)
     (.variable 0) (pushValue env x) values params
-    (fun i => (Argument.value_shift _ _ _).trans (bv i)) (fun i => (Argument.value_shift _ _ _).trans (fv i))
+    (fun i => (Argument.value_shift id _ _ _).trans (bv i)) (fun i => (Argument.value_shift id _ _ _).trans (fv i))
   have hright (x y : V) := translateTerm_eval D (terms 1) (Argument.up ∘ Argument.up ∘ bound)
     (Argument.up ∘ Argument.up ∘ free) (.variable 0) (pushValue (pushValue env x) y) values params
-    (fun i => (Argument.value_shift _ _ _).trans ((Argument.value_shift _ _ _).trans (bv i)))
-    (fun i => (Argument.value_shift _ _ _).trans ((Argument.value_shift _ _ _).trans (fv i)))
+    (fun i => (Argument.value_shift id _ _ _).trans ((Argument.value_shift id _ _ _).trans (bv i)))
+    (fun i => (Argument.value_shift id _ _ _).trans ((Argument.value_shift id _ _ _).trans (fv i)))
   cases less
   · simp only [arithmeticAtom,Bool.false_eq_true,eval,hleft,hright,Argument.value,pushValue,
       exists_eq_left]
@@ -101,9 +101,9 @@ theorem arithmeticAtom_eval (less : Bool) (terms : Fin 2 → FFL.FirstOrder.Semi
 
 theorem translateFormula_eval (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ n) (region : Argument V)
     (bound : Fin n → Argument V) (free : ξ → Argument V) (env : Nat → V)
-    (values : Fin n → D.Points) (params : ξ → D.Points) (hw : region.value env = D.omega)
-    (bv : ∀ i, (bound i).value env = (values i).val) (fv : ∀ i, (free i).value env = (params i).val) :
-    eval E G (translateFormula p region bound free) env ↔ p.Eval values params := by
+    (values : Fin n → D.Points) (params : ξ → D.Points) (hw : region.value id env = D.omega)
+    (bv : ∀ i, (bound i).value id env = (values i).val) (fv : ∀ i, (free i).value id env = (params i).val) :
+    eval E G id (translateFormula p region bound free) env ↔ p.Eval values params := by
   induction p generalizing region free env with
   | verum => change (False → False) ↔ True; simp
   | falsum => exact Iff.rfl
@@ -119,7 +119,7 @@ theorem translateFormula_eval (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ n) (r
   | or p q ip iq => exact or_congr (ip _ _ _ _ values hw bv fv) (iq _ _ _ _ values hw bv fv)
   | all p ih | exs p ih =>
     have changeEnv (x : D.Points) (i : Fin _) :
-        (boundUnderBinder bound i).value (pushValue env x.val) =
+        (boundUnderBinder bound i).value id (pushValue env x.val) =
         (Matrix.vecCons x values i).val := by
       refine Fin.cases ?_ (fun j => ?_) i
       · rfl
@@ -127,19 +127,19 @@ theorem translateFormula_eval (p : FFL.FirstOrder.Semiformula ℒₒᵣ ξ n) (r
           using bv j
     have same (x : D.Points) :=
       ih region.up (boundUnderBinder bound) (Argument.up ∘ free)
-        (pushValue env x.val) (Matrix.vecCons x values) ((Argument.value_shift _ _ _).trans hw)
-        (changeEnv x) (fun i => (Argument.value_shift _ _ _).trans (fv i))
+        (pushValue env x.val) (Matrix.vecCons x values) ((Argument.value_shift id _ _ _).trans hw)
+        (changeEnv x) (fun i => (Argument.value_shift id _ _ _).trans (fv i))
     first
     | case all =>
-        change (∀ x, E x (region.up.value (pushValue env x)) →
-          eval E G (translateFormula p region.up (boundUnderBinder bound)
+        change (∀ x, E x (region.up.value id (pushValue env x)) →
+          eval E G id (translateFormula p region.up (boundUnderBinder bound)
             (Argument.up ∘ free)) (pushValue env x)) ↔
           (∀ x : D.Points, p.Eval (Matrix.vecCons x values) params)
         simp only [Argument.up,Argument.value_shift,hw]
         exact ⟨fun h x => (same x).mp (h x.val x.property),fun h x hx => (same ⟨x,hx⟩).mpr (h ⟨x,hx⟩)⟩
     | case exs =>
-        change (∃ x, E x (region.up.value (pushValue env x)) ∧
-          eval E G (translateFormula p region.up (boundUnderBinder bound)
+        change (∃ x, E x (region.up.value id (pushValue env x)) ∧
+          eval E G id (translateFormula p region.up (boundUnderBinder bound)
             (Argument.up ∘ free)) (pushValue env x)) ↔
           (∃ x : D.Points, p.Eval (Matrix.vecCons x values) params)
         simp only [Argument.up,Argument.value_shift,hw]

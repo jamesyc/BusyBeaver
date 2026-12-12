@@ -8,7 +8,11 @@ public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 /-! Transport carrier-bounded selection through an ordinal cover. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (boundedCollection_of_zf)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage)
 
 namespace Turing.Theory.I0
 
@@ -20,7 +24,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 variable {X U : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "W" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 
 /-- The least available ordinal in a bounded definable search is
 selected by a constructible graph. -/

@@ -4,9 +4,9 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerCollapse
 public import Foundation.FirstOrder.SetTheory.ZF.Basic
 public import Foundation.Vorspiel.ExistsUnique
 public import Turing.FirstOrder.MembershipFragment
+public import Turing.SetTheory.Coding.OrdinalFormula
 public import Turing.Store
 public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
-public import Turing.SetTheory.Coding.MembershipFormula
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLogic
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLos
 public import Init.Data.Fin.Basic
@@ -17,15 +17,25 @@ public import Mathlib.Logic.Equiv.Defs
 
 public section
 
+open Turing.SetTheory.Coding.SetElementarity (ordinalFormula ordinal_formula_eval)
+
+open Turing.SetTheory.Classes (base_in_class class_mem relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair at_defines)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructible_defines)
+
 open Turing.Theory.I0 (constructibleFunctionDef ultrapowerEmbeddingDef ultrapowerValueDef)
 open Turing.SetTheory.RelativeHierarchy
 
@@ -197,8 +207,8 @@ theorem collapse_models_zf [Nonempty (CollapsePoint X U)]
   obtain ⟨j, _, elementary⟩ := transitive_elementary filter witnesses hasValue
   apply models_theory_iff.mpr
   intro σ member
-  apply (MembershipFormula.closed_eval σ).mp
-  have quoted := (MembershipFormula.closed_eval σ).mpr (Theory.models (ConstructiblePoint X) 𝗭𝗙 member)
+  apply (Turing.FirstOrder.MembershipFragment.closed_eval σ).mp
+  have quoted := (Turing.FirstOrder.MembershipFragment.closed_eval σ).mpr (Theory.models (ConstructiblePoint X) 𝗭𝗙 member)
   have empty : j ∘ (![] : Fin 0 → ConstructiblePoint X) = ![] := Subsingleton.elim _ _
   rw [← empty]
   exact (elementary _ _).mp quoted
@@ -210,7 +220,7 @@ theorem elementary_class_contains_ordinals {T : V → Prop} [TransitiveClass T] 
     (graph : ∀ x y, R x.val y ↔ y = (j x).val)
     (elementary : ∀ {n : Nat} (φ : Formula n) (v : Fin n → ConstructiblePoint X),
       φ.eval (· ∈ ·) v ↔ φ.eval (· ∈ ·) (j ∘ v)) (α : Ordinal V) : T α.val := by
-  let source (β : Ordinal V) : ConstructiblePoint X := ⟨β, class_ordinal X β⟩
+  let source (β : Ordinal V) : ConstructiblePoint X := ⟨β, Turing.SetTheory.Classes.ordinal_in_class X β⟩
   have ordered (β : Ordinal V) : IsOrdinal (j (source β)).val := by
     have before := (ordinal_formula_eval (fun _ ha _ hb => class_mem ha hb) (source β)).mpr β.ordinal
     have after : ordinalFormula.eval (· ∈ ·) ![j (source β)] := by

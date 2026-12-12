@@ -3,12 +3,17 @@ public import Turing.Theory.I0.Iteration.Hulls.CanonicalStageInputs
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.MembershipFormula (toFormula toFormula_eval)
+open Turing.FirstOrder.MembershipFragment (toFormula toFormula_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -75,12 +80,12 @@ unique witness through its least ordinal address. -/
 theorem Witness.least_chart_witness_exists {height κ W X U graph : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     {k : Nat} (φ : Formula (k + 1)) (params : Fin k → ConstructiblePoint X)
-    (available : ∃ y : ConstructiblePoint X, φ.eval (domainMemClass X) (Fin.cases y params)) :
+    (available : ∃ y : ConstructiblePoint X, φ.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y params)) :
     letI := class_zf X
-    ∃ c ∈ carrierPoint X, ∃! y, LeastChartWitness (carrierPoint X) c φ params y := by
+    ∃ c ∈ basePoint X, ∃! y, LeastChartWitness (basePoint X) c φ params y := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨y, holds⟩ := available
   obtain ⟨a, i, aOrd, iOrd, c, hc, read, _⟩ := w.constructible_elements_defined_by_ordinals closed y
   let P (a : Point) := ∃ i, ChartCandidate C φ params a i

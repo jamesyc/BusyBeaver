@@ -1,19 +1,29 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
+public import Turing.SetTheory.Coding.OrdinalFormula
 public import Turing.Theory.I0.Iteration.Rank.RankWitnessSelection
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain Encodes)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem ordinalFormula ordinal_formula_eval)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RelativeSetOperations
-open Turing.SetTheory.MembershipFormula (rename rename_eval)
+open Turing.FirstOrder.MembershipFragment (rename rename_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

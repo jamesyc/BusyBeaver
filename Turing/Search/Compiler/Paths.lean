@@ -9,14 +9,14 @@ open Turing.Encoding.Bits
 
 namespace Turing.Compiler
 
-variable {Reg : Type}
-
-open Turing.Machine.Packed
+variable {Reg : Type u}
 
 open Turing.Compiler.ControlWords (incrementReversed stripThrough)
-open Turing.Engine (zeros)
 
 def trimPC (path : List Bool) : List Bool := (path.reverse.dropWhile (!·)).reverse
+
+theorem trimPC_idem (path : List Bool) : trimPC (trimPC path) = trimPC path :=
+  List.rdropWhile_idempotent (!·) path
 
 theorem trimPC_append_zero (path : List Bool) : trimPC (path ++ [false]) = trimPC path := by
   simp [trimPC, List.reverse_append]
@@ -31,7 +31,7 @@ theorem trimPC_padding (p : List Bool) : ∃ n, p = trimPC p ++ zeros n := by
   have split := congrArg List.reverse
     (List.takeWhile_append_dropWhile (p := (!·)) (l := p.reverse))
   change (leading ++ p.reverse.dropWhile (!·)).reverse = p.reverse.reverse at split
-  rw [List.reverse_append, List.reverse_reverse, zerosOnly, Engine.reverse_zeros] at split
+  rw [List.reverse_append, List.reverse_reverse, zerosOnly, reverse_zeros] at split
   exact split.symm
 
 /-- A path may stop at a sequence node, or exactly at an instruction. -/
@@ -191,21 +191,21 @@ theorem destination_right_loop (p : List Bool) :
   simp only [destination,List.reverse_append,List.reverse_singleton,List.singleton_append,
     stripMany,stripThrough,↓reduceIte,List.reverse_reverse]
 
-structure PathState (V Reg : Type) where
+structure PathState (V : Type v) (Reg : Type u) where
   pc : List Bool
   registers : (Store V Reg)
 
-def atPath {V : Type} (p : List Bool) (s : (Store V Reg)) : (PathState V Reg) := ⟨trimPC p, s⟩
+def atPath {V : Type v} (p : List Bool) (s : (Store V Reg)) : (PathState V Reg) := ⟨trimPC p, s⟩
 
 variable [DecidableEq Reg]
 
-def step {V : Type} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
+def step {V : Type v} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
     (root : (Program Reg)) (s : (PathState V Reg)) : Option ((PathState V Reg)) :=
   let (op, path) := walk root s.pc
   let (flow, registers) := op.effect s.registers
   if flow = .halt then none else some (atPath (destination path flow) registers)
 
-theorem step_at_op {V : Type} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
+theorem step_at_op {V : Type v} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
     {root : (Program Reg)} {p : List Bool} {op : (Op Reg)}
     (located : locate root p = some (.op op)) (s : (Store V Reg)) :
     step root (atPath p s) =
@@ -214,5 +214,12 @@ theorem step_at_op {V : Type} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [Decidable
   have leaf := walk_located located []
   simp only [List.append_nil, walk] at leaf
   simp only [step, atPath, walk_trim, leaf]
+
+theorem trimPC_zeros (path : List Bool) (n : Nat) : trimPC (path ++ zeros n) = trimPC path := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [show zeros (n+1) = zeros n ++ [false] from List.replicate_succ' ..,
+      ← List.append_assoc,trimPC_append_zero,ih]
 
 end Turing.Compiler

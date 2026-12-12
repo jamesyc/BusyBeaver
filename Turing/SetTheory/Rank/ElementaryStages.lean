@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace Definable
 
@@ -44,16 +44,16 @@ namespace NamedModel
 variable (N : NamedModel M V)
 
 theorem functionInto_mono {f d a b : V} (h : Internal.FunctionInto N.mem f d a)
-    (sub : N.Subset a b) : Internal.FunctionInto N.mem f d b :=
+    (sub : Turing.SetTheory.Membership.Subset N.mem a b) : Internal.FunctionInto N.mem f d b :=
   ⟨h.1, fun x hx y hy => sub y (h.2 x hx y hy)⟩
 
 theorem elementary_refl (w stage : V) : Internal.ElementaryIncluded N.mem w stage stage :=
-  ⟨N.subset_refl _, fun _ _ _ _ _ _ _ _ => Iff.rfl⟩
+  ⟨Turing.SetTheory.Membership.Subset.refl (E := N.mem) _, fun _ _ _ _ _ _ _ _ => Iff.rfl⟩
 
 theorem elementary_trans {w a b c : V} (h : Internal.ElementaryIncluded N.mem w a b)
     (k : Internal.ElementaryIncluded N.mem w b c) :
     Internal.ElementaryIncluded N.mem w a c :=
-  ⟨N.subset_trans h.1 k.1, fun p q r code i hi env typed =>
+  ⟨Turing.SetTheory.Membership.Subset.trans h.1 k.1, fun p q r code i hi env typed =>
     (h.2 p q r code i hi env typed).trans
       (k.2 p q r code i hi env (N.functionInto_mono typed h.1))⟩
 

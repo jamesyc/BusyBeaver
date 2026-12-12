@@ -7,9 +7,10 @@ open Turing
 
 namespace Turing.Compiler
 
-variable {Reg : Type} [DecidableEq Reg]
+variable {V : Type v} {Reg : Type u} [DecidableEq Reg]
+variable [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V]
 
-theorem Executes.deterministic {p : (Program Reg)} {s t u : (Store Nat Reg)} {out flow : Flow}
+theorem Executes.deterministic {p : (Program Reg)} {s t u : (Store V Reg)} {out flow : Flow}
     (h : Executes p s out t) (k : Executes p s flow u) : out = flow ∧ t = u := by
   induction h generalizing flow u with
   | instruction op s =>
@@ -54,7 +55,7 @@ theorem Executes.deterministic {p : (Program Reg)} {s t u : (Store Nat Reg)} {ou
 
 namespace Source
 
-variable {s t after : (Store Nat Reg)} {r : Reg} {body : (Program Reg)} {out : Flow}
+variable {s t after : (Store V Reg)} {r : Reg} {body : (Program Reg)} {out : Flow}
 
 theorem dec_zero (h : s r = 0) : Executes (dec r) s (.escape 0) s := by
   simpa only [dec, Op.effect, h, ↓reduceIte] using Executes.instruction (.decNZ r) s
@@ -62,16 +63,16 @@ theorem dec_zero (h : s r = 0) : Executes (dec r) s (.escape 0) s := by
 theorem dec_pos (h : s r ≠ 0) : Executes (dec r) s .normal (s.set r (s r - 1)) := by
   simpa only [dec, Op.effect, h, ↓reduceIte] using Executes.instruction (.decNZ r) s
 
-theorem run_inc (r : Reg) (s : (Store Nat Reg)) : Executes (inc r) s .normal (s.set r (s r + 1)) :=
+theorem run_inc (r : Reg) (s : (Store V Reg)) : Executes (inc r) s .normal (s.set r (s r + 1)) :=
   .instruction _ _
 
-theorem run_break (n : Nat) (s : (Store Nat Reg)) :
+theorem run_break (n : Nat) (s : (Store V Reg)) :
     Executes (break_ (n + 1)) s (.escape n) s := .instruction _ _
 
-theorem run_continue (n : Nat) (s : (Store Nat Reg)) :
+theorem run_continue (n : Nat) (s : (Store V Reg)) :
     Executes (continue_ n) s (.repeatAt n) s := .instruction _ _
 
-theorem run_halt (s : (Store Nat Reg)) : Executes halt s .halt s := .instruction _ _
+theorem run_halt (s : (Store V Reg)) : Executes halt s .halt s := .instruction _ _
 
 theorem then_normal {p q : (Program Reg)} (h : Executes p s .normal t) (k : Executes q t .normal after) :
     Executes (.seq p q) s .normal after := .rightExit h k rfl
@@ -109,24 +110,11 @@ theorem whileDecrementing_pos (h : s r ≠ 0)
     Executes (whileDecrementing r body) s out after :=
   .reenter (dec_pos h) (.rightExit first (run_continue 1 _) rfl) rest
 
-theorem run_clear (r : Reg) (s : (Store Nat Reg)) : Executes (clear r) s .normal (s.set r 0) := by
-  generalize h : s r = n
-  induction n generalizing s with
-  | zero =>
-    change Executes (.seq (dec r) (continue_ 0)) s .normal (s.set r 0)
-    rw [← h, Store.set_same]
-    exact .leftExit (dec_zero h) rfl
-  | succ n ih =>
-    change Executes (.seq (dec r) (continue_ 0)) s .normal (s.set r 0)
-    have next := ih (s.set r (s r - 1)) (by simp [h])
-    rw [Store.set_set] at next
-    exact .reenter (dec_pos (by omega)) (run_continue 0 _) next
-
 /-- A list of normal command steps, before choosing the compiler's
 binary association of the instructions. -/
-inductive LineRuns : List (Program Reg) → (Store Nat Reg) → (Store Nat Reg) → Prop where
-  | nil {start : (Store Nat Reg)} : LineRuns [] start start
-  | cons {p : (Program Reg)} {ps : List (Program Reg)} {start middle finish : (Store Nat Reg)} :
+inductive LineRuns {V : Type v} [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] : List (Program Reg) → (Store V Reg) → (Store V Reg) → Prop where
+  | nil {start : (Store V Reg)} : LineRuns [] start start
+  | cons {p : (Program Reg)} {ps : List (Program Reg)} {start middle finish : (Store V Reg)} :
     Executes p start .normal middle → LineRuns ps middle finish → LineRuns (p :: ps) start finish
 
 theorem LineRuns.block {ps : List (Program Reg)} (runs : LineRuns ps s t) :
@@ -147,8 +135,8 @@ theorem LineRuns.append {xs ys : List (Program Reg)} (h : LineRuns xs s t) (k : 
 end Source
 namespace Source
 
-theorem LineRuns.finish {ps : List (Program Reg)} {s t : (Store Nat Reg)} (before : LineRuns ps s t)
-    {p : (Program Reg)} {out : Flow} {finish : (Store Nat Reg)} (after : Executes p t out finish)
+theorem LineRuns.finish {ps : List (Program Reg)} {s t : (Store V Reg)} (before : LineRuns ps s t)
+    {p : (Program Reg)} {out : Flow} {finish : (Store V Reg)} (after : Executes p t out finish)
     (proper : out.fromRight = some out) : Executes (Source.block (ps ++ [p])) s out finish := by
   induction before with
   | nil => exact after
@@ -162,9 +150,23 @@ theorem LineRuns.finish {ps : List (Program Reg)} {s t : (Store Nat Reg)} (befor
       rw [shape] at tail
       exact .rightExit h tail proper
 
-omit [DecidableEq Reg] in
-theorem store_ext {V : Type} (s t : (Store V Reg)) (pointwise : ∀ r, s r = t r) : s = t :=
-  funext pointwise
+end Source
+
+namespace Source
+
+theorem run_clear (r : Reg) (s : (Store Nat Reg)) : Executes (clear r) s .normal (s.set r 0) := by
+  generalize h : s r = n
+  induction n generalizing s with
+  | zero =>
+    change Executes (.seq (dec r) (continue_ 0)) s .normal (s.set r 0)
+    have same : s.set r 0 = s := by simpa only [h] using Store.set_same s r
+    rw [same]
+    exact .leftExit (dec_zero h) rfl
+  | succ n ih =>
+    change Executes (.seq (dec r) (continue_ 0)) s .normal (s.set r 0)
+    have next := ih (s.set r (s r - 1)) (by simp [h])
+    rw [Store.set_set] at next
+    exact .reenter (dec_pos (by omega)) (run_continue 0 _) next
 
 end Source
 

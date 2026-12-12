@@ -10,7 +10,7 @@ whenever arithmetic is interpreted in the model's own von Neumann naturals. -/
 @[expose] public section
 
 namespace ZF171.Logic.OmegaPresentation
-open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
 open ZF171.Internal ZF171.Verification
 open Turing.SetTheory.Arithmetic Turing.Theory.ZF
 
@@ -34,9 +34,9 @@ private theorem interpreted_val (f : A → A) (a : A) :
     I.interpreted f (I.val a) = I.val (f a) := by rw [interpreted,index_val]
 
 private theorem coordinate {f : A → A} (hf : DefinableFun1 A f) (k : A) :
-    Turing.Theory.ZF.ModelGraphs.DefinableOn E (I.val k) (I.interpreted f) := by
+    Turing.SetTheory.Membership.DefinableOn E (I.val k) (I.interpreted f) := by
   refine ⟨_,I.lift_definable hf,?_,?_⟩
-  · rintro x y z ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
+  · rintro x _ y z ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
     rw [I.injective (ha.trans hb.symm)]
   · intro x hx
     obtain ⟨i,rfl,_⟩ := (I.members _ _).mp hx

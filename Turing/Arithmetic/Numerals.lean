@@ -1,6 +1,7 @@
 module
 public import Turing.Arithmetic.Clock
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 @[expose] public section
 

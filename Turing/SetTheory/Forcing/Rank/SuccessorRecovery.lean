@@ -3,6 +3,8 @@ public import Turing.SetTheory.Forcing.Rank.SuccessorTail
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory

@@ -5,11 +5,13 @@ public import Turing.SetTheory.Square.Context
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u
+
 open Turing Turing.Calculus.RelationEquations
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type} {E G : V → V → Prop}
+variable {V : Type u} {E G : V → V → Prop}
 
 /-- Relations are identified extensionally. Their first-order definitions
 are evidence of membership in the carrier, with no syntactic labels
@@ -57,7 +59,7 @@ theorem formula_scope (r : ClassRelation E G) : Bound r.formula 2 :=
   (Classical.choose_spec r.definable).1
 
 theorem formula_eval (r : ClassRelation E G) (env : Nat → V) :
-    eval E G r.formula env ↔ r.holds (env 0) (env 1) :=
+    eval E G id r.formula env ↔ r.holds (env 0) (env 1) :=
   (Classical.choose_spec r.definable).2 env
 
 noncomputable def reference (r : ClassRelation E G) (a b : Argument V) : Formula V :=
@@ -70,8 +72,8 @@ theorem reference_bound (r : ClassRelation E G) {a b : Argument V} {n : Nat}
     split <;> assumption
 
 theorem reference_eval (r : ClassRelation E G) (a b : Argument V) (env : Nat → V) :
-    eval E G (r.reference a b) env ↔ r.holds (a.value env) (b.value env) :=
-  (eval_substitute E G r.formula (formulaArguments a b) env).trans (r.formula_eval _)
+    eval E G id (r.reference a b) env ↔ r.holds (a.value id env) (b.value id env) :=
+  (eval_substitute E G id r.formula (formulaArguments a b) env).trans (r.formula_eval _)
 
 def algebra (E G : V → V → Prop) : Algebra (ClassRelation E G) where
   constant
@@ -119,7 +121,7 @@ theorem compile_scope (p : RelationFormula (ClassRelation E G)) {n : Nat} (h : p
 
 open Turing.SquareRepresentation in
 theorem compile_eval (p : RelationFormula (ClassRelation E G)) (env : Nat → V) :
-    eval E G (compile p) env ↔ RelationFormula.eval (square E G) p env := by
+    eval E G id (compile p) env ↔ RelationFormula.eval (square E G) p env := by
   induction p generalizing env with
   | bot | eq => rfl
   | atom r i j => exact r.reference_eval (.variable i) (.variable j) env
@@ -146,7 +148,7 @@ theorem binary_class (p : RelationFormula (ClassRelation E G)) (params : List V)
       | zero => exact Nat.succ_lt_succ (Nat.zero_lt_succ _)
       | succ i => trivial
   refine ⟨(compile p).substitute index, substitute_bound _ (compile_scope p bound) inside, fun env => ?_⟩
-  refine (eval_substitute E G (compile p) index env).trans ((eval_congr E G (compile p)
+  refine (eval_substitute E G id (compile p) index env).trans ((eval_congr E G id (compile p)
     (compile_scope p bound) ?_).trans (compile_eval p (parameterEnv params (env 0) (env 1))))
   intro i hi
   cases i with

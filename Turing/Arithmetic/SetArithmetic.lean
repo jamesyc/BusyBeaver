@@ -23,7 +23,7 @@ private theorem variableIndex_scope (arg : Argument Empty) {n : Nat} :
     | named x => exact x.elim
 
 private theorem variableIndex_value (arg : Argument Empty) (env : Nat → V) :
-    (arg.mapNames Empty.elim).value env = env (variableIndex arg) := by
+    (arg.mapNames Empty.elim).value id env = env (variableIndex arg) := by
   cases arg with
   | «variable» => rfl
   | named x => exact x.elim
@@ -52,7 +52,7 @@ theorem Formula.toClassRelation_scope (φ : Formula Empty) {n : Nat} (scope : Bo
 
 theorem Formula.toClassRelation_eval (φ : Formula Empty) (env : Nat → V) :
     RelationFormula.eval (ClassRelation.square E G) φ.toClassRelation env ↔
-      eval E G (φ.mapNames Empty.elim) env := by
+      eval E G id (φ.mapNames Empty.elim) env := by
   induction φ generalizing env with
   | bot => rfl
   | eq x y =>
@@ -84,12 +84,12 @@ private theorem argumentsIn_scope (ω : Nat) (n : Nat) (arg : Fin n → Nat) {sc
   | succ n ih => exact ⟨⟨ha 0,ho⟩,ih _ (fun i => ha i.succ)⟩
 
 private theorem argumentsIn_eval (ω : Nat) (n : Nat) (arg : Fin n → Nat) (env : Nat → V) :
-    eval E G ((argumentsIn ω n arg).mapNames Empty.elim) env ↔ ∀ i, E (env (arg i)) (env ω) := by
+    eval E G id ((argumentsIn ω n arg).mapNames Empty.elim) env ↔ ∀ i, E (env (arg i)) (env ω) := by
   induction n with
   | zero => exact ⟨fun _ i => i.elim0,fun _ h => h⟩
   | succ n ih =>
     change (E (env (arg 0)) (env ω) ∧
-      eval E G ((argumentsIn ω n (arg ∘ Fin.succ)).mapNames Empty.elim) env) ↔ _
+      eval E G id ((argumentsIn ω n (arg ∘ Fin.succ)).mapNames Empty.elim) env) ↔ _
     rw [ih]
     exact ⟨fun ⟨head,tail⟩ i => Fin.cases head tail i,fun h => ⟨h 0,fun i => h i.succ⟩⟩
 
@@ -109,15 +109,15 @@ theorem arithmeticAt_eval {base : Prop} [GuardedArithmeticBase E base]
     {L : GuardedArithmeticModel E G base} {inh : Nonempty V} (D : OmegaDomain L inh)
     {n ω : Nat} (predicate : Semiformula ℒₒᵣ Empty n) {arg : Fin n → Nat}
     {env : Nat → V} (omega : env ω = D.omega) :
-    eval E G ((arithmeticAt predicate ω arg).mapNames Empty.elim) env ↔
+    eval E G id ((arithmeticAt predicate ω arg).mapNames Empty.elim) env ↔
       ∃ points : Fin n → D.Points, (∀ i, (points i).val = env (arg i)) ∧ predicate.Evalb points := by
   unfold arithmeticAt
   rw [Formula.mapNames,translateFormula_mapNames]
   have free : (Argument.mapNames (Empty.elim : Empty → V) ∘ (Empty.elim : Empty → Argument Empty)) =
       (Empty.elim : Empty → Argument V) := funext (fun i => i.elim)
   rw [free]
-  change (eval E G ((argumentsIn ω n arg).mapNames Empty.elim) env ∧
-    eval E G (translateFormula predicate (.variable ω) (fun i => .variable (arg i)) Empty.elim) env) ↔ _
+  change (eval E G id ((argumentsIn ω n arg).mapNames Empty.elim) env ∧
+    eval E G id (translateFormula predicate (.variable ω) (fun i => .variable (arg i)) Empty.elim) env) ↔ _
   rw [argumentsIn_eval]
   constructor
   · rintro ⟨all,test⟩
@@ -136,7 +136,7 @@ def arithmeticEnv {n : Nat} (omega : V) (args : Fin n → V) : Nat → V
 
 def arithmeticOn {n : Nat} (predicate : Semiformula ℒₒᵣ Empty n)
     (omega : V) (args : Fin n → V) : Prop :=
-  eval E G ((arithmeticAt predicate 0 (fun i => i.val+1)).mapNames Empty.elim) (arithmeticEnv omega args)
+  eval E G id ((arithmeticAt predicate 0 (fun i => i.val+1)).mapNames Empty.elim) (arithmeticEnv omega args)
 
 theorem arithmeticOn_eval {base : Prop} [GuardedArithmeticBase E base]
     {L : GuardedArithmeticModel E G base} {inh : Nonempty V} (D : OmegaDomain L inh)

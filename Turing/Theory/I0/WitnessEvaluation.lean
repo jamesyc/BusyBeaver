@@ -12,6 +12,10 @@ public import Turing.Theory.I0.UltrapowerEvents
 /-! The collapsed identity evaluates image graphs in the given witness. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -112,10 +116,10 @@ private theorem identityRepresentative_value (t : Point) (inside : t.val ∈ X) 
 /-- The collapsed identity is in the fixed carrier, and evaluating
 the image of a graph there gives its collapsed representative value. -/
 theorem Witness.ultrapower_evaluation_point (w : Witness height κ lower X U graph) :
-    ∃ seed : Point, seed ∈ carrierPoint X ∧
+    ∃ seed : Point, seed ∈ basePoint X ∧
       ∀ f : Representative X, ⟨seed, w.ultrapowerValue f⟩ₖ ∈ w.classMap f.graph := by
   have filter := (constructibleUltrafilter_eval X U).mp w.ultrafilter
-  let C := carrierPoint X
+  let C := basePoint X
   let index := identityRepresentative (X := X)
   have fixed : w.classMap C = C := Subtype.ext (w.classMap_value C w.fixesCarrier)
   refine ⟨w.ultrapowerValue index, ?_, fun f => ?_⟩

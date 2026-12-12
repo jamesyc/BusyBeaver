@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierRepresentatives
 public import Turing.SetTheory.Graphs.DefinableGraphs
@@ -7,13 +8,21 @@ public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair At_definable)
 open Turing.SetTheory.Graphs (atDef)
@@ -38,15 +47,15 @@ theorem Witness.naturals_below_height {height κ W X U graph : V} (w : Witness h
     (Turing.SetTheory.Rank.ordinal_subset_level w.heightOrdinal.toOrdinal)
 
 theorem Witness.lowerPoint_val {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : (⋃ˢ carrierPoint X).val = W := by
+    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : (⋃ˢ basePoint X).val = W := by
   rw [TransitiveClass.sUnion_val]
   change ⋃ˢ X = W
   rw [w.carrier_eq_power_lower, RelativeSetOperations.union_power]
 
 theorem Witness.classMap_lower {height κ W X U graph : V} (w : Witness height κ W X U graph)
-    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : w.classMap (⋃ˢ carrierPoint X) = ⋃ˢ carrierPoint X := by
-  have mapped := SetTheoryMap.preservesFunction w.classMap_elementary sUnion.defined ![carrierPoint X]
-  change w.classMap (⋃ˢ carrierPoint X) = ⋃ˢ (w.classMap (carrierPoint X)) at mapped
+    [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] : w.classMap (⋃ˢ basePoint X) = ⋃ˢ basePoint X := by
+  have mapped := SetTheoryMap.preservesFunction w.classMap_elementary sUnion.defined ![basePoint X]
+  change w.classMap (⋃ˢ basePoint X) = ⋃ˢ (w.classMap (basePoint X)) at mapped
   rwa [w.classMap_carrier] at mapped
 
 theorem Witness.seed_mem_carrier {height κ W X U graph : V} (w : Witness height κ W X U graph)
@@ -83,10 +92,10 @@ theorem Witness.proper_seed_represents_carrier {height κ W X U graph : V}
     letI := class_zf X
     let s : ConstructiblePoint X := ⟨graph, w.proper⟩
     ∀ a : ConstructiblePoint X, a.val ∈ X →
-      ∃ f : Representative X, f.graph ∈ (carrierPoint X) ^ (carrierPoint X) ∧
+      ∃ f : Representative X, f.graph ∈ (basePoint X) ^ (basePoint X) ∧
         At (fun x y : ConstructiblePoint X => x ∈ y) (w.classMap f.graph) s a := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let lower := ⋃ˢ C
   let s : ConstructiblePoint X := ⟨graph, w.proper⟩
   have fixed : w.classMap C = C := w.classMap_carrier
@@ -130,7 +139,7 @@ theorem Witness.proper_seed_recovers_evaluation_point {height κ W X U graph : V
     letI := class_zf X
     let s : ConstructiblePoint X := ⟨graph, w.proper⟩
     ∃ a : ConstructiblePoint X, a.val ∈ X ∧
-      (∃ f : Representative X, f.graph ∈ (carrierPoint X) ^ (carrierPoint X) ∧
+      (∃ f : Representative X, f.graph ∈ (basePoint X) ^ (basePoint X) ∧
         At (fun x y : ConstructiblePoint X => x ∈ y) (w.classMap f.graph) s a) ∧
       ∀ g : Representative X, At (fun x y : ConstructiblePoint X => x ∈ y) (w.classMap g.graph) a (w.ultrapowerValue g) := by
   letI := class_zf X
@@ -145,14 +154,14 @@ theorem Witness.proper_seed_generates {height κ W X U graph : V}
     ∀ y : ConstructiblePoint X, ∃ f : Representative X,
       At (fun x y : ConstructiblePoint X => x ∈ y) (w.classMap f.graph) ⟨graph, w.proper⟩ y := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨a, _, ⟨index, indexFn, atIndex⟩, evaluations⟩ := w.proper_seed_recovers_evaluation_point closed
   intro y
   obtain ⟨r, rfl⟩ := w.ultrapowerValue_onto y
   let p := SetTheory.compose index.graph r.graph
   have total : p ∈ range r.graph ^ C := compose_function indexFn r.class_function
   let f : Representative X := ⟨p, mem_function_range_of_mem_function ((class_function_iff p C (range r.graph)).mp total)⟩
-  have mapped := SetTheoryMap.preservesFunction w.classMap_elementary Turing.SetTheory.Graphs.DefinableClosure.compose_defines ![index.graph, r.graph]
+  have mapped := SetTheoryMap.preservesFunction w.classMap_elementary Turing.SetTheory.Graphs.compose_defines ![index.graph, r.graph]
   change w.classMap p = SetTheory.compose (w.classMap index.graph) (w.classMap r.graph) at mapped
   refine ⟨f, (at_iff_mem_kpair _ _ _).mpr ?_⟩
   change _ ∈ w.classMap p
@@ -207,7 +216,7 @@ theorem carrierLift_diagonal_definable (lower : V) : ℒₛₑₜ-function₁[V]
   exact DefinableFunction₂.comp (F := carrierLift lower) (DefinableFunction.projection 0) (DefinableFunction.projection 0)
 
 noncomputable def carrierGraph (lower C seed : V) : V :=
-  Turing.SetTheory.Graphs.DefinableClosure.parameterGraph (carrierLift lower) (carrierLift_definable lower) C seed
+  Turing.SetTheory.Graphs.parameterGraph (carrierLift lower) (carrierLift_definable lower) C seed
 
 def carrierGraphDef : SetTheorySemisentence 4 :=
   “g low C seed. ∀ e, e ∈ g ↔ ∃ a ∈ C, ∃ b, !carrierLiftDef b low seed a ∧ !kpair.dfn e a b”
@@ -216,7 +225,7 @@ theorem carrierGraph_defines : ℒₛₑₜ-function₃[V] carrierGraph via carr
   refine .mk fun v => ?_
   change carrierGraphDef.Evalb v ↔ v 0 = carrierGraph (v 1) (v 2) (v 3)
   rw [mem_ext_iff]
-  simp [carrierGraphDef, carrierGraph, Turing.SetTheory.Graphs.DefinableClosure.mem_parameterGraph, carrierLift_defines.iff,
+  simp [carrierGraphDef, carrierGraph, Turing.SetTheory.Graphs.mem_parameterGraph, carrierLift_defines.iff,
     kpair.defined.iff, Matrix.comp_vecCons', Function.comp_def,
     Matrix.vec_single_eq_const]
 
@@ -231,7 +240,7 @@ constructible class from its given graph on the lower rank. -/
 private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ g, RelativeConstructible X g ∧ Restricts X U X X g ∧
       ∀ a ∈ C, w.classMap a = carrierLift (⋃ˢ C) (⟨graph, w.proper⟩ : ConstructiblePoint X) a := by
   let γ := w.heightOrdinal.toOrdinal
@@ -244,7 +253,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
   obtain ⟨h, _, coded, entries⟩ := w.restricts_fixed_transitive (base_in_class X) XT w.fixesCarrier
   obtain ⟨j, reads, elementary⟩ := coded.decoded_elementary
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let lower : ConstructiblePoint X := ⟨W, class_mem C.property lowerIn⟩
   let restriction : ConstructiblePoint X := ⟨graph, w.proper⟩
   let R (a y : ConstructiblePoint X) :=
@@ -323,7 +332,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
   have total (a : ConstructiblePoint X) (ha : a ∈ C) : ∃! y, R a y :=
     ⟨⟨(j ⟨a.val, ha⟩).val, class_mem C.property (j ⟨a.val, ha⟩).property⟩,
       (read a _ ha).mpr rfl, fun y hy => Subtype.ext ((read a y ha).mp hy)⟩
-  obtain ⟨g, fn, hit⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists C C R defined total (fun _ _ _ hy => hy.1)
+  obtain ⟨g, fn, hit⟩ := Turing.SetTheory.Graphs.relation_graph_exists C C R defined total (fun _ _ _ hy => hy.1)
   refine ⟨g.val, g.property, ⟨(class_function_iff g C C).mp fn, ?_⟩, ?_⟩
   · intro a ha y
     let input : ConstructiblePoint X := ⟨a, class_mem C.property ha⟩
@@ -345,7 +354,7 @@ private theorem Witness.carrier_graph_and_lift {height κ W X U graph : V} (w : 
   · intro a ha
     let y := carrierLift lower restriction a
     have within : y ⊆ lower := fun b hb => (mem_carrierLift.mp hb).1
-    have sub : y.val ⊆ W := (class_subset_iff y lower).mp within
+    have sub : y.val ⊆ W := (TransitiveClass.subset_iff y lower).mp within
     have inside : y ∈ C :=
       Eq.mpr (congrArg (fun Z : V => y.val ∈ Z) carrier) (mem_power_iff.mpr sub)
     have accepts : R a y :=
@@ -367,7 +376,7 @@ theorem Witness.carrier_graph_constructible {height κ W X U graph : V} (w : Wit
 theorem Witness.carrier_lift_value {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ a ∈ C, w.classMap a = carrierLift (⋃ˢ C) (⟨graph, w.proper⟩ : ConstructiblePoint X) a := by
   letI := class_zf X
   obtain ⟨_, _, _, computes⟩ := w.carrier_graph_and_lift closed
@@ -378,11 +387,11 @@ on the lower graph, uniformly in the proper witness. -/
 theorem Witness.canonical_carrier_graph {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     Restricts X U X X (carrierGraph (⋃ˢ C) C (⟨graph, w.proper⟩ : ConstructiblePoint X)).val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let lower := ⋃ˢ C
   let seed : Point := ⟨graph, w.proper⟩
   let g := carrierGraph lower C seed
@@ -392,9 +401,9 @@ theorem Witness.canonical_carrier_graph {height κ W X U graph : V} (w : Witness
     rw [w.classMap_carrier, w.carrier_lift_value closed a ha] at member
     exact member.mp ha
   have fn : g ∈ C ^ C :=
-    Turing.SetTheory.Graphs.DefinableClosure.parameterGraph_function (carrierLift lower) (carrierLift_definable lower) C C seed inside
+    Turing.SetTheory.Graphs.parameterGraph_function (carrierLift lower) (carrierLift_definable lower) C C seed inside
   have reads (a y : Point) : (⟨a, y⟩ₖ : Point) ∈ g ↔ a ∈ C ∧ y = carrierLift lower seed a :=
-    Turing.SetTheory.Graphs.DefinableClosure.parameterGraph_apply (carrierLift lower) (carrierLift_definable lower) C seed a y
+    Turing.SetTheory.Graphs.parameterGraph_apply (carrierLift lower) (carrierLift_definable lower) C seed a y
   refine ⟨(class_function_iff g C C).mp fn, fun a ha y => ?_⟩
   let x : Point := ⟨a, class_mem C.property ha⟩
   have xIn : x ∈ C := ha
@@ -419,7 +428,7 @@ theorem Witness.covered_restriction {height κ W X U graph A p : V}
     ∃ B g, RelativeConstructible X g ∧ Restricts X U A B g := by
   obtain ⟨c, cIn, carrierMap⟩ := w.carrier_graph_constructible closed
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let chart : ConstructiblePoint X := ⟨p, present⟩
   let carrier : ConstructiblePoint X := ⟨c, cIn⟩
   let image := w.classMap chart
@@ -489,7 +498,7 @@ theorem Witness.covered_restriction {height κ W X U graph A p : V}
       b ∈ target := by
     obtain ⟨_, u, _, _, value⟩ := edge
     exact mem_range_of_kpair_mem ((at_iff_mem_kpair image u b).mp value)
-  obtain ⟨g, fn, reads⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists domain target read defined total bounded
+  obtain ⟨g, fn, reads⟩ := Turing.SetTheory.Graphs.relation_graph_exists domain target read defined total bounded
   have function : g.val ∈ target.val ^ A := domainVal ▸ (class_function_iff g domain target).mp fn
   refine ⟨target.val, g.val, g.property, function, fun x hx y => ?_⟩
   have member : x ∈ domain.val := domainVal.symm ▸ hx
@@ -517,7 +526,7 @@ theorem Witness.set_restriction {height κ lower X U graph A : V}
     exact graph.map_unique present
   have defined := map_at_definable X U
   obtain ⟨B, image⟩ := replacement_rel_exists_of_mem_existsUnique A (MapAt X U) total defined
-  obtain ⟨g, function, records⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists A B (MapAt X U)
+  obtain ⟨g, function, records⟩ := Turing.SetTheory.Graphs.relation_graph_exists A B (MapAt X U)
     defined total (fun x hx y hy => (image y).mpr ⟨x, hx, hy⟩)
   exact ⟨B, g, function, fun x hx y => (at_iff_mem_kpair g x y).trans (records x hx y)⟩
 

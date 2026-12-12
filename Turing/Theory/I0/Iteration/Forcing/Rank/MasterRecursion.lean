@@ -1,18 +1,24 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
 public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterBlock
 public import Turing.Theory.I0.Iteration.Forcing.Rank.ThreadUnion
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The ground constructs the whole sequence by iterating a definable
@@ -28,7 +34,7 @@ theorem master_recursion (steps orders cuts widths ranks graph orbit seed : V) :
     have := masterThread_definable steps orders cuts widths ranks graph
     unfold next
     definability
-  obtain ⟨r,dR,atZero,atNext⟩ := RelativeHierarchy.definable_iteration (⟨(0 : V),seed⟩ₖ : V) next dNext
+  obtain ⟨r,dR,atZero,atNext⟩ := Turing.SetTheory.Recursion.definable_iteration (⟨(0 : V),seed⟩ₖ : V) next dNext
   let output (n : V) := kpair.π₂ (r n)
   have dOutput : ℒₛₑₜ-function₁[V] output := by unfold output; definability
   have index : ∀ n ∈ (ω : V), kpair.π₁ (r n) = n := by
@@ -164,7 +170,7 @@ private def masterGuardDef : SetTheorySemisentence 6 :=
 private theorem masterGuard_defines :
     Defined (fun v : Fin 6 → V => MasterGuard (v 0) (v 1) (v 2) (v 3) (v 4) (v 5)) masterGuardDef :=
   .mk fun v => by simp [masterGuardDef,MasterGuard,masterImage_defines.iff,restrict.defined.iff,
-    Refines,at_defines.iff,at_iff_mem_kpair,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
+    Refines,Turing.SetTheory.Coding.SetAssignments.at_defines.iff,at_iff_mem_kpair,Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 set_option maxHeartbeats 700000 in
 /-- Internal induction assembles the next-block construction at every

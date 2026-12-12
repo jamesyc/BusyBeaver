@@ -14,12 +14,8 @@ theorem models_withBerkeley_iff {V : Type u} [SetStructure V] [Nonempty V] (base
     V↓[ℒₛₑₜ] ⊧* withBerkeley base ↔ V↓[ℒₛₑₜ] ⊧* base ∧
       ∃ omega delta, IsBerkeley (fun x y : V => x ∈ y) omega delta := by
   rw [withBerkeley, Turing.Logic.Membership.Foundation.models_adjoinFoundation_iff]
-  apply and_congr Iff.rfl
-  constructor
-  · intro h
-    obtain ⟨point⟩ := (inferInstance : Nonempty V)
-    exact eval_berkeleyAxiom.mp (h (fun _ => point))
-  · intro h env
-    exact eval_berkeleyAxiom.mpr h
+  exact and_congr Iff.rfl
+    (Turing.Logic.Membership.Theory.valid_iff_of_eval_iff (inferInstance : Nonempty V)
+      (fun _ => eval_berkeleyAxiom))
 
 end Turing.Theory.Berkeley.Foundation

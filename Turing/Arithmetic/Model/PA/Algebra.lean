@@ -9,7 +9,8 @@ public import Turing.Arithmetic.Model.PA.Induction
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ParameterVector
 
 /-! ## Elementary `PA` Algebra, Ordering, and Least-Number Principle -/
@@ -20,41 +21,38 @@ variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem pa_zero_add (x : A) : addA A (zeroA A) x = x := by
-  refine pa_induction hPA
-    (Definable1.eq_funs (DefinableFun1.add_left (zeroA A)) DefinableFun1.id)
+  refine pa_induction hPA (P := fun z => addA A (zeroA A) z = z)
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.proj 0))) (FiniteDefinableFunction.proj 0)))
     ((basicLaws_of_model hPA).add_zero (zeroA A)) ?_ x
   intro y hy
   rw [(basicLaws_of_model hPA).add_succ, hy]
 
 theorem pa_succ_add (x y : A) : addA A (succA A x) y = succA A (addA A x y) := by
-  refine pa_induction hPA
-    (Definable1.eq_funs (DefinableFun1.add_left (succA A x))
-      (DefinableFun1.succ.comp (DefinableFun1.add_left x)))
+  refine pa_induction hPA (P := fun z => addA A (succA A x) z = succA A (addA A x z))
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const (succA A x)) (FiniteDefinableFunction.proj 0))) (definable_succ.comp ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))))))
     (by rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]) ?_ y
   intro z hz
   rw [(basicLaws_of_model hPA).add_succ, hz, (basicLaws_of_model hPA).add_succ]
 
 theorem pa_add_comm (x y : A) : addA A x y = addA A y x := by
-  refine pa_induction hPA
-    (Definable1.eq_funs (DefinableFun1.add_right y) (DefinableFun1.add_left y))
+  refine pa_induction hPA (P := fun z => addA A z y = addA A y z)
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const y))) ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0)))))
     (by rw [pa_zero_add hPA, (basicLaws_of_model hPA).add_zero]) ?_ x
   intro z hz
   rw [pa_succ_add hPA, hz, (basicLaws_of_model hPA).add_succ]
 
 theorem pa_add_assoc (x y z : A) : addA A (addA A x y) z = addA A x (addA A y z) := by
-  refine pa_induction hPA
-    (Definable1.eq_funs
-      (DefinableFun1.add_left (addA A x y))
-      (DefinableFun1.comp (DefinableFun1.add_left x) (DefinableFun1.add_left y)))
+  refine pa_induction hPA (P := fun w => addA A (addA A x y) w = addA A x (addA A y w))
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const (addA A x y)) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.comp ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0)))))))
     (by rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero]) ?_ z
   intro w hw
   rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ, hw]
 
 theorem pa_add_right_cancel {x y z : A} (h : addA A x z = addA A y z) : x = y := by
   have hmain : ∀ w : A, addA A x w = addA A y w → x = y := by
-    refine pa_induction hPA
-      ((Definable1.eq_funs (DefinableFun1.add_left x) (DefinableFun1.add_left y)).imp
-        (Definable1.const (x = y)))
+    refine pa_induction hPA (P := fun w => addA A x w = addA A y w → x = y)
+      (((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0))))).imp
+        (FiniteDefinable.const (x = y)))
       (fun h0 => by rwa [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).add_zero] at h0) ?_
     intro w ih hw
     rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ] at hw
@@ -68,10 +66,10 @@ theorem pa_add_left_cancel {x y z : A} (h : addA A x y = addA A x z) : y = z := 
 theorem pa_add_eq_zero_iff {x y : A} : addA A x y = zeroA A ↔ x = zeroA A ∧ y = zeroA A := by
   constructor
   · have hcases : ∀ w : A, w = zeroA A ∨ ∃ u : A, w = succA A u := by
-      refine pa_induction hPA
-        ((Definable1.eq_const_right DefinableFun1.id).or
-          (Definable1.ex
-            (Definable2.comp2 Definable2.eq_left_right DefinableFun1.id DefinableFun1.succ)))
+      refine pa_induction hPA (P := fun w => w = zeroA A ∨ ∃ u : A, w = succA A u)
+        (((FiniteDefinableFunction.eq (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const _))).or
+          (FiniteDefinable.ex
+            ((FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![0] (FiniteDefinableFunction.proj 0)) (FiniteDefinableFunction.reindex ![1] definable_succ)))))
         (Or.inl rfl) (fun w _ => Or.inr ⟨w, rfl⟩)
     intro hsum
     rcases hcases y with rfl | ⟨u, rfl⟩
@@ -80,40 +78,37 @@ theorem pa_add_eq_zero_iff {x y : A} : addA A x y = zeroA A ↔ x = zeroA A ∧ 
   · rintro ⟨rfl, rfl⟩; exact (basicLaws_of_model hPA).add_zero (zeroA A)
 
 theorem pa_cases (x : A) : x = zeroA A ∨ ∃ y : A, x = succA A y := by
-  refine pa_induction hPA
-    ((Definable1.eq_const_right DefinableFun1.id).or
-      (Definable1.ex
-        (Definable2.comp2 Definable2.eq_left_right DefinableFun1.id DefinableFun1.succ)))
+  refine pa_induction hPA (P := fun w => w = zeroA A ∨ ∃ u : A, w = succA A u)
+    (((FiniteDefinableFunction.eq (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const _))).or
+      (FiniteDefinable.ex
+        ((FiniteDefinableFunction.eq (FiniteDefinableFunction.reindex ![0] (FiniteDefinableFunction.proj 0)) (FiniteDefinableFunction.reindex ![1] definable_succ)))))
     (Or.inl rfl) (fun y _ => Or.inr ⟨y, rfl⟩) x
 
 theorem pa_zero_mul (x : A) : mulA A (zeroA A) x = zeroA A := by
-  refine pa_induction hPA
-    (Definable1.eq_const_right (DefinableFun1.mul_left (zeroA A)))
+  refine pa_induction hPA (P := fun z => mulA A (zeroA A) z = zeroA A)
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.proj 0))) (FiniteDefinableFunction.const _)))
     ((basicLaws_of_model hPA).mul_zero (zeroA A)) ?_ x
   intro y hy
   rw [(basicLaws_of_model hPA).mul_succ, hy, (basicLaws_of_model hPA).add_zero]
 
 theorem pa_succ_mul (x y : A) : mulA A (succA A x) y = addA A (mulA A x y) y := by
-  refine pa_induction hPA
-    (Definable1.eq_funs (DefinableFun1.mul_left (succA A x))
-      (DefinableFun1.app2 DefinableFun2.add (DefinableFun1.mul_left x) DefinableFun1.id))
+  refine pa_induction hPA (P := fun z => mulA A (succA A x) z = addA A (mulA A x z) z)
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const (succA A x)) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_add ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))) (FiniteDefinableFunction.proj 0)))))
     (by rw [(basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).add_zero]) ?_ y
   intro z hz
   rw [(basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_succ, hz, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ,
     pa_add_assoc hPA, pa_add_assoc hPA, pa_add_comm hPA z x]
 
 theorem pa_mul_comm (x y : A) : mulA A x y = mulA A y x := by
-  refine pa_induction hPA
-    (Definable1.eq_funs (DefinableFun1.mul_right y) (DefinableFun1.mul_left y))
+  refine pa_induction hPA (P := fun z => mulA A z y = mulA A y z)
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const y))) ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0)))))
     (by rw [pa_zero_mul hPA, (basicLaws_of_model hPA).mul_zero]) ?_ x
   intro z hz
   rw [pa_succ_mul hPA, hz, (basicLaws_of_model hPA).mul_succ]
 
 theorem pa_mul_add (x y z : A) : mulA A x (addA A y z) = addA A (mulA A x y) (mulA A x z) := by
-  refine pa_induction hPA
-    (Definable1.eq_funs
-      (DefinableFun1.comp (DefinableFun1.mul_left x) (DefinableFun1.add_left y))
-      (DefinableFun1.comp (DefinableFun1.add_left (mulA A x y)) (DefinableFun1.mul_left x)))
+  refine pa_induction hPA (P := fun w => mulA A x (addA A y w) = addA A (mulA A x y) (mulA A x w))
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.comp ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0))))) ((FiniteDefinableFunction.comp ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const (mulA A x y)) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0)))))))
     (by rw [(basicLaws_of_model hPA).add_zero, (basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).add_zero]) ?_ z
   intro w hw
   rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).mul_succ, hw, (basicLaws_of_model hPA).mul_succ, pa_add_assoc hPA]
@@ -122,10 +117,8 @@ theorem pa_add_mul (x y z : A) : mulA A (addA A x y) z = addA A (mulA A x z) (mu
   rw [pa_mul_comm hPA, pa_mul_add hPA, pa_mul_comm hPA x z, pa_mul_comm hPA y z]
 
 theorem pa_mul_assoc (x y z : A) : mulA A (mulA A x y) z = mulA A x (mulA A y z) := by
-  refine pa_induction hPA
-    (Definable1.eq_funs
-      (DefinableFun1.mul_left (mulA A x y))
-      (DefinableFun1.comp (DefinableFun1.mul_left x) (DefinableFun1.mul_left y)))
+  refine pa_induction hPA (P := fun w => mulA A (mulA A x y) w = mulA A x (mulA A y w))
+    ((FiniteDefinableFunction.eq ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const (mulA A x y)) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.comp ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const x) (FiniteDefinableFunction.proj 0))) ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0)))))))
     (by rw [(basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).mul_zero, (basicLaws_of_model hPA).mul_zero]) ?_ z
   intro w hw
   rw [(basicLaws_of_model hPA).mul_succ, (basicLaws_of_model hPA).mul_succ, pa_mul_add hPA, hw]
@@ -191,6 +184,16 @@ theorem pa_not_lt_zero (x : A) : ¬ ltA A x (zeroA A) := by
   rw [(basicLaws_of_model hPA).add_succ] at hz
   exact (basicLaws_of_model hPA).succ_ne_zero _ hz
 
+theorem pa_lt_of_lt_of_le {x y z : A} (h1 : ltA A x y) (h2 : leA A y z) : ltA A x z := by
+  rcases h1 with ⟨a, rfl⟩
+  rcases h2 with ⟨b, rfl⟩
+  exact ⟨addA A a b, by rw [pa_add_assoc hPA, pa_succ_add hPA]⟩
+
+theorem pa_lt_of_le_of_lt {x y z : A} (h1 : leA A x y) (h2 : ltA A y z) : ltA A x z := by
+  rcases h1 with ⟨a, rfl⟩
+  rcases h2 with ⟨b, rfl⟩
+  exact ⟨addA A a b, by rw [pa_add_assoc hPA, ← (basicLaws_of_model hPA).add_succ]⟩
+
 theorem pa_lt_trans {x y z : A} (h1 : ltA A x y) (h2 : ltA A y z) : ltA A x z := by
   rw [pa_lt_iff_le_and_ne hPA] at h1 h2 ⊢
   refine ⟨pa_le_trans hPA h1.1 h2.1, fun heq => h1.2 ?_⟩
@@ -201,9 +204,9 @@ theorem pa_lt_irrefl (x : A) : ¬ ltA A x x := fun h =>
   ((pa_lt_iff_le_and_ne hPA).mp h).2 rfl
 
 theorem pa_le_total (x y : A) : leA A x y ∨ leA A y x := by
-  refine pa_induction hPA
-    ((Definable1.le_funs DefinableFun1.id (DefinableFun1.const y)).or
-      (Definable1.le_funs (DefinableFun1.const y) DefinableFun1.id))
+  refine pa_induction hPA (P := fun z => leA A z y ∨ leA A y z)
+    (((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const y))).or
+      ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.const y) (FiniteDefinableFunction.proj 0))))
     (Or.inl (pa_zero_le hPA y)) ?_ x
   rintro z (⟨a, rfl⟩ | hle)
   · rcases pa_cases hPA a with rfl | ⟨u, rfl⟩
@@ -229,11 +232,11 @@ theorem pa_le_mul_right {x y : A} (z : A) (h : leA A x y) : leA A (mulA A x z) (
   rcases h with ⟨w, rfl⟩
   exact ⟨mulA A w z, (pa_add_mul hPA x w z).symm⟩
 
-theorem pa_strong_induction {P : A → Prop} (hP : Definable1 A P)
+theorem pa_strong_induction {P : A → Prop} (hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0)))
     (hind : ∀ x : A, (∀ y : A, ltA A y x → P y) → P x) : ∀ x : A, P x := by
   let Q : A → Prop := fun b => ∀ y : A, ltA A y b → P y
-  have hQ : Definable1 A Q :=
-    Definable1.all ((Definable2.lt.swap).imp (Definable2.of_right hP))
+  have hQ : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (Q) (arguments 0)) :=
+    FiniteDefinable.all ((definable_lt.reindex ![1, 0]).imp (FiniteDefinable.reindex ![1] hP))
   have hQall : ∀ b : A, Q b := by
     refine pa_induction hPA hQ (fun y hy => False.elim (pa_not_lt_zero hPA y hy)) ?_
     intro b hb y hy
@@ -244,7 +247,7 @@ theorem pa_strong_induction {P : A → Prop} (hP : Definable1 A P)
   intro x
   exact hind x (hQall x)
 
-theorem pa_least_number {P : A → Prop} (hP : Definable1 A P) (hne : ∃ x : A, P x) :
+theorem pa_least_number {P : A → Prop} (hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0))) (hne : ∃ x : A, P x) :
     ∃ x : A, P x ∧ ∀ y : A, ltA A y x → ¬ P y := by
   by_contra hno
   push Not at hno

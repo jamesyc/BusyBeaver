@@ -1,8 +1,8 @@
 module
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 
 public section
-namespace Turing.SetTheory.Graphs.DefinableClosure
+namespace Turing.SetTheory.Graphs
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -52,23 +52,4 @@ theorem parameterGraph_defines {F : V → V → V} {step : SetTheorySemisentence
   simp [parameterGraphDef, defined.iff, kpair.defined.iff, mem_parameterGraph,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
-theorem value_of_entry {f q y : V} [IsFunction f] (entry : (⟨q, y⟩ₖ : V) ∈ f) : value f q = y := by
-  apply mem_ext_iff.mpr
-  intro z
-  rw [value, mem_sep_iff]
-  exact ⟨fun ⟨_, y', inside, edge⟩ => (IsFunction.unique edge entry) ▸ inside,
-    fun inside => ⟨mem_sUnion_iff.mpr ⟨y, mem_range_of_kpair_mem entry, inside⟩, y, inside, entry⟩⟩
-
-def composeDef : SetTheorySemisentence 3 :=
-  “out f g. ∀ p, p ∈ out ↔ ∃ x y z,
-    (∃ a ∈ f, !kpair.dfn a x y) ∧ (∃ b ∈ g, !kpair.dfn b y z) ∧ !kpair.dfn p x z”
-
-theorem compose_defines : ℒₛₑₜ-function₂[V] SetTheory.compose via composeDef := by
-  refine .mk fun v => ?_
-  change composeDef.Evalb v ↔ v 0 = SetTheory.compose (v 1) (v 2)
-  rw [mem_ext_iff]
-  simp [composeDef, kpair.defined.iff, mem_compose_iff, Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
-
-theorem compose_definable : ℒₛₑₜ-function₂[V] SetTheory.compose := compose_defines.to_definable
-
-end Turing.SetTheory.Graphs.DefinableClosure
+end Turing.SetTheory.Graphs

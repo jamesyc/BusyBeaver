@@ -8,7 +8,7 @@ namespace Turing.Logic.FirstOrder.Internal
 
 open Turing.SetTheory.Arithmetic
 
-variable {V : Type} (E : V → V → Prop)
+variable {V : Type v} (E : V → V → Prop)
 
 /-- The truth of one row, with a well-typed finite assignment, in the
 membership structure of the given set. -/
@@ -33,7 +33,7 @@ def elementaryIncluded (w small large : Nat) : UncheckedSetFormula :=
       implies (functionInto env arity small)
         (iff (satisfiesAt arity count rows small i env) (satisfiesAt arity count rows large i env))))
 
-variable {V : Type} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
+variable {V : Type v} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 
 theorem holds_satisfiesAt {a c r s i e : Nat}
     (ha : a < d) (hc : c < d) (hr : r < d) (hs : s < d) (hi : i < d) (he : e < d) :
@@ -56,7 +56,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 theorem truth_value_unique {w a c r stage left right : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w)
     (code : Turing.Logic.FirstOrder.Internal.SyntaxCode N.mem w a c r)

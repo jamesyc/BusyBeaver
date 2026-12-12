@@ -22,9 +22,9 @@ variable (D : OmegaDomain laws inhabited)
 /-- In the graph structure, the arithmetic templates read the model's
 named natural numbers through a surjection defined on the whole algebra. -/
 theorem reads_filter_arithmetic (marker : A) (default : C.Representative) :
-    letI := graphStructure (A := A)
+    letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
     Reads filterInterpretation marker (readValue C D) := by
-  letI := graphStructure (A := A)
+  letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)
   refine ⟨readValue_surjective C D,fun _ => trivial,?_,?_,?_,?_,?_,?_⟩
   · intro x y
     have scope : UncheckedSetFormula.Scoped 2 (UncheckedSetFormula.eq 1 0) := UncheckedSetFormula.scope_eq (by decide) (by decide)

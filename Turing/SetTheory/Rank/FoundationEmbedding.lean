@@ -5,6 +5,8 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 /-! The first-order assertion of an elementary self-embedding at a double-successor rank. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Rank
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

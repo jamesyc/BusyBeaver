@@ -3,12 +3,18 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientLimit
 
 public section
 
+open Turing.SetTheory.Classes (stage_in_class stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.CollapseRecursion (InternallyWellFounded InternallyExtensional MostowskiCollapse mostowski_collapse)
+open Turing.SetTheory.Collapse (InternallyWellFounded InternallyExtensional MostowskiCollapse mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -33,7 +39,7 @@ theorem Witness.ambient_local_collapse {height κ W X U graph history square B :
       MostowskiCollapse A (AmbientCompare E X history) values g := by
   obtain ⟨β, bound, maps, system, reads, fixed⟩ := w.ambient_stage_diagram_covers closed clock pairs onto states
     (fun z hz => (nodes z hz).1)
-  let S := Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage X β.val
+  let S := Turing.SetTheory.Classes.relativeConstructibleStage X β.val
   let A := carrierLimitNodes S maps
   have inside (r : V) (hr : r ∈ A) : r ∈ CarrierPairs S := carrierLimitNodes_subset _ _ r hr
   have global (r : V) (hr : r ∈ A) : AmbientLimitNode X history r :=

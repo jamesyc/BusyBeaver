@@ -29,7 +29,7 @@ theorem ReadsOnOmega.sigma_representation {H : Formula} {φ : ArithmeticSentence
       (∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)
         (s env : Nat → V), (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
           (eval E H s ↔ p.internalEval E env)) ∧
-      ∀ env : Nat → Nat, p.natEval env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
+      ∀ env : Nat → Nat, p.value env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
   obtain ⟨p,scope,rep⟩ := sigma_representable φ sigma
   refine ⟨p,scope,?_,?_⟩
   · intro V E inhabited model s env nat

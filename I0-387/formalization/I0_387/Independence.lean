@@ -2,7 +2,7 @@ module
 public import I0_387.Arithmetic.Calibration
 public import I0_387.Compatibility.Independence
 public import I0_387.Source.RankIndependence
-public import Turing.Theory.I0.LimitForward
+public import Turing.Theory.I0.Iteration.Consistency
 
 /-! Consequences of the literal machine's calibrated proof search. -/
 public section
@@ -16,7 +16,7 @@ theorem nonhalting_of_rank_consistency (h : Consistent rankChoiceTheory) : ¬bla
 
 /-- Consistency of the published I₀ theory rules out an actual blank-tape halt. -/
 theorem nonhalting_of_consistency (h : Consistent Turing.Theory.I0.zfcI0) : ¬blankHalts :=
-  nonhalting_of_rank_consistency (Turing.Theory.I0.rankChoice_consistency_of_i0 h)
+  nonhalting_of_rank_consistency (Turing.Theory.I0.Iteration.rank_choice_consistency_of_i0 h)
 
 theorem unprovable_of_rank_consistency (h : Consistent rankChoiceTheory) :
     rankChoiceTheory ⊬ ∼setHalting :=

@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A}
+variable {A : Type u} {V : Type v} {M : Algebra A}
 
 namespace Definable
 
@@ -47,55 +47,55 @@ namespace SquareContext
 
 variable (N : SquareContext M V)
 
-theorem hierarchy_restrict {a b f : V} (ha : N.Ordinal a) (hb : N.Ordinal b)
-    (sub : N.Subset a b) (h : N.Hierarchy b f) :
+theorem hierarchy_restrict {a b f : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (hb : Turing.SetTheory.Membership.Ordinal N.mem b)
+    (sub : Turing.SetTheory.Membership.Subset N.mem a b) (h : N.Hierarchy b f) :
     N.Hierarchy a (N.restrictGraph f (N.succ a)) := by
-  have incl : N.Subset (N.succ a) (N.succ b) := by
+  have incl : Turing.SetTheory.Membership.Subset N.mem (N.succ a) (N.succ b) := by
     intro i hi
     rcases (N.mem_succ a i).mp hi with less | rfl
     · exact (N.mem_succ _ _).mpr (Or.inl (sub i less))
     · exact (N.mem_succ _ _).mpr ((N.ordinal_subset_iff ha hb).mp sub)
   have restriction := N.restricts_canonical f (N.succ a)
-  refine ⟨N.restricts_function h.functionOn incl restriction, fun i stage edge x => ?_⟩
-  obtain ⟨inside, atFull⟩ := (N.restricts_value restriction).mp edge
+  refine ⟨Turing.SetTheory.Membership.Restricts.function h.functionOn incl restriction, fun i stage edge x => ?_⟩
+  obtain ⟨inside, atFull⟩ := (Turing.SetTheory.Membership.Restricts.value restriction).mp edge
   refine (h.members i stage atFull x).trans ?_
   constructor
   · rintro ⟨j, before, stage, has, subs⟩
-    exact ⟨j, before, stage, (N.restricts_value restriction).mpr
+    exact ⟨j, before, stage, (Turing.SetTheory.Membership.Restricts.value restriction).mpr
       ⟨(N.ordinal_succ ha).transitive i inside j before, has⟩, subs⟩
   · rintro ⟨j, before, stage, atRestr, subs⟩
-    exact ⟨j, before, stage, ((N.restricts_value restriction).mp atRestr).2, subs⟩
+    exact ⟨j, before, stage, ((Turing.SetTheory.Membership.Restricts.value restriction).mp atRestr).2, subs⟩
 
-theorem hierarchy_value_rank {a b f stage : V} (ha : N.Ordinal a) (hb : N.Ordinal b)
-    (sub : N.Subset a b) (h : N.Hierarchy b f) (v : Turing.SetTheory.Arithmetic.At N.mem f a stage) :
+theorem hierarchy_value_rank {a b f stage : V} (ha : Turing.SetTheory.Membership.Ordinal N.mem a) (hb : Turing.SetTheory.Membership.Ordinal N.mem b)
+    (sub : Turing.SetTheory.Membership.Subset N.mem a b) (h : N.Hierarchy b f) (v : Turing.SetTheory.Arithmetic.At N.mem f a stage) :
     N.Rank a stage :=
   ⟨ha, N.restrictGraph f (N.succ a), N.hierarchy_restrict ha hb sub h,
-    (N.restricts_value (N.restricts_canonical _ _)).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl), v⟩⟩
+    (Turing.SetTheory.Membership.Restricts.value (N.restricts_canonical _ _)).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl), v⟩⟩
 
 theorem mem_rank_iff {height stage : V} (h : N.Rank height stage) (x : V) :
-    N.mem x stage ↔ ∃ a before, N.mem a height ∧ N.Rank a before ∧ N.Subset x before := by
+    N.mem x stage ↔ ∃ a before, N.mem a height ∧ N.Rank a before ∧ Turing.SetTheory.Membership.Subset N.mem x before := by
   obtain ⟨ho, f, hf, value⟩ := h
   refine (hf.members _ _ value x).trans ?_
   constructor
   · rintro ⟨a, earlier, before, has, sub⟩
-    exact ⟨a, before, earlier, N.hierarchy_value_rank (ho.of_mem N earlier) ho (ho.transitive a earlier) hf has, sub⟩
+    exact ⟨a, before, earlier, N.hierarchy_value_rank (ho.of_mem earlier) ho (ho.transitive a earlier) hf has, sub⟩
   · rintro ⟨a, before, earlier, rank, sub⟩
     obtain ⟨actual, atActual, _⟩ := hf.functionOn.1 a ((N.mem_succ _ _).mpr (Or.inl earlier))
     have same := N.rank_unique rank
-      (N.hierarchy_value_rank (ho.of_mem N earlier) ho (ho.transitive a earlier) hf atActual)
+      (N.hierarchy_value_rank (ho.of_mem earlier) ho (ho.transitive a earlier) hf atActual)
     exact ⟨a, earlier, before, same.symm ▸ atActual, sub⟩
 
-theorem rank_subset {a b u v : V} (hu : N.Rank a u) (hv : N.Rank b v) (sub : N.Subset a b) :
-    N.Subset u v := by
+theorem rank_subset {a b u v : V} (hu : N.Rank a u) (hv : N.Rank b v) (sub : Turing.SetTheory.Membership.Subset N.mem a b) :
+    Turing.SetTheory.Membership.Subset N.mem u v := by
   intro x hx
   obtain ⟨c, stage, earlier, hc, inside⟩ := (N.mem_rank_iff hu x).mp hx
   exact (N.mem_rank_iff hv x).mpr ⟨c, stage, sub c earlier, hc, inside⟩
 
 theorem rank_member {a b u v : V} (hu : N.Rank a u) (hv : N.Rank b v) (earlier : N.mem a b) :
     N.mem u v :=
-  (N.mem_rank_iff hv u).mpr ⟨a, u, earlier, hu, N.subset_refl _⟩
+  (N.mem_rank_iff hv u).mpr ⟨a, u, earlier, hu, Turing.SetTheory.Membership.Subset.refl (E := N.mem) _⟩
 
-theorem rank_transitive {a u : V} (hu : N.Rank a u) : N.Transitive u := by
+theorem rank_transitive {a u : V} (hu : N.Rank a u) : Turing.SetTheory.Membership.Transitive N.mem u := by
   intro x hx y hy
   obtain ⟨b, v, earlier, hv, sub⟩ := (N.mem_rank_iff hu x).mp hx
   exact N.rank_subset hv hu (hu.1.transitive b earlier) y (sub y hy)

@@ -5,6 +5,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleBounds
 constructible stage. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -58,7 +60,9 @@ private theorem bounds_exist (X a : V) {n : Nat} (φ : SetTheorySemisentence n) 
   | exs p hp => exact quantified p p hp
   | all p hp => exact quantified p (∼p) hp
 
-private def LeastGrowth (X : V) {n : Nat} (φ : SetTheorySemisentence n) (a b : V) : Prop :=
+/-- The least stage above the current index that contains witnesses for
+the formula's quantified subformulas, including universal counterexamples. -/
+def LeastGrowth (X : V) {n : Nat} (φ : SetTheorySemisentence n) (a b : V) : Prop :=
   IsOrdinal b ∧ a ∈ b ∧ BoundsSubformulas X a b φ ∧
     ∀ c, IsOrdinal c → a ∈ c → BoundsSubformulas X a c φ → b ⊆ c
 
@@ -96,9 +100,26 @@ private theorem least_growth_exists (X : V) (a : Ordinal V) {n : Nat} (φ : SetT
   exact subset_antisymm (chosen.2.2.2 b b.ordinal hb.1 hb.2)
     (least chosen.1.toOrdinal ⟨chosen.2.1, chosen.2.2.1⟩)
 
-private theorem growth_iteration (X : V) (a : Ordinal V) {n : Nat} (φ : SetTheorySemisentence n) :
-    ∃ r : V → V, (ℒₛₑₜ-function₁[V] r) ∧ r 0 = a.val ∧
-      ∀ i ∈ (ω : V), IsOrdinal (r i) ∧ LeastGrowth X φ (r i) (r (succ i)) := by
+private theorem narrow_parameters (X : V) {n : Nat} (φ : SetTheorySemisentence n)
+    {a b : Ordinal V} (earlier : a ≤ b) {c : V}
+    (bounds : BoundsSubformulas X b.val c φ) : BoundsSubformulas X a.val c φ := by
+  induction φ with
+  | rel | nrel | falsum | verum => trivial
+  | and _ _ hp hq | or _ _ hp hq => exact ⟨hp bounds.1, hq bounds.2⟩
+  | exs _ hp | all _ hp =>
+    refine ⟨hp bounds.1, fun args inside available => ?_⟩
+    obtain ⟨seq, finite, bounded⟩ := (mem_tupleUniverse _ _).mp inside
+    have larger : args ∈ tupleUniverse (relativeConstructibleStage X b.val) :=
+      (mem_tupleUniverse _ _).mpr ⟨seq, finite, subset_trans bounded (stages_subset X earlier)⟩
+    exact bounds.2 args larger available
+
+/-- A definable monotone operation choosing the least reflection bound.
+No choice principle in the object model is needed: the index is uniquely
+determined as an ordinal. -/
+theorem least_growth_function (X : V) {n : Nat} (φ : SetTheorySemisentence n) :
+    ∃ next : V → V, (ℒₛₑₜ-function₁[V] next) ∧
+      (∀ a : Ordinal V, LeastGrowth X φ a.val (next a.val)) ∧
+      ∀ a b : Ordinal V, a ≤ b → next a.val ⊆ next b.val := by
   let R (x y : V) := (IsOrdinal x ∧ LeastGrowth X φ x y) ∨ (¬IsOrdinal x ∧ y = ∅)
   have unique (x : V) : ∃! y, R x y := by
     by_cases ord : IsOrdinal x
@@ -112,12 +133,22 @@ private theorem growth_iteration (X : V) (a : Ordinal V) {n : Nat} (φ : SetTheo
       unfold R
       definability
     exact Definable.of_iff (graph.retraction ![1, 0]) (fun v => chosen (v 1) (v 0))
-  have reads (x : V) (ord : IsOrdinal x) : LeastGrowth X φ x (next x) :=
-    (((chosen x (next x)).mp rfl).resolve_right fun other => other.1 ord).2
+  have reads (a : Ordinal V) : LeastGrowth X φ a.val (next a.val) :=
+    (((chosen a.val (next a.val)).mp rfl).resolve_right fun other => other.1 a.ordinal).2
+  refine ⟨next, nextDef, reads, fun a b earlier => ?_⟩
+  exact (reads a).2.2.2 _ (reads b).1
+    (show a.val ∈ next b.val from lt_of_le_of_lt earlier
+      (show b < (reads b).1.toOrdinal from (reads b).2.1))
+    (narrow_parameters X φ earlier (reads b).2.2.1)
+
+private theorem growth_iteration (X : V) (a : Ordinal V) {n : Nat} (φ : SetTheorySemisentence n) :
+    ∃ r : V → V, (ℒₛₑₜ-function₁[V] r) ∧ r 0 = a.val ∧
+      ∀ i ∈ (ω : V), IsOrdinal (r i) ∧ LeastGrowth X φ (r i) (r (succ i)) := by
+  obtain ⟨next, nextDef, reads, _⟩ := least_growth_function X φ
   obtain ⟨r, defined, init, step⟩ := definable_iteration a.val next nextDef
   have grow (i : V) (hi : i ∈ (ω : V)) (ord : IsOrdinal (r i)) : LeastGrowth X φ (r i) (r (succ i)) := by
     rw [step i hi]
-    exact reads _ ord
+    exact reads ord.toOrdinal
   have ordered : ∀ i ∈ (ω : V), IsOrdinal (r i) := by
     apply naturalNumber_induction
     · definability
@@ -262,6 +293,29 @@ private theorem eval_of_bounds (X : V) (seed δ : Ordinal V) (initial : seed < �
     obtain ⟨z, hz⟩ := witness cover v found
     exact (show ¬p.Evalb (includeStage X δ z :> includeStage X δ ∘ v) by simpa using hz)
       ((reads z).mp (h z))
+
+/-- A stage closed under the least growth bounds reflects the formula. -/
+theorem eval_of_growth_closure (X : V) (seed δ : Ordinal V) (initial : seed < δ)
+    {n : Nat} (φ : SetTheorySemisentence n)
+    (closed : ∀ a : Ordinal V, a < δ → ∃ b : Ordinal V, b < δ ∧ LeastGrowth X φ a.val b.val)
+    (v : Fin n → RelativeStage X δ) :
+    φ.Evalb v ↔ φ.Evalb (includeStage X δ ∘ v) := by
+  have nonzero : δ.val ≠ ∅ := fun eq => not_mem_empty (eq ▸ (show seed.val ∈ δ.val from initial))
+  have limit : δ.val ≠ SetTheory.succ (⋃ˢ δ.val) := by
+    intro eq
+    have topIn : ⋃ˢ δ.val ∈ δ.val :=
+      Eq.mpr (congrArg (fun b : V => ⋃ˢ δ.val ∈ b) eq) (mem_succ_self _)
+    let top := (δ.ordinal.of_mem topIn).toOrdinal
+    obtain ⟨b, below, grows⟩ := closed top topIn
+    have inB : b.val ∈ SetTheory.succ (⋃ˢ δ.val) :=
+      Eq.mp (congrArg (fun t : V => b.val ∈ t) eq) (show b.val ∈ δ.val from below)
+    rcases mem_succ_iff.mp inB with same | before
+    · exact mem_irrefl top.val (Eq.mp (congrArg (fun t : V => top.val ∈ t) same) grows.2.1)
+    · exact mem_irrefl b.val (b.ordinal.toIsTransitive.transitive _ grows.2.1 _ before)
+  apply eval_of_bounds X seed δ initial nonzero limit φ ?_ v
+  intro a small
+  obtain ⟨b, below, grows⟩ := closed a small
+  exact ⟨a, b, le_rfl, below, grows.2.2.1⟩
 
 /-- Every ordinary formula reflects to a stage above any given index. -/
 theorem reflecting_stage (X : V) (a : Ordinal V) {n : Nat} (φ : SetTheorySemisentence n) :

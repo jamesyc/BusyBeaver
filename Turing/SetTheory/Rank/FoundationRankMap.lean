@@ -7,6 +7,8 @@ public import Turing.SetTheory.Recursion.FoundationGraphIteration
 /-! The elementary map represented by a set-coded rank graph. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Rank
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

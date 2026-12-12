@@ -1,5 +1,5 @@
 module
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
+public import Turing.FirstOrder.RelationalLanguage
 @[expose] public section
 
 namespace Turing.RelationalTerms

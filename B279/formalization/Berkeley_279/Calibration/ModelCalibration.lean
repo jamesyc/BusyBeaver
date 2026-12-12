@@ -79,12 +79,12 @@ theorem actual_halts_of_proof_search
     (halts : Turing.Calculus.CGB2.BeforeAX.Internal.Halts (Source.extraAxiomsA (A := PAM V))) :
     (haltsDef Berkeley_279.Machine.machine).val.Evalb (![] : Fin 0 → V) := by
   have run := Search.ArithmeticTree.arithRMHalts_of_halting (pam_models_PA (M := V)) halts
-  have programs : Search.ArithmeticTree.arithmeticProgram = logicalProgramA := by
+  have programs : Search.TreeData.registerProgram = logicalProgramA := by
     change Decoder.normalizedGraph.programWithFallback id (fun _ => .halt) = _
     exact Decoder.normalized_program_eq
   rw [programs] at run
   have initial :
-      (⟨⟨21,by decide⟩,Search.ArithmeticTree.storeToRegsA (PAM V) (cInitStoreA (PAM V))⟩ :
+      (⟨⟨21,by decide⟩,Search.ArithmeticTree.storeToRegsA (PAM V) (Turing.Calculus.CGB2.initialState (arithmeticOperations (PAM V)))⟩ :
         ArithRMState (PAM V) 9 Decoder.graph.size) = logicalInitial := by
     congr 1
     funext r

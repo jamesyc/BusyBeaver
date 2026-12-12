@@ -1,16 +1,18 @@
 module
-public import Turing.SetTheory.Classes.FoundationSatisfaction
-public import Turing.SetTheory.Coding.SetFormulaPrograms
+public import Turing.SetTheory.Coding.FormulaWords
+public import Turing.SetTheory.Omega.NaturalBounds
 
+/-! Existence and uniqueness of a set-coded satisfaction table in a Foundation model of Zermelo set theory. -/
 @[expose] public section
 
-open Turing.SetTheory.Classes (nodeSatisfactionDef evaluationPrefixDef satisfiesDef)
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (ofNat_injective)
+open Turing.OmegaInterpretation
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 def NodeSatisfies (d word index table args : V) : Prop :=
   let kind := nodeKind word index
@@ -283,4 +285,4 @@ theorem Satisfies.existential {d word i args : V} (well : IsFormulaWord word) (i
   rw [Satisfies.iff_mem well meaning, meaning.on_tuple well inside params, NodeSatisfies.existential tag]
   simp only [Satisfies.iff_mem well meaning]
 
-end Turing.SetTheory.Coding.SetFormulaPrograms
+end Turing.SetTheory.Coding.FormulaWords

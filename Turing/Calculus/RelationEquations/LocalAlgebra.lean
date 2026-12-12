@@ -8,7 +8,7 @@ open Turing.Calculus.RelationEquations
 
 open Manifest
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 variable (hM : M.Models preceding) (closed : S.LocalClosure)
 include hM closed
 

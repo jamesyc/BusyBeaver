@@ -15,7 +15,7 @@ public import Turing.RegisterMachine.Tree.Navigation
 
 namespace ZF171.Interop.RegisterMachine.DAG
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZfcIndependentTm.Sigma1
 open ZF171.Interop.RegisterMachine
@@ -124,9 +124,9 @@ theorem subExecA_clrDec (r : Fin R) (regs : Fin R → A) :
       ((pa_definableFun1_iterSndA hPA R).comp hfrc)
     have hunp := Definable1.eq_funs ((pa_definableFun1_unpackFinA hPA r).comp hfrc) hfv
     have hs1 : DefinableFun1 A (fun x => cPairA A (ofNatA A k₀.val) (frc x)) :=
-      pa_definableFun1_cPairA_f hPA (DefinableFun1.const _) hfrc
+      DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _) hfrc
     have hs2 : DefinableFun1 A (fun x => cPairA A (ofNatA A tgt.val) (packUpdZero (frc x))) :=
-      pa_definableFun1_cPairA_f hPA (DefinableFun1.const _) (hpackUpdZero_def.comp hfrc)
+      DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _) (hpackUpdZero_def.comp hfrc)
     have hreach :=
       Definable1.comp2 (pa_definable2_arithRMReachesExists hPA (treeProgram root)) hs1 hs2
     exact Definable1.equiv (fun _ => Iff.rfl) (Definable1.all (Definable2.of_pair hPA

@@ -1,11 +1,13 @@
 module
 public import Turing.SetTheory.Classes.RelativeConstructibleSyntax
-public import Turing.SetTheory.Classes.FoundationSatisfactionSemantics
+public import Turing.SetTheory.Coding.SetSatisfaction
 public import Turing.SetTheory.Recursion.UnionHierarchy
-public import Turing.SetTheory.Recursion.TransitiveClosureSemantics
+public import Foundation.FirstOrder.SetTheory.TransitiveClosure
 
 /-! Definable subsets and relative constructible stages in Foundation models of ZF. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 
@@ -49,7 +51,8 @@ noncomputable def relativeConstructibleStage (X α : V) : V :=
 theorem relativeConstructibleStage_defines :
     DefinedFunction (fun v : Fin 2 → V => relativeConstructibleStage (v 0) (v 1)) relativeConstructibleStageDef :=
   .mk fun v => by
-    simp [relativeConstructibleStageDef, relativeConstructibleBlueprint, transitiveClosureDef_eq, relativeConstructibleStage,
+    have formulaIdentity : transitiveClosureDef = TransitiveClosure.transClosure.dfn := rfl
+    simp [relativeConstructibleStageDef, relativeConstructibleBlueprint, formulaIdentity, relativeConstructibleStage,
       (UnionHierarchy.construction definableSubsets (definableSubsets_defines (V := V))).result_defined_iff,
       TransitiveClosure.transClosure.defined.iff, singleton.defined.iff, Matrix.vec_single_eq_const]
 

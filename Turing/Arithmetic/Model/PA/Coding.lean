@@ -11,7 +11,8 @@ public import Mathlib.ModelTheory.Encoding
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ParameterVector
 
 /-! ## Euclidean Division, Cantor Pairing, and Gödel’s β Function -/
@@ -45,9 +46,8 @@ theorem pa_divMod_exists (a b : A) : ∃ q r : A, divModSpec A a b q r := by
   by_cases hb : b = zeroA A
   · exact ⟨zeroA A, a, Or.inl ⟨hb, rfl, rfl⟩⟩
   · let P : A → Prop := fun q => ltA A a (mulA A b (succA A q))
-    have hP : Definable1 A P :=
-      Definable1.lt_funs (DefinableFun1.const a)
-        (DefinableFun1.comp (DefinableFun1.mul_left b) DefinableFun1.succ)
+    have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0)) :=
+      (FiniteDefinable.app₂ definable_lt (FiniteDefinableFunction.const a) ((FiniteDefinableFunction.comp ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.const b) (FiniteDefinableFunction.proj 0))) definable_succ)))
     have hex : ∃ q : A, P q := by
       refine ⟨a, ?_⟩
       have h1 : ltA A a (succA A a) := ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩
@@ -74,12 +74,6 @@ theorem pa_divMod_exists (a b : A) : ∃ q r : A, divModSpec A a b q r := by
     rw [pa_add_assoc hPA] at hw
     have hw' := pa_add_left_cancel hPA hw
     exact ⟨w, hw'⟩
-
-private theorem pa_lt_of_lt_of_le {x y z : A} (hxy : ltA A x y) (hyz : leA A y z) : ltA A x z := by
-  rcases hxy with ⟨d, hd⟩
-  rcases hyz with ⟨e, he⟩
-  refine ⟨addA A d e, ?_⟩
-  rw [← he, ← hd, pa_add_assoc hPA, pa_succ_add hPA, (basicLaws_of_model hPA).add_succ]
 
 theorem pa_divMod_uniq {a b q₁ r₁ q₂ r₂ : A}
     (h1 : divModSpec A a b q₁ r₁) (h2 : divModSpec A a b q₂ r₂) : q₁ = q₂ ∧ r₁ = r₂ := by
@@ -202,6 +196,13 @@ theorem pa_sub_eq_of_add_eq {a b d : A} (h : addA A b d = a) : subA A a b = d :=
   have h1 := pa_add_sub_of_le ⟨d, h⟩
   exact pa_add_left_cancel hPA (h1.trans h.symm)
 
+
+/-- Subtracting one from a successor recovers its predecessor. -/
+theorem pa_sub_succ_one (w : A) : subA A (succA A w) (ofNatA A 1) = w := by
+  exact pa_sub_eq_of_add_eq hPA (by
+    rw [pa_add_comm hPA, pa_ofNat_succ, pa_ofNat_zero, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero])
+
+
 theorem pa_sub_add_cancel (a b : A) : subA A (addA A a b) a = b :=
   pa_sub_eq_of_add_eq hPA rfl
 
@@ -287,7 +288,7 @@ theorem pa_mod_add_mul_right (a k b : A) : modA A (addA A a (mulA A k b)) b = mo
       _ = addA A (mulA A b (addA A (divA A a b) k)) (modA A a b) := by
             rw [pa_mul_add hPA]
 
-theorem pa_definableFun2_div : DefinableFun2 A (divA A) := by
+theorem pa_definableFun2_div : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => (divA A) (arguments 0) (arguments 1)) := by
   -- Vars: x (0 = a), y (1 = b), z (2 = q)
   let φZero : L_arith.BoundedFormula Empty 3 :=
     eqFA (bvarA 1) tZero ⊓ eqFA (bvarA 2) tZero
@@ -296,11 +297,10 @@ theorem pa_definableFun2_div : DefinableFun2 A (divA A) := by
       BoundedFormula.ex
         (eqFA (bvarA 0) (tAdd (tMul (bvarA 1) (bvarA 2)) (bvarA 3)) ⊓
           BoundedFormula.ex (eqFA (tAdd (bvarA 3) (tSucc (bvarA 4))) (bvarA 1)))
-  refine ⟨0, Fin.elim0, φZero ⊔ φPos, fun a b q => ?_⟩
-  simp only [φZero, φPos, eqFA, bvarA, BoundedFormula.realize_sup, BoundedFormula.realize_inf,
-    BoundedFormula.realize_not, BoundedFormula.realize_ex, BoundedFormula.realize_bdEqual,
-    Term.realize_var, realize_tZero, realize_tSucc, realize_tAdd, realize_tMul, Sum.elim_inr,
-    snoc_apply']
+  refine ⟨0, Fin.elim0, φZero ⊔ φPos, ?_⟩
+  simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+  intro a b q
+  simp [φZero, φPos, Fin.init_def, Fin.append_right_nil (hv := rfl), snoc_apply']
   constructor
   · intro hq
     subst hq
@@ -311,7 +311,7 @@ theorem pa_definableFun2_div : DefinableFun2 A (divA A) := by
     · exact (pa_divMod_of_spec hPA (Or.inl ⟨hb, hq0, rfl⟩)).1
     · exact (pa_divMod_of_spec hPA (Or.inr ⟨hb, heq, ⟨w, hw⟩⟩)).1
 
-theorem pa_definableFun2_mod : DefinableFun2 A (modA A) := by
+theorem pa_definableFun2_mod : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => (modA A) (arguments 0) (arguments 1)) := by
   -- Vars: x (0 = a), y (1 = b), z (2 = r)
   let φZero : L_arith.BoundedFormula Empty 3 :=
     eqFA (bvarA 1) tZero ⊓ eqFA (bvarA 2) (bvarA 0)
@@ -320,68 +320,45 @@ theorem pa_definableFun2_mod : DefinableFun2 A (modA A) := by
       BoundedFormula.ex
         (eqFA (bvarA 0) (tAdd (tMul (bvarA 1) (bvarA 3)) (bvarA 2)) ⊓
           BoundedFormula.ex (eqFA (tAdd (bvarA 2) (tSucc (bvarA 4))) (bvarA 1)))
-  refine ⟨0, Fin.elim0, φZero ⊔ φPos, fun a b r => ?_⟩
-  simp only [φZero, φPos, eqFA, bvarA, BoundedFormula.realize_sup, BoundedFormula.realize_inf,
-    BoundedFormula.realize_not, BoundedFormula.realize_ex, BoundedFormula.realize_bdEqual,
-    Term.realize_var, realize_tZero, realize_tSucc, realize_tAdd, realize_tMul, Sum.elim_inr,
-    snoc_apply']
+  refine ⟨0, Fin.elim0, φZero ⊔ φPos, ?_⟩
+  simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+  intro a b r
+  simp [φZero, φPos, Fin.init_def, Fin.append_right_nil (hv := rfl), snoc_apply']
   constructor
   · intro hr
     subst hr
     rcases pa_divModSpec_div_mod hPA a b with ⟨hb, _, hr0⟩ | ⟨hb, heq, w, hw⟩
     · left; exact ⟨hb, hr0⟩
-    · right; exact ⟨hb, divA A a b, heq, w, hw⟩
-  · rintro (⟨hb, hr0⟩ | ⟨hb, q, heq, w, hw⟩)
+    · right; exact ⟨hb, ⟨divA A a b, heq⟩, w, hw⟩
+  · rintro (⟨hb, hr0⟩ | ⟨hb, ⟨q, heq⟩, w, hw⟩)
     · exact (pa_divMod_of_spec hPA (Or.inl ⟨hb, rfl, hr0⟩)).2
     · exact (pa_divMod_of_spec hPA (Or.inr ⟨hb, heq, ⟨w, hw⟩⟩)).2
 
-theorem pa_definableFun2_sub : DefinableFun2 A (subA A) := by
+theorem pa_definableFun2_sub : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => (subA A) (arguments 0) (arguments 1)) := by
   -- Vars: 0 = a, 1 = b, 2 = d
   let φ : L_arith.BoundedFormula Empty 3 :=
     (eqFA (tAdd (bvarA 1) (bvarA 2)) (bvarA 0)) ⊔
     ((BoundedFormula.ex (eqFA (tAdd (bvarA 1) (bvarA 3)) (bvarA 0))).not ⊓ eqFA (bvarA 2) tZero)
-  refine ⟨0, Fin.elim0, φ, fun a b d => ?_⟩
-  simp only [φ, eqFA, bvarA, BoundedFormula.realize_sup, BoundedFormula.realize_inf,
-    BoundedFormula.realize_not, BoundedFormula.realize_ex, BoundedFormula.realize_bdEqual,
-    Term.realize_var, realize_tZero, realize_tAdd, Sum.elim_inr]
-  have hv0 : (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d : Fin 3 → A) 0 = a := by
-    dsimp [Fin.snoc]
-  have hv1 : (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d : Fin 3 → A) 1 = b := by
-    dsimp [Fin.snoc]
-  have hv2 : (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d : Fin 3 → A) 2 = d := by
-    dsimp [Fin.snoc]
-  have hw0 : ∀ w : A,
-    (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d) w : Fin 4 → A) 0 = a :=
-    fun _ => by dsimp [Fin.snoc]
-  have hw1 : ∀ w : A,
-    (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d) w : Fin 4 → A) 1 = b :=
-    fun _ => by dsimp [Fin.snoc]
-  have hw3 : ∀ w : A,
-    (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) a) b) d) w : Fin 4 → A) 3 = w :=
-    fun _ => by dsimp [Fin.snoc]
-  simp only [hv0, hv1, hv2, hw0, hw1, hw3]
+  refine ⟨0, Fin.elim0, φ, ?_⟩
+  simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+  intro a b d
+  simp [φ, Fin.init_def, Fin.append_right_nil (hv := rfl), snoc_apply']
   constructor
   · intro hd
     subst hd
     by_cases hex : ∃ w : A, addA A b w = a
     · left; exact pa_add_sub_of_le hex
-    · right; refine ⟨hex, ?_⟩; simp [subA, dite_eq_right hex]
+    · right; refine ⟨not_exists.mp hex, ?_⟩; simp [subA, dite_eq_right hex]
   · rintro (heq | ⟨hno, hd0⟩)
     · exact pa_sub_eq_of_add_eq hPA heq
-    · rw [subA, dite_eq_right hno, hd0]
+    · rw [subA, dite_eq_right (not_exists.mpr hno), hd0]
+      rfl
 
-omit hPA in theorem pa_definable2_dvd : Definable2 A (dvdA A) :=
-  ⟨0, Fin.elim0, BoundedFormula.ex (eqFA (tMul (bvarA 0) (bvarA 2)) (bvarA 1)),
-    fun d x => by
-      simp only [dvdA, eqFA, bvarA, BoundedFormula.realize_ex, BoundedFormula.realize_bdEqual,
-        Term.realize_var, realize_tMul, Sum.elim_inr]
-      have hv0 : ∀ q : A, (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) d) x) q : Fin 3 →
-        A) 0 = d := fun _ => by dsimp [Fin.snoc]
-      have hv1 : ∀ q : A, (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) d) x) q : Fin 3 →
-        A) 1 = x := fun _ => by dsimp [Fin.snoc]
-      have hv2 : ∀ q : A, (Fin.snoc (Fin.snoc (Fin.snoc (Fin.elim0 : Fin 0 → A) d) x) q : Fin 3 →
-        A) 2 = q := fun _ => by dsimp [Fin.snoc]
-      simp only [hv0, hv1, hv2]⟩
+omit hPA in theorem pa_definable2_dvd :
+    FiniteDefinable L_arith A (fun xs : Fin 2 → A => dvdA A (xs 0) (xs 1)) := by
+  refine ⟨0, Fin.elim0, .ex (eqFA (tMul (bvarA 0) (bvarA 2)) (bvarA 1)), ?_⟩
+  intro xs
+  simp [dvdA, snoc_apply']
 
 end DivModOps
 
@@ -417,89 +394,23 @@ section CantorPA
 variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-theorem pa_definableFun1_tri : DefinableFun1 A (triA A) :=
-  DefinableFun1.app2 (pa_definableFun2_div hPA)
-    (DefinableFun1.app2 DefinableFun2.mul DefinableFun1.id DefinableFun1.succ)
-    (DefinableFun1.const (ofNatA A 2))
+theorem pa_definableFun1_tri : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (triA A) (arguments 0)) :=
+  (FiniteDefinableFunction.app₂ (pa_definableFun2_div hPA) ((FiniteDefinableFunction.app₂ definable_mul (FiniteDefinableFunction.proj 0) definable_succ)) (FiniteDefinableFunction.const (ofNatA A 2)))
 
-theorem pa_definableFun2_cPair : DefinableFun2 A (cPairA A) := by
-  -- Define `(x, y, z) ↦ z = tri (x + y) + x` via
-  -- `∃ sum tr, x + y = sum ∧ φt sum tr ∧ z = tr + x`.
-  -- Variables: `pst` (0..kt-1), `x` (kt), `y` (kt+1), `z` (kt+2), `sum` (kt+3), `tr` (kt+4).
-  rcases pa_definableFun1_tri hPA with ⟨kt, pst, φt, hφt⟩
-  let idxT2 : Fin (kt + 2) → Fin (kt + 5) := fun i =>
-    if h : i.val < kt then ⟨i.val, by omega⟩
-    else if h' : i.val = kt then ⟨kt + 3, by omega⟩
-    else ⟨kt + 4, by omega⟩
-  refine ⟨kt, pst, BoundedFormula.ex (BoundedFormula.ex
-    (eqFA (tAdd (bvarA ⟨kt, by omega⟩) (bvarA ⟨kt + 1, by omega⟩)) (bvarA ⟨kt + 3, by omega⟩) ⊓
-     reindex idxT2 φt ⊓
-     eqFA (bvarA ⟨kt + 2, by omega⟩) (tAdd (bvarA ⟨kt + 4, by omega⟩) (bvarA ⟨kt, by omega⟩)))),
-    fun x y z => ?_⟩
-  simp only [eqFA, bvarA, BoundedFormula.realize_ex, BoundedFormula.realize_inf, realize_reindex,
-    BoundedFormula.realize_bdEqual, Term.realize_var, realize_tAdd, Sum.elim_inr]
-  have hcomp : ∀ s tr : A,
-      Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr ∘ idxT2 =
-        Fin.snoc (Fin.snoc pst s) tr := fun s tr => by
-    funext ⟨i, hi⟩; dsimp only [Function.comp_apply, idxT2]
-    by_cases h1' : i < kt
-    · rw [dite_eq_left h1', snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega), snoc_lt _ _ _ h1']
-    · by_cases h2' : i = kt
-      · rw [dite_eq_right h1', dite_eq_left h2', snoc_lt _ _ _ (by omega), snoc_eq _ _ _ (by omega),
-          snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h2']
-      · rw [dite_eq_right h1', dite_eq_right h2', snoc_eq _ _ _ (by omega),
-          snoc_eq _ _ _ (by omega)]
-  have h0 : ∀ s tr : A,
-      (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr : Fin (kt + 5) →
-        A) ⟨kt, by omega⟩ = x :=
-    fun s tr => by
-      rw [snoc_lt (n := kt + 4) _ _ kt (by omega), snoc_lt (n := kt + 3) _ _ kt (by omega),
-        snoc_lt (n := kt + 2) _ _ kt (by omega), snoc_lt (n := kt + 1) _ _ kt (by omega),
-        snoc_eq (n := kt) _ _ kt rfl]
-  have h1 : ∀ s tr : A,
-      (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr : Fin (kt + 5) →
-        A) ⟨kt + 1, by omega⟩ = y :=
-    fun s tr => by
-      rw [snoc_lt (n := kt + 4) _ _ (kt + 1) (by omega),
-        snoc_lt (n := kt + 3) _ _ (kt + 1) (by omega),
-        snoc_lt (n := kt + 2) _ _ (kt + 1) (by omega), snoc_eq (n := kt + 1) _ _ (kt + 1) rfl]
-  have h2 : ∀ s tr : A,
-      (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr : Fin (kt + 5) →
-        A) ⟨kt + 2, by omega⟩ = z :=
-    fun s tr => by
-      rw [snoc_lt (n := kt + 4) _ _ (kt + 2) (by omega),
-        snoc_lt (n := kt + 3) _ _ (kt + 2) (by omega),
-        snoc_eq (n := kt + 2) _ _ (kt + 2) rfl]
-  have h3 : ∀ s tr : A,
-      (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr : Fin (kt + 5) →
-        A) ⟨kt + 3, by omega⟩ = s :=
-    fun s tr => by rw [snoc_lt (n := kt + 4) _ _ (kt + 3) (by omega),
-      snoc_eq (n := kt + 3) _ _ (kt + 3) rfl]
-  have h4 : ∀ s tr : A,
-      (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc pst x) y) z) s) tr : Fin (kt + 5) →
-        A) ⟨kt + 4, by omega⟩ = tr :=
-    fun s tr => by rw [snoc_eq (n := kt + 4) _ _ (kt + 4) rfl]
-  simp only [h0, h1, h2, h3, h4]
-  constructor
-  · intro hc
-    refine ⟨addA A x y, triA A (addA A x y), ⟨rfl, ?_⟩, ?_⟩
-    · rw [hcomp]; exact (hφt _ _).mp rfl
-    · exact hc.symm
-  · rintro ⟨s, tr, ⟨hs_eq, ht_eq⟩, hz_eq⟩
-    rw [hcomp] at ht_eq
-    have hs' : addA A x y = s := hs_eq
-    have htr' : triA A s = tr := (hφt s tr).mpr ht_eq
-    have hz' : z = addA A tr x := hz_eq
-    rw [hz', ← htr', ← hs']; rfl
+theorem pa_definableFun2_cPair :
+    FiniteDefinableFunction L_arith A (fun xs : Fin 2 → A => cPairA A (xs 0) (xs 1)) :=
+  definable_add.app₂ ((pa_definableFun1_tri hPA).comp definable_add) (.proj 0)
 
 theorem pa_even_mul_succ (n : A) : ∃ t : A, mulA A n (succA A n) = mulA A (ofNatA A 2) t := by
   refine pa_induction hPA (P := fun n => ∃ t : A, mulA A n (succA A n) = mulA A (ofNatA A 2) t)
     ?_ ?_ ?_ n
-  · exact Definable1.ex
+  · exact FiniteDefinable.ex
       ⟨0, Fin.elim0, eqFA (tMul (bvarA 0) (tSucc (bvarA 0))) (tMul (numTerm 2) (bvarA 1)),
-        fun n t => by simp [eqFA, BoundedFormula.realize_bdEqual, bvarA, Term.realize_var,
+        by
+          simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+          intro n t
+          simp only [Fin.init_def, Fin.append_right_nil (hv := rfl), Fin.cast_refl, Function.comp_id]
+          simp [eqFA, BoundedFormula.realize_bdEqual, bvarA, Term.realize_var,
           realize_tMul, realize_tSucc, realize_numTerm, snoc_apply']⟩
   · exact ⟨zeroA A, by rw [pa_zero_mul hPA, (basicLaws_of_model hPA).mul_zero]⟩
   · rintro m ⟨t, ht⟩
@@ -560,8 +471,7 @@ theorem pa_tri_mono {m n : A} (h : leA A m n) : leA A (triA A m) (triA A n) := b
   rcases h with ⟨d, rfl⟩
   have hP : ∀ k : A, leA A (triA A m) (triA A (addA A m k)) := by
     refine pa_induction hPA ?_ ?_ ?_
-    · exact Definable1.comp2 Definable2.le (DefinableFun1.const (triA A m))
-        (DefinableFun1.comp (pa_definableFun1_tri hPA) (DefinableFun1.add_left m))
+    · exact (FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.const (triA A m)) ((FiniteDefinableFunction.comp (pa_definableFun1_tri hPA) ((FiniteDefinableFunction.app₂ definable_add (FiniteDefinableFunction.const m) (FiniteDefinableFunction.proj 0))))))
     · rw [(basicLaws_of_model hPA).add_zero]; exact pa_le_refl hPA _
     · intro k ih
       rw [(basicLaws_of_model hPA).add_succ, pa_tri_succ hPA]
@@ -579,9 +489,8 @@ theorem pa_cUnpair_cPair (x y : A) : cUnpairA A (cPairA A x y) = (x, y) := by
     refine ⟨w, ?_⟩
     dsimp only [z, cPairA]
     rw [pa_add_assoc hPA, hw]
-  have hP : Definable1 A (fun t => ltA A z (triA A (succA A t))) :=
-    Definable1.comp2 Definable2.lt (DefinableFun1.const z)
-      (DefinableFun1.comp (pa_definableFun1_tri hPA) DefinableFun1.succ)
+  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun t => ltA A z (triA A (succA A t)))) (arguments 0)) :=
+    (FiniteDefinable.app₂ definable_lt (FiniteDefinableFunction.const z) ((FiniteDefinableFunction.comp (pa_definableFun1_tri hPA) definable_succ)))
   have hex : ∃ t : A, ltA A z (triA A (succA A t)) ∧
       ∀ u : A, ltA A u t → ¬ ltA A z (triA A (succA A u)) :=
     pa_least_number hPA hP ⟨s₀, hz_lt⟩
@@ -611,9 +520,8 @@ theorem pa_cUnpair_cPair (x y : A) : cUnpairA A (cPairA A x y) = (x, y) := by
 
 theorem pa_cPair_cUnpair (z : A) : cPairA A (cFstA A z) (cSndA A z) = z := by
   classical
-  have hP : Definable1 A (fun t => ltA A z (triA A (succA A t))) :=
-    Definable1.comp2 Definable2.lt (DefinableFun1.const z)
-      (DefinableFun1.comp (pa_definableFun1_tri hPA) DefinableFun1.succ)
+  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun t => ltA A z (triA A (succA A t)))) (arguments 0)) :=
+    (FiniteDefinable.app₂ definable_lt (FiniteDefinableFunction.const z) ((FiniteDefinableFunction.comp (pa_definableFun1_tri hPA) definable_succ)))
   have hex : ∃ t : A, ltA A z (triA A (succA A t)) ∧
       ∀ u : A, ltA A u t → ¬ ltA A z (triA A (succA A u)) :=
     pa_least_number hPA hP ⟨z, pa_lt_tri_succ hPA z⟩
@@ -654,80 +562,31 @@ theorem pa_cPair_inj {x₁ y₁ x₂ y₂ : A} (h : cPairA A x₁ y₁ = cPairA 
   rw [pa_cUnpair_cPair hPA, pa_cUnpair_cPair hPA] at h1
   exact Prod.ext_iff.mp h1
 
-theorem pa_definableFun1_cFst : DefinableFun1 A (cFstA A) := by
-  rcases pa_definableFun2_cPair hPA with ⟨kp, psp, φp, hφp⟩
-  -- `cFst z = x ↔ ∃ y, cPair x y = z`
-  -- Vars: psp (0..kp-1), z (kp), x (kp+1), y (kp+2)
-  let idxP : Fin (kp + 3) → Fin (kp + 3) := fun i =>
-    if h : i.val < kp then ⟨i.val, by omega⟩
-    else if h1 : i.val = kp then ⟨kp + 1, by omega⟩
-    else if h2 : i.val = kp + 1 then ⟨kp + 2, by omega⟩
-    else ⟨kp, by omega⟩
-  refine ⟨kp, psp, BoundedFormula.ex (reindex idxP φp), fun z x => ?_⟩
-  simp only [BoundedFormula.realize_ex, realize_reindex]
-  have hcomp : ∀ y : A, Fin.snoc (Fin.snoc (Fin.snoc psp z) x) y ∘ idxP =
-      Fin.snoc (Fin.snoc (Fin.snoc psp x) y) z := fun y => by
-    funext ⟨i, hi⟩; dsimp only [Function.comp_apply, idxP]
-    by_cases h1' : i < kp
-    · rw [dite_eq_left h1', snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega), snoc_lt _ _ _ h1']
-    · by_cases h2' : i = kp
-      · rw [dite_eq_right h1', dite_eq_left h2', snoc_lt _ _ _ (by omega), snoc_eq _ _ _ (by omega),
-          snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h2']
-      · by_cases h3' : i = kp + 1
-        · rw [dite_eq_right h1', dite_eq_right h2', dite_eq_left h3', snoc_eq _ _ _ (by omega),
-            snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h3']
-        · rw [dite_eq_right h1', dite_eq_right h2', dite_eq_right h3', snoc_lt _ _ _ (by omega),
-            snoc_lt _ _ _ (by omega), snoc_eq _ _ _ (by omega), snoc_eq _ _ _ (by omega)]
+theorem pa_definableFun1_cFst :
+    FiniteDefinableFunction L_arith A (fun xs : Fin 1 → A => cFstA A (xs 0)) := by
+  refine FiniteDefinable.equiv (fun xs => ?_)
+    (FiniteDefinable.ex (R := fun xs y => cPairA A (xs 1) y = xs 0)
+      (FiniteDefinable.reindex ![1, 2, 0] (pa_definableFun2_cPair hPA)))
+  change cFstA A (xs 0) = xs 1 ↔ ∃ y, cPairA A (xs 1) y = xs 0
   constructor
   · intro hx
-    refine ⟨cSndA A z, ?_⟩
-    rw [hcomp]; exact (hφp x (cSndA A z) z).mp (by rw [← hx, pa_cPair_cUnpair hPA])
+    exact ⟨cSndA A (xs 0), by rw [← hx, pa_cPair_cUnpair hPA]⟩
   · rintro ⟨y, hy⟩
-    rw [hcomp] at hy
-    have hp := (hφp x y z).mpr hy
-    have hu := congrArg (cUnpairA A) hp
-    rw [pa_cUnpair_cPair hPA] at hu
-    exact (Prod.ext_iff.mp hu).1.symm
+    rw [← hy]
+    exact congrArg Prod.fst (pa_cUnpair_cPair hPA (xs 1) y)
 
-theorem pa_definableFun1_cSnd : DefinableFun1 A (cSndA A) := by
-  rcases pa_definableFun2_cPair hPA with ⟨kp, psp, φp, hφp⟩
-  -- `cSnd z = y ↔ ∃ x, cPair x y = z`
-  -- Vars: psp (0..kp-1), z (kp), y (kp+1), x (kp+2)
-  let idxP : Fin (kp + 3) → Fin (kp + 3) := fun i =>
-    if h : i.val < kp then ⟨i.val, by omega⟩
-    else if h1 : i.val = kp then ⟨kp + 2, by omega⟩
-    else if h2 : i.val = kp + 1 then ⟨kp + 1, by omega⟩
-    else ⟨kp, by omega⟩
-  refine ⟨kp, psp, BoundedFormula.ex (reindex idxP φp), fun z y => ?_⟩
-  simp only [BoundedFormula.realize_ex, realize_reindex]
-  have hcomp : ∀ x : A, Fin.snoc (Fin.snoc (Fin.snoc psp z) y) x ∘ idxP =
-      Fin.snoc (Fin.snoc (Fin.snoc psp x) y) z := fun x => by
-    funext ⟨i, hi⟩; dsimp only [Function.comp_apply, idxP]
-    by_cases h1' : i < kp
-    · rw [dite_eq_left h1', snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega),
-        snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega), snoc_lt _ _ _ h1']
-    · by_cases h2' : i = kp
-      · rw [dite_eq_right h1', dite_eq_left h2', snoc_eq _ _ _ (by omega),
-          snoc_lt _ _ _ (by omega), snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h2']
-      · by_cases h3' : i = kp + 1
-        · rw [dite_eq_right h1', dite_eq_right h2', dite_eq_left h3', snoc_lt _ _ _ (by omega),
-            snoc_eq _ _ _ (by omega),
-            snoc_lt _ _ _ (by omega), snoc_eq _ _ _ h3']
-        · rw [dite_eq_right h1', dite_eq_right h2', dite_eq_right h3', snoc_lt _ _ _ (by omega),
-            snoc_lt _ _ _ (by omega), snoc_eq _ _ _ (by omega), snoc_eq _ _ _ (by omega)]
+theorem pa_definableFun1_cSnd :
+    FiniteDefinableFunction L_arith A (fun xs : Fin 1 → A => cSndA A (xs 0)) := by
+  refine FiniteDefinable.equiv (fun xs => ?_)
+    (FiniteDefinable.ex (R := fun xs x => cPairA A x (xs 1) = xs 0)
+      (FiniteDefinable.reindex ![2, 1, 0] (pa_definableFun2_cPair hPA)))
+  change cSndA A (xs 0) = xs 1 ↔ ∃ x, cPairA A x (xs 1) = xs 0
   constructor
   · intro hy
-    refine ⟨cFstA A z, ?_⟩
-    rw [hcomp]; exact (hφp (cFstA A z) y z).mp (by rw [← hy, pa_cPair_cUnpair hPA])
+    exact ⟨cFstA A (xs 0), by rw [← hy, pa_cPair_cUnpair hPA]⟩
   · rintro ⟨x, hx⟩
-    rw [hcomp] at hx
-    have hp := (hφp x y z).mpr hx
-    have hu := congrArg (cUnpairA A) hp
-    rw [pa_cUnpair_cPair hPA] at hu
-    exact (Prod.ext_iff.mp hu).2.symm
+    rw [← hx]
+    exact congrArg Prod.snd (pa_cUnpair_cPair hPA x (xs 1))
 
 theorem pa_cFst_le (z : A) : leA A (cFstA A z) z := by
   have hz : z = addA A (triA A (addA A (cFstA A z) (cSndA A z))) (cFstA A z) :=
@@ -766,40 +625,56 @@ section PairQuantifiers
 
 variable {A : Type*} [L_arith.Structure A]
 
-theorem Definable2.of_pair (hPA : A ⊨ PA) {R : A → A → Prop}
-    (h : Definable1 A (fun w => R (cFstA A w) (cSndA A w))) :
-    Definable2 A R := by
-  refine Definable2.equiv (fun x y => ?_) (Definable2.comp_fun2 h (pa_definableFun2_cPair hPA))
-  have hup := pa_cUnpair_cPair hPA x y
-  have hf : cFstA A (cPairA A x y) = x := (Prod.ext_iff.mp hup).1
-  have hs : cSndA A (cPairA A x y) = y := (Prod.ext_iff.mp hup).2
+theorem pa_definable_of_pair (hPA : A ⊨ PA) {R : (Fin 2 → A) → Prop}
+    (h : FiniteDefinable L_arith A (fun xs : Fin 1 → A => R ![cFstA A (xs 0), cSndA A (xs 0)])) :
+    FiniteDefinable L_arith A R := by
+  refine FiniteDefinable.equiv (fun xs => ?_)
+    (h.comp (P := fun w => R ![cFstA A w, cSndA A w]) (pa_definableFun2_cPair hPA))
+  have hup := pa_cUnpair_cPair hPA (xs 0) (xs 1)
+  have hf : cFstA A (cPairA A (xs 0) (xs 1)) = xs 0 := (Prod.ext_iff.mp hup).1
+  have hs : cSndA A (cPairA A (xs 0) (xs 1)) = xs 1 := (Prod.ext_iff.mp hup).2
   rw [hf, hs]
+  have eta : ![xs 0, xs 1] = xs := by
+    funext i
+    refine Fin.cases ?_ (Fin.cases ?_ (fun j => j.elim0)) i <;> rfl
+  rw [eta]
 
 theorem pa_definable1_ex (hPA : A ⊨ PA) {R : A → A → Prop}
-    (h : Definable1 A (fun w => R (cFstA A w) (cSndA A w))) :
-    Definable1 A (fun x => ∃ y : A, R x y) :=
-  Definable1.ex (Definable2.of_pair hPA h)
+    (h : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun w => R (cFstA A w) (cSndA A w))) (arguments 0))) :
+    FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (fun x => ∃ y : A, R x y) (arguments 0)) :=
+  FiniteDefinable.ex (pa_definable_of_pair hPA h)
 
-theorem Definable1.ex_pair (hPA : A ⊨ PA) {R : A → A → A → Prop}
-    (h : Definable1 A (fun w => R (cFstA A w) (cFstA A (cSndA A w)) (cSndA A (cSndA A w)))) :
-    Definable1 A (fun x => ∃ y z : A, R x y z) := by
-  have h2 : Definable2 A (fun x w => R x (cFstA A w) (cSndA A w)) :=
-    Definable2.of_pair hPA h
-  refine Definable1.equiv (fun x => ?_) (Definable1.ex h2)
+theorem pa_definable_ex_pair (hPA : A ⊨ PA) {R : (Fin 1 → A) → A → A → Prop}
+    (h : FiniteDefinable L_arith A (fun xs : Fin 1 → A =>
+      R ![cFstA A (xs 0)] (cFstA A (cSndA A (xs 0))) (cSndA A (cSndA A (xs 0))))) :
+    FiniteDefinable L_arith A (fun xs => ∃ y z : A, R xs y z) := by
+  have h2 : FiniteDefinable L_arith A (fun xs : Fin 2 → A =>
+      R ![xs 0] (cFstA A (xs 1)) (cSndA A (xs 1))) := pa_definable_of_pair hPA h
+  refine FiniteDefinable.equiv (fun xs => ?_)
+    (FiniteDefinable.ex (R := fun xs w => R xs (cFstA A w) (cSndA A w)) (by
+      apply FiniteDefinable.equiv _ h2
+      intro ys
+      have hinit : Fin.init ys = ![ys 0] := by
+        funext i
+        have hi : i = 0 := Subsingleton.elim _ _
+        subst hi; rfl
+      rw [hinit]
+      rfl))
   constructor
   · rintro ⟨y, z, hyz⟩
     refine ⟨cPairA A y z, ?_⟩
     have hup := pa_cUnpair_cPair hPA y z
-    change R x (cUnpairA A (cPairA A y z)).1 (cUnpairA A (cPairA A y z)).2
+    change R xs (cUnpairA A (cPairA A y z)).1 (cUnpairA A (cPairA A y z)).2
     rw [hup]; exact hyz
   · rintro ⟨w, hw⟩
     exact ⟨cFstA A w, cSndA A w, hw⟩
 
-theorem Definable1.all_pair (hPA : A ⊨ PA) {R : A → A → A → Prop}
-    (h : Definable1 A (fun w => R (cFstA A w) (cFstA A (cSndA A w)) (cSndA A (cSndA A w)))) :
-    Definable1 A (fun x => ∀ y z : A, R x y z) := by
-  refine Definable1.equiv (fun x => ?_) (Definable1.ex_pair hPA
-    (R := fun x y z => ¬ R x y z) h.not).not
+theorem pa_definable_all_pair (hPA : A ⊨ PA) {R : (Fin 1 → A) → A → A → Prop}
+    (h : FiniteDefinable L_arith A (fun xs : Fin 1 → A =>
+      R ![cFstA A (xs 0)] (cFstA A (cSndA A (xs 0))) (cSndA A (cSndA A (xs 0))))) :
+    FiniteDefinable L_arith A (fun xs => ∀ y z : A, R xs y z) := by
+  refine FiniteDefinable.equiv (fun xs => ?_) (pa_definable_ex_pair hPA
+    (R := fun xs y z => ¬ R xs y z) h.not).not
   push Not; rfl
 
 end PairQuantifiers
@@ -815,20 +690,13 @@ section BetaPA
 variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-theorem pa_definableFun1_beta {fa fb fi : A → A}
-    (hfa : DefinableFun1 A fa) (hfb : DefinableFun1 A fb) (hfi : DefinableFun1 A fi) :
-    DefinableFun1 A (fun x => betaA A (fa x) (fb x) (fi x)) := by
-  have heq : (fun x => betaA A (fa x) (fb x) (fi x)) =
-      (fun x => modA A (fa x) (succA A (mulA A (succA A (fi x)) (fb x)))) := rfl
-  rw [heq]
-  exact DefinableFun1.app2 (pa_definableFun2_mod hPA) hfa
-    (DefinableFun1.comp DefinableFun1.succ
-      (DefinableFun1.app2 DefinableFun2.mul (DefinableFun1.comp DefinableFun1.succ hfi) hfb))
-
-/-- Gödel’s β function is definable in its index for fixed code parameters. -/
-theorem pa_definableFun1_beta_left (a b : A) :
-    DefinableFun1 A (fun i => betaA A a b i) :=
-  pa_definableFun1_beta hPA (.const a) (.const b) .id
+/-- Gödel's beta operation composed with definable functions of any finite arity. -/
+theorem pa_definable_beta {n : ℕ} {fa fb fi : (Fin n → A) → A}
+    (hfa : FiniteDefinableFunction L_arith A fa) (hfb : FiniteDefinableFunction L_arith A fb)
+    (hfi : FiniteDefinableFunction L_arith A fi) :
+    FiniteDefinableFunction L_arith A (fun xs => betaA A (fa xs) (fb xs) (fi xs)) :=
+  (pa_definableFun2_mod hPA).app₂ hfa
+    (definable_succ.comp (definable_mul.app₂ (definable_succ.comp hfi) hfb))
 
 /-- Bezout's identity for coprime nonzero elements in `A ⊨ PA` (without subtraction). -/
 theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : coprimeA A u v) :
@@ -836,7 +704,7 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
   -- Predicate `d > 0 ∧ ∃ s t, s*u + d = t*v ∨ t*v + d = s*u`
   let P : A → Prop := fun d => ltA A (zeroA A) d ∧
     ∃ s t : A, addA A (mulA A s u) d = mulA A t v ∨ addA A (mulA A t v) d = mulA A s u
-  have hP : Definable1 A P := by
+  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0)) := by
     -- Vars: ps = ![u, v] (0 = u, 1 = v), 2 = d, 3 = s, 4 = t
     let φst : L_arith.BoundedFormula Empty 5 :=
       eqFA (tAdd (tMul (bvarA 3) (bvarA 0)) (bvarA 2)) (tMul (bvarA 4) (bvarA 1)) ⊔
@@ -844,7 +712,10 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
     let φd : L_arith.BoundedFormula Empty 3 :=
       BoundedFormula.ex (eqFA (tAdd tZero (tSucc (bvarA 3))) (bvarA 2)) ⊓
       BoundedFormula.ex (BoundedFormula.ex φst)
-    refine ⟨2, ![u, v], φd, fun d => ?_⟩
+    refine ⟨2, ![u, v], φd, ?_⟩
+    simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+    intro d
+    simp only [Fin.cons_zero, Fin.append_right_nil (hv := rfl), Fin.cast_refl, Function.comp_id]
     simp only [φd, φst, eqFA, bvarA, BoundedFormula.realize_inf, BoundedFormula.realize_ex,
       BoundedFormula.realize_sup, BoundedFormula.realize_bdEqual, Term.realize_var,
       realize_tZero, realize_tSucc, realize_tAdd, realize_tMul, Sum.elim_inr, snoc_apply']
@@ -1010,8 +881,8 @@ theorem pa_bezout {u v : A} (hu : u ≠ zeroA A) (hv : v ≠ zeroA A) (hcop : co
 
 private theorem pa_dvd_lcm_le (n M : A) :
     ∃ B : A, ltA A M B ∧ ∀ d : A, ltA A (zeroA A) d → leA A d n → dvdA A d B := by
-  have hP : Definable1 A (fun k => ∃ B : A, ltA A M B ∧
-      ∀ d : A, ltA A (zeroA A) d → leA A d k → dvdA A d B) := by
+  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun k => ∃ B : A, ltA A M B ∧
+      ∀ d : A, ltA A (zeroA A) d → leA A d k → dvdA A d B)) (arguments 0)) := by
     -- Vars: ps = ![M] (0 = M), 1 = k, 2 = B, 3 = d
     let φltM : L_arith.BoundedFormula Empty 3 :=
       BoundedFormula.ex (eqFA (tAdd (bvarA 0) (tSucc (bvarA 3))) (bvarA 2))
@@ -1023,14 +894,17 @@ private theorem pa_dvd_lcm_le (n M : A) :
       BoundedFormula.ex (eqFA (tMul (bvarA 3) (bvarA 4)) (bvarA 2))
     let φB : L_arith.BoundedFormula Empty 2 :=
       BoundedFormula.ex (φltM ⊓ BoundedFormula.all (φposD ⟹ φleDK ⟹ φdvdDB))
-    refine ⟨1, ![M], φB, fun k => ?_⟩
+    refine ⟨1, ![M], φB, ?_⟩
+    simp only [Fin.forall_fin_succ_pi, Fin.forall_fin_zero_pi, Fin.append_right_cons, Fin.cast_refl, Function.comp_id]
+    intro k
+    simp only [Fin.cons_zero, Fin.append_right_nil (hv := rfl), Fin.cast_refl, Function.comp_id]
     simp only [φB, φltM, φposD, φleDK, φdvdDB, eqFA, bvarA,
       BoundedFormula.realize_ex, BoundedFormula.realize_inf, BoundedFormula.realize_all,
       BoundedFormula.realize_imp, BoundedFormula.realize_bdEqual,
       Term.realize_var, realize_tZero, realize_tSucc, realize_tAdd, realize_tMul,
       Sum.elim_inr, snoc_apply']
     rfl
-  refine pa_induction hPA hP ?_ ?_ n
+  refine pa_induction hPA (P := fun k => ∃ B, ltA A M B ∧ ∀ d, ltA A (zeroA A) d → leA A d k → dvdA A d B) hP ?_ ?_ n
   · refine ⟨succA A M, ⟨zeroA A, by rw [(basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]⟩, fun d hdpos hdle => ?_⟩
     have hd0 : d = zeroA A :=
       pa_le_antisymm hPA hdle (pa_zero_le hPA d)
@@ -1177,80 +1051,75 @@ theorem pa_beta_extend (a b n x : A) :
       (∀ i : A, ltA A i k → dvdA A (m i) M ∧
         (ltA A i n → betaA A a_k b' i = betaA A a b i) ∧ (i = n → betaA A a_k b' i = x)) ∧
       (∀ j : A, leA A k j → leA A j n → coprimeA A M (m j))
-  have hP_crt : Definable1 A P_crt := by
-    have h_m : DefinableFun1 A m :=
-      DefinableFun1.comp DefinableFun1.succ
-        (DefinableFun1.app2 DefinableFun2.mul DefinableFun1.succ (DefinableFun1.const b'))
-    have h_beta_ab : DefinableFun1 A (fun i => betaA A a b i) := pa_definableFun1_beta_left hPA a b
+  have hP_crt : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P_crt) (arguments 0)) := by
+    have h_m : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (m) (arguments 0)) :=
+      (FiniteDefinableFunction.comp definable_succ ((FiniteDefinableFunction.app₂ definable_mul definable_succ (FiniteDefinableFunction.const b'))))
+    have h_beta_ab : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fun i => betaA A a b i) (arguments 0)) := pa_definable_beta hPA (.const a) (.const b) (.proj 0)
     -- Helper: given `(k, M, a_k)` packed as `w = cPair k (cPair M a_k)`
     let fk : A → A := cFstA A
     let fM : A → A := fun w => cFstA A (cSndA A w)
     let fak : A → A := fun w => cSndA A (cSndA A w)
-    have hfk : DefinableFun1 A fk := pa_definableFun1_cFst hPA
-    have hfM : DefinableFun1 A fM :=
+    have hfk : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fk) (arguments 0)) := pa_definableFun1_cFst hPA
+    have hfM : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fM) (arguments 0)) :=
       (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
-    have hfak : DefinableFun1 A fak :=
+    have hfak : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fak) (arguments 0)) :=
       (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
-    have h_cond1 : Definable1 A (fun w =>
+    have h_cond1 : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun w =>
         ∀ i : A, ltA A i (fk w) → dvdA A (m i) (fM w) ∧
           (ltA A i n → betaA A (fak w) b' i = betaA A a b i) ∧
-          (i = n → betaA A (fak w) b' i = x)) := by
-      refine Definable1.all ?_
-      have h_lt_k : Definable2 A (fun w i => ltA A i (fk w)) :=
-        Definable2.app2 Definable2.lt DefinableFun2.snd (DefinableFun2.comp_left hfk)
-      have h_m_i : DefinableFun2 A (fun _ i => m i) := DefinableFun2.comp_right h_m
-      have h_dvd : Definable2 A (fun w i => dvdA A (m i) (fM w)) :=
-        Definable2.app2 pa_definable2_dvd h_m_i (DefinableFun2.comp_left hfM)
-      have h_beta_ak : DefinableFun2 A (fun w i => betaA A (fak w) b' i) :=
-        DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfak) h_m_i
-      have h_lt_n : Definable2 A (fun _ i => ltA A i n) :=
-        Definable2.app2 Definable2.lt DefinableFun2.snd (DefinableFun2.const n)
-      have h_eq_ab : Definable2 A (fun w i => betaA A (fak w) b' i = betaA A a b i) :=
-        Definable2.eq_fun2 h_beta_ak (DefinableFun2.comp_right h_beta_ab)
-      have h_eq_n : Definable2 A (fun _ i => i = n) :=
-        Definable2.eq_fun2 DefinableFun2.snd (DefinableFun2.const n)
-      have h_eq_x : Definable2 A (fun w i => betaA A (fak w) b' i = x) :=
-        Definable2.eq_fun2 h_beta_ak (DefinableFun2.const x)
+          (i = n → betaA A (fak w) b' i = x))) (arguments 0)) := by
+      refine FiniteDefinable.all ?_
+      have h_lt_k : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun w i => ltA A i (fk w))) (arguments 0) (arguments 1)) :=
+        (FiniteDefinable.app₂ definable_lt (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.reindex ![0] hfk))
+      have h_m_i : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => (fun _ i => m i) (arguments 0) (arguments 1)) := FiniteDefinableFunction.reindex ![1] h_m
+      have h_dvd : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun w i => dvdA A (m i) (fM w))) (arguments 0) (arguments 1)) :=
+        (FiniteDefinable.app₂ pa_definable2_dvd h_m_i (FiniteDefinableFunction.reindex ![0] hfM))
+      have h_beta_ak : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => ((fun w i => betaA A (fak w) b' i)) (arguments 0) (arguments 1)) :=
+        (FiniteDefinableFunction.app₂ (pa_definableFun2_mod hPA) (FiniteDefinableFunction.reindex ![0] hfak) h_m_i)
+      have h_lt_n : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ i => ltA A i n) (arguments 0) (arguments 1)) :=
+        (FiniteDefinable.app₂ definable_lt (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.const n))
+      have h_eq_ab : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun w i => betaA A (fak w) b' i = betaA A a b i)) (arguments 0) (arguments 1)) :=
+        (FiniteDefinableFunction.eq h_beta_ak (FiniteDefinableFunction.reindex ![1] h_beta_ab))
+      have h_eq_n : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ i => i = n) (arguments 0) (arguments 1)) :=
+        (FiniteDefinableFunction.eq (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.const n))
+      have h_eq_x : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun w i => betaA A (fak w) b' i = x)) (arguments 0) (arguments 1)) :=
+        (FiniteDefinableFunction.eq h_beta_ak (FiniteDefinableFunction.const x))
       exact h_lt_k.imp (h_dvd.and ((h_lt_n.imp h_eq_ab).and (h_eq_n.imp h_eq_x)))
-    have h_cond2 : Definable1 A (fun w =>
-        ∀ j : A, leA A (fk w) j → leA A j n → coprimeA A (fM w) (m j)) := by
-      refine Definable1.all ?_
-      refine Definable2.of_pair hPA ?_
+    have h_cond2 : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun w =>
+        ∀ j : A, leA A (fk w) j → leA A j n → coprimeA A (fM w) (m j))) (arguments 0)) := by
+      refine FiniteDefinable.all ?_
+      refine pa_definable_of_pair hPA ?_
       -- Single variable `u = cPair w j`: `w = cFst u`, `j = cSnd u`
-      have h_le1 : Definable1 A (fun u => leA A (fk (cFstA A u)) (cSndA A u)) :=
-        Definable1.comp2 Definable2.le (hfk.comp (pa_definableFun1_cFst hPA))
-          (pa_definableFun1_cSnd hPA)
-      have h_le2 : Definable1 A (fun u => leA A (cSndA A u) n) :=
-        Definable1.comp2 Definable2.le (pa_definableFun1_cSnd hPA) (DefinableFun1.const n)
-      have h_cop : Definable1 A (fun u =>
-          ∀ d : A, dvdA A d (fM (cFstA A u)) → dvdA A d (m (cSndA A u)) → d = ofNatA A 1) := by
-        refine Definable1.all ?_
-        have h_dvd1 : Definable2 A (fun u d => dvdA A d (fM (cFstA A u))) :=
-          Definable2.app2 pa_definable2_dvd DefinableFun2.snd
-            (DefinableFun2.comp_left (hfM.comp (pa_definableFun1_cFst hPA)))
-        have h_dvd2 : Definable2 A (fun u d => dvdA A d (m (cSndA A u))) :=
-          Definable2.app2 pa_definable2_dvd DefinableFun2.snd
-            (DefinableFun2.comp_left (h_m.comp (pa_definableFun1_cSnd hPA)))
-        have h_d1 : Definable2 A (fun _ d => d = ofNatA A 1) :=
-          Definable2.eq_fun2 DefinableFun2.snd (DefinableFun2.const (ofNatA A 1))
+      have h_le1 : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun u => leA A (fk (cFstA A u)) (cSndA A u))) (arguments 0)) :=
+        (FiniteDefinable.app₂ definable_le (hfk.comp (pa_definableFun1_cFst hPA)) (pa_definableFun1_cSnd hPA))
+      have h_le2 : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun u => leA A (cSndA A u) n)) (arguments 0)) :=
+        (FiniteDefinable.app₂ definable_le (pa_definableFun1_cSnd hPA) (FiniteDefinableFunction.const n))
+      have h_cop : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun u =>
+          ∀ d : A, dvdA A d (fM (cFstA A u)) → dvdA A d (m (cSndA A u)) → d = ofNatA A 1)) (arguments 0)) := by
+        refine FiniteDefinable.all ?_
+        have h_dvd1 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun u d => dvdA A d (fM (cFstA A u)))) (arguments 0) (arguments 1)) :=
+          (FiniteDefinable.app₂ pa_definable2_dvd (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.reindex ![0] (hfM.comp (pa_definableFun1_cFst hPA))))
+        have h_dvd2 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => ((fun u d => dvdA A d (m (cSndA A u)))) (arguments 0) (arguments 1)) :=
+          (FiniteDefinable.app₂ pa_definable2_dvd (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.reindex ![0] (h_m.comp (pa_definableFun1_cSnd hPA))))
+        have h_d1 : FiniteDefinable L_arith A (fun arguments : Fin 2 → A => (fun _ d => d = ofNatA A 1) (arguments 0) (arguments 1)) :=
+          (FiniteDefinableFunction.eq (FiniteDefinableFunction.proj 1) (FiniteDefinableFunction.const (ofNatA A 1)))
         exact h_dvd1.imp (h_dvd2.imp h_d1)
       exact h_le1.imp (h_le2.imp h_cop)
-    have h_body : Definable1 A (fun w =>
+    have h_body : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun w =>
         fM w ≠ zeroA A ∧
         (∀ i : A, ltA A i (fk w) → dvdA A (m i) (fM w) ∧
           (ltA A i n → betaA A (fak w) b' i = betaA A a b i) ∧
           (i = n → betaA A (fak w) b' i = x)) ∧
-        (∀ j : A, leA A (fk w) j → leA A j n → coprimeA A (fM w) (m j))) :=
-      ((Definable1.eq_const_right hfM).not).and (h_cond1.and h_cond2)
-    have h_ex : Definable1 A (fun k => ∃ M a_k : A,
+        (∀ j : A, leA A (fk w) j → leA A j n → coprimeA A (fM w) (m j)))) (arguments 0)) :=
+      (((FiniteDefinableFunction.eq hfM (FiniteDefinableFunction.const _))).not).and (h_cond1.and h_cond2)
+    have h_ex : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun k => ∃ M a_k : A,
         M ≠ zeroA A ∧
         (∀ i : A, ltA A i k → dvdA A (m i) M ∧
           (ltA A i n → betaA A a_k b' i = betaA A a b i) ∧
           (i = n → betaA A a_k b' i = x)) ∧
-        (∀ j : A, leA A k j → leA A j n → coprimeA A M (m j))) :=
-      Definable1.ex_pair hPA h_body
-    exact (Definable1.comp2 Definable2.le DefinableFun1.id
-      (DefinableFun1.const (succA A n))).imp h_ex
+        (∀ j : A, leA A k j → leA A j n → coprimeA A M (m j)))) (arguments 0)) :=
+      pa_definable_ex_pair hPA h_body
+    exact ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const (succA A n)))).imp h_ex
   have hcrt : P_crt (succA A n) := by
     refine pa_induction hPA hP_crt ?_ ?_ (succA A n)
     · intro _
@@ -1363,24 +1232,14 @@ theorem pa_ofNat_le_iff {m n : ℕ} : leA A (ofNatA A m) (ofNatA A n) ↔ m ≤ 
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
     exact ⟨ofNatA A d, pa_ofNat_add hPA m d⟩
 
-theorem pa_lt_of_lt_of_le' {x y z : A} (h1 : ltA A x y) (h2 : leA A y z) : ltA A x z := by
-  rcases h1 with ⟨a, rfl⟩
-  rcases h2 with ⟨b, rfl⟩
-  exact ⟨addA A a b, by rw [pa_add_assoc hPA, pa_succ_add hPA]⟩
-
-theorem pa_lt_of_le_of_lt' {x y z : A} (h1 : leA A x y) (h2 : ltA A y z) : ltA A x z := by
-  rcases h1 with ⟨a, rfl⟩
-  rcases h2 with ⟨b, rfl⟩
-  exact ⟨addA A a b, by rw [pa_add_assoc hPA, ← (basicLaws_of_model hPA).add_succ]⟩
-
 omit hPA in
 theorem pa_le_add_self_right (x y : A) : leA A x (addA A x y) := ⟨y, rfl⟩
 
 theorem pa_le_add_self_left (x y : A) : leA A y (addA A x y) := ⟨x, pa_add_comm hPA y x⟩
 
 theorem pa_le_tri (n : A) : leA A n (triA A n) := by
-  refine pa_induction hPA
-    (Definable1.comp2 Definable2.le DefinableFun1.id (pa_definableFun1_tri hPA))
+  refine pa_induction hPA (P := fun z => leA A z (triA A z))
+    ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (pa_definableFun1_tri hPA)))
     (pa_zero_le hPA _) ?_ n
   intro m hm
   rw [pa_tri_succ hPA]
@@ -1437,13 +1296,13 @@ noncomputable def sndC (A : Type*) [L_arith.Structure A] (z : A) : A := (unpairC
 variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-theorem pa_definableFun2_pairC : DefinableFun2 A (pairC A) :=
-  DefinableFun2.swap_args (pa_definableFun2_cPair hPA)
+theorem pa_definableFun2_pairC : FiniteDefinableFunction L_arith A (fun arguments : Fin 2 → A => (pairC A) (arguments 0) (arguments 1)) :=
+  FiniteDefinableFunction.reindex ![1, 0] (pa_definableFun2_cPair hPA)
 
-theorem pa_definableFun1_fstC : DefinableFun1 A (fstC A) :=
+theorem pa_definableFun1_fstC : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (fstC A) (arguments 0)) :=
   pa_definableFun1_cSnd hPA
 
-theorem pa_definableFun1_sndC : DefinableFun1 A (sndC A) :=
+theorem pa_definableFun1_sndC : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => (sndC A) (arguments 0)) :=
   pa_definableFun1_cFst hPA
 
 theorem pa_unpairC_pairC (x y : A) : unpairC A (pairC A x y) = (x, y) := by

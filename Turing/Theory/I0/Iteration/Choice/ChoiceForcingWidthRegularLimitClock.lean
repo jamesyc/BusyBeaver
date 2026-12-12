@@ -3,13 +3,17 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularProduct
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (compose_onto)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Graphs Turing.SetTheory.Collapse
 open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -27,7 +31,7 @@ theorem clock_of_not_inaccessible (γ : Ordinal V) (pos : ⊥ < γ)
   obtain ⟨β,hβ,f,fn,escapes⟩ := bad
   let D := cumulativeLevel β
   obtain ⟨μ,bμ,mγ,big⟩ := supply (γ.ordinal.of_mem hβ).toOrdinal hβ
-  have small : D ∈ cumulativeLevel μ.val := RankStatement.level_in_level μ bμ
+  have small : D ∈ cumulativeLevel μ.val := Turing.SetTheory.Rank.level_in_level μ bμ
   let S := range f
   let ord (y : V) (hy : y ∈ S) : Ordinal V :=
     ⟨y,γ.ordinal.of_mem (range_subset_of_mem_function fn y hy)⟩

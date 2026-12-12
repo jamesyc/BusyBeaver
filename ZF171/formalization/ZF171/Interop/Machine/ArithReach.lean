@@ -12,7 +12,7 @@ public import Cryptids.Zf173.Core.ArithInterface
 
 namespace ZF171.Interop.Machine
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm
 open ZfcIndependentTm.Sigma1
 

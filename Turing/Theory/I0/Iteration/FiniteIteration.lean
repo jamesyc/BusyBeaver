@@ -1,10 +1,17 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
 public import Turing.Theory.I0.Iteration.Ultrapower.SuccessorMeasure
 public import Mathlib.Tactic.FinCases
 
 public section
+
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 
@@ -14,15 +21,16 @@ open Turing.SetTheory.Rank
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.Theory.I0
 open Turing.SetTheory.Rank (evenOrdinalDef)
 open Turing.SetTheory.Classes (constructibleUltrafilterDef)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
-open Turing.SetTheory.Classes (relativeConstructibleDef)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -211,7 +219,7 @@ theorem Witness.iteration_history {height κ W X U graph : V} (w : Witness heigh
     have advanceDef := advances_definable X
     have graph : ℒₛₑₜ-relation[V] (fun b a => R a b) := by unfold R valid; definability
     exact graph.of_iff fun v => reads (v 1) (v 0)
-  obtain ⟨r, defined, start, grows⟩ := definable_iteration init step stepDef
+  obtain ⟨r, defined, start, grows⟩ := Turing.SetTheory.Recursion.definable_iteration init step stepDef
   have stepGood (a : V) (ha : valid a) : valid (step a) ∧ Advances X a (step a) :=
     (((reads a (step a)).mp rfl).resolve_right (fun h => h.1 ha)).2
   have all : ∀ n ∈ (ω : V), valid (r n) := by
@@ -224,11 +232,11 @@ theorem Witness.iteration_history {height κ W X U graph : V} (w : Witness heigh
     · intro n hn now
       rw [grows n hn]
       exact (stepGood _ now).1
-  let f := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (ω : V) r defined
+  let f := Turing.SetTheory.Graphs.functionGraphOver (ω : V) r defined
   have hit (n : V) (hn : n ∈ (ω : V)) : (⟨n, r n⟩ₖ : V) ∈ f :=
-    (Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩
+    (Turing.SetTheory.Graphs.functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩
   have function : f ∈ range f ^ (ω : V) :=
-    Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_function _ _ _ _ fun n hn => mem_range_of_kpair_mem (hit n hn)
+    Turing.SetTheory.Graphs.functionGraphOver_function _ _ _ _ fun n hn => mem_range_of_kpair_mem (hit n hn)
   have domain := domain_eq_of_mem_function function
   have seq : Seq f := ⟨IsFunction.of_mem function, ω, domain, inferInstance⟩
   have entry (n : V) (hn : n ∈ (ω : V)) : znth f n = r n := seq.znth_eq_of_mem (hit n hn)
@@ -246,22 +254,22 @@ theorem Witness.constructible_seed_history {height κ W X U graph history : V}
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let lower := ⋃ˢ carrierPoint X
+    let lower := ⋃ˢ basePoint X
     let seed : Point := ⟨graph, w.proper⟩
     ∃ f : Point, Seq f ∧ lh f = (ω : Point) ∧ znth f 0 = seed ∧
       ∀ n ∈ (ω : Point), (znth f n).val = kpair.π₂ (znth history n.val) ∧
         znth f (SetTheory.succ n) = carrierLift lower (znth f n) (znth f n) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let lower := ⋃ˢ C
   let seed : Point := ⟨graph, w.proper⟩
-  obtain ⟨r, defined, init, step⟩ := definable_iteration seed (fun a => carrierLift lower a a)
+  obtain ⟨r, defined, init, step⟩ := Turing.SetTheory.Recursion.definable_iteration seed (fun a => carrierLift lower a a)
     (carrierLift_diagonal_definable lower)
-  let f := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (ω : Point) r defined
+  let f := Turing.SetTheory.Graphs.functionGraphOver (ω : Point) r defined
   have entry (n : Point) (hn : n ∈ (ω : Point)) : (⟨n, r n⟩ₖ : Point) ∈ f :=
-    (Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_apply _ _ _ _ _).mpr ⟨hn, rfl⟩
-  have fn : f ∈ range f ^ (ω : Point) := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_function _ _ _ _
+    (Turing.SetTheory.Graphs.functionGraphOver_apply _ _ _ _ _).mpr ⟨hn, rfl⟩
+  have fn : f ∈ range f ^ (ω : Point) := Turing.SetTheory.Graphs.functionGraphOver_function _ _ _ _
     fun n hn => mem_range_of_kpair_mem (entry n hn)
   have domain := domain_eq_of_mem_function fn
   have seq : Seq f := ⟨IsFunction.of_mem fn, ω, domain, inferInstance⟩
@@ -280,7 +288,7 @@ theorem Witness.constructible_seed_history {height κ W X U graph history : V}
       rw [start, kpair.π₂_kpair]
       exact first
     · intro n hn prior
-      have nIn : n ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hn
+      have nIn : n ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hn
       let i : Point := ⟨n, class_mem (ω : Point).property nIn⟩
       have hi : i ∈ (ω : Point) := nIn
       let p := znth history n
@@ -303,7 +311,7 @@ theorem Witness.constructible_seed_history {height κ W X U graph history : V}
       exact observed.trans rValue
   refine ⟨f, seq, seq.lh_eq_of domain, (readPoint 0 zero_mem_ω).trans init, fun n hn => ⟨?_, ?_⟩⟩
   · exact (class_znth_val f n).trans (all n.val
-      (class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)))
+      ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)))
   · rw [readPoint _ (ω_succ_closed hn), readPoint n hn, step n hn]
 
 /-- The constructible model contains the sequence of carrier
@@ -314,14 +322,14 @@ theorem Witness.constructible_carrier_history {height κ W X U graph history : V
     (each : ∀ n ∈ (ω : V), IterationState height W X (znth history n) ∧
       Advances X (znth history n) (znth history (SetTheory.succ n))) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ f : ConstructiblePoint X, Seq f ∧ lh f = (ω : ConstructiblePoint X) ∧
       CanonicalCarrierDiagram (⋃ˢ C) C (⟨graph, w.proper⟩ : ConstructiblePoint X) f ∧
       ∀ n ∈ (ω : ConstructiblePoint X),
         Restricts X (kpair.π₁ (znth history n.val)) X X (znth f n).val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let lower := ⋃ˢ C
   obtain ⟨seeds, seedSeq, seedLen, seedFirst, reads⟩ := w.constructible_seed_history closed start each
   let value (n : Point) := carrierGraph lower C (znth seeds n)
@@ -329,11 +337,11 @@ theorem Witness.constructible_carrier_history {height κ W X U graph history : V
     letI := carrierGraph_definable lower C
     exact DefinableFunction₁.comp (F := carrierGraph lower C)
       (DefinableFunction₂.comp (F := znth) (DefinableFunction.const seeds) (DefinableFunction.projection 0))
-  let f := Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver (ω : Point) value defined
+  let f := Turing.SetTheory.Graphs.functionGraphOver (ω : Point) value defined
   have entry (n : Point) (hn : n ∈ (ω : Point)) : (⟨n, value n⟩ₖ : Point) ∈ f :=
-    (Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_apply _ _ _ _ _).mpr ⟨hn, rfl⟩
+    (Turing.SetTheory.Graphs.functionGraphOver_apply _ _ _ _ _).mpr ⟨hn, rfl⟩
   have fn : f ∈ range f ^ (ω : Point) :=
-    Turing.SetTheory.Graphs.DefinableClosure.functionGraphOver_function _ _ _ _ fun n hn => mem_range_of_kpair_mem (entry n hn)
+    Turing.SetTheory.Graphs.functionGraphOver_function _ _ _ _ fun n hn => mem_range_of_kpair_mem (entry n hn)
   have domain := domain_eq_of_mem_function fn
   have seq : Seq f := ⟨IsFunction.of_mem fn, ω, domain, inferInstance⟩
   have length := seq.lh_eq_of domain
@@ -341,7 +349,7 @@ theorem Witness.constructible_carrier_history {height κ W X U graph history : V
     ⟨seeds, seedSeq, seedLen, seedFirst, seq, length, fun n hn =>
       ⟨(reads n hn).2, seq.znth_eq_of_mem (entry n hn)⟩⟩
   refine ⟨f, seq, length, canonical, fun n hn => ?_⟩
-  have ambient : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+  have ambient : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
   obtain ⟨_, _, state⟩ := (each n.val ambient).1
   have stateClosed : Turing.SetTheory.Rank.SuccClosed state.heightOrdinal.toOrdinal :=
     (show state.heightOrdinal.toOrdinal = w.heightOrdinal.toOrdinal from Ordinal.ext rfl).symm ▸ closed

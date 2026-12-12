@@ -71,61 +71,13 @@ def step (table : Table) (c : Config) : Option Config :=
   | 0 => none
   | code + 1 => some (move code c.left c.right)
 
-def run (table : Table) : Nat → Config → Option Config
-  | 0, c => some c
-  | k + 1, c => (step table c).bind (run table k)
-
 def blank (state : Nat) : Config := ⟨state, 0, 0⟩
-
-/-- A run halts when it reaches the first configuration with no next move. -/
-def Halts (table : Table) (initial : Config) : Prop :=
-  ∃ n c, run table n initial = some c ∧ step table c = none
-
 
 @[simp] theorem bit_push (b : Bool) (tail : Nat) : bit (push b tail) = b := by
   cases b <;> unfold bit push <;> simp <;> omega
 
 @[simp] theorem pop_push (b : Bool) (tail : Nat) : push b tail / 2 = tail := by
   cases b <;> unfold push <;> simp <;> omega
-
-theorem run_eq_advance (table : Table) (n : Nat) (c : Config) :
-    run table n c = Turing.PartialRun.advance (step table) c n := by
-  induction n generalizing c with
-  | zero => rfl
-  | succ n ih =>
-    rw [run, Turing.PartialRun.advance_succ_left]
-    cases step table c with
-    | none => rfl
-    | some d => exact ih d
-
-theorem run_add (table : Table) (m n : Nat) (c : Config) :
-    run table (m + n) c = (run table m c).bind (run table n) := by
-  change _ = (run table m c).bind (fun d => run table n d)
-  simpa only [run_eq_advance] using Turing.PartialRun.advance_append (step table) c m n
-
-theorem run_join {table : Table} {m n total : Nat} {a b c : Config}
-    (first : run table m a = some b) (second : run table n b = some c)
-    (length : m + n = total) : run table total a = some c := by
-  subst total
-  rw [run_add, first]
-  exact second
-
-theorem run_len_le_terminal {table : Table} {m n : Nat} {initial c d : Config}
-    (front : run table m initial = some c) (finish : run table n initial = some d)
-    (stop : step table d = none) : m ≤ n :=
-  (Turing.PartialRun.remaining_of_halted_run
-    (run_eq_advance .. ▸ front) (run_eq_advance .. ▸ finish) stop).1
-
-theorem halts_iff_of_run {table : Table} {m : Nat} {c d : Config}
-    (prefixRun : run table m c = some d) : Halts table c ↔ Halts table d := by
-  constructor
-  · rintro ⟨n, e, visit, stop⟩
-    have le := run_len_le_terminal prefixRun visit stop
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
-    rw [run_add, prefixRun] at visit
-    exact ⟨k, e, visit, stop⟩
-  · rintro ⟨k, e, visit, stop⟩
-    exact ⟨m + k, e, by rw [run_add, prefixRun]; exact visit, stop⟩
 
 /-- Encoding of a nonterminal row in the literal table. -/
 def transitionCode (write right : Bool) (next : Nat) : Nat :=

@@ -4,14 +4,19 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.NameLedger
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
+open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def poolReads (A i W C steps cuts : V) : Prop :=

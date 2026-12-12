@@ -5,6 +5,10 @@ public import Turing.SetTheory.Classes.TypeBasis
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+
 /-! Native, internally finite arity induction. The induction predicate is
 an actual first-order definable predicate of the model. -/
 namespace Turing.SetTheory.Classes.ArityPromotion

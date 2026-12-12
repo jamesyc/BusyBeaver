@@ -6,18 +6,22 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingStageEmbedding
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Pt" => Domain (fun x y : V => x ∈ y)
@@ -89,7 +93,7 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
   have widthEq : (j width).val = γ.val := fixed _ (Turing.SetTheory.Rank.ordinal_subset_level μ _ low)
   have smallPos := matched_rank_levy b D.height μ δ bc D.closed mb j elem width P o move widthEq
     (jp.trans poset) (jo.trans (order.trans (congrArg extensionOrder jp.symm)))
-  let pool : Pt B := ⟨cumulativeLevel σ.val,level_in_level b sb⟩
+  let pool : Pt B := ⟨cumulativeLevel σ.val,Turing.SetTheory.Rank.level_in_level b sb⟩
   have names : (j pool).val = D.names.val := (rank_map_level b D.height bc j elem σ sb).trans ((congrArg cumulativeLevel jt).trans shape.symm)
   have μδ : μ < δ := lt_trans (show μ < b from mb) (show b < δ from bd)
   obtain ⟨H,restricts⟩ := project_matched regular naturals dc (cumulativeLevel_mono μδ.le)
@@ -140,7 +144,7 @@ theorem local_levy_branch (D : Stage V) (γ δ τ : Ordinal V)
     obtain ⟨β,hβ,sub⟩ := regular α hα f ff
     exact mem_irrefl β (sub _ (onto.symm ▸ hβ))
   have result := J.levy_branch_for_captured_rule ct ctop dt top poset order cl regular (naturals _ zero_mem_ω)
-    cardinal dc (level_in_level δ (lt_trans sb (show b < δ from bd))) rfl γσ reserve inner keep gf chart aa rr
+    cardinal dc (Turing.SetTheory.Rank.level_in_level δ (lt_trans sb (show b < δ from bd))) rfl γσ reserve inner keep gf chart aa rr
   simpa only [aaEq,rrEq] using result
 
 end Turing.SetTheory.Forcing.RankForcing

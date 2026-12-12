@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Hulls.HullDiagram
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 

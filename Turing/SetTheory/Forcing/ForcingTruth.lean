@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Expanded
-variable {A V : Type} {M : Algebra A} {N : SetContextWithChoice M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SetContextWithChoice M V}
 
 theorem GroundUnary.or {p q : V → Prop} (first : N.GroundUnary p) (second : N.GroundUnary q) :
     N.GroundUnary (fun r => p r ∨ q r) := by
@@ -46,8 +46,8 @@ theorem force_unary (p : Fragment V) {n : Nat} (bounded : p.bound n) (values : N
     | succ i => trivial
   refine ⟨(L.translation p).substitute arguments, Expanded.substitute_bound _ (L.translation_scope p bounded)
     (fun i _ => scope i), fun env => ?_⟩
-  refine (Expanded.eval_substitute N.mem _ _ _ env).trans ?_
-  have same : (fun i => (arguments i).value env) = pushValue values (env 0) := by
+  refine (Expanded.eval_substitute N.mem _ id _ _ env).trans ?_
+  have same : (fun i => (arguments i).value id env) = pushValue values (env 0) := by
     funext i
     cases i <;> rfl
   rw [same]
@@ -70,8 +70,8 @@ theorem force_witness (p : Fragment V) {n : Nat} (bounded : p.bound (n+1)) (valu
     (fun i _ => scope i), fun env => ?_⟩
   apply exists_congr
   intro x
-  refine (Expanded.eval_substitute _ _ _ _ _).trans ?_
-  have same : (fun i => (arguments i).value (pushValue env x)) =
+  refine (Expanded.eval_substitute _ _ id _ _ _).trans ?_
+  have same : (fun i => (arguments i).value id (pushValue env x)) =
       pushValue (pushValue values x) (env 0) := by
     funext i
     cases i with
@@ -166,7 +166,7 @@ theorem forcing_truth (p : Fragment V) {n : Nat} (bound : p.bound n) (values : N
 
 theorem expanded_forcing_truth (p : Expanded.Formula V) {n : Nat}
     (scope : Expanded.Bound p n) (env : Nat → V) :
-    Expanded.eval N.mem G.order p env ↔ ∃ q, G.filter q ∧ N.Forces p.fragment q env :=
+    Expanded.eval N.mem G.order id p env ↔ ∃ q, G.filter q ∧ N.Forces p.fragment q env :=
   (Expanded.fragment_eval N.mem G.order p env).symm.trans
     (G.forcing_truth L p.fragment (Expanded.fragment_scope p scope) env)
 

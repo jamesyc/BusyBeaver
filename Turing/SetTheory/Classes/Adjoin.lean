@@ -1,10 +1,14 @@
 module
 public import Foundation.FirstOrder.SetTheory.TransitiveClosure
-public import Turing.SetTheory.Classes.RelativeConstructibleRanks
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Classes.TransitiveClassStages
 
 /-! Adjoining a set parameter to a relative constructible class. -/
 @[expose] public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.Classes
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank
@@ -46,12 +50,12 @@ theorem TransitiveClass.power_eq_iff {P Q : V → Prop} [TransitiveClass P] [Tra
   constructor
   · intro eq A ha
     have same := congrArg (fun S : V => A ∈ S) eq
-    exact ((mem_class_power _ A).trans (and_iff_right ha)).symm.trans
-      ((Iff.of_eq same).trans ((mem_class_power _ A).trans (and_iff_right ha)))
+    exact ((TransitiveClass.power_mem_iff _ A).trans (and_iff_right ha)).symm.trans
+      ((Iff.of_eq same).trans ((TransitiveClass.power_mem_iff _ A).trans (and_iff_right ha)))
   · intro agrees
     apply mem_ext_iff.mpr
     intro A
-    rw [mem_class_power, mem_class_power]
+    rw [TransitiveClass.power_mem_iff, TransitiveClass.power_mem_iff]
     exact and_congr_right fun sub => agrees A sub
 
 end Turing.SetTheory.Classes

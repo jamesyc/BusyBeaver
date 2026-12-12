@@ -8,7 +8,7 @@ sequences whose entries are arbitrary sets in the model. -/
 namespace Turing.SetTheory.Recursion
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.OmegaInterpretation (add add_succ add_mem_omega)
+open Turing.OmegaInterpretation (add add_succ add_mem_omega subset_add)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -17,14 +17,6 @@ structure AppendedSetPrefix (left right count result : V) : Prop where
   length : lh result = add (lh left) count
   first : ∀ i ∈ lh left, znth result i = znth left i
   last : ∀ i ∈ count, znth result (add (lh left) i) = znth right i
-
-private theorem add_extends (length count : V) (finite : count ∈ (ω : V)) : length ⊆ add length count := by
-  apply naturalNumber_induction (fun n => length ⊆ add length n) _ _ _ count finite
-  · definability
-  · simpa only [Turing.OmegaInterpretation.add_zero] using subset_refl length
-  · intro n hn contained j hj
-    rw [add_succ length n hn]
-    exact mem_succ_iff.mpr (.inr (contained j hj))
 
 theorem AppendedSetPrefix.extend {left right count result : V}
     (leftFinite : lh left ∈ (ω : V)) (countFinite : count ∈ (ω : V))
@@ -36,7 +28,7 @@ theorem AppendedSetPrefix.extend {left right count result : V}
     next.znth_eq_of_mem ((Seq.mem_seqCons_iff_of_lt before).mpr (joined.sequence.znth before))
   refine ⟨next, by rw [joined.sequence.lh_seqCons, joined.length, add_succ _ _ countFinite], ?_, ?_⟩
   · intro i inside
-    have before : i ∈ lh result := joined.length.symm ▸ add_extends (lh left) count countFinite i inside
+    have before : i ∈ lh result := joined.length.symm ▸ subset_add (lh left) count countFinite i inside
     rw [old i before]
     exact joined.first i inside
   · intro i included
@@ -104,7 +96,7 @@ theorem AppendedSetPrefix.range {left right full : V} (joined : AppendedSetPrefi
   · rintro (head | tail)
     · obtain ⟨i, entry⟩ := mem_range_iff.mp head
       have earlier := leftSeq.lt_lh_of_mem entry
-      have within : i ∈ lh full := joined.length.symm ▸ add_extends _ _ rightNat i earlier
+      have within : i ∈ lh full := joined.length.symm ▸ subset_add _ _ rightNat i earlier
       have value := (joined.first i earlier).trans (leftSeq.znth_eq_of_mem entry)
       exact mem_range_iff.mpr ⟨i,value ▸ joined.sequence.znth within⟩
     · obtain ⟨i, entry⟩ := mem_range_iff.mp tail

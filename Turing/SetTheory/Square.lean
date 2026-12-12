@@ -2,6 +2,8 @@ module
 public import Turing.Calculus.RelationEquations.Conservativity
 @[expose] public section
 
+universe u v
+
 namespace Turing
 
 open Turing.Calculus.RelationEquations
@@ -9,7 +11,7 @@ open Turing.Calculus.RelationEquations
 /-- A single square component of a representation of the relation-algebra
 reduct. The map need not preserve an operation induced by `choice`,
 `localRel`, or `node` on the square. -/
-structure SquareRepresentation {A : Type} (M : Algebra A) (Point : Type) where
+structure SquareRepresentation {A : Type u} (M : Algebra A) (Point : Type v) where
   rel : A → Point → Point → Prop
   complement : ∀ a x y, rel (M.neg a) x y ↔ ¬ rel a x y
   converse : ∀ a x y, rel (M.converse a) x y ↔ rel a y x
@@ -22,7 +24,7 @@ namespace SquareRepresentation
 
 open Manifest
 
-variable {A Point : Type} {M : Algebra A}
+variable {A : Type u} {Point : Type v} {M : Algebra A}
 
 theorem meet (S : SquareRepresentation M Point) (a b : A) (x y : Point) :
     S.rel (M.neg (M.nand a b)) x y ↔ S.rel a x y ∧ S.rel b x y := by

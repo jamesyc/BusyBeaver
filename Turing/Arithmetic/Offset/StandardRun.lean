@@ -99,20 +99,20 @@ private theorem step_none_iff_row (table : Table) (c : Config) :
   cases h : Turing.Machine.Offset.row table c.state (Turing.Machine.Offset.bit c.right) <;> simp [step, h]
 
 theorem halts_iff_totalRun (table : Table) (start : Config) :
-    Halts table start ↔ ∃ n, step table (totalRun table n start) = none := by
+    Turing.PartialRun.Halts (Turing.Machine.Offset.step table) start ↔ ∃ n, step table (totalRun table n start) = none := by
   constructor
   · rintro ⟨n, last, reach, stop⟩
     have same : totalRun table n start = last := by
       induction n generalizing start with
       | zero =>
-        simp only [run, Option.some.injEq] at reach
+        simp only [Turing.PartialRun.advance, Option.some.injEq] at reach
         exact reach
       | succ n ih =>
         cases h : step table start with
-        | none => simp [run, h] at reach
+        | none => simp [Turing.PartialRun.advance, h] at reach
         | some next =>
           simp only [totalRun, totalStep, h, Option.getD_some]
-          exact ih next (by simpa [run, h] using reach)
+          exact ih next (by simpa [Turing.PartialRun.advance, h] using reach)
     exact ⟨n, by rw [same]; exact stop⟩
   · rintro ⟨n, stop⟩
     induction n generalizing start with
@@ -123,12 +123,12 @@ theorem halts_iff_totalRun (table : Table) (start : Config) :
       | some next =>
         obtain ⟨m, last, reach, terminal⟩ := ih (start := next)
           (by simpa [totalRun, totalStep, h] using stop)
-        exact ⟨m + 1, last, by simp [run, h, reach], terminal⟩
+        exact ⟨m + 1, last, by simp [Turing.PartialRun.advance, h, reach], terminal⟩
 
 /-- The arithmetic sentence says exactly that the supplied tape machine
 halts from the blank tape in the standard natural numbers. -/
 theorem haltsDef_nat (table : Table) :
-    (haltsDef table).val.Evalb (![] : Fin 0 → Nat) ↔ Halts table (blank 0) := by
+    (haltsDef table).val.Evalb (![] : Fin 0 → Nat) ↔ Turing.PartialRun.Halts (Turing.Machine.Offset.step table) (blank 0) := by
   rw [haltsDef_eval, halts_iff_totalRun]
   simp only [atTime_nat, modelDigit_nat, encodeConfig, FFL.FirstOrder.Arithmetic.pi₁_pair, FFL.FirstOrder.Arithmetic.pi₂_pair, step_none_iff_row]
 

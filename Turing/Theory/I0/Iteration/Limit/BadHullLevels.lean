@@ -3,13 +3,21 @@ public import Turing.Theory.I0.Iteration.Limit.FiniteTails
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
 open Turing.OmegaInterpretation (add_zero add_mem_omega)
 
@@ -41,7 +49,7 @@ def badHullLevelDef : SetTheorySemisentence 4 :=
 
 theorem badHullLevel_defines : ℒₛₑₜ-relation₄[V] BadHullLevel via badHullLevelDef :=
   .mk fun v => by simp [badHullLevelDef,BadHullLevel,cumulativeLevel_defines.iff,kpair.defined.iff,insert.defined.iff,
-    Turing.SetTheory.Coding.ZFModel.relativeConstructibleStage_defines.iff,definableHull_defines.iff,hullBad_defines.iff,
+    Turing.SetTheory.Classes.relativeConstructibleStage_defines.iff,definableHull_defines.iff,hullBad_defines.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 @[expose] def LeastBadHullLevel (C seed supports a : V) : Prop :=
@@ -70,13 +78,13 @@ theorem Witness.hull_bad_at_time {height κ W X U graph history square n crit : 
     (hn : n ∈ (ω : V)) (j : Witness height crit W X (kpair.π₁ (znth history n)) (kpair.π₂ (znth history n)))
     (a s x : ConstructiblePoint X) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     IsOrdinal a → OrdinalSupport s → FixedByIteration X history a.val → FixedByIteration X history s.val →
     x ∈ definableHull (insert s (insert C C)) (relativeConstructibleStage C a) →
     (HullBad C (⟨_,j.proper⟩ : ConstructiblePoint X) a s x ↔ BadAt X history (⟨n,x.val⟩ₖ : V)) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seed : Point := ⟨_,j.proper⟩
   let code : Point := ⟨⟨a,s⟩ₖ,⟨(0 : Point),x⟩ₖ⟩ₖ
   let tail := finiteTail history n

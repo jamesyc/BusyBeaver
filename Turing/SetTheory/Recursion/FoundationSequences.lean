@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Recursion.FoundationSemantics
+public import Turing.SetTheory.Graphs.BoundedRelation
 
 /-! Construct set-coded functions and ordinal sequences from definable graphs. -/
 @[expose] public section
@@ -10,30 +11,18 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
+theorem seq_function_into {g Y : V} (seq : Seq g) (rangeIn : range g ⊆ Y) :
+    g ∈ Y ^ lh g := by
+  have graph := IsFunction.mem_function g (hf := seq.IsFunction)
+  rw [seq.domain_eq] at graph
+  exact mem_function_of_mem_function_of_subset graph rangeIn
+
 theorem functionFromRelation {domain bound : V}
     {R : V → V → Prop} (defR : ℒₛₑₜ-relation R)
     (each : ∀ i ∈ domain, ∃! x, x ∈ bound ∧ R i x) :
-    ∃ f ∈ bound ^ domain, ∀ i x, ⟨i,x⟩ₖ ∈ f ↔ i ∈ domain ∧ x ∈ bound ∧ R i x := by
-  let contains (p : V) := ∃ i ∈ domain, ∃ x ∈ bound, p = ⟨i,x⟩ₖ ∧ R i x
-  have hDef : ℒₛₑₜ-predicate contains := by unfold contains; definability
-  let tuple := sep (domain ×ˢ bound) contains hDef
-  have entry (i x : V) : ⟨i,x⟩ₖ ∈ tuple ↔ i ∈ domain ∧ x ∈ bound ∧ R i x := by
-    constructor
-    · intro h
-      obtain ⟨_, j, hj, y, hy, eq, relation⟩ := mem_sep_iff.mp h
-      obtain ⟨rfl, rfl⟩ := kpair_inj eq
-      exact ⟨hj, hy, relation⟩
-    · rintro ⟨inside, fits, relation⟩
-      exact mem_sep_iff.mpr ⟨mem_prod_iff.mpr ⟨i, inside, x, fits, rfl⟩,
-        ⟨i, inside, x, fits, rfl, relation⟩⟩
-  have memFunction : tuple ∈ bound ^ domain := by
-    apply mem_function.intro
-    · exact fun p hp => (mem_sep_iff.mp hp).1
-    · intro i hi
-      obtain ⟨x, selected, unique⟩ := each i hi
-      exact ⟨x, (entry i x).mpr ⟨hi, selected⟩,
-        fun y hy => unique y ((entry i y).mp hy).2⟩
-  exact ⟨tuple, memFunction, entry⟩
+    ∃ f ∈ bound ^ domain, ∀ i x, ⟨i,x⟩ₖ ∈ f ↔ i ∈ domain ∧ x ∈ bound ∧ R i x :=
+  ⟨Graphs.boundedRelationGraph domain bound R defR,
+    Graphs.boundedRelationGraph_function defR each, fun _ _ => Graphs.boundedRelationGraph_reads⟩
 
 theorem sequenceFromRelation {length bound : V} (ordinal : IsOrdinal length)
     {R : V → V → Prop} (defR : ℒₛₑₜ-relation R)

@@ -8,9 +8,13 @@ public import Turing.Theory.I0.ReverseSelectionSyntax
 the relative constructible ultrapower. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
 
 namespace Turing.Theory.I0
 
@@ -186,7 +190,7 @@ theorem rank_preimage_parameter_on_large (γ : Ordinal V) (closed : ∀ β < γ,
     let pair : ℒₛₑₜ-function₁[P] (fun t => (⟨t,select t⟩ₖ : P)) :=
       DefinableFunction₂.comp (F := kpair) (DefinableFunction.projection 0) selectDef
     exact DefinableRel.comp (P := Membership.mem) (DefinableFunction.const R) pair
-  let event := sep (carrierPoint X) predicate predDef
+  let event := sep (basePoint X) predicate predDef
   have eventSub : event.val ⊆ X := by
     intro t ht
     let x : P := ⟨t,class_mem event.property ht⟩
@@ -205,7 +209,7 @@ theorem rank_preimage_parameter_on_large (γ : Ordinal V) (closed : ∀ β < γ,
       class_preimage_val D' input b'
     change t ∈ event.val ↔ taggedPair 0 1 t (rankPreimage W t b) ∈ rel
     rw [encodedRelation_reads SetTheory.zero_ne_one (tagIn ht (pickIn t b))]
-    have eventRead : input ∈ event ↔ input ∈ carrierPoint X ∧ predicate input := mem_sep_iff
+    have eventRead : input ∈ event ↔ input ∈ basePoint X ∧ predicate input := mem_sep_iff
     exact (eventRead.trans (and_iff_right ht)).trans
       (by simpa only [predicate,select,eq] using (class_entry_iff R input (select input)))
   have afterEvent := (graphMap_fragment fn elementary preimageEventFormula env).mp original
@@ -243,7 +247,7 @@ theorem rank_preimage_on_large (γ : Ordinal V) (closed : ∀ β < γ, β.succ <
   let F t := rankPreimage (rankLowerPoint γ) t b
   let defined := rankPreimage_definable (rankLowerPoint γ) b
   refine ⟨Representative.ofDefinable F defined,A,measured,fun t ht => ?_⟩
-  have inside : t ∈ carrierPoint (cumulativeLevel γ.succ.val) :=
+  have inside : t ∈ basePoint (cumulativeLevel γ.succ.val) :=
     ((rank_derived_ultrafilter γ fn elementary seedIn).confined _ measured).1 t.val ht
   change (⟨t, value (Representative.ofDefinable F defined).graph t⟩ₖ : ConstructiblePoint _) ∈ R
   rw [Representative.ofDefinable_value F defined t inside]

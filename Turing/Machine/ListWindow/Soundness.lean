@@ -22,7 +22,7 @@ namespace Turing.Machine.ListWindow
 
 open Turing.PartialRun (advance advance_succ_left)
 
-variable {Q : Type} {C : Type u}
+variable {Q : Type v} {C : Type u}
 variable {transition : Q → Bool → Bool × Bool × Option Q}
 variable {config : Q → List Bool → Bool → List Bool → C}
 variable {next : C → Option C}

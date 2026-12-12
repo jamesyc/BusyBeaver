@@ -5,15 +5,19 @@ public import Turing.SetTheory.Forcing.Rank.ValueMaps
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined mem_cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -37,7 +41,7 @@ theorem _root_.Turing.SetTheory.MembershipEndEmbedding.power_presentation (e : M
   let K := ℘ W
   let eval (s : M) := ⋃ˢ range (compose s F)
   have de : ℒₛₑₜ-function₁[M] eval := by
-    have := compose_definable (V := M)
+    have := (Turing.SetTheory.Graphs.compose_defines (V := M)).to_definable
     unfold eval
     definability
   let E := functionGraphOver (f A) eval de

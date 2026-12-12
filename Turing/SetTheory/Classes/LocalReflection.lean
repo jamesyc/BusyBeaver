@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 abbrev Active := N.square.Domain
 
@@ -51,7 +51,7 @@ theorem preserves_membership (x y : N.Active) :
     fun h => (eq.mpr ⟨h, (N.embedding y).property⟩).1⟩
 
 theorem absolute_subset (a b : N.Active) :
-    (∀ x, N.localMem x a → N.localMem x b) ↔ N.Subset a.val b.val := by
+    (∀ x, N.localMem x a → N.localMem x b) ↔ Turing.SetTheory.Membership.Subset N.mem a.val b.val := by
   constructor
   · intro h x hx
     exact h ⟨x, active_transitive N.laws a.property hx⟩ hx
@@ -85,10 +85,10 @@ theorem map_twoValues (a b : N.Active) :
   by_cases h : i = 0 <;> simp [twoValues, h]
 
 theorem preserves_subset (a b : N.Active) :
-    N.Subset a.val b.val ↔ N.Subset (N.embedding a).val (N.embedding b).val := by
+    Turing.SetTheory.Membership.Subset N.mem a.val b.val ↔ Turing.SetTheory.Membership.Subset N.mem (N.embedding a).val (N.embedding b).val := by
   let p := UncheckedSetFormula.subset 0 1
   have sem (x y : N.Active) :
-      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ N.Subset x.val y.val := by
+      UncheckedSetFormula.holds N.localMem p 2 (N.twoValues x y) x ↔ Turing.SetTheory.Membership.Subset N.mem x.val y.val := by
     have h := (UncheckedSetFormula.holds_subset (E := N.localMem) (env := N.twoValues x y) (default := x)
       (a := 0) (b := 1) (d := 2) (by decide) (by decide))
     refine Iff.trans ?_ (N.absolute_subset x y)
@@ -105,7 +105,7 @@ theorem powerFormula_scope {d a b : Nat} (ha : a < d) (hb : b < d) :
   simp (disch := omega) only [powerFormula, UncheckedSetFormula.scope_every, UncheckedSetFormula.scope_iff,
     UncheckedSetFormula.scope_mem, UncheckedSetFormula.scope_subset, and_self]
 
-theorem powerFormula_holds {W : Type} {E : W → W → Prop} {n a b : Nat} {env : Nat → W} {default : W}
+theorem powerFormula_holds {W : Type w} {E : W → W → Prop} {n a b : Nat} {env : Nat → W} {default : W}
     (ha : a < n) (hb : b < n) :
     UncheckedSetFormula.holds E (powerFormula a b) n env default ↔
       ∀ z, E z (env b) ↔ ∀ w, E w z → E w (env a) := by
@@ -116,8 +116,9 @@ theorem absolute_power (a b : N.Active) :
     (∀ z, N.localMem z b ↔ ∀ w, N.localMem w z → N.localMem w a) ↔ b.val = N.power a.val := by
   constructor
   · intro h
-    apply N.ext
+    apply N.operations.extensional
     intro z
+    change N.mem z b.val ↔ N.mem z (N.power a.val)
     rw [N.mem_power]
     constructor
     · intro hz
@@ -145,11 +146,11 @@ theorem preserves_power (a b : N.Active) :
 
 theorem fixes_subsets (v : N.Active) (fixed : N.embedding v = v)
     (pointwise : ∀ z : N.Active, N.localMem z v → N.embedding z = z)
-    (x : N.Active) (hx : N.Subset x.val v.val) : N.embedding x = x := by
+    (x : N.Active) (hx : Turing.SetTheory.Membership.Subset N.mem x.val v.val) : N.embedding x = x := by
   have inside := (N.preserves_subset x v).mp hx
   rw [fixed] at inside
   apply Subtype.ext
-  apply N.ext
+  apply N.operations.extensional
   intro z
   constructor
   · intro hz

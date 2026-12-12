@@ -1,18 +1,26 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.DefinablePullbacks
 public import Turing.Theory.I0.Iteration.Limit.TailCollapseExtensionStable
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private noncomputable def packPullback (C seed a s B : V) : V :=
@@ -43,7 +51,7 @@ theorem Witness.stable_subset_in_limit {Y S : V} (carrier : LimitValueAt X histo
     (belongs : RelativeConstructible X S) (stable : EventuallyFixed X history S) : AmbientCollapsed X history S := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let B : Point := ⟨S,belongs⟩
   obtain ⟨n,hn,stays⟩ := stable
   obtain ⟨a,s,fa,fs,uniform⟩ := w.uniform_carrier_limit_values closed clock pairs onto each
@@ -53,7 +61,7 @@ theorem Witness.stable_subset_in_limit {Y S : V} (carrier : LimitValueAt X histo
   let packed (i : V) (hi : i ∈ (ω : V)) := packPullback C (seed i hi) a s B
   have defParam : ℒₛₑₜ-function₁[V] param := by unfold param packPullback; definability
   have valEq (i : V) (hi : i ∈ (ω : V)) : (packed i hi).val = param i := by
-    simp only [packed,param,packPullback,class_kpair_val,C,carrierPoint,seed,B]
+    simp only [packed,param,packPullback,class_kpair_val,C,basePoint,seed,B]
   have current : LimitValueAt X history n X Y :=
     w.limit_value_along closed clock pairs onto each zero_mem_ω (fun _ => X) (DefinableFunction.const X)
       (fun _ _ _ => base_in_class X) (fun i hi _ => (state i hi).fixesCarrier) carrier n hn (empty_subset _)
@@ -103,7 +111,7 @@ theorem Witness.no_new_diagonal_subsets {Y D k : V} (carrier : LimitValueAt X hi
   obtain ⟨present,stable,entries⟩ := w.stable_diagonal_extension_base closed clock pairs onto start each oldY oldD fn reads
   let B : Point := ⟨extensionBase Y k,present⟩
   have transitive : IsTransitive B.val := TransitiveClosure.isTransitive_transClosure
-  have belongs := TransitiveClass.contains_coded_constructible B transitive (class_ordinal X) constructed
+  have belongs := TransitiveClass.contains_constructible B transitive (Turing.SetTheory.Classes.ordinal_in_class X) constructed
   exact w.stable_subset_in_limit closed clock pairs onto each carrier sub belongs
     (w.stable_relative_hierarchy closed clock pairs onto start each B transitive stable entries constructed)
 

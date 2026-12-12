@@ -14,6 +14,8 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

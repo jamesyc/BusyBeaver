@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: publication-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,6 +23,9 @@ jobs:
     timeout-minutes: 10
     outputs:
       public: ${{ steps.plan.outputs.public }}
+      contracts: ${{ steps.plan.outputs.contracts }}
+      consumers: ${{ steps.plan.outputs.consumers }}
+      bridge_machines: ${{ steps.plan.outputs.bridge_machines }}
       ownership: ${{ steps.plan.outputs.ownership }}
       fixtures: ${{ steps.plan.outputs.fixtures }}
       bridge: ${{ steps.plan.outputs.bridge }}
@@ -59,13 +63,11 @@ jobs:
           print(f"Checked {report['files_checked']} Lean source files.")
           raise SystemExit(bool(issues))
           PYTHON
-      - name: Test package selection
-        run: python3 .github/test_ci.py
       - id: plan
         name: Select affected packages
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python3 .github/ci.py plan "$BASE" | tee -a "$GITHUB_OUTPUT"
+        run: python3 .github/ci/publication.py plan "$BASE" | tee -a "$GITHUB_OUTPUT"
       - name: Verify the pinned Cryptids source tree
         run: |
           test "$(git rev-parse HEAD:Vendor/Cryptids/Cryptids)" = f4b8ba8c08184526f0b365a17441f68309682558
@@ -88,30 +90,105 @@ jobs:
         with:
           project: '.'
       - name: Build the public library
-        if: needs.package.outputs.public == 'true'
         run: lake build Turing
+
+  audits:
+    needs: [package, public-library]
+    if: needs.package.outputs.ownership == 'true' || needs.package.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 32
+      - &python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - &core-only
+        name: Remove optional providers
+        run: rm -rf Vendor/Cryptids Vendor/CryptidsPort
+      - &library-reader
+        uses: ./.github/actions/setup-lean
+        with:
+          project: '.'
+          role: reader
       - name: Check namespace ownership and its fixtures
         if: needs.package.outputs.ownership == 'true'
         run: |
-          lake env lean --run .github/checks/NamespaceOwnership.lean
-          lake env bash .github/checks/check-namespace-ownership.sh
-      - name: Audit every component's exported signatures and axioms
+          lake env lean --run .github/audit/NamespaceOwnership.lean
+          lake env bash .github/audit/tests/check-namespace-ownership.sh
+      - name: Find or rebuild the base contract report
+        if: needs.package.outputs.contracts == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          lake env python3 .github/checks/test-module-contracts.py
-          lake env python3 .github/checks/module-contracts.py
-      - name: Check public APIs in separate Lean processes
-        if: needs.package.outputs.fixtures != '[]'
+          python3 .github/audit/contract_baseline.py "$BASE" --recompute-missing | tee "$RUNNER_TEMP/baseline.log"
+          tail -n 1 "$RUNNER_TEMP/baseline.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit every component's signatures, export metadata and axioms
+        if: needs.package.outputs.contracts == 'true'
+        run: |
+          lake env python3 .github/audit/tests/check_module_contracts.py
+          lake env python3 .github/audit/module_contracts.py --baseline-if-available .lake/reports/baseline/public-contracts.json --report-only-diff
+          cat .lake/reports/public-contract-diff.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve public contracts and the review diff
+        if: always() && needs.package.outputs.contracts == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-contracts
+          path: |
+            .lake/reports/public-contracts.json
+            .lake/reports/public-contract-diff.json
+            .lake/reports/public-contract-diff.md
+            .lake/reports/baseline/status.json
+          retention-days: 90
+          if-no-files-found: error
+          include-hidden-files: true
+
+  fixtures:
+    needs: [package, public-library]
+    if: needs.package.outputs.fixtures != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - *python
+      - *core-only
+      - *library-reader
+      - name: Check public APIs and benchmarks in separate Lean processes
         env:
           FIXTURES: ${{ needs.package.outputs.fixtures }}
         run: |
           lake env bash -eu -o pipefail -c '
             jq -r ".[]" <<< "$FIXTURES" | while IFS= read -r src; do lean "$src"; done'
+
+  consumers:
+    needs: package
+    if: needs.package.outputs.consumers != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *python
+      - *core-only
+      - uses: ./.github/actions/setup-lean
+        with:
+          project: '.'
+          role: consumer
       - name: Build independent external component consumers
-        run: python3 .github/checks/check-consumers.py --dependency-cache "$PWD/.lake/packages"
+        env:
+          CASES: ${{ needs.package.outputs.consumers }}
+        run: |
+          mapfile -t args < <(jq -r '.[] | "--case", .' <<< "$CASES")
+          python3 .github/ci/check_consumers.py --dependency-cache "$PWD/.lake/packages" "${args[@]}"
       - name: Check the pinned Git installation recipe
+        if: contains(fromJSON(needs.package.outputs.consumers), 'run')
         env:
           SOURCE_REV: ${{ github.sha }}
-        run: python3 .github/checks/check-consumers.py --group core --case run --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV"
+          SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}.git
+        run: python3 .github/ci/check_consumers.py --group minimal --case run --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV" --git-url "$SOURCE_REPOSITORY"
 
   optional-bridges:
     needs: package
@@ -119,10 +196,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
+      - *checkout
+      - *python
       - uses: ./.github/actions/setup-lean
         with:
           project: Vendor/CryptidsPort/Bridge
@@ -130,16 +205,22 @@ jobs:
         working-directory: Vendor/CryptidsPort/Bridge
         run: |
           lake build
-          lake env lean ../../../.github/checks/CryptidsRegister.lean
+          find ../../../.github/tests/Bridge -name '*.lean' -print0 |
+            while IFS= read -r -d '' src; do lake env lean "$src"; done
       - name: Build an isolated optional-provider consumer
-        run: python3 .github/checks/check-consumers.py --group bridge --dependency-cache "$PWD/.lake/packages"
+        run: python3 .github/ci/check_consumers.py --group bridge --dependency-cache "$PWD/.lake/packages"
+
+      - name: Check the pinned Git bridge installation recipe
+        env:
+          SOURCE_REV: ${{ github.sha }}
+          SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}.git
+        run: python3 .github/ci/check_consumers.py --group bridge --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV" --git-url "$SOURCE_REPOSITORY"
 
   machines:
-    needs: [package, public-library, optional-bridges]
+    needs: [package, public-library]
     if: >-
       !cancelled() && needs.package.result == 'success' &&
       (needs.public-library.result == 'success' || needs.public-library.result == 'skipped') &&
-      (needs.optional-bridges.result == 'success' || needs.optional-bridges.result == 'skipped') &&
       needs.package.outputs.machines != '[]'
     strategy:
       fail-fast: false
@@ -147,11 +228,9 @@ jobs:
         include: ${{ fromJSON(needs.package.outputs.machines) }}
     name: Verify ${{ matrix.name }}
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
+    steps: &verify-machine
+      - *checkout
+      - *python
       - uses: ./.github/actions/setup-lean
         with:
           project: ${{ matrix.project }}
@@ -159,27 +238,43 @@ jobs:
         env:
           MACHINE: ${{ matrix.name }}
         run: |
-          bash check.sh "$MACHINE" --full 2>&1 | tee "$RUNNER_TEMP/proof.log"
+          bash "./$MACHINE/scripts/check.sh" --full 2>&1 | tee "$RUNNER_TEMP/proof.log"
           awk '/] Built / { built++ } END { print "Fresh Lake targets:", built+0 }' "$RUNNER_TEMP/proof.log" >> "$GITHUB_STEP_SUMMARY"
           echo "Build and audit: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
 
+  bridge-machines:
+    needs: [package, public-library, optional-bridges]
+    if: >-
+      !cancelled() && needs.package.result == 'success' &&
+      (needs.public-library.result == 'success' || needs.public-library.result == 'skipped') &&
+      (needs.optional-bridges.result == 'success' || needs.optional-bridges.result == 'skipped') &&
+      needs.package.outputs.bridge_machines != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.package.outputs.bridge_machines) }}
+    name: Verify ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    steps: *verify-machine
+
   publication:
     if: always()
-    needs: [package, public-library, optional-bridges, machines]
+    needs: [package, public-library, audits, fixtures, consumers, optional-bridges, machines, bridge-machines]
     runs-on: ubuntu-latest
     steps:
       - name: Require all selected checks
         env:
-          PACKAGE: ${{ needs.package.result }}
-          SHARED: ${{ needs.public-library.result }}
-          BRIDGES: ${{ needs.optional-bridges.result }}
-          MACHINES: ${{ needs.machines.result }}
-          EXPECT_SHARED: ${{ needs.package.outputs.public == 'true' }}
-          EXPECT_BRIDGES: ${{ needs.package.outputs.bridge == 'true' }}
-          EXPECT_MACHINES: ${{ needs.package.outputs.machines != '[]' }}
+          JOBS: ${{ toJSON(needs) }}
         run: |
-          test "$PACKAGE" = success
-          expected() { if [[ $1 == true ]]; then echo success; else echo skipped; fi; }
-          test "$SHARED" = "$(expected "$EXPECT_SHARED")"
-          test "$BRIDGES" = "$(expected "$EXPECT_BRIDGES")"
-          test "$MACHINES" = "$(expected "$EXPECT_MACHINES")"
+          jq -e '
+            .package.outputs as $plan |
+            def expected($selected): if $selected then "success" else "skipped" end;
+            .package.result == "success" and
+            .["public-library"].result == expected($plan.public == "true") and
+            .audits.result == expected($plan.ownership == "true" or $plan.contracts == "true") and
+            .fixtures.result == expected($plan.fixtures != "[]") and
+            .consumers.result == expected($plan.consumers != "[]") and
+            .["optional-bridges"].result == expected($plan.bridge == "true") and
+            .machines.result == expected($plan.machines != "[]") and
+            .["bridge-machines"].result == expected($plan.bridge_machines != "[]")
+          ' <<< "$JOBS"

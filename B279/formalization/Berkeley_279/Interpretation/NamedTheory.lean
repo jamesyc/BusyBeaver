@@ -4,7 +4,7 @@ public import Berkeley_279.Interpretation.ExtensionalityProof
 @[expose] public section
 
 namespace Berkeley_279.NamedTheory
-open Turing.ClassicalProof.Named
+open Turing.ClassicalProof.Named Turing.ClassicalProof.CGB2Iso
 open Turing.Calculus.CGB2.Named
 
 /-- The original native derivability predicate, expressed in the pinned

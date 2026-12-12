@@ -3,11 +3,15 @@ public import Turing.Theory.I0.Iteration.InverseReflection.HullRange
 public import Turing.Theory.I0.Iteration.InverseReflection.Interpolation
 
 public section
+
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 
-open Turing.SetTheory.Forcing Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Forcing Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
 

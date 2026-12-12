@@ -1,18 +1,25 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.SetTheory.Graphs.DefinableGraphs
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 public import Turing.Theory.I0.Iteration.Rank.RankGraphFunctions
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at at_iff_mem_kpair)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -71,7 +78,7 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : Turing.SetTheory.Rank.
       have eq := (reads.at_iff (point (next (κ : V)) (remains κ below)) _).mp stepFixed
       rw [nextValue _ (remains κ below), eq] at both
       exact (mem_irrefl _ both).elim
-  obtain ⟨orbit, definable, zero, successor⟩ := definable_iteration (κ : V) next nextDef
+  obtain ⟨orbit, definable, zero, successor⟩ := Turing.SetTheory.Recursion.definable_iteration (κ : V) next nextDef
   have inHeight : ∀ n ∈ (ω : V), orbit n ∈ (γ : V) := by
     let P (n : V) := orbit n ∈ (γ : V)
     have defP : ℒₛₑₜ-predicate[V] P := by unfold P; definability

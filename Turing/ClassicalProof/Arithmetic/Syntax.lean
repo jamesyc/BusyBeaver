@@ -29,7 +29,7 @@ class PAStructure (M : Type*) where
   mul : M → M → M
 
 /-- Evaluate a `PATerm` in an $\mathcal{L}_{\mathrm{PA}}$-structure `M` under assignment `v`. -/
-def PATerm.evalIn {M : Type*} [PAStructure M] (v : ℕ → M) : PATerm → M
+def PATerm.evalIn {M : Type*} [PAStructure M] (v : Nat → M) : PATerm → M
   | .var x => v x
   | .zero => PAStructure.zero
   | .succ t => PAStructure.succ (PATerm.evalIn v t)
@@ -38,7 +38,7 @@ def PATerm.evalIn {M : Type*} [PAStructure M] (v : ℕ → M) : PATerm → M
 
 /-- Tarski satisfaction of a `PAFormula` in an $\mathcal{L}_{\mathrm{PA}}$-structure `M` under
 assignment `v`. -/
-def PAFormula.HoldsIn {M : Type*} [PAStructure M] (v : ℕ → M) : PAFormula → Prop
+def PAFormula.HoldsIn {M : Type*} [PAStructure M] (v : Nat → M) : PAFormula → Prop
   | .bot => False
   | .eq t₁ t₂ => PATerm.evalIn v t₁ = PATerm.evalIn v t₂
   | .and φ ψ => PAFormula.HoldsIn v φ ∧ PAFormula.HoldsIn v ψ
@@ -46,6 +46,43 @@ def PAFormula.HoldsIn {M : Type*} [PAStructure M] (v : ℕ → M) : PAFormula �
   | .imp φ ψ => PAFormula.HoldsIn v φ → PAFormula.HoldsIn v ψ
   | .all x φ => ∀ a : M, PAFormula.HoldsIn (Function.update v x a) φ
   | .ex x φ => ∃ a : M, PAFormula.HoldsIn (Function.update v x a) φ
+
+theorem PATerm.evalIn_rename {M : Type*} [PAStructure M] (σ : Nat → Nat) (u : Nat → M) (t : PATerm) :
+    PATerm.evalIn u (PATerm.rename σ t) = PATerm.evalIn (u ∘ σ) t := by
+  induction t with
+  | var _ | zero => rfl
+  | succ _ ih => exact congrArg PAStructure.succ ih
+  | add _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.add ih₁ ih₂
+  | mul _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.mul ih₁ ih₂
+
+theorem PAFormula.holdsIn_rename {M : Type*} [PAStructure M] {σ : Nat → Nat} (hσ : Function.Injective σ)
+    (u : Nat → M) (φ : PAFormula) :
+    PAFormula.HoldsIn u (PAFormula.rename σ φ) ↔ PAFormula.HoldsIn (u ∘ σ) φ := by
+  induction φ generalizing u with
+  | bot => exact Iff.rfl
+  | eq t₁ t₂ =>
+    simp only [PAFormula.rename, PAFormula.HoldsIn, PATerm.evalIn_rename]
+  | and _ _ ih₁ ih₂ => exact and_congr (ih₁ u) (ih₂ u)
+  | or _ _ ih₁ ih₂ => exact or_congr (ih₁ u) (ih₂ u)
+  | imp _ _ ih₁ ih₂ => exact imp_congr (ih₁ u) (ih₂ u)
+  | all x φ ih =>
+    simp only [PAFormula.rename, PAFormula.HoldsIn]
+    refine forall_congr' fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
+    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
+      funext z
+      by_cases hzx : z = x
+      · subst hzx; simp
+      · simp [hzx, hσ.ne hzx]
+    rw [heq]
+  | ex x φ ih =>
+    simp only [PAFormula.rename, PAFormula.HoldsIn]
+    refine exists_congr fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
+    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
+      funext z
+      by_cases hzx : z = x
+      · subst hzx; simp
+      · simp [hzx, hσ.ne hzx]
+    rw [heq]
 
 /-- Successor and arithmetic recursion laws, independently of induction.
 This interface intentionally does not claim to be Robinson Q: it does not
@@ -61,7 +98,7 @@ class ArithmeticLaws (M : Type*) [PAStructure M] : Prop where
     PAStructure.add (PAStructure.mul a b) a
 /-- First-order induction for a caller-selected class of formulas. -/
 class FormulaInduction (M : Type*) [PAStructure M] (admitted : PAFormula → Prop) : Prop where
-  ind : ∀ (x : ℕ) (φ : PAFormula), admitted φ → ∀ (v : ℕ → M),
+  ind : ∀ (x : Nat) (φ : PAFormula), admitted φ → ∀ (v : Nat → M),
     PAFormula.HoldsIn (Function.update v x PAStructure.zero) φ →
     (∀ a : M, PAFormula.HoldsIn (Function.update v x a) φ →
       PAFormula.HoldsIn (Function.update v x (PAStructure.succ a)) φ) →
@@ -79,7 +116,7 @@ theorem FormulaInduction.restrict {M : Type*} [PAStructure M]
 
 /-! ## Section 2: Freshness, Variable Agreement, and Substitution Lemmas -/
 
-theorem hasVar_false_of_freshVar_le {t : PATerm} {x : ℕ} (h : t.freshVar ≤ x) :
+theorem hasVar_false_of_freshVar_le {t : PATerm} {x : Nat} (h : t.freshVar ≤ x) :
     t.hasVar x = false := by
   induction t with
   | var y =>
@@ -93,7 +130,7 @@ theorem hasVar_false_of_freshVar_le {t : PATerm} {x : ℕ} (h : t.freshVar ≤ x
     simp only [PATerm.hasVar, Bool.or_eq_false_iff]
     exact ⟨ih₁ h.1, ih₂ h.2⟩
 
-theorem evalIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : ℕ → M} {t : PATerm}
+theorem evalIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : Nat → M} {t : PATerm}
     (h : ∀ x, t.hasVar x = true → v₁ x = v₂ x) :
     PATerm.evalIn v₁ t = PATerm.evalIn v₂ t := by
   induction t with
@@ -107,14 +144,14 @@ theorem evalIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : ℕ → M} {t : PA
     refine congrArg₂ PAStructure.mul (ih₁ fun x hx ↦ h x ?_) (ih₂ fun x hx ↦ h x ?_) <;>
       simp [PATerm.hasVar, hx]
 
-theorem evalIn_update_of_hasVar_false {M : Type*} [PAStructure M] (v : ℕ → M)
-    {x : ℕ} (a : M) {t : PATerm} (hx : t.hasVar x = false) :
+theorem evalIn_update_of_hasVar_false {M : Type*} [PAStructure M] (v : Nat → M)
+    {x : Nat} (a : M) {t : PATerm} (hx : t.hasVar x = false) :
     PATerm.evalIn (Function.update v x a) t = PATerm.evalIn v t := by
   refine evalIn_congr fun y hy ↦ ?_
   have hne : y ≠ x := fun h ↦ by subst h; rw [hx] at hy; cases hy
   exact Function.update_of_ne hne a v
 
-theorem holdsIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : ℕ → M} {φ : PAFormula}
+theorem holdsIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : Nat → M} {φ : PAFormula}
     (h : ∀ x, φ.hasFree x = true → v₁ x = v₂ x) :
     PAFormula.HoldsIn v₁ φ ↔ PAFormula.HoldsIn v₂ φ := by
   induction φ generalizing v₁ v₂ with
@@ -147,14 +184,14 @@ theorem holdsIn_congr {M : Type*} [PAStructure M] {v₁ v₂ : ℕ → M} {φ : 
     · simp only [Function.update_of_ne hxy]
       exact h x (by simp [PAFormula.hasFree, Ne.symm hxy, hx])
 
-theorem holdsIn_update_of_hasFree_false {M : Type*} [PAStructure M] (v : ℕ → M)
-    {x : ℕ} (a : M) {φ : PAFormula} (hx : φ.hasFree x = false) :
+theorem holdsIn_update_of_hasFree_false {M : Type*} [PAStructure M] (v : Nat → M)
+    {x : Nat} (a : M) {φ : PAFormula} (hx : φ.hasFree x = false) :
     PAFormula.HoldsIn (Function.update v x a) φ ↔ PAFormula.HoldsIn v φ := by
   refine holdsIn_congr fun y hy ↦ ?_
   have hne : y ≠ x := fun h ↦ by subst h; rw [hx] at hy; cases hy
   exact Function.update_of_ne hne a v
 
-theorem evalIn_subst {M : Type*} [PAStructure M] (v : ℕ → M) (x : ℕ) (s t : PATerm) :
+theorem evalIn_subst {M : Type*} [PAStructure M] (v : Nat → M) (x : Nat) (s t : PATerm) :
     PATerm.evalIn v (t.subst x s) = PATerm.evalIn (Function.update v x (PATerm.evalIn v s)) t := by
   induction t with
   | var y =>
@@ -167,7 +204,7 @@ theorem evalIn_subst {M : Type*} [PAStructure M] (v : ℕ → M) (x : ℕ) (s t 
   | add t₁ t₂ ih₁ ih₂ => exact congrArg₂ PAStructure.add ih₁ ih₂
   | mul t₁ t₂ ih₁ ih₂ => exact congrArg₂ PAStructure.mul ih₁ ih₂
 
-theorem subst_eq_self_of_hasFree_false {φ : PAFormula} {x : ℕ} (s : PATerm)
+theorem subst_eq_self_of_hasFree_false {φ : PAFormula} {x : Nat} (s : PATerm)
     (hx : φ.hasFree x = false) : φ.subst x s = φ := by
   have term_eq : ∀ {t : PATerm}, t.hasVar x = false → t.subst x s = t := by
     intro t ht
@@ -212,7 +249,7 @@ theorem subst_eq_self_of_hasFree_false {φ : PAFormula} {x : ℕ} (s : PATerm)
       simp only [PAFormula.hasFree, hb, Bool.not_false, Bool.true_and] at hx
       simp [hb, ih hx]
 
-theorem holdsIn_subst {M : Type*} [PAStructure M] (v : ℕ → M) {x : ℕ} {s : PATerm} {φ : PAFormula}
+theorem holdsIn_subst {M : Type*} [PAStructure M] (v : Nat → M) {x : Nat} {s : PATerm} {φ : PAFormula}
     (hf : φ.freeFor x s = true) :
     PAFormula.HoldsIn v (φ.subst x s) ↔
       PAFormula.HoldsIn (Function.update v x (PATerm.evalIn v s)) φ := by
@@ -271,7 +308,7 @@ namespace Turing.ClassicalProof
 
 /-- Smallest variable index strictly greater than every variable (free or bound) occurring in a
 `PAFormula`. -/
-def PAFormula.maxVar : PAFormula → ℕ
+def PAFormula.maxVar : PAFormula → Nat
   | .bot => 0
   | .eq t₁ t₂ => max t₁.freshVar t₂.freshVar
   | .and φ ψ | .or φ ψ | .imp φ ψ => max φ.maxVar ψ.maxVar

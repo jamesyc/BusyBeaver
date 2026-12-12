@@ -4,13 +4,22 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullCoverage
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage mem_ofNat_iff)
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+
+open Turing.OmegaInterpretation (mem_ofNat_iff)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -39,11 +48,11 @@ theorem Witness.fixed_ordinal_hulls_cover {height κ W X U graph history square 
     letI := class_zf X
     ∃ δ : Ordinal V, ∃ p : ConstructiblePoint X, CommonFixedOrdinal X history δ.val ∧
       Seq p ∧ lh p ∈ (ω : ConstructiblePoint X) ∧ (∀ i ∈ lh p, IsOrdinal (znth p i)) ∧ FixedByIteration X history p.val ∧
-      x ∈ definableHull (insert p (insert (carrierPoint X) (carrierPoint X)))
-        (relativeConstructibleStage (carrierPoint X) (⟨δ,class_ordinal X δ⟩ : ConstructiblePoint X)) := by
+      x ∈ definableHull (insert p (insert (basePoint X) (basePoint X)))
+        (relativeConstructibleStage (basePoint X) (⟨δ,Turing.SetTheory.Classes.ordinal_in_class X δ⟩ : ConstructiblePoint X)) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   have inHull := w.fixed_hulls_cover closed clock pairs onto states x
   obtain ⟨index, p, word, slot, code, length, fa, fp, hw, hs, hc, hl, reads, unique⟩ :=
     w.fixed_hull_has_description closed x inHull
@@ -62,7 +71,7 @@ theorem Witness.fixed_ordinal_hulls_cover {height κ W X U graph history square 
     · exact fixedA
     · exact fixedI
   have allOrdinal (b : Point) (hb : b ∈ lh support) : IsOrdinal (znth support b) :=
-    (class_ordinal_iff _).mpr (fixedSlot b hb).1
+    (TransitiveClass.ordinal_iff _).mpr (fixedSlot b hb).1
   let D := insert support (insert C C)
   let params : Fin 7 → Point := ![C,support,c,word,slot,code,length]
   have parameter (z : Point) (hz : z ∈ C) : z ∈ D := mem_insert.mpr (.inr (mem_insert.mpr (.inr hz)))
@@ -77,11 +86,11 @@ theorem Witness.fixed_ordinal_hulls_cover {height κ W X U graph history square 
     · exact parameter length hl
   let actual (j : Fin 7) : Domain (fun a b : V => a ∈ b) D.val := ⟨(params j).val, contained j⟩
   let formula := lower ordinalSupportReadDef id Empty.elim
-  have identifies (y : Point) : formula.eval (domainMemClass X) (Fin.cases y params) ↔ y = x := by
+  have identifies (y : Point) : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y params) ↔ y = x := by
     have args : (Fin.cases y params : Fin 8 → Point) = ![y,C,support,c,word,slot,code,length] := by
       funext j
       fin_cases j <;> rfl
-    have truth : formula.eval (domainMemClass X) (Fin.cases y params) ↔ ordinalSupportReadDef.Evalb ![y,C,support,c,word,slot,code,length] := by
+    have truth : formula.eval ((· ∈ ·) : ConstructiblePoint X → ConstructiblePoint X → Prop) (Fin.cases y params) ↔ ordinalSupportReadDef.Evalb ![y,C,support,c,word,slot,code,length] := by
       rw [args]
       change (lower ordinalSupportReadDef id Empty.elim).eval (fun a b : Point => a ∈ b) _ ↔ _
       simpa only [Function.comp_id, Empty.eq_elim, Semiformula.Evalb.eq_1] using
@@ -92,7 +101,7 @@ theorem Witness.fixed_ordinal_hulls_cover {height κ W X U graph history square 
     rw [truth, ordinalSupportRead_eval, first, second, third]
     constructor
     · rintro ⟨q, atQ, found⟩
-      have eq := w.canonical_stage_read_unique closed ((class_ordinal_iff a).mpr fixedA.1) atQ pReads
+      have eq := w.canonical_stage_read_unique closed ((TransitiveClass.ordinal_iff a).mpr fixedA.1) atQ pReads
       exact unique y (eq ▸ found)
     · rintro rfl
       exact ⟨p, pReads, reads⟩

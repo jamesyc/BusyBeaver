@@ -64,7 +64,7 @@ The Lean audit of the Solution reported the following dependencies.
 | `haltingArithmetic` | `propext`, `Classical.choice`, `Quot.sound` |
 | `i0Axiom` | `propext` |
 
-The standalone Linux ARM64 build passed `--full` on Lean 4.36.0
+The historical standalone Linux ARM64 build passed `--full` on Lean 4.36.0
 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`) under a 1.5 GB cgroup
 limit (1,499,996,160 bytes) with swap disabled. With the decoder and
 unaffected dependencies already built, the pointed dependent-choice
@@ -80,8 +80,8 @@ Run the submission comparison on Linux from `I0-387/formalization` with
 two concrete definitions `i0Axiom` and `haltingArithmetic` in
 `I0_387.Standalone`.
 
-On December 10, 2026, stock Nanoda and the default Lean kernel accepted
-the final standalone exports under a 4 GiB cgroup limit with swap
+The historical record dated December 10, 2026 reports that stock NanoDa and
+the default Lean kernel accepted the standalone exports under a 4 GiB cgroup limit with swap
 disabled. Comparator used `--challenge-from-export Challenge.export`
 and `--solution-from-export Solution.export` to replay the files from
 the standalone build. It took 1,233.76 seconds wall time and 1,930.658
@@ -94,8 +94,7 @@ In an earlier optimized trial under the 1.5 GB limit, the default Lean
 kernel accepted the export, and the cgroup killed Nanoda for exceeding
 the memory limit. The 1.5 GB cap applies to the verified decoder and
 standalone build, while the full stock replay was verified at 4 GiB.
-Regenerating the final exports independently reproduced both SHA-256
-hashes.
+Regenerating those exports independently reproduced both SHA-256 hashes.
 
 | Export | SHA-256 |
 | --- | --- |

@@ -6,7 +6,11 @@ public import Turing.SetTheory.Rank.FoundationLimitClosure
 successor-closed height. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel)
+
+open Turing.SetTheory.Classes (ConstructiblePoint)
 
 namespace Turing.Theory.I0
 

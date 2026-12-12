@@ -1,16 +1,24 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Hulls.FixedHullFormula
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructibleStage relativeConstructibleStage_defines relativeConstructible_defines stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Classes (relativeConstructibleDef relativeConstructibleStageDef)
 open Turing.SetTheory.RelativeHierarchy
 
@@ -68,7 +76,7 @@ theorem Witness.fixed_hull_contains_parameters {height κ W X U graph history sq
     · rcases mem_insert.mp hx with same | hx
       · exact same.symm ▸ base_in_class X
       · exact class_mem (base_in_class X) hx
-  obtain ⟨α, covers⟩ := members_in_stage constructible
+  obtain ⟨α, covers⟩ := class_set_stage constructible
   obtain ⟨β, beyond, indexFixed⟩ := w.common_fixed_ordinals_of_clock closed clock states α
   have includes : D ⊆ relativeConstructibleStage X β.val := subset_trans covers (stages_subset X (le_of_lt beyond))
   exact fun x hx => ⟨β.val, p, ⟨β.ordinal, indexFixed⟩, fixed, subset_definableHull includes x hx⟩
@@ -90,16 +98,16 @@ theorem Witness.maps_fixed_hull_class {height κ W X graph history n x y : V}
     FixedHullMember X history y := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨a, p, indexFixed, fixed, hit⟩ := member
   let α := indexFixed.1.toOrdinal
-  let index : Point := ⟨a, class_ordinal X α⟩
+  let index : Point := ⟨a, Turing.SetTheory.Classes.ordinal_in_class X α⟩
   let support : Point := ⟨p, fixed.1⟩
   let S := relativeConstructibleStage C index
   let D := insert support (insert C C)
   let H := definableHull D S
   have carrierTransitive : IsTransitive X := state.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive state.heightOrdinal.toOrdinal.succ
-  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.coded_stage_val_at_ambient_ordinal C carrierTransitive (class_ordinal X) α
+  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.stage_val_at_ambient_ordinal C carrierTransitive (Turing.SetTheory.Classes.ordinal_in_class X) α
   have readD : D.val = insert p (insert X X) := fixed_hull_support_val C support
   have readH : H.val = definableHull (insert p (insert X X)) (relativeConstructibleStage X a) := by
     change (definableHull D S).val = _

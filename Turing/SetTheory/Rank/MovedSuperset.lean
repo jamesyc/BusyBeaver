@@ -4,6 +4,8 @@ public import Turing.SetTheory.Rank.OrdinalCases
 
 /-! Moved subsets near the top of a double-successor rank. -/
 public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 namespace Turing.SetTheory.Rank
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes

@@ -1,6 +1,5 @@
 module
 public import Turing.FirstOrder.MembershipFragment
-public import Turing.SetTheory.Rank.FoundationSemantics
 public import Turing.Store
 
 /-! Set-coded assignments for formulas expressed with set relations.
@@ -10,7 +9,7 @@ instance of Separation and Union. -/
 @[expose] public section
 namespace Turing.SetTheory.Coding.AssignmentCode
 
-variable {V : Type}
+variable {V : Type*}
 
 /-- The set of all subsets of `{x,y}` containing `x`, the Kuratowski pair. -/
 def Pair (E : V → V → Prop) (p x y : V) : Prop :=

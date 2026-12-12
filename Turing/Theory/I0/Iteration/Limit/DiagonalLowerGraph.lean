@@ -3,12 +3,22 @@ public import Turing.Theory.I0.Iteration.Limit.NoNewDiagonalSubsets
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+open Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
@@ -52,20 +62,20 @@ theorem Witness.diagonal_reads_limit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B�
     (f : A → B) (legs : ∀ a z, LimitValueAt X s 0 a.val z ↔ z = (f a).val)
     (preserves : ∀ {n : Nat} (φ : Formula n) (v : Fin n → A), φ.eval (· ∈ ·) v ↔ φ.eval (· ∈ ·) (f ∘ v))
     (j : B → B) (diagonal : ∀ x z, DiagonalAt X s x.val z ↔ z = (j x).val) :
-    let low := ⋃ˢ carrierPoint X
+    let low := ⋃ˢ basePoint X
     let seed : A := ⟨g,w.proper⟩
     ∀ x ∈ f low, At (fun a b : B => a ∈ b) (f seed) x (j x) := by
-  let low := ⋃ˢ carrierPoint X
+  let low := ⋃ˢ basePoint X
   let seed : A := ⟨g,w.proper⟩
   have lowVal : low.val = W := w.lowerPoint_val
   have lowFirst : LimitValueAt X s 0 W (f low).val := lowVal ▸ (legs low _).mpr rfl
-  have lowIn : low ∈ carrierPoint X := by
+  have lowIn : low ∈ basePoint X := by
     change low.val ∈ X
     rw [lowVal,w.carrier_eq_power_lower]
     exact self_mem_power W
   have carrierIn : (f low).val ∈ Y := by
-    have present : (f low).val ∈ (f (carrierPoint X)).val := (preserves (.mem 0 1 : Formula 2) ![low,carrierPoint X]).mp lowIn
-    exact (congrArg (fun z : V => (f low).val ∈ z) ((legs (carrierPoint X) _).mp carrier)).mpr present
+    have present : (f low).val ∈ (f (basePoint X)).val := (preserves (.mem 0 1 : Formula 2) ![low,basePoint X]).mp lowIn
+    exact (congrArg (fun z : V => (f low).val ∈ z) ((legs (basePoint X) _).mp carrier)).mpr present
   let seedAt (n : V) := kpair.π₂ (znth s n)
   have dSeed : ℒₛₑₜ-function₁[V] seedAt := by unfold seedAt; definability
   have begin : seedAt 0 = g := by simp only [seedAt,first,kpair.π₂_kpair]
@@ -94,8 +104,8 @@ theorem Witness.diagonal_reads_limit_seed [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B�
   have input : leg a = x := Subtype.ext ((read a _).mp atX).symm
   have output : leg b = j x := Subtype.ext ((diagonal x (leg b).val).mp
     ⟨n,hn,a.val,b.val,atX,state.classMap_at a,(read b _).mpr rfl⟩)
-  have transferred := (at_defines.iff (leg ∘ ![graph,a,b])).mp
-    ((firstOrder_across leg el atDef ![graph,a,b]).mp ((at_defines.iff ![graph,a,b]).mpr step))
+  have transferred := (Turing.SetTheory.Coding.SetAssignments.at_defines.iff (leg ∘ ![graph,a,b])).mp
+    ((firstOrder_across leg el atDef ![graph,a,b]).mp ((Turing.SetTheory.Coding.SetAssignments.at_defines.iff ![graph,a,b]).mpr step))
   change At (fun a b : B => a ∈ b) (leg graph) (leg a) (leg b) at transferred
   simpa only [old,input,output] using transferred
 

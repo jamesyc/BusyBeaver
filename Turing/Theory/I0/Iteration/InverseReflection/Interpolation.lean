@@ -3,13 +3,17 @@ public import Turing.Theory.I0.Iteration.InverseReflection.GenericHull
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.Graphs Turing.SetTheory.Forcing
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun a b : V => a ∈ b)
 

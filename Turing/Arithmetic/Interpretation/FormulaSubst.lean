@@ -19,7 +19,7 @@ open _root_.FFL.FirstOrder.Entailment
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V]
 
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)
@@ -70,7 +70,7 @@ instance isE₀_definable : 𝚫ᴬ₁-Predicate (IsE₀ (Target := Target) : V 
 instance isE₀_definable' (Γ m) : Γᴬ_[m + 1]-Predicate (IsE₀ (Target := Target) : V → Prop) :=
   isE₀_definable.of_deltaOne
 
-omit [RelationalLanguage Target V] in
+omit [Turing.FirstOrder.RelationalLanguage Target V] in
 lemma provC_definable (U : Theory Target) [U.Δ₁] (C : V → V → V → V) (hC : 𝚺ᴬ₁-Function₃ C) :
     𝚺ᴬ₁-Relation₃ (ProvC U C) := by
   haveI := hC; unfold ProvC; definability
@@ -150,7 +150,7 @@ lemma atom_lt (hF : InterpFacts ι U) (e : Bootstrapping.Term V Target) (t : Boo
 end
 
 section
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [Turing.FirstOrder.RelationalLanguage Target V]
 
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)

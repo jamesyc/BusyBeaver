@@ -7,7 +7,7 @@ open Turing (Store)
 open Turing
 namespace I3_276.Search.RowPaths
 open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction substituteInstruction)
+open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open Turing.Equational.SearchProgram (Scratch FrontBounds scanMatch markedIf wordEffect wordEffect_append markedIf_and)
 open Enumeration (Choice)
 
@@ -20,7 +20,7 @@ theorem replay_filter (dict : Nat) (es : List Event) (s : (Store Nat (Fin 12))) 
 
 theorem side_effect (dict : Nat) (is : List Instruction) (s : (Store Nat (Fin 12))) (side : .reverse ∉ is) :
     is.foldl (fun t i => effect dict i t) s =
-      wordEffect (is.flatMap (substituteInstruction (PackedCaptures.fields dict))) s := by
+      wordEffect (is.flatMap (Turing.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict))) s := by
   induction is generalizing s with
   | nil =>
     simp only [List.foldl_nil,List.flatMap_nil,wordEffect,scanMatch,markedIf,↓reduceIte]

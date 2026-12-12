@@ -10,5 +10,6 @@ set_option profiler.threshold 0
 
 def machine : StandardMachine := .ofLiteral .standard 1 (3 + 3 * 2048)
 
-theorem sweep : run machine 4096 blank = some ⟨0, 2^4096 - 1, 0⟩ := by
+theorem sweep :
+    Turing.PartialRun.advance (step machine) blank 4096 = some ⟨0, 2^4096 - 1, 0⟩ := by
   replay_segment 16

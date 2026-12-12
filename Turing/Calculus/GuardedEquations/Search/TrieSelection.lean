@@ -33,7 +33,8 @@ theorem run_dispatchBy (counter : Reg) (ps : List (Program Reg)) (s : (Store Nat
       | zero =>
         simp only [value,selectBranch,Option.some.injEq,Prod.mk.injEq] at chosen
         obtain ⟨rfl,rfl⟩ := chosen
-        rw [← value,Store.set_same] at run
+        have cleared : s.set counter 0 = s := by rw [← value, Store.set_same]
+        rw [cleared] at run
         exact then_normal (.leftExit (dec_zero value) rfl) run
       | succ n =>
         let middle := s.set counter (s counter - 1)

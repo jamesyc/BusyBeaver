@@ -1,15 +1,18 @@
 module
-public import Turing.SetTheory.Classes.FoundationSatisfaction
+public import Turing.SetTheory.Coding.FormulaSyntax
 public import Turing.SetTheory.Coding.AssignmentTuples
 public import Turing.SetTheory.Coding.SetSatisfaction
 
 @[expose] public section
 
-open Turing.SetTheory.Classes (preservesSatisfactionDef)
+open Turing.OmegaInterpretation
+
+
+open Turing.SetTheory.Coding.FormulaWords (preservesSatisfactionDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.FormulaWords
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

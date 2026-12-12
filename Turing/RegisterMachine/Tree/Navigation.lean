@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Turing.RegisterMachine.Tree
+public import Turing.RegisterMachine.Tree.Exit
 import Mathlib.Data.List.Induction
 import Mathlib.Data.List.Basic
 
@@ -13,15 +14,6 @@ import Mathlib.Data.List.Basic
 @[expose] public section
 
 namespace Turing.RegisterMachine.ProgramTree
-
-/-- Control leaving a structured subtree. Depths count matching enclosing branches. -/
-inductive Exit : Type where
-  | norm
-  | brk (depth : ℕ)
-  | cont (depth : ℕ)
-  | contBrk (depth : ℕ)
-  | halt
-  deriving DecidableEq, Repr
 
 /-- Follow a path of child choices from the root (false for left, true for right). -/
 def subtree {R : ℕ} (t : ProgramTree R) : List Bool → Option (ProgramTree R)

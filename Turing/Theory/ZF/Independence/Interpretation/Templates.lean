@@ -1,7 +1,8 @@
 module
 public import Turing.Arithmetic.Interpretation.StandardSemantics
 public import Turing.Arithmetic.Interpretation.StandardAxioms
-public import Turing.Arithmetic.Interpretation.MembershipLanguage
+public import Turing.FirstOrder.MembershipLanguage
+public import Turing.Arithmetic.Interpretation.AxStep
 public import Turing.Theory.ZF.Independence.Interpretation.MarkedQuotient
 public import Turing.SetTheory.Omega.Translation
 public import Turing.SetTheory.Omega.ModelStructure

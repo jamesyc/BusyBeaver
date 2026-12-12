@@ -10,7 +10,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 def SumOrder (domain first second x y : V) : Prop :=
   (N.mem x domain ∧ N.mem y domain ∧ Turing.SetTheory.Arithmetic.At N.mem first x y) ∨
@@ -27,9 +27,9 @@ theorem sumOrder_def {n d f g x y : Nat}
   exact (left.and (right.and first)).or ((left.and right.not).or (left.not.and (right.not.and next)))
 
 theorem sumOrder_order {a b f g : V}
-    (before : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem f) a)
-    (extra : N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem g) (N.difference b a)) :
-    N.WellOrderOn (N.SumOrder a f g) b := by
+    (before : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem f) a)
+    (extra : Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem g) (N.difference b a)) :
+    Turing.SetTheory.Membership.WellOrderOn N.mem (N.SumOrder a f g) b := by
   classical
   have outside (x : V) (hb : N.mem x b) (ha : ¬N.mem x a) : N.mem x (N.difference b a) :=
     (N.mem_difference _ _ _).mpr ⟨hb,ha⟩
@@ -48,8 +48,8 @@ theorem sumOrder_order {a b f g : V}
     · exact before.compare x y xl yl
     · exact extra.compare x y (outside x xb xl) (outside y yb yl)
   · intro requested included inhabited
-    by_cases someLeft : N.NonemptySet (N.inter requested a)
-    · have aBound : N.Subset (N.inter requested a) a := fun x hx => ((N.mem_inter _ _ _).mp hx).2
+    by_cases someLeft : Turing.SetTheory.Membership.NonemptySet N.mem (N.inter requested a)
+    · have aBound : Turing.SetTheory.Membership.Subset N.mem (N.inter requested a) a := fun x hx => ((N.mem_inter _ _ _).mp hx).2
       obtain ⟨x,hx,minimum⟩ := before.least _ aBound someLeft
       have ⟨matchX,left⟩ := (N.mem_inter _ _ _).mp hx
       refine ⟨x,matchX,fun y hy => ?_⟩
@@ -59,23 +59,12 @@ theorem sumOrder_order {a b f g : V}
       · exact Or.inr (Or.inr (Or.inl ⟨left,leftY⟩))
     · have outsideAll (x : V) (hx : N.mem x requested) : ¬N.mem x a :=
         fun h => someLeft ⟨x,(N.mem_inter _ _ _).mpr ⟨hx,h⟩⟩
-      have extraBound : N.Subset requested (N.difference b a) :=
+      have extraBound : Turing.SetTheory.Membership.Subset N.mem requested (N.difference b a) :=
         fun x hx => outside x (included x hx) (outsideAll x hx)
       obtain ⟨x, hx, minimum⟩ := extra.least requested extraBound inhabited
       refine ⟨x,hx,fun y hy => ?_⟩
       exact (minimum y hy).elim Or.inl
         (fun h => Or.inr (Or.inr (Or.inr ⟨outsideAll x hx,outsideAll y hy,h⟩)))
-
-theorem WellOrderOn.congr {N : SquareContext M V} {a : V} {r s : V → V → Prop}
-    (h : N.WellOrderOn r a) (same : ∀ x y, N.mem x a → N.mem y a → (r x y ↔ s x y)) :
-    N.WellOrderOn s a where
-  irrefl x hx hs := h.irrefl x hx ((same x x hx hx).mpr hs)
-  trans x y z hx hy hz first next :=
-    (same x z hx hz).mp (h.trans x y z hx hy hz ((same x y hx hy).mpr first) ((same y z hy hz).mpr next))
-  compare x y hx hy := (or_congr (same x y hx hy) (or_congr Iff.rfl (same y x hy hx))).mp (h.compare x y hx hy)
-  least b subset some := by
-    obtain ⟨x,hx,least⟩ := h.least b subset some
-    exact ⟨x,hx,fun y hy => (or_congr Iff.rfl (same x y (subset x hx) (subset y hy))).mp (least y hy)⟩
 
 end Turing.SquareRepresentation.SquareContext
 
@@ -83,10 +72,10 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 
 open Turing.Calculus.RelationEquations Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem extend_rankOrder {p a old f b stage : V} (before : N.RankOrder p a old f)
-    (next : N.Rank b stage) (sub : N.Subset a b) :
+    (next : N.Rank b stage) (sub : Turing.SetTheory.Membership.Subset N.mem a b) :
     ∃ q graph, N.RankOrder q b stage graph ∧ N.Refines q p := by
   have inclusion := N.rank_subset before.ranked next sub
   obtain ⟨later, extra⟩ := N.wellOrdering (N.difference stage old)

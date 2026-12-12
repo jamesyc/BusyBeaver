@@ -12,17 +12,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem repeatBit_add (b : Bool) (m n tail : M) :
-    repeatBit b (m+n) tail = repeatBit b n (repeatBit b m tail) := by
-  induction n using ISigma1.sigma1_succ_induction with
-  | zero => simp
-  | succ n ih => rw [← add_assoc,repeatBit_succ,repeatBit_succ,ih]
-  | hP => definability
-
-theorem repeatBit_push (b : Bool) (n tail : M) :
-    repeatBit b n (pushBit b tail) = pushBit b (repeatBit b n tail) := by
-  rw [← repeatBit_one b tail,← repeatBit_add,add_comm (1 : M) n,repeatBit_succ]
-
 namespace Reference
 
 noncomputable def cell (state : Nat) (left right : M) : M := encode (state : M) left right

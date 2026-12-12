@@ -1,16 +1,25 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinHistory
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RankStage RankForcing
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+open Turing.SetTheory.Graphs Turing.SetTheory.RankStage RankForcing
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -166,7 +175,7 @@ theorem limit_poset_small (θ i : Ordinal V) (closed : Turing.SetTheory.Rank.Suc
     have bound : value S k ⊆ cumulativeLevel β := subset_trans (bounds k hk).2
       (cumulativeLevel_mono (show (θ.ordinal.of_mem (bounds k hk).1).toOrdinal ≤ b from le_of_lt low))
     exact (pair_components_in (Turing.SetTheory.Rank.level_transitive b) (bound _ edge)).2
-  have pool := RankGround.subset_small θ (RankStatement.level_in_level θ hβ) names
+  have pool := RankGround.subset_small θ (Turing.SetTheory.Rank.level_in_level θ hβ) names
   have graph := product_in_limit θ closed (Turing.SetTheory.Rank.ordinal_subset_level θ _ early) pool
   apply RankGround.subset_small θ (RankGround.power_small θ closed ⟨_,graph⟩)
   exact fun p hp => mem_power_iff.mpr (subset_prod_of_mem_function (mem_limit.mp hp).function)

@@ -1,4 +1,6 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Classes.Coded.HullMaps
 public import Turing.Theory.I0.Iteration.InverseReflection.FrozenTests
 public import Turing.Theory.I0.Iteration.InverseReflection.Prescriptions
@@ -7,16 +9,24 @@ public import Turing.Theory.I0.Iteration.InverseReflection.StageGeometry
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 attribute [local instance] stageSetStructure
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -166,7 +176,7 @@ theorem freeze_stage_prefix {S D k stages n : V} (tr : IsTransitive S) (omegaS :
     obtain ⟨i,hi,rfl⟩ := actual hx
     exact inside i hi
   have fS : f ∈ S := tuple_in_class (⟨D,dS⟩ : Subtype P)
-    ((Turing.SetTheory.Coding.SetFormulaPrograms.mem_tupleUniverse _ _).mpr ⟨ss,len.symm ▸ hn,small⟩)
+    ((Turing.SetTheory.Coding.FormulaWords.mem_tupleUniverse _ _).mpr ⟨ss,len.symm ▸ hn,small⟩)
   let t : Subtype P := ⟨f,fS⟩
   have lockS : range f ∈ S := (class_range_val t) ▸ (range t).property
   refine ⟨lockS,factor_fixes_finite_range tr omegaS full fn coded fS ss (len.symm ▸ hn) (fun x hx => ?_),
@@ -249,13 +259,13 @@ theorem frozen_prescription_agreement {D S W g k tests i m : V}
     (kf : k ∈ D ^ D) (kc : CodedElementary D k)
     (gf : g ∈ S ^ S) (gc : CodedElementary S g)
     (seq : Seq tests) (testD : tests ∈ D) (first : (0 : V) ∈ lh tests)
-    (table : znth tests 0 ∈ Turing.SetTheory.Coding.SetFormulaPrograms.tupleUniverse (℘ W))
+    (table : znth tests 0 ∈ Turing.SetTheory.Coding.FormulaWords.tupleUniverse (℘ W))
     (slot : i ∈ lh (znth tests 0)) (hm : m ∈ (ω : V))
     (column : Seq (znth (znth tests 0) i)) (len : lh (znth (znth tests 0) i) = (ω : V))
     (agree : value k (znth tests 0) = value g (znth tests 0)) :
     let a := znth (znth (znth tests 0) i) m
     a ∈ W ∧ value k a = value g a := by
-  obtain ⟨ts,time,rangeIn⟩ := (Turing.SetTheory.Coding.SetFormulaPrograms.mem_tupleUniverse _ _).mp table
+  obtain ⟨ts,time,rangeIn⟩ := (Turing.SetTheory.Coding.FormulaWords.mem_tupleUniverse _ _).mp table
   have hi := (IsOrdinal.ω (V := V)).toIsTransitive.transitive _ time _ slot
   have tableD := (pair_components_in trD (trD.transitive tests testD _ (seq.znth first))).2
   have columnIn := rangeIn _ (mem_range_of_kpair_mem (ts.znth slot))
@@ -283,7 +293,7 @@ theorem tower_prescription_sequence {S W old cuts p A C names stages : V}
       let ts := znth tests n; let table := znth ts 0
       ts ∈ znth stages n ∧ Seq ts ∧ 0 ∈ lh ts ∧ (1 : V) ∈ lh ts ∧
         znth ts 1 = znth names (SetTheory.succ n) ∧
-        table ∈ Turing.SetTheory.Coding.SetFormulaPrograms.tupleUniverse (℘ W) ∧
+        table ∈ Turing.SetTheory.Coding.FormulaWords.tupleUniverse (℘ W) ∧
         ∀ x y, (⟨x,y⟩ₖ : V) ∈ p → ∃ i ∈ lh table, ∃ slices,
           (∀ t ∈ (ω : V), znth slices t = x ∩ znth cuts t) ∧
           Seq (znth table i) ∧ lh (znth table i) = (ω : V) ∧

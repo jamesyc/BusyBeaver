@@ -121,4 +121,18 @@ theorem level_succ (α : Ordinal V) : cumulativeLevel (α.succ : V) = ℘ (cumul
   · intro sub
     exact ⟨α, mem_succ_self (α : V), sub⟩
 
+
+/-- The bottom cumulative level has no members. -/
+theorem level_zero : cumulativeLevel (0 : V) = ∅ := by
+  apply mem_ext_iff.mpr
+  intro x
+  change x ∈ cumulativeLevel ((⊥ : Ordinal V) : V) ↔ x ∈ (∅ : V)
+  rw [mem_cumulativeLevel]
+  simp
+
+/-- Each earlier cumulative level is itself in a later level. -/
+theorem level_in_level (α : Ordinal V) {β : V} (below : β ∈ (α : V)) :
+    cumulativeLevel β ∈ cumulativeLevel (α : V) :=
+  (mem_cumulativeLevel α).mpr ⟨β, below, subset_refl _⟩
+
 end Turing.SetTheory.Rank

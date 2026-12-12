@@ -15,7 +15,7 @@ inductive Formula : Nat → Type where
   | ex {n} (p : Formula (n+1)) : Formula n
   deriving Inhabited
 
-def Formula.eval {A : Type} (E : A → A → Prop) :
+def Formula.eval {A : Type u} (E : A → A → Prop) :
     {n : Nat} → Formula n → (Fin n → A) → Prop
   | _, .mem i j, v => E (v i) (v j)
   | _, .bot, _ => False
@@ -27,12 +27,12 @@ def Formula.rank : {n : Nat} → Formula n → Nat
   | _, .imp p q => max p.rank q.rank
   | _, .ex p => p.rank + 1
 
-abbrev Relation (A : Type) := A → A → Prop
+abbrev Relation (A : Type u) := A → A → Prop
 
 def Extends {A} (r s : Relation A) := ∀ ⦃x y⦄, r x y → s x y
 
 /-- A lower round retains every old pair while answering one challenge. -/
-structure Layers {A P : Type} (E : Relation A) (pairs : P → Relation A) where
+structure Layers {A : Type u} {P : Type v} (E : Relation A) (pairs : P → Relation A) where
   good : Nat → P → Prop
   atom : ∀ {d p a b c e}, good d p → pairs p a b → pairs p c e → (E a c ↔ E b e)
   forth : ∀ {d p}, good (d+1) p → ∀ x,
@@ -40,7 +40,7 @@ structure Layers {A P : Type} (E : Relation A) (pairs : P → Relation A) where
   back : ∀ {d p}, good (d+1) p → ∀ y,
     ∃ q x, good d q ∧ Extends (pairs p) (pairs q) ∧ pairs q x y
 
-variable {A P : Type} {E : Relation A} {pairs : P → Relation A}
+variable {A : Type u} {P : Type v} {E : Relation A} {pairs : P → Relation A}
 
 private theorem extendTuple {r s : Relation A} {n} {v w : Fin n → A} {x y : A}
     (inc : Extends r s) (h : ∀ i, r (v i) (w i)) (xy : s x y) :
@@ -70,7 +70,7 @@ theorem Layers.agree (L : Layers E pairs) {n} (φ : Formula n) {d p}
         obtain ⟨q, x, g, inc, xy⟩ := L.back good y
         exact ⟨x, (ih da g (extendTuple inc h xy)).mpr hy⟩
 
-def two {A : Type} (x y : A) : Fin 2 → A := Fin.cases x (fun _ => y)
+def two {A : Type u} (x y : A) : Fin 2 → A := Fin.cases x (fun _ => y)
 
 /-- Each pair of graph edges can be observed together at any specified depth. -/
 def Covered (L : Layers E pairs) (g : Relation A) :=
@@ -103,7 +103,7 @@ theorem Covered.equality {L : Layers E pairs} {g : Relation A} (cover : Covered 
 
 /-- Witnessing the two edges by raw tokens before choosing their common
 position allows this lemma to be used even if projection identifies tokens. -/
-theorem cover_of_tokens {T : Type} (J : T → Prop) (token : T → Relation A)
+theorem cover_of_tokens {T : Type w} (J : T → Prop) (token : T → Relation A)
     (inside : T → P → Prop) (L : Layers E pairs)
     (project : ∀ {t p x y}, inside t p → token t x y → pairs p x y)
     (directed : ∀ {s t}, J s → J t → ∀ d, ∃ p, L.good d p ∧ inside s p ∧ inside t p) :

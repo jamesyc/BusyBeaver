@@ -11,7 +11,7 @@ open Turing.Calculus.RelationEquations
 open Turing.Logic.FirstOrder
 variable {arity : Nat}
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 noncomputable def rowValue (r : LocalFormula.Row) : V :=
   N.orderedPair (N.numeral r.tag) (N.orderedPair (N.numeral r.first) (N.numeral r.second))

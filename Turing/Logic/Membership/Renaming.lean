@@ -173,4 +173,25 @@ theorem shiftContext_closed {Γ : Context} (h : ClosedContext Γ) : shiftContext
   renameContext_closed h Nat.succ
 
 
+theorem eval_rename {V : Type u} (E : V → V → Prop) (p : Formula)
+    (σ : Nat → Nat) (s : Nat → V) :
+    eval E (rename σ p) s ↔ eval E p (s ∘ σ) := by
+  have binder (σ : Nat → Nat) (s : Nat → V) (x : V) :
+      pushValue s x ∘ lift σ = pushValue (s ∘ σ) x := by
+    funext n
+    cases n <;> rfl
+  induction p generalizing σ s <;>
+    simp only [rename, eval, Function.comp_apply, *]
+
+variable {V : Type u} (mem : V → V → Prop)
+
+theorem shift_eval (p : Formula) (s : Nat → V) (x : V) :
+ eval mem (shift p) (pushValue s x) ↔ eval mem p s := by
+ exact eval_rename mem p Nat.succ (pushValue s x)
+theorem subst_eval (p : Formula) (s : Nat → V) (t : Nat) :
+ eval mem (subst t p) s ↔ eval mem p (pushValue s (s t)) := by
+ have he : s ∘ substMap t = pushValue s (s t) := by
+  funext i; cases i <;> rfl
+ simpa only [subst,he] using eval_rename mem p (substMap t) s
+
 end Turing.Logic.Membership

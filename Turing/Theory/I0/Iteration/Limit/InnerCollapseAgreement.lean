@@ -3,12 +3,20 @@ public import Turing.Theory.I0.Iteration.Limit.InnerLimitValues
 
 public section
 
+open Turing.SetTheory.Classes (class_mem relativeConstructibleStage stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Collapse
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun a b : V => a ∈ b)
 
@@ -28,7 +36,7 @@ theorem Witness.inner_evaluation_agrees {A vals h : V}
     (collapse : MostowskiCollapse A (AmbientCompare E X history) vals h)
     (B g : ConstructiblePoint X) (covers : ∀ p ∈ A, ∃ b ∈ B.val, TraceCorresponds X history graph b p) :
     letI := class_zf X
-    TraceEvaluation (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) B g →
+    TraceEvaluation (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) B g →
     ∀ p ∈ A, ∀ z, (⟨p,z⟩ₖ : V) ∈ h → ∀ c ∈ B.val, TraceCorresponds X history graph c p → (⟨c,z⟩ₖ : V) ∈ g.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
@@ -93,10 +101,10 @@ as the eventual value of membership recursion on sets of trace codes. -/
 theorem Witness.inner_collapse_value {p z : V} (c : ConstructiblePoint X)
     (rep : TraceCorresponds X history graph c.val p) (atZ : AmbientCollapseAt X history p z) :
     letI := class_zf X
-    ∃ v : ConstructiblePoint X, v.val = z ∧ InnerLimitValue (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c v := by
+    ∃ v : ConstructiblePoint X, v.val = z ∧ InnerLimitValue (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c v := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seed : Point := ⟨graph,w.proper⟩
   obtain ⟨A,vals,h,nodes,down,collapse,entry⟩ := atZ
   have pIn := (mem_of_mem_functions collapse.function entry).1
@@ -131,7 +139,7 @@ ambient collapse. -/
 theorem Witness.inner_value_iff {p : V} (c v : ConstructiblePoint X)
     (rep : TraceCorresponds X history graph c.val p) :
     letI := class_zf X
-    InnerLimitValue (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c v ↔ AmbientCollapseAt X history p v.val := by
+    InnerLimitValue (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) c v ↔ AmbientCollapseAt X history p v.val := by
   letI := class_zf X
   obtain ⟨z,atZ,unique⟩ := w.ambient_collapseAt_exists_unique closed clock pairs onto (fun k hk => (each k hk).1)
     (w.ambient_limit_wellFounded closed clock pairs onto each) rep.node

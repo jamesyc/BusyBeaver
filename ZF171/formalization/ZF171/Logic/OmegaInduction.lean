@@ -15,22 +15,22 @@ and the ZF schemas. All parameters of the arithmetic formula are retained. -/
 namespace ZF171.Logic.OmegaPresentation
 
 open Turing.Theory.ZF
-open FirstOrder FirstOrder.Language ZfcIndependentTm.Sigma1
-open Turing.SetTheory.Arithmetic Turing.Theory.ZF Scoped
+open _root_.FirstOrder _root_.FirstOrder.Language ZfcIndependentTm.Sigma1
+open Turing.SetTheory.Arithmetic Turing.Theory.ZF ScopedFormula
 
 variable {A : Type} [L_arith.Structure A] {V : Type u} {E : V → V → Prop}
 variable (I : OmegaPresentation A E)
 
 private theorem id_graph_restricted {P : A → Prop} (hp : Definable1 A P) :
-    Turing.Theory.ZF.ModelGraphs.Definable₂ E (fun x y => x = y ∧ ∃ a, I.val a = x ∧ P a) := by
+    Turing.SetTheory.Membership.PureBinary E (fun x y => x = y ∧ ∃ a, I.val a = x ∧ P a) := by
   obtain ⟨k,ps,p,mean⟩ := hp
   let ρ : Fin (k+1) → Fin (k+2) := Fin.snoc (α := fun _ => Fin (k+2))
     (fun i => (⟨i.val+2,by omega⟩ : Fin (k+2))) 0
   let env : Nat → V := fun i => if h : i < k then I.val (ps ⟨i,h⟩) else I.val (zeroA A)
-  refine ⟨k,conj (eq 0 1) (conj (natF 0) (formulaGraph ρ p)),env,?_⟩
+  refine Turing.SetTheory.Membership.PureBinary.of_scoped (both (eqAt 0 1) (both (natF 0) (formulaGraph ρ p))) env ?_
   intro x y
-  change Holds E _ (conj _ (conj _ _)) ↔ _
-  simp only [holds_conj,holds_eq,holds_natF,Fin.val_zero,Fin.val_one,pushValue]
+  change Turing.Logic.Membership.eval E (both _ (both _ _)).formula _ ↔ _
+  simp only [eval_formula_both,eval_formula_eqAt,holds_natF,Fin.val_zero,Fin.val_one,pushValue]
   apply and_congr_right
   rintro rfl
   have he (a : A) : ∀ i, pushValue (pushValue env (I.val a)) (I.val a) (ρ i) =
@@ -52,12 +52,13 @@ theorem definable_induction (M : Model E) {P : A → Prop} (defP : Definable1 A 
     (h0 : P (zeroA A)) (hs : ∀ a, P a → P (succA A a)) (a : A) : P a := by
   have exw := M fixedOmega (Or.inl (by simp [FixedAxiom])) (fun _ => I.val (zeroA A))
   obtain ⟨w,hw⟩ : ∃ w, Omega E w := by
-    simpa only [fixedOmega,eval,pushValue,Omega,Inductive,Turing.SetTheory.Arithmetic.Empty,
+    simpa only [fixedOmega,Turing.Logic.Membership.eval,pushValue,Omega,Inductive,Turing.SetTheory.Arithmetic.Empty,
       Succ,iff_def] using exw
   have member (t : A) : E (I.val t) w := by
     obtain ⟨v,hv,ht⟩ := (I.naturals _).mpr ⟨t,rfl⟩
     exact hv.2 w hw.1 _ ht
-  obtain ⟨s,hset⟩ := Turing.Theory.ZF.ModelGraphs.image_of_definable M (I.id_graph_restricted defP)
+  obtain ⟨s,hset⟩ := (Turing.Logic.FirstOrder.ZFModel.pureSchemas M).replacement _
+    (I.id_graph_restricted defP)
     (fun _ _ _ h k => h.1.symm.trans k.1) w
   have spec (t : A) : E (I.val t) s ↔ P t := by
     constructor

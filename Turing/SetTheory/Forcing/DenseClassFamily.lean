@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Choice.ClassRecursion
 public import Turing.SetTheory.Forcing.OrderForcingFormulas
 
@@ -10,14 +11,14 @@ namespace Turing.SquareRepresentation.SetContextWithChoice
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SetContextWithChoice M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
 
 theorem ordinal_enumeration (set : V) :
-    ∃ domain graph, N.Ordinal domain ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain ∧ N.IsRange graph set := by
+    ∃ domain graph, Turing.SetTheory.Membership.Ordinal N.mem domain ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem graph domain ∧ N.IsRange graph set := by
   obtain ⟨r,order⟩ := N.wellOrdering set
   obtain ⟨domain, f, code⟩ := N.orderType_exists set r (Definable.graph_relation (N := N.toSquareContext)) order
   have injective (x y z : V) (left : Turing.SetTheory.Arithmetic.At N.mem f x z) (right : Turing.SetTheory.Arithmetic.At N.mem f y z) : x = y := by
-    have hi := (code.ordinal.of_mem N.toSquareContext ((code.onto z).mpr ⟨x,left⟩)).not_mem_self N.toSquareContext
+    have hi := (code.ordinal.of_mem ((code.onto z).mpr ⟨x,left⟩)).not_mem_self
     rcases order.compare x y (SetRecursion.at_domain code.functionOn left)
       (SetRecursion.at_domain code.functionOn right) with lt | eq | gt
     · exact (hi ((code.order x y z z left right).mp lt)).elim

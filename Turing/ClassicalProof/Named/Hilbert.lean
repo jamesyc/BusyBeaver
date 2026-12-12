@@ -14,93 +14,59 @@ retain the named calculus’s coordinate order. -/
 
 namespace Turing.ClassicalProof.Named
 
-/-! ## 1. Pure Computable Cantor Pairing (`tri (x + y) + y`) & `MUL4P4` 4-Tag Coding -/
+/-! Formula constructors retain the named calculus coordinate order. -/
 
-open Turing.Encoding.Pairing.Cantor (triangle pair unpair)
+open Turing.Encoding.Pairing
 
-abbrev tri := triangle
+theorem cUnpair_dec_fst_lt {c : Nat} (hc : ¬ c < 4) : (Cantor.unpair ((c - 4) / 4)).1 < c := by
+  have := Cantor.unpair_left_le ((c - 4) / 4); omega
 
-/-- The named calculus expresses Cantor pairing by its triangular form. -/
-def cPair (x y : Nat) : Nat := tri (x + y) + y
+theorem cUnpair_dec_snd_lt {c : Nat} (hc : ¬ c < 4) : (Cantor.unpair ((c - 4) / 4)).2 < c := by
+  have := Cantor.unpair_right_le ((c - 4) / 4); omega
 
-theorem cPair_eq_pair (x y : Nat) : cPair x y = pair x y :=
-  (Turing.Encoding.Pairing.Cantor.pair_as_triangle x y).symm
-
-abbrev cUnpair := unpair
-
-@[simp]
-theorem cUnpair_cPair (x y : Nat) : cUnpair (cPair x y) = (x, y) := by
-  rw [cPair_eq_pair]
-  exact Turing.Encoding.Pairing.Cantor.unpair_pair x y
-
-@[simp]
-theorem cPair_cUnpair (n : Nat) : cPair (cUnpair n).1 (cUnpair n).2 = n := by
-  rw [cPair_eq_pair]
-  exact Turing.Encoding.Pairing.Cantor.pair_unpair n
-
-theorem left_le_cPair (x y : Nat) : x ≤ cPair x y := by
-  rw [cPair_eq_pair]
-  exact Turing.Encoding.Pairing.Cantor.left_le x y
-
-theorem right_le_cPair (x y : Nat) : y ≤ cPair x y := by
-  rw [cPair_eq_pair]
-  exact Turing.Encoding.Pairing.Cantor.right_le x y
-
-theorem cUnpair_fst_le (n : Nat) : (cUnpair n).1 ≤ n :=
-  Turing.Encoding.Pairing.Cantor.unpair_left_le n
-
-theorem cUnpair_snd_le (n : Nat) : (cUnpair n).2 ≤ n :=
-  Turing.Encoding.Pairing.Cantor.unpair_right_le n
-
-theorem cUnpair_dec_fst_lt {c : Nat} (hc : ¬ c < 4) : (cUnpair ((c - 4) / 4)).1 < c := by
-  have := cUnpair_fst_le ((c - 4) / 4); omega
-
-theorem cUnpair_dec_snd_lt {c : Nat} (hc : ¬ c < 4) : (cUnpair ((c - 4) / 4)).2 < c := by
-  have := cUnpair_snd_le ((c - 4) / 4); omega
-
-def cI (a b : Nat) : Nat := 4 * cPair a b + 4
-def cQ (x a : Nat) : Nat := 4 * cPair a x + 5
-def cM (a b : Nat) : Nat := 4 * cPair a b + 6
-def cE (a b : Nat) : Nat := 4 * cPair a b + 7
+def cI (a b : Nat) : Nat := 4 * Cantor.pair a b + 4
+def cQ (x a : Nat) : Nat := 4 * Cantor.pair a x + 5
+def cM (a b : Nat) : Nat := 4 * Cantor.pair a b + 6
+def cE (a b : Nat) : Nat := 4 * Cantor.pair a b + 7
 abbrev cF : Nat := 2
 
 theorem left_le_cI (a b : Nat) : a ≤ cI a b := by
-  unfold cI; have := left_le_cPair a b; omega
+  unfold cI; have := Cantor.left_le a b; omega
 
 theorem right_le_cI (a b : Nat) : b ≤ cI a b := by
-  unfold cI; have := right_le_cPair a b; omega
+  unfold cI; have := Cantor.right_le a b; omega
 
 theorem left_lt_cI (a b : Nat) : a < cI a b := by
-  unfold cI; have := left_le_cPair a b; omega
+  unfold cI; have := Cantor.left_le a b; omega
 
 theorem right_lt_cI (a b : Nat) : b < cI a b := by
-  unfold cI; have := right_le_cPair a b; omega
+  unfold cI; have := Cantor.right_le a b; omega
 
 theorem left_lt_cM (a b : Nat) : a < cM a b := by
-  unfold cM; have := left_le_cPair a b; omega
+  unfold cM; have := Cantor.left_le a b; omega
 
 theorem right_lt_cM (a b : Nat) : b < cM a b := by
-  unfold cM; have := right_le_cPair a b; omega
+  unfold cM; have := Cantor.right_le a b; omega
 
 theorem left_lt_cE (a b : Nat) : a < cE a b := by
-  unfold cE; have := left_le_cPair a b; omega
+  unfold cE; have := Cantor.left_le a b; omega
 
 theorem right_lt_cE (a b : Nat) : b < cE a b := by
-  unfold cE; have := right_le_cPair a b; omega
+  unfold cE; have := Cantor.right_le a b; omega
 
 theorem right_lt_cQ (x a : Nat) : x < cQ x a := by
-  unfold cQ; have := right_le_cPair a x; omega
+  unfold cQ; have := Cantor.right_le a x; omega
 
 theorem body_lt_cQ (x a : Nat) : a < cQ x a := by
-  unfold cQ; have := left_le_cPair a x; omega
+  unfold cQ; have := Cantor.left_le a x; omega
 
 /-- Every code `≥ 4` is exactly one of `cI`, `cQ`, `cM`, `cE` applied to its unpaired components. -/
 theorem code_cases {c : Nat} (hc : ¬ c < 4) :
-    ((c - 4) % 4 = 0 ∧ c = cI (cUnpair ((c - 4) / 4)).1 (cUnpair ((c - 4) / 4)).2) ∨
-    ((c - 4) % 4 = 1 ∧ c = cQ (cUnpair ((c - 4) / 4)).2 (cUnpair ((c - 4) / 4)).1) ∨
-    ((c - 4) % 4 = 2 ∧ c = cM (cUnpair ((c - 4) / 4)).1 (cUnpair ((c - 4) / 4)).2) ∨
-    ((c - 4) % 4 = 3 ∧ c = cE (cUnpair ((c - 4) / 4)).1 (cUnpair ((c - 4) / 4)).2) := by
-  have hre := cPair_cUnpair ((c - 4) / 4)
+    ((c - 4) % 4 = 0 ∧ c = cI (Cantor.unpair ((c - 4) / 4)).1 (Cantor.unpair ((c - 4) / 4)).2) ∨
+    ((c - 4) % 4 = 1 ∧ c = cQ (Cantor.unpair ((c - 4) / 4)).2 (Cantor.unpair ((c - 4) / 4)).1) ∨
+    ((c - 4) % 4 = 2 ∧ c = cM (Cantor.unpair ((c - 4) / 4)).1 (Cantor.unpair ((c - 4) / 4)).2) ∨
+    ((c - 4) % 4 = 3 ∧ c = cE (Cantor.unpair ((c - 4) / 4)).1 (Cantor.unpair ((c - 4) / 4)).2) := by
+  have hre := Cantor.pair_unpair ((c - 4) / 4)
   have hdm := Nat.div_add_mod (c - 4) 4
   have hlt : (c - 4) % 4 < 4 := Nat.mod_lt _ (by decide)
   unfold cI cQ cM cE
@@ -128,13 +94,13 @@ theorem code_rec {P : Nat → Prop} (hatom : ∀ c, c < 4 → P c)
       · rw [he]; exact hM _ _
       · rw [he]; exact hE _ _
 
-private theorem dec_cI (a b : Nat) : (cI a b - 4) / 4 = cPair a b ∧ (cI a b - 4) % 4 = 0 := by
+private theorem dec_cI (a b : Nat) : (cI a b - 4) / 4 = Cantor.pair a b ∧ (cI a b - 4) % 4 = 0 := by
   unfold cI; constructor <;> omega
-private theorem dec_cQ (x a : Nat) : (cQ x a - 4) / 4 = cPair a x ∧ (cQ x a - 4) % 4 = 1 := by
+private theorem dec_cQ (x a : Nat) : (cQ x a - 4) / 4 = Cantor.pair a x ∧ (cQ x a - 4) % 4 = 1 := by
   unfold cQ; constructor <;> omega
-private theorem dec_cM (a b : Nat) : (cM a b - 4) / 4 = cPair a b ∧ (cM a b - 4) % 4 = 2 := by
+private theorem dec_cM (a b : Nat) : (cM a b - 4) / 4 = Cantor.pair a b ∧ (cM a b - 4) % 4 = 2 := by
   unfold cM; constructor <;> omega
-private theorem dec_cE (a b : Nat) : (cE a b - 4) / 4 = cPair a b ∧ (cE a b - 4) % 4 = 3 := by
+private theorem dec_cE (a b : Nat) : (cE a b - 4) / 4 = Cantor.pair a b ∧ (cE a b - 4) % 4 = 3 := by
   unfold cE; constructor <;> omega
 
 private theorem not_lt4_cI (a b : Nat) : ¬ cI a b < 4 := by unfold cI; omega
@@ -151,9 +117,9 @@ def cUsesVar (v : Nat) (c : Nat) : Bool :=
   if _hc : c < 4 then false
   else
     match (c - 4) % 4 with
-    | 0 => cUsesVar v (cUnpair ((c - 4) / 4)).1 || cUsesVar v (cUnpair ((c - 4) / 4)).2
-    | 1 => natEq v (cUnpair ((c - 4) / 4)).2 || cUsesVar v (cUnpair ((c - 4) / 4)).1
-    | _ => natEq v (cUnpair ((c - 4) / 4)).1 || natEq v (cUnpair ((c - 4) / 4)).2
+    | 0 => cUsesVar v (Cantor.unpair ((c - 4) / 4)).1 || cUsesVar v (Cantor.unpair ((c - 4) / 4)).2
+    | 1 => natEq v (Cantor.unpair ((c - 4) / 4)).2 || cUsesVar v (Cantor.unpair ((c - 4) / 4)).1
+    | _ => natEq v (Cantor.unpair ((c - 4) / 4)).1 || natEq v (Cantor.unpair ((c - 4) / 4)).2
 termination_by c
 decreasing_by
   all_goals
@@ -166,8 +132,8 @@ def cPureMem (c : Nat) : Bool :=
   if _hc : c < 4 then natEq c 0 || natEq c 2
   else
     match (c - 4) % 4 with
-    | 0 => cPureMem (cUnpair ((c - 4) / 4)).1 && cPureMem (cUnpair ((c - 4) / 4)).2
-    | 1 => cPureMem (cUnpair ((c - 4) / 4)).1
+    | 0 => cPureMem (Cantor.unpair ((c - 4) / 4)).1 && cPureMem (Cantor.unpair ((c - 4) / 4)).2
+    | 1 => cPureMem (Cantor.unpair ((c - 4) / 4)).1
     | 2 => true
     | _ => false
 termination_by c

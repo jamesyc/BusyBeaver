@@ -5,8 +5,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 module
 
 public import Turing.RegisterMachine.Tree.Tokens
-public import Turing.RegisterMachine.Tree.Navigation
-public import Mathlib.Data.List.Basic
+public import Turing.RegisterMachine.Tree.Exit
 
 /-! Symbolic execution of the enumerator's axiom tokens. -/
 
@@ -20,7 +19,7 @@ inductive AxAtom : Type
   | inc1 | p0 | ph | pd | pa | opI | unpH | a7Head | aToT | gate
   deriving DecidableEq, Repr
 
-structure AxState (A : Type) where
+structure AxState (A : Type u) where
   np : A
   t : A
   stk : List A
@@ -33,7 +32,7 @@ structure AxState (A : Type) where
   pl : A
 
 /-- Operations supplied by a realization of the enumerator arithmetic. -/
-structure AxOps (A : Type) where
+structure AxOps (A : Type u) where
   zero : A
   inc : A → A
   add : A → A → A
@@ -41,11 +40,7 @@ structure AxOps (A : Type) where
   second : A → A
   implies : A → A → A
 
-variable {A : Type}
-
-def stackCode (pair : A → A → A) (tail : A) : List A → A
-  | [] => tail
-  | x :: xs => pair x (stackCode pair tail xs)
+variable {A : Type u}
 
 variable [DecidableEq A] (ops : AxOps A)
 

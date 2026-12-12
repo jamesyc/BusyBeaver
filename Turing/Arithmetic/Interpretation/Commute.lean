@@ -59,8 +59,9 @@ lemma bvars_cons {k z w : V} (h : ∀ i < k, ∃ z, w.[i] = ^#z) :
   · exact ⟨z, by simp⟩
   · simpa using h i (by simpa using hi)
 
-lemma bv3_bvars (n : V) : ∀ i < n, ∃ z, (bv3 (Target := Target) n).[i] = ^#z := fun _ hi => ⟨_, nth_bv3 hi⟩
-lemma bv2_bvars (n : V) : ∀ i < n, ∃ z, (bv2 (Target := Target) n).[i] = ^#z := fun _ hi => ⟨_, nth_bv2 hi⟩
+lemma boundVars_bvars (d : ℕ) (n : V) :
+    ∀ i < n, ∃ z, (boundVars (Target := Target) d n).[i] = ^#z :=
+  fun _ hi => ⟨_, nth_boundVars d hi⟩
 
 lemma shift_subst_bvars {k m w p : V} (hp : IsSemiformula Target k p) (hw : IsSemitermVec Target k m w)
     (h : ∀ i < k, ∃ z, w.[i] = ^#z) :
@@ -83,11 +84,11 @@ lemma shift_binG (φ : Semisentence Target 4) {ε n a b : V} (he : IsSemiterm Ta
     shift Target (binG (Target := Target) (tq φ) ε n a b) =
       binG (Target := Target) (tq φ) (termShift Target ε) n (shift Target a) (shift Target b) := by
   have h4 : IsSemiformula Target 4 (tq φ : V) := by simpa using tq_semiformula (V := V) φ
-  have hv := bv3_semitermVec (Target := Target) n
+  have hv := boundVars_semitermVec (Target := Target) 3 n
   have e : n + 1 + 1 + 1 = n + 3 := by rw [add_assoc, add_assoc]; norm_num
-  have l : IsSemitermVec Target (n + 1) (n + 1 + 1 + 1) (^#1 ∷ bv3 (Target := Target) n) :=
+  have l : IsSemitermVec Target (n + 1) (n + 1 + 1 + 1) (^#1 ∷ boundVars (Target := Target) 3 n) :=
     vec_bvar_cons (lt_add_three one_lt_three') (by rw [e]; exact hv)
-  have r : IsSemitermVec Target (n + 1) (n + 1 + 1 + 1) (^#0 ∷ bv3 (Target := Target) n) :=
+  have r : IsSemitermVec Target (n + 1) (n + 1 + 1 + 1) (^#0 ∷ boundVars (Target := Target) 3 n) :=
     vec_bvar_cons (lt_add_three zero_lt_three') (by rw [e]; exact hv)
   have he3 := bs_semiterm (bs_semiterm (bs_semiterm he))
   have o₃ : IsSemitermVec Target 3 (n + 1 + 1 + 1) (^#1 ∷ ^#0 ∷ ^#2 ∷ (0 : V)) := by
@@ -97,8 +98,8 @@ lemma shift_binG (φ : Semisentence Target 4) {ε n a b : V} (he : IsSemiterm Ta
   have o : IsSemitermVec Target 4 (n + 1 + 1 + 1) (bs (Target := Target) (bs (Target := Target) (bs (Target := Target) ε)) ∷ ^#1 ∷ ^#0 ∷ ^#2 ∷ (0 : V)) := by
     rw [show (4 : V) = 3 + 1 by norm_num]
     exact IsSemitermVec.cons_iff.mpr ⟨he3, o₃⟩
-  have bl := bvars_cons (z := 1) (bv3_bvars (Target := Target) n)
-  have br := bvars_cons (z := 0) (bv3_bvars (Target := Target) n)
+  have bl := bvars_cons (z := 1) (boundVars_bvars (Target := Target) 3 n)
+  have br := bvars_cons (z := 0) (boundVars_bvars (Target := Target) 3 n)
   have bo : ∀ i < 3, ∃ z, (^#1 ∷ ^#0 ∷ ^#2 ∷ (0 : V)).[i] = ^#z := by
     rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]
     exact bvars_cons (bvars_cons (bvars_cons (fun i hi => by simp at hi)))
@@ -114,13 +115,13 @@ lemma shift_binG (φ : Semisentence Target 4) {ε n a b : V} (he : IsSemiterm Ta
 
 lemma shift_eqAt {m ε a b : V} (he : IsSemiterm Target m ε) (ha : IsSemiterm Target m a)
     (hb : IsSemiterm Target m b) :
-    shift Target (eqAt ι ε a b) =
-      eqAt ι (termShift Target ε) (termShift Target a) (termShift Target b) := by
+    shift Target (CodedRelational.eqAt ι.eq ε a b) =
+      CodedRelational.eqAt ι.eq (termShift Target ε) (termShift Target a) (termShift Target b) := by
   have h3 : IsSemiformula Target 3 (tq ι.eq : V) := by simpa using tq_semiformula (V := V) ι.eq
   have hw : IsSemitermVec Target 3 m (ε ∷ a ∷ b ∷ (0 : V)) := by
     rw [show (3 : V) = 0 + 1 + 1 + 1 by norm_num]; simp [he, ha, hb]
   have hw2 : IsUTermVec Target 2 (a ∷ b ∷ (0 : V)) := by simp [ha.isUTerm, hb.isUTerm]
-  unfold eqAt
+  unfold CodedRelational.eqAt
   rw [shift_substs h3 hw, shift_tq, show (3 : V) = 2 + 1 by norm_num,
     termShiftVec_cons he.isUTerm hw2, termShiftVec_cons₂ ha.isUTerm hb.isUTerm]
 
@@ -196,11 +197,11 @@ lemma shift_atomJ {ε n R t₀ t₁ : V} (he : IsSemiterm Target n ε) (h₀ : I
     (h₁ : IsSemiterm ℒₒᵣ n t₁) :
     shift Target (atomJ ι ε n R t₀ t₁) =
       atomJ ι (termShift Target ε) n R (termShift ℒₒᵣ t₀) (termShift ℒₒᵣ t₁) := by
-  have hv := bv2_semitermVec (Target := Target) n
+  have hv := boundVars_semitermVec (Target := Target) 2 n
   have e : n + 1 + 1 = n + 2 := by rw [add_assoc, one_add_one_eq_two]
-  have l : IsSemitermVec Target (n + 1) (n + 1 + 1) (^#1 ∷ bv2 (Target := Target) n) :=
+  have l : IsSemitermVec Target (n + 1) (n + 1 + 1) (^#1 ∷ boundVars (Target := Target) 2 n) :=
     vec_bvar_cons (lt_add_two one_lt_two) (by rw [e]; exact hv)
-  have r : IsSemitermVec Target (n + 1) (n + 1 + 1) (^#0 ∷ bv2 (Target := Target) n) :=
+  have r : IsSemitermVec Target (n + 1) (n + 1 + 1) (^#0 ∷ boundVars (Target := Target) 2 n) :=
     vec_bvar_cons (lt_add_two zero_lt_two') (by rw [e]; exact hv)
   have he2 := bs_semiterm (bs_semiterm he)
   have o₂ : IsSemitermVec Target 2 (n + 1 + 1) (^#1 ∷ ^#0 ∷ (0 : V)) := by
@@ -209,8 +210,8 @@ lemma shift_atomJ {ε n R t₀ t₁ : V} (he : IsSemiterm Target n ε) (h₀ : I
   have o : IsSemitermVec Target 3 (n + 1 + 1) (bs (Target := Target) (bs (Target := Target) ε) ∷ ^#1 ∷ ^#0 ∷ (0 : V)) := by
     rw [show (3 : V) = 2 + 1 by norm_num]
     exact IsSemitermVec.cons_iff.mpr ⟨he2, o₂⟩
-  have bl := bvars_cons (z := 1) (bv2_bvars (Target := Target) n)
-  have br := bvars_cons (z := 0) (bv2_bvars (Target := Target) n)
+  have bl := bvars_cons (z := 1) (boundVars_bvars (Target := Target) 2 n)
+  have br := bvars_cons (z := 0) (boundVars_bvars (Target := Target) 2 n)
   have bo : ∀ i < 2, ∃ z, (^#1 ∷ ^#0 ∷ (0 : V)).[i] = ^#z := by
     rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two]]
     exact bvars_cons (bvars_cons (fun i hi => by simp at hi))

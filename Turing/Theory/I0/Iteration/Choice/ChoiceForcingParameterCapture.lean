@@ -1,20 +1,29 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankCapture
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "Point" => Domain (fun x y : V => x ∈ y)
@@ -31,10 +40,10 @@ private theorem split_captured_pair {B T e a x y : V} (bt : IsTransitive B) (tt 
   have parts := pair_components_in tt (shape ▸ imageIn)
   let left : Point T := ⟨x,parts.1⟩
   let right : Point T := ⟨y,parts.2⟩
-  let body : Formula 3 := MembershipFormula.rename orderedPairFormula ![2,1,0]
+  let body : Formula 3 := Turing.FirstOrder.MembershipFragment.rename orderedPairFormula ![2,1,0]
   have unpack {D : V} (tr : IsTransitive D) (v : Fin 1 → Point D) (l r : Point D) :
       body.eval (domainMem D) (Fin.cases r (Fin.cases l v)) ↔ (v 0).val = (⟨l.val,r.val⟩ₖ : V) := by
-    rw [MembershipFormula.rename_eval,Matrix.fun_eq_vec_three (Fin.cases r (Fin.cases l v) ∘ (![2,1,0] : Fin 3 → Fin 3))]
+    rw [Turing.FirstOrder.MembershipFragment.rename_eval,Matrix.fun_eq_vec_three (Fin.cases r (Fin.cases l v) ∘ (![2,1,0] : Fin 3 → Fin 3))]
     exact orderedPairFormula_eval tr _ _ _
   have seen : (Formula.ex (.ex body)).eval (domainMem T) (f ∘ ![p]) :=
     ⟨left,right,(unpack tt _ _ _).mpr shape⟩
@@ -89,11 +98,11 @@ theorem reflected_height_closed (b θ : Ordinal V) (closed : Turing.SetTheory.Ra
       intro x
       obtain ⟨α,hα,sub⟩ := (Turing.SetTheory.Rank.mem_cumulativeLevel θ).mp x.property
       let δ := (θ.ordinal.of_mem hα).toOrdinal
-      exact ⟨⟨_,level_in_level θ (closed δ hα)⟩,(congrArg (fun D : V => x.val ∈ D) (Turing.SetTheory.Rank.level_succ δ)).mpr (mem_power_iff.mpr sub)⟩
+      exact ⟨⟨_,Turing.SetTheory.Rank.level_in_level θ (closed δ hα)⟩,(congrArg (fun D : V => x.val ∈ D) (Turing.SetTheory.Rank.level_succ δ)).mpr (mem_power_iff.mpr sub)⟩
     have source := (formula_eval_of_coded_map pres φ Fin.elim0 Fin.elim0 (fun i => i.elim0)).mpr target
     simp only [φ,Formula.eval_universal,Formula.eval] at source
     change ∀ x : Point (cumulativeLevel β.succ.val), ∃ y : Point (cumulativeLevel β.succ.val), x.val ∈ y.val at source
-    obtain ⟨y,hy⟩ := source ⟨cumulativeLevel β.val,level_in_level β.succ β.lt_succ⟩
+    obtain ⟨y,hy⟩ := source ⟨cumulativeLevel β.val,Turing.SetTheory.Rank.level_in_level β.succ β.lt_succ⟩
     have yin : y.val ∈ cumulativeLevel β.succ.val := y.property
     have sub := mem_power_iff.mp ((congrArg (fun D : V => y.val ∈ D) (Turing.SetTheory.Rank.level_succ β)).mp yin)
     exact (mem_irrefl _ (sub _ hy)).elim

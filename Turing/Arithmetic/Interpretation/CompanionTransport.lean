@@ -14,7 +14,7 @@ variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 variable (ι : Interp Target) {U : Theory Target} [U.Δ₁]
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-theorem axiomStep [RelationalLanguage Target M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : AxStep ι (theory ι U) U M := by
+theorem axiomStep [Turing.FirstOrder.RelationalLanguage Target M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : AxStep ι (theory ι U) U M := by
   intro p member marker term
   obtain ⟨s,_,w,_,rfl,valid,_,_,certificate⟩ :=
     (Turing.Arithmetic.Craig.Language.paddedAxiom_iff ℒₒᵣ (certificates ι U) p).mp member
@@ -56,7 +56,7 @@ theorem axiomStep [RelationalLanguage Target M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] 
 
 /-- A proof that the marker is inhabited closes the refutation even when that sentence
 is a theorem of the target rather than one of its stated axioms. -/
-theorem refutation [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] [RelationalLanguage Target M]
+theorem refutation [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] [Turing.FirstOrder.RelationalLanguage Target M]
     (facts : InterpFacts ι U)
     (inhabited : Derivable U (insert (^∃ (markAt ι (^#0 : M))) (0 : M)))
     (proof : Bootstrapping.Provable (theory ι U) (^⊥ : M)) : Bootstrapping.Provable U (^⊥ : M) := by

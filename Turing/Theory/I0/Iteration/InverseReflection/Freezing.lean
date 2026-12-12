@@ -6,10 +6,12 @@ public import Turing.SetTheory.Forcing.CarrierEnumeration
 public section
 
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing
+open Turing.SetTheory.Graphs Turing.SetTheory.Forcing
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The set of frozen assignments is a set of the ground model. Its

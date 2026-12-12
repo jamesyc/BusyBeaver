@@ -9,7 +9,13 @@ public import Turing.SetTheory.Classes.EndEmbeddingElementarity
 /-! Preservation of the proper ultrapower witness under a rank-preserving end extension. -/
 public section
 
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Classes (TransitiveClass)
+
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory Turing.SetTheory.Graphs Turing.SetTheory.Rank

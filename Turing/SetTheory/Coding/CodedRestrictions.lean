@@ -5,13 +5,15 @@ public import Foundation.FirstOrder.SetTheory.Basic.Model
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Turing.SetTheory.Coding.RelativizedWord
-public import Turing.SetTheory.Coding.SetFormulaPrograms
+public import Turing.SetTheory.Coding.FormulaWords
 
 @[expose] public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.ZFModel Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.AssignmentCode  Turing.SetTheory.Coding.FormulaWords
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

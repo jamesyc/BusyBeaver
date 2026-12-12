@@ -15,7 +15,7 @@ theorem models_foundationZF_of_satisfiesZF {V:Type} [SetStructure V] [Nonempty V
  intro φ hφ
  have ht:=Turing.SetTheory.Representation.FoundationBridge.foundation_zf_axiom_translation φ hφ
  let s:Nat→V:=fun _=>Classical.choice (inferInstance:Nonempty V)
- have he:=Turing.SetTheory.Representation.NDSemantics.source_sound (fun x y:V=>x∈y)
+ have he:=Turing.Logic.Membership.Theory.provable_valid (fun x y:V=>x∈y)
   h ht s
  have hf:=(Turing.Logic.Membership.Foundation.toSource_eval (φ:Proposition Language.set) s).mpr he
  have hs:(fun i:Fin 0=>s i.val)=(![]:Fin 0→V):=Subsingleton.elim _ _

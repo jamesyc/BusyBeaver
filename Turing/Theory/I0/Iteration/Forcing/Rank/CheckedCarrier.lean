@@ -3,15 +3,22 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (subset_retraction)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- In any generic extension of the normalized outer ground, choice

@@ -7,6 +7,8 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.Membership.Theory
 
+open Turing.Logic.AxiomSet (adjoin)
+
 /-- A closed sentence valid in every relation model of a theory is derivable
 from its axioms when they are closed and derive the equality laws. -/
 theorem complete (T : Theory) (closedAxioms : ∀ q, T q → Closed q)
@@ -17,16 +19,16 @@ theorem complete (T : Theory) (closedAxioms : ∀ q, T q → Closed q)
   by_cases consistent : T.Consistent
   · apply Classical.byContradiction
     intro missing
-    let extension := Theory.add T (Neg p)
+    let extension : Theory := adjoin T (Neg p)
     have consistentExt : extension.Consistent :=
-      Theory.consistent_add_iff_not_derives_neg.mpr (fun hn => missing hn.neg_elim)
+      Theory.consistent_adjoin_iff_not_derives_neg.mpr (fun hn => missing hn.neg_elim)
     have closedExt : ∀ p, extension p → Closed p := fun q h =>
-      h.elim (fun eq => eq.symm ▸ And.intro closed trivial) (closedAxioms q)
-    have eqExt : Theory.EqualityDerivations extension := equality.mono (fun _ => Or.inr)
+      h.elim (closedAxioms q) (fun eq => eq.symm ▸ And.intro closed trivial)
+    have eqExt : Theory.EqualityDerivations extension := equality.mono (fun _ => Or.inl)
     obtain ⟨V,E,⟨listing⟩,model⟩ := countable_model_of_consistency extension consistentExt closedExt eqExt
     let env : Nat → V := fun _ => listing.get 0
-    exact model (Neg p) (Or.inl rfl) env
-      (valid V E ⟨env 0⟩ (fun q ax => model q (Or.inr ax)) env)
+    exact model (Neg p) (Or.inr rfl) env
+      (valid V E ⟨env 0⟩ (fun q ax => model q (Or.inl ax)) env)
   · exact (Classical.byContradiction (fun hn => consistent hn) : Theory.Derives T .bot).explode
 
 end Turing.Logic.Membership.Theory

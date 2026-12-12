@@ -28,7 +28,8 @@ theorem models_zfPointedDCI3_iff {V : Type u} (E : V → V → Prop) (inh : None
       Turing.Theory.ZF.Model E ∧ (∀ env, Turing.Logic.Membership.eval E pointedDCAxiom env) ∧ HasI3 E := by
   unfold zfPointedDCI3
   rw [Turing.Theory.I3.Membership.models_withI3_iff _ inh,
-    Turing.SetTheory.Choice.Membership.models_withPointedDC_iff]
+    Turing.SetTheory.Choice.Membership.withPointedDC,
+    Turing.Logic.Membership.Theory.models_adjoin_iff]
   exact and_assoc
 
 theorem models_zfPointedDCI3_iff_of_foundationZF {V : Type u}
@@ -38,12 +39,7 @@ theorem models_zfPointedDCI3_iff_of_foundationZF {V : Type u}
         PointedDC V ∧ HasI3 (fun x y : V => x ∈ y) := by
   rw [models_zfPointedDCI3_iff _ inferInstance]
   refine and_congr Iff.rfl (and_congr ?_ Iff.rfl)
-  constructor
-  · intro choice
-    let ⟨x⟩ := (inferInstance : Nonempty V)
-    exact Turing.SetTheory.Choice.models_iff_pointed.mp
-      ((pointedDCAxiom_eval (fun _ => x)).mp (choice _))
-  · intro choice env
-    exact (pointedDCAxiom_eval env).mpr (Turing.SetTheory.Choice.models_iff_pointed.mpr choice)
+  exact Turing.Logic.Membership.Theory.valid_iff_of_eval_iff (inferInstance : Nonempty V)
+    (fun env => (pointedDCAxiom_eval env).trans Turing.SetTheory.Choice.models_iff_pointed)
 
 end Turing.Theory.I3

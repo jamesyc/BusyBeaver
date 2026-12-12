@@ -3,6 +3,8 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.LevyName
 public import Turing.SetTheory.Forcing.Rank.SuccessorTail
 
 public section
+
+open Turing.OmegaInterpretation
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)

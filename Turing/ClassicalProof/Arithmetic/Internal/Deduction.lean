@@ -19,73 +19,7 @@ open Turing.ClassicalProof.Arithmetic.PAM
 
 section DefHelpers
 
-variable {M : Type} [PAStructure M] [PAModel M]
-
--- Private `PAFormula` variable-renaming helpers mirroring
--- the arithmetic model interface.
-private def renameAllTerm'' (σ : ℕ → ℕ) : PATerm → PATerm
-  | .var x => .var (σ x)
-  | .zero => .zero
-  | .succ t => .succ (renameAllTerm'' σ t)
-  | .add t₁ t₂ => .add (renameAllTerm'' σ t₁) (renameAllTerm'' σ t₂)
-  | .mul t₁ t₂ => .mul (renameAllTerm'' σ t₁) (renameAllTerm'' σ t₂)
-
-private def renameAllFormula'' (σ : ℕ → ℕ) : PAFormula → PAFormula
-  | .bot => .bot
-  | .eq t₁ t₂ => .eq (renameAllTerm'' σ t₁) (renameAllTerm'' σ t₂)
-  | .and φ ψ => .and (renameAllFormula'' σ φ) (renameAllFormula'' σ ψ)
-  | .or φ ψ => .or (renameAllFormula'' σ φ) (renameAllFormula'' σ ψ)
-  | .imp φ ψ => .imp (renameAllFormula'' σ φ) (renameAllFormula'' σ ψ)
-  | .all x φ => .all (σ x) (renameAllFormula'' σ φ)
-  | .ex x φ => .ex (σ x) (renameAllFormula'' σ φ)
-
-omit [PAModel M] in
-private theorem evalIn_renameAllTerm'' (σ : ℕ → ℕ) (u : ℕ → PAM M) (t : PATerm) :
-    PATerm.evalIn u (renameAllTerm'' σ t) = PATerm.evalIn (u ∘ σ) t := by
-  induction t with
-  | var _ | zero => rfl
-  | succ _ ih => exact congrArg PAStructure.succ ih
-  | add _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.add ih₁ ih₂
-  | mul _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.mul ih₁ ih₂
-
-omit [PAModel M] in
-private theorem holdsIn_renameAllFormula'' {σ : ℕ → ℕ} (hσ : Function.Injective σ)
-    (u : ℕ → PAM M) (φ : PAFormula) :
-    PAFormula.HoldsIn u (renameAllFormula'' σ φ) ↔ PAFormula.HoldsIn (u ∘ σ) φ := by
-  induction φ generalizing u with
-  | bot => exact Iff.rfl
-  | eq _ _ => simp only [renameAllFormula'', PAFormula.HoldsIn, evalIn_renameAllTerm'']
-  | and _ _ ih₁ ih₂ => exact and_congr (ih₁ u) (ih₂ u)
-  | or _ _ ih₁ ih₂ => exact or_congr (ih₁ u) (ih₂ u)
-  | imp _ _ ih₁ ih₂ => exact imp_congr (ih₁ u) (ih₂ u)
-  | all x φ ih =>
-    simp only [renameAllFormula'', PAFormula.HoldsIn]
-    refine forall_congr' fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-  | ex x φ ih =>
-    simp only [renameAllFormula'', PAFormula.HoldsIn]
-    refine exists_congr fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_lt'' {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : x < k) :
-    paEnv v args x = args ⟨x, h⟩ :=
-  dite_eq_left h
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_ge'' {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : ¬ x < k) :
-    paEnv v args x = v x :=
-  dite_eq_right h
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 omit [PAModel M] in
 theorem paDef_subst1 {P : PAM M → Prop} (hP : PADef1 P) {k : ℕ}
@@ -102,21 +36,21 @@ theorem paDef_subst1 {P : PAM M → Prop} (hP : PADef1 P) {k : ℕ}
     | m + 1, n + 1 => simp [σ] at hxy; omega
   let v' : ℕ → PAM M := fun z ↦ v (z - k)
   have hlast : PADefN (k + 1) (fun ys : Fin (k + 1) → PAM M ↦ P (ys (Fin.last k))) := by
-    refine ⟨renameAllFormula'' σ φ, v', fun ys ↦ ?_⟩
-    rw [holdsIn_renameAllFormula'' hσ_inj]
+    refine ⟨PAFormula.rename σ φ, v', fun ys ↦ ?_⟩
+    rw [PAFormula.holdsIn_rename hσ_inj]
     let args1 : Fin 1 → PAM M := fun _ ↦ ys (Fin.last k)
     have hcon : PAFormula.HoldsIn (paEnv v' ys ∘ σ) φ ↔ PAFormula.HoldsIn (paEnv v args1) φ := by
       refine holdsIn_congr fun z _ ↦ ?_
       match z with
       | 0 =>
         simp only [Function.comp_apply, σ]
-        rw [paEnv_lt'' _ _ (Nat.lt_succ_self k), paEnv_lt'' _ _ (by decide : 0 < 1)]
+        rw [paEnv_lt _ _ (Nat.lt_succ_self k), paEnv_lt _ _ (by decide : 0 < 1)]
         rfl
       | m + 1 =>
         simp only [Function.comp_apply, σ]
         have h1 : ¬ (m + (k + 1) < k + 1) := by omega
         have h2 : ¬ (m + 1 < 1) := by omega
-        rw [paEnv_ge'' _ _ h1, paEnv_ge'' _ _ h2]
+        rw [paEnv_ge _ _ h1, paEnv_ge _ _ h2]
         dsimp only [v']; congr 1; omega
     exact hcon.trans (hφ args1)
   refine paDefN_congr (fun xs ↦ ?_) (paDef_ex (paDef_and hf hlast))
@@ -148,8 +82,8 @@ theorem paDef_subst2 {P : PAM M → PAM M → Prop}
   let v' : ℕ → PAM M := fun z ↦ v (z - k)
   have htail : PADefN (k + 2) (fun zs : Fin (k + 2) → PAM M ↦
       P (zs (Fin.last k).castSucc) (zs (Fin.last (k + 1)))) := by
-    refine ⟨renameAllFormula'' σ φ, v', fun zs ↦ ?_⟩
-    rw [holdsIn_renameAllFormula'' hσ_inj]
+    refine ⟨PAFormula.rename σ φ, v', fun zs ↦ ?_⟩
+    rw [PAFormula.holdsIn_rename hσ_inj]
     let args2 : Fin 2 → PAM M :=
       fun j ↦ match j with | ⟨0, _⟩ => zs (Fin.last k).castSucc | ⟨1, _⟩ => zs (Fin.last (k + 1))
     have hcon : PAFormula.HoldsIn (paEnv v' zs ∘ σ) φ ↔ PAFormula.HoldsIn (paEnv v args2) φ := by
@@ -157,17 +91,17 @@ theorem paDef_subst2 {P : PAM M → PAM M → Prop}
       match z with
       | 0 =>
         simp only [Function.comp_apply, σ]
-        rw [paEnv_lt'' _ _ (by omega : k < k + 2), paEnv_lt'' _ _ (by decide : 0 < 2)]
+        rw [paEnv_lt _ _ (by omega : k < k + 2), paEnv_lt _ _ (by decide : 0 < 2)]
         rfl
       | 1 =>
         simp only [Function.comp_apply, σ]
-        rw [paEnv_lt'' _ _ (Nat.lt_succ_self (k + 1)), paEnv_lt'' _ _ (by decide : 1 < 2)]
+        rw [paEnv_lt _ _ (Nat.lt_succ_self (k + 1)), paEnv_lt _ _ (by decide : 1 < 2)]
         rfl
       | m + 2 =>
         simp only [Function.comp_apply, σ]
         have h1 : ¬ (m + (k + 2) < k + 2) := by omega
         have h2 : ¬ (m + 2 < 2) := by omega
-        rw [paEnv_ge'' _ _ h1, paEnv_ge'' _ _ h2]
+        rw [paEnv_ge _ _ h1, paEnv_ge _ _ h2]
         dsimp only [v']; congr 1; omega
     exact hcon.trans (hφ args2)
   have h1 : PADefN (k + 1) (fun ys : Fin (k + 1) → PAM M ↦
@@ -200,7 +134,7 @@ end DefHelpers
 
 section Contexts
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Context membership (`φ ∈ Γ`), encoded via `fListHasA φ Γ = 1`. -/
 def ctxMemA (φ Γ : PAM M) : Prop := fListHasA φ Γ = 1
@@ -287,7 +221,7 @@ theorem listLenStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg 
     · exact absurd hc2 hc
     · rw [hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2]
 
-noncomputable def listLenSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listLenSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listLenStep
   mono := listLenStep_mono
   det := listLenStep_det
@@ -350,7 +284,7 @@ theorem listGetStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c idx 
     · exact absurd hi2 hne
     · exact hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2
 
-noncomputable def listGetSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listGetSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listGetStep
   mono := listGetStep_mono
   det := listGetStep_det
@@ -426,7 +360,7 @@ theorem listSetStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg 
     · exact absurd hi2 hne
     · rw [hd _ _ _ _ (fListTailA_lt hc) hrt1 hrt2]
 
-noncomputable def listSetSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def listSetSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := listSetStep
   mono := listSetStep_mono
   det := listSetStep_det
@@ -486,7 +420,7 @@ end Contexts
 
 section ZFAxioms
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Internal `¬ φ`. -/
 noncomputable def fNegA (φ : PAM M) : PAM M := fImpA φ (fBotA M)
@@ -501,7 +435,7 @@ end ZFAxioms
 
 section ND
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Single inference step for the 15-rule extended natural deduction system inside `PAM M`. -/
 def NDStepA (Ax : PAM M → Prop) (L : PAM M → PAM M → Prop) (Γ φ : PAM M) : Prop :=

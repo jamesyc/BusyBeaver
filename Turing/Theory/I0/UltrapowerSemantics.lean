@@ -13,7 +13,11 @@ public import Turing.SetTheory.Classes.RelativeConstructibleGraphs
 /-! Semantic forms of the proper-ultrapower formulas in Foundation ZF. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
 
 namespace Turing.Theory.I0
 

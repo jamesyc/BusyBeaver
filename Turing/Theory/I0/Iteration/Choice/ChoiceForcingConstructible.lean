@@ -7,7 +7,15 @@ public import Turing.SetTheory.Choice.DependentChoice
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -23,8 +31,8 @@ ambient DC, and its ordinal covers reduce arbitrary relations to them. -/
 theorem rank_constructible_pointed (γ : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed γ)
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (dc : PointedDC V) : PointedDC (ConstructiblePoint X) := by
-  let C := carrierPoint X
-  have present : Turing.SetTheory.Coding.ZFModel.RelativeConstructible X (cumulativeLevel (γ.succ : V)) := by
+  let C := basePoint X
+  have present : Turing.SetTheory.Classes.RelativeConstructible X (cumulativeLevel (γ.succ : V)) := by
     rw [← carrier]
     exact base_in_class X
   have carrierDC : PointedOn C := fun r a =>

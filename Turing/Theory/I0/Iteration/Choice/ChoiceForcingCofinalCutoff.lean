@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOrbitSupply
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory

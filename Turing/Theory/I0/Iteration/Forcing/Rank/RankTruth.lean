@@ -1,13 +1,21 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLanguage
 
 @[expose] public section
+
+open Turing.SetTheory.Graphs (pair_components_in)
+
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order S : V} (tr : IsTransitive S)
 variable (trans : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)
@@ -79,6 +87,6 @@ theorem pool_transitive : IsTransitive ((genericNameModel trans G refl).val (S �
   intro x hx z hz
   obtain ⟨a,ha,rfl⟩ := ((genericNameModel trans G refl).full_name S x).mp hx
   obtain ⟨b,p,entry,_,rfl⟩ := ((genericNameModel trans G refl).members z a).mp hz
-  exact ((genericNameModel trans G refl).full_name S _).mpr ⟨b,(Turing.SetTheory.Coding.ZFModel.pair_components_in tr (tr.transitive _ ha _ entry)).1,rfl⟩
+  exact ((genericNameModel trans G refl).full_name S _).mpr ⟨b,(Turing.SetTheory.Graphs.pair_components_in tr (tr.transitive _ ha _ entry)).1,rfl⟩
 
 end Turing.SetTheory.Forcing.RankForcing

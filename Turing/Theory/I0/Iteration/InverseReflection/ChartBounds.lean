@@ -1,22 +1,30 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.OrdinalCode
 public import Turing.Theory.I0.Iteration.Theta
 public import Turing.SetTheory.Rank.CarrierPairs
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf containing_parameters)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
-open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.Theory.I0.Iteration
+open Turing.SetTheory.Forcing Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The next stage contains a chart onto the specified stage, all its
@@ -66,8 +74,8 @@ private theorem NextChart.map {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒ
   obtain ⟨ob,lt,cIn,aIn,sIn,q,qIn,fn,onto⟩ := chart
   refine ⟨j.map_ordinal b ob,(j.mem_iff _ _).mpr lt,?_⟩
   dsimp only
-  have sa : j.toEmbedding (relativeConstructibleStage C a) = relativeConstructibleStage (j.toEmbedding C) (j.toEmbedding a) := Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr ord.toOrdinal
-  have sb : j.toEmbedding (relativeConstructibleStage C b) = relativeConstructibleStage (j.toEmbedding C) (j.toEmbedding b) := Turing.SetTheory.RelativeHierarchy.map_codedStage j C tr ob.toOrdinal
+  have sa : j.toEmbedding (relativeConstructibleStage C a) = relativeConstructibleStage (j.toEmbedding C) (j.toEmbedding a) := Turing.SetTheory.MembershipEndEmbedding.map_relative_stage j C tr ord.toOrdinal
+  have sb : j.toEmbedding (relativeConstructibleStage C b) = relativeConstructibleStage (j.toEmbedding C) (j.toEmbedding b) := Turing.SetTheory.MembershipEndEmbedding.map_relative_stage j C tr ob.toOrdinal
   rw [← sa,← sb]
   exact ⟨(j.mem_iff _ _).mpr cIn,(j.mem_iff _ _).mpr aIn,(j.mem_iff _ _).mpr sIn,
     f q,(j.mem_iff _ _).mpr qIn,j.map_function fn,map_onto j fn onto⟩
@@ -80,11 +88,11 @@ collapse, though the chart itself is allowed to change. -/
 theorem localize_chart {X : V} (φ : Formula 2) (height : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed height)
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ A θ a b : ConstructiblePoint X, A ⊆ C → CarrierTheta C θ → OrdinalParameter C A a → NextChart C a b → StageTest φ C a b →
       ∃ β ∈ θ, NextChart C a β ∧ StageTest φ C a β := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro A θ a b sub least code chart law
   have holds := (chartSource_eval φ C A).mpr ⟨a,b,code,chart,law⟩
@@ -104,10 +112,10 @@ theorem localize_chart {X : V} (φ : Formula 2) (height : Ordinal V) (closed : T
         { toFun := Subtype.val
           inj' := Subtype.val_injective
           mem_image := fun y x => ⟨fun h => ⟨⟨y,TransitiveClass.mem x.property h⟩,h,rfl⟩,fun ⟨z,hz,e⟩ => e.symm ▸ hz⟩ }
-      exact (chartTarget_eval φ c.val p.val θ).mpr ⟨u.val,ord.map j,v.val,bounded _ v.property ((class_ordinal_iff (P := P) v).mp next.1),
+      exact (chartTarget_eval φ c.val p.val θ).mpr ⟨u.val,ord.map j,v.val,bounded _ v.property ((TransitiveClass.ordinal_iff (P := P) v).mp next.1),
         next.map j ((TransitiveClass.transitive_iff c).mpr cTrans) ord.1,
         true_in_mapped_set j φ ((TransitiveClass.transitive_iff c).mpr cTrans) next.1.toOrdinal test⟩)
-    A θ ((class_subset_iff A C).mp sub) least (q.mpr holds)
+    A θ ((TransitiveClass.subset_iff A C).mp sub) least (q.mpr holds)
   obtain ⟨a',ac,β,small,next⟩ := (chartTarget_eval φ C A θ).mp out
   exact ⟨β,small,ordinalParameter_unique ac code ▸ next⟩
 
@@ -118,16 +126,16 @@ theorem next_chart_below_theta {X : V} (φ : Formula 2) (height : Ordinal V) (cl
     (naturals : (ω : V) ⊆ cumulativeLevel height.val) (carrier : X = cumulativeLevel height.succ.val) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ (θ : Point), CarrierTheta C θ → ∀ a ∈ θ, a ≠ ∅ → φ.eval (· ∈ ·) ![C,a] → ∃ β ∈ θ, NextChart C a β ∧ StageTest φ C a β := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro θ least a ha nz truth
   obtain ⟨p,pf,po⟩ := (least.2.2 a ha).resolve_left nz
   have ord := least.1.of_mem ha
-  let α := ((class_ordinal_iff a).mp ord).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff a).mp ord).toOrdinal
   have raw := (class_function_iff p C a).mp pf
   have onto := (class_range_val p).symm.trans (congrArg Subtype.val po)
   obtain ⟨g,known,gfn,gonto⟩ := carrier_enumerates_small_stage height α α le_rfl closed naturals carrier p raw onto
@@ -135,10 +143,10 @@ theorem next_chart_below_theta {X : V} (φ : Formula 2) (height : Ordinal V) (cl
   let D := relativeConstructibleStage C a
   have tr : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive height.succ
   have dVal : D.val = relativeConstructibleStage X a.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) α
+    TransitiveClass.stage_val_at_ambient_ordinal C tr (Turing.SetTheory.Classes.ordinal_in_class X) α
   have fn : q ∈ D ^ C := (class_function_iff q C D).mpr (dVal.symm ▸ gfn)
   have eq : range q = D := Subtype.ext ((class_range_val q).trans (gonto.trans dVal.symm))
-  let name (x : Point) : ConstructiblePoint C := ⟨x,(TransitiveClass.coded_constructible_iff C tr (class_ordinal X) x).mpr x.property⟩
+  let name (x : Point) : ConstructiblePoint C := ⟨x,(TransitiveClass.constructible_iff C tr (Turing.SetTheory.Classes.ordinal_in_class X) x).mpr x.property⟩
   obtain ⟨ξ,inc⟩ := containing_parameters (![name C,name a,name D,name q] : Fin 4 → ConstructiblePoint C)
   obtain ⟨big,higher,law⟩ := true_at_later_level tr a (max ξ ord.toOrdinal) φ truth
   have grow := stages_subset C (le_trans (le_max_left ξ ord.toOrdinal) (le_of_lt higher))
@@ -146,8 +154,8 @@ theorem next_chart_below_theta {X : V} (φ : Formula 2) (height : Ordinal V) (cl
   have chart : NextChart C a big.val := ⟨big.ordinal,above,grow C (inc 0),grow a (inc 1),grow D (inc 2),q,grow q (inc 3),fn,eq⟩
   have packs (x : Point) (hx : x ∈ C) (y : Point) (hy : y ∈ C) : taggedPair (0 : Point) 1 x y ∈ C := by
     change (taggedPair (0 : Point) 1 x y).val ∈ X
-    rw [class_taggedPair_val,show (0 : Point).val = (0 : V) from class_ofNat_val 0,
-      show (1 : Point).val = (1 : V) from class_ofNat_val 1]
+    rw [class_taggedPair_val,show (0 : Point).val = (0 : V) from TransitiveClass.ofNat_val 0,
+      show (1 : Point).val = (1 : V) from TransitiveClass.ofNat_val 1]
     apply (congrArg (fun z => taggedPair (0 : V) 1 x.val y.val ∈ z) carrier).mpr
     exact taggedPair_rank height closed (naturals _ zero_mem_ω) (naturals _ (ofNat_mem_ω 1))
       ((congrArg (fun z => x.val ∈ z) carrier).mp hx) ((congrArg (fun z => y.val ∈ z) carrier).mp hy)

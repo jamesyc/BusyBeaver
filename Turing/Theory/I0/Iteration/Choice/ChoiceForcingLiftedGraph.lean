@@ -6,10 +6,12 @@ public import Turing.SetTheory.Forcing.EvaluationGraph
 public section
 
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

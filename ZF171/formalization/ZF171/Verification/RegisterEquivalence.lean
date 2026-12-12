@@ -40,8 +40,7 @@ theorem decoder_valid (pc : Fin registerProgramSize) :
 
 /-- The literal machine realizes the native register program from its verified startup frame. -/
 theorem halts_iff_turing_register_program :
-    candidate.Halts ↔ Turing.RegisterMachine.Halts
-      (TuringCryptids.RegisterMachine.program program)
+    candidate.Halts ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step (TuringCryptids.RegisterMachine.program program))
       (TuringCryptids.RegisterMachine.state bootState) := by
   have h : candidate.Reaches Config.init bootFrame.toConfig := ⟨7358, boot_exact⟩
   rw [TM.halts_iff_haltsFrom_of_reaches h, program_eq]

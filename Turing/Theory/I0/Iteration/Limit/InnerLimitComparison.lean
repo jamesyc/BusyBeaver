@@ -6,11 +6,19 @@ public import Turing.Theory.I0.Iteration.Limit.StableTailDiagram
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -27,17 +35,17 @@ include w closed clock pairs onto start each
 single point of the ambient direct limit. -/
 theorem Witness.inner_trace_represents (code trace : ConstructiblePoint X) :
     letI := class_zf X
-    InnerHullTrace (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code trace →
+    InnerHullTrace (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code trace →
       ∃ p, AmbientLimitNode X history p ∧ ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n →
         AmbientLimitAt X history (⟨n,znth trace.val n⟩ₖ : V) p := by
   letI := class_zf X
   intro record
   obtain ⟨a,s,n,x,maps,_,ordinal,support,hn,_,diagram,functions,run⟩ := record
-  let C := carrierPoint X
+  let C := basePoint X
   let H := definableHull (insert s (insert C C)) (relativeConstructibleStage C a)
   obtain ⟨cut, bound, exactAfter⟩ := w.ordinal_hull_diagram_eventually_exact closed clock pairs onto start each
     a s maps ordinal support.1 support.2.1 support.2.2 diagram
-  have time : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : ConstructiblePoint X).val from hn)
+  have time : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : ConstructiblePoint X).val from hn)
   exact w.tail_run_represents closed clock pairs onto (fun k hk => (each k hk).1)
     (run.ambient_of_tail functions) time bound H.property exactAfter
 
@@ -45,7 +53,7 @@ theorem Witness.inner_trace_represents (code trace : ConstructiblePoint X) :
 a trace for its specified ambient representative. -/
 theorem Witness.trace_at_fixed_hull {p : V} (a s t x : ConstructiblePoint X) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     IsOrdinal a → OrdinalSupport s → FixedByIteration X history a.val → FixedByIteration X history s.val →
     t ∈ (ω : ConstructiblePoint X) → x ∈ definableHull (insert s (insert C C)) (relativeConstructibleStage C a) →
     AmbientLimitAt X history (⟨t.val,x.val⟩ₖ : V) p →
@@ -54,18 +62,18 @@ theorem Witness.trace_at_fixed_hull {p : V} (a s t x : ConstructiblePoint X) :
       ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth trace.val n⟩ₖ : V) p := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun n hn => (each n hn).1
   dsimp only
   intro ordinal support fa fs inside hx atPoint
-  have time := class_omega_val (X := X) ▸ (show t.val ∈ (ω : Point).val from inside)
+  have time := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show t.val ∈ (ω : Point).val from inside)
   let H := definableHull (insert s (insert C C)) (relativeConstructibleStage C a)
   obtain ⟨maps,diagram,system,reads⟩ := w.constructible_fixed_hull_diagram closed start each a s fa fs
   obtain ⟨trace,run⟩ := carrierRun_exists (maps := maps) (start := t) (X := H) hx system.function
   have raw := run.ambient_of_tail (fun n hn _ => system.function n hn)
   have exactAt (n : V) (hn : n ∈ (ω : V)) (_ : t.val ⊆ n) :
       Restricts X (kpair.π₁ (znth history n)) H.val H.val (znth maps.val n) := by
-    have inClass : n ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hn
+    have inClass : n ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hn
     let m : Point := ⟨n,class_mem (ω : Point).property inClass⟩
     obtain ⟨_, state⟩ := (states n hn).2
     have restr := state.restriction_of_inner_reads H (znth maps m) (system.function m inClass) (reads m inClass)
@@ -84,28 +92,28 @@ constructible model, with a common fixed ordinal support. -/
 theorem Witness.inner_trace_onto {p : V} (node : AmbientLimitNode X history p) :
     letI := class_zf X
     ∃ code trace : ConstructiblePoint X,
-      InnerHullTrace (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code trace ∧
+      InnerHullTrace (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code trace ∧
       ∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth trace.val n⟩ₖ : V) p := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun n hn => (each n hn).1
   obtain ⟨shape, time, belongs⟩ := node.1
   let x : Point := ⟨kpair.π₂ p, belongs⟩
-  have inside : kpair.π₁ p ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ time
+  have inside : kpair.π₁ p ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ time
   let t : Point := ⟨kpair.π₁ p, class_mem (ω : Point).property inside⟩
   obtain ⟨δ,s,fa,seq,finite,ordinals,fs,hx⟩ := w.fixed_ordinal_hulls_cover closed clock pairs onto states x
-  let a : Point := ⟨δ,class_ordinal X δ⟩
+  let a : Point := ⟨δ,Turing.SetTheory.Classes.ordinal_in_class X δ⟩
   have atPoint := (congrArg (fun q : V => AmbientLimitAt X history q p) shape).mp
     (w.ambient_limit_reads_self closed clock pairs onto states node)
-  exact ⟨_,w.trace_at_fixed_hull closed clock pairs onto start each a s t x ((class_ordinal_iff a).mpr δ.ordinal)
+  exact ⟨_,w.trace_at_fixed_hull closed clock pairs onto start each a s t x ((TransitiveClass.ordinal_iff a).mpr δ.ordinal)
     ⟨seq,finite,ordinals⟩ fa.2 fs inside hx atPoint⟩
 
 /-- Both models read equality and membership from the same late
 values, independently of the two chosen hulls. -/
 theorem Witness.inner_limit_comparison (code other trace next : ConstructiblePoint X) (p q : V) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     let seed : ConstructiblePoint X := ⟨graph,w.proper⟩
     InnerHullTrace C seed code trace → InnerHullTrace C seed other next →
     (∃ c ∈ (ω : V), ∀ n ∈ (ω : V), c ⊆ n → AmbientLimitAt X history (⟨n,znth trace.val n⟩ₖ : V) p) →

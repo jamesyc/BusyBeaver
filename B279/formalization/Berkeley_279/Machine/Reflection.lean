@@ -29,7 +29,7 @@ theorem mirror_correct : Mirrors prequotientMachine mirrorMachine :=
   ⟨rfl, mirror_rows⟩
 
 theorem reflected_blank_halting_iff :
-    HaltsFrom mirrorMachine blank ↔ HaltsFrom machine blank := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
   have blankEq : reflectConfiguration blank = blank := rfl
   simpa only [blankEq] using (mirror_correct.halts_iff blank).symm.trans blank_quotient_halting_iff
 

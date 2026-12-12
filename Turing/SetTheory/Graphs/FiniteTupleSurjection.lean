@@ -1,13 +1,17 @@
 module
-public import Turing.SetTheory.Coding.SetFormulaPrograms
+public import Turing.SetTheory.Coding.TupleHistories
 public import Turing.SetTheory.Graphs.DefinableGraphs
 
 public section
-namespace Turing.SetTheory.Graphs.DefinableClosure
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse_eq_histories)
+
+namespace Turing.SetTheory.Graphs
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse tupleUniverse_defines mem_tupleUniverse)
-open Turing.SetTheory.Classes (tupleUniverseDef)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse tupleUniverse_defines mem_tupleUniverse)
+
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverseDef)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -51,20 +55,6 @@ private theorem finite_preimage {D S map t : V} (function : map ∈ S ^ D) (onto
   obtain ⟨i, iy⟩ := mem_range_iff.mp hy
   have edge := edges i (eq ▸ fs.lt_lh_of_mem iy)
   exact (fs.znth_eq_of_mem iy) ▸ (mem_of_mem_functions function edge).1
-
-theorem tupleUniverse_eq_histories (S : V) : tupleUniverse S = historySpace (ω : V) S := by
-  apply mem_ext_iff.mpr
-  intro t
-  rw [mem_tupleUniverse, mem_historySpace]
-  constructor
-  · rintro ⟨seq, finite, bounded⟩
-    exact ⟨lh t, finite, seq_function_into seq bounded⟩
-  · rintro ⟨n, hn, fn⟩
-    have seq : Seq t := ⟨IsFunction.of_mem fn, n, domain_eq_of_mem_function fn, IsOrdinal.nat hn⟩
-    refine ⟨seq, (seq.lh_eq_of (domain_eq_of_mem_function fn)).symm ▸ hn, ?_⟩
-    intro y hy
-    obtain ⟨i, edge⟩ := mem_range_iff.mp hy
-    exact (mem_of_mem_functions fn edge).2
 
 def tupleUniverseValueDef : SetTheorySemisentence 2 := “out D. ∀ t, t ∈ out ↔ !tupleUniverseDef D t”
 
@@ -302,4 +292,4 @@ theorem zippedTupleGraph_spec (A B : V) :
         ⟨mem_prod_iff.mpr ⟨a, inA, b, inB, rfl⟩, same⟩
     exact mem_range_of_kpair_mem entry
 
-end Turing.SetTheory.Graphs.DefinableClosure
+end Turing.SetTheory.Graphs

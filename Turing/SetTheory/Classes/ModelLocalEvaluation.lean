@@ -12,7 +12,7 @@ open Turing.Calculus.RelationEquations
 open Turing.Logic.FirstOrder
 variable {arity : Nat}
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 private theorem eval_row {w rows stage sat env : V} {full before tail : List LocalFormula.Row} {r : LocalFormula.Row}
     (encoded : rows = N.syntaxGraph full) (shape : full = before ++ r :: tail)

@@ -1,4 +1,6 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Rank.PowerRestriction
 public import Turing.SetTheory.Rank.CodedFiniteFixes
 public import Turing.SetTheory.Rank.SuccessorClosure
@@ -15,8 +17,8 @@ public import Turing.Store
 public import Turing.SetTheory.Classes.UltrapowerSyntax
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 public import Turing.SetTheory.Rank.FoundationSyntax
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.Theory.I0.Iteration.Rank.RankCarrierMap
@@ -24,19 +26,30 @@ public import Mathlib.Order.Basic
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary At_definable)
-open Turing.SetTheory.Coding.ZFModel (domainMem pair_components_in elementary_preserves_subset)
+open Turing.SetTheory.Coding.SetElementarity (domainMem elementary_preserves_subset)
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
-open Turing.SetTheory.MembershipFormula (lower lower_eval rename rename_eval toFormula toFormula_eval)
-open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
-open Turing.SetTheory.RankStatement (level_in_level)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval rename rename_eval toFormula toFormula_eval)
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
+open Turing.SetTheory.Rank (level_in_level)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -201,7 +214,7 @@ theorem coded_map_preserves_levels (γ : Ordinal V) (closed : Turing.SetTheory.R
     rwa [fixedLower] at h
   have output := (elementary.mem_iff p gp).mp ipair
   change (f p).val ∈ (f gp).val at output
-  rw [Turing.SetTheory.Coding.ZFModel.elementary_preserves_kpair transitive elementary
+  rw [Turing.SetTheory.Coding.SetElementarity.elementary_preserves_kpair transitive elementary
     (p := p) (x := pi) (y := vi) rfl, moved] at output
   exact (reads.at_iff vi _).mpr (sound j hj _ valueIn output)
 
@@ -224,15 +237,15 @@ theorem Witness.lower_map_cofinal {height κ W X U graph : V} (w : Witness heigh
     ∀ b ∈ W, ∃ a ∈ W, ∃ c, At E graph a c ∧ b ∈ c := by
   let γ := w.heightOrdinal.toOrdinal
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let D := (℘ C).val
   have carrier : X = cumulativeLevel (γ.succ : V) := w.carrier
   have rank : W = cumulativeLevel (γ : V) := w.lowerLevel
   have cTrans : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
-  have transitive : IsTransitive D := TransitiveClass.class_power_transitive C cTrans
-  have sub : X ⊆ D := fun a ha => (TransitiveClass.mem_class_power C a).mpr
+  have transitive : IsTransitive D := TransitiveClass.power_transitive C cTrans
+  have sub : X ⊆ D := fun a ha => (TransitiveClass.power_mem_iff C a).mpr
     ⟨cTrans.transitive a ha, class_mem C.property ha⟩
-  have cIn : X ∈ D := (TransitiveClass.mem_class_power C X).mpr ⟨subset_refl X, C.property⟩
+  have cIn : X ∈ D := (TransitiveClass.power_mem_iff C X).mpr ⟨subset_refl X, C.property⟩
   have rankIn : W ∈ X := by rw [rank, carrier, Turing.SetTheory.Rank.level_succ]; exact self_mem_power _
   have heightIn : height ∈ X := by
     rw [carrier, Turing.SetTheory.Rank.level_succ]

@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationModel
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
@@ -27,10 +29,10 @@ theorem inaccessible_defines : ℒₛₑₜ-predicate[V] Inaccessible via inacce
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
 
 private def shortDef : SetTheorySemisentence 1 := “γ. ∀ β ∈ γ, !OrdinalChoice.formula β”
-def shortChoiceExpr := MembershipFormula.lower shortDef id Empty.elim
+def shortChoiceExpr := Turing.FirstOrder.MembershipFragment.lower shortDef id Empty.elim
 
 theorem shortChoice_eval (γ : V) : shortChoiceExpr.eval (· ∈ ·) ![γ] ↔ ∀ β ∈ γ, HistoryChoice β := by
-  have read := MembershipFormula.lower_eval (V := V) shortDef id Empty.elim ![γ]
+  have read := Turing.FirstOrder.MembershipFragment.lower_eval (V := V) shortDef id Empty.elim ![γ]
   have hc : ℒₛₑₜ-predicate[V] HistoryChoice via OrdinalChoice.formula := by
     refine .mk fun v => ?_
     have eq : v = ![v 0] := by funext i; exact Fin.cases rfl (fun j => j.elim0) i

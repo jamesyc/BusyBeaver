@@ -21,12 +21,6 @@ theorem pointedDCAxiom_closed : Closed pointedDCAxiom :=
 def withPointedDC (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
   Turing.Logic.AxiomSet.adjoin base pointedDCAxiom
 
-theorem models_withPointedDC_iff {V : Type u} (base : Turing.Logic.Membership.Theory)
-    (E : V → V → Prop) :
-    (withPointedDC base).Models E ↔ base.Models E ∧ ∀ env, eval E pointedDCAxiom env := by
-  rw [withPointedDC, Turing.Logic.AxiomSet.adjoin, Theory.models_extend_iff]
-  exact and_congr Iff.rfl ⟨fun h => h _ rfl, fun h _ eq => eq.symm ▸ h⟩
-
 theorem pointedDCAxiom_eval {V : Type u} [SetStructure V] [Nonempty V] (env : Nat → V) :
     Turing.Logic.Membership.eval (fun x y : V => x ∈ y) pointedDCAxiom env ↔
       V↓[ℒₛₑₜ] ⊧ pointedSentence :=
@@ -38,13 +32,9 @@ theorem models_withPointedDC_iff_of_foundationZ {V : Type u}
     [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] (base : Turing.Logic.Membership.Theory) :
     (withPointedDC base).Models (fun x y : V => x ∈ y) ↔
       base.Models (fun x y : V => x ∈ y) ∧ PointedDC V := by
-  rw [models_withPointedDC_iff]
-  apply and_congr Iff.rfl
-  constructor
-  · intro h
-    obtain ⟨point⟩ := (inferInstance : Nonempty V)
-    exact models_iff_pointed.mp ((pointedDCAxiom_eval (fun _ => point)).mp (h _))
-  · intro h env
-    exact (pointedDCAxiom_eval env).mpr (models_iff_pointed.mpr h)
+  rw [withPointedDC, Turing.Logic.Membership.Theory.models_adjoin_iff]
+  exact and_congr Iff.rfl
+    (Turing.Logic.Membership.Theory.valid_iff_of_eval_iff (inferInstance : Nonempty V)
+      (fun env => (pointedDCAxiom_eval env).trans models_iff_pointed))
 
 end Turing.SetTheory.Choice.Membership

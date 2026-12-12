@@ -1,16 +1,24 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.LimitDescent
 public import Turing.Theory.I0.Iteration.Limit.TailCollapse
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stages_subset)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -36,7 +44,7 @@ include w closed clock pairs onto start each
 
 theorem Witness.hull_limit_value_iff (a s t x y : ConstructiblePoint X) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     IsOrdinal a → OrdinalSupport s → FixedByIteration X history a.val → FixedByIteration X history s.val →
     t ∈ (ω : ConstructiblePoint X) → x ∈ definableHull (insert s (insert C C)) (relativeConstructibleStage C a) →
     (HullLimitValue C (⟨graph,w.proper⟩ : ConstructiblePoint X) a s t x y ↔ LimitValueAt X history t.val x.val y.val) := by
@@ -46,7 +54,7 @@ theorem Witness.hull_limit_value_iff (a s t x y : ConstructiblePoint X) :
   let code : Point := ⟨⟨a,s⟩ₖ,⟨t,x⟩ₖ⟩ₖ
   dsimp only
   intro ord support fa fs ht hx
-  have time := class_omega_val (X := X) ▸ (show t.val ∈ (ω : Point).val from ht)
+  have time := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show t.val ∈ (ω : Point).val from ht)
   obtain ⟨p,rep,unique⟩ := w.ambient_limit_map_at closed clock pairs onto (fun k hk => (each k hk).1) time x.property
   obtain ⟨trace,read,alive⟩ := w.trace_at_fixed_hull closed clock pairs onto start each a s t x ord support fa fs ht hx rep
   have corr := (traceCorresponds_iff seed code p).mpr ⟨trace,read,alive⟩
@@ -58,24 +66,24 @@ omit start in
 every time of the iteration. -/
 theorem Witness.fixed_carrier_hull :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ a s : ConstructiblePoint X, CommonFixedOrdinal X history a.val ∧ OrdinalSupport s ∧
       FixedByIteration X history s.val ∧ insert C C ⊆ definableHull (insert s (insert C C)) (relativeConstructibleStage C a) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun k hk => (each k hk).1
   obtain ⟨_,s,_,seq,finite,ordinal,fs,_⟩ := w.fixed_ordinal_hulls_cover closed clock pairs onto states C
   let D := insert s (insert C C)
   have inClass (u : V) (hu : u ∈ D.val) := class_mem D.property hu
-  obtain ⟨α, bound⟩ := members_in_stage inClass
+  obtain ⟨α, bound⟩ := class_set_stage inClass
   obtain ⟨β,lt,fa⟩ := w.common_fixed_ordinals_of_clock closed clock states α
-  let a : Point := ⟨β,class_ordinal X β⟩
+  let a : Point := ⟨β,Turing.SetTheory.Classes.ordinal_in_class X β⟩
   have tr : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   have stage : (relativeConstructibleStage C a).val = relativeConstructibleStage X β.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) β
+    TransitiveClass.stage_val_at_ambient_ordinal C tr (Turing.SetTheory.Classes.ordinal_in_class X) β
   have sub : D ⊆ relativeConstructibleStage C a := by
-    apply (class_subset_iff D _).mpr
+    apply (TransitiveClass.subset_iff D _).mpr
     rw [stage]
     exact subset_trans bound (stages_subset X (le_of_lt lt))
   exact ⟨a,s,⟨β.ordinal,fa⟩,⟨seq,finite,ordinal⟩,fs,fun x hx =>
@@ -84,7 +92,7 @@ theorem Witness.fixed_carrier_hull :
 omit start in
 theorem Witness.hull_limit_value_at_time {t : V} (ht : t ∈ (ω : V)) (a s x y : ConstructiblePoint X) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     CommonFixedOrdinal X history a.val → OrdinalSupport s → FixedByIteration X history s.val →
     x ∈ definableHull (insert s (insert C C)) (relativeConstructibleStage C a) →
     (HullLimitValue C (⟨_,((each t ht).1.2.choose_spec).proper⟩ : ConstructiblePoint X) a s 0 x y ↔ LimitValueAt X history t x.val y.val) := by
@@ -104,7 +112,7 @@ theorem Witness.hull_limit_value_at_time {t : V} (ht : t ∈ (ω : V)) (a s x y 
     rw [finiteTail_at _ _ hn]
     exact h _ (Turing.OmegaInterpretation.add_mem_omega t n ht hn)
   have atZero := j.hull_limit_value_iff jClosed clock pairs onto begins (finiteTail_steps ht each) a s 0 x y
-    ((class_ordinal_iff a).mpr fa.1) support (stays fa.2) (stays fs) zero_mem_ω hx
+    ((TransitiveClass.ordinal_iff a).mpr fa.1) support (stays fa.2) (stays fs) zero_mem_ω hx
   have shift := w.finite_tail_limit_value (a := x.val) (x := y.val) closed clock pairs onto each ht zero_mem_ω
   have zero : (0 : Point).val = (0 : V) := TransitiveClass.ofNat_val 0
   rw [zero] at atZero
@@ -116,7 +124,7 @@ component map on the carrier using one fixed index and support. -/
 theorem Witness.uniform_carrier_limit_values :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ a s : Point, CommonFixedOrdinal X history a.val ∧ FixedByIteration X history s.val ∧
       ∀ (t : V) (ht : t ∈ (ω : V)), ∀ x ∈ insert C C, ∀ y : Point,
         HullLimitValue C (⟨_,((each t ht).1.2.choose_spec).proper⟩ : Point) a s 0 x y ↔ LimitValueAt X history t x.val y.val := by

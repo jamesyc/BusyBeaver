@@ -1,9 +1,12 @@
 module
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
+public import Turing.SetTheory.Coding.CodedElementarity
+public import Turing.SetTheory.Coding.ElementarySets
 
 public section
 
-open Turing.SetTheory.Classes (readsTupleDef satisfiesDef arityDef formulaWordDef tupleDef)
+
+open Turing.SetTheory.Coding.FormulaWords (readsTupleDef satisfiesDef arityDef formulaWordDef tupleDef)
 
 open Turing.SetTheory
 namespace Turing.SetTheory
@@ -11,8 +14,9 @@ namespace Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (domainMem mem_ofNat_iff)
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.OmegaInterpretation (mem_ofNat_iff)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun (a b : V) => a ∈ b)

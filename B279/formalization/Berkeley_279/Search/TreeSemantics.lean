@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Berkeley_279.Search.TreeResolution
-public import Turing.Calculus.CGB2.RegisterLayout
+public import Berkeley_279.Search.RegisterPlacement
 public import Turing.RegisterMachine.Tree.Execution
 public import Turing.Machine.Simulation
 public import Mathlib.Data.Nat.Notation
@@ -26,21 +26,12 @@ attribute [-simp] Nat.add_eq_left Nat.left_eq_add Nat.add_eq_right Nat.right_eq_
 
 /-! ## Register states and positive reachability -/
 
-abbrev mkRegsNat (np t w a d h s1 s2 pl : ℕ) : Fin registerCount → ℕ :=
-  Turing.Calculus.CGB2.RegisterLayout.registers np t w a d h s1 s2 pl
-
-theorem run_succ_left {R P : Nat} (prog : RegisterMachine.Program (Fin R) (Fin P))
-    (n : Nat) (s : RegisterMachine.State (Fin R) (Fin P)) :
-    RegisterMachine.run prog (n + 1) s =
-      (RegisterMachine.step prog s).bind (RegisterMachine.run prog n) :=
-  PartialRun.advance_succ_left _ _ _
-
 def RMReachesPos (s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ RegisterMachine.run (registerDAG.programWithFallback id (fun _ => .halt)) k s₁ = some s₂
+  ∃ k : ℕ, 0 < k ∧ Turing.PartialRun.advance (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ k = some s₂
 
 theorem rmReachesPos_step {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
     (h : RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)) s₁ = some s₂) : RMReachesPos s₁ s₂ :=
-  ⟨1, Nat.zero_lt_one, by rw [run_succ_left, h]; rfl⟩
+  ⟨1, Nat.zero_lt_one, by rw [PartialRun.advance_succ_left, h]; rfl⟩
 
 theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
     (h1 : RMReachesPos s₁ s₂) (h2 : RMReachesPos s₂ s₃) : RMReachesPos s₁ s₃ := by
@@ -49,8 +40,8 @@ theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin register
   exact ⟨k₁ + k₂, by omega, PartialRun.advance_join hr1 hr2⟩
 
 theorem rmHalts_of_reachesPos {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
-    (h1 : RMReachesPos s₁ s₂) (h2 : RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) s₂) :
-    RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) s₁ := by
+    (h1 : RMReachesPos s₁ s₂) (h2 : Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₂) :
+    Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ := by
   rcases h1 with ⟨k, _, hr⟩
   obtain ⟨m, finish, ran, stop⟩ := h2
   exact ⟨k + m, finish, PartialRun.advance_join hr ran, stop⟩
@@ -63,7 +54,7 @@ def SubExecNat (u : ProgramTree registerCount) (regs₀ : Fin registerCount → 
     ProgramTree.subtree registerDAG pref = some u →
     registerDAG.locate pref 0 = some k₀.val →
     match ex with
-    | .halt => RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨k₀, regs₀⟩
+    | .halt => Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨k₀, regs₀⟩
     | _ => ∀ tgt : Fin registerDAG.size,
         ProgramTree.exitTarget registerDAG pref ex = some tgt →
         RMReachesPos ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
@@ -174,7 +165,7 @@ abbrev natSubtreeReach (a : Fin registerDAG.size) (x : Fin registerCount → Nat
   RMReachesPos ⟨a, x⟩ ⟨b, y⟩
 
 abbrev natSubtreeHalt (pc : Fin registerDAG.size) (regs : Fin registerCount → Nat) : Prop :=
-  RegisterMachine.Halts (registerDAG.programWithFallback id (fun _ => .halt)) ⟨pc, regs⟩
+  Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨pc, regs⟩
 
 theorem subExecNat_nodeLeftHalt {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hl : SubExecNat l regs₀ .halt regs₁) :

@@ -1,10 +1,16 @@
 module
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerEvents
-public import Turing.SetTheory.Classes.Coded.Basic
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -147,7 +153,7 @@ section Decoded
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 instance {U : V} (filter : UltrafilterOn X U) : Nonempty (Ultrapower U filter) :=
-  ⟨ofRepresentative filter (Representative.constant (carrierPoint X))⟩
+  ⟨ofRepresentative filter (Representative.constant (basePoint X))⟩
 
 theorem quotient_equal_code {U : V} (filter : UltrafilterOn X U) (g h : Representative X) :
     ultrapowerEqDef.Evalb ![U, g.graph.val, h.graph.val] ↔ ofRepresentative filter g = ofRepresentative filter h :=

@@ -4,10 +4,18 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Theta
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
@@ -55,12 +63,12 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.least_bad_stage_fixed {height 
     (w : Witness height κ W X U seed) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ γ θ r : Point, γ.val ∈ κ → CarrierTheta C θ → ¬SolvesTable (⋃ˢ C) C γ r →
       ∃ a ∈ θ, FirstBadIndex C γ a ∧ w.classMap a = a ∧ w.classMap (relativeConstructibleStage C a) = relativeConstructibleStage C a := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro γ θ r below least bad
   let δ := w.heightOrdinal.toOrdinal

@@ -1,16 +1,24 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Hulls.HullParameterCodes
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.RelativeHierarchy
@@ -38,23 +46,23 @@ theorem Witness.fixed_hull_has_description {height κ W X U graph history : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (x : ConstructiblePoint X) (belongs : FixedHullMember X history x.val) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     ∃ index p word i code n : ConstructiblePoint X,
       CommonFixedOrdinal X history index.val ∧ CommonFixedPoint X history p.val ∧
       word ∈ C ∧ i ∈ C ∧ code ∈ C ∧ n ∈ C ∧ FixedHullRead C index p word i code n x ∧
       ∀ y, FixedHullRead C index p word i code n y → y = x := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let γ := w.heightOrdinal.toOrdinal
   obtain ⟨a, p, stageFixed, paramFixed, member⟩ := belongs
   let α := stageFixed.1.toOrdinal
-  let index : Point := ⟨a,class_ordinal X α⟩
+  let index : Point := ⟨a,Turing.SetTheory.Classes.ordinal_in_class X α⟩
   let support : Point := ⟨p,paramFixed.1⟩
   let S := relativeConstructibleStage C index
   let D := insert support (insert C C)
   have transitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
-  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.coded_stage_val_at_ambient_ordinal C transitive (class_ordinal X) α
+  have readS : S.val = relativeConstructibleStage X a := TransitiveClass.stage_val_at_ambient_ordinal C transitive (Turing.SetTheory.Classes.ordinal_in_class X) α
   have readD : D.val = insert p (insert X X) := fixed_hull_support_val C support
   obtain ⟨xIn, word, formed, i, hi, params, paramsIn, _, defines⟩ := mem_definableHull.mp member
   obtain ⟨f, fIn, well, _, _, _, eval⟩ := formula_word_in_carrier γ closed w.naturals_below_height formed
@@ -69,7 +77,7 @@ theorem Witness.fixed_hull_has_description {height κ W X U graph history : V}
   let labels : Point := ⟨params, tuple_in_class D tuple⟩
   obtain ⟨code, hc, n, hn, argsRead, argsUnique⟩ := w.hull_tuple_descriptions closed support labels
     ((class_tuple_iff D labels).mpr tuple)
-  have nCarrier : n ∈ C := naturalIn (class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn))
+  have nCarrier : n ∈ C := naturalIn ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn))
   have inStage : x.val ∈ S.val := readS.symm ▸ xIn
   have holds : QueryDetermines S codeWord node labels x := by
     apply (class_hull_query wellInner).mpr
@@ -104,7 +112,7 @@ theorem Witness.fixed_hull_assignment_descriptions {height κ W X U graph histor
     (states : ∀ t ∈ (ω : V), IterationState height W X (znth history t)) {k : Nat} :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     ∀ args : Fin k → Point, (∀ i, FixedHullMember X history (args i).val) →
       ∃ s : Point, CommonFixedPoint X history s.val ∧ ∃ words nodes codes lengths : Fin k → Point,
         ∀ i : Fin k, words i ∈ C ∧ nodes i ∈ C ∧ codes i ∈ C ∧ lengths i ∈ C ∧
@@ -113,7 +121,7 @@ theorem Witness.fixed_hull_assignment_descriptions {height κ W X U graph histor
             (words i) (nodes i) (codes i) (lengths i) y → y = args i := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro args belongs
   classical

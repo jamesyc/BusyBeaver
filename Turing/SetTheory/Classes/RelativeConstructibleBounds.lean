@@ -6,6 +6,8 @@ public import Turing.SetTheory.Recursion.FoundationIteration
 constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (boundedCollection_of_zf)
 
 namespace Turing.SetTheory.Classes
@@ -101,5 +103,20 @@ theorem witnesses_of_bound (X : V) (a b : Ordinal V) {n : Nat} (φ : SetTheorySe
     (mem_tupleUniverse _ _).mpr ⟨matched.tuple.1, matched.tuple.2.1.symm ▸ ofNat_mem_ω n, matched.tuple.2.2⟩
   obtain ⟨z, inside, found⟩ := bound args tuple ⟨y.val, y.property, (read y).mpr witness⟩
   exact ⟨⟨z, inside⟩, (read (includeStage X b ⟨z, inside⟩)).mp found⟩
+
+/-- For a fixed formula and one stage of parameters, collect witnesses to
+its existential assertion in one later stage. -/
+theorem exists_witness_stage (X : V) (a : Ordinal V) {n : Nat}
+    (φ : SetTheorySemisentence (n + 1)) :
+    ∃ b : Ordinal V, a ≤ b ∧ ∀ v : Fin n → RelativeStage X a,
+      (∃ y : ConstructiblePoint X, φ.Evalb (Fin.cases y (includeStage X a ∘ v))) →
+      ∃ y : RelativeStage X b,
+        φ.Evalb (Fin.cases (includeStage X b y) (includeStage X a ∘ v)) := by
+  obtain ⟨c, bound⟩ := witnessBound_exists X a.val φ
+  refine ⟨max a c, le_max_left _ _, fun v found => ?_⟩
+  obtain ⟨z, reads⟩ := witnesses_of_bound X a c φ bound v found
+  let y : RelativeStage X (max a c) := ⟨z.val, stages_subset X (le_max_right a c) _ z.property⟩
+  have same : includeStage X (max a c) y = includeStage X c z := Subtype.ext rfl
+  exact ⟨y, same.symm ▸ reads⟩
 
 end Turing.SetTheory.Classes

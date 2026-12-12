@@ -28,7 +28,7 @@ def frame (s : State) (c : Configuration) : Prop :=
 private theorem reachesFrame {a b : Configuration} {s : State} (reach : PositiveReach a b)
     (endFrame : frame s b) : ReachesFrame (Packed.step machine) frame a s := by
   obtain ⟨n, pos, runTo⟩ := reach
-  exact ⟨n, b, pos, (run_eq_advance _ _ _).symm.trans runTo, endFrame⟩
+  exact ⟨n, b, pos, runTo, endFrame⟩
 
 theorem decoderSound : DecoderSoundness accepts (Packed.step machine) frame := by
   constructor
@@ -53,7 +53,7 @@ theorem decoderSound : DecoderSoundness accepts (Packed.step machine) frame := b
   · intro s c represented checked
     obtain ⟨slack, rfl⟩ := represented
     have stopped := checkStop_sound checked.1 (CounterState.mk (addr s.pc) s.regs slack).values
-    simpa only [HaltsFrom, Turing.PartialRun.Halts, run_eq_advance, CounterState.config] using stopped
+    simpa only [Turing.PartialRun.Halts, CounterState.config] using stopped
 
 variable (verifiedAt : ∀ i, i < count →
   verifySite (addr i) (decode (cmd i)) = true ∧ Valid (decode (cmd i)))
@@ -71,9 +71,9 @@ def start : State := ⟨0, fun _ => 0⟩
 set_option maxRecDepth 16384 in
 include verifiedAt in
 /-- The literal blank run and the native register program halt together. -/
-theorem graph_blank_halting_iff_of : HaltsFrom machine blank ↔ Terminates step start := by
+theorem graph_blank_halting_iff_of : Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ↔ Terminates step start := by
   apply scheduler_halting_iff.trans
-  simpa only [Terminates.iff_halts, HaltsFrom, Turing.PartialRun.Halts, run_eq_advance] using
+  simpa only [Terminates.iff_halts, Turing.PartialRun.Halts] using
     (simulation verifiedAt).halts_iff (s := start) (c := schedulerFrame) ⟨by decide, 134, rfl⟩
 
 end I3_276.VM.Decoder

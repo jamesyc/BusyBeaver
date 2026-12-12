@@ -8,19 +8,29 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.CarrierClock
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (OrdinalCover)
 
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -31,13 +41,13 @@ structure DiagonalGround (Y k : V) : Prop where
   transitive : IsTransitive Y
   subsets : ∀ a ⊆ Y, RelativeConstructible (extensionBase Y k) a → RelativeConstructible Y a
   model : (ExtendedPoint Y k)↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank.rankChoiceTheory
-  graph : letI := class_zf Y; k ∈ (℘ (carrierPoint Y)).val ^ (℘ (carrierPoint Y)).val
-  presentation : letI := class_zf Y; CarrierPresentation (carrierPoint Y)
+  graph : letI := class_zf Y; k ∈ (℘ (basePoint Y)).val ^ (℘ (basePoint Y)).val
+  presentation : letI := class_zf Y; CarrierPresentation (basePoint Y)
   choice : letI := class_zf Y; Turing.SetTheory.Choice.PointedDC (ConstructiblePoint Y)
   embedding : letI := class_zf Y
     ∃ j : ConstructiblePoint Y → ConstructiblePoint Y, Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) j ∧
-      (∀ x ∈ ℘ (carrierPoint Y), At (fun a b : V => a ∈ b) k x.val (j x).val) ∧
-      ∃ h c v : ConstructiblePoint Y, ClassOrbit h c v j ∧ Seq v ∧ carrierPoint Y = cumulativeLevel (succ h)
+      (∀ x ∈ ℘ (basePoint Y), At (fun a b : V => a ∈ b) k x.val (j x).val) ∧
+      ∃ h c v : ConstructiblePoint Y, ClassOrbit h c v j ∧ Seq v ∧ basePoint Y = cumulativeLevel (succ h)
 
 /-- Normalize a proper witness in a countable ground with ordinal
 covers and ordinary dependent choice. Adjoining its first-limit
@@ -46,16 +56,16 @@ theorem normalize_in_generated_ground {height κ W X U graph C : V}
     (w : Witness height κ W X U graph) (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal)
     (criticalOrbit : letI := class_zf X
       ∃ v : ConstructiblePoint X, Seq v ∧ ClassOrbit
-        (⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩ : ConstructiblePoint X)
-        (⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩ : ConstructiblePoint X) v w.classMap)
+        (⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩ : ConstructiblePoint X)
+        (⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩ : ConstructiblePoint X) v w.classMap)
     (dc : Turing.SetTheory.Choice.PointedDC V) (pop : IsNonempty C)
     (covers : ∀ A : V, IsNonempty A → OrdinalCover C A) :
     ∃ Y k : V, DiagonalGround Y k := by
   letI := class_zf X
-  let C₀ := carrierPoint X
+  let C₀ := basePoint X
   obtain ⟨q,fn,surj⟩ := RankStage.class_carrier_square C₀ w.heightOrdinal.toOrdinal closed w.naturals_below_height w.carrier
   have pairs : q.val ∈ (X ×ˢ X) ^ X := by
-    simpa only [class_product_val,C₀,carrierPoint] using (class_function_iff q C₀ (C₀ ×ˢ C₀)).mp fn
+    simpa only [class_product_val,C₀,basePoint] using (class_function_iff q C₀ (C₀ ×ˢ C₀)).mp fn
   have onto : range q.val = X ×ˢ X := (class_range_val q).symm.trans ((congrArg Subtype.val surj).trans (class_product_val C₀ C₀))
   have numbers : (ω : V) ⊆ X := w.carrier.symm ▸
     subset_trans w.naturals_below_height (cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ))
@@ -63,7 +73,7 @@ theorem normalize_in_generated_ground {height κ W X U graph C : V}
   obtain ⟨s,_,_,start,each⟩ := w.iteration_history closed
   obtain ⟨Y,carrier,tr,ident⟩ := w.first_limit_is_constructible closed clock pairs onto each zero_mem_ω
   letI := class_zf Y
-  let D := ℘ (carrierPoint Y)
+  let D := ℘ (basePoint Y)
   obtain ⟨k,graphFn,edges,rank⟩ := w.first_limit_rank_extension closed clock pairs onto each start carrier ident
   have agree (a : V) (sub : a ⊆ Y) (inside : RelativeConstructible (extensionBase Y k) a) :
       RelativeConstructible Y a :=
@@ -101,8 +111,8 @@ theorem normalized_source (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank
   obtain ⟨δ,limit,naturals,_,inner⟩ := containing_rank_embedding γ coded moved
   let B := cumulativeLevel δ.succ.val
   letI := class_zf B
-  let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
-  let height := ((class_ordinal_iff h).mpr γ.ordinal).toOrdinal
+  let h : ConstructiblePoint B := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩
+  let height := ((TransitiveClass.ordinal_iff h).mpr γ.ordinal).toOrdinal
   obtain ⟨g,gCode,changes⟩ := inner
   have localRank := (RankStatement.models_iff_embedding (V := ConstructiblePoint B)).mpr ⟨height,g,gCode,changes⟩
   have localDC := rank_constructible_pointed δ limit naturals (X := B) rfl dc
@@ -113,10 +123,10 @@ theorem normalized_source (model : V↓[ℒₛₑₜ] ⊧* Turing.SetTheory.Rank
   let X := cumulativeLevel level.succ.val
   letI := class_zf X
   let v : ConstructiblePoint X := ⟨s,class_mem (base_in_class X) inside⟩
-  let levelPoint : ConstructiblePoint X := ⟨level,class_ordinal X level⟩
+  let levelPoint : ConstructiblePoint X := ⟨level,Turing.SetTheory.Classes.ordinal_in_class X level⟩
   have fn : v ∈ levelPoint ^ (ω : ConstructiblePoint X) := by
     apply (class_function_iff v _ levelPoint).mpr
-    rw [class_omega_val]
+    rw [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
     exact orbit.indexed
   have seq : Seq v := ⟨IsFunction.of_mem fn,ω,domain_eq_of_mem_function fn,inferInstance⟩
   have structured := class_orbit_data level κ closed below (X := X) rfl elementary fixes orbit inside sup w.classMap_elementary agrees

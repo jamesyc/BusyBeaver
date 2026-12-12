@@ -4,7 +4,7 @@ Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
 
-public import Turing.ClassicalProof.Arithmetic.Transport
+public import Turing.ClassicalProof.Arithmetic.Definability
 public import Mathlib.Tactic.Ring
 
 /-! Arithmetic operations and first-order induction on the nominal carrier of an arithmetic
@@ -150,31 +150,6 @@ instance : CommSemiring (PAM M) where
   npow := npowRec
   mul_comm := pam_mul_comm
 
-omit [PAModel M] in
-
-omit [PAModel M] in
-@[simp]
-theorem evalIn_var (v : ℕ → PAM M) (x : ℕ) : PATerm.evalIn v (.var x) = v x := rfl
-
-@[simp]
-theorem evalIn_succ (v : ℕ → PAM M) (t : PATerm) :
-    PATerm.evalIn v (.succ t) = PATerm.evalIn v t + 1 :=
-  succ_eq_add_one (PATerm.evalIn v t)
-
-omit [PAModel M] in
-@[simp]
-theorem evalIn_add (v : ℕ → PAM M) (t₁ t₂ : PATerm) :
-    PATerm.evalIn v (.add t₁ t₂) = PATerm.evalIn v t₁ + PATerm.evalIn v t₂ := rfl
-
-omit [PAModel M] in
-@[simp]
-theorem evalIn_zero (v : ℕ → PAM M) : PATerm.evalIn v .zero = 0 := rfl
-
-omit [PAModel M] in
-@[simp]
-theorem evalIn_mul (v : ℕ → PAM M) (t₁ t₂ : PATerm) :
-    PATerm.evalIn v (.mul t₁ t₂) = PATerm.evalIn v t₁ * PATerm.evalIn v t₂ := rfl
-
 @[simp]
 theorem evalIn_ofNat (v : ℕ → PAM M) (n : ℕ) :
     PATerm.evalIn v (.ofNat n) = (n : PAM M) := by
@@ -219,12 +194,6 @@ theorem add_eq_zero_iff_pam {a b : PAM M} : a + b = 0 ↔ a = 0 ∧ b = 0 := by
 
 /-! ## Section 2: Total Linear Order, Truncated Subtraction, and `ℕ` Embedding -/
 
-instance : LE (PAM M) := ⟨fun a b ↦ ∃ k : PAM M, a + k = b⟩
-instance : LT (PAM M) := ⟨fun a b ↦ a + 1 ≤ b⟩
-
-omit [PAModel M] in
-
-omit [PAModel M] in
 
 omit [PAModel M] in
 private theorem evalIn_update_of_freshVar_le (v : ℕ → PAM M) {t : PATerm} {x : ℕ} (a : PAM M)
@@ -748,115 +717,6 @@ theorem le_mPair_right (x y : PAM M) : y ≤ mPair x y := by
     rw [two_mul_mPair]
     exact ⟨5 * x + (x + y') * (x + y') + y', by ring⟩
 
-omit [PAModel M] in
-
-/-! ## Section 4b: Compositional First-Order Definability (`PADefN`, `PAFunN`) -/
-
-private def renameAllTerm (σ : ℕ → ℕ) : PATerm → PATerm
-  | .var x => .var (σ x)
-  | .zero => .zero
-  | .succ t => .succ (renameAllTerm σ t)
-  | .add t₁ t₂ => .add (renameAllTerm σ t₁) (renameAllTerm σ t₂)
-  | .mul t₁ t₂ => .mul (renameAllTerm σ t₁) (renameAllTerm σ t₂)
-
-private def renameAllFormula (σ : ℕ → ℕ) : PAFormula → PAFormula
-  | .bot => .bot
-  | .eq t₁ t₂ => .eq (renameAllTerm σ t₁) (renameAllTerm σ t₂)
-  | .and φ ψ => .and (renameAllFormula σ φ) (renameAllFormula σ ψ)
-  | .or φ ψ => .or (renameAllFormula σ φ) (renameAllFormula σ ψ)
-  | .imp φ ψ => .imp (renameAllFormula σ φ) (renameAllFormula σ ψ)
-  | .all x φ => .all (σ x) (renameAllFormula σ φ)
-  | .ex x φ => .ex (σ x) (renameAllFormula σ φ)
-
-omit [PAModel M] in
-private theorem evalIn_renameAllTerm (σ : ℕ → ℕ) (u : ℕ → PAM M) (t : PATerm) :
-    PATerm.evalIn u (renameAllTerm σ t) = PATerm.evalIn (u ∘ σ) t := by
-  induction t with
-  | var _ | zero => rfl
-  | succ _ ih => exact congrArg PAStructure.succ ih
-  | add _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.add ih₁ ih₂
-  | mul _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.mul ih₁ ih₂
-
-omit [PAModel M] in
-private theorem holdsIn_renameAllFormula {σ : ℕ → ℕ} (hσ : Function.Injective σ)
-    (u : ℕ → PAM M) (φ : PAFormula) :
-    PAFormula.HoldsIn u (renameAllFormula σ φ) ↔ PAFormula.HoldsIn (u ∘ σ) φ := by
-  induction φ generalizing u with
-  | bot => exact Iff.rfl
-  | eq t₁ t₂ =>
-    simp only [renameAllFormula, PAFormula.HoldsIn, evalIn_renameAllTerm]
-  | and _ _ ih₁ ih₂ => exact and_congr (ih₁ u) (ih₂ u)
-  | or _ _ ih₁ ih₂ => exact or_congr (ih₁ u) (ih₂ u)
-  | imp _ _ ih₁ ih₂ => exact imp_congr (ih₁ u) (ih₂ u)
-  | all x φ ih =>
-    simp only [renameAllFormula, PAFormula.HoldsIn]
-    refine forall_congr' fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-  | ex x φ ih =>
-    simp only [renameAllFormula, PAFormula.HoldsIn]
-    refine exists_congr fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-
-/-- Environment mapping `0..k-1` to `args` and `≥ k` to parameter assignment `v`. -/
-def paEnv {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) (x : ℕ) : PAM M :=
-  if h : x < k then args ⟨x, h⟩ else v x
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_lt {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : x < k) :
-    paEnv v args x = args ⟨x, h⟩ :=
-  dite_eq_left_of_eq_true (eq_true h)
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_ge {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : ¬ x < k) :
-    paEnv v args x = v x :=
-  dite_eq_right_of_eq_false (eq_false h)
-
-omit [PAStructure M] [PAModel M] in
-theorem fin_snoc_lt {k : ℕ} {α : Type*} (args : Fin k → α) (a : α) {x : ℕ}
-    (hx : x < k + 1) (hlt : x < k) :
-    (Fin.snoc args a : Fin (k + 1) → α) ⟨x, hx⟩ = args ⟨x, hlt⟩ :=
-  Fin.snoc_castSucc (α := fun _ ↦ α) a args ⟨x, hlt⟩
-
-omit [PAStructure M] [PAModel M] in
-theorem fin_snoc_eq {k : ℕ} {α : Type*} (args : Fin k → α) (a : α)
-    (hx : k < k + 1 := Nat.lt_succ_self k) :
-    (Fin.snoc args a : Fin (k + 1) → α) ⟨k, hx⟩ = a :=
-  Fin.snoc_last (α := fun _ ↦ α) a args
-
-/-- `k`-ary first-order definability with parameters in `PAM M`. -/
-def PADefN (k : ℕ) (P : (Fin k → PAM M) → Prop) : Prop :=
-  ∃ (φ : PAFormula) (v : ℕ → PAM M), ∀ args : Fin k → PAM M,
-    PAFormula.HoldsIn (paEnv v args) φ ↔ P args
-
-/-- `k`-ary first-order definable function on `PAM M` (via its `(k + 1)`-ary graph). -/
-def PAFunN (k : ℕ) (f : (Fin k → PAM M) → PAM M) : Prop :=
-  PADefN (k + 1) fun args ↦ args (Fin.last k) = f (Fin.init args)
-
-/-- Unary first-order definability on `PAM M`. -/
-abbrev PADef1 (P : PAM M → Prop) : Prop :=
-  PADefN 1 fun args ↦ P (args 0)
-
-omit [PAModel M] in
-theorem paDefN_congr {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
-    (h : ∀ args, P args ↔ Q args) (hP : PADefN k P) : PADefN k Q := by
-  rcases hP with ⟨φ, v, hφ⟩
-  exact ⟨φ, v, fun args ↦ (hφ args).trans (h args)⟩
-
-omit [PAModel M] in
-theorem paFunN_congr {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (h : ∀ args, f args = g args) (hf : PAFunN k f) : PAFunN k g :=
-  paDefN_congr (fun args ↦ by rw [h (Fin.init args)]) hf
-
 theorem ind1 {P : PAM M → Prop} (hP : PADef1 P) (h0 : P 0) (hs : ∀ a : PAM M, P a → P (a + 1)) :
     ∀ a : PAM M, P a := by
   rcases hP with ⟨φ, v, hφ⟩
@@ -881,268 +741,12 @@ theorem strong_ind1 {P : PAM M → Prop} (hP : PADef1 P)
   rw [heq]
   exact hφ _
 
-omit [PAModel M] in
-
-omit [PAModel M] in
-
-omit [PAModel M] in
-theorem paDef_not {k : ℕ} {P : (Fin k → PAM M) → Prop} (hP : PADefN k P) :
-    PADefN k (fun args ↦ ¬ P args) := by
-  rcases hP with ⟨φ, v, hφ⟩
-  exact ⟨φ.not, v, fun args ↦ not_congr (hφ args)⟩
-
-omit [PAModel M] in
-private theorem paDef_merge {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
-    (hP : PADefN k P) (hQ : PADefN k Q) :
-    ∃ (φ₁ φ₂ : PAFormula) (v : ℕ → PAM M), ∀ args : Fin k → PAM M,
-      (PAFormula.HoldsIn (paEnv v args) φ₁ ↔ P args) ∧
-      (PAFormula.HoldsIn (paEnv v args) φ₂ ↔ Q args) := by
-  rcases hP with ⟨φ₁, v₁, h₁⟩
-  rcases hQ with ⟨φ₂, v₂, h₂⟩
-  let m := max k φ₁.maxVar
-  let σ : ℕ → ℕ := fun x ↦ if x < k then x else x + m
-  have hσ_inj : Function.Injective σ := by
-    intro x y hxy
-    dsimp only [σ] at hxy
-    split_ifs at hxy with hx hy hy <;> omega
-  let v : ℕ → PAM M := fun z ↦ if z < m then v₁ z else v₂ (z - m)
-  refine ⟨φ₁, renameAllFormula σ φ₂, v, fun args ↦ ⟨?_, ?_⟩⟩
-  · refine (holdsIn_congr (fun z hz ↦ ?_)).trans (h₁ args)
-    have hlt : z < m := by
-      have : z < φ₁.maxVar := by
-        by_contra hge
-        rw [hasFree_false_of_maxVar_le_pam (Nat.le_of_not_lt hge)] at hz
-        cases hz
-      exact lt_of_lt_of_le this (Nat.le_max_right _ _)
-    by_cases hzk : z < k
-    · rw [paEnv_lt _ _ hzk, paEnv_lt _ _ hzk]
-    · rw [paEnv_ge _ _ hzk, paEnv_ge _ _ hzk]
-      simp [v, hlt]
-  · rw [holdsIn_renameAllFormula hσ_inj]
-    refine (holdsIn_congr (fun z _ ↦ ?_)).trans (h₂ args)
-    by_cases hzk : z < k
-    · change paEnv v args (if z < k then z else z + m) = paEnv v₂ args z
-      simp only [hzk, ↓reduceIte]
-      rw [paEnv_lt _ _ hzk, paEnv_lt _ _ hzk]
-    · change paEnv v args (if z < k then z else z + m) = paEnv v₂ args z
-      have hge : ¬ (z + m < k) := by omega
-      have hge_m : ¬ (z + m < m) := by omega
-      simp only [hzk, ↓reduceIte]
-      rw [paEnv_ge _ _ hge, paEnv_ge _ _ hzk]
-      simp [v, hge_m]
-
-omit [PAModel M] in
-theorem paDef_and {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
-    (hP : PADefN k P) (hQ : PADefN k Q) : PADefN k (fun args ↦ P args ∧ Q args) := by
-  obtain ⟨φ₁, φ₂, v, h⟩ := paDef_merge hP hQ
-  exact ⟨.and φ₁ φ₂, v, fun args ↦ and_congr (h args).1 (h args).2⟩
-
-omit [PAModel M] in
-theorem paDef_or {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
-    (hP : PADefN k P) (hQ : PADefN k Q) : PADefN k (fun args ↦ P args ∨ Q args) := by
-  obtain ⟨φ₁, φ₂, v, h⟩ := paDef_merge hP hQ
-  exact ⟨.or φ₁ φ₂, v, fun args ↦ or_congr (h args).1 (h args).2⟩
-
-omit [PAModel M] in
-theorem paDef_imp {k : ℕ} {P Q : (Fin k → PAM M) → Prop}
-    (hP : PADefN k P) (hQ : PADefN k Q) : PADefN k (fun args ↦ P args → Q args) := by
-  obtain ⟨φ₁, φ₂, v, h⟩ := paDef_merge hP hQ
-  exact ⟨.imp φ₁ φ₂, v, fun args ↦ imp_congr (h args).1 (h args).2⟩
-
-omit [PAModel M] in
-
-omit [PAStructure M] [PAModel M] in
-private theorem update_paEnv_eq_snoc {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) (a : PAM M) :
-    Function.update (paEnv v args) k a = paEnv v (Fin.snoc args a) := by
-  funext x
-  by_cases hxk : x = k
-  · subst hxk
-    rw [Function.update_self, paEnv_lt _ _ (Nat.lt_succ_self x), fin_snoc_eq]
-  · rw [Function.update_of_ne hxk]
-    by_cases hlt : x < k
-    · have hlt' : x < k + 1 := Nat.lt_succ_of_lt hlt
-      rw [paEnv_lt _ _ hlt, paEnv_lt _ _ hlt', fin_snoc_lt _ _ hlt' hlt]
-    · have hlt' : ¬ (x < k + 1) := by omega
-      rw [paEnv_ge _ _ hlt, paEnv_ge _ _ hlt']
-
-omit [PAModel M] in
-theorem paDef_ex {k : ℕ} {P : (Fin (k + 1) → PAM M) → Prop} (hP : PADefN (k + 1) P) :
-    PADefN k (fun args ↦ ∃ a : PAM M, P (Fin.snoc args a)) := by
-  rcases hP with ⟨φ, v, hφ⟩
-  refine ⟨.ex k φ, v, fun args ↦ ?_⟩
-  simp only [PAFormula.HoldsIn]
-  exact exists_congr fun a ↦ by rw [update_paEnv_eq_snoc]; exact hφ (Fin.snoc args a)
-
-omit [PAModel M] in
-theorem paDef_all {k : ℕ} {P : (Fin (k + 1) → PAM M) → Prop} (hP : PADefN (k + 1) P) :
-    PADefN k (fun args ↦ ∀ a : PAM M, P (Fin.snoc args a)) := by
-  rcases hP with ⟨φ, v, hφ⟩
-  refine ⟨.all k φ, v, fun args ↦ ?_⟩
-  simp only [PAFormula.HoldsIn]
-  exact forall_congr' fun a ↦ by rw [update_paEnv_eq_snoc]; exact hφ (Fin.snoc args a)
-
-omit [PAModel M] in
-theorem paDef_weaken {k : ℕ} {P : (Fin k → PAM M) → Prop} (hP : PADefN k P) :
-    PADefN (k + 1) (fun args ↦ P (Fin.init args)) := by
-  rcases hP with ⟨φ, v, hφ⟩
-  let σ : ℕ → ℕ := fun x ↦ if x < k then x else x + 1
-  have hσ_inj : Function.Injective σ := by
-    intro x y hxy
-    dsimp only [σ] at hxy
-    split_ifs at hxy with hx hy hy <;> omega
-  let v' : ℕ → PAM M := fun z ↦ v (z - 1)
-  refine ⟨renameAllFormula σ φ, v', fun args ↦ ?_⟩
-  rw [holdsIn_renameAllFormula hσ_inj]
-  refine (holdsIn_congr (fun z _ ↦ ?_)).trans (hφ (Fin.init args))
-  by_cases hzk : z < k
-  · have hzk1 : z < k + 1 := Nat.lt_succ_of_lt hzk
-    change paEnv v' args (if z < k then z else z + 1) = paEnv v (Fin.init args) z
-    simp only [hzk, ↓reduceIte]
-    rw [paEnv_lt _ _ hzk1, paEnv_lt _ _ hzk]
-    rfl
-  · have hge : ¬ (z + 1 < k + 1) := by omega
-    change paEnv v' args (if z < k then z else z + 1) = paEnv v (Fin.init args) z
-    simp only [hzk, ↓reduceIte]
-    rw [paEnv_ge _ _ hge, paEnv_ge _ _ hzk]
-    rfl
-
-omit [PAModel M] in
-private theorem paDef_subst_last {k : ℕ} {f : (Fin k → PAM M) → PAM M}
-    {R : (Fin (k + 1) → PAM M) → Prop} (hf : PAFunN k f) (hR : PADefN (k + 1) R) :
-    PADefN k (fun args ↦ R (Fin.snoc args (f args))) := by
-  refine paDefN_congr (fun args ↦ ?_) (paDef_ex (paDef_and hf hR))
-  constructor
-  · rintro ⟨a, ha, hr⟩
-    rw [Fin.snoc_last, Fin.init_snoc] at ha
-    rwa [← ha]
-  · intro hr
-    exact ⟨f args, by rw [Fin.snoc_last, Fin.init_snoc], hr⟩
-
-omit [PAModel M] in
-theorem paFun_weaken {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFunN k f) :
-    PAFunN (k + 1) (fun args ↦ f (Fin.init args)) := by
-  rcases hf with ⟨φ, v, hφ⟩
-  let σ : ℕ → ℕ := fun x ↦ if x < k then x else x + 1
-  have hσ_inj : Function.Injective σ := by
-    intro x y hxy
-    dsimp only [σ] at hxy
-    split_ifs at hxy with hx hy hy <;> omega
-  let v' : ℕ → PAM M := fun z ↦ v (z - 1)
-  refine ⟨renameAllFormula σ φ, v', fun args ↦ ?_⟩
-  rw [holdsIn_renameAllFormula hσ_inj]
-  let args₀ : Fin (k + 1) → PAM M :=
-    Fin.snoc (Fin.init (Fin.init args)) (args (Fin.last (k + 1)))
-  have htran : PAFormula.HoldsIn (paEnv v' args ∘ σ) φ ↔ PAFormula.HoldsIn (paEnv v args₀) φ := by
-    refine holdsIn_congr fun z _ ↦ ?_
-    by_cases hzk : z < k
-    · have hzk1 : z < k + 1 := Nat.lt_succ_of_lt hzk
-      have hzk2 : z < k + 2 := Nat.lt_succ_of_lt hzk1
-      change paEnv v' args (if z < k then z else z + 1) = paEnv v args₀ z
-      simp only [hzk, ↓reduceIte]
-      rw [paEnv_lt _ _ hzk2, paEnv_lt _ _ hzk1]
-      dsimp only [args₀]
-      rw [fin_snoc_lt _ _ hzk1 hzk]
-      rfl
-    · by_cases heq : z = k
-      · subst heq
-        change paEnv v' args (if z < z then z else z + 1) = paEnv v args₀ z
-        simp only [Nat.lt_irrefl, ↓reduceIte]
-        rw [paEnv_lt _ _ (Nat.lt_succ_self (z + 1)), paEnv_lt _ _ (Nat.lt_succ_self z)]
-        dsimp only [args₀]
-        rw [fin_snoc_eq]
-        rfl
-      · have hge2 : ¬ (z + 1 < k + 2) := by omega
-        have hge1 : ¬ (z < k + 1) := by omega
-        change paEnv v' args (if z < k then z else z + 1) = paEnv v args₀ z
-        simp only [hzk, ↓reduceIte]
-        rw [paEnv_ge _ _ hge2, paEnv_ge _ _ hge1]
-        rfl
-  rw [htran, hφ args₀]
-  dsimp only [args₀]
-  rw [Fin.snoc_last, Fin.init_snoc]
-
-omit [PAModel M] in
-theorem paFun_proj {k : ℕ} (i : Fin k) : PAFunN k (fun args : Fin k → PAM M ↦ args i) := by
-  refine ⟨.eq (.var k) (.var i.val), fun _ ↦ 0, fun args ↦ ?_⟩
-  simp only [PAFormula.HoldsIn, evalIn_var]
-  rw [paEnv_lt _ _ (Nat.lt_succ_self k), paEnv_lt _ _ (Nat.lt_succ_of_lt i.isLt)]
-  rfl
-
-omit [PAModel M] in
-theorem paFun_const {k : ℕ} (c : PAM M) : PAFunN k (fun _ : Fin k → PAM M ↦ c) := by
-  refine ⟨.eq (.var k) (.var (k + 1)), fun _ ↦ c, fun args ↦ ?_⟩
-  simp only [PAFormula.HoldsIn, evalIn_var]
-  rw [paEnv_lt _ _ (Nat.lt_succ_self k), paEnv_ge _ _ (Nat.lt_irrefl (k + 1))]
-  rfl
-
-omit [PAModel M] in
-theorem paDef_eq {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PADefN k (fun args ↦ f args = g args) := by
-  refine paDefN_congr (fun args ↦ ?_) (paDef_ex (paDef_and hf hg))
-  exact ⟨fun ⟨a, ha, hb⟩ ↦ by
-    rw [Fin.snoc_last, Fin.init_snoc] at ha hb
-    exact ha.symm.trans hb,
-    fun h ↦ ⟨f args, by rw [Fin.snoc_last, Fin.init_snoc],
-      by rw [Fin.snoc_last, Fin.init_snoc, h]⟩⟩
-
-omit [PAModel M] in
-theorem paDef_le {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PADefN k (fun args ↦ f args ≤ g args) := by
-  have hbase : PADefN (k + 2) (fun args : Fin (k + 2) → PAM M ↦
-      args ⟨k, by omega⟩ ≤ args (Fin.last (k + 1))) := by
-    refine ⟨paLe (.var k) (.var (k + 1)), fun _ ↦ 0, fun args ↦ ?_⟩
-    rw [paLe_holdsIn_iff, evalIn_var, evalIn_var,
-      paEnv_lt _ _ (by omega : k < k + 2), paEnv_lt _ _ (Nat.lt_succ_self (k + 1))]
-    rfl
-  have h1 := paDef_subst_last (paFun_weaken hg) hbase
-  have h2 := paDef_subst_last hf h1
-  refine paDefN_congr (fun args ↦ ?_) h2
-  rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k), fin_snoc_eq]
 
 theorem paDef_lt {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) : PADefN k (fun args ↦ f args < g args) :=
   paDefN_congr (fun _ ↦ lt_iff_le_and_ne.symm)
     (paDef_and (paDef_le hf hg) (paDef_not (paDef_eq hf hg)))
 
-omit [PAModel M] in
-theorem paFun_add {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ f args + g args) := by
-  have hbase : PADefN (k + 3) (fun args : Fin (k + 3) → PAM M ↦
-      args ⟨k, by omega⟩ = args ⟨k + 1, by omega⟩ + args (Fin.last (k + 2))) := by
-    refine ⟨.eq (.var k) (.add (.var (k + 1)) (.var (k + 2))), fun _ ↦ 0, fun args ↦ ?_⟩
-    simp only [PAFormula.HoldsIn, evalIn_add, evalIn_var]
-    rw [paEnv_lt _ _ (by omega : k < k + 3), paEnv_lt _ _ (by omega : k + 1 < k + 3),
-      paEnv_lt _ _ (Nat.lt_succ_self (k + 2))]
-    rfl
-  have h1 := paDef_subst_last (paFun_weaken (paFun_weaken hg)) hbase
-  have h2 := paDef_subst_last (paFun_weaken hf) h1
-  refine paDefN_congr (fun args ↦ ?_) h2
-  simp only [Fin.snoc_last, Fin.init_snoc]
-  rw [fin_snoc_lt _ _ (by omega) (by omega),
-    fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k),
-    fin_snoc_lt _ _ (by omega) (by omega),
-    fin_snoc_eq]
-  rfl
-
-omit [PAModel M] in
-theorem paFun_mul {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ f args * g args) := by
-  have hbase : PADefN (k + 3) (fun args : Fin (k + 3) → PAM M ↦
-      args ⟨k, by omega⟩ = args ⟨k + 1, by omega⟩ * args (Fin.last (k + 2))) := by
-    refine ⟨.eq (.var k) (.mul (.var (k + 1)) (.var (k + 2))), fun _ ↦ 0, fun args ↦ ?_⟩
-    simp only [PAFormula.HoldsIn, evalIn_mul, evalIn_var]
-    rw [paEnv_lt _ _ (by omega : k < k + 3), paEnv_lt _ _ (by omega : k + 1 < k + 3),
-      paEnv_lt _ _ (Nat.lt_succ_self (k + 2))]
-    rfl
-  have h1 := paDef_subst_last (paFun_weaken (paFun_weaken hg)) hbase
-  have h2 := paDef_subst_last (paFun_weaken hf) h1
-  refine paDefN_congr (fun args ↦ ?_) h2
-  simp only [Fin.snoc_last, Fin.init_snoc]
-  rw [fin_snoc_lt _ _ (by omega) (by omega),
-    fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k),
-    fin_snoc_lt _ _ (by omega) (by omega),
-    fin_snoc_eq]
-  rfl
 
 theorem paFun_sub {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ f args - g args) := by
@@ -1250,10 +854,6 @@ theorem paFun_mUnpair_snd {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFu
     rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k)]
     change mPair (mUnpair (f (Fin.init a))).1 (a (Fin.last k)) = f (Fin.init a)
     rw [hy, mPair_mUnpair]
-
-omit [PAModel M] in
-
-omit [PAModel M] in
 
 /-! ## Section 5: Gödel's $\beta$-Function, `mBeta_snoc`, and `mBeta_concat` -/
 

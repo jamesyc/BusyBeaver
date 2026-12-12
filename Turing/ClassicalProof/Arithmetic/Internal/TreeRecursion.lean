@@ -17,126 +17,7 @@ open Turing.ClassicalProof.Arithmetic.PAM
 
 section TreeRec
 
-variable {M : Type} [PAStructure M] [PAModel M]
-
--- Private `PAFormula` variable-renaming helpers mirroring
--- the arithmetic model interface.
-private def renameAllTerm' (σ : ℕ → ℕ) : PATerm → PATerm
-  | .var x => .var (σ x)
-  | .zero => .zero
-  | .succ t => .succ (renameAllTerm' σ t)
-  | .add t₁ t₂ => .add (renameAllTerm' σ t₁) (renameAllTerm' σ t₂)
-  | .mul t₁ t₂ => .mul (renameAllTerm' σ t₁) (renameAllTerm' σ t₂)
-
-private def renameAllFormula' (σ : ℕ → ℕ) : PAFormula → PAFormula
-  | .bot => .bot
-  | .eq t₁ t₂ => .eq (renameAllTerm' σ t₁) (renameAllTerm' σ t₂)
-  | .and φ ψ => .and (renameAllFormula' σ φ) (renameAllFormula' σ ψ)
-  | .or φ ψ => .or (renameAllFormula' σ φ) (renameAllFormula' σ ψ)
-  | .imp φ ψ => .imp (renameAllFormula' σ φ) (renameAllFormula' σ ψ)
-  | .all x φ => .all (σ x) (renameAllFormula' σ φ)
-  | .ex x φ => .ex (σ x) (renameAllFormula' σ φ)
-
-omit [PAModel M] in
-private theorem evalIn_renameAllTerm' (σ : ℕ → ℕ) (u : ℕ → PAM M) (t : PATerm) :
-    PATerm.evalIn u (renameAllTerm' σ t) = PATerm.evalIn (u ∘ σ) t := by
-  induction t with
-  | var _ | zero => rfl
-  | succ _ ih => exact congrArg PAStructure.succ ih
-  | add _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.add ih₁ ih₂
-  | mul _ _ ih₁ ih₂ => exact congrArg₂ PAStructure.mul ih₁ ih₂
-
-omit [PAModel M] in
-private theorem holdsIn_renameAllFormula' {σ : ℕ → ℕ} (hσ : Function.Injective σ)
-    (u : ℕ → PAM M) (φ : PAFormula) :
-    PAFormula.HoldsIn u (renameAllFormula' σ φ) ↔ PAFormula.HoldsIn (u ∘ σ) φ := by
-  induction φ generalizing u with
-  | bot => exact Iff.rfl
-  | eq _ _ => simp only [renameAllFormula', PAFormula.HoldsIn, evalIn_renameAllTerm']
-  | and _ _ ih₁ ih₂ => exact and_congr (ih₁ u) (ih₂ u)
-  | or _ _ ih₁ ih₂ => exact or_congr (ih₁ u) (ih₂ u)
-  | imp _ _ ih₁ ih₂ => exact imp_congr (ih₁ u) (ih₂ u)
-  | all x φ ih =>
-    simp only [renameAllFormula', PAFormula.HoldsIn]
-    refine forall_congr' fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-  | ex x φ ih =>
-    simp only [renameAllFormula', PAFormula.HoldsIn]
-    refine exists_congr fun a ↦ (ih (Function.update u (σ x) a)).trans ?_
-    have heq : Function.update u (σ x) a ∘ σ = Function.update (u ∘ σ) x a := by
-      funext z
-      by_cases hzx : z = x
-      · subst hzx; simp
-      · simp [hzx, hσ.ne hzx]
-    rw [heq]
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_lt' {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : x < k) :
-    paEnv v args x = args ⟨x, h⟩ :=
-  dite_eq_left h
-
-omit [PAStructure M] [PAModel M] in
-private theorem paEnv_ge' {k : ℕ} (v : ℕ → PAM M) (args : Fin k → PAM M) {x : ℕ} (h : ¬ x < k) :
-    paEnv v args x = v x :=
-  dite_eq_right h
-
-omit [PAModel M] in
-private theorem paDef_reindex3 {m : ℕ} {P : (Fin 3 → PAM M) → Prop} (hP : PADefN 3 P)
-    {i0 i1 i2 : Fin m} (h01 : i0.val ≠ i1.val) (h02 : i0.val ≠ i2.val) (h12 : i1.val ≠ i2.val) :
-    PADefN m (fun xs : Fin m → PAM M ↦
-      P (fun j ↦ match j with | ⟨0, _⟩ => xs i0 | ⟨1, _⟩ => xs i1 | ⟨2, _⟩ => xs i2)) := by
-  rcases hP with ⟨φ, v, hφ⟩
-  let σ : ℕ → ℕ := fun x ↦ match x with
-    | 0 => i0.val
-    | 1 => i1.val
-    | 2 => i2.val
-    | k + 3 => k + m
-  have hσ_inj : Function.Injective σ := by
-    intro x y hxy
-    match x, y with
-    | 0, 0 | 1, 1 | 2, 2 => rfl
-    | 0, 1 => exact absurd hxy h01
-    | 0, 2 => exact absurd hxy h02
-    | 1, 0 => exact absurd hxy h01.symm
-    | 1, 2 => exact absurd hxy h12
-    | 2, 0 => exact absurd hxy h02.symm
-    | 2, 1 => exact absurd hxy h12.symm
-    | 0, k + 3 => simp [σ] at hxy; omega
-    | 1, k + 3 => simp [σ] at hxy; omega
-    | 2, k + 3 => simp [σ] at hxy; omega
-    | k + 3, 0 => simp [σ] at hxy; omega
-    | k + 3, 1 => simp [σ] at hxy; omega
-    | k + 3, 2 => simp [σ] at hxy; omega
-    | k + 3, l + 3 => simp [σ] at hxy; omega
-  let v' : ℕ → PAM M := fun z ↦ v (z - m + 3)
-  refine ⟨renameAllFormula' σ φ, v', fun xs ↦ ?_⟩
-  rw [holdsIn_renameAllFormula' hσ_inj]
-  let args3 : Fin 3 → PAM M :=
-    fun j ↦ match j with | ⟨0, _⟩ => xs i0 | ⟨1, _⟩ => xs i1 | ⟨2, _⟩ => xs i2
-  have hcon : PAFormula.HoldsIn (paEnv v' xs ∘ σ) φ ↔ PAFormula.HoldsIn (paEnv v args3) φ := by
-    refine holdsIn_congr fun z _ ↦ ?_
-    match z with
-    | 0 =>
-      simp only [Function.comp_apply, σ]
-      rw [paEnv_lt' _ _ i0.isLt, paEnv_lt' _ _ (by decide : 0 < 3)]
-    | 1 =>
-      simp only [Function.comp_apply, σ]
-      rw [paEnv_lt' _ _ i1.isLt, paEnv_lt' _ _ (by decide : 1 < 3)]
-    | 2 =>
-      simp only [Function.comp_apply, σ]
-      rw [paEnv_lt' _ _ i2.isLt, paEnv_lt' _ _ (by decide : 2 < 3)]
-    | k + 3 =>
-      simp only [Function.comp_apply, σ]
-      have hge_m : ¬ (k + m < m) := by omega
-      have hge_3 : ¬ (k + 3 < 3) := by omega
-      rw [paEnv_ge' _ _ hge_m, paEnv_ge' _ _ hge_3]
-      simp [v']
-  exact hcon.trans (hφ args3)
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-- Decode the node code `c` from an entry `mPair c (mPair arg res)`. -/
 noncomputable def entryC (e : PAM M) : PAM M := (mUnpair e).1
@@ -205,9 +86,7 @@ theorem paDef_isTreeTrace
       let e := mBeta (xs 0) (xs 1) (xs 2)
       Step (TreeLookup (xs 0) (xs 1) (xs 2) (entryC e)) (entryC e) (entryArg e) (entryRes e))) :
     PADefN 3 (fun xs : Fin 3 → PAM M ↦ IsTreeTrace Step (xs 0) (xs 1) (xs 2)) := by
-  have hre := paDef_reindex3 hStepDef
-    (i0 := (1 : Fin 4)) (i1 := (2 : Fin 4)) (i2 := Fin.last 3)
-    (by decide) (by decide) (by decide)
+  have hre := paDef_reindex hStepDef ![(1 : Fin 4), 2, Fin.last 3]
   have hre' : PADefN 4 (fun ys : Fin 4 → PAM M ↦
       let e := mBeta (ys 1) (ys 2) (ys (Fin.last 3))
       Step (TreeLookup (ys 1) (ys 2) (ys (Fin.last 3)) (entryC e))
@@ -216,7 +95,7 @@ theorem paDef_isTreeTrace
   exact paDef_all (paDef_imp (paDef_lt (paFun_proj (Fin.last 3)) (paFun_proj 0)) hre')
 
 /-- Package defining a bounded tree-recursive function in `PAM M`. -/
-structure TreeRecSpec (M : Type) [PAStructure M] [PAModel M] where
+structure TreeRecSpec (M : Type*) [PAStructure M] [PAModel M] where
   /-- One-step relation given a child-lookup predicate `L c' arg' res'`. -/
   Step : (PAM M → PAM M → PAM M → Prop) → PAM M → PAM M → PAM M → Prop
   /-- Monotonicity of `Step` in lookups strictly below `c`. -/
@@ -339,9 +218,7 @@ theorem treeTrace_extend2 {Step : (PAM M → PAM M → PAM M → Prop) → PAM M
 
 private theorem paDef6_traceAt3 (S : TreeRecSpec M) :
     PADefN 6 (fun xs : Fin 6 → PAM M ↦ IsTreeTrace S.Step (xs 3 + 1) (xs 4) (xs 5)) := by
-  have h7 := paDef_reindex3 (paDef_isTreeTrace S.def3)
-    (i0 := Fin.last 6) (i1 := (4 : Fin 7)) (i2 := (5 : Fin 7))
-    (by decide) (by decide) (by decide)
+  have h7 := paDef_reindex (paDef_isTreeTrace S.def3) ![Fin.last 6, (4 : Fin 7), 5]
   have h6 := paDef_ex (paDef_and
     (paDef_eq (paFun_proj (Fin.last 6)) (paFun_add (paFun_proj 3) (paFun_const 1))) h7)
   refine paDefN_congr (fun xs ↦ ?_) h6
@@ -353,7 +230,8 @@ private theorem paDef6_traceAt3 (S : TreeRecSpec M) :
     have h5 : (Fin.snoc xs n1 : Fin 7 → PAM M) 5 = xs 5 := by
       rw [show (5 : Fin 7) = (5 : Fin 6).castSucc from rfl, Fin.snoc_castSucc]
     have h6' : (Fin.snoc xs n1 : Fin 7 → PAM M) (Fin.last 6) = n1 := Fin.snoc_last _ _
-    dsimp only at ht
+    change IsTreeTrace S.Step ((Fin.snoc xs n1 : Fin 7 → PAM M) (Fin.last 6))
+      ((Fin.snoc xs n1 : Fin 7 → PAM M) 4) ((Fin.snoc xs n1 : Fin 7 → PAM M) 5) at ht
     rw [h4, h5, h6', hn1] at ht
     exact ht
   · intro ht
@@ -365,7 +243,8 @@ private theorem paDef6_traceAt3 (S : TreeRecSpec M) :
         rw [show (5 : Fin 7) = (5 : Fin 6).castSucc from rfl, Fin.snoc_castSucc]
       have h6' : (Fin.snoc xs (xs 3 + 1) : Fin 7 → PAM M) (Fin.last 6) = xs 3 + 1 :=
         Fin.snoc_last _ _
-      dsimp only
+      change IsTreeTrace S.Step ((Fin.snoc xs (xs 3 + 1) : Fin 7 → PAM M) (Fin.last 6))
+        ((Fin.snoc xs (xs 3 + 1) : Fin 7 → PAM M) 4) ((Fin.snoc xs (xs 3 + 1) : Fin 7 → PAM M) 5)
       rw [h4, h5, h6']
       exact ht
 
@@ -437,12 +316,8 @@ theorem TreeRecSpec.unique (S : TreeRecSpec M) :
       IsTreeTrace S.Step n₁ a₁ d₁ → i₁ < n₁ → mBeta a₁ d₁ i₁ = mPair c₀ (mPair arg res₁) →
       IsTreeTrace S.Step n₂ a₂ d₂ → i₂ < n₂ → mBeta a₂ d₂ i₂ = mPair c₀ (mPair arg res₂) →
       res₁ = res₂) := by
-    have htr1 := paDef_reindex3 (paDef_isTreeTrace S.def3)
-      (i0 := (4 : Fin 12)) (i1 := (5 : Fin 12)) (i2 := (6 : Fin 12))
-      (by decide) (by decide) (by decide)
-    have htr2 := paDef_reindex3 (paDef_isTreeTrace S.def3)
-      (i0 := (8 : Fin 12)) (i1 := (9 : Fin 12)) (i2 := (10 : Fin 12))
-      (by decide) (by decide) (by decide)
+    have htr1 := paDef_reindex (paDef_isTreeTrace S.def3) ![(4 : Fin 12), 5, 6]
+    have htr2 := paDef_reindex (paDef_isTreeTrace S.def3) ![(8 : Fin 12), 9, 10]
     have hbody12 : PADefN 12 (fun xs : Fin 12 → PAM M ↦
         IsTreeTrace S.Step (xs 4) (xs 5) (xs 6) →
         xs 7 < xs 4 →
@@ -594,58 +469,12 @@ theorem TreeRecSpec.paFun (S : TreeRecSpec M) :
   have hiff := (S.eval_eq_iff (xs 0) (xs 1) (xs 2)).symm.trans eq_comm
   simpa [Fin.init] using hiff
 
-omit [PAModel M] in
-/-- Compose a binary `PAFunN 2` operation with two `k`-ary `PAFunN k` functions. -/
-theorem paFun_comp2 {k : ℕ} {g : PAM M → PAM M → PAM M}
-    (hg : PAFunN 2 (fun ys : Fin 2 → PAM M ↦ g (ys 0) (ys 1)))
-    {f₁ f₂ : (Fin k → PAM M) → PAM M}
-    (hf₁ : PAFunN k f₁) (hf₂ : PAFunN k f₂) :
-    PAFunN k (fun xs ↦ g (f₁ xs) (f₂ xs)) := by
-  have hg3 : PADefN 3 (fun ys : Fin 3 → PAM M ↦ ys 2 = g (ys 0) (ys 1)) :=
-    paDefN_congr (fun ys ↦ by
-      change (ys (Fin.last 2) = g ((Fin.init ys) 0) ((Fin.init ys) 1)) ↔ _
-      rfl) hg
-  let i0 : Fin (k + 3) := Fin.last (k + 2)
-  let i1 : Fin (k + 3) := (Fin.last (k + 1)).castSucc
-  let i2 : Fin (k + 3) := (Fin.last k).castSucc.castSucc
-  have h01 : i0.val ≠ i1.val := by simp [i0, i1]
-  have h02 : i0.val ≠ i2.val := by simp [i0, i2]
-  have h12 : i1.val ≠ i2.val := by simp [i1, i2]
-  have hre : PADefN (k + 3) (fun zs : Fin (k + 3) → PAM M ↦ zs i2 = g (zs i0) (zs i1)) :=
-    paDefN_congr (fun zs ↦ by rfl) (paDef_reindex3 hg3 h01 h02 h12)
-  have hstep1 : PADefN (k + 2) (fun us : Fin (k + 2) → PAM M ↦
-      us (Fin.last k).castSucc = g (f₁ (Fin.init (Fin.init us))) (us (Fin.last (k + 1)))) := by
-    refine paDefN_congr (fun us ↦ ?_)
-      (paDef_ex (paDef_and (paFun_weaken (paFun_weaken hf₁)) hre))
-    constructor
-    · rintro ⟨a₁, ha₁, hga⟩
-      rw [Fin.snoc_last, Fin.init_snoc] at ha₁
-      have hga' : us (Fin.last k).castSucc = g a₁ (us (Fin.last (k + 1))) := by
-        simpa [i0, i1, i2, Fin.snoc_castSucc, Fin.snoc_last] using hga
-      rw [ha₁] at hga'
-      exact hga'
-    · intro hga
-      refine ⟨f₁ (Fin.init (Fin.init us)), ?_, ?_⟩
-      · rw [Fin.snoc_last, Fin.init_snoc]
-      · simpa [i0, i1, i2, Fin.snoc_castSucc, Fin.snoc_last] using hga
-  refine paDefN_congr (fun xs ↦ ?_)
-    (paDef_ex (paDef_and (paFun_weaken hf₂) hstep1))
-  constructor
-  · rintro ⟨a₂, ha₂, hga⟩
-    rw [Fin.snoc_last, Fin.init_snoc] at ha₂
-    simp only [Fin.init_snoc, Fin.snoc_last, Fin.snoc_castSucc] at hga
-    rw [ha₂] at hga
-    exact hga
-  · intro hga
-    refine ⟨f₂ (Fin.init xs), ?_, ?_⟩
-    · rw [Fin.snoc_last, Fin.init_snoc]
-    · simpa [Fin.init_snoc, Fin.snoc_last, Fin.snoc_castSucc] using hga
-
 /-- Convenience `PAFunN k` wrapper for evaluating any `TreeRecSpec` on `k`-ary terms. -/
 theorem TreeRecSpec.paFun_app (S : TreeRecSpec M) {k : ℕ}
     {fc farg : (Fin k → PAM M) → PAM M} (hc : PAFunN k fc) (harg : PAFunN k farg) :
     PAFunN k (fun xs ↦ S.eval (fc xs) (farg xs)) :=
-  paFun_comp2 S.paFun hc harg
+  PAM.paFun_app (gs := ![fc, farg]) S.paFun
+    (Fin.cases hc (Fin.cases harg (fun i => i.elim0)))
 
 end TreeRec
 

@@ -7,12 +7,14 @@ public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Graphs.DefinableGraphs
 public import Turing.SetTheory.Choice.OrdinalHistories
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 public import Init.Core
 public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 namespace Turing.SetTheory.OrdinalChoice
@@ -20,7 +22,8 @@ namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure (historySpace mem_historySpace)
+
+open Turing.SetTheory.Graphs (historySpace mem_historySpace)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -52,13 +55,13 @@ theorem HistoryChoiceOn.of_surjection {height X Y p : V}
   let histories := historySpace height X
   let rule (f a : V) := ∃ y : V, (⟨a, y⟩ₖ : V) ∈ p ∧ At E r (SetTheory.compose f p) y
   have defined : ℒₛₑₜ-relation[V] rule := by
-    have compose := Turing.SetTheory.Graphs.DefinableClosure.compose_definable (V := V)
+    have compose := (Turing.SetTheory.Graphs.compose_defines (V := V)).to_definable
     have edges := At_definable (V := V)
     unfold rule
     definability
-  let lifted := Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph histories X rule defined
+  let lifted := Turing.SetTheory.Graphs.boundedRelationGraph histories X rule defined
   have reads (f a : V) : At E lifted f a ↔ f ∈ histories ∧ a ∈ X ∧ rule f a :=
-    (at_iff_mem_kpair _ _ _).trans Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph_reads
+    (at_iff_mem_kpair _ _ _).trans Turing.SetTheory.Graphs.boundedRelationGraph_reads
   have extension (α : V) (before : α ∈ height) (f : V) (fn : f ∈ X ^ α) :
       ∃ a ∈ X, At E lifted f a := by
     obtain ⟨y, hy, edge⟩ := total α before (SetTheory.compose f p) (compose_function fn map)

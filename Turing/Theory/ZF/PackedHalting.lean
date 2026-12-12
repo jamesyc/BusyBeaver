@@ -24,7 +24,7 @@ theorem packedHalting_sigma1 (machine : StandardMachine) :
       (∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)
         (s env : Nat → V), (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
           (eval E (UncheckedSetFormula.packedBlankHalting machine) s ↔ p.internalEval E env)) ∧
-      ∀ env : Nat → Nat, p.natEval env ↔ HaltsFrom machine blank := by
+      ∀ env : Nat → Nat, p.value env ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
   obtain ⟨p,scope,rep,meaning⟩ := (packedHalting_reads_clock machine).sigma_representation
     (haltsDef machine).sigma_prop
   exact ⟨p,scope,rep,fun env => (meaning env).trans (eval_blankHalting_iff_halts machine)⟩

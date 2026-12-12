@@ -49,7 +49,7 @@ namespace Blocks
 
 open Turing.RegisterMachine (ProgramTree)
 
-variable {A : Type} [DecidableEq A] (ops : AxOps A)
+variable {A : Type u} [DecidableEq A] (ops : AxOps A)
 
 /-- Replay the first block using only the implication-to-quantifier tag change. -/
 theorem run1 (quantified : A → A → A)

@@ -4,14 +4,22 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.WitnessGround
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration RankGround RankForcing Turing.SetTheory.OrdinalChoice
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
@@ -30,10 +38,10 @@ private def rankPointsEquiv {P : V → Prop} [TransitiveClass P] [Nonempty (Subt
 private theorem levels_injective (a b : Ordinal V) (eq : cumulativeLevel a.val = cumulativeLevel b.val) : a = b := by
   rcases lt_trichotomy a b with low | same | high
   · exact (mem_irrefl _ ((congrArg (fun T : V => T ∈ cumulativeLevel b.val) eq).mp
-      (RankStatement.level_in_level b low))).elim
+      (Turing.SetTheory.Rank.level_in_level b low))).elim
   · exact same
   · exact (mem_irrefl _ ((congrArg (fun T : V => T ∈ cumulativeLevel a.val) eq.symm).mp
-      (RankStatement.level_in_level a high))).elim
+      (Turing.SetTheory.Rank.level_in_level a high))).elim
 
 private theorem history_choice_on_rank_of_equiv {B S : Type}
     [SetStructure B] [Nonempty B] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -50,7 +58,7 @@ private theorem history_choice_on_rank_of_equiv {B S : Type}
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := inferInstanceAs ((Points γB)↓[ℒₛₑₜ] ⊧* 𝗭𝗙)
   intro α δ ha hd
   let a : Points γB := ⟨α.val,Turing.SetTheory.Rank.ordinal_subset_level γB _ ha⟩
-  let ia := ((class_ordinal_iff (P := P) a).mpr α.ordinal).toOrdinal
+  let ia := ((TransitiveClass.ordinal_iff (P := P) a).mpr α.ordinal).toOrdinal
   let x := E.symm a
   have xOrd : IsOrdinal x := by
     have eq : E ∘ ![x] = ![a] := by funext i; exact Fin.cases (E.apply_symm_apply a) (fun j => j.elim0) i
@@ -60,7 +68,7 @@ private theorem history_choice_on_rank_of_equiv {B S : Type}
   have old : HistoryChoice x := Classical.byContradiction (fun no => fail ⟨xOrd.toOrdinal,no⟩)
   have choice : HistoryChoice a := E.apply_symm_apply a ▸ (history_choice_equiv E edges x).mp old
   exact rank_history_choice_on γB closedB ia
-    ⟨_,RankGround.power_small γB closedB ⟨_,RankStatement.level_in_level γB hd⟩⟩ choice
+    ⟨_,RankGround.power_small γB closedB ⟨_,Turing.SetTheory.Rank.level_in_level γB hd⟩⟩ choice
 
 
 private theorem history_choice_on_rank_of_level_values {P Q : V → Prop}
@@ -87,8 +95,8 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
     letI := class_zf X
     letI := class_zf (extensionBase X k)
     let A := ConstructiblePoint X
-    let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+    let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
     ∃ ne : Nonempty (Points h), letI := ne
     ∃ zf : (Points h)↓[ℒₛₑₜ] ⊧* 𝗭𝗙, letI := zf
       (∃ θ : Ordinal (Points h), ¬HistoryChoice θ.val) ∨
@@ -100,8 +108,8 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
   letI := class_zf (extensionBase X k)
   let A := ConstructiblePoint X
   let B := ExtendedPoint X k
-  let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+  let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   let γ := w.heightOrdinal.toOrdinal
   obtain ⟨_,_,orbit⟩ := InverseReflection.class_orbit_of_trace w trace
   have elem : Turing.FirstOrder.MembershipFragment.Elementary (· ∈ ·) w.classMap := w.classMap_elementary
@@ -118,20 +126,20 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
   apply Or.inr
   obtain ⟨b,bLevel,target⟩ := d.target_if_rank_has_choice
   let C : B := ⟨X,extension_has_base X k⟩
-  let γB : Ordinal B := ((class_ordinal_iff (⟨γ,class_ordinal (extensionBase X k) γ⟩ : B)).mpr γ.ordinal).toOrdinal
+  let γB : Ordinal B := ((TransitiveClass.ordinal_iff (⟨γ,Turing.SetTheory.Classes.ordinal_in_class (extensionBase X k) γ⟩ : B)).mpr γ.ordinal).toOrdinal
   have presentA : RelativeConstructible X (cumulativeLevel γ.succ.val) := w.carrier ▸ base_in_class X
   have presentB : RelativeConstructible (extensionBase X k) (cumulativeLevel γ.succ.val) :=
     w.carrier ▸ extension_has_base X k
   have levelsA : (cumulativeLevel h.val).val = cumulativeLevel γ.val :=
-    TransitiveClass.cumulativeLevel_val γ.succ presentA (class_ordinal X) γ γ.lt_succ.le
+    TransitiveClass.cumulativeLevel_val γ.succ presentA (Turing.SetTheory.Classes.ordinal_in_class X) γ γ.lt_succ.le
   have levelsB : (cumulativeLevel γB.val).val = cumulativeLevel γ.val :=
-    TransitiveClass.cumulativeLevel_val γ.succ presentB (class_ordinal (extensionBase X k)) γ γ.lt_succ.le
-  have next : γB.succ.val = (⟨γ.succ,class_ordinal (extensionBase X k) γ.succ⟩ : B) :=
+    TransitiveClass.cumulativeLevel_val γ.succ presentB (Turing.SetTheory.Classes.ordinal_in_class (extensionBase X k)) γ γ.lt_succ.le
+  have next : γB.succ.val = (⟨γ.succ,Turing.SetTheory.Classes.ordinal_in_class (extensionBase X k) γ.succ⟩ : B) :=
     Subtype.ext (TransitiveClass.succ_val γB.val)
   have rankB : cumulativeLevel γB.succ.val = C := by
     apply Subtype.ext
     rw [next]
-    exact (TransitiveClass.cumulativeLevel_val γ.succ presentB (class_ordinal (extensionBase X k)) γ.succ le_rfl).trans w.carrier.symm
+    exact (TransitiveClass.cumulativeLevel_val γ.succ presentB (Turing.SetTheory.Classes.ordinal_in_class (extensionBase X k)) γ.succ le_rfl).trans w.carrier.symm
   have same : b = γB := by
     have eq := levels_injective b.succ γB.succ (bLevel.trans rankB.symm)
     have succLe {x y : Ordinal B} (lt : x < y) : x.succ ≤ y := fun t ht => by
@@ -146,7 +154,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.first_stage_cases {height κ W
   rw [same]
   have closedB : Turing.SetTheory.Rank.SuccClosed γB := by
     intro t ht
-    have base := (class_ordinal_iff t.val).mp t.ordinal
+    have base := (TransitiveClass.ordinal_iff t.val).mp t.ordinal
     change (succ t.val).val ∈ γ.val
     rw [TransitiveClass.succ_val]
     exact closed base.toOrdinal ht

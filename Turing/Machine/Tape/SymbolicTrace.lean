@@ -120,14 +120,14 @@ theorem Trace.costed (cost : WordConfig → Nat) {a b} (path : Trace stepConfig 
 theorem TraceCost.realizes {format : RowFormat} {machine : Machine format} {v : Nat → Nat}
     {stepCost : WordConfig → Nat}
     (sound : ∀ {a b}, stepConfig a = some b →
-      run machine (stepCost a) (a.decode v) = some (b.decode v))
+      Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (a.decode v) (stepCost a) = some (b.decode v))
     {a b n} (path : TraceCost stepConfig stepCost a b n) :
-    run machine n (a.decode v) = some (b.decode v) := by
+    Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (a.decode v) n = some (b.decode v) := by
   induction path with
   | refl => rfl
   | step h => exact sound h
   | same h => rw [samePose_decode h v]; rfl
-  | trans _ _ hx hy => exact join_run hx hy
+  | trans _ _ hx hy => exact Turing.PartialRun.advance_join hx hy
 
 /-- A first symbolic operation gives native progress if its native cost is positive. -/
 theorem FirstTrace.costed_positive {cost : WordConfig → Nat} {a b}
@@ -139,9 +139,9 @@ theorem FirstTrace.costed_positive {cost : WordConfig → Nat} {a b}
     (TraceCost.step (cost := cost) first).trans trace⟩
 
 /-- Lift an exact run through any map preserving successful symbolic steps. -/
-theorem Trace.of_runExact (embed : WordConfig → WordConfig)
+theorem Trace.of_advance (embed : WordConfig → WordConfig)
     (preserves : ∀ {a b}, stepConfig a = some b → stepConfig (embed a) = some (embed b))
-    {n c out} (ran : PartialRun.runExact stepConfig c n = some out) :
+    {n c out} (ran : PartialRun.advance stepConfig c n = some out) :
     Trace stepConfig (embed c) (embed out) := by
   induction n generalizing c with
   | zero =>
@@ -149,7 +149,7 @@ theorem Trace.of_runExact (embed : WordConfig → WordConfig)
     subst out
     exact .refl _
   | succ n ih =>
-    rw [PartialRun.runExact, PartialRun.advance_succ_left] at ran
+    rw [PartialRun.advance_succ_left] at ran
     obtain ⟨middle, first, rest⟩ := Option.bind_eq_some_iff.mp ran
     exact .trans (.step (preserves first)) (ih rest)
 
@@ -158,7 +158,7 @@ theorem searchAfterFirst_trace {stop n c out}
     (found : PartialRun.searchAfterFirst stepConfig stop n c = some out) :
     Trace stepConfig c out := by
   obtain ⟨_, _, _, ran, _⟩ := PartialRun.searchAfterFirst_sound stepConfig stop found
-  exact Trace.of_runExact id (fun h => h) ran
+  exact Trace.of_advance id (fun h => h) ran
 
 /-- A bounded search yields a trace under any extension preserving successful steps. -/
 theorem searchWithin_trace
@@ -167,6 +167,6 @@ theorem searchWithin_trace
     {stop n c out} (found : PartialRun.searchWithin stepConfig stop n c = some out) (l r) :
     Trace stepConfig (extend c l r) (extend out l r) := by
   obtain ⟨_, _, ran, _⟩ := PartialRun.searchWithin_sound stepConfig stop found
-  exact Trace.of_runExact (fun a => extend a l r) (fun h => frameStep h l r) ran
+  exact Trace.of_advance (fun a => extend a l r) (fun h => frameStep h l r) ran
 
 end Turing.Machine.Tape

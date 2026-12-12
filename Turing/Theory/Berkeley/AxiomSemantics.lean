@@ -1,5 +1,6 @@
 module
 public import Turing.Theory.Berkeley.Extension
+public import Turing.Logic.Membership.Extensions
 public import Turing.Logic.SatisfactionSemantics
 
 open Turing.Logic.Membership
@@ -89,14 +90,8 @@ theorem eval_berkeleyAxiom :
 
 /-- The meaning of the added sentence is independent of the base theory. -/
 theorem Membership.models_withBerkeley_iff (base : Turing.Logic.Membership.Theory) (inhabited : Nonempty V) :
-    (Membership.withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta := by
-  constructor
-  · intro model
-    obtain ⟨point⟩ := inhabited
-    exact ⟨fun p hp => model p (.inl hp),
-      eval_berkeleyAxiom.mp (model _ (.inr rfl) (fun _ => point))⟩
-  · rintro ⟨model, cardinal⟩ p (hp | rfl) env
-    · exact model p hp env
-    · exact eval_berkeleyAxiom.mpr cardinal
+    (Membership.withBerkeley base).Models E ↔ base.Models E ∧ ∃ omega delta, IsBerkeley E omega delta :=
+  Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base berkeleyAxiom E inhabited
+    (fun _ => eval_berkeleyAxiom)
 
 end Turing.Theory.Berkeley

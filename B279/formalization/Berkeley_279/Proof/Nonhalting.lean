@@ -10,7 +10,7 @@ open Turing.Machine.Packed
 /-- The exact 279-state machine cannot halt if ZF plus a Berkeley cardinal
 is consistent, with no additional model-existence assumption. -/
 theorem nonhalting_of_consistent (consistent : Theory.Consistent) :
-    ¬HaltsFrom Machine.machine blank :=
+    ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank :=
   Search.blank_nonhalting_iff_consistent.mpr
     (Theory.native_consistent_of_berkeley_consistent consistent)
 

@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Rank.RankRelations
+public import Turing.SetTheory.Classes.ActiveDomain
 public import Turing.SetTheory.Order.Cardinal
 
 open Turing.Logic.Membership
@@ -10,7 +11,7 @@ namespace Turing.SquareRepresentation
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder Manifest SetContextWithChoice
-variable {A V : Type} {M : Algebra A} {N : NamedModel M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : NamedModel M V}
 
 namespace Definable
 
@@ -38,7 +39,7 @@ theorem stage_cardinal_increase {a b α β : V}
     N.mem β α := by
   apply Classical.byContradiction
   intro no
-  have boundAlpha : N.Subset α β := by
+  have boundAlpha : Turing.SetTheory.Membership.Subset N.mem α β := by
     apply (N.ordinal_subset_iff ca.ordinal cb.ordinal).mpr
     rcases N.ordinal_compare ca.ordinal cb.ordinal with before | same | after
     · exact Or.inl before
@@ -83,29 +84,30 @@ theorem stage_rank_of_predecessors {a : V} (ha : N.square.Stage a)
     (before : ∀ b, N.mem b a → N.square.Stage b → ∃ height, N.Rank height b) :
     ∃ height, N.Rank height a := by
   obtain ⟨lengths, members⟩ := N.successor_heights a
-  have lengthsOrdinal (l : V) (hl : N.mem l lengths) : N.Ordinal l := by
+  have lengthsOrdinal (l : V) (hl : N.mem l lengths) : Turing.SetTheory.Membership.Ordinal N.mem l := by
     obtain ⟨_, _, _, b, hb, rfl⟩ := (members l).mp hl
     exact N.ordinal_succ hb.1
-  let height := N.union lengths
-  have ho : N.Ordinal height := N.ordinal_union lengths lengthsOrdinal
+  let height := N.operations.unionSet.union lengths
+  have ho : Turing.SetTheory.Membership.Ordinal N.mem height := N.ordinal_union lengths lengthsOrdinal
   obtain ⟨stage, rank⟩ := N.rank_exists ho
   have same : a = stage := by
-    apply N.ext
+    apply N.operations.extensional
     intro x
+    change N.mem x a ↔ N.mem x stage
     rw [N.mem_rank_iff rank]
     constructor
     · intro hx
       obtain ⟨b, hb, stageB, subset⟩ := (N.square.stage_iff N.laws ha x).mp hx
       obtain ⟨o, ranked⟩ := before b hb stageB
       have length : N.mem (N.succ o) lengths := (members _).mpr ⟨b, hb, stageB, o, ranked, rfl⟩
-      exact ⟨o, b, (N.mem_union _ _).mpr ⟨N.succ o, length, (N.mem_succ _ _).mpr (Or.inr rfl)⟩,
+      exact ⟨o, b, (N.operations.unionSet.mem_union _ _).mpr ⟨N.succ o, length, (N.mem_succ _ _).mpr (Or.inr rfl)⟩,
         ranked, (N.square.subset_iff N.laws x b).mp subset⟩
     · rintro ⟨o, earlier, found, oRank, subset⟩
-      obtain ⟨l, hl, contains⟩ := (N.mem_union lengths o).mp found
+      obtain ⟨l, hl, contains⟩ := (N.operations.unionSet.mem_union lengths o).mp found
       obtain ⟨b, hb, bs, heightB, rankB, rfl⟩ := (members l).mp hl
-      have sub : N.Subset o heightB := (N.ordinal_subset_iff oRank.1 rankB.1).mpr
+      have sub : Turing.SetTheory.Membership.Subset N.mem o heightB := (N.ordinal_subset_iff oRank.1 rankB.1).mpr
         ((N.mem_succ heightB o).mp contains)
-      exact subsets_in_later_stage N.laws ha bs hb (N.subset_trans subset (N.rank_subset oRank rankB sub))
+      exact subsets_in_later_stage N.laws ha bs hb (Turing.SetTheory.Membership.Subset.trans subset (N.rank_subset oRank rankB sub))
   exact ⟨height, same.symm ▸ rank⟩
 
 /-- A least-cardinality counterexample would have only ranked
@@ -120,9 +122,9 @@ theorem stage_rank {a : V} (stage : N.square.Stage a) : ∃ height, N.Rank heigh
     ((Definable.cardinal (N := N.toSquareContext) (n := 3) (i := 0) (j := 1) (by decide) (by decide)).and
       (Definable.unranked (N := N) (n := 3) (i := 0) (by decide))))
   obtain ⟨bad, spec⟩ := N.separate [] rule bound a
-  have hit : N.NonemptySet bad := ⟨card, (spec card).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl),
+  have hit : Turing.SetTheory.Membership.NonemptySet N.mem bad := ⟨card, (spec card).mpr ⟨(N.mem_succ _ _).mpr (Or.inr rfl),
     a, stage, measures, absent⟩⟩
-  have sub : N.Subset bad bound := fun x hx => ((spec x).mp hx).1
+  have sub : Turing.SetTheory.Membership.Subset N.mem bad bound := fun x hx => ((spec x).mp hx).1
   have hOrd := N.ordinal_succ measures.ordinal
   obtain ⟨first, hFirst, minimum⟩ := hOrd.ordered.least bad sub hit
   obtain ⟨bounded, b, stageB, bCard, notRank⟩ := (spec first).mp hFirst
@@ -137,7 +139,7 @@ theorem stage_rank {a : V} (stage : N.square.Stage a) : ∃ height, N.Rank heigh
   have wrong := (spec o).mpr ⟨below, predecessor, stagePred, hCard, absentPred⟩
   rcases minimum o wrong with same | greater
   · exact hOrd.ordered.irrefl first bounded (same.symm ▸ less)
-  · exact SquareContext.WellOrderOn.asymm N.toSquareContext hOrd.ordered below bounded less greater
+  · exact Turing.SetTheory.Membership.WellOrderOn.asymm hOrd.ordered below bounded less greater
 
 theorem every_set_in_rank (x : V) : ∃ height stage, N.Rank height stage ∧ N.mem x stage := by
   obtain ⟨a, stage, sub⟩ := N.square.stage_choice N.laws x
@@ -164,7 +166,7 @@ theorem active_closure : N.square.LocalClosure where
         exact ⟨stageB, activeB, same ▸ hx, hy⟩
       · exact ⟨stageA, activeA, hx, N.rank_subset hb ha (ha.1.transitive b gt) _ hy⟩
     obtain ⟨s, hs, xIn, yIn⟩ := shared
-    obtain ⟨p, hp⟩ := N.exists_pair _ _
+    obtain ⟨p, hp⟩ := N.operations.pairs _ _
     exact ⟨p, active_subset N.laws hs (fun z hz => ((hp z).mp hz).elim
       (fun same => same.symm ▸ xIn) (fun same => same.symm ▸ yIn)), hp⟩
 

@@ -1,6 +1,8 @@
 module
 public import Berkeley_279.Source.Data
 public import Turing.Calculus.CGB2.BeforeAX.Completeness
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Berkeley_279.Source
@@ -30,8 +32,8 @@ The physical implementation of its push and implication ports is deliberately
 not assumed by this theorem. -/
 theorem emitter_output (t w : Nat) :
     execute operations ⟨t, w⟩ =
-      ⟨axiom4.code, cPair axiom3.code
-        (cPair axiom2.code (cPair axiom1.code (cPair t w)))⟩ := by
+      ⟨axiom4.code, Cantor.pair axiom3.code
+        (Cantor.pair axiom2.code (Cantor.pair axiom1.code (Cantor.pair t w)))⟩ := by
   let ρ : Nat → Nat := fun i => if i = 0 then t else w
   have h := symbolic_sound ρ operations initialSymbolic
   rw [symbolic_output] at h
@@ -39,15 +41,15 @@ theorem emitter_output (t w : Nat) :
     eval_pairExpr, Formula.eval_expr, Expr.eval, ρ, ite_true,
     ite_eq_right (by decide : ¬(1 : Nat) = 0)] using h.symm
 
-def extraAxioms : BeforeAX.ExtraAxioms Nat :=
+def extraAxioms : AxiomPrefix Nat :=
   ⟨[axiom4.code, axiom3.code, axiom2.code, axiom1.code]⟩
 
 /-- The source prefix agrees with the modified calculus, preserving arbitrary
 old parameters. This connects the two abstract interfaces. -/
 theorem emitter_is_prepend (t w d h : Nat) :
     let result := execute operations ⟨t, w⟩
-    (⟨result.top, result.stack, d, h⟩ : CMem) =
-      BeforeAX.prepend extraAxioms ⟨t, w, d, h⟩ := by
+    (⟨result.top, result.stack, d, h⟩ : (Memory Nat)) =
+      (prepare nativeOperations) extraAxioms ⟨t, w, d, h⟩ := by
   rw [emitter_output]
   rfl
 
@@ -58,18 +60,18 @@ theorem first_noncollision : axiom1.code ≠ cI axiom2.code 0 := by
   exact Formula.code_positive _
 
 /-- The original four-entry reset word, retained exactly for this emitter. -/
-def pushWord : List CCmd :=
+def pushWord : List (Command Nat) :=
   [.ax 0 0 0, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .shift, .mp 0]
 
-def popWord : List CCmd := pushWord ++ [.shift, .shift]
+def popWord : List (Command Nat) := pushWord ++ [.shift, .shift]
 
 theorem pushWord_eq_generic :
     pushWord = (BeforeAX.Reset.ofSuffix (E := extraAxioms)
       [axiom4.code, axiom3.code] axiom2.code axiom1.code rfl first_noncollision).word := rfl
 
 theorem literal_push_correct (t w d h : Nat) :
-    BeforeAX.TailOk extraAxioms pushWord
-      ⟨t, w, d, h⟩ ⟨0, cPair t w, 0, 0⟩ :=
+    RunsToOrHalts nativeOperations extraAxioms pushWord
+      ⟨t, w, d, h⟩ ⟨0, Cantor.pair t w, 0, 0⟩ :=
   (BeforeAX.Reset.ofSuffix [axiom4.code, axiom3.code] axiom2.code axiom1.code
     rfl first_noncollision).runs t w d h
 
@@ -78,10 +80,10 @@ def reset : BeforeAX.Reset extraAxioms where
   runs := literal_push_correct
 
 theorem literal_pop_correct (t x w d h : Nat) :
-    BeforeAX.TailOk extraAxioms popWord
-      ⟨t, cPair x w, d, h⟩ ⟨t, w, 0, x⟩ :=
-  BeforeAX.tailOk_trans (literal_push_correct t (cPair x w) d h)
-    (BeforeAX.tailOk_shift_step (BeforeAX.tailOk_shift_step (BeforeAX.tailOk_nil _)))
+    RunsToOrHalts nativeOperations extraAxioms popWord
+      ⟨t, Cantor.pair x w, d, h⟩ ⟨t, w, 0, x⟩ :=
+  RunsToOrHalts.append (literal_push_correct t (Cantor.pair x w) d h)
+    (BeforeAX.tailOk_shift_step (BeforeAX.tailOk_shift_step (RunsToOrHalts.nil _)))
 
 theorem literal_search_sound :
     BeforeAX.EnumeratorHalts extraAxioms →

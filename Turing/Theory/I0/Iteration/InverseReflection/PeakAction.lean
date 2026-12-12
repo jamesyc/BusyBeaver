@@ -5,15 +5,22 @@ public import Turing.Theory.I0.Iteration.InverseReflection.TailSupply
 
 public section
 
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono mem_cumulativeLevel)
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The set restriction of the class map to a peak reserve carries the

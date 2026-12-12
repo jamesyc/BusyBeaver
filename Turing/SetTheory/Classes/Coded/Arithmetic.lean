@@ -1,13 +1,18 @@
 module
-public import Turing.SetTheory.Classes.Coded.Basic
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Omega.TransitiveSubtype
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel
 open Turing.OmegaInterpretation (arithmeticTranslation)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

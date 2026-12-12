@@ -5,6 +5,10 @@ public import Turing.Theory.I0.DerivedMeasure
 /-! Measure-large events on representatives of the constructible ultrapower. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -14,7 +18,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 variable {X U : V}
 
 local notation "W" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 
 def Large (U : V) (P : W → Prop) : Prop :=
   ∃ A : W, A.val ∈ U ∧ ∀ t ∈ A, P t

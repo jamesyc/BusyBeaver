@@ -5,12 +5,16 @@ public import Turing.SetTheory.Choice.OrdinalSelector
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse Satisfies satisfies_defines)
-open Turing.SetTheory.Graphs.DefinableClosure (tupleMapGraph tupleMapGraph_definable tupleMapGraph_spec value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse Satisfies satisfies_defines)
+open Turing.SetTheory.Graphs (tupleMapGraph tupleMapGraph_definable tupleMapGraph_spec value_of_entry functionGraphOver functionGraphOver_apply functionGraphOver_function)
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -140,12 +144,12 @@ private theorem hullStepValue_definable (square head witnesses sentinel : V) :
   by_cases h : old (e 2) <;> unfold old at h <;> simp [hullStepValue, old, before, expanded, h]
 
 noncomputable def hullStep (C square head witnesses sentinel previous : V) : V :=
-  Turing.SetTheory.Graphs.DefinableClosure.parameterGraph (hullStepValue square head witnesses sentinel)
+  Turing.SetTheory.Graphs.parameterGraph (hullStepValue square head witnesses sentinel)
     (hullStepValue_definable square head witnesses sentinel) C previous
 
 theorem hullStep_definable (C square head witnesses sentinel : V) :
     ℒₛₑₜ-function₁[V] (hullStep C square head witnesses sentinel) := by
-  letI := Turing.SetTheory.Graphs.DefinableClosure.parameterGraph_definable (hullStepValue square head witnesses sentinel)
+  letI := Turing.SetTheory.Graphs.parameterGraph_definable (hullStepValue square head witnesses sentinel)
     (hullStepValue_definable square head witnesses sentinel)
   unfold hullStep
   definability
@@ -198,8 +202,8 @@ theorem hullStep_covers {C S square head witnesses sentinel other previous : V}
       exact (fresh h tag index named hit).symm ▸ inS
   have output {x y : V} (hx : x ∈ C) (reads : F previous x = y) :
       y ∈ range (hullStep C square head witnesses sentinel previous) :=
-    mem_range_of_kpair_mem ((Turing.SetTheory.Graphs.DefinableClosure.parameterGraph_apply F defined C previous x y).mpr ⟨hx, reads.symm⟩)
-  refine ⟨Turing.SetTheory.Graphs.DefinableClosure.parameterGraph_function F defined _ _ _ stays, ?_, ?_⟩
+    mem_range_of_kpair_mem ((Turing.SetTheory.Graphs.parameterGraph_apply F defined C previous x y).mpr ⟨hx, reads.symm⟩)
+  refine ⟨Turing.SetTheory.Graphs.parameterGraph_function F defined _ _ _ stays, ?_, ?_⟩
   · intro y hy
     obtain ⟨t, entry⟩ := mem_range_iff.mp hy
     obtain ⟨x, tag⟩ := mem_range_iff.mp (squareOnto.symm ▸ pairIn sentinelIn (mem_of_mem_functions previousFn entry).1)

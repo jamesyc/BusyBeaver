@@ -5,13 +5,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.TailRankAgreement
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -25,8 +32,8 @@ theorem DiagonalGround.full_power_agreement :
     letI := class_zf (extensionBase Y k)
     let e := d.inclusion
     let f := e.toEmbedding
-    ∀ (h : Ordinal A), Turing.SetTheory.Rank.SuccClosed h → Ordinal.ω < h → carrierPoint Y = cumulativeLevel h.succ.val →
-      ∀ {P o one T : A}, P ⊆ carrierPoint Y → T ⊆ carrierPoint Y →
+    ∀ (h : Ordinal A), Turing.SetTheory.Rank.SuccClosed h → Ordinal.ω < h → basePoint Y = cumulativeLevel h.succ.val →
+      ∀ {P o one T : A}, P ⊆ basePoint Y → T ⊆ basePoint Y →
       ∀ (law : Iteration.OrderLaws P o one) (H : GroundGeneric (f P) (Refines (f o))),
         let G := e.restrictGeneric H
         let big := e.map_order_laws law
@@ -48,7 +55,7 @@ theorem DiagonalGround.full_power_agreement :
   let f := e.toEmbedding
   dsimp only
   intro h closed high rank P o one T small indices law H
-  let C := carrierPoint Y
+  let C := basePoint Y
   let G := e.restrictGeneric H
   let big := e.map_order_laws law
   letI := generic_extension_zf law.2.1 G law.1 law.2.2.1 law.2.2.2

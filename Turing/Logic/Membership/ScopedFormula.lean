@@ -1,9 +1,9 @@
 module
 public import Turing.Logic.Membership.Renaming
-public import Turing.Logic.Membership.Soundness
 
-/-! Formulas constructed with binder levels. A variable belongs to a specific
-scope. Under another binder, use `outer.weaken` to refer to it. -/
+/-! Scope-checked membership formulas. Finite de Bruijn indices and binder
+levels are two interfaces to the same constructors. Under another binder,
+use `outer.weaken` to refer to an existing level. -/
 @[expose] public section
 namespace Turing.Logic.Membership
 
@@ -29,17 +29,20 @@ end Level
 namespace ScopedFormula
 
 def falsity : ScopedFormula d := ⟨.bot, trivial⟩
-def eq (x y : Level d) : ScopedFormula d := ⟨.eq x.index y.index, x.index.isLt, y.index.isLt⟩
-def mem (x y : Level d) : ScopedFormula d := ⟨.mem x.index y.index, x.index.isLt, y.index.isLt⟩
+def eqAt (x y : Fin d) : ScopedFormula d := ⟨.eq x y, x.isLt, y.isLt⟩
+def memAt (x y : Fin d) : ScopedFormula d := ⟨.mem x y, x.isLt, y.isLt⟩
+def eq (x y : Level d) : ScopedFormula d := eqAt x.index y.index
+def mem (x y : Level d) : ScopedFormula d := memAt x.index y.index
 def both (p q : ScopedFormula d) : ScopedFormula d := ⟨.and p.formula q.formula, p.bound, q.bound⟩
 def either (p q : ScopedFormula d) : ScopedFormula d := ⟨.or p.formula q.formula, p.bound, q.bound⟩
 def implies (p q : ScopedFormula d) : ScopedFormula d := ⟨.imp p.formula q.formula, p.bound, q.bound⟩
+def iff (p q : ScopedFormula d) : ScopedFormula d := both (implies p q) (implies q p)
+def all (p : ScopedFormula (d+1)) : ScopedFormula d := ⟨.all p.formula, p.bound⟩
+def ex (p : ScopedFormula (d+1)) : ScopedFormula d := ⟨.ex p.formula, p.bound⟩
 def every (body : Level (d+1) → ScopedFormula (d+1)) : ScopedFormula d :=
-  let p := body (Level.newest d)
-  ⟨.all p.formula, p.bound⟩
+  all (body (Level.newest d))
 def someSet (body : Level (d+1) → ScopedFormula (d+1)) : ScopedFormula d :=
-  let p := body (Level.newest d)
-  ⟨.ex p.formula, p.bound⟩
+  ex (body (Level.newest d))
 
 /-- Universal quantification over the elements of an existing set. -/
 def eachIn (domain : Level d) (body : Level (d + 1) → ScopedFormula (d + 1)) : ScopedFormula d :=
@@ -64,6 +67,10 @@ def instantiate (p : ScopedFormula (n + 1)) (value : Fin n) : ScopedFormula n :=
     | succ i => exact Nat.lt_of_succ_lt_succ hi)⟩
 
 def neg (p : ScopedFormula d) : ScopedFormula d := implies p falsity
+
+/-- A finite disjunction, including the empty disjunction. -/
+def any (xs : List α) (f : α → ScopedFormula d) : ScopedFormula d :=
+  xs.foldr (fun a p => either (f a) p) falsity
 
 def someIn (domain : Level d) (body : Level (d + 1) → ScopedFormula (d + 1)) : ScopedFormula d :=
   someSet fun x => both (mem x domain.weaken) (body x)
@@ -112,6 +119,38 @@ theorem Formula.evalScoped_iff_eval {V : Type u} (E : V → V → Prop)
     | succ i => exact agrees i
 
 namespace ScopedFormula
+
+variable {V : Type u} {E : V → V → Prop} {s : Nat → V}
+
+@[simp] theorem eval_formula_memAt (i j : Fin n) :
+    Membership.eval E (memAt i j).formula s ↔ E (s i) (s j) := Iff.rfl
+@[simp] theorem eval_formula_eqAt (i j : Fin n) :
+    Membership.eval E (eqAt i j).formula s ↔ s i = s j := Iff.rfl
+@[simp] theorem eval_formula_falsity :
+    Membership.eval E (falsity : ScopedFormula n).formula s ↔ False := Iff.rfl
+@[simp] theorem eval_formula_both (p q : ScopedFormula n) :
+    Membership.eval E (both p q).formula s ↔ Membership.eval E p.formula s ∧ Membership.eval E q.formula s := Iff.rfl
+@[simp] theorem eval_formula_either (p q : ScopedFormula n) :
+    Membership.eval E (either p q).formula s ↔ Membership.eval E p.formula s ∨ Membership.eval E q.formula s := Iff.rfl
+@[simp] theorem eval_formula_implies (p q : ScopedFormula n) :
+    Membership.eval E (implies p q).formula s ↔ (Membership.eval E p.formula s → Membership.eval E q.formula s) := Iff.rfl
+@[simp] theorem eval_formula_neg (p : ScopedFormula n) :
+    Membership.eval E (neg p).formula s ↔ ¬ Membership.eval E p.formula s := Iff.rfl
+@[simp] theorem eval_formula_iff (p q : ScopedFormula n) :
+    Membership.eval E (iff p q).formula s ↔ (Membership.eval E p.formula s ↔ Membership.eval E q.formula s) :=
+  ⟨fun ⟨h, k⟩ => ⟨h, k⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+@[simp] theorem eval_formula_all (p : ScopedFormula (n+1)) :
+    Membership.eval E (all p).formula s ↔ ∀ x, Membership.eval E p.formula (pushValue s x) := Iff.rfl
+@[simp] theorem eval_formula_ex (p : ScopedFormula (n+1)) :
+    Membership.eval E (ex p).formula s ↔ ∃ x, Membership.eval E p.formula (pushValue s x) := Iff.rfl
+
+@[simp] theorem eval_formula_any (xs : List α) (f : α → ScopedFormula n) :
+    Membership.eval E (any xs f).formula s ↔ ∃ a ∈ xs, Membership.eval E (f a).formula s := by
+  induction xs with
+  | nil => simp [any]
+  | cons x xs ih =>
+    change Membership.eval E (either (f x) (any xs f)).formula s ↔ _
+    simp [ih]
 
 def eval {V : Type u} (E : V → V → Prop) (p : ScopedFormula n) (env : Fin n → V) : Prop :=
   p.formula.evalScoped E p.bound env

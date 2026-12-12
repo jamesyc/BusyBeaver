@@ -2,7 +2,7 @@ module
 
 public import ZF171.Nonhalting
 public import ZF171.Logic.Standard
-public import Turing.Theory.ZF.Consistency
+public import Turing.Logic.Membership.Extensions
 public import Turing.Logic.Membership.TheorySemantics
 public import Turing.Theory.ZF.Basic
 
@@ -26,8 +26,8 @@ theorem standard_consistency : Consistent := fun h =>
 
 /-- The ordinary-ZF extension obtained by adjoining nonhalting has a
 consistency proof in the ambient metatheory, witnessed by the standard hierarchy. -/
-theorem consistentWith_nonhalting : ConsistentWith (Neg H171) := by
-  apply (consistentWith_iff (Neg H171)).mpr
+theorem consistentWith_nonhalting : Turing.Logic.Membership.Theory.Consistent (Turing.Logic.AxiomSet.adjoin Axiom (Neg H171)) := by
+  apply (Theory.consistent_adjoin_iff_not_derives_neg (T := Axiom) (p := Neg H171)).mpr
   intro h
   let s : Nat → ZFSet.{0} := fun _ => ∅
   have valid := Turing.Logic.Membership.Theory.provable_valid Turing.SetTheory.Standard.memSet standardModel h s
@@ -36,8 +36,8 @@ theorem consistentWith_nonhalting : ConsistentWith (Neg H171) := by
 
 /-- Exact reduction of the entire independence claim to consistency of
 the extension obtained by adjoining the concrete, model-internal halting sentence. -/
-theorem independenceGoal_iff_consistentWith : IndependenceGoal ↔ ConsistentWith H171 := by
-  rw [consistentWith_iff]
+theorem independenceGoal_iff_consistentWith : IndependenceGoal ↔ Turing.Logic.Membership.Theory.Consistent (Turing.Logic.AxiomSet.adjoin Axiom H171) := by
+  rw [Theory.consistent_adjoin_iff_not_derives_neg]
   exact ⟨fun h => h.1 standard_consistency,
     fun hn => ⟨fun _ => hn, fun _ => ⟨positive_unprovable, hn⟩⟩⟩
 

@@ -7,6 +7,8 @@ public import Turing.SetTheory.Choice.FromChoice
 /-! The successor-height branch of the reduction to a rank embedding. -/
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 namespace Turing.Theory.I0
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory

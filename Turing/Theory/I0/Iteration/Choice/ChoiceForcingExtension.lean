@@ -5,15 +5,25 @@ public import Turing.SetTheory.Choice.AdjoinedStageCover
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (OrdinalCover)
 
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Choice
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse)
+
+open Turing.SetTheory.Graphs Turing.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -21,12 +31,12 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 presentation. Neither subset agreement nor a choice principle is needed. -/
 theorem extension_carrier_presentation {X h : V} (transitive : IsTransitive X)
     (members : ∀ p ∈ h, RelativeConstructible X p)
-    (old : letI := class_zf X; CarrierPresentation (carrierPoint X)) :
+    (old : letI := class_zf X; CarrierPresentation (basePoint X)) :
     letI := class_zf (extensionBase X h)
     CarrierPresentation (⟨X,extension_has_base X h⟩ : ExtendedPoint X h) := by
   letI := class_zf X
   letI := class_zf (extensionBase X h)
-  let C := carrierPoint X
+  let C := basePoint X
   let D : ExtendedPoint X h := ⟨X,extension_has_base X h⟩
   let lift (t : ConstructiblePoint X) : ExtendedPoint X h := ⟨t.val,extension_contains_class transitive h t.property⟩
   obtain ⟨a,ha⟩ := old.populated.nonempty
@@ -43,9 +53,9 @@ theorem extension_carrier_presentation {X h : V} (transitive : IsTransitive X)
   obtain ⟨t,tf,to'⟩ := old.words
   obtain ⟨sq,so⟩ := carry (S := C ×ˢ C) (T := D ×ˢ D) (by rw [class_product_val,class_product_val]; rfl) qf qo
   obtain ⟨tup,tupleOnto⟩ := carry (S := tupleUniverse C) (T := tupleUniverse D) (by rw [class_tuple_universe_val,class_tuple_universe_val]; rfl) tf to'
-  have code : formulaRecordTuples (ExtendedPoint X h) ⊆ D := (class_subset_iff _ _).mpr (by
+  have code : formulaRecordTuples (ExtendedPoint X h) ⊆ D := (TransitiveClass.subset_iff _ _).mpr (by
     rw [class_formula_record_tuples_val,← class_formula_record_tuples_val X]
-    exact (class_subset_iff _ _).mp old.records)
+    exact (TransitiveClass.subset_iff _ _).mp old.records)
   have init := extension_initial_cover transitive members old.covers ⟨a.val,ha⟩
   exact ⟨populated,code,⟨_,sq,so⟩,⟨_,tup,tupleOnto⟩,sets_covered_from_charts D populated code sq so
     ((OrdinalCover.carrier D).comp tup tupleOnto) init⟩
@@ -53,7 +63,7 @@ theorem extension_carrier_presentation {X h : V} (transitive : IsTransitive X)
 theorem extension_pointed_of_agreement {X h : V} (transitive : IsTransitive X)
     (members : ∀ p ∈ h, RelativeConstructible X p)
     (agree : ∀ a ⊆ X, RelativeConstructible (extensionBase X h) a → RelativeConstructible X a)
-    (old : letI := class_zf X; CarrierPresentation (carrierPoint X))
+    (old : letI := class_zf X; CarrierPresentation (basePoint X))
     (dc : letI := class_zf X; PointedDC (ConstructiblePoint X)) :
     letI := class_zf (extensionBase X h); PointedDC (ExtendedPoint X h) := by
   letI := class_zf X

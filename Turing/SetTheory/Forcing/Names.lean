@@ -7,7 +7,7 @@ namespace Turing.SetTheory.Forcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Graphs
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 /-- Ground-model greatest fixed point of a monotone operation on subsets
 of a set. Its construction takes place in the model's own powerset. -/
@@ -102,7 +102,7 @@ private theorem separation_family (D : V) (R : V → V → Prop) (encoded : ℒ�
 
 /-- The standard Boolean-valued equality equation compares a child of
 each name in both directions. Its positive dependence on child equality
-allows a fixed-point construction inside an arbitrary ZF ground.
+allows a fixed-point construction inside a ground model of Z.
 See S. Sabean, BooleanValuedAnalysis/Semantics.lean, commit b3a635d3. -/
 theorem equality_table (Q order S : V) :
     ∃ G ⊆ (S ×ˢ S) ×ˢ Q,

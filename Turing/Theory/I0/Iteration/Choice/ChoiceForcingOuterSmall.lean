@@ -3,15 +3,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterHistory
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

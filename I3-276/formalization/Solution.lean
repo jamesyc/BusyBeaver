@@ -51,6 +51,8 @@ theorem exactClaim : IndependenceChallenge := by
   · intro h
     have sound := Compatibility.toStatement.arithmeticSound h
     exact ⟨fun hp => halting_unprovable sound (proved.mp hp),
-      fun hp => nonhalting_unprovable sound.consistent (refuted.mp hp)⟩
+      fun hp => nonhalting_unprovable
+        (Turing.Logic.FirstOrder.sigmaReading.consistent_of_soundness
+          Turing.Theory.I3.ZFCI3Axiom sound) (refuted.mp hp)⟩
 
 end I3_276

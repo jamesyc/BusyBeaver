@@ -34,14 +34,8 @@ theorem models_adjoinMembership_iff {V : Type u} [SetStructure V] [Nonempty V]
     (base : Turing.Logic.Membership.Theory) (p : SetTheorySentence) :
     (adjoinMembership base p).Models (fun x y : V => x ∈ y) ↔
       base.Models (fun x y : V => x ∈ y) ∧ V↓[ℒₛₑₜ] ⊧ p := by
-  rw [adjoinMembership, Turing.Logic.AxiomSet.adjoin, Turing.Logic.Membership.Theory.models_extend_iff]
-  apply and_congr Iff.rfl
-  constructor
-  · intro h
-    obtain ⟨point⟩ := (inferInstance : Nonempty V)
-    exact (fromFoundation_models p (fun _ => point)).mp (h _ rfl _)
-  · intro h q same env
-    cases same
-    exact (fromFoundation_models p env).mpr h
+  exact Turing.Logic.Membership.Theory.models_adjoin_iff_of_eval_iff base
+    (fromFoundation p).formula (fun x y : V => x ∈ y) (inferInstance : Nonempty V)
+    (fromFoundation_models p)
 
 end Turing.Logic.Membership.Foundation

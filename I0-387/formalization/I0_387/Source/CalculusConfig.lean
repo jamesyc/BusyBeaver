@@ -24,7 +24,8 @@ def choiceCode (C : CalculusConfig) := C.choice.eval (fun _ => 0)
 def rankCode (C : CalculusConfig) := C.rank.eval (fun _ => 0)
 
 def proofDef (C : CalculusConfig) : 𝚺ᴬ₁.Semisentence 1 :=
-  .mkSigma “f. ∃ choice rank, !(closedGraph C.choice) choice ∧ !(closedGraph C.rank) rank ∧
+  .mkSigma “f. ∃ choice rank, !(C.choice.graphOn (n := 1) (fun _ => 0)) choice ∧
+    !(C.rank.graphOn (n := 1) (fun _ => 0)) rank ∧
     !(ArithmeticPredicate.bookDef C.order) f choice rank”
 
 def revised : CalculusConfig :=
@@ -43,13 +44,13 @@ noncomputable def rules (C : CalculusConfig) : NativeHilbert.Rules (modelCodes (
   ArithmeticCalculus.rules C.order (C.choiceCode : V) (C.rankCode : V)
 
 theorem proofDef_eval (C : CalculusConfig) (f : V) : (proofDef C).val.Evalb ![f] ↔ C.Prov f := by
-  have choice (x : V) : (closedGraph C.choice).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.choiceCode : V) := by
-    change (closedGraph C.choice).val.Evalb (fun _ : Fin 1 => x) ↔ _
-    rw [closedGraph, CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.choice_closed]
+  have choice (x : V) : (C.choice.graphOn (fun _ => 0)).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.choiceCode : V) := by
+    change (C.choice.graphOn (fun _ => 0)).val.Evalb (fun _ : Fin 1 => x) ↔ _
+    rw [CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.choice_closed]
     rfl
-  have rank (x : V) : (closedGraph C.rank).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.rankCode : V) := by
-    change (closedGraph C.rank).val.Evalb (fun _ : Fin 1 => x) ↔ _
-    rw [closedGraph, CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.rank_closed]
+  have rank (x : V) : (C.rank.graphOn (fun _ => 0)).val.Eval (fun _ : Fin 1 => x) Empty.elim ↔ x = (C.rankCode : V) := by
+    change (C.rank.graphOn (fun _ => 0)).val.Evalb (fun _ : Fin 1 => x) ↔ _
+    rw [CounterExpr.graphOn_eval, CounterExpr.eval_closed _ C.rank_closed]
     rfl
   have book (f c r : V) : (ArithmeticPredicate.bookDef C.order).val.Eval
       (f :> c :> fun _ : Fin 1 => r) Empty.elim ↔ ArithmeticCalculus.Prov C.order c r f := by

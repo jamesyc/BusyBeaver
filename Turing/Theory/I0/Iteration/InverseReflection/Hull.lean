@@ -1,17 +1,23 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.Compact
 
 public section
+
+open Turing.SetTheory.Classes (relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
+open Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Classes (relativeConstructibleStageDef)
 variable {V : Type} [SetStructure V] [Nonempty V]
 
@@ -103,8 +109,8 @@ theorem locate_from_zf_hull {T : V} (tr : IsTransitive T) [Nonempty (Domain (fun
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full
   letI : TransitiveClass.ContainsOmega P := ⟨omega⟩
   obtain ⟨β,hw,hc,hg,r,hr,fails⟩ := (located_bad_eval C γ).mp bad
-  let α := ((class_ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
-  have stage := TransitiveClass.coded_stage_val (P := P) C transitive β.val β.ordinal
+  let α := ((TransitiveClass.ordinal_iff (P := P) β.val).mp β.ordinal).toOrdinal
+  have stage := TransitiveClass.stage_val (P := P) C transitive β.val β.ordinal
   have law := (solvesTable_defines.iff ![⋃ˢ C,C,γ,r]).not.mpr fails
   have abs := bounded_set_absolute tr solvesTable_bounded ![⋃ˢ C,C,γ,r]
   have env : Subtype.val ∘ ![⋃ˢ C,C,γ,r] = ![⋃ˢ C.val,C.val,γ.val,r.val] := by
@@ -134,10 +140,10 @@ theorem located_bad_in_reserve {T : V} (tr : IsTransitive T) [Nonempty (Domain (
   letI : (Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full
   letI : TransitiveClass.ContainsOmega P := ⟨omega⟩
   let A : Subtype P := ⟨a.val,ha⟩
-  let α := ((class_ordinal_iff (P := P) A).mpr a.ordinal).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff (P := P) A).mpr a.ordinal).toOrdinal
   let S := relativeConstructibleStage C α.val
   have stage : S.val = relativeConstructibleStage C.val a.val :=
-    TransitiveClass.coded_stage_val (P := P) C transitive α.val α.ordinal
+    TransitiveClass.stage_val (P := P) C transitive α.val α.ordinal
   obtain ⟨r,hr,failure⟩ := bad
   let z : Subtype P := ⟨r,tr.transitive _ previous _ hr⟩
   let u : Subtype P := ⋃ˢ (show Subtype P from C)

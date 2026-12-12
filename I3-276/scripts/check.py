@@ -99,6 +99,14 @@ def render_compatibility_statement(theory, literal, statement):
     namespace = "namespace I3_276"
 
     def frozen_chunk(source):
+        # Keep the original statement predicate in the standalone snapshot.
+        # Compatibility/Machine proves its equivalence to the generic live runner.
+        source = source.replace(
+            "open Turing.Machine.Packed (blank)",
+            "open Turing.Machine.Packed (HaltsFrom blank)")
+        source = source.replace(
+            "Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank",
+            "HaltsFrom machine blank")
         return (source.split(namespace + ".Shared", 1)[1]
                 .replace("end I3_276.Shared", "end I3_276")
                 .replace("Turing.Machine.Packed", "PalomarI3380")

@@ -1,5 +1,7 @@
 module
 public import Turing.Calculus.CGB2.Semantics.Decoder
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Semantics
@@ -36,12 +38,10 @@ theorem decode_eval_agrees_below {V : Type u} (mem nativeE : V → V → Prop)
     by_cases small : n < 4
     · rw [decode_small small]
       rcases n with _ | ⟨_ | ⟨_ | ⟨_ | n⟩⟩⟩ <;> try rfl
-    · have left : (cUnpair ((n - 4) / 4)).1 < n := by
-        unfold cUnpair
+    · have left : (Cantor.unpair ((n - 4) / 4)).1 < n := by
         have := Turing.Encoding.Pairing.Cantor.unpair_left_le ((n - 4) / 4)
         omega
-      have right : (cUnpair ((n - 4) / 4)).2 < n := by
-        unfold cUnpair
+      have right : (Cantor.unpair ((n - 4) / 4)).2 < n := by
         have := Turing.Encoding.Pairing.Cantor.unpair_right_le ((n - 4) / 4)
         omega
       rw [decode, dite_eq_right small]
@@ -53,7 +53,7 @@ theorem decode_eval_agrees_below {V : Type u} (mem nativeE : V → V → Prop)
         intro v
         apply ih _ right
         intro i hi
-        by_cases h : i = (cUnpair ((n - 4) / 4)).1
+        by_cases h : i = (Cantor.unpair ((n - 4) / 4)).1
         · simp only [Turing.Store.set, h, ite_true]
         · simp only [Turing.Store.set, h, ite_false]
           exact same i (Nat.lt_trans hi right)

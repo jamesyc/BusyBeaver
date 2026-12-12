@@ -1,11 +1,11 @@
 module
 public import Turing.SetTheory.Classes.TransitiveClassRanks
 public import Turing.SetTheory.Classes.Coded.TupleSemantics
-public import Turing.SetTheory.Classes.Coded.Replacement
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Rank.CodedEmbedding
 public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.TransitiveClassStages
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Classes.Coded.Sequences
@@ -16,12 +16,20 @@ public import Mathlib.Order.Defs.PartialOrder
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
@@ -53,38 +61,38 @@ theorem extension_contains_class {X : V} (transitive : IsTransitive X) (paramete
   let base := extensionBase X parameter
   letI := class_zf base
   let Xpoint : ExtendedPoint X parameter := ⟨X, extension_has_base X parameter⟩
-  exact TransitiveClass.contains_coded_constructible Xpoint transitive (class_ordinal base) constructed
+  exact TransitiveClass.contains_constructible Xpoint transitive (Turing.SetTheory.Classes.ordinal_in_class base) constructed
 
 /-- The extension has the same cumulative ranks through its carrier. -/
 theorem extension_rank_val {X : V} (γ : Ordinal V) (carrier : X = cumulativeLevel (γ : V))
     (parameter : V) (β : Ordinal V) (fits : β ≤ γ) :
     letI := class_zf (extensionBase X parameter)
-    (cumulativeLevel (⟨β, class_ordinal (extensionBase X parameter) β⟩ : ExtendedPoint X parameter)).val =
+    (cumulativeLevel (⟨β, Turing.SetTheory.Classes.ordinal_in_class (extensionBase X parameter) β⟩ : ExtendedPoint X parameter)).val =
       cumulativeLevel (β : V) := by
   letI := class_zf (extensionBase X parameter)
   exact TransitiveClass.cumulativeLevel_val γ (carrier ▸ extension_has_base X parameter)
-    (class_ordinal (extensionBase X parameter)) β fits
+    (Turing.SetTheory.Classes.ordinal_in_class (extensionBase X parameter)) β fits
 
 /-- Agreement one rank above the carrier is equivalent to agreement on
 the constructible subsets of the carrier. -/
 theorem extension_power_agreement (X parameter : V) :
     letI := class_zf X
     letI := class_zf (extensionBase X parameter)
-    (℘ (carrierPoint X)).val = (℘ (⟨X, extension_has_base X parameter⟩ : ExtendedPoint X parameter)).val ↔
+    (℘ (basePoint X)).val = (℘ (⟨X, extension_has_base X parameter⟩ : ExtendedPoint X parameter)).val ↔
       ∀ A ⊆ X, RelativeConstructible X A ↔ RelativeConstructible (extensionBase X parameter) A := by
   letI := class_zf X
   letI := class_zf (extensionBase X parameter)
-  let old := carrierPoint X
+  let old := basePoint X
   let new : ExtendedPoint X parameter := ⟨X, extension_has_base X parameter⟩
   constructor
   · intro same A included
-    exact ((TransitiveClass.mem_class_power old A).trans (and_iff_right included)).symm.trans
+    exact ((TransitiveClass.power_mem_iff old A).trans (and_iff_right included)).symm.trans
       ((Iff.of_eq (congrArg (fun S : V => A ∈ S) same)).trans
-        ((TransitiveClass.mem_class_power new A).trans (and_iff_right included)))
+        ((TransitiveClass.power_mem_iff new A).trans (and_iff_right included)))
   · intro agree
     apply mem_ext_iff.mpr
     intro A
-    rw [TransitiveClass.mem_class_power, TransitiveClass.mem_class_power]
+    rw [TransitiveClass.power_mem_iff, TransitiveClass.power_mem_iff]
     exact and_congr_right fun included => agree A included
 
 /-- Agreement on subsets of the carrier and availability of the
@@ -93,7 +101,7 @@ theorem extension_models_rank {X : V} (γ : Ordinal V) (carrier : X = cumulative
     (parameter : V) (agreement : ∀ A ⊆ X,
       RelativeConstructible X A ↔ RelativeConstructible (extensionBase X parameter) A)
     {g : V} (present : RelativeConstructible (extensionBase X parameter) g)
-    (coded : letI := class_zf X; CodedElementary (℘ (carrierPoint X)).val g)
+    (coded : letI := class_zf X; CodedElementary (℘ (basePoint X)).val g)
     (moves : ∃ x ∈ X, ¬At (fun a b : V => a ∈ b) g x x) :
     letI := class_zf (extensionBase X parameter)
     (ExtendedPoint X parameter)↓[ℒₛₑₜ] ⊧ RankStatement.rankEmbeddingSentence := by
@@ -101,20 +109,20 @@ theorem extension_models_rank {X : V} (γ : Ordinal V) (carrier : X = cumulative
   let base := extensionBase X parameter
   letI := class_zf base
   let C : ExtendedPoint X parameter := ⟨X, extension_has_base X parameter⟩
-  let index : ExtendedPoint X parameter := ⟨γ, class_ordinal base γ⟩
-  let δ := ((class_ordinal_iff index).mpr γ.ordinal).toOrdinal
+  let index : ExtendedPoint X parameter := ⟨γ, Turing.SetTheory.Classes.ordinal_in_class base γ⟩
+  let δ := ((TransitiveClass.ordinal_iff index).mpr γ.ordinal).toOrdinal
   let graph : ExtendedPoint X parameter := ⟨g, present⟩
   have idx : (δ.succ.val).val = (γ.succ : V) := by
     simp only [Ordinal.succ_val, TransitiveClass.succ_val, δ, index] <;> rfl
   have rank : (cumulativeLevel δ.succ.val).val = X := by
-    let top : ExtendedPoint X parameter := ⟨γ.succ, class_ordinal base γ.succ⟩
+    let top : ExtendedPoint X parameter := ⟨γ.succ, Turing.SetTheory.Classes.ordinal_in_class base γ.succ⟩
     have equal : δ.succ.val = top := Subtype.ext idx
     rw [equal]
     exact (extension_rank_val γ.succ carrier parameter γ.succ le_rfl).trans carrier.symm
   have level : cumulativeLevel δ.succ.val = C := Subtype.ext rank
-  have power : (℘ (carrierPoint X)).val = (℘ C).val :=
+  have power : (℘ (basePoint X)).val = (℘ C).val :=
     (extension_power_agreement X parameter).mpr agreement
-  have old : CodedElementary (℘ (carrierPoint X)).val g := coded
+  have old : CodedElementary (℘ (basePoint X)).val g := coded
   have inner : CodedElementary (℘ C) graph := class_codedElementary_of_ambient (power ▸ old)
   obtain ⟨x, inside, moved⟩ := moves
   let critical : ExtendedPoint X parameter := ⟨x, class_mem C.property inside⟩

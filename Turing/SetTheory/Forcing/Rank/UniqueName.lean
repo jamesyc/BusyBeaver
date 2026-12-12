@@ -1,18 +1,20 @@
 module
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.SetTheory.Forcing.Rank.Below
 public import Turing.SetTheory.Forcing.Extension
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 
 public section
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem below_at {n : Nat} (φ : Formula (n+1)) (Q o : V) (v : Fin n → V) :

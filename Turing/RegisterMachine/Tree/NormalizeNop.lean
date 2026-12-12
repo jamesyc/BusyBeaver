@@ -8,7 +8,9 @@ public import Turing.RegisterMachine.Tree.Navigation
 
 namespace Turing.RegisterMachine.ProgramTree
 
-variable {R : Nat} {Reg : Type*}
+universe u
+
+variable {R : Nat} {Reg : Type u}
 
 /-- The compiler's zero-depth break advances to the next leaf. At a left
 child this is the standard right-sibling jump. -/

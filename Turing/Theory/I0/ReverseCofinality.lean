@@ -4,6 +4,8 @@ public import Turing.Theory.I0.ReverseOrbit
 /-! Cofinality of the critical orbit at the least rank base. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
 
 namespace Turing.Theory.I0

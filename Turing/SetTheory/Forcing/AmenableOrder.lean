@@ -26,12 +26,12 @@ theorem generic_minimum (L : (K).OrderForcingLanguage) (G : GenericOrder K)
     obtain ⟨r,rIn,fromP,fromQ⟩ := G.directed p q pIn qIn
     obtain ⟨a,s,edge,valid,xIn,yIn,connected⟩ := N.orderEdge_larger fromP xy
     have other := (N.orderEdge_at valid yIn xIn).mp (N.orderEdge_larger fromQ yx)
-    exact SquareContext.WellOrderOn.asymm N.toSquareContext valid.order xIn yIn connected other
+    exact Turing.SetTheory.Membership.WellOrderOn.asymm valid.order xIn yIn connected other
   · intro r described x inhabited
     obtain ⟨y,hy⟩ := inhabited
     obtain ⟨p,pIn,a,s,relation,valid,containsY⟩ := G.covers L omega regular y
     obtain ⟨subset,spec⟩ := generic_separation h inh L G omega regular described.converse s x
-    have sub : N.Subset subset s := fun z hz => ((spec z).mp hz).1
+    have sub : Turing.SetTheory.Membership.Subset N.mem subset s := fun z hz => ((spec z).mp hz).1
     obtain ⟨z,hz,least⟩ := valid.order.least subset sub ⟨y,(spec y).mpr ⟨containsY,hy⟩⟩
     obtain ⟨zIn,zWitness⟩ := (spec z).mp hz
     refine ⟨z,zWitness,fun t ht => ?_⟩
@@ -53,8 +53,8 @@ The membership structure remains the original model. -/
 theorem amenable_global_order (enumerated : Listing V) :
     ∃ G : V → V → Prop, Turing.SetTheory.Membership.ModelWithSchemas (ZFCModel E) E (Binary E G) ∧ ClassMinimum E G := by
   let env := fun _ : Nat => Classical.choice inh
-  obtain ⟨w,omega⟩ := h.omega env
-  have regular : (K).Regular := fun set nonempty => h.foundation env set nonempty
+  obtain ⟨w,omega⟩ := h.zf.omega env
+  have regular : (K).Regular := fun set nonempty => h.zf.foundation env set nonempty
   obtain ⟨L⟩ := forcing_language_exists h inh
   obtain ⟨G⟩ := (K).generic_exists enumerated
   exact ⟨G.order,generic_class_axioms h inh L G omega regular,generic_minimum h inh L G omega regular⟩

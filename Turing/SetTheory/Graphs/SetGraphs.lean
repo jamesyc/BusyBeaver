@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 theorem at_pair (f x y : V) :
     Turing.SetTheory.Arithmetic.At N.mem f x y ↔ N.mem (N.orderedPair x y) f := by
@@ -101,7 +101,7 @@ theorem function_ext {f g domain : V}
     (hf : Turing.SetTheory.Arithmetic.FunctionOn N.mem f domain) (hg : Turing.SetTheory.Arithmetic.FunctionOn N.mem g domain)
     (same : ∀ x y, N.mem x domain → (Turing.SetTheory.Arithmetic.At N.mem f x y ↔ Turing.SetTheory.Arithmetic.At N.mem g x y)) :
     f = g := by
-  apply N.ext
+  apply N.operations.extensional
   intro p
   constructor
   · intro hp

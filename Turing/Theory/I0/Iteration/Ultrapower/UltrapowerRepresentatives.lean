@@ -3,22 +3,32 @@ public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.Theory.I0.Axiom
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
-public import Turing.SetTheory.Coding.RelativeConstructible
+public import Turing.SetTheory.Coding.FoundationOperations
+public import Turing.SetTheory.Classes.RelativeConstructibleSemantics
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (At_definable at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.Theory.I0 (constructibleFunctionDef)
 open Turing.SetTheory.Graphs (functionGraph_defines)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply functionGraphOver_function)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -68,7 +78,7 @@ private theorem Representative.at_existsUnique (g : Representative X) (t : Const
 default outside the function's domain. -/
 noncomputable def Representative.value (g : Representative X) (t : ConstructiblePoint X) : ConstructiblePoint X := by
   classical
-  exact if h : t.val ∈ X then Classical.choose! (g.at_existsUnique t h) else carrierPoint X
+  exact if h : t.val ∈ X then Classical.choose! (g.at_existsUnique t h) else basePoint X
 
 theorem Representative.value_at (g : Representative X) (t u : ConstructiblePoint X) (inside : t.val ∈ X) :
     u = g.value t ↔ At E g.graph.val t.val u.val := by
@@ -77,7 +87,7 @@ theorem Representative.value_at (g : Representative X) (t u : ConstructiblePoint
 
 theorem Representative.value_defined (g : Representative X) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     ℒₛₑₜ-function₁ g.value := by
-  let carrier := carrierPoint X
+  let carrier := basePoint X
   let relation (u t : ConstructiblePoint X) :=
     (t ∈ carrier ∧ At (fun a b : ConstructiblePoint X => a ∈ b) g.graph t u) ∨ (t ∉ carrier ∧ u = carrier)
   have defined : ℒₛₑₜ-relation relation := by
@@ -99,22 +109,22 @@ variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
 
-theorem Representative.class_function (f : Representative X) : f.graph ∈ range f.graph ^ carrierPoint X :=
-  (class_function_iff f.graph (carrierPoint X) (range f.graph)).mpr ((class_range_val f.graph).symm ▸ f.total)
+theorem Representative.class_function (f : Representative X) : f.graph ∈ range f.graph ^ basePoint X :=
+  (class_function_iff f.graph (basePoint X) (range f.graph)).mpr ((class_range_val f.graph).symm ▸ f.total)
 
 /-- Replacement forms an admissible graph from a definable selection on
 the carrier. This takes place inside the constructible class. -/
 noncomputable def Representative.ofDefinable (F : Point → Point) (defined : ℒₛₑₜ-function₁ F) : Representative X := by
-  let g := functionGraphOver (carrierPoint X) F defined
-  have function : g ∈ range g ^ carrierPoint X := functionGraphOver_function _ _ F defined fun t inside =>
-    mem_range_of_kpair_mem ((functionGraphOver_apply (carrierPoint X) F defined t (F t)).mpr ⟨inside, rfl⟩)
-  exact ⟨g, mem_function_range_of_mem_function ((class_function_iff g (carrierPoint X) (range g)).mp function)⟩
+  let g := functionGraphOver (basePoint X) F defined
+  have function : g ∈ range g ^ basePoint X := functionGraphOver_function _ _ F defined fun t inside =>
+    mem_range_of_kpair_mem ((functionGraphOver_apply (basePoint X) F defined t (F t)).mpr ⟨inside, rfl⟩)
+  exact ⟨g, mem_function_range_of_mem_function ((class_function_iff g (basePoint X) (range g)).mp function)⟩
 
 theorem Representative.ofDefinable_value (F : Point → Point) (defined : ℒₛₑₜ-function₁ F)
     (t : Point) (inside : t.val ∈ X) : (Representative.ofDefinable F defined).value t = F t := by
   let g := Representative.ofDefinable F defined
   have entry : (⟨t, F t⟩ₖ : Point) ∈ g.graph :=
-    (functionGraphOver_apply (carrierPoint X) F defined t (F t)).mpr ⟨inside, rfl⟩
+    (functionGraphOver_apply (basePoint X) F defined t (F t)).mpr ⟨inside, rfl⟩
   have evaluated := (class_at_iff g.graph t (F t)).mp ((at_iff_mem_kpair _ _ _).mpr entry)
   exact ((g.value_at t (F t) inside).mpr evaluated).symm
 

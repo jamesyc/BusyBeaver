@@ -1,13 +1,21 @@
 module
-public import Turing.SetTheory.Order.CodedOrdinalOrder
+public import Turing.SetTheory.Recursion.FoundationSequences
+public import Turing.SetTheory.Collapse.OrdinalOrder
+public import Turing.SetTheory.Graphs.FunctionFamilies
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
 open Turing.SetTheory
-namespace Turing.SetTheory.CollapseRecursion
+open Turing.SetTheory.Graphs
+
+namespace Turing.SetTheory.Collapse
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure (seq_function_into historySpace mem_historySpace)
+
+open Turing.SetTheory.Graphs (historySpace mem_historySpace)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -221,4 +229,4 @@ theorem finiteSequenceListing_spec (α : Ordinal V) :
       · exact .inr (.inr (.inr ⟨length.symm, length ▸ after⟩))
     · exact .inr (.inr (.inl larger))
 
-end Turing.SetTheory.CollapseRecursion
+end Turing.SetTheory.Collapse

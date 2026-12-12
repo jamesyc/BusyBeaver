@@ -1,24 +1,23 @@
 module
 public import Turing.SetTheory.Classes.Coded.Sequences
+public import Turing.SetTheory.Recursion.FoundationSequences
 
 public section
+
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms (tupleUniverse mem_tupleUniverse)
+open Turing.SetTheory.Coding.FormulaWords (tupleUniverse mem_tupleUniverse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => Subtype P
-
-theorem class_subset_iff (a b : Point) : a ⊆ b ↔ a.val ⊆ b.val := by
-  exact ⟨fun h z hz => h ⟨z, TransitiveClass.mem a.property hz⟩ hz, fun h z hz => h z.val hz⟩
-
-theorem class_ordinal_iff (a : Point) : IsOrdinal a ↔ IsOrdinal a.val := TransitiveClass.ordinal_iff a
 
 private theorem graph_components {g x y : V} (known : P g) (entry : (⟨x, y⟩ₖ : V) ∈ g) : P x ∧ P y := by
   have pair := TransitiveClass.mem known entry
@@ -52,7 +51,7 @@ theorem class_range_val (g : Point) : (range g).val = range g.val := by
     exact mem_range_of_kpair_mem ((class_entry_iff g ⟨x, hx⟩ ⟨y, hy⟩).mpr entry)
 
 theorem class_seq_iff (g : Point) : Seq g ↔ Seq g.val := by
-  simp only [Seq.seq_iff, isFunction_iff, class_function_iff, class_range_val, class_domain_val, class_ordinal_iff]
+  simp only [Seq.seq_iff, isFunction_iff, class_function_iff, class_range_val, class_domain_val, TransitiveClass.ordinal_iff]
 
 theorem class_length_val {g : Point} (seq : Seq g) : (lh g).val = lh g.val := by
   rw [← seq.domain_eq, ← ((class_seq_iff g).mp seq).domain_eq, class_domain_val]
@@ -105,7 +104,7 @@ private theorem finite_history_in_subclass (Y : Point) : ∀ n ∈ (ω : V), ∀
       intro y hy
       obtain ⟨i, edge⟩ := mem_range_iff.mp hy
       exact (mem_of_mem_functions fn (kpair_mem_restrict_iff.mp edge).1).2
-    let hist : Point := ⟨g, earlier g (gLen ▸ Turing.SetTheory.Graphs.DefinableClosure.seq_function_into gSeq images)⟩
+    let hist : Point := ⟨g, earlier g (gLen ▸ Turing.SetTheory.Recursion.seq_function_into gSeq images)⟩
     have edge := seq.znth (length.symm ▸ mem_succ_self n)
     let next : Point := ⟨znth f n, TransitiveClass.mem Y.property (mem_of_mem_functions fn edge).2⟩
     have read : (hist ⁀' next).val = f := by
@@ -121,7 +120,7 @@ private theorem finite_history_in_subclass (Y : Point) : ∀ n ∈ (ω : V), ∀
 
 theorem tuple_in_class (S : Point) {t : V} (inside : t ∈ tupleUniverse S.val) : P t := by
   obtain ⟨seq, finite, bounded⟩ := (mem_tupleUniverse S.val t).mp inside
-  exact finite_history_in_subclass S (lh t) finite t (Turing.SetTheory.Graphs.DefinableClosure.seq_function_into seq bounded)
+  exact finite_history_in_subclass S (lh t) finite t (Turing.SetTheory.Recursion.seq_function_into seq bounded)
 
 variable [TransitiveClass.ContainsOmega P]
 
@@ -133,10 +132,10 @@ theorem class_tuple_iff (S t : Point) : t ∈ tupleUniverse S ↔ t.val ∈ tupl
     have ambient := (class_seq_iff t).mp seq
     have finiteVal : (lh t).val ∈ (ω : V) := by simpa only [absoluteOmega] using (show (lh t).val ∈ (ω : Point).val from finite)
     exact ⟨ambient, class_length_val seq ▸ finiteVal,
-      class_range_val t ▸ (class_subset_iff (range t) S).mp bounds⟩
+      class_range_val t ▸ (TransitiveClass.subset_iff (range t) S).mp bounds⟩
   · rintro ⟨seq, finite, bounds⟩
     have internal := (class_seq_iff t).mpr seq
-    refine ⟨internal, ?_, (class_subset_iff (range t) S).mpr ((class_range_val t).symm ▸ bounds)⟩
+    refine ⟨internal, ?_, (TransitiveClass.subset_iff (range t) S).mpr ((class_range_val t).symm ▸ bounds)⟩
     change (lh t).val ∈ (ω : Point).val
     rw [class_length_val internal, absoluteOmega]
     exact finite

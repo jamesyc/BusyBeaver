@@ -189,6 +189,11 @@ abbrev registerNode_175 := ProgramTree.normalizeNop Berkeley_279.Native.Decoder.
 abbrev registerNode_176 := ProgramTree.normalizeNop Berkeley_279.Native.Decoder.node283
 abbrev registerNode_177 := ProgramTree.normalizeNop Berkeley_279.Native.Decoder.node284
 abbrev registerDAG := Berkeley_279.Native.Decoder.normalizedGraph
+
+/-- The normalized register program, independent of the carrier used to interpret it. -/
+abbrev registerProgram : Program (Fin registerCount) (Fin registerDAG.size) :=
+  registerDAG.programWithFallback id (fun _ => .halt)
+
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 3000000 in
 theorem registerDAG_wellFormed : registerDAG.wellFormed = true := Berkeley_279.Native.Decoder.normalizedGraph_wellFormed

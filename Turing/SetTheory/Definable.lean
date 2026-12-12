@@ -1,5 +1,6 @@
 module
-public import Turing.SetTheory.Classes.ActiveDomain
+public import Turing.SetTheory.Square.Context
+public import Turing.Logic.SetScope
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -10,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {S : SquareRepresentation M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {S : SquareRepresentation M V}
 
 /-- A predicate given by a fixed first-order formula in membership and
 finitely many represented relation symbols. Assignments use de Bruijn

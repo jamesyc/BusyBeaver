@@ -6,9 +6,9 @@ public import Turing.Calculus.CGB2.Proof.Quotation
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem swap_implication_prefix (premises : List A) (conclusion : A) :
@@ -31,7 +31,7 @@ theorem quote_implication_prefix (premises : List Nat) (conclusion : Nat) :
 
 /-- A model-valued proof certificate can use a finite implication prefix
 whose premises are already compiled under the same extra axioms. -/
-theorem compiles_certificate_prefix {E : ExtraAxioms A}
+theorem compiles_certificate_prefix {E : AxiomPrefix A}
     (reset : Reset E)
     (premises : List A) {conclusion : A}
     (admitted : ∀ p ∈ premises, Compiles E (swA A hPA p))

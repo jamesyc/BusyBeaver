@@ -6,6 +6,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 /-! Restrict the proper ultrapower map to a fixed transitive set. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 
 namespace Turing.Theory.I0

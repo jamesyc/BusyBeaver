@@ -1,5 +1,6 @@
 module
 public import Turing.SetTheory.Classes.Adjoin
+public import Turing.SetTheory.Classes.TransitiveClassRanks
 public import Turing.SetTheory.Rank.FoundationEmbedding
 public import Turing.SetTheory.Classes.EndEmbeddingElementarity
 public import Turing.Theory.I0.PowerRestriction
@@ -8,7 +9,13 @@ public import Turing.Theory.I0.PowerRestriction
 embedding axiom when it preserves the constructible subsets of the carrier. -/
 public section
 
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
+
 open Turing.SetTheory.Rank (cumulativeLevel)
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
+
 namespace Turing.Theory.I0
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes Turing.SetTheory.Rank
@@ -31,13 +38,14 @@ theorem Witness.rank_in_adjoined_restriction {height κ W X U g : V} (w : Witnes
   let graph : ExtendedPoint X h := ⟨h, extension_has_parameter X h⟩
   let γ := w.heightOrdinal.toOrdinal
   let a : ExtendedPoint X h := ⟨height, ordinal_in_class B γ⟩
-  let δ := ((class_ordinal_iff a).mpr w.heightOrdinal).toOrdinal
+  let δ := ((TransitiveClass.ordinal_iff a).mpr w.heightOrdinal).toOrdinal
   have next : δ.succ.val = (⟨γ.succ, ordinal_in_class B γ.succ⟩ : ExtendedPoint X h) :=
     Subtype.ext (TransitiveClass.succ_val a)
   have level : cumulativeLevel δ.succ.val = c := by
     apply Subtype.ext
     rw [next]
-    exact (class_level_val γ.succ (w.carrier ▸ c.property) γ.succ le_rfl).trans w.carrier.symm
+    exact (TransitiveClass.cumulativeLevel_val γ.succ (w.carrier ▸ c.property)
+      (ordinal_in_class B) γ.succ le_rfl).trans w.carrier.symm
   have powerEq : (℘ C).val = (℘ c).val :=
     (TransitiveClass.power_eq_iff C.property c.property).mpr fun A sub =>
       ⟨extension_contains_class (w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ) h, noNew A sub⟩

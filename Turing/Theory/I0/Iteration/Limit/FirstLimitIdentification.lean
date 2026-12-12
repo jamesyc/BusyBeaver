@@ -1,16 +1,24 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.InnerCollapseAgreement
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 @[expose] def InnerLimitModel (C seed x : V) : Prop :=
@@ -25,7 +33,7 @@ include w closed clock pairs onto each
 theorem Witness.inner_limit_model_iff (start : znth history 0 = (⟨U,graph⟩ₖ : V)) (x : V) :
     letI := class_zf X
     AmbientCollapsed X history x ↔ ∃ v : ConstructiblePoint X, v.val = x ∧
-      InnerLimitModel (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) v := by
+      InnerLimitModel (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) v := by
   letI := class_zf X
   let Point := ConstructiblePoint X
   let seed : Point := ⟨graph,w.proper⟩
@@ -46,7 +54,7 @@ theorem Witness.first_limit_is_constructible {n : V} (hn : n ∈ (ω : V)) :
     ∃ Y, LimitValueAt X history n X Y ∧ IsTransitive Y ∧
       ∀ x : V, AmbientCollapsed X history x ↔ RelativeConstructible Y x := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   let states := fun i hi => (each i hi).1
   have wf := w.ambient_limit_wellFounded closed clock pairs onto each
   letI := w.ambient_collapsed_nonempty closed clock pairs onto states wf
@@ -69,7 +77,7 @@ theorem Witness.first_limit_is_constructible {n : V} (hn : n ∈ (ω : V)) :
   have targetTransitive : IsTransitive (j C).val := (TransitiveClass.transitive_iff (j C)).mp
     ((IsTransitive.defined.iff ![j C]).mp ((transfer IsTransitive.dfn).mp ((IsTransitive.defined.iff ![C]).mpr original)))
   have sourceAll : ∀ x : ConstructiblePoint X, RelativeConstructible C x := fun x =>
-    (TransitiveClass.coded_constructible_iff C transitive (class_ordinal X) x).mpr x.property
+    (TransitiveClass.constructible_iff C transitive (Turing.SetTheory.Classes.ordinal_in_class X) x).mpr x.property
   have holds := (elementary (lower internallyConstructible id Empty.elim) ![C]).mp
     ((internallyConstructible_eval C).mpr sourceAll)
   have args : j ∘ (![C] : Fin 1 → ConstructiblePoint X) = ![j C] :=

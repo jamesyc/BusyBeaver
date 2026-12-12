@@ -75,10 +75,10 @@ def clockGraphFormula (omega : V) : Formula V :=
                 ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim))))))))
 
 theorem clockGraphFormula_scope (omega : V) : Bound (clockGraphFormula machine omega) 2 := by
-  have q : (Argument.variable (V := V) 2).bound 5 := by change 2 < 5; decide
-  have l : (Argument.variable (V := V) 1).bound 5 := by change 1 < 5; decide
-  have r : (Argument.variable (V := V) 0).bound 5 := by change 0 < 5; decide
-  have z : (Argument.variable (V := V) 4).bound 5 := by change 4 < 5; decide
+  have q : (Argument.variable (Name := V) 2).bound 5 := by change 2 < 5; decide
+  have l : (Argument.variable (Name := V) 1).bound 5 := by change 1 < 5; decide
+  have r : (Argument.variable (Name := V) 0).bound 5 := by change 0 < 5; decide
+  have z : (Argument.variable (Name := V) 4).bound 5 := by change 4 < 5; decide
   refine ⟨⟨Nat.zero_lt_succ _,trivial⟩,⟨⟨q,trivial⟩,⟨⟨l,trivial⟩,⟨⟨r,trivial⟩,
     configurationAt_scope q l r z,?_⟩⟩⟩⟩
   apply translateFormula_scope (region := .named omega) _ trivial _ (fun x => x.elim)
@@ -87,12 +87,12 @@ theorem clockGraphFormula_scope (omega : V) : Bound (clockGraphFormula machine o
   rcases cases with rfl | rfl | rfl | rfl <;> simp [Argument.bound]
 
 theorem clockGraphFormula_eval (env : Nat → V) :
-    eval E G (clockGraphFormula machine D.omega) env ↔
+    eval E G id (clockGraphFormula machine D.omega) env ↔
       ∃ h : E (env 0) D.omega, (clockAt machine D ⟨env 0,h⟩).setCode = env 1 := by
   have arithmetic (q l r : V) (hq : E q D.omega) (hl : E l D.omega) (hr : E r D.omega)
       (hi : E (env 0) D.omega) :
       let values : Fin 4 → W := ![⟨env 0,hi⟩,⟨q,hq⟩,⟨l,hl⟩,⟨r,hr⟩]
-      eval E G (translateFormula (clockCoordinates machine) (.named D.omega)
+      eval E G id (translateFormula (clockCoordinates machine) (.named D.omega)
         ![.variable 3,.variable 2,.variable 1,.variable 0] Empty.elim)
         (pushValue (pushValue (pushValue env q) l) r) ↔
         clock (M := W) machine ⟨env 0,hi⟩ 0 = ArithmeticMachine.encode (M := W)
@@ -100,14 +100,14 @@ theorem clockGraphFormula_eval (env : Nat → V) :
     intro values
     have correct (i : Fin 4) :
         (![(Argument.variable 3 : Argument V),.variable 2,.variable 1,.variable 0] i).value
-          (pushValue (pushValue (pushValue env q) l) r) = (values i).val := by
+          id (pushValue (pushValue (pushValue env q) l) r) = (values i).val := by
       have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
       rcases cases with rfl | rfl | rfl | rfl <;> rfl
     exact (translateFormula_eval D _ _ _ _ _ values Empty.elim rfl correct (fun x => x.elim)).trans
       (clockCoordinates_eval machine ..)
   constructor
   · rintro ⟨hi,q,l,r,hq,hl,hr,ordered,computation⟩
-    have coded := (configurationAt_eval _ _ _ _ _).mp ordered
+    have coded := (configurationAt_eval id _ _ _ _ _).mp ordered
     let c : Configuration D := ⟨⟨q,hq⟩,⟨l,hl⟩,⟨r,hr⟩⟩
     have exactCode : (clockAt machine D ⟨env 0,hi⟩) = c := by
       simp only [clockAt]
@@ -117,7 +117,7 @@ theorem clockGraphFormula_eval (env : Nat → V) :
   · rintro ⟨hi,eq⟩
     let c := clockAt machine D ⟨env 0,hi⟩
     refine ⟨hi,c.state.val,c.left.val,c.right.val,c.state.property,c.left.property,c.right.property,
-      (configurationAt_eval _ _ _ _ _).mpr ((c.encodes_set _).mpr eq.symm),?_⟩
+      (configurationAt_eval id _ _ _ _ _).mpr ((c.encodes_set _).mpr eq.symm),?_⟩
     exact (arithmetic _ _ _ c.state.property c.left.property c.right.property hi).mpr
       ((Configuration.encode_decode (clock (M := W) machine ⟨env 0,hi⟩ 0)).symm)
 

@@ -5,8 +5,14 @@ public import Turing.Theory.I0.Iteration.Rank.OrdinalClosure
 
 public section
 
+open Turing.SetTheory.Classes (class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -52,8 +58,8 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
     unfold Bounds Images μ
     definability
   have candidate (a : Ordinal V) : ∃ b, IsOrdinal b ∧ Bounds a.val b := by
-    let p : Point := ⟨a.val, class_ordinal X a⟩
-    have pointOrdinal : IsOrdinal p := (class_ordinal_iff p).mpr a.ordinal
+    let p : Point := ⟨a.val, Turing.SetTheory.Classes.ordinal_in_class X a⟩
+    have pointOrdinal : IsOrdinal p := (TransitiveClass.ordinal_iff p).mpr a.ordinal
     have total (n : V) (hn : n ∈ (ω : V)) : ∃! y, Images a.val n y := by
       obtain ⟨_, state⟩ := (states n hn).2
       exact ⟨(state.classMap p).val, state.classMap_at p, fun y edge => (state.classMap_value p y edge).symm⟩
@@ -63,7 +69,7 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
       obtain ⟨_, state⟩ := (states n hn).2
       have mapped : IsOrdinal (state.classMap p) :=
         (SetTheoryMap.relation state.classMap_elementary IsOrdinal.defined ![p]).mp pointOrdinal
-      exact state.classMap_value p y edge ▸ (class_ordinal_iff (state.classMap p)).mp mapped
+      exact state.classMap_value p y edge ▸ (TransitiveClass.ordinal_iff (state.classMap p)).mp mapped
     let top := (IsOrdinal.sUnion ordered).toOrdinal
     refine ⟨top.succ.val, top.succ.ordinal, fun n hn y edge => ?_⟩
     have present := (lists y).mpr ⟨n, hn, edge⟩
@@ -74,8 +80,8 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
     apply (least a).2.2 _ (least b).1
     intro n hn y ay
     obtain ⟨_, state⟩ := (states n hn).2
-    let a' : Point := ⟨a.val, class_ordinal X a⟩
-    let b' : Point := ⟨b.val, class_ordinal X b⟩
+    let a' : Point := ⟨a.val, Turing.SetTheory.Classes.ordinal_in_class X a⟩
+    let b' : Point := ⟨b.val, Turing.SetTheory.Classes.ordinal_in_class X b⟩
     have bound := (least b).2.1 n hn _ (state.classMap_at b')
     rcases eq_or_lt_of_le ab with same | before
     · exact (least b).2.1 n hn y ((congrArg Ordinal.val same) ▸ ay)
@@ -99,7 +105,7 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
     exact mem_union_iff.mpr ((mem_union_iff.mp hx).imp (monotone a b ab x) (extraMono a b ab x))
   obtain ⟨δ, large, closedUnder, clock, clockFn, increasing, cofinal⟩ :=
     ordinal_closure_clock θ start positive θLimit G gDef ordered growing
-  let p : Point := ⟨δ.val, class_ordinal X δ⟩
+  let p : Point := ⟨δ.val, Turing.SetTheory.Classes.ordinal_in_class X δ⟩
   have extraClosed (a : V) (ha : a ∈ δ.val) : extra a ∈ δ.val := by
     let α := (δ.ordinal.of_mem ha).toOrdinal
     have below : (extraOrdinal α).toOrdinal ≤ (ordered α).toOrdinal := fun z hz => mem_union_iff.mpr (.inr hz)
@@ -117,10 +123,10 @@ theorem Witness.iteration_fixed_ordinals_of_clock {height κ W X U graph history
     obtain ⟨a, ha, cutoff⟩ := carrier_ranges_bounded_at_clock θ.ordinal nonzero boundsClock
       clockFn increasing cofinal f.total
     let q : Point := ⟨a, class_mem p.property ha⟩
-    refine ⟨q, ha, (class_subset_iff _ q).mpr ?_⟩
+    refine ⟨q, ha, (TransitiveClass.subset_iff _ q).mpr ?_⟩
     rw [TransitiveClass.inter_val, class_range_val]
     exact cutoff
-  have fixed := state.fixes_ordinal_of_bounded_ranges stateClosed p ((class_ordinal_iff p).mpr δ.ordinal) stable bounded
+  have fixed := state.fixes_ordinal_of_bounded_ranges stateClosed p ((TransitiveClass.ordinal_iff p).mpr δ.ordinal) stable bounded
   simpa only [fixed] using state.classMap_at p
 
 /-- The finite class maps have cofinally many common fixed ordinals

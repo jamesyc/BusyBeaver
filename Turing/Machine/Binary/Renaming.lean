@@ -4,7 +4,7 @@ public import Turing.Machine.Binary
 
 namespace Turing.Machine.Binary
 
-variable {Q R : Type}
+variable {Q : Type u} {R : Type v}
 
 /-- Change state labels on both ends of every transition. -/
 def Transition.rename (δ : Transition Q) (e : Q ≃ R) : Transition R :=
@@ -20,8 +20,8 @@ theorem step_rename (δ : Transition Q) (e : Q ≃ R) (c : Configuration Q) :
 
 /-- Every successful configuration and the exact time of a halt transfer
 through a bijection of the state labels. -/
-theorem execute_rename (δ : Transition Q) (e : Q ≃ R) (c : Configuration Q) (n : Nat) :
-    (execute δ c n).map (·.rename e) = execute (δ.rename e) (c.rename e) n :=
+theorem advance_rename (δ : Transition Q) (e : Q ≃ R) (c : Configuration Q) (n : Nat) :
+    (Turing.PartialRun.advance (Turing.Machine.Binary.step δ) c n).map (·.rename e) = Turing.PartialRun.advance (Turing.Machine.Binary.step (δ.rename e)) (c.rename e) n :=
   Turing.PartialRun.advance_map (·.rename e) (step_rename δ e) c n
 
 end Turing.Machine.Binary

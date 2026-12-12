@@ -1,15 +1,15 @@
 module
-public import Turing.SetTheory.Coding.Relativize
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.FirstOrder.MembershipElementarity
+public import Foundation.FirstOrder.SetTheory.Recursion.Seq
+public import Turing.FirstOrder.MembershipFragment
 
 public section
 
-open Turing.SetTheory
 namespace Turing.SetTheory.SetTheoryMap
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 
 variable {M : Type} [SetStructure M] {j : M → M}
 

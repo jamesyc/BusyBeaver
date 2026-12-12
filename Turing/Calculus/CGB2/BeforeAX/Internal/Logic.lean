@@ -5,6 +5,7 @@ public import Turing.Arithmetic.NativePA.Definability
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.BeforeAX.Internal
+open Turing.FirstOrder
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.Arithmetic.Model
 
@@ -13,7 +14,7 @@ variable {M : Type} [PAStructure M] [PAModel M]
 
 /-- The finite-prefix proof-word compiler interprets the internal Hilbert
 calculus in its unswapped code convention. -/
-noncomputable def proofExtension (E : ExtraAxioms (PAM M))
+noncomputable def proofExtension (E : AxiomPrefix (PAM M))
     (reset : Reset E) : Turing.Calculus.CGB2.Proof.Logic.Extension M where
   Prov p := Compiles E (swA (PAM M) pam_models_PA p)
   base := compiles_proof pam_models_PA reset
@@ -23,12 +24,12 @@ noncomputable def proofExtension (E : ExtraAxioms (PAM M))
     simpa only [pa_swA_cQA pam_models_PA] using
       compiles_gen pam_models_PA reset (swA (PAM M) pam_models_PA x) previous
 
-theorem proofExtension_defined (E : ExtraAxioms (PAM M))
+theorem proofExtension_defined (E : AxiomPrefix (PAM M))
     (reset : Reset E) :
-    Definable1 (PAM M) (proofExtension E reset).Prov :=
-  (compiles_defined pam_models_PA).comp_fun (pa_definableFun1_swA pam_models_PA)
+    FiniteDefinable L_arith (PAM M) (fun args : Fin 1 → PAM M => (proofExtension E reset).Prov (args 0)) :=
+  (compiles_defined pam_models_PA).comp (pa_definableFun1_swA pam_models_PA)
 
-theorem proofExtension_refutation (E : ExtraAxioms (PAM M))
+theorem proofExtension_refutation (E : AxiomPrefix (PAM M))
     (reset : Reset E)
     (proof : (proofExtension E reset).Prov (cFA (PAM M))) :
     Compiles E (ofNatA (PAM M) 1) := by
@@ -47,10 +48,10 @@ local instance : PAModel V := model
 
 /-- The same predicate is first-order definable in Foundation arithmetic,
 so its use in Foundation's nonstandard proof induction is justified. -/
-theorem proofExtension_raw_defined (E : ExtraAxioms (PAM V))
+theorem proofExtension_raw_defined (E : AxiomPrefix (PAM V))
     (reset : Reset E) :
     ℒₒᵣ-predicate (fun x : V => (proofExtension E reset).Prov ⟨x⟩) :=
-  definable1_raw (proofExtension_defined E reset)
+  definable_raw (proofExtension_defined E reset)
 
 end FoundationArithmetic
 end Turing.Calculus.CGB2.BeforeAX.Internal

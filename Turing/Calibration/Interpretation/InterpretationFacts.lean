@@ -21,20 +21,20 @@ theorem graphTheory_reads {A : Type} [Nonempty A] [structure' : Tarski.Structure
     ∃ (B : Type) (arithmetic : ORingStructure B) (project : A → B),
       ∀ e, @Reads GraphLanguage filterInterpretation A B structure' arithmetic e project := by
   let graphs := graphTheory_has_operations model
-  letI : Tarski.Structure FilterLanguage A := restoreStructure graphs
-  letI : Tarski.Structure.Eq FilterLanguage A := restoreStructure_eq graphs
-  have restored : @graphStructure A (restoreStructure graphs) = structure' :=
-    restoreStructure_relational graphs
+  letI : Tarski.Structure FilterLanguage A := Turing.FirstOrder.Relationalization.restoreStructure graphs
+  letI : Tarski.Structure.Eq FilterLanguage A := Turing.FirstOrder.Relationalization.restoreStructure_eq graphs
+  have restored : @Turing.FirstOrder.Relationalization.graphStructure FilterLanguage A (Turing.FirstOrder.Relationalization.restoreStructure graphs) = structure' :=
+    Turing.FirstOrder.Relationalization.restoreStructure_relational graphs
   obtain ⟨C,N,membership⟩ := named_model_of_filterTheory (filterTheory_of_graph model)
-  have inhabited := N.inhabited
+  have inhabited := N.operations.inhabited
   let env := fun _ : Nat => Classical.choice inhabited
   have zfc : Turing.Logic.FirstOrder.ZFCModel C.mem := membership ▸ N.recovered_zfc
-  obtain ⟨w,omega⟩ := zfc.omega env
+  obtain ⟨w,omega⟩ := zfc.zf.omega env
   let domain : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inhabited := ⟨w,omega⟩
   obtain ⟨default,_⟩ := C.asPoint_onto (env 0)
   refine ⟨domain.Points,inferInstance,readValue C domain,fun e => ?_⟩
   have semantics := reads_filter_arithmetic C domain e default
-  change @Reads GraphLanguage filterInterpretation A domain.Points (graphStructure (A := A)) inferInstance e (readValue C domain)
+  change @Reads GraphLanguage filterInterpretation A domain.Points (Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)) inferInstance e (readValue C domain)
     at semantics
   rw [restored] at semantics
   exact semantics

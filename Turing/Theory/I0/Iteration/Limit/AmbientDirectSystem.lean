@@ -3,11 +3,16 @@ public import Turing.Theory.I0.Iteration.Limit.AmbientLimit
 
 public section
 
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructibleStage)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -82,7 +87,7 @@ theorem Witness.ambient_agrees_with_advance {n a b : V} (time : n ∈ (ω : V)) 
   rw [show kpair.π₂ p = a from kpair.π₂_kpair n a] at aIn
   have edgeB := ((reads n time).map_iff aIn).mp edge
   letI := IsFunction.of_mem (reads n time).1
-  have valueB := Turing.SetTheory.Graphs.DefinableClosure.value_of_entry edgeB
+  have valueB := Turing.SetTheory.Graphs.value_of_entry edgeB
   have nextIn : (⟨SetTheory.succ n,b⟩ₖ : V) ∈ CarrierPairs (relativeConstructibleStage X β.val) :=
     mem_prod_iff.mpr ⟨_, ω_succ_closed time, _, (mem_of_mem_functions (reads n time).1 edgeB).2, rfl⟩
   apply (w.ambient_compare_iff_stage closed clock pairs onto states β reads pIn nextIn).mpr
@@ -122,7 +127,7 @@ theorem Witness.ambient_limit_at_later_time {p q m : V} (atStart : AmbientLimitA
   have rIn : r ∈ CarrierPairs S := mem_prod_iff.mpr ⟨m, time, y, yIn, rfl⟩
   have sameAtStage : CarrierCompare Eq S maps p r := system.agrees_with_run run time later
   have same := (w.ambient_compare_iff_stage closed clock pairs onto states β reads pIn rIn).mpr sameAtStage
-  exact ⟨y, RelativeHierarchy.class_mem (RelativeHierarchy.stage_in_class X β) yIn, atStart.1,
+  exact ⟨y, Turing.SetTheory.Classes.class_mem (Turing.SetTheory.Classes.stage_in_class X β) yIn, atStart.1,
     w.ambient_agrees_trans closed clock pairs onto states (ambient_agrees_symm same) atStart.2⟩
 
 theorem Witness.ambient_limit_reads_self {p : V} (hp : AmbientLimitNode X history p) :

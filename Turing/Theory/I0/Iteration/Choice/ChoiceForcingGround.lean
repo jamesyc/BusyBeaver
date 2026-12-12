@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.SetTheory.Choice.CarrierPresentation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingHistory
 public import Turing.SetTheory.Classes.Coded.Choice
@@ -7,11 +7,19 @@ public import Turing.Theory.I0.Iteration.Rank.OrdinalClosure
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_covers)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
 open Turing.SetTheory.Coding.AssignmentCode (At)
@@ -26,12 +34,12 @@ theorem rank_constructible_history (δ γ : Ordinal V) (limit : Turing.SetTheory
     (dc : HistoryChoice (γ : V)) :
     let B := cumulativeLevel (δ.succ : V)
     letI := class_zf B
-    HistoryChoice (⟨γ,class_ordinal B γ⟩ : ConstructiblePoint B) := by
+    HistoryChoice (⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩ : ConstructiblePoint B) := by
   let B := cumulativeLevel (δ.succ : V)
   letI := class_zf B
-  let C := carrierPoint B
-  let height : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
-  let h := ((class_ordinal_iff height).mpr γ.ordinal).toOrdinal
+  let C := basePoint B
+  let height : ConstructiblePoint B := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩
+  let h := ((TransitiveClass.ordinal_iff height).mpr γ.ordinal).toOrdinal
   have chart := rank_carrier_presentation δ limit naturals (X := B) rfl
   refine history_choice_of_ordinal_covers h chart.populated (fun r populated total => ?_) chart.covers
   exact carrier_history_choice δ limit (base_in_class B) height C r γ.ordinal indices (subset_refl B) dc populated total
@@ -58,8 +66,8 @@ theorem containing_rank_embedding (γ : Ordinal V) {code : V}
       γ.val ⊆ cumulativeLevel δ.val ∧
       let B := cumulativeLevel δ.succ.val
       letI := class_zf B
-      let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
-      let inner := ((class_ordinal_iff h).mpr γ.ordinal).toOrdinal
+      let h : ConstructiblePoint B := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩
+      let inner := ((TransitiveClass.ordinal_iff h).mpr γ.ordinal).toOrdinal
       let D := cumulativeLevel inner.succ.succ.val
       ∃ g : ConstructiblePoint B, CodedElementary D g ∧ ∃ z ∈ D, ¬At (· ∈ ·) g z z := by
   obtain ⟨ν,codeIn⟩ := cumulativeLevel_covers code
@@ -73,20 +81,20 @@ theorem containing_rank_embedding (γ : Ordinal V) {code : V}
   have naturals := subset_trans (RankStatement.embedding_height_infinite γ coded changes) indices
   let B := cumulativeLevel (δ.succ : V)
   letI := class_zf B
-  let C := carrierPoint B
+  let C := basePoint B
   refine ⟨δ,limit,naturals,indices,?_⟩
-  let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
-  let inner := ((class_ordinal_iff h).mpr γ.ordinal).toOrdinal
+  let h : ConstructiblePoint B := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩
+  let inner := ((TransitiveClass.ordinal_iff h).mpr γ.ordinal).toOrdinal
   let g : ConstructiblePoint B := ⟨code,class_mem (base_in_class B) (cumulativeLevel_mono (le_of_lt (codeBelow.trans δ.lt_succ)) _ codeIn)⟩
   let D := cumulativeLevel (inner.succ.succ : ConstructiblePoint B)
-  have named : (inner.succ.succ : ConstructiblePoint B) = (⟨γ.succ.succ,class_ordinal B γ.succ.succ⟩ : ConstructiblePoint B) := by
+  have named : (inner.succ.succ : ConstructiblePoint B) = (⟨γ.succ.succ,Turing.SetTheory.Classes.ordinal_in_class B γ.succ.succ⟩ : ConstructiblePoint B) := by
     apply Subtype.ext
     simp only [Ordinal.succ_val,TransitiveClass.succ_val,inner,h]
     rfl
   have level : D.val = cumulativeLevel (γ.succ.succ : V) := by
     unfold D
     rw [named]
-    exact TransitiveClass.cumulativeLevel_val δ.succ (base_in_class B) (class_ordinal B) γ.succ.succ (le_of_lt (rankBelow.trans δ.lt_succ))
+    exact TransitiveClass.cumulativeLevel_val δ.succ (base_in_class B) (Turing.SetTheory.Classes.ordinal_in_class B) γ.succ.succ (le_of_lt (rankBelow.trans δ.lt_succ))
   have innerCoded : CodedElementary D g := class_codedElementary_of_ambient (level.symm ▸ coded)
   obtain ⟨z,hz,moved⟩ := changes
   have hz' : z ∈ D.val := level.symm ▸ hz
@@ -100,19 +108,19 @@ satisfies the strengthened rank assertion, and has a single carrier
 giving ordinal covers for every nonempty set. -/
 theorem constructible_ground_of_strengthened (strong : V↓[ℒₛₑₜ] ⊧ strengthenedRank) :
     ∃ B : V, letI := class_zf B
-      IsTransitive (carrierPoint B) ∧ (∀ z : ConstructiblePoint B, RelativeConstructible (carrierPoint B) z) ∧
-      CarrierPresentation (carrierPoint B) ∧ (ConstructiblePoint B)↓[ℒₛₑₜ] ⊧ strengthenedRank := by
+      IsTransitive (basePoint B) ∧ (∀ z : ConstructiblePoint B, RelativeConstructible (basePoint B) z) ∧
+      CarrierPresentation (basePoint B) ∧ (ConstructiblePoint B)↓[ℒₛₑₜ] ⊧ strengthenedRank := by
   obtain ⟨γ,code,choice,coded,changes⟩ := models_strengthened.mp strong
   obtain ⟨δ,limit,naturals,indices,copy⟩ := containing_rank_embedding γ coded changes
   let B := cumulativeLevel (δ.succ : V)
   letI := class_zf B
-  let C := carrierPoint B
+  let C := basePoint B
   have trans := Turing.SetTheory.Rank.level_transitive δ.succ
   refine ⟨B,(TransitiveClass.transitive_iff C).mpr trans,fun z =>
-    (TransitiveClass.coded_constructible_iff C trans (class_ordinal B) z).mpr z.property,
+    (TransitiveClass.constructible_iff C trans (Turing.SetTheory.Classes.ordinal_in_class B) z).mpr z.property,
     rank_carrier_presentation δ limit naturals rfl,models_strengthened.mpr ?_⟩
   obtain ⟨g,elementary,moved⟩ := copy
-  let h : ConstructiblePoint B := ⟨γ,class_ordinal B γ⟩
-  exact ⟨((class_ordinal_iff h).mpr γ.ordinal).toOrdinal,g,rank_constructible_history δ γ limit naturals indices choice,elementary,moved⟩
+  let h : ConstructiblePoint B := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class B γ⟩
+  exact ⟨((TransitiveClass.ordinal_iff h).mpr γ.ordinal).toOrdinal,g,rank_constructible_history δ γ limit naturals indices choice,elementary,moved⟩
 
 end Turing.SetTheory.RelativeHierarchy

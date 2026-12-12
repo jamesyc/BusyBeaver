@@ -14,11 +14,11 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 private theorem depart_window {w v : Window} (h : depart w = some v) :
-    ∃ n, 0 < n ∧ w.run I0_387.offsetMachine n = some v := by
+    ∃ n, 0 < n ∧ Turing.PartialRun.advance (Window.step I0_387.offsetMachine) w n = some v := by
   obtain ⟨y,e,h⟩ := Option.bind_eq_some_iff.mp (show (w.step I0_387.offsetMachine).bind (walk 200) = some v by
     simpa only [depart,Window.stepFast_eq] using h)
   obtain ⟨n,_,t⟩ := Window.runUntil_sound (table := I0_387.offsetMachine) (stopState := fun q => q == 202 || q == 387) h
-  exact ⟨n+1,Nat.zero_lt_succ _,by rw [Window.run,e]; exact t⟩
+  exact ⟨n+1,Nat.zero_lt_succ _,by rw [Turing.PartialRun.advance,e]; exact t⟩
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 

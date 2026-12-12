@@ -1,5 +1,6 @@
 module
 public import I0_387.Source.NativeRules
+public import Turing.Calculus.SevenHead.Generic.Logic
 
 /-! The logical fragment of the emitted AX rule with native equality. -/
 @[expose] public section

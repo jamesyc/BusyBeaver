@@ -1,5 +1,5 @@
 module
-public import Turing.Theory.I3.Sentence
+public import Turing.Theory.I3.Extension
 public import Turing.Logic.Membership.TheorySemantics
 public import Turing.Theory.ZF.Axioms
 
@@ -12,8 +12,9 @@ namespace Turing.Theory.I3
 
 open Turing.Logic.Membership (Formula choiceAxiom)
 
-/-- The ZFC + I₃ predicate in its original right-associated form. -/
-def ZFCI3Axiom (p : Formula) : Prop := Turing.Theory.ZF.Axiom p ∨ p = choiceAxiom ∨ p = i3Axiom
+/-- The ZFC + I₃ preset is an ordinary composition of theory extensions. -/
+def ZFCI3Axiom : Theory :=
+  Membership.withI3 (Turing.Logic.AxiomSet.adjoin Turing.Theory.ZF.Axiom choiceAxiom)
 
 def ZFCI3Provable (p : Formula) : Prop :=
   Turing.Logic.Membership.Theory.Derives ZFCI3Axiom p

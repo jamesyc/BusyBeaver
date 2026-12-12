@@ -5,6 +5,8 @@ public import Turing.SetTheory.Choice.PointedSentence
 /-! The theory of a rank self-embedding with pointed dependent choice. -/
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 namespace Turing.SetTheory.Rank
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory

@@ -13,13 +13,13 @@ public import Foundation.Vorspiel.Matrix
 public import Turing.SetTheory.Coding.AssignmentCode
 public import Turing.SetTheory.Coding.CodedElementarity
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Choice.CodedClosedChoice
 public import Turing.SetTheory.Choice.DependentChoice
 public import Turing.SetTheory.Rank.FoundationRankChoice
 public import Turing.SetTheory.Rank.CodedEmbedding
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 public import Init.Core
 public import Init.Prelude
 public import Mathlib.Basic.ExistsUnique
@@ -27,6 +27,10 @@ public import Mathlib.Data.Fin.VecNotation
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory Turing.SetTheory.Choice
 namespace Turing.SetTheory.OrdinalChoice
@@ -36,7 +40,8 @@ open Turing.SetTheory.Coding.SetAssignments (at_defines At_definable at_iff_mem_
 open Turing.SetTheory.Graphs (atDef)
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Graphs (functionGraph functionGraph_defines)
-open Turing.SetTheory.Graphs.DefinableClosure (historySpace mem_historySpace)
+
+open Turing.SetTheory.Graphs (historySpace mem_historySpace)
 
 /-- Dependent choice of ordinal length. The successor relation can read
 the entire earlier history. This is the relation formulation of λ-DC in
@@ -90,9 +95,9 @@ theorem HistoryChoiceOn.mono {short long : Ordinal V} {Y : V} (below : short ≤
     have edges := At_definable (V := V)
     unfold rule
     definability
-  let extended := Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph histories Y rule defined
+  let extended := Turing.SetTheory.Graphs.boundedRelationGraph histories Y rule defined
   have edges (g y : V) : At E extended g y ↔ g ∈ histories ∧ y ∈ Y ∧ rule g y :=
-    (at_iff_mem_kpair _ _ _).trans Turing.SetTheory.Graphs.DefinableClosure.boundedRelationGraph_reads
+    (at_iff_mem_kpair _ _ _).trans Turing.SetTheory.Graphs.boundedRelationGraph_reads
   have follows (α : V) (inside : α ∈ (long : V)) (f : V) (fn : f ∈ Y ^ α) :
       ∃ y ∈ Y, At E extended f y := by
     have prior : f ∈ histories := mem_historySpace.mpr ⟨α, inside, fn⟩

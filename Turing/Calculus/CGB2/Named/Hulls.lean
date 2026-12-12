@@ -8,7 +8,7 @@ public import Turing.Calculus.CGB2.Semantics.GateHullEquivalence
 
 namespace Turing.Calculus.CGB2.Named.Semantics
 
-open Turing.ClassicalProof.Named
+open Turing.ClassicalProof.Named Turing.ClassicalProof.CGB2Iso
 open Turing.Calculus.CGB2.Primitive Turing.Calculus.CGB2.Semantics
 open Turing.Calculus.CGB2.Semantics.Gate (Parameters Covered)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

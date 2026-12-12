@@ -1,8 +1,10 @@
 module
 public import Turing.SetTheory.Coding.ElementaryOrdinals
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.FirstOrder.MembershipFragment
 
 public section
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStage
@@ -10,10 +12,10 @@ namespace Turing.SetTheory.RankStage
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem successorFormula successorFormula_eval)
-open Turing.SetTheory.MembershipFormula (rename rename_eval)
+open Turing.SetTheory.Coding.SetElementarity (domainMem successorFormula successorFormula_eval)
+open Turing.FirstOrder.MembershipFragment (rename rename_eval)
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 local notation "Point" => Domain (fun (x y : V) => x ∈ y)
 

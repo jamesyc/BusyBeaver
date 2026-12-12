@@ -6,6 +6,8 @@ model of ZF. The class map is the relation MapAt; only its restrictions
 to sets are required to be sets in the model. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Classes

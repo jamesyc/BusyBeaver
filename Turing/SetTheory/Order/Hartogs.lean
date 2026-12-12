@@ -10,16 +10,16 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 /-- The internal Hartogs argument uses the set of relation codes
 bounded by powersets. It needs neither Infinity nor Foundation. -/
-theorem hartogs (X : V) : ∃ ordinal, N.Ordinal ordinal ∧ ¬N.Injects ordinal X := by
+theorem hartogs (X : V) : ∃ ordinal, Turing.SetTheory.Membership.Ordinal N.mem ordinal ∧ ¬N.Injects ordinal X := by
   let bound := N.union₂ (N.power X) (N.power (N.power (N.power X)))
   let catalogue := N.power (N.power bound)
   let predicate := fun s : Nat → V =>
     ∃ a r, Turing.SetTheory.Arithmetic.OrderedPair N.mem a r (s 0) ∧
-      N.WellOrderOn (Turing.SetTheory.Arithmetic.At N.mem r) a ∧ N.OrderType (Turing.SetTheory.Arithmetic.At N.mem r) a (s 1)
+      Turing.SetTheory.Membership.WellOrderOn N.mem (Turing.SetTheory.Arithmetic.At N.mem r) a ∧ N.OrderType (Turing.SetTheory.Arithmetic.At N.mem r) a (s 1)
   have definition : N.square.Definable 2 predicate := by
     have p := Definable.orderedPair (N := N) (n := 4) (i := 1) (j := 0) (k := 2)
       (by decide) (by decide) (by decide)
@@ -33,16 +33,16 @@ theorem hartogs (X : V) : ∃ ordinal, N.Ordinal ordinal ∧ ¬N.Injects ordinal
     obtain ⟨rfl, rfl⟩ := Internal.orderedPair_injective ha hb
     exact N.orderType_unique a r (Definable.graph_relation (N := N)) w hx hy
   obtain ⟨types, covers⟩ := N.image [] definition one catalogue
-  have ordinals : ∀ x, N.mem x types → N.Ordinal x := by
+  have ordinals : ∀ x, N.mem x types → Turing.SetTheory.Membership.Ordinal N.mem x := by
     intro x hx
     obtain ⟨p, _, a, r, _, _, iso, h⟩ := (covers x).mp hx
     exact h.ordinal
-  let sup := N.union types
-  have supOrd : N.Ordinal sup := N.ordinal_union types ordinals
+  let sup := N.operations.unionSet.union types
+  have supOrd : Turing.SetTheory.Membership.Ordinal N.mem sup := N.ordinal_union types ordinals
   refine ⟨N.succ sup, N.ordinal_succ supOrd, ?_⟩
   rintro ⟨f, injection⟩
   obtain ⟨r, small, ordered, typ⟩ := N.ordinal_order_image (N.ordinal_succ supOrd) injection
-  have rangeSubset : N.Subset (N.range f) X := by
+  have rangeSubset : Turing.SetTheory.Membership.Subset N.mem (N.range f) X := by
     intro y hy
     obtain ⟨x, h⟩ := (N.mem_range f y).mp hy
     exact injection.into x y h
@@ -52,6 +52,6 @@ theorem hartogs (X : V) : ∃ ordinal, N.Ordinal ordinal ∧ ¬N.Injects ordinal
   have above : N.mem (N.succ sup) types := (covers _).mpr
     ⟨N.orderedPair (N.range f) r, N.orderedPair_bound first second,
       N.range f, r, N.orderedPair_intro _ _, ordered, typ⟩
-  exact supOrd.not_mem_self N ((N.mem_union _ _).mpr ⟨N.succ sup, above, (N.mem_succ _ _).mpr (Or.inr rfl)⟩)
+  exact supOrd.not_mem_self ((N.operations.unionSet.mem_union _ _).mpr ⟨N.succ sup, above, (N.mem_succ _ _).mpr (Or.inr rfl)⟩)
 
 end Turing.SquareRepresentation.SquareContext

@@ -9,7 +9,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 theorem mem_numeral (n : Nat) (x : V) :
     N.mem x (N.numeral n) ↔ ∃ i, i < n ∧ x = N.numeral i := by

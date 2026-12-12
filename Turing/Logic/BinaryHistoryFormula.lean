@@ -35,7 +35,7 @@ theorem holds_successfulRow (source : Nat) (read write right : Bool) (next : Nat
         Turing.Logic.FirstOrder.Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
   simp only [successfulRow, holds_both, holds_numeral _ hs.1, holds_move _ _ _ _ hs ht, levelValue]
 
-variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
+variable {Q : Type*} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
 
 /-- List transitions in input enumeration order, with false before true. An
 undefined table entry contributes falsity to the disjunction. -/
@@ -53,13 +53,6 @@ theorem scope_binaryStep {s t : Levels} {d : Nat} (hs : inScope d s) (ht : inSco
   cases table q read with
   | none => exact scope_falsity d
   | some a => exact scope_successfulRow _ _ _ _ _ hs ht
-
-theorem holds_anyOf_map {A : Type} (xs : List A) (f : A → UncheckedSetFormula)
-    {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V} :
-    holds E (anyOf (xs.map f)) d env default ↔ ∃ a ∈ xs, holds E (f a) d env default := by
-  induction xs with
-  | nil => simp [anyOf, holds_falsity]
-  | cons a xs ih => simp [anyOf, holds_either, ih]
 
 theorem holds_binaryStep (covers : ∀ q, q ∈ states) {V : Type u} {E : V → V → Prop}
     {s t : Levels} {d : Nat} {env : Nat → V} {default : V}

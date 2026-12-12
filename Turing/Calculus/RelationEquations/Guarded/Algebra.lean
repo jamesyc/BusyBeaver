@@ -58,7 +58,7 @@ def eval (values : Fin 4 → A) : Pattern → A
 
 theorem eval_instantiate (values : Fin 4 → RawTerm) (p : Pattern) :
     M.evalRaw (p.instantiate values) = M.eval (M.evalRaw ∘ values) p := by
-  induction p <;> simp_all [Pattern.instantiate, evalRaw, eval]
+  induction p <;> simp_all [Turing.Rewriting.GuardedPattern.instantiate, evalRaw, eval]
 
 def valuation (a b c d : A) : Fin 4 → A :=
   fun i => if i.val = 0 then a else if i.val = 1 then b else if i.val = 2 then c else d

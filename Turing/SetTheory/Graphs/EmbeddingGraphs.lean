@@ -10,7 +10,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder SetContextWithChoice
 
-variable {A V : Type} {M : Algebra A} (N : NamedModel M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : NamedModel M V)
 
 def threeValues (a b c : N.Active) : Nat → N.Active
   | 0 => a
@@ -80,7 +80,7 @@ theorem fixes_orderedPair (a b p : N.Active) (code : Turing.SetTheory.Arithmetic
     (fa : N.embedding a = a) (fb : N.embedding b = b) : N.embedding p = p := by
   have image := (N.preserves_orderedPair a b p).mp code
   rw [fa, fb] at image
-  exact Subtype.ext (Internal.orderedPair_unique N.ext image code)
+  exact Subtype.ext (Internal.orderedPair_unique N.operations.extensional image code)
 
 theorem fixes_function (f domain : N.Active) (h : Turing.SetTheory.Arithmetic.FunctionOn N.mem f.val domain.val)
     (fixedDomain : N.embedding domain = domain)

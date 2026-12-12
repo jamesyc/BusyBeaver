@@ -5,13 +5,17 @@ public import Turing.SetTheory.Forcing.Rank.Splice
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure SetTheory.Replacement
+open Turing.SetTheory.Graphs SetTheory.Replacement
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def columnDef (field : SetTheorySemisentence 2) : SetTheorySemisentence 2 :=

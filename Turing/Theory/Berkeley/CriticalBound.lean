@@ -1,8 +1,10 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.Berkeley.Movement
 
 open Turing.Logic.Membership
 @[expose] public section
+
 
 /-! The least ordinal supporting the restriction-stable critical-point
 property is initial and has cofinally many possible critical points. -/
@@ -165,7 +167,7 @@ private theorem criticalBelow_of_bijection {w delta eta f : V}
     have xK := lower x xIn
     have raw := (Arithmetic.at_iff f x k).mp reads
     have pairD := transD.transitive f fIn _ raw
-    have xD := (pair_components_in transD pairD).1
+    have xD := (Turing.SetTheory.Graphs.pair_components_in transD pairD).1
     let src : {v : V // v ∈ D} := ⟨x,xD⟩
     let dst : {v : V // v ∈ D} := ⟨k,transD.transitive delta dIn k kBelow⟩
     let table : {v : V // v ∈ D} := ⟨f,fIn⟩

@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.SetTheory.Basic.Model
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Z.Z
 public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.Coding.ZFModel
+public import Turing.SetTheory.Coding.FoundationOperations
 public import Turing.SetTheory.Rank.CodedFiniteTraces
 public import Turing.SetTheory.Rank.CodedFiniteFixes
 public import Turing.SetTheory.Rank.CodedLevels
@@ -18,11 +18,13 @@ public import Turing.SetTheory.Rank.FoundationSemantics
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.RankStatement
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
-open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
+open Turing.SetTheory.Rank (level_zero cumulativeLevel cumulativeLevel_mono)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -91,7 +93,7 @@ private theorem starterPoints_mem (i : Fin 4) :
   fin_cases i <;> simp [starterPoints, zero_def, one_def, mem_two_iff, subset_def]
 
 private theorem Witness.two_level_fixed {D j U C : V} (w : Witness D j U C) (shape : D = (2 : V)) : False := by
-  obtain ⟨f, code, p, moved⟩ := w.moved_map Turing.SetTheory.Coding.ZFModel.setOperations
+  obtain ⟨f, code, p, moved⟩ := w.moved_map Turing.SetTheory.Coding.FoundationOperations.setOperations
   have member (x : Point D) : x.val = 0 ∨ x.val = 1 := (mem_two_iff x.val).mp (shape ▸ x.property)
   let z : Point D := ⟨0, shape.symm ▸ (mem_two_iff (0 : V)).mpr (.inl rfl)⟩
   let o : Point D := ⟨1, shape.symm ▸ (mem_two_iff (1 : V)).mpr (.inr rfl)⟩
@@ -124,7 +126,7 @@ theorem Witness.rank_not_finite {D j U C : V} (w : Witness D j U C) (α : Ordina
   have small : (α : V) ∈ SetTheory.succ (2 : V) := lt_of_not_ge large
   obtain htwo | hlow := mem_succ_iff.mp small
   · exact (w.two_level_fixed (shape.trans ((congrArg cumulativeLevel htwo).trans level_two))).elim
-  obtain ⟨f, _, x, moved⟩ := w.moved_map Turing.SetTheory.Coding.ZFModel.setOperations
+  obtain ⟨f, _, x, moved⟩ := w.moved_map Turing.SetTheory.Coding.FoundationOperations.setOperations
   obtain hzero | hone := (mem_two_iff (α : V)).mp hlow
   · have empty : D = (∅ : V) := shape.trans ((congrArg (cumulativeLevel (V := V)) hzero).trans level_zero)
     have contained := (congrArg (fun set : V => x.val ∈ set) empty).mp x.property

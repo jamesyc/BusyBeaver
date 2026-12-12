@@ -6,6 +6,8 @@ public import Turing.SetTheory.Classes.FoundationElementarity
 /-! Formula semantics for bounded relations and preimages inside the rank stage. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 namespace Turing.Theory.I0
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

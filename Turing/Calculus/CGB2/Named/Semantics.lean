@@ -111,7 +111,7 @@ theorem sound {Ax : FOFormula → Prop}
 /-- The optional compiler's native-label renaming has its exact ordinary
 meaning, for all primitive formulas including native inequality. -/
 theorem eval_named (p : Formula) (s : Nat → V) :
-    eval mem (Turing.Calculus.CGB2.Named.named p) s ↔ p.eval mem (fun x y => x ≠ y) (s ∘ Turing.Calculus.CGB2.Named.sw) := by
+    eval mem (Turing.Calculus.CGB2.Named.named p) s ↔ p.eval mem (fun x y => x ≠ y) (s ∘ Turing.ClassicalProof.CGB2Iso.sw) := by
   induction p generalizing s with
   | F | E | N => rfl
   | I p q hp hq => exact imp_congr (hp s) (hq s)
@@ -119,9 +119,9 @@ theorem eval_named (p : Formula) (s : Nat → V) :
     apply forall_congr'
     intro v
     rw [hp]
-    have env : Turing.Store.set s (Turing.Calculus.CGB2.Named.sw x) v ∘ Turing.Calculus.CGB2.Named.sw = Turing.Store.set (s ∘ Turing.Calculus.CGB2.Named.sw) x v := by
+    have env : Turing.Store.set s (Turing.ClassicalProof.CGB2Iso.sw x) v ∘ Turing.ClassicalProof.CGB2Iso.sw = Turing.Store.set (s ∘ Turing.ClassicalProof.CGB2Iso.sw) x v := by
       funext i
-      have equal : Turing.Calculus.CGB2.Named.sw i = Turing.Calculus.CGB2.Named.sw x ↔ i = x := ⟨Turing.Calculus.CGB2.Named.sw_inj, congrArg Turing.Calculus.CGB2.Named.sw⟩
+      have equal : Turing.ClassicalProof.CGB2Iso.sw i = Turing.ClassicalProof.CGB2Iso.sw x ↔ i = x := ⟨Turing.ClassicalProof.CGB2Iso.sw_inj, congrArg Turing.ClassicalProof.CGB2Iso.sw⟩
       simp only [Function.comp_apply, Turing.Store.set, equal]
     rw [env]
 

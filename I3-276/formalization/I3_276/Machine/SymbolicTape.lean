@@ -28,7 +28,7 @@ theorem symStep_sound {c t : WordConfig} (ok : symStep c = some t) : Realizes c 
 abbrev symStepCost := Turing.Machine.Tape.symStepCost straightRows [76] (fun _ => 5)
 
 theorem symStep_run_cost {c t : WordConfig} (ok : symStep c = some t) (v : Nat → Nat) :
-    Turing.Machine.Packed.run machine (symStepCost v c) (c.decode v) = some (t.decode v) :=
+    Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (c.decode v) (symStepCost v c) = some (t.decode v) :=
   Turing.Machine.Tape.symStep_run_cost (carryTicks := fun _ => 5) straight_slide
     (fun listed => by
       obtain rfl := List.mem_singleton.mp listed

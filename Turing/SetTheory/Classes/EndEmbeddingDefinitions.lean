@@ -4,6 +4,10 @@ public import Turing.SetTheory.Classes.NumericFormulaWords
 
 /-! Definable subsets agree on corresponding sets under a membership end embedding. -/
 @[expose] public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.MembershipEndEmbedding
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

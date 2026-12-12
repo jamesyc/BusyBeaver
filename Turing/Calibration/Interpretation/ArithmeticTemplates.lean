@@ -17,7 +17,7 @@ open Turing.Logic.Membership (UncheckedSetFormula)
 open Turing.Arithmetic.Interpretation (Interp)
 
 instance {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
-    Turing.Arithmetic.Interpretation.RelationalLanguage GraphLanguage V where
+    Turing.FirstOrder.RelationalLanguage GraphLanguage V where
   noFunc _ _ := graphLanguage_no_function
 
 def naturalName : Semisentence FilterLanguage 1 :=
@@ -42,7 +42,7 @@ def arithmeticTemplate (arity : Nat) (p : UncheckedSetFormula) : Semisentence Fi
     (namedMembership arity (p arity) ⇜ fun i => .bvar (i.addCast arity)))
 
 def markedTemplate (arity : Nat) (p : UncheckedSetFormula) : Semisentence GraphLanguage (arity+1) :=
-  graphFormula (Rew.bShift ▹ arithmeticTemplate arity p)
+  Turing.FirstOrder.Relationalization.graphFormula (Rew.bShift ▹ arithmeticTemplate arity p)
 
 /-- The filter algebra interprets arithmetic through its named point
 quotient. The extra marker is a dummy parameter for the proof transport. -/

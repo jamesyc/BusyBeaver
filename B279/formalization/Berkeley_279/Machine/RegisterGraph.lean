@@ -2,7 +2,8 @@
    Original project license and notices are preserved in the package. -/
 module
 public import Berkeley_279.Machine.DecodeEdge
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 public import Turing.RegisterMachine.Renaming
 @[expose] public section
 
@@ -14,7 +15,7 @@ namespace Berkeley_279.Native
 open Turing.Machine.Packed
 
 theorem checkStop_sound {src} (h : checkStop src = true) (v : Nat → Nat) :
-    HaltsFrom mirrorMachine (src.decode v) := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) (src.decode v) := by
   cases e : replay 500 src with
   | none => simp [checkStop,e] at h
   | some out =>
@@ -50,7 +51,7 @@ def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig
   | .halt => stop (frame pc 55 variables)
 
 abbrev TracedSite := SiteSemantics Trace (fun c => checkStop c = true)
-abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, HaltsFrom mirrorMachine (c.decode v))
+abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) (c.decode v))
 
 abbrev FirstSite := SiteSemantics FirstTrace (fun c => checkStop c = true)
 

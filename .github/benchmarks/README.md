@@ -8,8 +8,9 @@ measurements, separate from the Linux machine submission checks.
 
 The machine writes a one and moves right at every step. Both strategies checked
 the same 4,096 steps in 256 chunks of 16 against the same final tape. Lean
-verified each chunk by reduction. Only the order of `join_run` applications
-changed.
+verified each chunk by reduction. Only the order of run-composition theorem applications
+changed. These measurements predate consolidation under `PartialRun.advance`;
+they are retained as historical measurements, not timings of the current source.
 
 | Median of three processes | Linear | Balanced |
 | --- | ---: | ---: |

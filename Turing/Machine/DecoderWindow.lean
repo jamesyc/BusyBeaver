@@ -86,15 +86,15 @@ def runToMatch (m : Machine format) (goal : DecoderWindow) : Nat → DecoderWind
 
 theorem runToMatch_sound {m : Machine format} {w goal : DecoderWindow} {fuel steps : Nat}
     (h : runToMatch m goal fuel w = some steps) (leftTail rightTail : Nat) :
-    run m steps (w.embed leftTail rightTail) = some (goal.embed leftTail rightTail) := by
+    Turing.PartialRun.advance (Turing.Machine.Packed.step m) (w.embed leftTail rightTail) steps = some (goal.embed leftTail rightTail) := by
   induction fuel generalizing w steps with
   | zero =>
     by_cases heq : w = goal <;> simp [runToMatch, heq] at h
-    simp [h.symm, heq, run]
+    simp [h.symm, heq, Turing.PartialRun.advance]
   | succ fuel ih =>
     by_cases heq : w = goal
     · simp [runToMatch, heq] at h
-      simp [h.symm, heq, run]
+      simp [h.symm, heq, Turing.PartialRun.advance]
     · cases hs : next m w with
       | none => simp [runToMatch, heq, hs] at h
       | some w' =>
@@ -103,7 +103,7 @@ theorem runToMatch_sound {m : Machine format} {w goal : DecoderWindow} {fuel ste
         | some n =>
           simp [runToMatch, heq, hs, hr] at h
           subst steps
-          rw [run, step_embed hs]
+          rw [Turing.PartialRun.advance, step_embed hs]
           exact ih hr
 
 /-- A verified window traversal is an exact-cost routine for arbitrary tape tails. -/
@@ -112,7 +112,6 @@ theorem fragment_of_match {m : Machine format} {entry exit : DecoderWindow} {fue
     Turing.Machine.Fragment (step m) (fun p : Nat × Nat => entry.embed p.1 p.2)
       (fun p => exit.embed p.1 p.2) (fun _ => steps) := by
   intro p
-  rw [← run_eq_advance]
   exact runToMatch_sound checked p.1 p.2
 
 theorem embed_previous (w : DecoderWindow) (h : 0 < w.leftLength) (leftTail rightTail : Nat) :

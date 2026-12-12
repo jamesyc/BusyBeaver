@@ -1,15 +1,20 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Classes.EndEmbeddingWords
 public import Turing.SetTheory.Forcing.Rank.ValueGraph
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Q order : V}
@@ -136,7 +141,7 @@ theorem intermediate_value_eq (x y : V) :
     definability
   have small {a u : V} (ha : a ∈ W) (h : Child H u a) : u ∈ W := by
     obtain ⟨p,_,hit⟩ := h
-    exact (Turing.SetTheory.Coding.ZFModel.pair_components_in wt (wt.transitive a ha _ hit)).1
+    exact (Turing.SetTheory.Graphs.pair_components_in wt (wt.transitive a ha _ hit)).1
   have proves {a : V} (ha : a ∈ W) (prior : ∀ u, Child H u a → good (f u)) : good (f a) := by
     intro m hm
     obtain ⟨b,hb,rfl⟩ := (j.mem_image_iff m W).mp hm

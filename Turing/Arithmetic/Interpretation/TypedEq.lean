@@ -12,17 +12,10 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V] (ι : Interp Target)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V] (ι : Interp Target)
 
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)
-
-omit [RelationalLanguage Target V] in
-lemma bv2_zero : bv2 (Target := Target) (0 : V) = 0 :=
-  (IsSemitermVec.empty_iff (L := Target) (n := 0 + 2)).mp (bv2_semitermVec 0)
-omit [RelationalLanguage Target V] in
-lemma bv3_zero : bv3 (Target := Target) (0 : V) = 0 :=
-  (IsSemitermVec.empty_iff (L := Target) (n := 0 + 3)).mp (bv3_semitermVec 0)
 
 @[simp] lemma tmpl_shift {k : ℕ} (σ : Semisentence Target k) :
     (⌜σ⌝ : Bootstrapping.Semiformula V Target k).shift = ⌜σ⌝ := by
@@ -76,25 +69,25 @@ lemma jt_equals (e : Bootstrapping.Term V Target) (a b : Bootstrapping.Term V �
     jt ι e (a ≐ b) = ∃¹ ∃¹ (((gr ι e a).subst ![#'1] ⋏ (gr ι e b).subst ![#'0]) ⋏
       (⌜ι.eq⌝ : Bootstrapping.Semiformula V Target 3).subst ![cl e, #'1, #'0]) := by
   ext
-  simp [qqEQ, atomJ, relT, bv2_zero, tmpl_val, bs_closed e.isSemiterm_zero]
+  simp [qqEQ, atomJ, relT, boundVars_zero, tmpl_val, bs_closed e.isSemiterm_zero]
 
 lemma jt_lessThan (e : Bootstrapping.Term V Target) (a b : Bootstrapping.Term V ℒₒᵣ) :
     jt ι e (a <' b) = ∃¹ ∃¹ (((gr ι e a).subst ![#'1] ⋏ (gr ι e b).subst ![#'0]) ⋏
       (⌜ι.lt⌝ : Bootstrapping.Semiformula V Target 3).subst ![cl e, #'1, #'0]) := by
   ext
-  simp [qqLT, atomJ, relT, bv2_zero, tmpl_val, eqIndex_ne_ltIndex.symm, bs_closed e.isSemiterm_zero]
+  simp [qqLT, atomJ, relT, boundVars_zero, tmpl_val, eqIndex_ne_ltIndex.symm, bs_closed e.isSemiterm_zero]
 
 /-! ## Graphs of closed terms -/
 
 @[simp] lemma gr_fvar {n : ℕ} (e : Bootstrapping.Term V Target) (x : V) :
     gr ι e (Bootstrapping.Semiterm.fvar x : Bootstrapping.Semiterm V ℒₒᵣ n) =
       (⌜ι.eq⌝ : Bootstrapping.Semiformula V Target 3).subst ![cl e, #'0, &'x] := by
-  ext; simp [eqAt, tmpl_val, bs_closed e.isSemiterm_zero]
+  ext; simp [CodedRelational.eqAt, tmpl_val, bs_closed e.isSemiterm_zero]
 
 @[simp] lemma gr_bvar (e : Bootstrapping.Term V Target) :
     gr ι e (Bootstrapping.Semiterm.bvar 0 : Bootstrapping.Semiterm V ℒₒᵣ 1) =
       (⌜ι.eq⌝ : Bootstrapping.Semiformula V Target 3).subst ![cl e, #'0, #'1] := by
-  ext; simp [eqAt, tmpl_val, bs_closed e.isSemiterm_zero]
+  ext; simp [CodedRelational.eqAt, tmpl_val, bs_closed e.isSemiterm_zero]
 
 @[simp] lemma gr_zero {n : ℕ} (e : Bootstrapping.Term V Target) :
     gr ι e (𝕹 0 : Bootstrapping.Semiterm V ℒₒᵣ n) =
@@ -110,13 +103,13 @@ lemma gr_add (e : Bootstrapping.Term V Target) (a b : Bootstrapping.Term V ℒ�
     gr ι e (a + b) = ∃¹ ∃¹ (((gr ι e a).subst ![#'1] ⋏ (gr ι e b).subst ![#'0]) ⋏
       (⌜ι.add⌝ : Bootstrapping.Semiformula V Target 4).subst ![cl e, #'1, #'0, #'2]) := by
   ext
-  simp [G_add ι a.isUTerm b.isUTerm, binG, bv3_zero, tmpl_val, bs_closed e.isSemiterm_zero]
+  simp [G_add ι a.isUTerm b.isUTerm, binG, boundVars_zero, tmpl_val, bs_closed e.isSemiterm_zero]
 
 lemma gr_mul (e : Bootstrapping.Term V Target) (a b : Bootstrapping.Term V ℒₒᵣ) :
     gr ι e (a * b) = ∃¹ ∃¹ (((gr ι e a).subst ![#'1] ⋏ (gr ι e b).subst ![#'0]) ⋏
       (⌜ι.mul⌝ : Bootstrapping.Semiformula V Target 4).subst ![cl e, #'1, #'0, #'2]) := by
   ext
-  simp [G_mul ι a.isUTerm b.isUTerm, binG, bv3_zero, tmpl_val, bs_closed e.isSemiterm_zero]
+  simp [G_mul ι a.isUTerm b.isUTerm, binG, boundVars_zero, tmpl_val, bs_closed e.isSemiterm_zero]
 
 /-- A graph with one bound variable, at two variables. -/
 lemma gr_subst₂ (e : Bootstrapping.Term V Target) (u : Bootstrapping.Semiterm V ℒₒᵣ 1)

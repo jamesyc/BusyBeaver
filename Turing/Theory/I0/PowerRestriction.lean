@@ -5,7 +5,11 @@ public import Turing.Theory.I0.StageRestriction
 /-! The restriction to the class powerset of the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
 
 namespace Turing.Theory.I0
 
@@ -44,12 +48,12 @@ theorem Witness.restricts_class_power {height κ lower X U graph : V} (w : Witne
   let P := ℘ C
   have carrierTransitive : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
   obtain ⟨g, restricts, preserves⟩ :=
-    w.restricts_fixed_transitive P.property (class_power_transitive C carrierTransitive) w.fixes_class_power
+    w.restricts_fixed_transitive P.property (TransitiveClass.power_transitive C carrierTransitive) w.fixes_class_power
   have inX : κ ∈ X := w.carrier.symm ▸
     cumulativeLevel_mono (le_of_lt w.heightOrdinal.toOrdinal.lt_succ) κ
       (w.lowerLevel ▸ w.moves_lower.1)
   have inside : κ ∈ P.val :=
-    (class_power_mem_iff C κ).mpr ⟨carrierTransitive.transitive κ inX, class_mem C.property inX⟩
+    (TransitiveClass.power_mem_iff C κ).mpr ⟨carrierTransitive.transitive κ inX, class_mem C.property inX⟩
   exact ⟨g, restricts, preserves, inside, fun edge => w.movesCritical ((restricts.map_iff inside).mpr edge)⟩
 
 end Turing.Theory.I0

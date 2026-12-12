@@ -34,12 +34,6 @@ private theorem disagree_pure (f g : V) : PureBinary E (fun i _ => Disagree E f 
   rw [hf, hg]
   rfl
 
-/-- Minimal elements are required only for nonempty internal subsets of the domain.
-Set Foundation supplies this everywhere. An internally well-ordered ordinal suffices too. -/
-def HasMinima (E : V → V → Prop) (domain : V) : Prop :=
-  ∀ bad, Subset E bad domain → (∃ i, E i bad) →
-    ∃ i, E i bad ∧ ∀ j, E j i → ¬E j bad
-
 /-- A stage is supplied by a hierarchy on some transitive domain containing the index. -/
 def StageAt (E : V → V → Prop) (i value : V) : Prop :=
   ∃ domain graph, Internal.Transitive E domain ∧ Internal.Hierarchy E graph domain ∧

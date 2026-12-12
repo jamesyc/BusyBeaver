@@ -23,7 +23,8 @@ theorem normalized_program_eq : normalizedGraph.programWithFallback id (fun _ =>
   eq_of_heq (graph.normalizeNop_program graph_safeNop id (fun _ => .halt))
 
 theorem normalized_halting_iff_native :
-    Halts (normalizedGraph.programWithFallback id (fun _ => .halt)) logicalStart ↔
+    Turing.PartialRun.Halts
+      (Turing.RegisterMachine.step (normalizedGraph.programWithFallback id (fun _ => .halt))) logicalStart ↔
       Turing.Machine.Simulation.Terminates step start := by
   rw [normalized_program_eq]
   exact logical_halting_iff_native

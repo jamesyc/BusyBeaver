@@ -6,15 +6,24 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.CheckedCarrier
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
 
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.Graphs Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -35,7 +44,7 @@ private theorem ambient_square {P : V → Prop} [TransitiveClass P] [Nonempty (S
   refine ⟨q.val, target ▸ (class_function_iff q C (C ×ˢ C)).mp fn, ?_⟩
   exact (class_range_val q).symm.trans ((congrArg (fun z : Subtype P => z.val) onto).trans target)
 
-attribute [local irreducible] Turing.SetTheory.Coding.ZFModel.RelativeConstructible
+attribute [local irreducible] Turing.SetTheory.Classes.RelativeConstructible
   cumulativeLevel extensionBase
 
 theorem power_rank_square (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccClosed h) (nat : (ω : V) ⊆ cumulativeLevel h.val) :
@@ -43,8 +52,8 @@ theorem power_rank_square (h : Ordinal V) (closed : Turing.SetTheory.Rank.SuccCl
     ∃ q ∈ (C ×ˢ C) ^ C, range q = C ×ˢ C := by
   let Y := ℘ (cumulativeLevel h.val)
   letI := class_zf Y
-  let C := carrierPoint Y
-  exact ambient_square (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible Y) C
+  let C := basePoint Y
+  exact ambient_square (P := Turing.SetTheory.Classes.RelativeConstructible Y) C
     (class_carrier_square (X := Y) C h closed nat (Turing.SetTheory.Rank.level_succ h).symm)
 
 private theorem maps_level_of_agreement {P Q : V → Prop} [TransitiveClass P] [TransitiveClass Q]
@@ -55,7 +64,7 @@ private theorem maps_level_of_agreement {P Q : V → Prop} [TransitiveClass P] [
     (reads : ∀ a, (e.toEmbedding a).val = a.val)
     (a : Ordinal (Subtype P)) (agreement : ∀ x ⊆ (cumulativeLevel a.val).val, P x ↔ Q x) :
     e.toEmbedding (cumulativeLevel a.val) = cumulativeLevel (e.toEmbedding a.val) := by
-  let μ := ((class_ordinal_iff a.val).mp a.ordinal).toOrdinal
+  let μ := ((TransitiveClass.ordinal_iff a.val).mp a.ordinal).toOrdinal
   have oldPoint : (⟨μ.val, oldOrd μ⟩ : Subtype P) = a.val := Subtype.ext rfl
   have newPoint : (⟨μ.val, newOrd μ⟩ : Subtype Q) = e.toEmbedding a.val := Subtype.ext (reads a.val).symm
   have bound : (cumulativeLevel (⟨μ.val, oldOrd μ⟩ : Subtype P)).val =
@@ -69,20 +78,20 @@ local notation "A" => ConstructiblePoint Y
 local notation "B" => ExtendedPoint Y k
 
 theorem DiagonalGround.level_eq [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-    (a : Ordinal A) (cap : (cumulativeLevel a.val : A) ⊆ carrierPoint Y) :
+    (a : Ordinal A) (cap : (cumulativeLevel a.val : A) ⊆ basePoint Y) :
     let f : A ↪ B := d.inclusion.toEmbedding
     f (cumulativeLevel a.val) = (cumulativeLevel (f a.val) : B) := by
-  have bound : (cumulativeLevel a.val).val ⊆ Y := (class_subset_iff _ _).mp cap
+  have bound : (cumulativeLevel a.val).val ⊆ Y := (TransitiveClass.subset_iff _ _).mp cap
   have agreement (x : V) (hx : x ⊆ (cumulativeLevel a.val).val) :
-      Turing.SetTheory.Coding.ZFModel.RelativeConstructible Y x ↔
-      Turing.SetTheory.Coding.ZFModel.RelativeConstructible (extensionBase Y k) x :=
+      Turing.SetTheory.Classes.RelativeConstructible Y x ↔
+      Turing.SetTheory.Classes.RelativeConstructible (extensionBase Y k) x :=
     ⟨extension_contains_class d.transitive k, d.subsets x (subset_trans hx bound)⟩
   let e : MembershipEndEmbedding A B := d.inclusion
   have reads (a : A) : (e.toEmbedding a).val = a.val := d.inclusion_value a
   change e.toEmbedding (cumulativeLevel a.val) = (cumulativeLevel (e.toEmbedding a.val) : B)
   exact maps_level_of_agreement
-    (P := Turing.SetTheory.Coding.ZFModel.RelativeConstructible Y)
-    (Q := Turing.SetTheory.Coding.ZFModel.RelativeConstructible (extensionBase Y k))
-    (class_ordinal Y) (class_ordinal (extensionBase Y k)) e reads a agreement
+    (P := Turing.SetTheory.Classes.RelativeConstructible Y)
+    (Q := Turing.SetTheory.Classes.RelativeConstructible (extensionBase Y k))
+    (Turing.SetTheory.Classes.ordinal_in_class Y) (Turing.SetTheory.Classes.ordinal_in_class (extensionBase Y k)) e reads a agreement
 
 end Turing.SetTheory.Forcing

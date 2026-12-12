@@ -33,14 +33,14 @@ theorem graphTheory_proves_translation {φ : ArithmeticSentence}
   apply consequence_iff_eq.mpr
   intro A inhabited sourceGraph eq model
   let graphs := graphTheory_has_operations model
-  letI : Tarski.Structure FilterLanguage A := restoreStructure graphs
-  letI : Tarski.Structure.Eq FilterLanguage A := restoreStructure_eq graphs
-  have restored : @graphStructure A (restoreStructure graphs) = sourceGraph :=
-    restoreStructure_relational graphs
+  letI : Tarski.Structure FilterLanguage A := Turing.FirstOrder.Relationalization.restoreStructure graphs
+  letI : Tarski.Structure.Eq FilterLanguage A := Turing.FirstOrder.Relationalization.restoreStructure_eq graphs
+  have restored : @Turing.FirstOrder.Relationalization.graphStructure FilterLanguage A (Turing.FirstOrder.Relationalization.restoreStructure graphs) = sourceGraph :=
+    Turing.FirstOrder.Relationalization.restoreStructure_relational graphs
   obtain ⟨C,inhabited,sourceModel⟩ := source_model_of_filterTheory (filterTheory_of_graph model)
   let env := fun _ : Nat => Classical.choice inhabited
   have zfc := sourceModel.zfc
-  obtain ⟨w,omega⟩ := zfc.omega env
+  obtain ⟨w,omega⟩ := zfc.zf.omega env
   let D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inhabited := ⟨w,omega⟩
   obtain ⟨rep,_⟩ := C.asPoint_onto (env 0)
   obtain ⟨Γ,axioms,proof⟩ := source
@@ -48,7 +48,7 @@ theorem graphTheory_proves_translation {φ : ArithmeticSentence}
     Turing.Logic.Membership.sound C.mem proof env (fun p hp => sourceModel p (axioms p hp) env)
   have truth := (Turing.Logic.FirstOrder.readArithmetic_eval D φ env).mp reads
   have checked := (translatedSentence_reads C D φ rep).mpr truth
-  change @Semiformula.Evalb GraphLanguage A 0 (graphStructure (A := A)) ![] (translatedSentence φ) at checked
+  change @Semiformula.Evalb GraphLanguage A 0 (Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := A)) ![] (translatedSentence φ) at checked
   rw [restored] at checked
   exact checked
 
@@ -67,12 +67,12 @@ theorem arithmeticTheory_consistent (source : Turing.Theory.I3.ZFCI3Consistent) 
   letI : Nonempty A := nonempty
   letI : Tarski.Structure FilterLanguage A := structure'
   letI : Tarski.Structure.Eq FilterLanguage A := equal
-  letI : Tarski.Structure GraphLanguage A := graphStructure
+  letI : Tarski.Structure GraphLanguage A := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage)
   have typedModel : A↓[GraphLanguage] ⊧* graphTheory := graphTheory_of_filter model
   obtain ⟨C,inh,sourceModel⟩ := source_model_of_filterTheory model
   let env := fun _ : Nat => Classical.choice inh
   have zfc := sourceModel.zfc
-  obtain ⟨w,omega⟩ := zfc.omega env
+  obtain ⟨w,omega⟩ := zfc.zf.omega env
   let D : OmegaDomain (Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc) inh := ⟨w,omega⟩
   obtain ⟨rep,_⟩ := C.asPoint_onto (env 0)
   letI : D.Points↓[ℒₒᵣ] ⊧* arithmeticTheory := models_theory_iff.mpr fun p member => by

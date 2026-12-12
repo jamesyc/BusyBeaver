@@ -7,7 +7,9 @@ public import Mathlib.Logic.Function.Basic
 
 namespace Turing.Compiler
 
-variable {R S V : Type}
+universe u v w
+
+variable {R : Type u} {S : Type v} {V : Type w}
 
 def Op.mapRegisters (allocate : R → S) : Op R → Op S
   | .inc r => .inc (allocate r)
@@ -28,26 +30,18 @@ def Program.footprint : Program R → List R
   | .op ins => ins.footprint
   | .seq l r => l.footprint ++ r.footprint
 
-def _root_.Turing.Store.project (allocate : R → S) (registers : Store V S) : Store V R := registers ∘ allocate
-
-theorem _root_.Turing.Store.project_set [DecidableEq R] [DecidableEq S] (allocate : R → S)
-    (injective : Function.Injective allocate) (s : Store V S) (r : R) (v : V) :
-    (s.set (allocate r) v).project allocate = (s.project allocate).set r v := by
-  funext i
-  simp only [Store.project, Function.comp_apply, Store.set, injective.eq_iff]
-
 theorem Op.effect_project [DecidableEq R] [DecidableEq S] [OfNat V 0] [OfNat V 1]
     [Add V] [Sub V] [DecidableEq V] (allocate : R → S) (injective : Function.Injective allocate)
     (op : Op R) (physical : Store V S) :
     (((op.mapRegisters allocate).effect physical).1,
       ((op.mapRegisters allocate).effect physical).2.project allocate) = op.effect (physical.project allocate) := by
   cases op with
-  | inc r => exact Prod.ext rfl (Store.project_set allocate injective physical r _)
+  | inc r => exact Prod.ext rfl (Store.set_comp physical allocate (allocate r) r _ (fun _ => injective.eq_iff))
   | decNZ r =>
     by_cases zero : physical (allocate r) = 0
     · simp [Op.mapRegisters, Op.effect, zero, Store.project]
     · simp [Op.mapRegisters, Op.effect, zero, Store.project]
-      exact Store.project_set allocate injective physical r _
+      exact Store.set_comp physical allocate (allocate r) r _ (fun _ => injective.eq_iff)
   | break_ depth => cases depth <;> rfl
   | continue_ => rfl
   | halt => rfl
@@ -65,7 +59,7 @@ theorem Op.effect_frame [DecidableEq R] [OfNat V 0] [OfNat V 1] [Add V] [Sub V] 
   | continue_ => rfl
   | halt => rfl
 
-theorem Executes.frame [DecidableEq R] {p : Program R} {s t : Store Nat R} {out : Flow}
+theorem Executes.frame [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] [DecidableEq R] {p : Program R} {s t : Store V R} {out : Flow}
     (execution : Executes p s out t) {i : R} (outside : i ∉ p.footprint) : t i = s i := by
   induction execution with
   | instruction op _ => exact op.effect_frame _ outside
@@ -84,9 +78,9 @@ theorem Program.footprint_mapRegisters (p : Program R) (allocate : R → S) :
   | seq l r left right => simp [Program.mapRegisters, Program.footprint, left, right]
 
 /-- Execute the allocated program from any extending register file and preserve its frame. -/
-theorem Executes.allocate [DecidableEq R] [DecidableEq S] {p : Program R} {s t : Store Nat R} {out : Flow}
+theorem Executes.allocate [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] [DecidableEq R] [DecidableEq S] {p : Program R} {s t : Store V R} {out : Flow}
     (execution : Executes p s out t) (allocate : R → S) (injective : Function.Injective allocate)
-    (physical : Store Nat S) (agrees : physical.project allocate = s) :
+    (physical : Store V S) (agrees : physical.project allocate = s) :
     ∃ result, Executes (p.mapRegisters allocate) physical out result ∧ result.project allocate = t := by
   induction execution generalizing physical with
   | instruction op s =>
@@ -109,10 +103,10 @@ theorem Executes.allocate [DecidableEq R] [DecidableEq S] {p : Program R} {s t :
     obtain ⟨result, last, same⟩ := rest again same
     exact ⟨result, .reenter first next last, same⟩
 
-theorem Executes.allocate_frame [DecidableEq R] [DecidableEq S] {p : Program R}
-    {s t : Store Nat R} {out : Flow} (execution : Executes p s out t)
+theorem Executes.allocate_frame [OfNat V 0] [OfNat V 1] [Add V] [Sub V] [DecidableEq V] [DecidableEq R] [DecidableEq S] {p : Program R}
+    {s t : Store V R} {out : Flow} (execution : Executes p s out t)
     (allocate : R → S) (injective : Function.Injective allocate)
-    (physical : Store Nat S) (agrees : physical.project allocate = s) :
+    (physical : Store V S) (agrees : physical.project allocate = s) :
     ∃ result, Executes (p.mapRegisters allocate) physical out result ∧ result.project allocate = t ∧
       ∀ i ∉ p.footprint.map allocate, result i = physical i := by
   obtain ⟨result, ran, same⟩ := execution.allocate allocate injective physical agrees

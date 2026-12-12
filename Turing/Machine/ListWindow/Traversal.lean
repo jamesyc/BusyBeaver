@@ -17,7 +17,7 @@ public import Turing.Machine.ListWindow
 @[expose] public section
 namespace Turing.Machine.ListWindow
 
-variable {Q : Type}
+variable {Q : Type v}
 
 /-- Fast-path leftward address traversal (provably identical to `run`, avoiding `++`
 re-allocation). -/

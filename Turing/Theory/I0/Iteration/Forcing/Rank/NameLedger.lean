@@ -5,13 +5,17 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankGraphTransfer
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 
 open InverseReflection (edgeDef edge_defines pairDef pair_defines ball_bound bex_bound imp_bound edge_bounded pair_bounded)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 def RankNameLedger (W C Q h l f : V) : Prop :=

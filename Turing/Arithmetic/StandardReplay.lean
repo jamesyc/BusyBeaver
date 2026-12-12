@@ -24,7 +24,7 @@ theorem clock_cast (m : Machine format) (n c : Nat) :
     (clock_eval _) n c
 
 theorem replay_of_run (m : Machine format) {n : Nat} {start stop : Configuration}
-    (runTo : run m n start = some stop) :
+    (runTo : Turing.PartialRun.advance (step m) start n = some stop) :
     clock m (n : M) (encodeLiteral start : M) = (encodeLiteral stop : M) := by
   rw [clock_cast,clock_nat,totalRun_of_run _ runTo]
 

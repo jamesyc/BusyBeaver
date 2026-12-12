@@ -5,7 +5,12 @@ public import Turing.Theory.I0.Iteration.Rank.RankCriticalPoint
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -34,7 +39,7 @@ theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : Turing.SetTheory.Ra
   let D := cumulativeLevel (γ.succ.succ : V)
   let seed := restrictedGraph code W
   let U := derivedMeasure X code seed
-  letI := RelativeHierarchy.class_zf X
+  letI := Turing.SetTheory.Classes.class_zf X
   have naturals : (ω : V) ⊆ W := subset_trans (RankStatement.embedding_height_infinite γ coded moved) (Turing.SetTheory.Rank.ordinal_subset_level γ)
   have widen : W ⊆ X := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   have wide : X ⊆ D := cumulativeLevel_mono (le_of_lt γ.succ.lt_succ)
@@ -45,10 +50,10 @@ theorem proper_witness_at_rank (γ κ : Ordinal V) (closed : Turing.SetTheory.Ra
   have identified := canonical_collapse_identifies γ closed coded moved dc
   obtain ⟨fixedX, fixedHeight, graph⟩ := canonical_collapse_rank γ closed coded moved dc
   obtain ⟨j, maps, elementary⟩ := collapse_elementary_self ultrafilter witnesses values identified
-  have fixed : j (carrierPoint X) = carrierPoint X := Subtype.ext ((maps (carrierPoint X) X).mp fixedX).symm
+  have fixed : j (basePoint X) = basePoint X := Subtype.ext ((maps (basePoint X) X).mp fixedX).symm
   have fixedNatural (a : ConstructiblePoint X) (inside : a ∈ (ω : ConstructiblePoint X)) : j a = a := by
     have natural : a.val ∈ (ω : V) := by
-      simpa only [class_omega_val] using (show a.val ∈ (ω : ConstructiblePoint X).val from inside)
+      simpa only [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] using (show a.val ∈ (ω : ConstructiblePoint X).val from inside)
     have inX := widen _ (naturals _ natural)
     have unchanged := fixes_natural_ordinals (Turing.SetTheory.Rank.level_transitive γ.succ.succ) coded _ natural (wide _ inX)
     exact Subtype.ext ((maps a a.val).mp ((graph _ inX _).mpr unchanged)).symm

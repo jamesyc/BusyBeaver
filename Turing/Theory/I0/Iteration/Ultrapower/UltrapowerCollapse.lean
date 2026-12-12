@@ -3,16 +3,24 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerLos
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Classes Turing.SetTheory.Rank
 
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Classes (ultrapowerEqDef ultrapowerMemDef)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair at_defines At_definable)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.Theory.I0 (constructibleFunctionDef ultrapowerValueDef realizesUltrapowerDef)
 open Turing.SetTheory.Graphs (functionGraph_defines)
 open Turing.SetTheory.RelativeHierarchy

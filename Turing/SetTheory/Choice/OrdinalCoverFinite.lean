@@ -4,8 +4,10 @@ public import Turing.SetTheory.Choice.CodedOrdinalCover
 public section
 
 open Turing.SetTheory.Choice (CoverCode)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Choice
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
@@ -55,7 +57,7 @@ theorem OrdinalCover.union {C A B : V} (left : OrdinalCover C A) (right : Ordina
     · simpa only [indexedSet, readA, a, kpair.π₁_kpair, kpair.π₂_kpair] using hp
     · simpa only [indexedSet, readB, b, kpair.π₁_kpair, kpair.π₂_kpair] using hq
   have covered := OrdinalCover.indexedUnion (C := C) (F := f) two fun i hi => atIndex i hi
-  have same : Turing.SetTheory.Graphs.DefinableClosure.indexedUnion (two : V) f = A ∪ B := by
+  have same : Turing.SetTheory.Graphs.indexedUnion (two : V) f = A ∪ B := by
     apply mem_ext_iff.mpr
     intro x
     rw [mem_indexedUnion, mem_union_iff]

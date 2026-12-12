@@ -10,20 +10,24 @@ public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Graphs.DefinableGraphs
 public import Turing.SetTheory.Rank.SuccessorClosure
-public import Turing.SetTheory.Graphs.DefinableClosure
+public import Turing.SetTheory.Graphs.FunctionFamilies
 public import Init.Core
 public import Init.Prelude
 public import Turing.SetTheory.Rank.FoundationSemantics
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

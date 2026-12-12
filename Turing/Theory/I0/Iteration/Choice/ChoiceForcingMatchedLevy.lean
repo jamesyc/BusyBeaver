@@ -4,6 +4,11 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectedLevels
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
@@ -12,7 +17,7 @@ open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -28,7 +33,7 @@ theorem matched_rank_levy (b θ μ δ : Ordinal V) (bc : SuccClosed b) (tc : Suc
     (width : (j γ).val = γ.val) (poset : (j P).val = levy γ.val (cumulativeLevel δ.val))
     (order : (j R).val = extensionOrder (j P).val) :
     P.val = levy γ.val (cumulativeLevel μ.val) ∧ R.val = extensionOrder P.val := by
-  let X : Pt (cumulativeLevel b.val) := ⟨cumulativeLevel μ.val,level_in_level b mb⟩
+  let X : Pt (cumulativeLevel b.val) := ⟨cumulativeLevel μ.val,Turing.SetTheory.Rank.level_in_level b mb⟩
   have coordinates : (j X).val = cumulativeLevel δ.val := (rank_map_level b θ bc j elem μ mb).trans (congrArg cumulativeLevel crit)
   refine ⟨reflected_levy_conditions b θ bc tc j elem P γ X ?_,
     (reflected_extension_order (Turing.SetTheory.Rank.level_transitive b) (Turing.SetTheory.Rank.level_transitive θ) j elem P R).mpr order⟩

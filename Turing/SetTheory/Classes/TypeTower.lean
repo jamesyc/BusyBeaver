@@ -1,11 +1,13 @@
 module
-public import Turing.SetTheory.Classes.FoundationFormulaWords
-public import Turing.SetTheory.Classes.FoundationTuplePrepend
+public import Turing.SetTheory.Coding.FormulaWords
+public import Turing.SetTheory.Coding.SetSequencePrepend
 public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
 
 /-! The finite back-and-forth relations are actual sets, indexed by the
 model's own natural numbers and acting on its own finite tuples. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.Classes.TypeTower
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Classes

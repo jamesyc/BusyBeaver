@@ -18,7 +18,7 @@ open Turing.Arithmetic.Model
 
 section Templates
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 /-! ### Freshness helpers (replacing `omega`) -/
 

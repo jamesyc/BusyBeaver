@@ -1,6 +1,7 @@
 module
 public import I3_276.Machine.DecodeEdge
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 @[expose] public section
 
 open I3_276.Shared
@@ -11,7 +12,7 @@ namespace I3_276.VM
 open Turing.Machine.Packed
 
 theorem checkStop_sound {src} (h : checkStop src = true) (v : Nat → Nat) :
-    HaltsFrom machine (src.decode v) := by
+    Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) (src.decode v) := by
   cases e : replay 500 src with
   | none => simp [checkStop,e] at h
   | some out =>
@@ -41,7 +42,7 @@ def SiteSemantics (edge : WordConfig → WordConfig → Prop) (stop : WordConfig
   | .halt => stop (frame pc 64 variables)
 
 abbrev TracedSite := SiteSemantics Trace (fun c => checkStop c = true)
-abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, HaltsFrom machine (c.decode v))
+abbrev ExecutesSite := SiteSemantics Realizes (fun c => ∀ v, Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) (c.decode v))
 
 abbrev FirstSite := SiteSemantics FirstTrace (fun c => checkStop c = true)
 

@@ -18,7 +18,7 @@ namespace Turing.SetTheory.Standard
 open Turing.Logic.FirstOrder Turing.SetTheory.Arithmetic
 open Turing.Machine.Binary Turing.Machine.Binary.TapeEncoding
 
-variable {Q : Type}
+variable {Q : Type*}
 
 def encodeConfiguration (code : Q ↪ Nat) (c : Configuration Q) :
     Internal.Configuration ZFSet.{0} :=
@@ -149,7 +149,7 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
     (terminal : Internal.Configuration ZFSet.{0} → Prop) :
     HaltingHistory memSet (BinaryStep memSet code table) (fun _ c => c = encodeZipper code start)
       terminal ↔
-      ∃ n z, Zipper.run table start n = some z ∧ terminal (encodeZipper code z) := by
+      ∃ n z, Turing.PartialRun.advance (Zipper.step table) start n = some z ∧ terminal (encodeZipper code z) := by
   constructor
   · rintro ⟨k, dom, zero, qs, ls, rs, hk, hd, hz, hq, hl, hr, beginRun, transitions, endRun⟩
     obtain ⟨n, rfl⟩ := natObject_value hk
@@ -157,7 +157,7 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
     have domEq : dom = natSet (n + 1) := succ_eq hd
     subst dom
     have trace (i : Nat) (hi : i ≤ n) :
-        ∃ z, Zipper.run table start i = some z ∧
+        ∃ z, Turing.PartialRun.advance (Zipper.step table) start i = some z ∧
           configurationAt qs ls rs (natSet i) (encodeZipper code z) := by
       induction i with
       | zero =>
@@ -174,7 +174,7 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
         rw [eq] at edge
         obtain ⟨w, step, target⟩ := (binaryStep_iff_zipper_step code table z _).mp edge
         refine ⟨w, ?_, target ▸ ⟨aq', al', ar'⟩⟩
-        change (Zipper.run table start i).bind (Zipper.step table) = some w
+        rw [PartialRun.advance_succ]
         simpa only [run, Option.bind_some] using step
     obtain ⟨z, run, atEnd⟩ := trace n (Nat.le_refl n)
     obtain ⟨q, l, r, aq, al, ar, halted⟩ := endRun
@@ -182,19 +182,19 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
       (c := ⟨q, l, r⟩) ⟨aq, al, ar⟩ atEnd
     exact ⟨n, z, run, eq ▸ halted⟩
   · rintro ⟨n, z, run, halted⟩
-    let config (i : Nat) := (Zipper.run table start i).getD start
+    let config (i : Nat) := (Turing.PartialRun.advance (Zipper.step table) start i).getD start
     let encoded (i : Fin (n + 1)) := encodeZipper code (config i)
     let qs := finiteGraph (n + 1) fun i => (encoded i).state
     let ls := finiteGraph (n + 1) fun i => (encoded i).left
     let rs := finiteGraph (n + 1) fun i => (encoded i).right
     have atIndex (i : Fin (n + 1)) : configurationAt qs ls rs (natSet i) (encoded i) :=
       ⟨at_finiteGraph _ i, at_finiteGraph _ i, at_finiteGraph _ i⟩
-    have runAt (i : Nat) (hi : i ≤ n) : Zipper.run table start i = some (config i) := by
-      have split : Zipper.run table start n =
-          (Zipper.run table start i).bind (fun x => Zipper.run table x (n - i)) := by
+    have runAt (i : Nat) (hi : i ≤ n) : Turing.PartialRun.advance (Zipper.step table) start i = some (config i) := by
+      have split : Turing.PartialRun.advance (Zipper.step table) start n =
+          (Turing.PartialRun.advance (Zipper.step table) start i).bind (fun x => Turing.PartialRun.advance (Zipper.step table) x (n - i)) := by
         conv_lhs => rw [← Nat.add_sub_of_le hi]
         exact PartialRun.advance_append _ _ _ _
-      cases h : Zipper.run table start i with
+      cases h : Turing.PartialRun.advance (Zipper.step table) start i with
       | none => simp [h, run] at split
       | some x => simp [config, h]
     refine ⟨natSet n, natSet (n + 1), natSet 0, qs, ls, rs, natObject_natSet n,
@@ -205,8 +205,8 @@ theorem haltingHistory_iff_run (code : Q ↪ Nat) (table : Transition Q) (start 
     · intro i hi
       obtain ⟨j, hj, rfl⟩ := (mem_natSet_iff i n).mp hi
       have advance := runAt (j + 1) (by omega)
-      change (Zipper.run table start j).bind (Zipper.step table) = some (config (j + 1)) at advance
-      rw [runAt j (by omega)] at advance
+      have prior := runAt j (by omega)
+      rw [PartialRun.advance_succ, prior] at advance
       have source := atIndex ⟨j, by omega⟩
       have target := atIndex ⟨j + 1, by omega⟩
       exact ⟨natSet (j + 1), succ_natSet j, _, _, _, _, _, _,

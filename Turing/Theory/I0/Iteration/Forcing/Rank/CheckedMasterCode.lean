@@ -5,13 +5,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterPowerLift
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -35,7 +42,7 @@ original map's action, read through the same-generic inclusion. -/
 theorem DiagonalGround.checked_master_code [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     let e := d.inclusion
     let f := e.toEmbedding
-    ∀ (j : A → A), (∀ s ∈ ℘ (carrierPoint Y), At (fun a b : V => a ∈ b) k s.val (j s).val) →
+    ∀ (j : A → A), (∀ s ∈ ℘ (basePoint Y), At (fun a b : V => a ∈ b) k s.val (j s).val) →
       ∀ {P order one : A}, ∀ (law : Iteration.OrderLaws P order one)
         (H : GroundGeneric (f P) (Refines (f order))),
         let G := e.restrictGeneric H
@@ -47,10 +54,10 @@ theorem DiagonalGround.checked_master_code [A↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [B
         ∀ L : MembershipEndEmbedding (GenericExtension law.2.1 G law.1) (GenericExtension big.2.1 H big.1),
           (∀ s : A, L.toEmbedding (p s) = q (f s)) →
           ∃ K : GenericExtension big.2.1 H big.1,
-            ∀ s ∈ ℘ (carrierPoint Y), value K (L.toEmbedding (p s)) = L.toEmbedding (p (j s)) := by
+            ∀ s ∈ ℘ (basePoint Y), value K (L.toEmbedding (p s)) = L.toEmbedding (p (j s)) := by
   let e := d.inclusion
   let f := e.toEmbedding
-  let C := carrierPoint Y
+  let C := basePoint Y
   let code : B := ⟨k,extension_has_parameter Y k⟩
   dsimp only
   intro j reads P order one law H L checks

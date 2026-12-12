@@ -1,14 +1,14 @@
 module
 public import Turing.SetTheory.Classes.Coded.SatisfactionAbsoluteness
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
-public import Turing.SetTheory.Classes.Coded.Hierarchy
+public import Turing.SetTheory.Classes.TransitiveClassStages
+public import Turing.SetTheory.Classes.FiniteConstructibleSubsets
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
 public import Turing.FirstOrder.MembershipFragment
 public import Turing.Store
-public import Turing.SetTheory.Coding.Relativize
-public import Turing.SetTheory.Classes.Coded.Basic
-public import Turing.SetTheory.Classes.Coded.Ordinals
-public import Turing.SetTheory.Classes.Coded.Satisfaction
+public import Turing.FirstOrder.MembershipElementarity
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
+public import Turing.SetTheory.Coding.OrdinalFormula
+public import Turing.SetTheory.Classes.RelativeConstructibleFormulas
 public import Turing.Theory.I0.Iteration.Ultrapower.DerivedUltrafilter
 public import Turing.Theory.I0.Iteration.Witness
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerCollapse
@@ -17,16 +17,24 @@ public import Mathlib.Logic.Equiv.Defs
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible relativeConstructible_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines)
+
 open Turing.SetTheory.Classes (relativeConstructibleDef)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.MembershipFormula (lower lower_eval)
+open Turing.FirstOrder.MembershipFragment (lower lower_eval)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 
@@ -50,9 +58,9 @@ theorem identify_internally_constructible {P : V → Prop} [TransitiveClass P] [
     (internal : (lower internallyConstructible id Empty.elim).eval (· ∈ ·) ![base]) (x : V) :
     P x ↔ RelativeConstructible base.val x := by
   letI : TransitiveClass.ContainsOmega P := ⟨ordinals (Ordinal.ω (V := V))⟩
-  exact ⟨fun h => (TransitiveClass.coded_constructible_iff base transitive ordinals ⟨x, h⟩).mp
+  exact ⟨fun h => (TransitiveClass.constructible_iff base transitive ordinals ⟨x, h⟩).mp
       ((internallyConstructible_eval base).mp internal ⟨x, h⟩),
-    TransitiveClass.contains_coded_constructible base transitive ordinals⟩
+    TransitiveClass.contains_constructible base transitive ordinals⟩
 
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -68,22 +76,22 @@ theorem identify_collapse_class (transitive : IsTransitive X)
     (x : V) :
     (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ RelativeConstructible X x := by
   obtain ⟨j, graph, elementary⟩ := transitive_elementary filter witnesses hasValue
-  have identifies : X = (j (carrierPoint X)).val := (graph (carrierPoint X) X).mp fixed
+  have identifies : X = (j (basePoint X)).val := (graph (basePoint X) X).mp fixed
   have present : ∃ a, Admissible X a ∧ ValueAt X U a X := by
     exact (congrArg (fun t : V => ∃ a, Admissible X a ∧ ValueAt X U a t) identifies).symm ▸
-      (j (carrierPoint X)).property
+      (j (basePoint X)).property
   let carrier : CollapsePoint X U := ⟨X, present⟩
   letI : Nonempty (CollapsePoint X U) :=
     ⟨⟨((⊥ : Ordinal V) : V), collapse_contains_ordinals filter witnesses hasValue ⊥⟩⟩
   letI := collapse_models_zf filter witnesses hasValue
-  have fixedPoint : j (carrierPoint X) = carrier := Subtype.ext identifies.symm
-  have sourceOrd := class_ordinal X
+  have fixedPoint : j (basePoint X) = carrier := Subtype.ext identifies.symm
+  have sourceOrd := Turing.SetTheory.Classes.ordinal_in_class X
   have targetOrd := collapse_contains_ordinals filter witnesses hasValue
-  have allSource : ∀ y : ConstructiblePoint X, RelativeConstructible (carrierPoint X) y := fun y =>
-    (TransitiveClass.coded_constructible_iff (carrierPoint X) transitive sourceOrd y).mpr y.property
-  have allTarget := (elementary (lower internallyConstructible id Empty.elim) ![carrierPoint X]).mp
-    ((internallyConstructible_eval (carrierPoint X)).mpr allSource)
-  have sourceArgs : j ∘ (![carrierPoint X] : Fin 1 → ConstructiblePoint X) = ![carrier] := by
+  have allSource : ∀ y : ConstructiblePoint X, RelativeConstructible (basePoint X) y := fun y =>
+    (TransitiveClass.constructible_iff (basePoint X) transitive sourceOrd y).mpr y.property
+  have allTarget := (elementary (lower internallyConstructible id Empty.elim) ![basePoint X]).mp
+    ((internallyConstructible_eval (basePoint X)).mpr allSource)
+  have sourceArgs : j ∘ (![basePoint X] : Fin 1 → ConstructiblePoint X) = ![carrier] := by
     funext i
     have key : i = 0 := Subsingleton.elim _ _
     subst i

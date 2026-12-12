@@ -10,14 +10,14 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 theorem solution_definable {n d o u s f : Nat}
     (hd : d < n) (ho : o < n) (hu : u < n) (hs : s < n) (hf : f < n) :
     N.square.Definable n (fun env => Turing.SetTheory.Arithmetic.FunctionOn N.mem (env f) (env s) ∧
       ∀ x, N.mem x (env s) → ∃ cut prior value,
         (∀ y, N.mem y cut ↔ N.mem y (env d) ∧ R.order (env o) y x) ∧
-        N.Restricts (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) x value ∧
+        Turing.SetTheory.Membership.Restricts N.mem (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) x value ∧
         R.update (env u) x prior value) := by
   have cut := R.cut_definable (n := n + 4) (i := d + 4) (j := o + 4) (k := 3) (l := 2)
     (by omega) (by omega) (by omega) (by omega)
@@ -38,7 +38,7 @@ theorem full_solution_definable {n d o u x f : Nat}
       Turing.SetTheory.Arithmetic.FunctionOn N.mem (env f) segment ∧
       ∀ a, N.mem a segment → ∃ cut prior value,
         (∀ y, N.mem y cut ↔ N.mem y (env d) ∧ R.order (env o) y a) ∧
-        N.Restricts (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) a value ∧
+        Turing.SetTheory.Membership.Restricts N.mem (env f) cut prior ∧ Turing.SetTheory.Arithmetic.At N.mem (env f) a value ∧
         R.update (env u) a prior value) :=
   Definable.ex ((R.through_definable (i := d + 1) (j := o + 1) (k := x + 1) (l := 0)
     (by omega) (by omega) (by omega) (by omega)).and
@@ -58,9 +58,9 @@ theorem solution_unique {a f g : V} (init : R.Initial a) (hf : R.Solution a f) (
     f = g := by
   classical
   obtain ⟨diff, split⟩ := differences_exist (N := N) a f g
-  have noDiff : ¬N.NonemptySet diff := by
+  have noDiff : ¬Turing.SetTheory.Membership.NonemptySet N.mem diff := by
     intro hd
-    have sub : N.Subset diff R.domain := fun x hx => init.1 x ((split x).mp hx).1
+    have sub : Turing.SetTheory.Membership.Subset N.mem diff R.domain := fun x hx => init.1 x ((split x).mp hx).1
     obtain ⟨x, hx, least⟩ := R.wellOrder.least diff sub hd
     obtain ⟨ha, y, hy, notG⟩ := (split x).mp hx
     obtain ⟨cut, pf, yf, hCut, fPrefix, fAt, fUpdate⟩ := hf.agrees x ha
@@ -68,16 +68,16 @@ theorem solution_unique {a f g : V} (init : R.Initial a) (hf : R.Solution a f) (
     cases R.cut_eq hCut hCut'
     have cutIn := R.cut_in_initial ha init hCut
     have priorSame : pf = pg := by
-      apply N.function_ext (N.restricts_function hf.functionOn cutIn fPrefix)
-        (N.restricts_function hg.functionOn cutIn gPrefix)
+      apply N.function_ext (Turing.SetTheory.Membership.Restricts.function hf.functionOn cutIn fPrefix)
+        (Turing.SetTheory.Membership.Restricts.function hg.functionOn cutIn gPrefix)
       intro z value hz
-      rw [N.restricts_value fPrefix, N.restricts_value gPrefix]
+      rw [Turing.SetTheory.Membership.Restricts.value fPrefix, Turing.SetTheory.Membership.Restricts.value gPrefix]
       have notDiff : ¬N.mem z diff := by
         intro hzDiff
         obtain ⟨dom, pred⟩ := (hCut z).mp hz
         rcases least z hzDiff with eq | after
         · exact R.wellOrder.irrefl x (sub x hx) (eq ▸ pred)
-        · exact SquareContext.WellOrderOn.asymm N R.wellOrder dom (sub x hx) pred after
+        · exact Turing.SetTheory.Membership.WellOrderOn.asymm R.wellOrder dom (sub x hx) pred after
       have transferred (v : V) (h : Turing.SetTheory.Arithmetic.At N.mem f z v) : Turing.SetTheory.Arithmetic.At N.mem g z v :=
         Classical.byContradiction fun missing => notDiff ((split z).mpr ⟨cutIn z hz, v, h, missing⟩)
       refine and_congr_right fun hz => ⟨transferred value, fun gv => ?_⟩
@@ -118,19 +118,19 @@ theorem solutions_agree {a b f g : V} (initA : R.Initial a) (initB : R.Initial b
   have fa := N.restricts_canonical f sub
   have gb := N.restricts_canonical g sub
   have init := R.initial_inter initA initB
-  have aInc : N.Subset sub a := fun z hz => ((N.mem_inter _ _ _).mp hz).1
-  have bInc : N.Subset sub b := fun z hz => ((N.mem_inter _ _ _).mp hz).2
+  have aInc : Turing.SetTheory.Membership.Subset N.mem sub a := fun z hz => ((N.mem_inter _ _ _).mp hz).1
+  have bInc : Turing.SetTheory.Membership.Subset N.mem sub b := fun z hz => ((N.mem_inter _ _ _).mp hz).2
   have same : f' = g' := R.solution_unique init
     (R.solution_restrict hf aInc init fa) (R.solution_restrict hg bInc init gb)
   have h : N.mem x sub := (N.mem_inter _ _ _).mpr ⟨ha, hb⟩
   constructor
   · intro value
-    have carried : Turing.SetTheory.Arithmetic.At N.mem f' x y := (N.restricts_value fa).mpr ⟨h, value⟩
+    have carried : Turing.SetTheory.Arithmetic.At N.mem f' x y := (Turing.SetTheory.Membership.Restricts.value fa).mpr ⟨h, value⟩
     rw [same] at carried
-    exact ((N.restricts_value gb).mp carried).2
+    exact ((Turing.SetTheory.Membership.Restricts.value gb).mp carried).2
   · intro value
-    have carried : Turing.SetTheory.Arithmetic.At N.mem g' x y := (N.restricts_value gb).mpr ⟨h, value⟩
+    have carried : Turing.SetTheory.Arithmetic.At N.mem g' x y := (Turing.SetTheory.Membership.Restricts.value gb).mpr ⟨h, value⟩
     rw [← same] at carried
-    exact ((N.restricts_value fa).mp carried).2
+    exact ((Turing.SetTheory.Membership.Restricts.value fa).mp carried).2
 
 end Turing.SquareRepresentation.SetRecursion

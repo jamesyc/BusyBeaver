@@ -25,7 +25,7 @@ def CounterState.config (s : CounterState) : Configuration :=
 def CounterState.update (s : CounterState) (dst : String) (r n : Nat) : CounterState :=
   ⟨dst, Turing.Store.set s.regs r n, s.extra+1⟩
 
-def PositiveReach (a b : Configuration) : Prop := ∃ n, 0 < n ∧ run machine n a = some b
+def PositiveReach (a b : Configuration) : Prop := ∃ n, 0 < n ∧ Turing.PartialRun.advance (Turing.Machine.Packed.step machine) a n = some b
 
 theorem positive_edge {pc rs dst} (h : FirstTrace (frame pc 64 rs) dst)
     (v : Nat → Nat) : PositiveReach (decode (frame pc 64 rs) v) (decode dst v) := by

@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankCertificates
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankLanguage
 public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTables
@@ -6,15 +7,23 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankTruth
 
 @[expose] public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines mem_cumulativeLevel cumulativeLevel_covers)
 open InverseReflection (edge_defines tripleDef triple_defines ball_bound bex_bound imp_bound edge_bounded triple_bounded)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 def ExactTable (S Q o R : V) : Prop :=

@@ -4,12 +4,20 @@ public import Turing.Theory.I0.Iteration.Limit.LimitDiagonal
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -60,17 +68,17 @@ private theorem tailNext_absolute {X : V} [(ConstructiblePoint X)↓[ℒₛₑ�
       znth g m = znth f (SetTheory.succ m) ↔ znth g.val m.val = znth f.val (SetTheory.succ m.val) := by
     rw [Subtype.ext_iff,class_znth_val,class_znth_val,TransitiveClass.succ_val]
   have lift (i : V) (hi : i ∈ (ω : V)) : ∃ m : Point, m.val = i ∧ m ∈ (ω : Point) := by
-    have hit : i ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hi
+    have hit : i ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hi
     exact ⟨⟨i,class_mem (ω : Point).property hit⟩,rfl,hit⟩
   constructor
   · rintro ⟨n,hn,after⟩
-    refine ⟨n.val,class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn),fun i hi later => ?_⟩
+    refine ⟨n.val,(TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn),fun i hi later => ?_⟩
     obtain ⟨m,rfl,hm⟩ := lift i hi
-    exact (valAt m hm).mp (after m hm ((class_subset_iff n m).mpr later))
+    exact (valAt m hm).mp (after m hm ((TransitiveClass.subset_iff n m).mpr later))
   · rintro ⟨i,hi,after⟩
     obtain ⟨n,rfl,hn⟩ := lift i hi
     refine ⟨n,hn,fun m hm later => (valAt m hm).mpr ?_⟩
-    exact after m.val (class_omega_val (X := X) ▸ (show m.val ∈ (ω : Point).val from hm)) ((class_subset_iff n m).mp later)
+    exact after m.val ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show m.val ∈ (ω : Point).val from hm)) ((TransitiveClass.subset_iff n m).mp later)
 
 section Iteration
 variable {height κ W X U graph history square : V}
@@ -82,7 +90,7 @@ include w closed clock pairs onto start each
 
 private theorem Witness.trace_eventually_follows (code f : ConstructiblePoint X) :
     letI := class_zf X
-    InnerHullTrace (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code f →
+    InnerHullTrace (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) code f →
     EventuallyOnOmega (fun i => MapAt X (kpair.π₁ (znth history i)) (znth f.val i) (znth f.val (SetTheory.succ i))) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
@@ -90,7 +98,7 @@ private theorem Witness.trace_eventually_follows (code f : ConstructiblePoint X)
   obtain ⟨a,s,n,x,maps,_,ord,support,hn,_,diagram,functions,run⟩ := record
   obtain ⟨cut,bound,reads⟩ := w.ordinal_hull_diagram_eventually_exact closed clock pairs onto start each a s maps ord
     support.1 support.2.1 support.2.2 diagram
-  have time : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+  have time : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
   obtain ⟨c,hc,nc,sc⟩ := common_time time bound
   have raw := run.ambient_of_tail functions
   refine ⟨c,hc,fun i hi after => ?_⟩
@@ -98,13 +106,13 @@ private theorem Witness.trace_eventually_follows (code f : ConstructiblePoint X)
   letI := IsFunction.of_mem restriction.1
   obtain ⟨v,_,edge⟩ := exists_of_mem_function restriction.1 (znth f.val i) (raw.value_mem hi)
   change MapAt X (kpair.π₁ (znth history i)) (znth f.val i) (znth f.val (SetTheory.succ i))
-  rw [raw.after i hi (subset_trans nc after),Turing.SetTheory.Graphs.DefinableClosure.value_of_entry edge]
+  rw [raw.after i hi (subset_trans nc after),Turing.SetTheory.Graphs.value_of_entry edge]
   exact (restriction.map_iff (raw.value_mem hi)).mpr edge
 
 private theorem Witness.trace_eventually_reads (c f x : ConstructiblePoint X) :
     letI := class_zf X
     let seed : ConstructiblePoint X := ⟨graph,w.proper⟩
-    InnerHullTrace (carrierPoint X) seed c f → InnerLimitValue (carrierPoint X) seed c x →
+    InnerHullTrace (basePoint X) seed c f → InnerLimitValue (basePoint X) seed c x →
     EventuallyOnOmega (fun i => LimitValueAt X history i (znth f.val i) x.val) := by
   letI := class_zf X
   let seed : ConstructiblePoint X := ⟨graph,w.proper⟩
@@ -135,10 +143,10 @@ constructible model from each initial seed. Late values of the output
 trace are the next values of the input trace. -/
 theorem Witness.inner_diagonal_iff (x y : ConstructiblePoint X) :
     letI := class_zf X
-    InnerDiagonal (carrierPoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) x y ↔ DiagonalAt X history x.val y.val := by
+    InnerDiagonal (basePoint X) (⟨graph,w.proper⟩ : ConstructiblePoint X) x y ↔ DiagonalAt X history x.val y.val := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let seed : Point := ⟨graph,w.proper⟩
   constructor
   · rintro ⟨c,d,f,g,fr,gr,fx,gy,shift⟩

@@ -21,7 +21,7 @@ theorem source_proof_to_foundation {p : Formula}
  rw [models_iff_proposition]
  intro s
  apply (certificate_ofSource_eval p 0 ![] s).mpr
- exact source_sound (fun x y : V => x ∈ y) (all_source_zf_axioms_valid V) hp _
+ exact Turing.Logic.Membership.Theory.provable_valid (fun x y : V => x ∈ y) (all_source_zf_axioms_valid V) hp _
 
 /-- Reverse external translation uses the already proved Foundation axiom
 calibration, universal de-closure, and exact syntax round-trip equivalence. -/

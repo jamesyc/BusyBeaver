@@ -10,7 +10,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 def Triple (x y z code : V) : Prop :=
   ∃ yz, Turing.SetTheory.Arithmetic.OrderedPair N.mem y z yz ∧ Turing.SetTheory.Arithmetic.OrderedPair N.mem x yz code
@@ -42,7 +42,7 @@ def IsUnion (family contents : V) : Prop :=
   ∀ x, N.mem x contents ↔ ∃ y, N.mem y family ∧ N.mem x y
 
 theorem isUnion_unique {family a b : V} (ha : N.IsUnion family a) (hb : N.IsUnion family b) : a = b :=
-  N.ext a b fun x => (ha x).trans (hb x).symm
+  N.operations.extensional a b fun x => (ha x).trans (hb x).symm
 
 theorem union_def {n f u : Nat} (hf : f < n) (hu : u < n) :
     N.square.Definable n (fun env => N.IsUnion (env f) (env u)) := by

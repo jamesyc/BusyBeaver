@@ -1,9 +1,15 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGeneric
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleClosure
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingScheduleGrowth
 
 public section
+
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
@@ -11,7 +17,8 @@ open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.Theory.I0.Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure

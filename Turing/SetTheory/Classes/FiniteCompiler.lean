@@ -1,9 +1,11 @@
 module
 public import Turing.SetTheory.Classes.TruthInsert
-public import Turing.SetTheory.Classes.FoundationFormulaAppend
+public import Turing.SetTheory.Coding.FormulaWordConstructors
 public import Turing.SetTheory.Classes.PairCoding
 
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 /-! Compile a fixed finite formula into an existing internal word. Its
 free slots and ambient arity may be arbitrary naturals of the model. -/

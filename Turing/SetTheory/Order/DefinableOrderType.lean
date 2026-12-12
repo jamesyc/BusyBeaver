@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Order.OrderType
 
 open Turing.Logic.Membership
@@ -10,7 +11,7 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V}
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V}
 
 theorem orderType {R : V → V → V → Prop} (definition : Relation3 N R)
     {n i j k : Nat} (hi : i < n) (hj : j < n) (hk : k < n) :

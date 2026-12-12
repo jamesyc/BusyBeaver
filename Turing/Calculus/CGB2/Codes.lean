@@ -12,46 +12,15 @@ public import Turing.Encoding.Pairing.Cantor
 
 namespace Turing.Calculus.CGB2
 
-/-! ## Cantor coding -/
-
-open Turing.Encoding.Pairing.Cantor
-
-abbrev tri := triangle
-abbrev cPair := pair
-abbrev cUnpair := unpair
-
-theorem cPair_as_tri (x y : Nat) : cPair x y = tri (x + y) + y := pair_as_triangle x y
-
-def cFst (n : Nat) : Nat := (unpair n).1
-def cSnd (n : Nat) : Nat := (unpair n).2
-
-theorem tri_zero : tri 0 = 0 := rfl
-
-theorem tri_succ (n : Nat) : tri (n + 1) = tri n + n + 1 := by
-  simp only [triangle, Nat.add_assoc]
-
-theorem tri_mono {a b : Nat} (h : a ≤ b) : tri a ≤ tri b := triangle_monotone h
-
-@[simp] theorem cFst_cPair (x y : Nat) : cFst (cPair x y) = x :=
-  congrArg Prod.fst (unpair_pair x y)
-
-@[simp] theorem cSnd_cPair (x y : Nat) : cSnd (cPair x y) = y :=
-  congrArg Prod.snd (unpair_pair x y)
-
-@[simp] theorem cPair_cFst_cSnd (n : Nat) : cPair (cFst n) (cSnd n) = n := pair_unpair n
-
-theorem left_le_cPair (x y : Nat) : x ≤ cPair x y := left_le x y
-theorem right_le_cPair (x y : Nat) : y ≤ cPair x y := right_le x y
-theorem cFst_le (n : Nat) : cFst n ≤ n := unpair_left_le n
-theorem cSnd_le (n : Nat) : cSnd n ≤ n := unpair_right_le n
+open Turing.Encoding.Pairing
 
 /-! ## Derivability -/
 
 /-- Implication code, with the consequent in the first Cantor coordinate. -/
-def cI (a b : Nat) : Nat := 4 * cPair b a + 4
-def cQ (x a : Nat) : Nat := 4 * cPair x a + 5
-def cM (a b : Nat) : Nat := 4 * cPair b a + 6
-def cE (a b : Nat) : Nat := 4 * cPair b a + 7
+def cI (a b : Nat) : Nat := 4 * Cantor.pair b a + 4
+def cQ (x a : Nat) : Nat := 4 * Cantor.pair x a + 5
+def cM (a b : Nat) : Nat := 4 * Cantor.pair b a + 6
+def cE (a b : Nat) : Nat := 4 * Cantor.pair b a + 7
 abbrev cF : Nat := 2
 
 def cAxA16 (a d h : Nat) : Nat :=

@@ -5,13 +5,21 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationDC
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf TransitiveClass)
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration InverseReflection
 open Turing.SetTheory.MembershipEndEmbedding
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
@@ -87,15 +95,15 @@ theorem class_orbit_ground_clock {height κ W X U graph s : V} (w : Witness heig
     (trace : OrbitTrace height X U κ s) :
     letI := class_zf X
     let A := ConstructiblePoint X
-    let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+    let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
     let v : A := ⟨s,class_mem (base_in_class X) trace.1⟩
     Ordinal.ω < h ∧ v ∈ h.val ^ (ω : A) ∧
       (∀ b ∈ h.val, ∃ n ∈ (ω : A), b ∈ value v n) ∧ HistoryChoice (ω : A) := by
   letI := class_zf X
   let A := ConstructiblePoint X
-  let H : A := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let h := ((class_ordinal_iff H).mpr w.heightOrdinal).toOrdinal
+  let H : A := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   let v : A := ⟨s,class_mem (base_in_class X) trace.1⟩
   obtain ⟨seq,len,orbit⟩ := class_orbit_of_trace w trace
   letI := seq.1

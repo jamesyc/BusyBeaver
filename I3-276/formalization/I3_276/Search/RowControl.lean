@@ -89,7 +89,7 @@ theorem selected_gates (dict stream init : Nat) :
   have afterEq : (Value.after 0).eval dict stream init = TokenTrial.afterA dict := rfl
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : TokenTrial.afterA dict = 0 <;>
-    simp [Enumeration.choose,selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,
+    simp [Enumeration.choose,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,
       gates,routeGates,levels,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,gatesForSelector,List.range_succ,Nat.repeat,
       suffix,Gate.holds,afterEq,Value.eval] <;>
     simpa [TokenTrial.afterA,bias,PackedCaptures.coordinates,Turing.Equational.Dictionary.coordinate] using af

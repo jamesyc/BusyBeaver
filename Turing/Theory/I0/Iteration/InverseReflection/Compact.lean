@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Classes.TransitiveClassStages
-public import Turing.SetTheory.Classes.Coded.StageBridges
+public import Turing.SetTheory.Classes.EndEmbeddingStages
 public import Turing.Theory.I0.Iteration.Classes.Hull
 public import Turing.Theory.I0.Iteration.InverseReflection.Reduction
 public import Turing.SetTheory.Forcing.CheckEmbedding
@@ -10,10 +10,12 @@ public import Mathlib.Order.Filter.Germ.Basic
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Filter Turing.SetTheory.MembershipFormula
+open Filter Turing.FirstOrder.MembershipFragment
 open Turing.FirstOrder.MembershipFragment (Formula)
 
 variable {V I : Type} [SetStructure V] [Nonempty V]

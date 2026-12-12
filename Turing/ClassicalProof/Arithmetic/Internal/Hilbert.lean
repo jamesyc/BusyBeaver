@@ -20,7 +20,7 @@ open Turing.Arithmetic.Model
 
 section CodeAndAxioms
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem pam_cast_1' : (1 : PAM M) = ((1 : ℕ) : PAM M) := by simp
 private theorem pam_cast_2' : (2 : PAM M) = ((2 : ℕ) : PAM M) := by simp
@@ -182,7 +182,7 @@ theorem toCGB2Step_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r
         (by simpa only [Nat.cast_ofNat] using ht1));
      rw [hd _ _ _ _ hlt.2 ha₁ hb₁])
 
-noncomputable def toCGB2Spec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def toCGB2Spec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := toCGB2Step
   mono := toCGB2Step_mono
   det := toCGB2Step_det
@@ -422,7 +422,7 @@ theorem cFormDepthStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c a
         (by simpa only [Nat.cast_ofNat] using ht1));
      rw [hd _ _ _ _ hlt.2 ha₁ hb₁])
 
-noncomputable def cFormDepthSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def cFormDepthSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := cFormDepthStep
   mono := cFormDepthStep_mono
   det := cFormDepthStep_det
@@ -576,7 +576,7 @@ end CodeAndAxioms
 
 section Quantifiers
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 private theorem q_ne_add1 {t m : PAM M} (h : t ≤ m) : m + 1 ≠ t :=
   (ne_of_lt (lt_of_le_of_lt h (lt_succ_self_pam m))).symm
@@ -1230,7 +1230,7 @@ end Quantifiers
 
 section Compiler
 
-variable {M : Type} [PAStructure M] [PAModel M]
+variable {M : Type*} [PAStructure M] [PAModel M]
 
 def ctxCGB2Step (L : PAM M → PAM M → PAM M → Prop) (Γ w res : PAM M) : Prop :=
   (Γ = 0 ∧ res = w) ∨
@@ -1252,7 +1252,7 @@ theorem ctxCGB2Step_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {Γ w r
     · exact absurd hΓ2 hΓ
     · exact hd _ _ _ _ (fListTailA_lt hΓ) hl1 hl2
 
-noncomputable def ctxCGB2Spec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
+noncomputable def ctxCGB2Spec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
   Step := ctxCGB2Step
   mono := ctxCGB2Step_mono
   det := ctxCGB2Step_det

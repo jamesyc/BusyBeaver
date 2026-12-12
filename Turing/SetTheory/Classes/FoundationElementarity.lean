@@ -1,8 +1,10 @@
 module
-public import Turing.SetTheory.Classes.FoundationFormulaEncoding
+public import Turing.SetTheory.Coding.FoundationFormulaEncoding
 
 /-! An internally elementary graph preserves ordinary first-order formulas. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 

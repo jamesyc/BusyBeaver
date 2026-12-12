@@ -42,7 +42,7 @@ theorem embed_step (agree : ∀ q : Fin labels, target q.val = (source q).map Fi
 
 theorem embed_halting_iff (agree : ∀ q : Fin labels, target q.val = (source q).map Fin.val Fin.val)
     (s : State (Fin registers) (Fin labels)) :
-    Halts source s ↔ Halts target (embedState s) :=
+    Turing.PartialRun.Halts (step source) s ↔ Turing.PartialRun.Halts (step target) (embedState s) :=
   Turing.PartialRun.halts_map_iff embedState (embed_step agree) s
 
 end Turing.RegisterMachine.NumericEmbedding

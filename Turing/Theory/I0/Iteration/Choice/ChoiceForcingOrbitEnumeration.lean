@@ -3,8 +3,14 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingCriticalEnumeration
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
@@ -30,11 +36,11 @@ private theorem rankEnumerates_defines : ℒₛₑₜ-predicate[V] RankEnumerate
 private theorem class_rank_enumerates {γ : Ordinal V} (closed : Turing.SetTheory.Rank.SuccClosed γ)
     {X : V} (carrier : X = cumulativeLevel (γ.succ : V)) [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (κ : Ordinal V) (below : κ < γ) :
-    let k : ConstructiblePoint X := ⟨κ,class_ordinal X κ⟩
+    let k : ConstructiblePoint X := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X κ⟩
     RankEnumerates k ↔ RankEnumerates (κ : V) := by
-  let k : ConstructiblePoint X := ⟨κ,class_ordinal X κ⟩
+  let k : ConstructiblePoint X := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X κ⟩
   have actual : (cumulativeLevel k).val = cumulativeLevel (κ : V) :=
-    TransitiveClass.cumulativeLevel_val γ.succ (by rw [← carrier]; exact base_in_class X) (class_ordinal X) κ
+    TransitiveClass.cumulativeLevel_val γ.succ (by rw [← carrier]; exact base_in_class X) (Turing.SetTheory.Classes.ordinal_in_class X) κ
       (le_of_lt (below.trans γ.lt_succ))
   have large := cumulativeLevel_mono (le_of_lt below)
   constructor
@@ -82,8 +88,8 @@ theorem enumerate_along_critical_orbit (γ κ : Ordinal V) (closed : Turing.SetT
   · intro n hn ih
     let k := (γ.ordinal.of_mem (inside n hn)).toOrdinal
     let t := (γ.ordinal.of_mem (inside _ (ω_succ_closed hn))).toOrdinal
-    let a : ConstructiblePoint X := ⟨k,class_ordinal X k⟩
-    let b : ConstructiblePoint X := ⟨t,class_ordinal X t⟩
+    let a : ConstructiblePoint X := ⟨k,Turing.SetTheory.Classes.ordinal_in_class X k⟩
+    let b : ConstructiblePoint X := ⟨t,Turing.SetTheory.Classes.ordinal_in_class X t⟩
     have hx : a.val ∈ X := by
       change znth s n ∈ X
       rw [carrier]

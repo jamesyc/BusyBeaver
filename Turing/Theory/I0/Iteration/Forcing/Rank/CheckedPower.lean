@@ -3,14 +3,21 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.DiagonalAgreement
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (product_surjection)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf TransitiveClass)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {Y k : V} (d : DiagonalGround Y k)
 local notation "A" => ConstructiblePoint Y
@@ -24,7 +31,7 @@ theorem DiagonalGround.generic_checked_subsets :
     letI := class_zf (extensionBase Y k)
     let e := d.inclusion
     let f := e.toEmbedding
-    ∀ {P o one : A}, P ⊆ carrierPoint Y →
+    ∀ {P o one : A}, P ⊆ basePoint Y →
       ∀ (law : Iteration.OrderLaws P o one) (H : GroundGeneric (f P) (Refines (f o))),
       let G := e.restrictGeneric H
       let big := e.map_order_laws law
@@ -33,13 +40,13 @@ theorem DiagonalGround.generic_checked_subsets :
       ∃ L : MembershipEndEmbedding (GenericExtension law.2.1 G law.1) (GenericExtension big.2.1 H big.1),
         (∀ a : A, L.toEmbedding ((genericNameModel law.2.1 G law.1).val a) =
           (genericNameModel big.2.1 H big.1).val (f a)) ∧ (∀ a : A, L.toEmbedding (p a) = q (f a)) ∧
-        ∀ z ⊆ q (f (carrierPoint Y)), ∃ w, L.toEmbedding w = z := by
+        ∀ z ⊆ q (f (basePoint Y)), ∃ w, L.toEmbedding w = z := by
   letI := class_zf Y
   letI := class_zf (extensionBase Y k)
   let e := d.inclusion
   let f := e.toEmbedding
-  let C := carrierPoint Y
-  have covered (a : B) (sub : a ⊆ f C) : ∃ b : A, f b = a := ⟨⟨a.val,d.subsets a.val ((class_subset_iff _ _).mp sub) a.property⟩,rfl⟩
+  let C := basePoint Y
+  have covered (a : B) (sub : a ⊆ f C) : ∃ b : A, f b = a := ⟨⟨a.val,d.subsets a.val ((TransitiveClass.subset_iff _ _).mp sub) a.property⟩,rfl⟩
   obtain ⟨q,qf,qs⟩ := d.presentation.square
   have pairs := e.subset_agreement_image qf qs covered
   dsimp only

@@ -3,6 +3,8 @@ public import Turing.Calculus.CGB2.Named.Semantics
 public import Turing.Calculus.SevenHead.Internal.CGB2Recode
 public import Turing.Calculus.SevenHead.Internal.Quote
 public import Turing.Arithmetic.FunctionNumerals
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Named.Tait
@@ -32,9 +34,9 @@ def Supported : FOFormula → Prop
 def primitive : FOFormula → Formula
   | .bot => .F
   | .eq _ _ => .F
-  | .mem x y => .I (.N (Turing.Calculus.CGB2.Named.sw x) (Turing.Calculus.CGB2.Named.sw y)) .F
+  | .mem x y => .I (.N (Turing.ClassicalProof.CGB2Iso.sw x) (Turing.ClassicalProof.CGB2Iso.sw y)) .F
   | .imp p q => .I (primitive p) (primitive q)
-  | .all x p => .Q (Turing.Calculus.CGB2.Named.sw x) (primitive p)
+  | .all x p => .Q (Turing.ClassicalProof.CGB2Iso.sw x) (primitive p)
 
 theorem sourceCode_nonzero (p : FOFormula) : sourceCode p ≠ 0 := by
   induction p with
@@ -46,9 +48,8 @@ theorem ofNat_nat (n : Nat) [n.AtLeastTwo] :
     @OfNat.ofNat Nat n (@instOfNatAtLeastTwo Nat n (Arithmetic.natCast Nat) _) = n :=
   Arithmetic.natCast_nat n
 
-private theorem node_native (tag a b : Nat) : CGB2Recode.node tag a b = 4 * Turing.ClassicalProof.Named.cPair a b + tag := by
-  simp only [CGB2Recode.node, cantor_nat, Turing.ClassicalProof.Named.cPair_eq_pair,
-    Arithmetic.natCast_nat, ofNat_nat]
+private theorem node_native (tag a b : Nat) : CGB2Recode.node tag a b = 4 * Turing.Encoding.Pairing.Cantor.pair a b + tag := by
+  simp only [CGB2Recode.node, cantor_nat, Arithmetic.natCast_nat, ofNat_nat]
 
 theorem primitive_pure {p : FOFormula} (supported : Supported p) : (primitive p).Pure := by
   induction p with
@@ -59,14 +60,14 @@ theorem primitive_pure {p : FOFormula} (supported : Supported p) : (primitive p)
 theorem primitive_separated {p : FOFormula} (supported : Supported p) : Turing.Calculus.CGB2.Named.Separated (primitive p) := by
   induction p with
   | bot | eq => trivial
-  | mem x y => exact ⟨fun h => supported (Turing.Calculus.CGB2.Named.sw_inj h),trivial⟩
+  | mem x y => exact ⟨fun h => supported (Turing.ClassicalProof.CGB2Iso.sw_inj h),trivial⟩
   | imp p q hp hq => exact ⟨hp supported.1,hq supported.2⟩
   | all _ p hp => exact hp supported
 
 theorem primitive_code {p : FOFormula} (supported : Supported p) :
-    CGB2Recode.recode (sourceCode p) = Turing.Calculus.CGB2.Named.sw (primitive p).code := by
+    CGB2Recode.recode (sourceCode p) = Turing.ClassicalProof.CGB2Iso.sw (primitive p).code := by
   induction p with
-  | bot => simp only [sourceCode,CGB2Recode.recode_one,primitive,Formula.code,Turing.Calculus.CGB2.Named.sw_two,ofNat_nat]
+  | bot => simp only [sourceCode,CGB2Recode.recode_one,primitive,Formula.code,Turing.ClassicalProof.CGB2Iso.sw_two,ofNat_nat]
   | eq => exact supported.elim
   | mem x y =>
     have nz : x ≠ 0 ∨ y ≠ 0 := by
@@ -74,15 +75,15 @@ theorem primitive_code {p : FOFormula} (supported : Supported p) :
       · exact .inr (by intro hy; exact supported (hx.trans hy.symm))
       · exact .inl hx
     rw [sourceCode,CGB2Recode.recode_mem nz]
-    simp only [node_native,primitive,Formula.code,Turing.Calculus.CGB2.Named.sw_cI_sw,Turing.Calculus.CGB2.Named.sw_cM_sw,
-      Turing.Calculus.CGB2.Named.sw_two,Turing.Calculus.CGB2.Named.sw_invol,Turing.ClassicalProof.Named.cI,Turing.ClassicalProof.Named.cM,ofNat_nat]
+    simp only [node_native,primitive,Formula.code,Turing.ClassicalProof.CGB2Iso.sw_cI_sw,Turing.ClassicalProof.CGB2Iso.sw_cM_sw,
+      Turing.ClassicalProof.CGB2Iso.sw_two,Turing.ClassicalProof.CGB2Iso.sw_invol,Turing.ClassicalProof.Named.cI,Turing.ClassicalProof.Named.cM,ofNat_nat]
   | imp p q hp hq =>
     rw [sourceCode,CGB2Recode.recode_imp (Or.inl (sourceCode_nonzero p)),node_native,
       hp supported.1,hq supported.2]
-    simp only [primitive,Formula.code,Turing.Calculus.CGB2.Named.sw_cI_sw,Turing.ClassicalProof.Named.cI]
+    simp only [primitive,Formula.code,Turing.ClassicalProof.CGB2Iso.sw_cI_sw,Turing.ClassicalProof.Named.cI]
   | all x p hp =>
     rw [sourceCode,CGB2Recode.recode_all,node_native,hp supported]
-    simp only [primitive,Formula.code,Turing.Calculus.CGB2.Named.sw_cQ_sw,Turing.Calculus.CGB2.Named.sw_invol,Turing.ClassicalProof.Named.cQ]
+    simp only [primitive,Formula.code,Turing.ClassicalProof.CGB2Iso.sw_cQ_sw,Turing.ClassicalProof.CGB2Iso.sw_invol,Turing.ClassicalProof.Named.cQ]
 
 theorem primitive_meaning {V : Type*} (E : V → V → Prop) {p : FOFormula}
     (supported : Supported p) (s : Nat → V) :
@@ -91,10 +92,10 @@ theorem primitive_meaning {V : Type*} (E : V → V → Prop) {p : FOFormula}
   induction p generalizing s with
   | bot => rfl
   | eq => exact supported.elim
-  | mem x y => simp [primitive,Turing.Calculus.CGB2.Named.named,Turing.Calculus.CGB2.Named.sw_invol,Turing.Calculus.CGB2.Named.Semantics.eval]
+  | mem x y => simp [primitive,Turing.Calculus.CGB2.Named.named,Turing.ClassicalProof.CGB2Iso.sw_invol,Turing.Calculus.CGB2.Named.Semantics.eval]
   | imp p q hp hq => exact imp_congr (hp supported.1 s) (hq supported.2 s)
   | all x p hp =>
-    simp only [primitive,Turing.Calculus.CGB2.Named.named,Turing.Calculus.CGB2.Named.sw_invol,Turing.Calculus.CGB2.Named.Semantics.eval]
+    simp only [primitive,Turing.Calculus.CGB2.Named.named,Turing.ClassicalProof.CGB2Iso.sw_invol,Turing.Calculus.CGB2.Named.Semantics.eval]
     exact forall_congr' fun v => hp supported _
 
 theorem primitive_free {p : FOFormula} (supported : Supported p) (x : Nat) :
@@ -102,9 +103,9 @@ theorem primitive_free {p : FOFormula} (supported : Supported p) (x : Nat) :
   induction p with
   | bot => rfl
   | eq => exact supported.elim
-  | mem => simp [primitive,Turing.Calculus.CGB2.Named.named,FOFormula.hasFree,Turing.Calculus.CGB2.Named.sw_invol]
+  | mem => simp [primitive,Turing.Calculus.CGB2.Named.named,FOFormula.hasFree,Turing.ClassicalProof.CGB2Iso.sw_invol]
   | imp p q hp hq => simp only [primitive,Turing.Calculus.CGB2.Named.named,FOFormula.hasFree,hp supported.1,hq supported.2]
-  | all a p hp => simp only [primitive,Turing.Calculus.CGB2.Named.named,Turing.Calculus.CGB2.Named.sw_invol,FOFormula.hasFree,hp supported]
+  | all a p hp => simp only [primitive,Turing.Calculus.CGB2.Named.named,Turing.ClassicalProof.CGB2Iso.sw_invol,FOFormula.hasFree,hp supported]
 
 /-- The standard named compiler and the internal source-code recoder have
 actual native proofs of both implications. -/

@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.IterationOrder
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
@@ -14,10 +16,10 @@ open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.Theory.I0.Iteration
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-def reflExpr := MembershipFormula.lower reflectsRanksDef id Empty.elim
+def reflExpr := Turing.FirstOrder.MembershipFragment.lower reflectsRanksDef id Empty.elim
 
 private theorem expr_eval (height critical : V) : reflExpr.eval (· ∈ ·) ![height,critical] ↔ ReflectsRanks height critical := by
-  have lower := MembershipFormula.lower_eval (V := V) reflectsRanksDef id Empty.elim ![height,critical]
+  have lower := Turing.FirstOrder.MembershipFragment.lower_eval (V := V) reflectsRanksDef id Empty.elim ![height,critical]
   apply Iff.trans _ (reflectsRanks_defines.iff ![height,critical])
   simpa only [reflExpr,Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1] using lower
 

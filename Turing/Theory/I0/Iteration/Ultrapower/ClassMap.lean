@@ -1,18 +1,23 @@
 module
 public import Turing.Theory.I0.Iteration.Witness
-public import Turing.SetTheory.Classes.Coded.Reflection
+public import Turing.SetTheory.Classes.RelativeConstructibleReflection
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+
+open Turing.SetTheory.Classes (ConstructiblePoint)
 
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
 
-open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

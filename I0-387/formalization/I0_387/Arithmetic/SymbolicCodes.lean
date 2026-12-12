@@ -1,6 +1,6 @@
 module
 public import I0_387.Source.NativeRules
-public import Turing.Calculus.TaggedExpressions
+public import Turing.Calculus.TaggedExpressions.Arithmetic
 
 @[expose] public section
 
@@ -42,11 +42,11 @@ theorem expression_model (p : Named) (s : Fin 9 → V) :
 theorem code_cast (p : Named) : p.code (modelOps (V := V)) = ((p.code nativeOps : Nat) : V) := by
   rw [← expression_model p (fun _ => 0), CounterExpr.eval_closed _ (expression_closed p), expression_nat]
 
-def formulaGraph (p : Named) : 𝚺ᴬ₁.Semisentence 1 := Turing.Calculus.TaggedExpressions.closedGraph (expression p)
+def formulaGraph (p : Named) : 𝚺ᴬ₁.Semisentence 1 := (expression p).graphOn (fun _ => 0)
 
 theorem formulaGraph_eval (p : Named) (out : V) :
     (formulaGraph p).val.Evalb ![out] ↔ out = ((p.code nativeOps : Nat) : V) := by
-  rw [formulaGraph, Turing.Calculus.TaggedExpressions.closedGraph, CounterExpr.graphOn_eval,
+  rw [formulaGraph, CounterExpr.graphOn_eval,
     expression_model, code_cast]
   rfl
 

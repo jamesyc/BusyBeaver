@@ -5,17 +5,24 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.RankNames
 
 @[expose] public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (compose_onto)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing.StageEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable {C D : Stage V} (J : StageEmbedding C D) {one : V}
 variable (topIn : one ∈ D.conditions.val) (top : ∀ p ∈ D.conditions.val, Refines D.order.val p one)

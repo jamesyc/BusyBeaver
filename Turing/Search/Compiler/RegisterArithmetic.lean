@@ -5,7 +5,7 @@ public import Turing.Encoding.Pairing.Cantor
 
 namespace Turing.Compiler.Source
 
-variable {Reg : Type} [DecidableEq Reg]
+variable {Reg : Type u} [DecidableEq Reg]
 
 
 theorem run_increments (r : Reg) (n : Nat) (s : (Store Nat Reg)) :
@@ -26,7 +26,8 @@ theorem run_move {a b : Reg} (different : a ≠ b) (s : (Store Nat Reg)) :
   induction n generalizing s with
   | zero =>
     simp only [Nat.add_zero]
-    rw [← eq, Store.set_same, Store.set_same]
+    have same : s.set a 0 = s := by simpa only [eq] using Store.set_same s a
+    rw [same, Store.set_same]
     exact whileDecrementing_zero eq
   | succ n ih =>
     let next := (s.set a (s a - 1)).set b (s b + 1)
@@ -50,7 +51,8 @@ theorem run_copy_with {a b scratch : Reg} (ab : a ≠ b) (au : a ≠ scratch) (b
     induction n generalizing s with
     | zero =>
       simp only [Nat.add_zero]
-      rw [← eq, Store.set_same, Store.set_same, Store.set_same]
+      have same : s.set a 0 = s := by simpa only [eq] using Store.set_same s a
+      rw [same, Store.set_same, Store.set_same]
       exact whileDecrementing_zero eq
     | succ n ih =>
       let decState := s.set a (s a - 1)
@@ -111,7 +113,8 @@ theorem run_unpair_from {a b input : Reg} (ab : a ≠ b) (ai : a ≠ input) (bi 
   induction n generalizing s with
   | zero =>
     simp only [Turing.Encoding.Pairing.Cantor.advanceLoop]
-    rw [← eq, Store.set_same, Store.set_same, Store.set_same]
+    have same : s.set input 0 = s := by simpa only [eq] using Store.set_same s input
+    rw [same, Store.set_same, Store.set_same]
     exact whileDecrementing_zero eq
   | succ n ih =>
     let decState := s.set input n

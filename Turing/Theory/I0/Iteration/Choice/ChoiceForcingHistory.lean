@@ -1,18 +1,26 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.SetTheory.Choice.OrdinalHistories
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (OrdinalCover)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

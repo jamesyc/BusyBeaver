@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.RelationEquations.Guarded.Derivation
+public import Turing.Calculus.RelationEquations.Guarded.Signature
 public import Mathlib.Logic.Equiv.Defs
 
 /-! Relabel operators independently at each arity in guarded ground derivations. -/
@@ -48,7 +48,7 @@ def pattern (rename : Nat → Nat → Nat) : Pattern → Pattern
 
 theorem instantiate_relabel (p : Pattern) (v : Fin 4 → RawTerm) :
     term rename (p.instantiate v) = (pattern rename p).instantiate (term rename ∘ v) := by
-  induction p <;> simp [Pattern.instantiate, pattern, *]
+  induction p <;> simp [Turing.Rewriting.GuardedPattern.instantiate, pattern, *]
 
 def context (rename : Nat → Nat → Nat) : RawContext → RawContext
   | .hole => .hole
@@ -72,7 +72,7 @@ theorem map_derivation (guard : ∀ a k, 3 ≤ k → 3 ≤ rename a k)
   | trans _ _ a b => exact .trans a b
   | instanceOf mem v safe =>
     rw [instantiate_relabel, instantiate_relabel]
-    apply DerivesFrom.instanceOf (List.mem_map_of_mem (f := equation rename) mem) (term rename ∘ v)
+    apply Turing.Rewriting.GuardedPattern.DerivesUnder.instanceOf (List.mem_map_of_mem (f := equation rename) mem) (term rename ∘ v)
     intro tok member
     rw [Function.comp_apply, term_tokens] at member
     obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member

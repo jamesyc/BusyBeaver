@@ -6,9 +6,13 @@ public import Turing.SetTheory.Rank.FoundationRankMap
 /-! An internal graph for the restriction to the fixed carrier. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel mem_cumulativeLevel)
 
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
 
 namespace Turing.Theory.I0
 
@@ -55,8 +59,8 @@ set_option maxHeartbeats 700000 in
 theorem Witness.carrier_lift_eq (w : Witness height κ lower X U graph)
     (closed : ∀ α < w.heightOrdinal.toOrdinal, α.succ < w.heightOrdinal.toOrdinal)
     (a : W) (ha : a.val ∈ X) :
-    w.classMap a = carrierLift (⋃ˢ carrierPoint X) (⟨graph, w.proper⟩ : W) a := by
-  let C := carrierPoint X
+    w.classMap a = carrierLift (⋃ˢ basePoint X) (⟨graph, w.proper⟩ : W) a := by
+  let C := basePoint X
   let D : W := ⋃ˢ C
   let S : W := ⟨graph, w.proper⟩
   have powerEq : X = ℘ lower :=
@@ -74,7 +78,7 @@ theorem Witness.carrier_lift_eq (w : Witness height κ lower X U graph)
     let H := w.heightOrdinal.toOrdinal
     have ht' : t.val ∈ cumulativeLevel H.val := w.lowerLevel ▸ (lowerEq ▸ ht)
     obtain ⟨β, hβ, fit⟩ := (mem_cumulativeLevel H).mp ht'
-    rw [class_inter_val, w.lowerLevel]
+    rw [TransitiveClass.inter_val, w.lowerLevel]
     exact (mem_cumulativeLevel H).mpr ⟨β,hβ,fun u hu => fit u (mem_inter_iff.mp hu).2⟩
   have intersectionMap (t : W) : w.classMap (a ∩ t) = w.classMap a ∩ w.classMap t := by
     simpa [Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const] using
@@ -109,7 +113,7 @@ set_option maxHeartbeats 700000 in
 theorem Witness.carrier_graph_constructible (w : Witness height κ lower X U graph)
     (closed : ∀ α < w.heightOrdinal.toOrdinal, α.succ < w.heightOrdinal.toOrdinal) :
     ∃ g, RelativeConstructible X g ∧ Restricts X U X X g := by
-  let C := carrierPoint X
+  let C := basePoint X
   let D : W := ⋃ˢ C
   let S : W := ⟨graph, w.proper⟩
   let E (a : W) := carrierLift D S a

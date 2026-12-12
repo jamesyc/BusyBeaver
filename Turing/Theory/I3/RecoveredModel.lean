@@ -39,7 +39,7 @@ theorem Critical.isCriticalPoint {point stage : N.Active} (critical : N.Critical
     have moved := critical.movesUp
     change N.mem point.val (N.embedding point).val at moved
     change (N.embedding point).val = point.val at fixed
-    exact critical.rank.1.not_mem_self N.toSquareContext (fixed ▸ moved)
+    exact critical.rank.1.not_mem_self (fixed ▸ moved)
   · exact N.rank_contains_ordinal critical.rank x.val member
 
 /-- The limit of the internally coded critical sequence carries a nonidentity
@@ -56,8 +56,8 @@ theorem recovered_witness : ∃ w height stage graph, Turing.Theory.I3.Witness N
   have different : point.val ≠ (N.embedding point).val := by
     intro eq
     have moved : N.mem point.val (N.embedding point).val := crit.movesUp
-    exact crit.rank.1.not_mem_self N.toSquareContext (by simpa only [← eq] using moved)
-  exact ⟨w, N.union (N.range heights), limit, graph,
+    exact crit.rank.1.not_mem_self (by simpa only [← eq] using moved)
+  exact ⟨w, N.operations.unionSet.union (N.range heights), limit, graph,
     ⟨omega, N.rank_to_internal rank, run.limit_inductive omega rank below, into,
       ⟨point.val, (N.embedding point).val, pointIn, otherIn, edge, different⟩,
       N.limit_embedding_elementary run omega active covers values⟩⟩
@@ -65,13 +65,9 @@ theorem recovered_witness : ∃ w height stage graph, Turing.Theory.I3.Witness N
 theorem recovered_i3 : Internal.HasI3 N.mem :=
   Turing.Theory.I3.hasI3_iff_witness.mpr N.recovered_witness
 
-theorem recovered_model : ZFCI3Model N.mem := by
-  intro p h env
-  rcases h with zf | choice | same
-  · exact N.recovered_zfc p (Or.inl zf) env
-  · exact N.recovered_zfc p (Or.inr choice) env
-  · subst p
-    exact UncheckedSetFormula.holds_i3.mpr N.recovered_i3
+theorem recovered_model : ZFCI3Model N.mem :=
+  (Theory.models_adjoin_iff _ _ N.mem).mpr
+    ⟨N.recovered_zfc, fun _ => UncheckedSetFormula.holds_i3.mpr N.recovered_i3⟩
 
 end Turing.SquareRepresentation.NamedModel
 
@@ -80,6 +76,6 @@ namespace Turing.Calculus.RelationEquations
 theorem consistency_of_equational_underivability
     (h : ¬Derives Manifest.final (.const .D) (.const .J)) : Turing.Theory.I3.ZFCI3Consistent := by
   obtain ⟨_, _, _, ⟨N⟩⟩ := Turing.SquareRepresentation.namedModel_of_underivability h
-  exact Turing.Theory.I3.consistency_of_model N.mem N.exists_point N.recovered_model
+  exact Turing.Logic.Membership.Theory.consistent_of_model N.mem ZFCI3Axiom N.operations.inhabited N.recovered_model
 
 end Turing.Calculus.RelationEquations

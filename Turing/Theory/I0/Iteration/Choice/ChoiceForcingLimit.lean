@@ -5,13 +5,17 @@ public import Turing.SetTheory.Choice.CoveredSuccessors
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.OrdinalChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Choice Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Choice Turing.SetTheory.Graphs
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

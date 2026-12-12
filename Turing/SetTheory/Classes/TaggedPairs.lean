@@ -10,7 +10,7 @@ out extraneous members of a purported code. -/
 namespace Turing.SetTheory.Classes.FiniteGame
 namespace Tagged
 
-structure UnionCoding {A : Type} (E : Relation A) where
+structure UnionCoding {A : Type u} (E : Relation A) where
   tag : Bool → A → A
   formula : Bool → Formula 2
   graphs : ∀ b x y, (formula b).eval E (two x y) ↔ y = tag b x
@@ -19,7 +19,7 @@ structure UnionCoding {A : Type} (E : Relation A) where
   members : ∀ t x y, E t (join x y) ↔
     (∃ z, E z x ∧ t = tag false z) ∨ ∃ z, E z y ∧ t = tag true z
 
-variable {A : Type} {E : Relation A}
+variable {A : Type u} {E : Relation A}
 def neg {n} (p : Formula n) : Formula n := .imp p .bot
 def all {n} (p : Formula (n+1)) := neg (.ex (neg p))
 def disj {n} (p q : Formula n) := Formula.imp (neg p) q

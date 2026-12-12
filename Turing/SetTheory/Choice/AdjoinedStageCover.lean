@@ -2,14 +2,24 @@ module
 public import Turing.SetTheory.Classes.Coded.Extension
 public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Choice.CodedOrdinalCover
-public import Turing.SetTheory.Classes.Coded.Replacement
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 
 public section
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructibleStage stage_in_class stage_zero_of_transitive stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.SetTheory.Choice (OrdinalCover)
-namespace Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_set_stage class_zf)
+
+namespace Turing.SetTheory.Graphs
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -48,11 +58,11 @@ theorem _root_.Turing.SetTheory.Choice.OrdinalCover.insert_one {C A : V} (popula
       ⟨mem_prod_iff.mpr ⟨c,hc,i,mem_succ_iff.mpr (.inr hi),rfl⟩,by
         simp only [read,kpair.π₂_kpair,ite_eq_right ne,value_of_entry hit]⟩)
 
-end Turing.SetTheory.Graphs.DefinableClosure
+end Turing.SetTheory.Graphs
 namespace Turing.SetTheory.RelativeHierarchy
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
-open Turing.SetTheory.Graphs.DefinableClosure
+
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -60,7 +70,7 @@ private theorem extension_initial_bound {X h : V}
     (members : ∀ p ∈ h, RelativeConstructible X p) :
     ∃ β : Ordinal V, X ∈ relativeConstructibleStage X β.val ∧
       extensionBase X h ⊆ insert h (relativeConstructibleStage X β.val) := by
-  obtain ⟨β, bound⟩ := members_in_stage (X := X) (A := insert X h) (fun p hp => by
+  obtain ⟨β, bound⟩ := class_set_stage (X := X) (A := insert X h) (fun p hp => by
     rcases mem_insert.mp hp with rfl | old
     · exact base_in_class _
     · exact members _ old)
@@ -92,8 +102,8 @@ private theorem lift_ordinalCover {P Q : V → Prop}
   obtain ⟨α, g, fn, onto⟩ := chart
   let δpoint : Subtype Q := lift α.val
   have ambientOrdinal : IsOrdinal (α.val.val : V) :=
-    (class_ordinal_iff (P := P) α.val).mp α.ordinal
-  have ordinalδ : IsOrdinal δpoint := (class_ordinal_iff (P := Q) δpoint).mpr ambientOrdinal
+    (TransitiveClass.ordinal_iff (P := P) α.val).mp α.ordinal
+  have ordinalδ : IsOrdinal δpoint := (TransitiveClass.ordinal_iff (P := Q) δpoint).mpr ambientOrdinal
   let δ : Ordinal (Subtype Q) := ⟨δpoint, ordinalδ⟩
   have inOld : g.val ∈ S.val ^ (C.val ×ˢ (α.val.val : V)) := by
     have read := (class_function_iff (P := P) g (C ×ˢ α.val) S).mp fn
@@ -114,7 +124,7 @@ one old stage contains its transitive descendants. Only the parameter and
 the transitive base itself need to be adjoined to cover the initial stage. -/
 theorem extension_initial_cover {X h : V} (transitive : IsTransitive X)
     (members : ∀ p ∈ h, RelativeConstructible X p)
-    (covers : letI := class_zf X; ∀ S : ConstructiblePoint X, IsNonempty S → OrdinalCover (carrierPoint X) S)
+    (covers : letI := class_zf X; ∀ S : ConstructiblePoint X, IsNonempty S → OrdinalCover (basePoint X) S)
     (inhabited : IsNonempty X) :
     letI := class_zf (extensionBase X h)
     OrdinalCover (⟨X,extension_has_base X h⟩ : ExtendedPoint X h)
@@ -125,14 +135,14 @@ theorem extension_initial_cover {X h : V} (transitive : IsTransitive X)
   let lift (t : ConstructiblePoint X) : ExtendedPoint X h := ⟨t.val,extension_contains_class transitive h t.property⟩
   let C : ExtendedPoint X h := ⟨X,extension_has_base X h⟩
   let H : ExtendedPoint X h := ⟨h,extension_has_parameter X h⟩
-  let base := carrierPoint B
+  let base := basePoint B
   obtain ⟨β,boundX,baseBound⟩ := extension_initial_bound members
   let S : ConstructiblePoint X := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
-  have initial : OrdinalCover (carrierPoint X) S := covers S ⟨carrierPoint X,boundX⟩
+  have initial : OrdinalCover (basePoint X) S := covers S ⟨basePoint X,boundX⟩
   have included (x : V) : RelativeConstructible X x → RelativeConstructible B x :=
     extension_contains_class transitive h
   have chart : OrdinalCover C (lift S) :=
-    lift_ordinalCover included (carrierPoint X) S initial
+    lift_ordinalCover included (basePoint X) S initial
   obtain ⟨a,ha⟩ := inhabited.nonempty
   have pop : IsNonempty C := ⟨⟨a,class_mem C.property ha⟩,ha⟩
   have full := (chart.insert_one pop H).insert_one pop base

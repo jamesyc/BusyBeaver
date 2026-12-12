@@ -3,28 +3,32 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingWidthRegularInacces
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (definable_ordinal_selector)
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 open Turing.SetTheory.Rank (cumulativeLevel)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def boundDef : SetTheorySemisentence 3 :=
   “out seq bounds. ∃ joined r, !composeDef joined seq bounds ∧ !range.dfn r joined ∧ !sUnion.dfn out r”
 
-private def boundExpr := MembershipFormula.lower boundDef id Empty.elim
+private def boundExpr := Turing.FirstOrder.MembershipFragment.lower boundDef id Empty.elim
 
 private theorem bound_eval (x seq bounds : V) :
     boundExpr.eval (· ∈ ·) ![x,seq,bounds] ↔ x = ⋃ˢ range (compose seq bounds) := by
   have read : boundExpr.eval (· ∈ ·) ![x,seq,bounds] ↔ boundDef.Evalb ![x,seq,bounds] := by
     simpa only [boundExpr,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval (V := V) boundDef id Empty.elim ![x,seq,bounds]
+      Turing.FirstOrder.MembershipFragment.lower_eval (V := V) boundDef id Empty.elim ![x,seq,bounds]
   apply read.trans
   simp [boundDef,compose_defines.iff,range.defined.iff,sUnion.defined.iff,
     Matrix.comp_vecCons',Function.comp_def,Matrix.vec_single_eq_const]
@@ -105,7 +109,7 @@ end Turing.SetTheory.Forcing
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- Each full condition has a least ordinal bound on its nonempty

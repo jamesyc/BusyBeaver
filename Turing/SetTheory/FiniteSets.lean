@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Classes.FoundationTuplePrepend
+public import Turing.SetTheory.Coding.SetSequencePrepend
 
 /-! Internal finiteness by closure under adjoining one element. The induction
 principle uses Separation in the model; it applies to its nonstandard finite

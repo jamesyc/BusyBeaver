@@ -27,7 +27,7 @@ def CounterState.config (s : CounterState) : Configuration :=
 def CounterState.update (s : CounterState) (dst : String) (r n : Nat) : CounterState :=
   ⟨dst, Turing.Store.set s.regs r n, s.extra+1⟩
 
-def PositiveReach (a b : Configuration) : Prop := ∃ n, 0 < n ∧ run mirrorMachine n a = some b
+def PositiveReach (a b : Configuration) : Prop := ∃ n, 0 < n ∧ Turing.PartialRun.advance (Turing.Machine.Packed.step mirrorMachine) a n = some b
 
 theorem positive_edge {pc rs dst} (h : FirstTrace (frame pc 55 rs) dst)
     (v : Nat → Nat) : PositiveReach (decode (frame pc 55 rs) v) (decode dst v) := by
@@ -45,7 +45,7 @@ theorem positive_edge {pc rs dst} (h : FirstTrace (frame pc 55 rs) dst)
   have same : t = u := Option.some.inj (first.symm.trans stepTo)
   subst u
   obtain ⟨n,hn⟩ := Trace.realizes path v
-  exact ⟨n+1,Nat.zero_lt_succ _,by rw [run,physical]; exact hn⟩
+  exact ⟨n+1,Nat.zero_lt_succ _,by rw [Turing.PartialRun.advance,physical]; exact hn⟩
 
 private theorem inc_target (s : CounterState) (r : Nat) (hr : r < 9)
     (dst : String) (len : dst.length ≤ 55) :

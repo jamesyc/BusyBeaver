@@ -17,18 +17,18 @@ private meta structure Segment where
   steps : Nat
   proof : Expr
 
-private meta def join (format machine : Expr) (left right : Segment) : Segment :=
+private meta def join (next : Expr) (left right : Segment) : Segment :=
   ⟨left.start, right.finish, left.steps + right.steps,
-    mkAppN (mkConst ``join_run) #[format, machine, configExpr left.start, configExpr left.finish,
+    mkAppN (mkConst ``Turing.PartialRun.advance_join [.zero]) #[mkConst ``Configuration, next, configExpr left.start, configExpr left.finish,
       configExpr right.finish, toExpr left.steps, toExpr right.steps, left.proof, right.proof]⟩
 
 /-- A binary counter of adjacent segments. The head is the most recent segment.
 Two blocks of equal size become one parent. The last chunk can be short. -/
-private meta def pushBlock (format machine : Expr) (block : Segment) :
+private meta def pushBlock (next : Expr) (block : Segment) :
     List Segment → List Segment
   | [] => [block]
   | prev :: rest =>
-    if prev.steps = block.steps then pushBlock format machine (join format machine prev block) rest
+    if prev.steps = block.steps then pushBlock next (join next prev block) rest
     else block :: prev :: rest
 
 /-- Prove a closed packed run from the checkpoint in the goal. Native
@@ -39,12 +39,14 @@ elab "replay_segment " chunk:num balanced:(" balanced")? : tactic => do
   if bound == 0 then throwErrorAt chunk "expected a positive chunk bound"
   liftMetaTactic fun goal => goal.withContext do
     let some (_, lhs, rhs) := (← instantiateMVars (← goal.getType)).eq?
-      | throwError "expected an equality of the form run machine steps start = some finish"
-    unless lhs.isAppOfArity ``Turing.Machine.Packed.run 4 && rhs.isAppOfArity ``some 2 do
-      throwError "expected an equality of the form run machine steps start = some finish"
-    let #[format, machine, count, checkpoint] := lhs.getAppArgs | unreachable!
-    let evaluate := mkApp2 (mkConst ``Turing.Machine.Packed.run) format machine
-    let runChunk ← unsafe evalExpr (Nat → Configuration → Option Configuration)
+      | throwError "expected PartialRun.advance next start steps = some finish"
+    unless lhs.isAppOfArity ``Turing.PartialRun.advance 4 && rhs.isAppOfArity ``some 2 do
+      throwError "expected PartialRun.advance next start steps = some finish"
+    let #[carrier, next, checkpoint, count] := lhs.getAppArgs | unreachable!
+    unless ← isDefEq carrier (mkConst ``Configuration) do
+      throwError "expected packed configurations"
+    let evaluate := mkApp2 (mkConst ``Turing.PartialRun.advance [.zero]) carrier next
+    let runChunk ← unsafe evalExpr (Configuration → Nat → Option Configuration)
       (← inferType evaluate) evaluate
     let steps ← unsafe evalExpr Nat (mkConst ``Nat) count
     let start ← unsafe evalExpr Configuration (mkConst ``Configuration) checkpoint
@@ -54,24 +56,24 @@ elab "replay_segment " chunk:num balanced:(" balanced")? : tactic => do
     let mut blocks : List Segment := []
     while done < steps do
       let size := min bound (steps - done)
-      let some next := runChunk size state
+      let some finish := runChunk state size
         | throwError "machine halted before completing the chunk at offset {done}"
-      let result ← mkAppM ``some #[configExpr next]
-      let runExpr := mkApp2 evaluate (toExpr size) (configExpr state)
+      let result ← mkAppM ``some #[configExpr finish]
+      let runExpr := mkApp2 evaluate (configExpr state) (toExpr size)
       let edge ← mkAuxTheorem (← mkEq runExpr result) (← mkEqRefl result)
-      let segment : Segment := ⟨state, next, size, edge⟩
+      let segment : Segment := ⟨state, finish, size, edge⟩
       if balanced.isSome then
-        blocks := pushBlock format machine segment blocks
+        blocks := pushBlock next segment blocks
       else
-        blocks := [join format machine (blocks.headD zero) segment]
-      state := next
+        blocks := [join next (blocks.headD zero) segment]
+      state := finish
       done := done + size
     let finish := rhs.appArg!
     unless ← withTransparency .all (isDefEq finish (configExpr state)) do
       throwError "replay endpoint was {repr state}, which does not match the goal"
     let proof := match blocks.reverse with
       | [] => zero
-      | first :: rest => rest.foldl (join format machine) first
+      | first :: rest => rest.foldl (join next) first
     goal.assign proof.proof
     pure []
 

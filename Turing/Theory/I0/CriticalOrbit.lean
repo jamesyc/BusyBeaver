@@ -6,6 +6,8 @@ public import Turing.SetTheory.Recursion.FoundationGraphIteration
 /-! The internal critical sequence of the ultrapower map. -/
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Recursion (sequenceFromFunction)
 
 namespace Turing.Theory.I0

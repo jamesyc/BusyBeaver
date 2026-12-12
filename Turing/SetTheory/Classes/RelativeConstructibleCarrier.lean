@@ -7,6 +7,8 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 relative constructible class. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Recursion (functionFromRelation)
 
@@ -46,8 +48,8 @@ theorem class_carrier_square (C : P) (γ : Ordinal V) (closed : ∀ β < γ, β.
     ∃ g ∈ (C ×ˢ C) ^ C, range g = C ×ˢ C := by
   let z : P := ∅
   let o : P := succ z
-  have zVal : z.val = ∅ := class_empty_val
-  have oVal : o.val = (1 : V) := (class_succ_val z).trans (congrArg SetTheory.succ zVal)
+  have zVal : z.val = ∅ := TransitiveClass.empty_val
+  have oVal : o.val = (1 : V) := (TransitiveClass.succ_val z).trans (congrArg SetTheory.succ zVal)
   have different : z ≠ o := fun eq => SetTheory.zero_ne_one
     (zVal.symm.trans ((congrArg Subtype.val eq).trans oVal))
   let code := taggedPair z o

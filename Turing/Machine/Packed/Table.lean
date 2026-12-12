@@ -23,7 +23,7 @@ private theorem getRow (states : List (Row × Row)) (i : Nat) (h : i < states.le
 /-- One pair per working state, ordered by reading false then true. Targets
 outside the working table are halting labels; every target must fit the row. -/
 def Machine.ofTransitions (format : RowFormat) (states : List (Row × Row)) :
-    Except Nat (Machine format) :=
+    Except RowFormat.PackRowsError (Machine format) :=
   (format.packRows (transitionRows states)).map fun table => ⟨states.length, table⟩
 
 theorem Machine.ofTransitions_correct {format : RowFormat} {states : List (Row × Row)}

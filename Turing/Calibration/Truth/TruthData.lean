@@ -91,7 +91,7 @@ theorem Presentation.of_distinction :
   letI := structureOf alg filter.member
   letI : Tarski.Structure.Eq FilterLanguage (TermWords.GroundClasses D.Points) := ⟨fun _ _ => Iff.rfl⟩
   have original := graphTheory_of_filter (structureOf_model alg preceding filter separates)
-  letI := graphStructure (A := TermWords.GroundClasses D.Points)
+  letI := Turing.FirstOrder.Relationalization.graphStructure (L := FilterLanguage) (A := TermWords.GroundClasses D.Points)
   have transported : P.interpret D = Tarski.Structure.ofEquiv (L := GraphLanguage) eq.symm := by
     ext k s entries
     · exact s.elim

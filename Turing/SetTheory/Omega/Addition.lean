@@ -45,4 +45,12 @@ theorem add_mem_omega (a n : V) (ha : a ∈ (ω : V)) (hn : n ∈ (ω : V)) :
  · intro k hk ih
    rw [add_succ a k hk]
    exact ω_succ_closed ih
+/-- Iterating successor retains every member of the initial set. -/
+theorem subset_add (a n : V) (finite : n ∈ (ω : V)) : a ⊆ add a n := by
+ apply naturalNumber_induction (fun n => a ⊆ add a n) (by definability) _ _ n finite
+ · simpa only [add_zero] using subset_refl a
+ · intro n hn ih x hx
+   rw [add_succ _ _ hn]
+   exact mem_succ_iff.mpr (.inr (ih x hx))
+
 end Turing.OmegaInterpretation

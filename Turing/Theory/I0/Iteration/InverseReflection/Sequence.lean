@@ -1,19 +1,24 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Limit.CarrierDiagramDefinition
 public import Turing.Theory.I0.Iteration.InverseReflection.Roots
 public import Turing.SetTheory.Choice.DependentChoice
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary codedElementary_defines at_iff_mem_kpair)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevelDef cumulativeLevel_defines)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.Theory.I0.Iteration
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

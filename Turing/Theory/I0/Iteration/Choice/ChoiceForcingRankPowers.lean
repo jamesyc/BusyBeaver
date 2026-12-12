@@ -1,18 +1,24 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
 public import Turing.SetTheory.Choice.CodedOrdinalCover
 public import Turing.SetTheory.Choice.CoveredSuccessors
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalOrbit
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary PreservesSatisfaction ReadsTuple assignments mem_universe readsTuple_exists at_iff_mem_kpair kpair_is_pair)
-open Turing.SetTheory.Coding.SetFormulaPrograms (Tuple)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.FormulaWords (Tuple)
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
@@ -62,9 +68,9 @@ theorem elementary_graph_powers {D g : V} (graph : g ∈ D ^ D) (preserves : Pre
       (∀ n ∈ (ω : V), power (SetTheory.succ n) = compose (power n) g) ∧
       ∀ n ∈ (ω : V), power n ∈ D ^ D ∧ CodedElementary D (power n) := by
   have defStep : ℒₛₑₜ-function₁[V] (fun f => compose f g) := by
-    have := compose_definable (V := V)
+    have := (Turing.SetTheory.Graphs.compose_defines (V := V)).to_definable
     definability
-  obtain ⟨power,d,zero,step⟩ := RelativeHierarchy.definable_iteration (SetTheory.identity D) (fun f => compose f g) defStep
+  obtain ⟨power,d,zero,step⟩ := Turing.SetTheory.Recursion.definable_iteration (SetTheory.identity D) (fun f => compose f g) defStep
   refine ⟨power,d,zero,step,?_⟩
   let P (n : V) := power n ∈ D ^ D ∧ CodedElementary D (power n)
   have defined : ℒₛₑₜ-predicate[V] P := by

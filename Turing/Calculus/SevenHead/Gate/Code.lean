@@ -1,6 +1,6 @@
 module
 public import Turing.Calculus.SevenHead.Gate.Assignments
-public import Turing.Calculus.SevenHead.Generic.Logic
+public import Turing.Calculus.SevenHead.Generic.Codes
 
 @[expose] public section
 namespace Turing.Calculus.SevenHead

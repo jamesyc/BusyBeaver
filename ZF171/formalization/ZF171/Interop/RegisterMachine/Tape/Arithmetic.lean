@@ -14,7 +14,7 @@ public import ZF171.Interop.RegisterMachine.Tape.Decoder
 
 namespace ZF171.Interop.RegisterMachine.Tape
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZF171.Interop.RegisterMachine.Tape.LeftShiftArithHW
 open ZF171.Interop.Machine.DecoderWindow Turing.RegisterMachine.UnaryFrame

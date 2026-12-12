@@ -3,12 +3,20 @@ public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerQuotientSets
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructibleStage relativeConstructible_defines stage_in_class stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint class_set_stage)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_defines relativeConstructibleStage)
+
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
@@ -86,8 +94,8 @@ representatives. The range bound is a stage of the constructible class. -/
 theorem bounded_predecessor_set (filter : UltrafilterOn X U) {a : V} (good : Admissible X a) :
     ∃ S, a ∈ S ∧ ClosedRepresentatives X U S := by
   obtain ⟨f, rfl⟩ := (representative_eval X a).mp good
-  have empty : RelativeConstructible X (∅ : V) := class_ordinal X (⊥ : Ordinal V)
-  obtain ⟨α, found⟩ := members_in_stage (X := X) (A := insert (∅ : V) (range f.graph.val)) fun y hy => by
+  have empty : RelativeConstructible X (∅ : V) := Turing.SetTheory.Classes.ordinal_in_class X (⊥ : Ordinal V)
+  obtain ⟨α, found⟩ := class_set_stage (X := X) (A := insert (∅ : V) (range f.graph.val)) fun y hy => by
     rcases mem_insert.mp hy with rfl | val
     · exact empty
     · obtain ⟨t, pair⟩ := mem_range_iff.mp val

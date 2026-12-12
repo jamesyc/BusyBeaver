@@ -38,6 +38,23 @@ def recipe_fingerprint() -> str:
     return fingerprint.hexdigest()
 
 
+def prepared_fingerprint(root: Path) -> str:
+    inventory = {}
+    for path in sorted(root.rglob("*")):
+        name = path.relative_to(root).as_posix()
+        if name == ".port-fingerprint":
+            continue
+        if path.is_symlink():
+            inventory[name] = ["symlink", os.readlink(path)]
+        elif path.is_dir():
+            inventory[name] = ["directory"]
+        elif path.is_file():
+            inventory[name] = ["file", hashlib.sha256(path.read_bytes()).hexdigest()]
+        else:
+            raise SystemExit(f"Unexpected Cryptids provider entry: {path}")
+    return hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+
+
 def prepare(checkout: Path | None, destination: Path, identity: str) -> None:
     manifest = json.loads((PORT / "sources.json").read_text())
     revision = manifest["revision"]
@@ -53,7 +70,7 @@ def prepare(checkout: Path | None, destination: Path, identity: str) -> None:
         stamp = destination / ".port-fingerprint"
         if destination.exists() and not stamp.is_file():
             raise SystemExit(f"Refusing to replace an unrecognized directory: {destination}")
-        if stamp.is_file() and stamp.read_text() == identity:
+        if stamp.is_file() and stamp.read_text() == identity + prepared_fingerprint(destination) + "\n":
             print(f"Cryptids {revision} provider ready at {destination}")
             return
         with TemporaryDirectory(dir=destination.parent) as storage:
@@ -72,7 +89,7 @@ def prepare(checkout: Path | None, destination: Path, identity: str) -> None:
                 env=git_env,
             )
             shutil.copytree(PORT / "licenses", stage / "licenses")
-            (stage / stamp.name).write_text(identity)
+            (stage / stamp.name).write_text(identity + prepared_fingerprint(stage) + "\n")
             previous = work / "previous"
             if destination.exists():
                 destination.rename(previous)

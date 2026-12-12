@@ -3,15 +3,19 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.SuccessorRankCapture
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defined cumulativeLevel_mono mem_cumulativeLevel)
-open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
+open RankForcing Turing.SetTheory.RankStage Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
 omit [Countable V] in
@@ -110,7 +114,7 @@ theorem History.full_rank_has_bounded_names (nonzero : (∅ : V) ∉ cuts)
         have checkZero : f i.val = ∅ := (congrArg (fun b : Ordinal V => f b.val) zero).trans e.map_empty
         rw [checkZero] at hx
         change x ∈ cumulativeLevel (0 : M) at hx
-        rw [RankStatement.level_zero] at hx
+        rw [Turing.SetTheory.Rank.level_zero] at hx
         exact (not_mem_empty hx).elim
       by_cases successor : ∃ k : Ordinal V, i = k.succ
       · obtain ⟨k,eq⟩ := successor

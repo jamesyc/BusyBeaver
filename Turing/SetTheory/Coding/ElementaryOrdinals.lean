@@ -2,12 +2,14 @@ module
 public import Turing.SetTheory.Coding.ElementarySets
 
 @[expose] public section
-namespace Turing.SetTheory.Coding.ZFModel
+
+open Turing.OmegaInterpretation
+namespace Turing.SetTheory.Coding.SetElementarity
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode
 
-variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 
@@ -67,4 +69,4 @@ theorem elementary_preserves_successor {d : V} (transitive : IsTransitive d)
   rw [← args]
   exact (elementary successorFormula ![p,x]).mp ((successorFormula_eval transitive p x).mpr eq)
 
-end Turing.SetTheory.Coding.ZFModel
+end Turing.SetTheory.Coding.SetElementarity

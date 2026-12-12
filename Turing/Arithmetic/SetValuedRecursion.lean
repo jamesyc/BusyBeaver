@@ -46,14 +46,14 @@ theorem layerUpdate_unique {layer : V → V → V → V → Prop} {key i prior a
   obtain ⟨eqS,eqD⟩ := Internal.orderedPair_injective spec read
   subst t
   subst e
-  exact N.ext _ _ (fun x => (first x).trans (second x).symm)
+  exact N.operations.extensional _ _ (fun x => (first x).trans (second x).symm)
 
 /-- Recursion along an internal ordinal, with each row a subset of a
 fixed set. The step receives precisely the graph of the earlier rows. -/
-theorem setValuedRecursion {domain : V} (ordinal : N.Ordinal domain)
+theorem setValuedRecursion {domain : V} (ordinal : Turing.SetTheory.Membership.Ordinal N.mem domain)
     {layer : V → V → V → V → Prop} (definable : Definable.Relation4 N layer) (space data : V) :
     ∃ family, ∀ i, N.mem i domain →
-      ∃ past, N.Restricts family i past ∧
+      ∃ past, Turing.SetTheory.Membership.Restricts N.mem family i past ∧
         ∀ x, N.FamilyTruth family i x ↔ N.mem x space ∧ layer data i past x := by
   let R : SetRecursion N :=
     ⟨domain,domain,N.orderedPair space data,fun _ => N.mem,Definable.membership_relation,
@@ -62,7 +62,7 @@ theorem setValuedRecursion {domain : V} (ordinal : N.Ordinal domain)
   obtain ⟨family,computed⟩ := R.solution_exists
   refine ⟨family,fun i valid => ?_⟩
   obtain ⟨cut,past,value,cutSpec,uses,atValue,step⟩ := computed.agrees i valid
-  have cutEq : cut=i := N.ext cut i fun z =>
+  have cutEq : cut=i := N.operations.extensional cut i fun z =>
     (cutSpec z).trans ⟨And.right,fun hz => ⟨ordinal.transitive i valid z hz,hz⟩⟩
   subst cut
   obtain ⟨s,d,key,membership⟩ := step

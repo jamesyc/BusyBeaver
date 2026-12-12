@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.SetTheory.Graphs.GraphUpdates
 public import Turing.SetTheory.Classes.ModelSyntax
 
@@ -10,7 +11,7 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 theorem natObject_iff {w : V} (omega : Turing.SetTheory.Arithmetic.Omega N.mem w) (a : V) :
     Turing.SetTheory.Arithmetic.NatObject N.mem a ↔ N.mem a w :=
@@ -80,8 +81,8 @@ theorem naturalHistory_extend {w start a f n : V} (omega : Turing.SetTheory.Arit
   obtain ⟨x,atOld,_⟩ := before.function.1 n ((N.mem_succ _ _).mpr (Or.inr rfl))
   obtain ⟨y,yn,transition⟩ := total x (before.closed _ _ atOld)
   let g := N.adjoinValue f dom y
-  have ordinal := (N.omega_ordinal omega).of_mem N (N.omega_succ omega nIn)
-  have function := N.function_adjoinValue (i := dom) (v := y) before.function (ordinal.not_mem_self N)
+  have ordinal := (N.omega_ordinal omega).of_mem (N.omega_succ omega nIn)
+  have function := N.function_adjoinValue (i := dom) (v := y) before.function (ordinal.not_mem_self)
   rw [N.succDomain_self] at function
   have old (i v : V) (h : Turing.SetTheory.Arithmetic.At N.mem f i v) : Turing.SetTheory.Arithmetic.At N.mem g i v :=
     (N.at_adjoinValue ..).mpr (Or.inl h)
@@ -124,7 +125,7 @@ theorem naturalHistory_agree {w a start f g n m : V} (omega : Turing.SetTheory.A
   · intro i hi induction_ hF hG x y endF endG
     have lower {n : V} (hn : N.mem n w) (larger : N.mem (N.succ i) (N.succ n)) : N.mem i n := by
       rcases (N.mem_succ _ _).mp larger with step | eq
-      · exact ((N.omega_ordinal omega).of_mem N hn).transitive _ step _
+      · exact ((N.omega_ordinal omega).of_mem hn).transitive _ step _
           ((N.mem_succ _ _).mpr (Or.inr rfl))
       · exact eq ▸ (N.mem_succ i i).mpr (Or.inr rfl)
     have lf := lower nf hF

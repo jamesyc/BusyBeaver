@@ -20,7 +20,7 @@ without the required cell gives no step. -/
 
 namespace Turing.Machine.ListWindow
 
-variable {Q : Type} (transition : Q → Bool → Bool × Bool × Option Q)
+variable {Q : Type u} (transition : Q → Bool → Bool × Bool × Option Q)
 
 /-- The transition supplies the written bit, whether to move right, and the next state. -/
 def step (q : Q) (left right : List Bool) : Option (Option Q × List Bool × List Bool) :=

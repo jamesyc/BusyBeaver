@@ -5,7 +5,7 @@ public import Turing.Logic.Membership.TheorySemantics
 
 namespace Turing.Logic.Membership.Theory
 
-open Turing.Logic.AxiomSet (extend)
+open Turing.Logic.AxiomSet (extend adjoin)
 
 theorem derives_base {base extra : Theory} {p : Formula} (h : base.Derives p) :
     Derives (extend base extra) p := h.mono fun _ => Or.inl
@@ -18,8 +18,25 @@ theorem models_extend_iff {V : Type u} (base extra : Theory) (E : V → V → Pr
   ⟨fun h => ⟨fun p hp => h p (.inl hp), fun p hp => h p (.inr hp)⟩,
     fun h p hp => hp.elim (h.1 p) (h.2 p)⟩
 
-theorem derives_adjoin_iff {base : Theory} {σ p : Formula} :
-    Derives (extend base (· = σ)) p ↔ (base.add σ).Derives p :=
-  ⟨fun h => h.mono fun _ hp => hp.symm, fun h => h.mono fun _ hp => hp.symm⟩
+/-- Validity of an adjoined sentence, without an inhabited-carrier requirement. -/
+theorem models_adjoin_iff {V : Type u} (base : Theory) (sentence : Formula) (E : V → V → Prop) :
+    Models (adjoin base sentence) E ↔ base.Models E ∧ ∀ env, eval E sentence env :=
+  ⟨fun h => ⟨fun p hp => h p (.inl hp), h sentence (.inr rfl)⟩,
+    fun h p hp => hp.elim (h.1 p) (fun same => same.symm ▸ h.2)⟩
+
+/-- Calibrate environment-independent sentence semantics at an explicit inhabited carrier. -/
+theorem valid_iff_of_eval_iff {V : Type u} {E : V → V → Prop} {sentence : Formula}
+    {property : Prop} (inhabited : Nonempty V)
+    (meaning : ∀ env, eval E sentence env ↔ property) :
+    (∀ env, eval E sentence env) ↔ property := by
+  obtain ⟨point⟩ := inhabited
+  exact ⟨fun h => (meaning (fun _ => point)).mp (h _), fun h env => (meaning env).mpr h⟩
+
+theorem models_adjoin_iff_of_eval_iff {V : Type u} (base : Theory) (sentence : Formula)
+    (E : V → V → Prop) {property : Prop} (inhabited : Nonempty V)
+    (meaning : ∀ env, eval E sentence env ↔ property) :
+    Models (adjoin base sentence) E ↔ base.Models E ∧ property :=
+  (models_adjoin_iff base sentence E).trans
+    (and_congr Iff.rfl (valid_iff_of_eval_iff inhabited meaning))
 
 end Turing.Logic.Membership.Theory

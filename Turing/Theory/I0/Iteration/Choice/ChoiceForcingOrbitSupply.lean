@@ -4,6 +4,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCutoffs
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

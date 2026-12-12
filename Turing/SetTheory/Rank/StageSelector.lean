@@ -9,13 +9,13 @@ namespace Turing.SquareRepresentation.SquareContext
 open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
-variable {A V : Type} {M : Algebra A} (N : SquareContext M V)
+variable {A : Type u} {V : Type v} {M : Algebra A} (N : SquareContext M V)
 
 def CoverHeight (x height : V) : Prop :=
-  ∃ stage, N.Rank height stage ∧ N.Subset x stage
+  ∃ stage, N.Rank height stage ∧ Turing.SetTheory.Membership.Subset N.mem x stage
 
 def StageChoice (x stage : V) : Prop :=
-  ∃ height, N.Rank height stage ∧ N.Subset x stage ∧
+  ∃ height, N.Rank height stage ∧ Turing.SetTheory.Membership.Subset N.mem x stage ∧
     ∀ lower, N.mem lower height → ¬N.CoverHeight x lower
 
 theorem coverHeight_def {n x a : Nat} (hx : x < n) (ha : a < n) :
@@ -47,7 +47,7 @@ theorem stageChoice_unique {x a b : V} (first : N.StageChoice x a) (second : N.S
   · exact (leastA j upper ⟨b,hb,subB⟩).elim
 
 theorem stageChoice_of_rank {a stage : V} (rank : N.Rank a stage) : N.StageChoice stage stage := by
-  refine ⟨a,rank,N.subset_refl _,fun lower below ⟨earlier,atEarlier,sub⟩ => ?_⟩
+  refine ⟨a,rank,Turing.SetTheory.Membership.Subset.refl (E := N.mem) _,fun lower below ⟨earlier,atEarlier,sub⟩ => ?_⟩
   exact N.rank_no_self atEarlier (sub earlier (N.rank_member atEarlier rank below))
 
 theorem stageChoice_range {s : V} : (∃ x, N.StageChoice x s) ↔ ∃ a, N.Rank a s :=

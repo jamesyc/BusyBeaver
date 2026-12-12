@@ -20,13 +20,15 @@ theorem instantiateRenamed (p : Formula) (σ : Nat → Nat) (k : Nat) :
 
 namespace Theory
 
+open Turing.Logic.AxiomSet (adjoin)
+
 variable {T : Theory} {p : Formula}
 
 theorem _root_.Turing.Logic.Membership.Theory.Derives.counterexample (denied : T.Derives (Neg (.all p))) : T.Derives (.ex (Neg p)) := by
   apply Derives.neg_elim
   apply discharge
-  have allP : (T.add (Neg (.ex (Neg p)))).Derives (.all p) := by
-    refine ⟨[Neg (.ex (Neg p))],fun _ h => Or.inl (List.mem_singleton.mp h),ND.allI ?_⟩
+  have allP : Derives (adjoin T (Neg (.ex (Neg p)))) (.all p) := by
+    refine ⟨[Neg (.ex (Neg p))],fun _ h => Or.inr (List.mem_singleton.mp h),ND.allI ?_⟩
     change ND (.seq [shift (Neg (.ex (Neg p)))] p)
     let Γ := [shift (Neg (.ex (Neg p)))]
     let U : Theory := fun a => a ∈ Γ
@@ -34,8 +36,8 @@ theorem _root_.Turing.Logic.Membership.Theory.Derives.counterexample (denied : T
       apply discharge
       refine ⟨Neg p :: Γ,fun a h => ?_,?_⟩
       · rcases List.mem_cons.mp h with hit | rest
-        · exact Or.inl hit
-        · exact Or.inr rest
+        · exact Or.inr hit
+        · exact Or.inl rest
       · have premise : ND (.seq [Neg p,shift (Neg (.ex (Neg p)))]
             (.ex (rename (lift Nat.succ) (Neg p)))) := by
           apply ND.exI 0
@@ -51,7 +53,7 @@ theorem _root_.Turing.Logic.Membership.Theory.Derives.counterexample (denied : T
         exact ND.ie negative premise
     obtain ⟨Δ,support,h⟩ := nn.neg_elim
     exact ND.wk support h
-  exact (denied.mono (fun _ => Or.inr)).app allP
+  exact (denied.mono (fun _ => Or.inl)).app allP
 
 /-- Equality and membership instances are derived from the four closed
 logical axioms of the source calculus. -/

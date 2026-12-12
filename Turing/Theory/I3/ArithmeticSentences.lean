@@ -42,12 +42,12 @@ theorem ReadsOnOmega.provable_of_true (standard : φ.Evalb (![] : Fin 0 → Nat)
 from the same arithmetic reading used in nonstandard models. -/
 theorem ReadsOnOmega.sigma_representation :
     ∃ p : SigmaFormula, p.bound 0 ∧ RepresentsArithmetic.{0} p H ∧
-      ∀ env : Nat → Nat, p.natEval env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
+      ∀ env : Nat → Nat, p.value env ↔ φ.Evalb (![] : Fin 0 → Nat) := by
   obtain ⟨p, scope, rep⟩ := sigma_representable φ sigma
   refine ⟨p, scope, ⟨reading.closed, ?_⟩, ?_⟩
   · intro V E inhabited model s env
     have zfc := ZFCI3Model.zfc model
-    obtain ⟨w, omega⟩ := zfc.omega s
+    obtain ⟨w, omega⟩ := zfc.zf.omega s
     let L := Turing.Logic.FirstOrder.Expanded.zfcExpansion zfc
     let D : OmegaDomain L inhabited := ⟨w, omega⟩
     let family : Nat → D.Points := fun i =>

@@ -4,6 +4,8 @@ public import Turing.SetTheory.Collapse.LocalCollapses
 
 public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration
@@ -11,7 +13,7 @@ namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.SetAssignments (at_defines at_iff_mem_kpair)
 open Turing.SetTheory.Graphs (atDef)
-open Turing.SetTheory.CollapseRecursion (MostowskiCollapse InternallyWellFounded LocalCollapseAt)
+open Turing.SetTheory.Collapse (MostowskiCollapse InternallyWellFounded LocalCollapseAt)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -85,13 +87,13 @@ include w closed clock pairs onto states wellFounded
 
 theorem Witness.ambient_collapseAt_exists_unique {p : V} (hp : AmbientLimitNode X history p) :
     ∃! x, AmbientCollapseAt X history p x :=
-  CollapseRecursion.local_collapse_at_unique wellFounded
+  Collapse.local_collapse_at_unique wellFounded
     (fun _ nodes => w.ambient_local_collapse closed clock pairs onto states wellFounded nodes) hp
 
 theorem Witness.ambient_collapseAt_reflects {p q x y : V}
     (left : AmbientCollapseAt X history p x) (right : AmbientCollapseAt X history q y) :
     (p = q ↔ x = y) ∧ (AmbientCompare E X history p q ↔ x ∈ y) :=
-  CollapseRecursion.local_collapse_at_reflects wellFounded
+  Collapse.local_collapse_at_reflects wellFounded
     (fun _ nodes => w.ambient_local_collapse closed clock pairs onto states wellFounded nodes) left right
 
 /-- The collapse identifies the ambient direct limit with its
@@ -100,7 +102,7 @@ theorem Witness.ambient_collapse_equiv :
     ∃ f : {p : V // AmbientLimitNode X history p} ≃ {x : V // AmbientCollapsed X history x},
       (∀ a, AmbientCollapseAt X history a.val (f a).val) ∧
       ∀ a b, AmbientCompare E X history a.val b.val ↔ (f a).val ∈ (f b).val :=
-  CollapseRecursion.class_collapse_equiv wellFounded
+  Collapse.class_collapse_equiv wellFounded
     (fun _ nodes => w.ambient_local_collapse closed clock pairs onto states wellFounded nodes)
 
 end Collapse

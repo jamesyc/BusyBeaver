@@ -1,6 +1,6 @@
 module
 public import Turing.SetTheory.Classes.Coded.Arithmetic
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.HistoryCollapse
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingGround
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingPreparation
@@ -8,17 +8,26 @@ public import Turing.SetTheory.Omega.Constructible
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Choice (OrdinalCover)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
 open Turing.FirstOrder
 open scoped Turing.FirstOrder.DirectTranslation
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (class_zf)
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructible_iff_ordinary)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 
@@ -36,10 +45,10 @@ theorem collapse_preserves_arithmetic (strong : V↓[ℒₛₑₜ] ⊧ strengthe
     exact ⟨w.even,w.criticalOrdinal,w.below,w.lowerLevel,w.carrier,w.ultrafilter,w.collapse,
       w.fixesCarrier,w.fixesHeight,w.movesCritical,w.fixesBelow,
       ⟨w.restriction.1,fun _ hx _ => (w.restriction.map_iff hx).symm⟩,
-      (relativeConstructible_iff_ordinary X g).mp w.proper,w.stages⟩
+      w.proper,w.stages⟩
   exact Turing.Theory.I0.exists_collapse_model (θ := θ) (C := C) (base := B)
     positive limit pop covers current closed (decide C) tr
-      (fun x => (relativeConstructible_iff_ordinary B x).mp (ground x))
+      ground
 
 /-- The second implication in Goldberg 6.20, with preservation of each
 arithmetic sentence for the effective machine-independence argument. -/

@@ -35,43 +35,28 @@ lemma vec_bvars_eq {n d : ℕ} (b : V) (hb : len b = n) (hnth : ∀ i < (n : V),
   rw [hnth _ hi', show ((j : ℕ) : V) = ((⟨j, hj⟩ : Fin n) : ℕ) from rfl, SemitermVec.val_nth_eq]
   simp
 
-lemma val_pushV3 {n : ℕ} (k : Fin (n + 3)) :
-    SemitermVec.val (fun i => (⌜pushV (Target := Target) 3 k i⌝ : Bootstrapping.Semiterm V Target (n + 3))) =
-      ^#((k : ℕ) : V) ∷ bv3 (Target := Target) (n : V) := by
+lemma val_pushV (d : ℕ) {n : ℕ} (k : Fin (n + d)) :
+    SemitermVec.val (fun i => (⌜pushV (Target := Target) d k i⌝ : Bootstrapping.Semiterm V Target (n + d))) =
+      ^#((k : ℕ) : V) ∷ boundVars (Target := Target) d (n : V) := by
   rw [SemitermVec.val_succ]
-  have ht : (Matrix.vecTail fun i => (⌜pushV (Target := Target) 3 k i⌝ : Bootstrapping.Semiterm V Target (n + 3))) =
-      fun j : Fin n => (⌜(#(j.addNat 3) : Semiterm Target ℕ (n + 3))⌝ : Bootstrapping.Semiterm V Target (n + 3)) := by
+  have ht : (Matrix.vecTail fun i => (⌜pushV (Target := Target) d k i⌝ : Bootstrapping.Semiterm V Target (n + d))) =
+      fun j : Fin n => (⌜(#(j.addNat d) : Semiterm Target ℕ (n + d))⌝ : Bootstrapping.Semiterm V Target (n + d)) := by
     funext j; simp [Matrix.vecTail, pushV]
-  rw [ht, vec_bvars_eq _ (by simp) (fun i hi => nth_bv3 (Target := Target) hi)]
+  rw [ht, vec_bvars_eq _ (by simp) (fun i hi => nth_boundVars (Target := Target) d hi)]
   simp [pushV, Matrix.vecHead]
 
-lemma val_pushV2 {n : ℕ} (k : Fin (n + 2)) :
-    SemitermVec.val (fun i => (⌜pushV (Target := Target) 2 k i⌝ : Bootstrapping.Semiterm V Target (n + 2))) =
-      ^#((k : ℕ) : V) ∷ bv2 (Target := Target) (n : V) := by
-  rw [SemitermVec.val_succ]
-  have ht : (Matrix.vecTail fun i => (⌜pushV (Target := Target) 2 k i⌝ : Bootstrapping.Semiterm V Target (n + 2))) =
-      fun j : Fin n => (⌜(#(j.addNat 2) : Semiterm Target ℕ (n + 2))⌝ : Bootstrapping.Semiterm V Target (n + 2)) := by
-    funext j; simp [Matrix.vecTail, pushV]
-  rw [ht, vec_bvars_eq _ (by simp) (fun i hi => nth_bv2 (Target := Target) hi)]
-  simp [pushV, Matrix.vecHead]
-
-lemma quote_subst_pushV3 {n : ℕ} (φ : Semiformula Target ℕ (n + 1)) (k : Fin (n + 3)) :
-    (⌜φ ⇜ pushV 3 k⌝ : V) = subst Target (^#((k : ℕ) : V) ∷ bv3 (Target := Target) (n : V)) (⌜φ⌝ : V) := by
+lemma quote_subst_pushV (d : ℕ) {n : ℕ} (φ : Semiformula Target ℕ (n + 1)) (k : Fin (n + d)) :
+    (⌜φ ⇜ pushV d k⌝ : V) = subst Target (^#((k : ℕ) : V) ∷ boundVars (Target := Target) d (n : V)) (⌜φ⌝ : V) := by
   rw [Semiformula.quote_def, Semiformula.typed_quote_substs, Bootstrapping.Semiformula.val_substs,
-    val_pushV3, ← Semiformula.quote_def]
-
-lemma quote_subst_pushV2 {n : ℕ} (φ : Semiformula Target ℕ (n + 1)) (k : Fin (n + 2)) :
-    (⌜φ ⇜ pushV 2 k⌝ : V) = subst Target (^#((k : ℕ) : V) ∷ bv2 (Target := Target) (n : V)) (⌜φ⌝ : V) := by
-  rw [Semiformula.quote_def, Semiformula.typed_quote_substs, Bootstrapping.Semiformula.val_substs,
-    val_pushV2, ← Semiformula.quote_def]
+    val_pushV, ← Semiformula.quote_def]
 
 theorem quote_Gx {n : ℕ} (ε : Semiterm Target ℕ n) (t : Semiterm ℒₒᵣ ℕ n) :
     (⌜Gx ι ε t⌝ : V) = G ι (⌜ε⌝ : V) (n : V) (⌜t⌝ : V) := by
   induction t with
   | bvar z =>
-    simp [Gx, quote_tpl, eqAt, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
+    simp [Gx, quote_tpl, CodedRelational.eqAt, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
   | fvar x =>
-    simp [Gx, quote_tpl, eqAt, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
+    simp [Gx, quote_tpl, CodedRelational.eqAt, bs, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail]
   | func f v ih =>
     cases f with
     | zero =>
@@ -84,7 +69,7 @@ theorem quote_Gx {n : ℕ} (ε : Semiterm Target ℕ n) (t : Semiterm ℒₒᵣ 
       rw [← qqOne_eq_qqFunc, G_one]; simp [un, bs]
     | add =>
       have h2 : 2 % (n + 1 + 1 + 1) = 2 := Nat.mod_eq_of_lt (by omega)
-      simp only [Gx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV3, quote_tpl, ih]
+      simp only [Gx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV, quote_tpl, ih]
       simp [Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail, h2]
       erw [quote_func_add]
       rw [show (^func 2 (addIndex : V) ((⌜v 0⌝ : Bootstrapping.Semiterm V ℒₒᵣ n).val ∷
@@ -93,7 +78,7 @@ theorem quote_Gx {n : ℕ} (ε : Semiterm Target ℕ n) (t : Semiterm ℒₒᵣ 
       simp [bs]
     | mul =>
       have h2 : 2 % (n + 1 + 1 + 1) = 2 := Nat.mod_eq_of_lt (by omega)
-      simp only [Gx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV3, quote_tpl, ih]
+      simp only [Gx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV, quote_tpl, ih]
       simp [Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail, h2]
       erw [quote_func_mul]
       rw [show (^func 2 (mulIndex : V) ((⌜v 0⌝ : Bootstrapping.Semiterm V ℒₒᵣ n).val ∷
@@ -109,7 +94,7 @@ lemma quote_rel_ltI : (⌜(Language.ORing.Rel.lt : (ℒₒᵣ).Rel 2)⌝ : V) = 
 
 lemma quote_atomJx {n : ℕ} (ε : Semiterm Target ℕ n) (r : Language.ORing.Rel 2) (t₀ t₁ : Semiterm ℒₒᵣ ℕ n) :
     (⌜atomJx ι ε r t₀ t₁⌝ : V) = atomJ ι (⌜ε⌝ : V) (n : V) (⌜r⌝ : V) (⌜t₀⌝ : V) (⌜t₁⌝ : V) := by
-  simp only [atomJx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV2, quote_tpl,
+  simp only [atomJx, Semiformula.quote_ex, Semiformula.quote_and, quote_subst_pushV, quote_tpl,
     quote_Gx]
   cases r
   · simp [atomJ, relT, relTx, quote_rel_eqI, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail, bs]

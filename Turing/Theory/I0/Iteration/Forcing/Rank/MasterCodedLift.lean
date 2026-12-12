@@ -3,9 +3,14 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.MasterLift
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -15,8 +20,8 @@ open Turing.FirstOrder.MembershipFragment (Elementary)
 
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary ReadsTuple at_iff_mem_kpair)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -74,7 +79,7 @@ theorem coded_elementary_across_endEmbedding (e : MembershipEndEmbedding V W) {j
   obtain ⟨n,hn,rfl⟩ := (e.mem_image_iff _ _).mp inside
   have arity : lh args ∈ (ω : W) := tuple.2.1.symm ▸ (wf.2.2 _ hi).1
   have checkedTuple : args ∈ f (tupleUniverse D) := by
-    change args ∈ f (Turing.SetTheory.Classes.tupleUniverse D)
+    change args ∈ f (Turing.SetTheory.Coding.FormulaWords.tupleUniverse D)
     rw [e.map_tuple_universe]
     exact (mem_tupleUniverse _ _).mpr ⟨tuple.1,arity,tuple.2.2⟩
   obtain ⟨a,ha,rfl⟩ := (e.mem_image_iff _ _).mp checkedTuple
@@ -99,11 +104,6 @@ theorem coded_elementary_across_endEmbedding (e : MembershipEndEmbedding V W) {j
   rw [same]
   have left := e.map_satisfies (d := D) (i := n) (args := a) sourceWord
   have right := e.map_satisfies (d := D) (i := n) (args := j a) sourceWord
-  have bridge {T : Type} [SetStructure T] [Nonempty T] [T↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-      (d word i args : T) : Satisfies d word i args ↔ Turing.SetTheory.Classes.Satisfies d word i args :=
-    ((satisfies_defines (V := T)).iff ![d,word,i,args]).symm.trans
-      ((Turing.SetTheory.Classes.satisfies_defines (V := T)).iff ![d,word,i,args])
-  simp only [← bridge] at left right
   exact (truth (f D) (f n) (f a)).symm.trans
     (left.trans (transfer.trans (right.symm.trans (truth (f D) (f n) (f (j a))))))
 

@@ -44,7 +44,8 @@ theorem run_compare_prefix (s : (Store Nat Reg)) :
   induction n generalizing s with
   | zero =>
     simp only [Nat.sub_zero, Nat.not_lt_zero, ↓reduceIte]
-    rw [← code, Store.set_same, Store.set_same, Store.set_same]
+    have cleared : s.set tok 0 = s := by rw [← code, Store.set_same]
+    rw [cleared, Store.set_same, Store.set_same]
     exact whileDecrementing_zero code
   | succ n ih =>
     let decTok := s.set tok n

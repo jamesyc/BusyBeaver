@@ -15,7 +15,7 @@ open _root_.FFL.FirstOrder.Entailment
 
 variable {Target : Language} [Target.Encodable] [Target.LORDefinable]
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [RelationalLanguage Target V]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [Turing.FirstOrder.RelationalLanguage Target V]
 
 local prefix:max "#'" => Bootstrapping.Semiterm.bvar (V := V) (L := Target)
 local prefix:max "&'" => Bootstrapping.Semiterm.fvar (V := V) (L := Target)

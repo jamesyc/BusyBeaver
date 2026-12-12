@@ -1,8 +1,11 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.SetTheory.Coding.CodedRestrictions
 public import Turing.SetTheory.Coding.FiniteFormulaEncoding
 
 public section
+
+open Turing.OmegaInterpretation
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

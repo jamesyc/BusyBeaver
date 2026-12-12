@@ -22,7 +22,7 @@ theorem allNaturalArguments_scope (omega : V) (n : Nat) : Bound (allNaturalArgum
   | succ n ih => exact ⟨bound_extension ih (Nat.le_succ n),Nat.lt_succ_self n,trivial⟩
 
 theorem allNaturalArguments_eval (omega : V) (n : Nat) (env : Nat → V) :
-    eval E G (allNaturalArguments omega n) env ↔ ∀ i < n, E (env i) omega := by
+    eval E G id (allNaturalArguments omega n) env ↔ ∀ i < n, E (env i) omega := by
   induction n with
   | zero => simp [allNaturalArguments,eval]
   | succ n ih =>
@@ -52,7 +52,7 @@ theorem guardedArithmetic_scope {ξ : Type} {n : Nat} (φ : Semiformula ℒₒ�
 model's natural numbers, with parameters and an explicit domain guard. -/
 theorem guardedArithmetic_eval {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ ξ n)
     (params : ξ → D.Points) (env : Nat → V) :
-    eval E G (guardedArithmetic D φ params) env ↔
+    eval E G id (guardedArithmetic D φ params) env ↔
       ∃ v : Fin n → D.Points, (∀ i, (v i).val = env i.val) ∧ φ.Eval v params := by
   unfold guardedArithmetic
   constructor
@@ -73,16 +73,16 @@ theorem guardedArithmetic_eval {ξ : Type} {n : Nat} (φ : Semiformula ℒₒᵣ
 theorem OmegaDomain.separate_arithmetic {ξ : Type} (p : Semiformula ℒₒᵣ ξ 1) (params : ξ → D.Points) :
     ∃ subset : V, ∀ x, E x subset ↔ ∃ n : D.Points, n.val = x ∧ p.Eval ![n] params := by
   let form := guardedArithmetic D p params
-  let pred := fun (x _ : V) => eval E G form (fun _ => x)
+  let pred := fun (x _ : V) => eval E G id form (fun _ => x)
   have scope := guardedArithmetic_scope D p params
   have named : Binary E G pred :=
-    ⟨form,bound_extension scope (by decide),fun env => eval_congr E G form scope
+    ⟨form,bound_extension scope (by decide),fun env => eval_congr E G id form scope
       (fun i hi => by
         have eq : i=0 := by omega
         rw [eq])⟩
   obtain ⟨subset,meaning⟩ := L.schemas.separation pred named D.omega (Classical.choice inhabited)
   refine ⟨subset,fun x => (meaning x).trans ?_⟩
-  change E x D.omega ∧ eval E G form (fun _ => x) ↔ _
+  change E x D.omega ∧ eval E G id form (fun _ => x) ↔ _
   rw [guardedArithmetic_eval]
   constructor
   · rintro ⟨_,v,same,truth⟩

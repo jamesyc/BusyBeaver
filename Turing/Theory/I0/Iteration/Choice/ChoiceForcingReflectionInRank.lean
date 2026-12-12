@@ -4,16 +4,21 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectedLevels
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -35,7 +40,7 @@ theorem capture_inside_rank (height : Ordinal V) (closed : SuccClosed height) (o
   have th : τ < height := (Turing.SetTheory.Rank.ordinal_mem_level_iff τ height).mp t.property
   have level (a : Ordinal V) (ah : a < height) :
       (cumulativeLevel (⟨a.val,Turing.SetTheory.Rank.ordinal_subset_level height _ ah⟩ : Points height)).val = cumulativeLevel a.val := by
-    exact TransitiveClass.cumulativeLevel_val_through (P := P) a (level_in_level height ah)
+    exact TransitiveClass.cumulativeLevel_val_through (P := P) a (Turing.SetTheory.Rank.level_in_level height ah)
       (fun β h => Turing.SetTheory.Rank.ordinal_subset_level height _ (lt_of_le_of_lt h ah)) a le_rfl
   have atT : (cumulativeLevel t).val = cumulativeLevel t.val := level τ th
   obtain ⟨b,μ,e,a,bo,mo,ck,mb,bd,fn,pres,moves,fix,ha,atA⟩ :=
@@ -48,7 +53,7 @@ theorem capture_inside_rank (height : Ordinal V) (closed : SuccClosed height) (o
   have atB : (cumulativeLevel B).val = cumulativeLevel b := level bo.toOrdinal bh
   have atK : (cumulativeLevel K).val = cumulativeLevel μ := level mo.toOrdinal mh
   have eIn := subset_small height (Turing.SetTheory.Forcing.RankForcing.product_in_limit height closed
-    (level_in_level height bh) (level_in_level height th)) (subset_prod_of_mem_function fn)
+    (Turing.SetTheory.Rank.level_in_level height bh) (Turing.SetTheory.Rank.level_in_level height th)) (subset_prod_of_mem_function fn)
   let g : Points height := ⟨e,eIn⟩
   let name : Points height := ⟨a,cumulativeLevel_mono (show bo.toOrdinal ≤ height from le_of_lt bh) _ ha⟩
   have gf : g ∈ (cumulativeLevel t) ^ (cumulativeLevel B) := (class_function_iff (P := P) _ _ _).mpr

@@ -8,6 +8,7 @@ public import Turing.RegisterMachine.ArithmeticBypass
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
+open Turing.FirstOrder
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
 open Turing.RegisterMachine.ModelReachability
@@ -65,7 +66,8 @@ theorem searchPredicate_definable : ℒₒᵣ-predicate (searchPredicate (V := V
     have defined (i : Nat) : Language.DefinableFunction ℒₒᵣ (fields i) := by
       by_cases bound : i < 9
       · simpa only [fields,bound,↓reduceDIte,decodedRegisters] using
-          function1_raw ((unpack_definable (Decoder.logicalRegister ⟨i,bound⟩)).comp
+          function_raw ((unpack_definable (Decoder.logicalRegister ⟨i,bound⟩)).comp
+            (f := fun code : PAM V => unpackFinA (PAM V) 9 code (Decoder.logicalRegister ⟨i,bound⟩))
             (pa_definableFun1_cSnd hPA))
       · simpa only [fields,bound,↓reduceDIte] using
           (Language.DefinableFunction.const (L := ℒₒᵣ) (k := 1) (0 : V))
@@ -83,7 +85,6 @@ theorem searchPredicate_definable : ℒₒᵣ-predicate (searchPredicate (V := V
         ((Language.Definable.const (∀ q, sourceProgram pc ≠ .jmp q)).and (frameDef prev)))
   apply Language.Definable.fintype_all
   intro pc
-  exact (definable1_raw (Definable1.eq_const_right (c := ofNatA (PAM V) pc.val)
-    (pa_definableFun1_cFst hPA))).imp (pendingDef pc)
+  exact (definable_raw ((FiniteDefinableFunction.eq (pa_definableFun1_cFst hPA) (FiniteDefinableFunction.const (ofNatA (PAM V) pc.val))))).imp (pendingDef pc)
 
 end Berkeley_279.Native.Model

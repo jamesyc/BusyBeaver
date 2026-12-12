@@ -6,10 +6,6 @@ namespace Turing.Logic.Membership
 
 variable {V : Type u} (mem : V → V → Prop)
 
-/-- Satisfaction by an unbundled membership structure, including an empty carrier. -/
-def Theory.Models (T : Theory) (E : V → V → Prop) : Prop :=
-  ∀ p, T p → ∀ s : Nat → V, eval E p s
-
 /-- A membership structure with a nonempty carrier that satisfies the theory. -/
 structure Theory.Model (T : Theory) where
   Carrier : Type u

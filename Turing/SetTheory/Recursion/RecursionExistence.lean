@@ -10,11 +10,11 @@ open Turing.Calculus.RelationEquations
 
 open Turing.Logic.FirstOrder
 
-variable {A V : Type} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
+variable {A : Type u} {V : Type v} {M : Algebra A} {N : SquareContext M V} (R : SetRecursion N)
 
 private theorem restriction_stable {f cut g x value : V} (hn : ¬ N.mem x cut)
-    (h : N.Restricts f cut g) :
-    N.Restricts (N.adjoinValue f x value) cut g := by
+    (h : Turing.SetTheory.Membership.Restricts N.mem f cut g) :
+    Turing.SetTheory.Membership.Restricts N.mem (N.adjoinValue f x value) cut g := by
   intro p
   rw [h p, SquareContext.adjoinValue, N.mem_union₂, N.mem_singleton]
   constructor
@@ -45,7 +45,7 @@ theorem extend_solution {x cut f : V} (hx : N.mem x R.domain) (hc : R.IsCut x cu
   have notCut : ¬N.mem x cut := fun h => R.wellOrder.irrefl x hx ((hc x).mp h).2
   have values := N.at_adjoinValue f x value
   have domain : inclusive = N.succDomain cut x :=
-    N.ext _ _ fun z => (split z).trans (N.mem_succDomain cut x z).symm
+    N.operations.extensional _ _ fun z => (split z).trans (N.mem_succDomain cut x z).symm
   refine ⟨graph, inclusive, shape, ⟨domain.symm ▸ N.function_adjoinValue sol.functionOn notCut, ?_⟩⟩
   · intro z hz
     rcases (split z).mp hz with earlier | eq
@@ -53,11 +53,11 @@ theorem extend_solution {x cut f : V} (hx : N.mem x R.domain) (hc : R.IsCut x cu
       obtain ⟨zDomain, order⟩ := (hc z).mp earlier
       have notPrior : ¬N.mem x d := by
         intro h
-        exact SquareContext.WellOrderOn.asymm N R.wellOrder zDomain hx order ((dCut x).mp h).2
+        exact Turing.SetTheory.Membership.WellOrderOn.asymm R.wellOrder zDomain hx order ((dCut x).mp h).2
       exact ⟨d, g, b, dCut, restriction_stable (N := N) notPrior prior,
         (values z b).mpr (Or.inl old), rule⟩
     · subst z
-      have restrictSame : N.Restricts f cut f := by
+      have restrictSame : Turing.SetTheory.Membership.Restricts N.mem f cut f := by
         intro p
         constructor
         · intro h
@@ -76,7 +76,7 @@ private theorem failure_set : ∃ set, ∀ x, N.mem x set ↔
   obtain ⟨bad, spec⟩ := N.separate params formula R.domain R.domain
   refine ⟨bad, fun x => (spec x).trans (and_congr_right fun _ => not_congr ?_)⟩
   change (∃ graph b, R.IsThrough x b ∧ Turing.SetTheory.Arithmetic.FunctionOn N.mem graph b ∧
-    (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ N.Restricts graph cut prior ∧
+    (∀ y, N.mem y b → ∃ cut prior value, R.IsCut y cut ∧ Turing.SetTheory.Membership.Restricts N.mem graph cut prior ∧
       Turing.SetTheory.Arithmetic.At N.mem graph y value ∧ R.update R.updateKey y prior value)) ↔ _
   constructor
   · rintro ⟨g, a, h, funOn, eq⟩
@@ -87,10 +87,10 @@ private theorem failure_set : ∃ set, ∀ x, N.mem x set ↔
 theorem full_solution_exists {x : V} (hx : N.mem x R.domain) : ∃ f, R.FullSolution x f := by
   classical
   obtain ⟨bad, spec⟩ := R.failure_set
-  have inside : N.Subset bad R.domain := fun x hx => ((spec x).mp hx).1
+  have inside : Turing.SetTheory.Membership.Subset N.mem bad R.domain := fun x hx => ((spec x).mp hx).1
   apply Classical.byContradiction
   intro no
-  have inhabited : N.NonemptySet bad := ⟨x, (spec x).mpr ⟨hx, no⟩⟩
+  have inhabited : Turing.SetTheory.Membership.NonemptySet N.mem bad := ⟨x, (spec x).mpr ⟨hx, no⟩⟩
   obtain ⟨y, hy, minimum⟩ := R.wellOrder.least bad inside inhabited
   have earlier : ∀ z, N.mem z R.domain → R.before z y → ∃ f, R.FullSolution z f := by
     intro z hz zy
@@ -99,7 +99,7 @@ theorem full_solution_exists {x : V} (hx : N.mem x R.domain) : ∃ f, R.FullSolu
     have badZ := (spec z).mpr ⟨hz, h⟩
     rcases minimum z badZ with same | yz
     · exact R.wellOrder.irrefl y (inside y hy) (same.symm ▸ zy)
-    · exact SquareContext.WellOrderOn.asymm N R.wellOrder hz (inside y hy) zy yz
+    · exact Turing.SetTheory.Membership.WellOrderOn.asymm R.wellOrder hz (inside y hy) zy yz
   obtain ⟨a, cut⟩ := R.cut_exists y
   obtain ⟨f, sol⟩ := R.gather_solutions a (R.cut_initial (inside y hy) cut) fun z hz =>
     let where_ := (cut z).mp hz; earlier z where_.1 where_.2

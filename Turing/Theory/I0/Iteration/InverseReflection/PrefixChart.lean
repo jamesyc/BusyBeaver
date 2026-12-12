@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Limit.FiniteTails
 public import Turing.Theory.I0.Iteration.InverseReflection.Backward
 public import Turing.Theory.I0.Iteration.InverseReflection.Continuity
@@ -7,17 +8,24 @@ public import Turing.Theory.I0.Iteration.Limit.TailCollapse
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 open Turing.OmegaInterpretation (add add_succ add_mem_omega)
 attribute [local instance] stageSetStructure
 

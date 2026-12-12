@@ -9,7 +9,7 @@ namespace Turing.Logic.FirstOrder
 
 /-- Standard and internal readings of the shared restricted arithmetic language. -/
 def sigmaReading : Turing.Logic.Membership.ArithmeticReading SigmaFormula :=
-  ArithmeticReading.ofDomain (fun p => p.bound 0) SigmaFormula.natEval
+  ArithmeticReading.ofDomain (fun p => p.bound 0) SigmaFormula.value
     Turing.SetTheory.Arithmetic.NatObject (fun p => p.internalEval)
 
 /-- Soundness for the restricted arithmetic reading rules out a deduction of
@@ -27,7 +27,7 @@ theorem sigmaReading.consistent_of_soundness (T : Turing.Logic.Membership.Theory
     · rintro ⟨x, _, a, b, ⟨_, ha⟩, ⟨_, hb⟩, unequal⟩
       exact unequal (ha.trans hb.symm)
   have impossible := sound phi bounded .bot represents contradiction (fun _ => 0)
-  change phi.natEval (fun _ => 0) at impossible
-  simp [phi, SigmaFormula.natEval, SigmaFormula.value, ArithTerm.value] at impossible
+  change phi.value (fun _ => 0) at impossible
+  simp [phi, SigmaFormula.value, ArithTerm.value] at impossible
 
 end Turing.Logic.FirstOrder

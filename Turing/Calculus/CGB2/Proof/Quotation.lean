@@ -1,17 +1,19 @@
 module
 public import Turing.Calculus.CGB2.BeforeAX.Internal.Quotation
 public import Turing.ClassicalProof.Arithmetic.Internal.EnumerationSoundness
+open Turing.Encoding.Pairing
+
 @[expose] public section
 
 namespace Turing.Calculus.CGB2.Proof.Quotation
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 open Turing.ClassicalProof.Named
 open Turing.Calculus.CGB2.BeforeAX.Internal
-variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+variable {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-theorem pair (a b : Nat) : pairC A (ofNatA A a) (ofNatA A b) = ofNatA A (Turing.ClassicalProof.Named.cPair a b) :=
-  (pair_quote hPA a b).trans (congrArg (ofNatA A) (native_pair_logic a b))
+theorem pair (a b : Nat) : pairC A (ofNatA A a) (ofNatA A b) = ofNatA A (Turing.Encoding.Pairing.Cantor.pair a b) :=
+  pair_quote hPA a b
 
 theorem imp (a b : Nat) : cIA A (ofNatA A a) (ofNatA A b) = ofNatA A (Turing.ClassicalProof.Named.cI a b) := by
   simp only [cIA, Turing.ClassicalProof.Named.cI, pair hPA, pa_ofNat_mul hPA, pa_ofNat_add hPA]

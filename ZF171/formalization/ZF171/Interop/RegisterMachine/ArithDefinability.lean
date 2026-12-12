@@ -12,7 +12,7 @@ public import Cryptids.Zf173.Core.ArithInterface
 
 namespace ZF171.Interop.RegisterMachine
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm ZfcIndependentTm.VMCorrectness
 open ZfcIndependentTm.Sigma1
 
@@ -292,12 +292,6 @@ theorem pa_definable2_arithRMStepCode {R P : ℕ} (prog : RMProg R P) :
         (Definable2.const (i ≠ k)).imp
           (Definable2.eq_fun2 (DefinableFun2.comp_right (hr1 i)) (DefinableFun2.comp_left (hr1 i))))
     exact (hz.and (hpcZ.and heqRegs)).or (hsucc.and (hpcNZ.and hother))
-
-theorem pa_definableFun1_cPairA_f {f g : A → A}
-    (hf : DefinableFun1 A f) (hg : DefinableFun1 A g) :
-    DefinableFun1 A (fun x => cPairA A (f x) (g x)) :=
-  DefinableFun1.app2 (pa_definableFun2_cPair hPA) hf hg
-
 omit hPA in
 def ArithRMReachesExistsCode (A : Type) [L_arith.Structure A] {R P : ℕ}
     (prog : RMProg R P) (u₁ u₂ : A) : Prop :=
@@ -389,7 +383,8 @@ theorem pa_definableFun1_packFinA {n : ℕ} {f : Fin n → A → A}
   | zero =>
     simpa [packFinA] using (DefinableFun1.const (zeroA A) : DefinableFun1 A (fun _ => zeroA A))
   | succ n ih =>
-    simpa only [packFinA] using pa_definableFun1_cPairA_f hPA (hf 0) (ih (fun i => hf i.succ))
+    simpa only [packFinA] using
+      DefinableFun1.app2 (pa_definableFun2_cPair hPA) (hf 0) (ih (fun i => hf i.succ))
 
 end RMReachesDefinability
 

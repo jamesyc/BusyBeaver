@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.Limit.DiagonalLowerGraph
 public import Turing.Theory.I0.Iteration.InverseReflection.Condition
 public import Turing.Theory.I0.Iteration.InverseReflection.OrbitShift
@@ -8,13 +9,24 @@ public import Turing.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem stages_subset stages_transitive)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines)
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def shortBadDef : SetTheorySemisentence 2 :=
@@ -51,9 +63,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let C := carrierPoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let C := basePoint X
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     Turing.SetTheory.Choice.PointedDC P →
     ∀ (s γ β : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       γ ∈ β → (ω : P) ∈ β → β ∈ K →
@@ -63,9 +75,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   classical
   letI := class_zf X
   let P := ConstructiblePoint X
-  let C := carrierPoint X
-  let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-  let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+  let C := basePoint X
+  let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+  let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
   dsimp only
   intro dc s γ β sC orbit seq len γβ ωβ βκ short
   let J := w.classMap
@@ -83,10 +95,10 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
     intro i hi
     change (SetTheory.succ i.val).val ∈ H.val
     rw [TransitiveClass.succ_val]
-    exact closed ((class_ordinal_iff i.val).mp i.ordinal).toOrdinal hi
+    exact closed ((TransitiveClass.ordinal_iff i.val).mp i.ordinal).toOrdinal hi
   have nat : (ω : P) ⊆ R := by
     intro i hi
-    have old : i.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show i.val ∈ (ω : P).val from hi)
+    have old : i.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show i.val ∈ (ω : P).val from hi)
     change i.val ∈ R.val
     rw [rVal,w.lowerLevel]
     exact w.naturals_below_height i.val old
@@ -112,7 +124,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
   have aθ' : a ∈ θ := by
     change a.val ∈ θ.val
     rw [TransitiveClass.succ_val]
-    exact θLimit ((class_ordinal_iff a₀).mp aOrd).toOrdinal aθ
+    exact θLimit ((TransitiveClass.ordinal_iff a₀).mp aOrd).toOrdinal aθ
   have nonzero : a ≠ ∅ := by
     intro eq
     have member : a₀ ∈ a := mem_succ_self a₀
@@ -127,11 +139,11 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_from_reserves [
     obtain ⟨_,wIn,cIn,gIn,r,hr,failure⟩ := first.1
     exact ⟨d.succ.ordinal,before _ wIn,before _ cIn,before _ gIn,r,before _ hr,failure⟩
   have extent (t : P) (tH : t ∈ H) : t ⊆ J t := by
-    have tOrd := (class_ordinal_iff t).mp (orbit.heightOrdinal.of_mem tH)
+    have tOrd := (TransitiveClass.ordinal_iff t).mp (orbit.heightOrdinal.of_mem tH)
     have jOrd : IsOrdinal (J t) := (SetTheoryMap.relation w.classMap_elementary IsOrdinal.defined ![t]).mp
       (orbit.heightOrdinal.of_mem tH)
-    exact (class_subset_iff t (J t)).mpr
-      (w.ordinal_le_image tOrd.toOrdinal ((class_ordinal_iff _).mp jOrd).toOrdinal (w.classMap_at t))
+    exact (TransitiveClass.subset_iff t (J t)).mpr
+      (w.ordinal_le_image tOrd.toOrdinal ((TransitiveClass.ordinal_iff _).mp jOrd).toOrdinal (w.classMap_at t))
   let par := peakNames R C H K s
   obtain ⟨M,str,inh,e,zf,levels,p,g,countable,elementary,record,guard,full⟩ :=
     w.full_reserve_extension closed peakActionTest dc θ a par least aθ' nonzero fixed (fun hh pp kk rr computes => by
@@ -220,9 +232,9 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_below_height [C
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
     let P := ConstructiblePoint X
-    let C := carrierPoint X
-    let H : P := ⟨height,class_ordinal X w.heightOrdinal.toOrdinal⟩
-    let K : P := ⟨κ,class_ordinal X w.criticalOrdinal.toOrdinal⟩
+    let C := basePoint X
+    let H : P := ⟨height,Turing.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
+    let K : P := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X w.criticalOrdinal.toOrdinal⟩
     Turing.SetTheory.Choice.PointedDC P →
     ∀ (s γ : P), s ∈ C → ClassOrbit H K s w.classMap → Seq s → lh s = (ω : P) →
       γ ∈ H →
@@ -231,7 +243,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_below_height [C
       OrdinalChoice.HistoryChoiceOn γ C := by
   letI := class_zf X
   let P := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro dc s γ sC orbit seq len γH short
   have trace := orbit_trace_of_class w s sC seq len orbit
@@ -246,12 +258,12 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.history_choice_below_height [C
   obtain ⟨ν,μ,g,t,βν,raised,tail⟩ := raise_critical_along_orbit w closed trace room
   have same : w.heightOrdinal.toOrdinal = raised.heightOrdinal.toOrdinal := Ordinal.ext rfl
   let v : P := ⟨t,class_mem (base_in_class X) tail.1⟩
-  let β : P := ⟨b.succ,class_ordinal X b.succ⟩
+  let β : P := ⟨b.succ,Turing.SetTheory.Classes.ordinal_in_class X b.succ⟩
   obtain ⟨tailSeq,tailLen,orbit'⟩ := class_orbit_of_trace raised tail
   have γβ : γ ∈ β := lt_of_le_of_lt (le_max_left γo (Ordinal.ω (V := V))) b.lt_succ
   have ωβ : (ω : P) ∈ β := by
     change (ω : P).val ∈ b.succ.val
-    rw [class_omega_val (X := X)]
+    rw [(TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)]
     exact (show Ordinal.ω (V := V) < b.succ from lt_of_le_of_lt (le_max_right γo (Ordinal.ω (V := V))) b.lt_succ)
   exact raised.history_choice_from_reserves (same ▸ closed) dc v γ β tail.1 orbit' tailSeq tailLen γβ ωβ βν short
 

@@ -6,17 +6,18 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-variable {V : Type}
+universe u v
+variable {Name : Type u} {V : Type v}
 
-def Argument.substitute (f : Nat → Argument V) : Argument V → Argument V
+def Argument.substitute (f : Nat → Argument Name) : Argument Name → Argument Name
   | .variable i => f i
   | .named p => .named p
 
-def liftNames (f : Nat → Argument V) : Nat → Argument V
+def liftNames (f : Nat → Argument Name) : Nat → Argument Name
   | 0 => .variable 0
   | i + 1 => (f i).rename Nat.succ
 
-def Formula.substitute (f : Nat → Argument V) : Formula V → Formula V
+def Formula.substitute (f : Nat → Argument Name) : Formula Name → Formula Name
   | .bot => .bot
   | .eq x y => .eq (x.substitute f) (y.substitute f)
   | .mem x y => .mem (x.substitute f) (y.substitute f)
@@ -27,14 +28,14 @@ def Formula.substitute (f : Nat → Argument V) : Formula V → Formula V
   | .all p => .all (p.substitute (liftNames f))
   | .ex p => .ex (p.substitute (liftNames f))
 
-theorem Argument.substitute_bound (x : Argument V) {f : Nat → Argument V} {n m : Nat}
+theorem Argument.substitute_bound (x : Argument Name) {f : Nat → Argument Name} {n m : Nat}
     (h : x.bound n) (where_ : ∀ i, i < n → (f i).bound m) :
     (x.substitute f).bound m := by
   cases x with
   | «variable» i => exact where_ i h
   | named => trivial
 
-theorem substitute_bound (p : Formula V) {f : Nat → Argument V} {n m : Nat}
+theorem substitute_bound (p : Formula Name) {f : Nat → Argument Name} {n m : Nat}
     (hp : Bound p n) (bounded : ∀i, i < n → (f i).bound m) :
     Bound (p.substitute f) m := by
   induction p generalizing f n m with
@@ -49,23 +50,23 @@ theorem substitute_bound (p : Formula V) {f : Nat → Argument V} {n m : Nat}
     | zero => exact Nat.zero_lt_succ _
     | succ i => exact arg_rename_bound (bounded i (by omega)) (fun _ => Nat.succ_lt_succ)
 
-theorem Argument.substitute_value (x : Argument V) (f : Nat → Argument V) (env : Nat → V) :
-    (x.substitute f).value env = x.value (fun i => (f i).value env) := by
+theorem Argument.substitute_value (names : Name → V) (x : Argument Name) (f : Nat → Argument Name) (env : Nat → V) :
+    (x.substitute f).value names env = x.value names (fun i => (f i).value names env) := by
   cases x <;> rfl
 
-theorem eval_substitute (E G : V → V → Prop) (p : Formula V) (f : Nat → Argument V) (env : Nat → V) :
-    eval E G (p.substitute f) env ↔ eval E G p (fun i => (f i).value env) := by
-  have extension (env : Nat → V) (z : V) (f : Nat → Argument V) :
-      (fun i => (liftNames f i).value (pushValue env z)) =
-        pushValue (fun i => (f i).value env) z := by
+theorem eval_substitute (E G : V → V → Prop) (names : Name → V) (p : Formula Name) (f : Nat → Argument Name) (env : Nat → V) :
+    eval E G names (p.substitute f) env ↔ eval E G names p (fun i => (f i).value names env) := by
+  have extension (env : Nat → V) (z : V) (f : Nat → Argument Name) :
+      (fun i => (liftNames f i).value names (pushValue env z)) =
+        pushValue (fun i => (f i).value names env) z := by
     funext i
     cases i with
     | zero => rfl
-    | succ i => exact eval_argument_rename (f i) Nat.succ (pushValue env z)
+    | succ i => exact eval_argument_rename names (f i) Nat.succ (pushValue env z)
   induction p generalizing f env <;> simp only [Formula.substitute, eval, Argument.substitute_value, *]
 
-theorem Argument.eval_congr (x : Argument V) {n : Nat} (h : x.bound n) {s t : Nat → V}
-    (same : ∀ i, i < n → s i = t i) : x.value s = x.value t := by
+theorem Argument.eval_congr (names : Name → V) (x : Argument Name) {n : Nat} (h : x.bound n) {s t : Nat → V}
+    (same : ∀ i, i < n → s i = t i) : x.value names s = x.value names t := by
   cases x with
   | «variable» i => exact same i h
   | named => rfl
@@ -77,19 +78,19 @@ private theorem push_agreement {n : Nat} {s t : Nat → V}
   | zero => rfl
   | succ i => exact h i (by omega)
 
-theorem eval_congr (E G : V → V → Prop) (p : Formula V) {n : Nat} (hp : Bound p n) {s t : Nat → V}
-    (same : ∀ i, i < n → s i = t i) : eval E G p s ↔ eval E G p t := by
+theorem eval_congr (E G : V → V → Prop) (names : Name → V) (p : Formula Name) {n : Nat} (hp : Bound p n) {s t : Nat → V}
+    (same : ∀ i, i < n → s i = t i) : eval E G names p s ↔ eval E G names p t := by
   induction p generalizing n s t with
   | bot => rfl
   | eq x y | mem x y | order x y =>
-    simp only [eval, x.eval_congr hp.1 same, y.eval_congr hp.2 same]
+    simp only [eval, x.eval_congr names hp.1 same, y.eval_congr names hp.2 same]
   | and p q ip iq | or p q ip iq | imp p q ip iq =>
     simp only [eval, ip hp.1 same, iq hp.2 same]
   | all p ih =>
-    change (∀ x, eval E G p (pushValue s x)) ↔ _
+    change (∀ x, eval E G names p (pushValue s x)) ↔ _
     exact forall_congr' fun x => ih hp (push_agreement same x)
   | ex p ih =>
-    change (∃ x, eval E G p (pushValue s x)) ↔ _
+    change (∃ x, eval E G names p (pushValue s x)) ↔ _
     exact exists_congr fun x => ih hp (push_agreement same x)
 
 end Turing.Logic.FirstOrder.Expanded

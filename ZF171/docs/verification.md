@@ -2,13 +2,22 @@
 
 ## The claims that were checked
 
-The compiled four-root Solution proves `ZF171.halts_iff_refutation`, `ZF171.nonhalting`, `ZF171.unprovable_halting_sentence`, and `ZF171.two_sided_independence`. Its witness for both unprovability directions is the explicit closed first-order set-theory formula `ZF171.Logic.H171`. The default build checks the first-order PA equivalence and the proof compiler as well. [Solution](../formalization/Solution.lean) · [Final fixed-sentence theorem](../formalization/ZF171/Calibration/Independence.lean)
+The four-root Solution states and proves `ZF171.halts_iff_refutation`, `ZF171.nonhalting`, `ZF171.unprovable_halting_sentence`, and `ZF171.two_sided_independence`. Its witness for both unprovability directions is the explicit closed first-order set-theory formula `ZF171.Logic.H171`. The default build checks the first-order PA equivalence and the proof compiler as well. [Solution](../formalization/Solution.lean) · [Final fixed-sentence theorem](../formalization/ZF171/Calibration/Independence.lean)
 
-## Current verification
+## Previous revision
 
-The standalone export passed the full check on Linux arm64 with Lean 4.36.0 (commit `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`). Under a 4 GiB memory limit with swap disabled, peak memory was 2.31 GiB. The proof and packed-table builds completed 3,796 and 1,163 jobs. All 29 axiom records matched. The independent Python replay reached its checkpoints at 7,358 and 72,604 transitions. The Lean printer completed successfully and produced the same digest for all 2,626 decoder sites.
+Lean checked Challenge, Solution, and Audit on the previous revision. All 29 axiom
+records matched the checked-in reference. The native Lean printer completed
+before its output for all 2,626 decoder sites was hashed and matched the
+recorded digest. Comparator stopped during Bubblewrap setup before proof
+checking.
 
-Lean 4.36.0 Comparator checked the Challenge and Solution exports from that build using the project configuration. It matched all four statements, checked the permitted axioms, and successfully replayed the Solution in Lean’s default kernel under Bubblewrap. Replay took 403 seconds and peaked at 1.77 GiB under the same 4 GiB limit with swap disabled. The Solution export SHA-256 was `047a400ef508b46d959ae5a48a366d1352b3c9029c292859037c5b3d90a67f82`.
+### Earlier standalone export
+
+The previous machine guide reported that Lean 4.36.0 Comparator matched all
+four statements and replayed a standalone Solution export with SHA-256
+`047a400ef508b46d959ae5a48a366d1352b3c9029c292859037c5b3d90a67f82`. The guide
+did not identify the corresponding source snapshot.
 
 ## Original-layout verification
 
@@ -23,11 +32,11 @@ The following results describe the original ZF171 package before the move to `fo
 | Formalization metadata | The v0.4 schema validator accepted the YAML. The schema is pinned for the audit at revision `99c678e569c7c4c0772db297c5ddd5e4c9b6322e` of mathlib-initiative/formalization.yaml. |
 | Raw table | All 342 input entries agree with the literal Lean table and the generated appendix. All 171 state rows were also checked against the rendered PDF. [Table check](../scripts/check_table.py) · [Paper](../paper/zf171.pdf) |
 | Decoder | All 2,626 sites were decoded. The graph digest is `96224e55f1efbdd3d573ab12b9042b5ad5423ed256726906188047c45099bac9`. The graph extracted from the Lean program has the same digest. [Decoder audit](../scripts/audit_decoder.py) |
-| Dependence on consistency | The negative theorem uses its explicit consistency input in the proof for the Craig theory. The positive theorem uses the standard cumulative hierarchy. Arithmetic Σ₁-soundness implies consistency in the standalone syntax. [Proof](../formalization/ZF171/Calibration/Independence.lean) · [Soundness lemma](../../Turing/Theory/ZF/Consistency.lean) |
+| Dependence on consistency | The negative theorem uses its explicit consistency input in the proof for the Craig theory. The positive theorem uses the standard cumulative hierarchy. Arithmetic Σ₁-soundness implies consistency in the standalone syntax. [Proof](../formalization/ZF171/Calibration/Independence.lean) · [Soundness lemma](../../Turing/Logic/Membership/SigmaReading.lean) |
 
 ### Kernel comparison
 
-Lean 4.36.0 Comparator matched all four declarations using the project configuration. Challenge and Solution were exported from the local build. Comparator checked the exports on Linux and replayed the Solution in Lean's default kernel under Bubblewrap.
+The original-layout verification record reports a successful Lean 4.36.0 Comparator replay in Bubblewrap. That record did not identify the source commit or export digest.
 
 ## The machine-specific evidence
 

@@ -41,10 +41,10 @@ theorem fixed_omega_valid (s : Nat → V) : eval (fun x y : V => x ∈ y) fixedO
 theorem source_fixed_valid {p : Formula} (hp : Turing.Theory.ZF.FixedAxiom p)
  (s : Nat → V) : eval (fun x y : V => x ∈ y) p s := by
  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
- · exact fixed_refl_valid _ s
- · exact fixed_sym_valid _ s
- · exact fixed_trans_valid _ s
- · exact fixed_eqElem_valid _ s
+ · exact eval_fixedRefl _ s
+ · exact eval_fixedSym _ s
+ · exact eval_fixedTrans _ s
+ · exact eval_fixedEqElem _ s
  · exact fixed_ext_valid s
  · exact fixed_empty_valid s
  · exact fixed_pair_valid s

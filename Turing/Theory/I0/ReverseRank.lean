@@ -5,6 +5,8 @@ public import Turing.SetTheory.Classes.RelativeConstructibleStages
 /-! Reduction of a nontrivial rank embedding to one at a successor-closed base. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines cumulativeLevel_mono)
 
 namespace Turing.Theory.I0

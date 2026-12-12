@@ -1,9 +1,11 @@
 module
 public import Turing.SetTheory.Classes.FoundationElementarity
-public import Turing.SetTheory.Classes.FoundationRelativizedSatisfaction
+public import Turing.SetTheory.Coding.TruthRelativization
 
 /-! Restrict coded elementarity to a transitive set named by the source and target. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 
 namespace Turing.SetTheory.Classes
 

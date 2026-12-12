@@ -3,15 +3,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingOuterHistory
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs.DefinableClosure
+open RankGround Turing.SetTheory.RankStage RankForcing Turing.SetTheory.RelativeHierarchy Turing.Theory.I0.Iteration Turing.SetTheory.OrdinalChoice Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -41,7 +46,7 @@ theorem rank_inaccessible_ascends (height : Ordinal V)
   have qf : q ∈ k ^ X := (class_function_iff (P := U) q X k).mpr (level.symm ▸ fn)
   obtain ⟨bound,hb,small⟩ := big.2.2 b ha q qf
   have rangeEq : (range q).val = range p := class_range_val (P := U) q
-  exact ⟨bound.val,hb,rangeEq ▸ (class_subset_iff (P := U) (range q) bound).mp small⟩
+  exact ⟨bound.val,hb,rangeEq ▸ (TransitiveClass.subset_iff (P := U) (range q) bound).mp small⟩
 
 /-- The outer cutoff column has its computed length and growth.
 Marked direct cuts lie strictly below λ and bound all earlier ranks. -/
@@ -85,7 +90,7 @@ theorem outer_cutoff_validity [Countable V] (height : Ordinal V) {κ s : V} {j :
   let index (i : V) (hi : i ∈ height.val) : Points height :=
     ⟨i,Turing.SetTheory.Rank.ordinal_subset_level height _ hi⟩
   let ord (i : V) (hi : i ∈ height.val) : Ordinal (Points height) :=
-    ((class_ordinal_iff (P := U) (index i hi)).mpr (height.ordinal.of_mem hi)).toOrdinal
+    ((TransitiveClass.ordinal_iff (P := U) (index i hi)).mpr (height.ordinal.of_mem hi)).toOrdinal
   have marked (c : V) (hc : c ∈ finalCuts W) : c ∈ height.val := by
     have d := domain_eq_of_mem_function fn
     have read := (cutSet_reads W (domain W) _ c).mp hc
@@ -125,7 +130,7 @@ theorem outer_cutoff_validity [Countable V] (height : Ordinal V) {κ s : V} {j :
       have eq : value (priorCutoffs W) t = (value (priorCutoffs w) b).val :=
         (outer_cut_agreement height seed.val fn atW sw len dom rows b bl).1
       rw [eq]
-      apply (class_subset_iff (P := U) _ _).mp
+      apply (TransitiveClass.subset_iff (P := U) _ _).mp
       rw [(each a.val a.lt_succ).1]
       exact bounds b ht
   · intro c hc
@@ -166,7 +171,7 @@ theorem outer_capture_labels (height : Ordinal V)
   let e := MembershipEndEmbedding.rankInclusion height
   let index (x : V) (hx : x ∈ height.val) : Points height := ⟨x,Turing.SetTheory.Rank.ordinal_subset_level height _ hx⟩
   let ord (x : V) (hx : x ∈ height.val) : Ordinal (Points height) :=
-    ((class_ordinal_iff (P := U) (index x hx)).mpr (height.ordinal.of_mem hx)).toOrdinal
+    ((TransitiveClass.ordinal_iff (P := U) (index x hx)).mpr (height.ordinal.of_mem hx)).toOrdinal
   constructor
   · intro x hx
     let i := ord x hx

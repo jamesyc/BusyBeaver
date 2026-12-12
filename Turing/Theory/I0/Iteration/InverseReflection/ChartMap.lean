@@ -5,15 +5,20 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Roots
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.SetAssignments (at_iff_mem_kpair CodedElementary ReadsTuple mem_universe)
-open Turing.SetTheory.Coding.SetFormulaPrograms
-open Turing.SetTheory.Graphs.DefinableClosure Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Coding.FormulaWords
+open Turing.SetTheory.Graphs Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- A lower graph computes the whole carrier map whenever images of

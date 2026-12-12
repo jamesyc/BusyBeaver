@@ -30,9 +30,8 @@ namespace ZfcIndependentTm.Sigma1
 open ZF171.VM.TreeData
 open ZF171.Interop.RegisterMachine (treeProgram)
 
-open ZF171.Interop.RegisterMachine (pa_definableFun1_cPairA_f)
 
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ZfcIndependentTm.VMCorrectness
 open ZF171.Verification
 
@@ -150,7 +149,7 @@ omit [L_arith.Structure A] hPA in
 private theorem recordTree_size_gtCand : 21 < registerDAG.size := by
   rw [registerDAG_size]; decide
 
-/-- Program counter `21` (the `cEnumStep` loop head) of `treeProgram registerDAG`. -/
+/-- Program counter `21` (the `(BeforeAX.enumStep ⟨[]⟩)` loop head) of `treeProgram registerDAG`. -/
 private abbrev pcCand : Fin registerDAG.size := ⟨21, recordTree_size_gtCand⟩
 
 omit hPA in
@@ -226,13 +225,13 @@ private theorem definableFun1_encAtCand_dec :
                       (cPairA A (decodeCStoreA A (cSndA A w)).pl (zeroA A))))))))))) := by
     funext w; exact encAtCand_eq _
   rw [heq]
-  exact pa_definableFun1_cPairA_f hPA (DefinableFun1.const _)
-    (pa_definableFun1_cPairA_f hPA fnp (pa_definableFun1_cPairA_f hPA ft
-      (pa_definableFun1_cPairA_f hPA fw (pa_definableFun1_cPairA_f hPA
-        (DefinableFun1.const (zeroA A)) (pa_definableFun1_cPairA_f hPA fd
-          (pa_definableFun1_cPairA_f hPA fh (pa_definableFun1_cPairA_f hPA
-            (DefinableFun1.const (zeroA A)) (pa_definableFun1_cPairA_f hPA
-              (DefinableFun1.const (zeroA A)) (pa_definableFun1_cPairA_f hPA fpl
+  exact DefinableFun1.app2 (pa_definableFun2_cPair hPA) (DefinableFun1.const _)
+    (DefinableFun1.app2 (pa_definableFun2_cPair hPA) fnp (DefinableFun1.app2 (pa_definableFun2_cPair hPA) ft
+      (DefinableFun1.app2 (pa_definableFun2_cPair hPA) fw (DefinableFun1.app2 (pa_definableFun2_cPair hPA)
+        (DefinableFun1.const (zeroA A)) (DefinableFun1.app2 (pa_definableFun2_cPair hPA) fd
+          (DefinableFun1.app2 (pa_definableFun2_cPair hPA) fh (DefinableFun1.app2 (pa_definableFun2_cPair hPA)
+            (DefinableFun1.const (zeroA A)) (DefinableFun1.app2 (pa_definableFun2_cPair hPA)
+              (DefinableFun1.const (zeroA A)) (DefinableFun1.app2 (pa_definableFun2_cPair hPA) fpl
                 (DefinableFun1.const (zeroA A)))))))))))
 
 private theorem definable2_cStoreProofInv_dec :

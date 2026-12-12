@@ -5,15 +5,23 @@ public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem mem_stage_limit relativeConstructibleStage)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
 
 
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel_mono)
 
 
@@ -25,14 +33,14 @@ constructible class. -/
 theorem Witness.theta_and_restrictions {height κ W X U graph : V} (w : Witness height κ W X U graph)
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) :
     letI := class_zf X
-    ∃ (θ : ConstructiblePoint X) (g : V), CarrierTheta (carrierPoint X) θ ∧ θ.val ≠ ∅ ∧
+    ∃ (θ : ConstructiblePoint X) (g : V), CarrierTheta (basePoint X) θ ∧ θ.val ≠ ∅ ∧
       (∀ α : Ordinal V, α.val ∈ θ.val → α.succ.val ∈ θ.val) ∧ MapAt X U θ.val θ.val ∧
       Restricts X U θ.val θ.val g ∧
       (∀ a ∈ relativeConstructibleStage X θ.val, ∃ α ∈ θ.val, a ∈ relativeConstructibleStage X α) ∧
       ∀ α : Ordinal V, α.val ∈ θ.val →
         ∃ B g, RelativeConstructible X g ∧ Restricts X U (relativeConstructibleStage X α.val) B g := by
   letI := class_zf X
-  let C := carrierPoint X
+  let C := basePoint X
   obtain ⟨θ, least, unique⟩ := carrierTheta_exists_unique C
   let γ := w.heightOrdinal.toOrdinal
   have naturals := w.naturals_below_height
@@ -41,20 +49,20 @@ theorem Witness.theta_and_restrictions {height κ W X U graph : V} (w : Witness 
   obtain ⟨square, paired, onto⟩ := RankStage.class_carrier_square C γ closed naturals w.carrier
   have naturalIn : (ω : ConstructiblePoint X) ⊆ C :=
     fun a ha => belowX a.val
-      (class_omega_val (X := X) ▸ (show a.val ∈ (ω : ConstructiblePoint X).val from ha))
+      ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show a.val ∈ (ω : ConstructiblePoint X).val from ha))
   have zero : (0 : ConstructiblePoint X) ∈ C := naturalIn _ zero_mem_ω
   have one : (1 : ConstructiblePoint X) ∈ C := naturalIn _ (ofNat_mem_ω 1)
   obtain ⟨nonempty, limit⟩ := carrierTheta_succClosed least zero one SetTheory.one_ne_zero paired onto
   have nonzero : θ.val ≠ ∅ := fun equal =>
     nonempty (Subtype.ext (equal.trans (TransitiveClass.empty_val (P := RelativeConstructible X)).symm))
   have closedTheta (α : Ordinal V) (inside : α.val ∈ θ.val) : α.succ.val ∈ θ.val := by
-    let a : ConstructiblePoint X := ⟨α, class_ordinal X α⟩
-    let β := ((class_ordinal_iff a).mpr α.ordinal).toOrdinal
+    let a : ConstructiblePoint X := ⟨α, Turing.SetTheory.Classes.ordinal_in_class X α⟩
+    let β := ((TransitiveClass.ordinal_iff a).mpr α.ordinal).toOrdinal
     have stepped := limit β (show β < least.1.toOrdinal from inside)
     have read : β.succ.val.val = α.succ.val := by
       rw [Ordinal.succ_val, TransitiveClass.succ_val, Ordinal.succ_val] <;> rfl
     exact read ▸ (show β.succ.val.val ∈ θ.val from stepped)
-  have ordinal : IsOrdinal θ.val := (class_ordinal_iff θ).mp least.1
+  have ordinal : IsOrdinal θ.val := (TransitiveClass.ordinal_iff θ).mp least.1
   have notSuccessor : θ.val ≠ SetTheory.succ (⋃ˢ θ.val) := by
     intro proposed
     have initial : ⋃ˢ θ.val ∈ θ.val :=
@@ -83,10 +91,10 @@ theorem Witness.theta_and_restrictions {height κ W X U graph : V} (w : Witness 
   have function : g ∈ θ.val ^ θ.val := mem_function_of_mem_function_of_subset
     (mem_function_range_of_mem_function restriction.1) rangeBound
   refine ⟨θ, g, least, nonzero, closedTheta, fixedAt, ⟨function, restriction.2⟩, exhausts, fun α ha => ?_⟩
-  let β : ConstructiblePoint X := ⟨α.succ, class_ordinal X α.succ⟩
+  let β : ConstructiblePoint X := ⟨α.succ, Turing.SetTheory.Classes.ordinal_in_class X α.succ⟩
   rcases least.2.2 β (closedTheta α ha) with zero | ⟨f, fn, onto⟩
   · have invalid : (α : V) ∈ (∅ : V) :=
-      ((congrArg Subtype.val zero).trans class_empty_val) ▸ mem_succ_self (α : V)
+      ((congrArg Subtype.val zero).trans TransitiveClass.empty_val) ▸ mem_succ_self (α : V)
     exact (not_mem_empty invalid).elim
   · obtain ⟨p, known, enumerates, exactRange⟩ :=
       carrier_enumerates_small_stage γ α α.succ (le_of_lt α.lt_succ) closed naturals w.carrier f

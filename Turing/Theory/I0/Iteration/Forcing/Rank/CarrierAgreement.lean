@@ -3,16 +3,20 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.GenericSubsetAgreement
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory.Choice (product_surjection)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.MembershipEndEmbedding
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure InverseReflection Turing.SetTheory.OrdinalChoice
+open Turing.SetTheory.Graphs InverseReflection Turing.SetTheory.OrdinalChoice
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (e : MembershipEndEmbedding V W)

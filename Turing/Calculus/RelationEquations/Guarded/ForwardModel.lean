@@ -253,7 +253,7 @@ theorem models {w height stage j : V} (omega : Turing.SetTheory.Arithmetic.Omega
     have extensional : t.converse.nand (t.meet i.complement) = u := by
       apply nand_top
       rintro x y inclusion ⟨reverse, different⟩
-      exact different ((Ctx).ext x y (fun z => ⟨reverse z, inclusion z⟩))
+      exact different ((Ctx).operations.extensional x y (fun z => ⟨reverse z, inclusion z⟩))
     change (M.meet (M.eval values factorImage) (M.meet (M.eval values factorAdjunction)
       (M.meet (M.eval values factorPreservation) (M.meet (M.eval values factorCoverage)
         (M.meet (M.eval values factorFunction) (M.eval values factorExtensionality)))))) =

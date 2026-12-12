@@ -4,11 +4,14 @@ public import Turing.Theory.I0.Iteration.Hulls.FixedHullOrdinals
 
 public section
 
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (mem_ofNat_iff)
+open Turing.OmegaInterpretation (mem_ofNat_iff)
 open Turing.SetTheory.RelativeHierarchy
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

@@ -1,19 +1,23 @@
 module
 public import Turing.SetTheory.Coding.ElementarySets
 public import Turing.Theory.I0.Iteration.InverseReflection.Freezing
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.FirstOrder.MembershipFragment
 
 public section
+
+open Turing.OmegaInterpretation
 
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (domainMem)
-open Turing.SetTheory.MembershipFormula Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.Forcing
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
+open Turing.FirstOrder.MembershipFragment Turing.SetTheory.Graphs Turing.SetTheory.Forcing
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The truth test for a fixed formula and fixed remaining parameters

@@ -5,6 +5,10 @@ public import Turing.SetTheory.Classes.EndEmbeddingStages
 /-! Absoluteness of membership in the relative constructible universe
 for a transitive class containing every ordinal of the ambient model. -/
 public section
+
+open Turing.OmegaInterpretation
+
+open Turing.SetTheory.Coding.FormulaWords
 namespace Turing.SetTheory.Classes.TransitiveClass
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

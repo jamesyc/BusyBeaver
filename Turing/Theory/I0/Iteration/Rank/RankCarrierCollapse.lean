@@ -1,19 +1,27 @@
 module
-public import Turing.SetTheory.Collapse.DefinableMostowski
+public import Turing.SetTheory.Collapse.Mostowski
 public import Turing.Theory.I0.Iteration.Rank.RankCarrierMap
 public import Turing.Theory.I0.Iteration.Ultrapower.UltrapowerTransitive
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem)
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph at_iff_mem_kpair)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.CollapseRecursion
-open Turing.SetTheory.Graphs.DefinableClosure (relation_graph_exists)
+open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage Turing.SetTheory.Collapse
+open Turing.SetTheory.Graphs (relation_graph_exists)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -54,7 +62,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : Turing.SetTheory.
   dsimp only
   intro witnesses values
   have filter : UltrafilterOn X U := (ultrafilter_eval X U).mp (ultrafilter_from_rank_embedding γ closed coded)
-  let C := carrierPoint X
+  let C := basePoint X
   let constant := Representative.constant C
   have core : Admissible X constant.graph.val := (representative_eval _ _).mpr ⟨constant, rfl⟩
   obtain ⟨Y, constantValue⟩ := values constant.graph.val core
@@ -86,7 +94,7 @@ theorem rank_collapse_fixes_carrier (γ : Ordinal V) (closed : Turing.SetTheory.
     change boundedPreimage (cumulativeLevel (γ : V)) t.val a ∈ cumulativeLevel (γ.succ : V)
     rw [Turing.SetTheory.Rank.level_succ γ, mem_power_iff]
     exact fun _ h => (mem_boundedPreimage.mp h).1
-  obtain ⟨g, function, entry⟩ := Turing.SetTheory.Graphs.DefinableClosure.relation_graph_exists X Y P defined total bounded
+  obtain ⟨g, function, entry⟩ := Turing.SetTheory.Graphs.relation_graph_exists X Y P defined total bounded
   have reflectsMem {a b y z : V} (ay : (⟨a, y⟩ₖ : V) ∈ g) (bz : (⟨b, z⟩ₖ : V) ∈ g) :
       a ∈ b ↔ y ∈ z := by
     have ha := (mem_of_mem_functions function ay).1

@@ -1,18 +1,28 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.InverseReflection.LocalRoot
 public import Turing.Theory.I0.Iteration.InverseReflection.Stages
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage stage_zero stages_subset stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
+
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem ladder_sup {φ : Formula 2} {C a h θ b : V} (ladder : ChartLadder φ C a h) (ordA : IsOrdinal a)
@@ -43,7 +53,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height �
     (closed : Turing.SetTheory.Rank.SuccClosed w.heightOrdinal.toOrdinal) (φ : Formula 2) :
     letI := class_zf X
     let Point := ConstructiblePoint X
-    let C := carrierPoint X
+    let C := basePoint X
     Turing.SetTheory.Choice.PointedDC Point → ∀ θ a : Point, CarrierTheta C θ → a ∈ θ → a ≠ ∅ → w.classMap a = a →
       (∀ b ∈ θ, b ≠ ∅ → φ.eval (· ∈ ·) ![C,b]) →
       ∃ h p : Point, ChartLadder φ C a h ∧ w.classMap h = h ∧ (∀ i ∈ (ω : Point), znth h i ∈ p) ∧
@@ -52,7 +62,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height �
         ∃ g ∈ d ^ d, CodedElementary d g ∧ (∀ x ∈ d, value g x = w.classMap x) ∧ (g ↾ (⋃ˢ C)).val = seed := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   dsimp only
   intro dc θ a least small nz fix all
   obtain ⟨h,ladder,hFix,slot,b,bθ,bound⟩ := w.fixed_chart_ladder closed φ dc θ a least small nz fix all
@@ -79,11 +89,11 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height �
     pθ,pf,index.1.2,?_⟩
   let d := relativeConstructibleStage C p
   have fixed := fixes_constructible_stage w.classMap_elementary w.classMap_carrier pf
-  let α := ((class_ordinal_iff p).mp index.1.1.1).toOrdinal
+  let α := ((TransitiveClass.ordinal_iff p).mp index.1.1.1).toOrdinal
   let δ := w.heightOrdinal.toOrdinal
   have tr : IsTransitive X := w.carrier.symm ▸ Turing.SetTheory.Rank.level_transitive δ.succ
   have name : d.val = relativeConstructibleStage X p.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal C tr (class_ordinal X) α
+    TransitiveClass.stage_val_at_ambient_ordinal C tr (Turing.SetTheory.Classes.ordinal_in_class X) α
   have contained : X ⊆ d.val := by
     rw [name]
     have base : X ∈ relativeConstructibleStage X (∅ : V) := (stage_zero X).symm ▸
@@ -92,7 +102,7 @@ theorem _root_.Turing.Theory.I0.Iteration.Witness.fixed_peak_embedding {height �
   obtain ⟨θ',_,other,_,_,_,_,_,cover⟩ := w.theta_and_restrictions closed
   have same := (carrierTheta_exists_unique C).unique other least
   rw [same] at cover
-  have available : ∃ t g, Turing.SetTheory.Coding.ZFModel.RelativeConstructible X g ∧ Restricts X U d.val t g := name.symm ▸ cover α pθ
+  have available : ∃ t g, Turing.SetTheory.Classes.RelativeConstructible X g ∧ Restricts X U d.val t g := name.symm ▸ cover α pθ
   exact w.internal_stage_restriction d fixed contained available
 
 end Turing.Theory.I0.Iteration.InverseReflection

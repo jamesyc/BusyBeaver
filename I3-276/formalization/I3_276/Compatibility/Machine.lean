@@ -30,18 +30,18 @@ theorem step_toPacked (c : PalomarI3380.Configuration) :
 
 theorem run_toPacked (n : Nat) (c : PalomarI3380.Configuration) :
     (PalomarI3380.run I3_276.machine n c).map toPacked =
-      Packed.run Shared.machine n (toPacked c) := by
+      Turing.PartialRun.advance (Turing.Machine.Packed.step Shared.machine) (toPacked c) n := by
   induction n generalizing c with
   | zero => rfl
   | succ n ih =>
-    rw [PalomarI3380.run, Packed.run, ← step_toPacked]
+    rw [PalomarI3380.run, Turing.PartialRun.advance, ← step_toPacked]
     cases h : PalomarI3380.step I3_276.machine c with
     | none => rfl
     | some d => exact ih d
 
 theorem halts_iff :
     PalomarI3380.HaltsFrom I3_276.machine PalomarI3380.blank ↔
-      Packed.HaltsFrom Shared.machine Packed.blank := by
+      Turing.PartialRun.Halts (Turing.Machine.Packed.step Shared.machine) Packed.blank := by
   constructor
   · rintro ⟨n, c, hc, stop⟩
     refine ⟨n, toPacked c, ?_, ?_⟩

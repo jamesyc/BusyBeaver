@@ -1,26 +1,37 @@
 module
+public import Turing.SetTheory.Recursion.FoundationIteration
 public import Turing.Theory.I0.Iteration.Ultrapower.CarrierTheta
 public import Turing.SetTheory.Classes.TransitiveClassRanks
 public import Turing.SetTheory.Classes.Coded.TupleSemantics
 public import Turing.SetTheory.Classes.Coded.HullWitnesses
-public import Turing.SetTheory.Classes.Coded.Replacement
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Classes.Coded.SmallStageCovers
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem relativeConstructibleStage stage_in_class stage_zero_of_transitive stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.SetTheory.RelativeHierarchy
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible domainMem relativeConstructibleStage)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open Turing.SetTheory.Graphs.DefinableClosure (functionGraphOver functionGraphOver_apply functionGraphOver_function)
+open Turing.SetTheory.Graphs (functionGraphOver functionGraphOver_apply functionGraphOver_function)
 open Turing.SetTheory.Choice (compose_onto)
-open Turing.SetTheory.CollapseRecursion (InternallyExtensional InternallyWellFounded MostowskiCollapse mostowski_collapse)
+open Turing.SetTheory.Collapse (InternallyExtensional InternallyWellFounded MostowskiCollapse mostowski_collapse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -123,7 +134,7 @@ theorem carrier_coded_hull {C S square head indices initial sentinel other chart
   obtain ⟨witnesses, witnessFn, enough⟩ := hull_witness_graph θ positive sourceFn sourceOnto
   let f := hullStep C square head witnesses sentinel
   obtain ⟨r, defR, start, successor⟩ :=
-    definable_iteration initial f (hullStep_definable C square head witnesses sentinel)
+    Turing.SetTheory.Recursion.definable_iteration initial f (hullStep_definable C square head witnesses sentinel)
   have each : ∀ n ∈ (ω : V), r n ∈ S ^ C := by
     let P (n : V) := r n ∈ S ^ C
     have defP : ℒₛₑₜ-predicate[V] P := by
@@ -251,14 +262,14 @@ theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : Turin
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     (baseIn : X ∈ relativeConstructibleStage X β.val) (paramIn : A ∈ relativeConstructibleStage X β.val) :
     letI := class_zf X
-    let C := carrierPoint X
+    let C := basePoint X
     let S : ConstructiblePoint X := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
     ∃ H p : ConstructiblePoint X, H ⊆ S ∧ C ⊆ H ∧ C ∈ H ∧ A ∈ H.val ∧ p ∈ H ^ C ∧ range p = H ∧
       ∀ w ∈ C, ∀ i ∈ (ω : ConstructiblePoint X), ∀ args ∈ tupleUniverse H,
         (∃ y ∈ S, Satisfies S w i (args ⁀' y)) → ∃ y ∈ H, Satisfies S w i (args ⁀' y) := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let S : Point := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
   let a : Point := ⟨A, class_mem S.property paramIn⟩
   obtain ⟨θ, chart, chartFn, chartOnto⟩ := all_stages_enumerable γ closed naturals carrier β
@@ -272,7 +283,7 @@ theorem constructible_carrier_hull {X A : V} (γ β : Ordinal V) (closed : Turin
     intro n hn
     have small : n.val ∈ (ω : V) := by
       have localMem : n.val ∈ (ω : Point).val := hn
-      rwa [class_omega_val] at localMem
+      rwa [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)] at localMem
     have inRank : n.val ∈ cumulativeLevel (γ.succ : V) :=
       cumulativeLevel_mono (le_of_lt γ.lt_succ) n.val (naturals n.val small)
     change n.val ∈ X
@@ -393,7 +404,7 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Turi
     letI := class_zf X
     let Point := ConstructiblePoint X
     let R (x y : Point) := x ∈ y
-    let C := carrierPoint X
+    let C := basePoint X
     let S : Point := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
     let a : Point := ⟨A, class_mem S.property paramIn⟩
     ∀ θ : Point, Turing.Theory.I0.Iteration.CarrierTheta C θ →
@@ -404,15 +415,15 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Turi
   letI := class_zf X
   let Point := ConstructiblePoint X
   let R (x y : Point) := x ∈ y
-  let C := carrierPoint X
+  let C := basePoint X
   let S : Point := ⟨relativeConstructibleStage X β.val, stage_in_class X β⟩
   let a : Point := ⟨A, class_mem S.property paramIn⟩
-  let liftOrd (δ : Ordinal V) : Point := ⟨δ, class_ordinal X δ⟩
-  let Γ := ((class_ordinal_iff (liftOrd γ)).mpr γ.ordinal).toOrdinal
+  let liftOrd (δ : Ordinal V) : Point := ⟨δ, Turing.SetTheory.Classes.ordinal_in_class X δ⟩
+  let Γ := ((TransitiveClass.ordinal_iff (liftOrd γ)).mpr γ.ordinal).toOrdinal
   have succName : Γ.succ.val = liftOrd γ.succ := Subtype.ext (TransitiveClass.succ_val (liftOrd γ))
   have classClosed : Turing.SetTheory.Rank.SuccClosed Γ := by
     intro i below
-    let actual := ((class_ordinal_iff i.val).mp i.ordinal).toOrdinal
+    let actual := ((TransitiveClass.ordinal_iff i.val).mp i.ordinal).toOrdinal
     have moved := closed actual (show actual < γ from below)
     change (SetTheory.succ i.val).val ∈ γ.val
     rw [TransitiveClass.succ_val]
@@ -420,7 +431,7 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Turi
   have rankIn : RelativeConstructible X (cumulativeLevel (γ.succ : V)) := carrier ▸ C.property
   have localLevel (δ : Ordinal V) (below : δ ≤ γ.succ) :
       (cumulativeLevel (liftOrd δ)).val = cumulativeLevel (δ : V) :=
-    TransitiveClass.cumulativeLevel_val γ.succ rankIn (class_ordinal X) δ below
+    TransitiveClass.cumulativeLevel_val γ.succ rankIn (Turing.SetTheory.Classes.ordinal_in_class X) δ below
   have classCarrier : C = cumulativeLevel (Γ.succ : Point) := by
     apply Subtype.ext
     rw [succName]
@@ -429,7 +440,7 @@ theorem constructible_hull_collapse {X A : V} (γ β : Ordinal V) (closed : Turi
     intro n hn
     change n.val ∈ (cumulativeLevel (liftOrd γ)).val
     rw [localLevel γ (le_of_lt γ.lt_succ)]
-    exact naturals _ (class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn))
+    exact naturals _ ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn))
   dsimp only
   intro θ least
   obtain ⟨H, p, sub, cSub, cH, aH, fn, onto, witnesses⟩ :=

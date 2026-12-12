@@ -5,6 +5,8 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 /-! Realize the local-collapse presentation from a definable evaluation. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Rank (boundedCollection_of_zf)
 open Turing.SetTheory.Recursion (functionFromRelation)
 

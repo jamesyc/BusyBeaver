@@ -4,6 +4,8 @@ public import Turing.SetTheory.Graphs.FunctionFamilies
 
 /-! Equivalent numerical descriptions of internally definable subsets. -/
 @[expose] public section
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
 namespace Turing.SetTheory.Classes
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory

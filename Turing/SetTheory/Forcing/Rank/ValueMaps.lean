@@ -1,18 +1,24 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.SetTheory.Classes.EndEmbeddingStages
 public import Turing.SetTheory.Forcing.Rank.Intermediate
 
 @[expose] public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.MembershipEndEmbedding
 open Turing.SetTheory
 open Turing.SetTheory.Forcing
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V M : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (j : MembershipEndEmbedding V M)
 local notation "f" => j.toEmbedding
@@ -40,7 +46,7 @@ theorem map_function_value {g A B x : V} (fn : g ∈ B ^ A) (hx : x ∈ A) :
 private theorem child_inside {F W a b : V} (tr : IsTransitive W) (ha : a ∈ W)
     (child : ActiveChild F b a) : b ∈ W := by
   obtain ⟨p,_,entry⟩ := child
-  exact (Turing.SetTheory.Coding.ZFModel.pair_components_in tr (tr.transitive a ha _ entry)).1
+  exact (Turing.SetTheory.Graphs.pair_components_in tr (tr.transitive a ha _ entry)).1
 
 /-- The checked valuation graph still satisfies its recursion equation
 in the larger model; every child and weight of an old name is old. -/

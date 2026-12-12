@@ -34,26 +34,25 @@ lemma idv_semitermVec (n : V) : IsSemitermVec Target n n (idv (Target := Target)
 @[simp] lemma nth_idv {n i : V} (hi : i < n) : (idv (Target := Target) n).[i] = ^#i := (idv_spec n).2 i hi
 @[simp] lemma len_idv (n : V) : len (idv (Target := Target) n) = n := (idv_semitermVec (Target := Target) n).lh
 
-lemma bv2_semitermVec (n : V) : IsSemitermVec Target n (n + 2) (bv2 (Target := Target) n) := by
-  have := (idv_semitermVec (Target := Target) n).termBShiftVec.termBShiftVec
-  simpa [bv2, add_assoc, one_add_one_eq_two] using this
+lemma boundVars_semitermVec (d : ℕ) (n : V) :
+    IsSemitermVec Target n (n + (d : V)) (boundVars (Target := Target) d n) := by
+  induction d with
+  | zero => simpa [boundVars] using idv_semitermVec (Target := Target) n
+  | succ d ih => simpa [boundVars, Nat.cast_succ, add_assoc] using ih.termBShiftVec
 
-lemma bv3_semitermVec (n : V) : IsSemitermVec Target n (n + 3) (bv3 (Target := Target) n) := by
-  have := (bv2_semitermVec (Target := Target) n).termBShiftVec
-  simpa [bv3, add_assoc, show (2 : V) + 1 = 3 by norm_num] using this
+@[simp] lemma nth_boundVars (d : ℕ) {n i : V} (hi : i < n) :
+    (boundVars (Target := Target) d n).[i] = ^#(i + (d : V)) := by
+  induction d with
+  | zero => simpa [boundVars] using nth_idv (Target := Target) hi
+  | succ d ih =>
+    simp [boundVars, nth_termBShiftVec (boundVars_semitermVec d n).isUTerm hi,
+      ih, Nat.cast_succ, add_assoc]
 
-@[simp] lemma nth_bv2 {n i : V} (hi : i < n) : (bv2 (Target := Target) n).[i] = ^#(i + 2) := by
-  have h := idv_semitermVec (Target := Target) n
-  simp [bv2, nth_termBShiftVec h.termBShiftVec.isUTerm hi, nth_termBShiftVec h.isUTerm hi,
-    nth_idv hi, add_assoc, one_add_one_eq_two]
+@[simp] lemma len_boundVars (d : ℕ) (n : V) :
+    len (boundVars (Target := Target) d n) = n := (boundVars_semitermVec d n).lh
 
-@[simp] lemma nth_bv3 {n i : V} (hi : i < n) : (bv3 (Target := Target) n).[i] = ^#(i + 3) := by
-  have h := bv2_semitermVec (Target := Target) n
-  simp [bv3, nth_termBShiftVec h.isUTerm hi, nth_bv2 hi, add_assoc,
-    show (2 : V) + 1 = 3 by norm_num]
-
-@[simp] lemma len_bv2 (n : V) : len (bv2 (Target := Target) n) = n := (bv2_semitermVec (Target := Target) n).lh
-@[simp] lemma len_bv3 (n : V) : len (bv3 (Target := Target) n) = n := (bv3_semitermVec n).lh
+@[simp] lemma boundVars_zero (d : ℕ) : boundVars (Target := Target) d (0 : V) = 0 :=
+  (IsSemitermVec.empty_iff (L := Target) (n := 0 + (d : V))).mp (boundVars_semitermVec d 0)
 
 /-! ## Templates -/
 

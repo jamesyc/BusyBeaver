@@ -5,14 +5,19 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.WoodinSchedule
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (domainMem)
+open Turing.SetTheory.Coding.SetElementarity (domainMem)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_defines)
 open Turing.FirstOrder.MembershipFragment (Elementary Formula)
-open RankGround Turing.SetTheory.RankStage Turing.Theory.I0.Iteration Turing.SetTheory.MembershipFormula
+open RankGround Turing.SetTheory.RankStage Turing.Theory.I0.Iteration Turing.FirstOrder.MembershipFragment
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

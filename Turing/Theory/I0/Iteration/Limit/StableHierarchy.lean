@@ -1,23 +1,31 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassMap
 public import Turing.Theory.I0.Iteration.Limit.LimitStability
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible class_mem definableSubsets mem_definableSubsets mem_stage_limit relativeConstructibleStage relativeConstructibleStage_defines stage_successor stage_zero_of_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Classes (ConstructiblePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines definableSubsets mem_definableSubsets RelativeConstructible)
-open Turing.SetTheory.Coding.SetFormulaPrograms (Satisfies satisfies_defines mem_tupleUniverse)
+
+open Turing.SetTheory.Coding.FormulaWords (Satisfies satisfies_defines mem_tupleUniverse)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private def subsetReadDef : SetTheorySemisentence 5 :=
-  “x D w i args. ∀ z, z ∈ x ↔ z ∈ D ∧ ∃ v, !seqCons.dfn v args z ∧ !Turing.SetTheory.Classes.satisfiesDef D w i v”
+  “x D w i args. ∀ z, z ∈ x ↔ z ∈ D ∧ ∃ v, !seqCons.dfn v args z ∧ !Turing.SetTheory.Coding.FormulaWords.satisfiesDef D w i v”
 
 private theorem subsetRead_eval (x D w i args : V) : subsetReadDef.Evalb ![x,D,w,i,args] ↔
     ∀ z, z ∈ x ↔ z ∈ D ∧ Satisfies D w i (args ⁀' z) := by
@@ -111,10 +119,10 @@ theorem Witness.stable_relative_hierarchy (B : ConstructiblePoint X) (tr : IsTra
     · let b := (IsOrdinal.sUnion (fun i hi => a.ordinal.of_mem hi)).toOrdinal
       have same : a = b.succ := Ordinal.ext successor
       have lt : b < a := same.symm ▸ b.lt_succ
-      let idx : Point := ⟨b,class_ordinal X b⟩
+      let idx : Point := ⟨b,Turing.SetTheory.Classes.ordinal_in_class X b⟩
       let D := relativeConstructibleStage B idx
       have evalD : D.val = relativeConstructibleStage B.val b.val :=
-        TransitiveClass.coded_stage_val_at_ambient_ordinal B tr (class_ordinal X) b
+        TransitiveClass.stage_val_at_ambient_ordinal B tr (Turing.SetTheory.Classes.ordinal_in_class X) b
       have idxStable : EventuallyFixed X history b.val := by
         obtain ⟨t,ht,after⟩ := w.iteration_ordinals_eventually_fixed closed clock pairs onto start each b
         exact ⟨SetTheory.succ t,ω_succ_closed ht,fun k hk later => after k hk (later _ (mem_succ_self t))⟩

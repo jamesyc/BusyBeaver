@@ -1,0 +1,192 @@
+{
+  "external_roots": [
+    "Init",
+    "Std",
+    "Lean",
+    "Mathlib",
+    "Foundation"
+  ],
+  "rules": [
+    {
+      "name": "Generic execution, syntax, encoding and compiler components do not depend on named theories",
+      "from": [
+        "Turing.Machine*",
+        "Turing.RegisterMachine*",
+        "Turing.Verification*",
+        "Turing.Encoding*",
+        "Turing.Rewriting*",
+        "Turing.Search.Compiler*",
+        "Turing.FirstOrder*",
+        "Turing.Logic*"
+      ],
+      "forbid": [
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Named set-theory adapters are explicit",
+      "from": [
+        "Turing.SetTheory.*"
+      ],
+      "except": [
+        "Turing.SetTheory.Membership.ZF",
+        "Turing.SetTheory.Omega.FoundationCoherence",
+        "Turing.SetTheory.ZFContext"
+      ],
+      "forbid": [
+        "Turing.Theory.*"
+      ],
+      "transitive": false
+    },
+    {
+      "name": "Arithmetic language and weak laws stay independent of PA coding",
+      "from": [
+        "Turing.Arithmetic.Model.Language",
+        "Turing.Arithmetic.Model.BasicLaws",
+        "Turing.Arithmetic.Model.Induction"
+      ],
+      "forbid": [
+        "Turing.Arithmetic.Model.PA.*",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Weak arithmetic transport does not acquire full PA algebra",
+      "from": [
+        "Turing.ClassicalProof.Arithmetic.Transport"
+      ],
+      "forbid": [
+        "Turing.ClassicalProof.Arithmetic.Models",
+        "Turing.Arithmetic.Model.PA.*",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Finite symbol data is independent of arithmetic recognition",
+      "from": [
+        "Turing.FirstOrder.FiniteSymbolTable"
+      ],
+      "forbid": [
+        "Foundation.*",
+        "Turing.Arithmetic.*",
+        "Turing.FirstOrder.FiniteSymbolTable.Arithmetic"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Generic gate validity does not acquire a named set model",
+      "from": [
+        "Turing.Calculus.CGB2.Semantics.GateValidity"
+      ],
+      "forbid": [
+        "Turing.SetTheory.GateModel.OfZF",
+        "Turing.SetTheory.GateModel.ScottHull",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Generic membership and arithmetic syntax stays independent of semantic model adapters",
+      "from": [
+        "Turing.Logic.Membership",
+        "Turing.Arithmetic.SigmaSyntax"
+      ],
+      "forbid": [
+        "Turing.SetTheory.*",
+        "Turing.Theory.*",
+        "Turing.Arithmetic.Model.PA.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Native counter expressions stay independent of arithmetic model coding",
+      "from": [
+        "Turing.Search.Compiler.CounterExpressions"
+      ],
+      "forbid": [
+        "Foundation.*",
+        "Mathlib.*",
+        "Turing.Arithmetic.*",
+        "Turing.Search.Arithmetic.*",
+        "Turing.Calculus.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Checked expanded syntax and native tagged expressions stay within Lean and Std",
+      "from": [
+        "Turing.Logic.ExpandedTemplates",
+        "Turing.Logic.NameMap",
+        "Turing.Calculus.TaggedExpressions",
+        "Turing.Calculus.SevenHead.Generic.Codes",
+        "Turing.Calculus.CGB2.AxiomProgram.Interpreter"
+      ],
+      "forbid": [
+        "Foundation*",
+        "Mathlib*",
+        "Turing.Theory.*",
+        "Turing.Arithmetic.*",
+        "Turing.Search.Arithmetic.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Finite-parameter definability is independent of an arithmetic theory",
+      "from": [
+        "Turing.FirstOrder.FiniteParameters",
+        "Turing.FirstOrder.Definability*"
+      ],
+      "forbid": [
+        "Foundation*",
+        "Turing.Arithmetic.*",
+        "Turing.Theory.*",
+        "Turing.ClassicalProof.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Ordinary arithmetic translation does not acquire full PA coding",
+      "from": [
+        "Turing.ClassicalProof.Arithmetic.Translation",
+        "Turing.Arithmetic.NativePA.Definability"
+      ],
+      "forbid": [
+        "Turing.ClassicalProof.Arithmetic.Internal*",
+        "Turing.ClassicalProof.Arithmetic.Models",
+        "Turing.Arithmetic.Model.PA.*",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Tape word and definability components do not depend on replay",
+      "from": [
+        "Turing.Machine.Tape.ModelWords",
+        "Turing.Machine.Tape.ModelDefinability"
+      ],
+      "forbid": [
+        "Turing.Machine.Tape.ModelReplay",
+        "Turing.RegisterMachine.Tape.Words"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Definability and membership graph laws stay below rank and choice constructions",
+      "from": [
+        "Turing.SetTheory.Definable",
+        "Turing.SetTheory.Membership.GraphRestriction",
+        "Turing.SetTheory.Membership.Ordinal"
+      ],
+      "forbid": [
+        "Turing.SetTheory.Classes.ActiveDomain",
+        "Turing.SetTheory.Rank.*",
+        "Turing.SetTheory.Choice.*",
+        "Turing.Theory.*"
+      ],
+      "transitive": true
+    }
+  ]
+}

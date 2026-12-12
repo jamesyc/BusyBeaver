@@ -1,7 +1,13 @@
 module
+public import Turing.SetTheory.Graphs.BoundedRelation
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankShortChoice
 
 public section
+
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
@@ -9,7 +15,8 @@ namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel (pair_components_in)
+
+open Turing.SetTheory.Graphs (pair_components_in)
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.FirstOrder.MembershipFragment (Formula)
 open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding
@@ -53,7 +60,7 @@ theorem rank_levy_agreement (γ X : Points height) :
   have member (p : Points height) : p ∈ levy γ X ↔ p.val ∈ levy γ.val X.val := by
     have shape : (p ⊆ box) ↔ p.val ⊆ (γ.val ×ˢ X.val) ×ˢ ⋃ˢ X.val := by
       rw [← boxEq]
-      exact class_subset_iff (P := U) p box
+      exact TransitiveClass.subset_iff (P := U) p box
     have func : IsFunction p ↔ IsFunction p.val := by
       have f := class_function_iff (P := U) p (domain p) (range p)
       rw [class_domain_val (P := U),class_range_val (P := U)] at f
@@ -144,7 +151,7 @@ theorem rank_levy_name_test_from_outer {Q o one : Points height} (laws : Iterati
   have levelEq : (cumulativeLevel (E d)).val = cumulativeLevel d₁.val := by
     rw [de]
     exact TransitiveClass.cumulativeLevel_val_through (P := U) d₁
-      (RankStatement.level_in_level h (Ordinal.lt_def.mp dFits)) names d₁ le_rfl
+      (Turing.SetTheory.Rank.level_in_level h (Ordinal.lt_def.mp dFits)) names d₁ le_rfl
   have move := expr.trans (show E (N.val A) = levy (E g) (cumulativeLevel (E d)) ↔
       (E (N.val A)).val = (levy (E g) (cumulativeLevel (E d))).val from ⟨congrArg Subtype.val,Subtype.ext⟩)
   rw [values A,rank_levy_agreement h (E g) (cumulativeLevel (E d)),levelEq] at move

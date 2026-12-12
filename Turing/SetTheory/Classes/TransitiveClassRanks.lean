@@ -14,28 +14,6 @@ variable {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)] [(Subtype P
 
 local notation "Point" => Subtype P
 
-theorem subset_iff (a b : Point) : a ⊆ b ↔ a.val ⊆ b.val :=
-  ⟨fun h z hz => h ⟨z,TransitiveClass.mem a.property hz⟩ hz, fun h z hz => h z.val hz⟩
-
-/-- The power set in the class contains precisely the ambient subsets
-that belong to the class. -/
-theorem mem_class_power (a : Point) (z : V) : z ∈ (℘ a).val ↔ z ⊆ a.val ∧ P z := by
-  constructor
-  · intro h
-    have present := TransitiveClass.mem (℘ a).property h
-    let p : Point := ⟨z, present⟩
-    exact ⟨(subset_iff p a).mp (mem_power_iff.mp (show p ∈ ℘ a from h)), present⟩
-  · rintro ⟨included, present⟩
-    let p : Point := ⟨z, present⟩
-    exact (mem_power_iff.mpr ((subset_iff p a).mpr included) : p ∈ ℘ a)
-
-theorem class_power_transitive (a : Point) (transitive : IsTransitive a.val) : IsTransitive (℘ a).val := by
-  constructor
-  intro b hb c hc
-  obtain ⟨included, _⟩ := (mem_class_power a b).mp hb
-  exact (mem_class_power a c).mpr
-    ⟨transitive.transitive c (included c hc), TransitiveClass.mem (TransitiveClass.mem (℘ a).property hb) hc⟩
-
 private noncomputable def rankFormula : SetTheorySemiformula V 2 :=
   relativize P (lower cumulativeLevelDef id Empty.elim)
 

@@ -47,7 +47,7 @@ noncomputable def domainRestriction (j M : V) : V :=
 
 private theorem reading {M x y : V} :
     Turing.SetTheory.Arithmetic.At memRel (domainRestriction j M) x y ↔ x ∈ M ∧ ⟨x,y⟩ₖ ∈ j := by
-  exact ((zfContext (V := V)).restricts_value ((zfContext (V := V)).restricts_canonical j M)).trans
+  exact (Turing.SetTheory.Membership.Restricts.value ((zfContext (V := V)).restricts_canonical j M)).trans
     (and_congr Iff.rfl (Arithmetic.at_iff j x y))
 
 include h
@@ -63,7 +63,7 @@ private theorem restrict_maps {M : V} (fixed : ⟨M,M⟩ₖ ∈ j) :
     exact (Arithmetic.functionOn_iff j N).mpr
       ⟨IsFunction.of_mem h.function, domain_eq_of_mem_function h.function⟩
   have sub : M ⊆ N := h.ambient.transitive M mIn
-  refine ⟨(zfContext (V := V)).restricts_function all sub
+  refine ⟨Turing.SetTheory.Membership.Restricts.function all sub
     ((zfContext (V := V)).restricts_canonical j M), fun x hx y hy => ?_⟩
   exact h.mapped_in fixed hx (reading.mp hy).2
 

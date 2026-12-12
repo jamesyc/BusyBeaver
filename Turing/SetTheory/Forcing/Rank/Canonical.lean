@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Coding.MembershipFormula
+public import Turing.FirstOrder.MembershipFragment
 public import Turing.SetTheory.Rank.CodedLevels
 public import Turing.SetTheory.Forcing.Rank.UniqueName
 

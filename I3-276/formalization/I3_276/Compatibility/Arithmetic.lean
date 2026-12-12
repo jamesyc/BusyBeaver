@@ -23,15 +23,15 @@ def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
     simp_all only [sigma, SigmaFormula.fold, SigmaFormula.bound, PalomarI3380.Logic.SigmaFormula.bound, term_bound]
 
 @[simp] theorem term_value (t : ArithTerm) (env : Nat → Nat) :
-    (term t).natValue env = t.natValue env := by
+    (term t).natValue env = t.value env := by
   induction t <;> simp_all only [term, ArithTerm.fold, PalomarI3380.Logic.ArithTerm.natValue,
-    PalomarI3380.Logic.ArithTerm.value, ArithTerm.natValue, ArithTerm.value]
+    PalomarI3380.Logic.ArithTerm.value, ArithTerm.value]
 
 @[simp] theorem sigma_value (φ : SigmaFormula) (env : Nat → Nat) :
-    (sigma φ).natEval env ↔ φ.natEval env := by
+    (sigma φ).natEval env ↔ φ.value env := by
   induction φ generalizing env <;>
     simp_all only [sigma, SigmaFormula.fold, PalomarI3380.Logic.SigmaFormula.natEval,
-      PalomarI3380.Logic.SigmaFormula.value, SigmaFormula.natEval, SigmaFormula.value, term_value]
+      PalomarI3380.Logic.SigmaFormula.value, SigmaFormula.value, term_value]
   all_goals rfl
 
 @[simp] theorem term_graph {V : Type} (E : V → V → Prop) (t : ArithTerm) (env : Nat → V) (v : V) :

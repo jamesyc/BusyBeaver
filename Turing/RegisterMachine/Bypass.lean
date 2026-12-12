@@ -23,8 +23,7 @@ private theorem terminates_of_step_eq {S : Type u} {next : S → Option S} {s t 
   | advance edge rest => exact .advance (same.trans edge) rest
 
 theorem halts_bypass_iff [DecidableEq R] (source target : Program R Q) (valid : Bypasses source target)
-    (start : State R Q) : Halts source start ↔ Halts target start := by
-  change Turing.PartialRun.Halts (step source) start ↔ Turing.PartialRun.Halts (step target) start
+    (start : State R Q) : Turing.PartialRun.Halts (step source) start ↔ Turing.PartialRun.Halts (step target) start := by
   rw [← Terminates.iff_halts, ← Terminates.iff_halts]
   constructor
   · intro finished

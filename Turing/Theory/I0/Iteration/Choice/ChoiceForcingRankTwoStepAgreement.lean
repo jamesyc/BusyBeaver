@@ -4,15 +4,20 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankLevyAgreement
 
 public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
 open Turing.SetTheory.Rank (cumulativeLevel)
-open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs.DefinableClosure Iteration
+open RankGround Turing.SetTheory.RankStage Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipEndEmbedding Turing.SetTheory.Graphs Iteration
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable (height : Ordinal V) [Nonempty (Points height)] [(Points height)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -118,7 +123,7 @@ theorem rank_successor_agreement {Q o one : Points height} (laws : Iteration.Ord
   have sub (x : Points height) :
       x ∈ ℘ (nameEntries Q A) ↔ x.val ∈ ℘ (nameEntries Q.val A.val) := by
     rw [mem_power_iff,mem_power_iff,← entries]
-    exact class_subset_iff (P := U) x (nameEntries Q A)
+    exact TransitiveClass.subset_iff (P := U) x (nameEntries Q A)
   have smallName {x : V} (hx : x ∈ ℘ (nameEntries Q.val A.val)) : U x :=
     RankGround.subset_small height (nameEntries Q A).property
       (entries.symm ▸ mem_power_iff.mp hx)

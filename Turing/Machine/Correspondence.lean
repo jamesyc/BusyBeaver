@@ -51,17 +51,17 @@ theorem step_pack (m : Packed.Machine format) (c : Binary.Configuration Nat) :
 
 /-- At each transition count, the packed run is the image of the tape-based run. -/
 theorem run_pack (m : Packed.Machine format) (c : Binary.Configuration Nat) (n : Nat) :
-    (Binary.execute (transition m) c n).map packConfiguration = Packed.run m n (packConfiguration c) := by
-  rw [Packed.run_eq_advance]
+    (Turing.PartialRun.advance (Binary.step (transition m)) c n).map packConfiguration = Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration c) n := by
+
   exact PartialRun.advance_map packConfiguration (step_pack m) c n
 
 /-- Halting after exactly n successful transitions is preserved in both directions.
 The run has a configuration at n and is absent at n + 1. -/
 theorem haltsAfter_iff (m : Packed.Machine format) (c : Binary.Configuration Nat) (n : Nat) :
-    (Binary.execute (transition m) c n ≠ none ∧
-      Binary.execute (transition m) c (n + 1) = none) ↔
-    (Packed.run m n (packConfiguration c) ≠ none ∧
-      Packed.run m (n + 1) (packConfiguration c) = none) := by
+    (Turing.PartialRun.advance (Binary.step (transition m)) c n ≠ none ∧
+      Turing.PartialRun.advance (Binary.step (transition m)) c (n + 1) = none) ↔
+    (Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration c) n ≠ none ∧
+      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration c) (n + 1) = none) := by
   simp only [← run_pack, ne_eq, Option.map_eq_none_iff]
 
 /-- Embed finite control labels into naturals, with no action outside the input table. -/
@@ -105,8 +105,8 @@ theorem run_ofBinaryTable {n : Nat} {table : Binary.Transition (Fin n)}
     {working : Nat} {m : Packed.Machine format}
     (ok : Packed.Machine.ofBinaryTable format working table = .ok m)
     (c : Binary.Configuration (Fin n)) (steps : Nat) :
-    (Binary.execute table c steps).map (packConfiguration ∘ finiteConfiguration) =
-      Packed.run m steps (packConfiguration (finiteConfiguration c)) := by
+    (Turing.PartialRun.advance (Binary.step table) c steps).map (packConfiguration ∘ finiteConfiguration) =
+      Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration (finiteConfiguration c)) steps := by
   rw [← Option.map_map]
   change ((Turing.PartialRun.advance (Binary.step table) c steps).map finiteConfiguration).map
     packConfiguration = _
@@ -119,9 +119,9 @@ theorem haltsAfter_ofBinaryTable_iff {n : Nat} {table : Binary.Transition (Fin n
     {working : Nat} {m : Packed.Machine format}
     (ok : Packed.Machine.ofBinaryTable format working table = .ok m)
     (c : Binary.Configuration (Fin n)) (steps : Nat) :
-    (Binary.execute table c steps ≠ none ∧ Binary.execute table c (steps + 1) = none) ↔
-      (Packed.run m steps (packConfiguration (finiteConfiguration c)) ≠ none ∧
-        Packed.run m (steps + 1) (packConfiguration (finiteConfiguration c)) = none) := by
+    (Turing.PartialRun.advance (Binary.step table) c steps ≠ none ∧ Turing.PartialRun.advance (Binary.step table) c (steps + 1) = none) ↔
+      (Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration (finiteConfiguration c)) steps ≠ none ∧
+        Turing.PartialRun.advance (Turing.Machine.Packed.step m) (packConfiguration (finiteConfiguration c)) (steps + 1) = none) := by
   simp only [← run_ofBinaryTable ok, ne_eq, Option.map_eq_none_iff]
 
 end Turing.Machine.Correspondence

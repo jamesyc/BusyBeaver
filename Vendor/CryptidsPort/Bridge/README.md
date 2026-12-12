@@ -31,7 +31,7 @@ import TuringCryptids.RegisterMachine
 open ZfcIndependentTm.VMCorrectness TuringCryptids.RegisterMachine
 
 example {r p : Nat} (prog : RMProg r p) (s : RMState r p) :
-    RMHalts prog s ↔ Turing.RegisterMachine.Halts (program prog) (state s) :=
+    RMHalts prog s ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step (program prog)) (state s) :=
   halts_iff prog s
 ```
 

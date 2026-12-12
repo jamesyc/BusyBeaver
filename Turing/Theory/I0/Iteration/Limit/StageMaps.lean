@@ -1,23 +1,33 @@
 module
-public import Turing.SetTheory.Classes.Coded.TransitiveClassStages
+public import Turing.SetTheory.Classes.TransitiveClassStages
 public import Turing.Theory.I0.Iteration.Limit.CollapseClassIdentification
 public import Turing.SetTheory.Classes.Coded.MapOperations
 
 public section
 
+open Turing.SetTheory.Classes (class_mem relativeConstructibleStage relativeConstructibleStage_defines)
+
+open Turing.SetTheory.Recursion
+
+open Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 
 open Turing.SetTheory.Coding.SetAssignments (PreservesSatisfaction at_iff_mem_kpair)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage relativeConstructibleStage_defines)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -52,11 +62,11 @@ theorem fixes_numeric_word {j : Point → Point} (elementary : Elementary (· �
   have needed : i.val ∈ lh w.val := class_lh_val w ▸ (show i.val ∈ (lh w).val from hi)
   obtain ⟨n, hn, tag, ht, a, ha, b, hb, shape⟩ := numerical i.val needed
   let nat (t : V) (finite : t ∈ (ω : V)) : Point :=
-    ⟨t, class_mem (class_ordinal X (Ordinal.ω (V := V))) finite⟩
+    ⟨t, class_mem (Turing.SetTheory.Classes.ordinal_in_class X (Ordinal.ω (V := V))) finite⟩
   have natFixed (t : V) (finite : t ∈ (ω : V)) : j (nat t finite) = nat t finite := by
     apply fixed
     change t ∈ (ω : Point).val
-    rwa [class_omega_val]
+    rwa [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
   have record : znth w i = nodeRecord (nat n hn) (nat tag ht) (nat a ha) (nat b hb) := by
     apply Subtype.ext
     rw [class_znth_val, nodeRecord]
@@ -72,17 +82,17 @@ theorem stage_graphs_from_self (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
     (naturals : (ω : V) ⊆ cumulativeLevel (γ : V)) (carrier : X = cumulativeLevel (γ.succ : V))
     {j : Point → Point} (elementary : Elementary (· ∈ ·) j)
     (map : ∀ x y, MapAt X U x.val y ↔ y = (j x).val)
-    (fixCarrier : j (carrierPoint X) = carrierPoint X)
+    (fixCarrier : j (basePoint X) = basePoint X)
     (fixNatural : ∀ x ∈ (ω : Point), j x = x) :
     Turing.Theory.I0.elementaryOnConstructibleStagesDef.Evalb ![X, U] := by
   apply (stage_graphs X U).mpr
   intro a aOrdinal
-  let base : Point := carrierPoint X
-  let α : Point := ⟨a, class_ordinal X aOrdinal.toOrdinal⟩
+  let base : Point := basePoint X
+  let α : Point := ⟨a, Turing.SetTheory.Classes.ordinal_in_class X aOrdinal.toOrdinal⟩
   let β := j α
-  have ord : IsOrdinal α := (class_ordinal_iff α).mpr aOrdinal
+  have ord : IsOrdinal α := (TransitiveClass.ordinal_iff α).mpr aOrdinal
   have ordImage : IsOrdinal β := (SetTheoryMap.relation elementary IsOrdinal.defined ![α]).mp ord
-  have ambientOrdinal := (class_ordinal_iff β).mp ordImage
+  have ambientOrdinal := (TransitiveClass.ordinal_iff β).mp ordImage
   let S := relativeConstructibleStage base α
   let T := relativeConstructibleStage base β
   have relativeMap := SetTheoryMap.preservesFunction elementary relativeConstructibleStage_defines ![base, α]
@@ -90,9 +100,9 @@ theorem stage_graphs_from_self (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
   rw [show j base = base from fixCarrier] at relativeMap
   have transitive : IsTransitive X := carrier.symm ▸ Turing.SetTheory.Rank.level_transitive γ.succ
   have src : S.val = relativeConstructibleStage X a :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal base transitive (class_ordinal X) aOrdinal.toOrdinal
+    TransitiveClass.stage_val_at_ambient_ordinal base transitive (Turing.SetTheory.Classes.ordinal_in_class X) aOrdinal.toOrdinal
   have dst : T.val = relativeConstructibleStage X β.val :=
-    TransitiveClass.coded_stage_val_at_ambient_ordinal base transitive (class_ordinal X) ambientOrdinal.toOrdinal
+    TransitiveClass.stage_val_at_ambient_ordinal base transitive (Turing.SetTheory.Classes.ordinal_in_class X) ambientOrdinal.toOrdinal
   have onStage (x : Point) (hx : x ∈ S) : j x ∈ T := by
     have h := (elementary.mem_iff x S).mp hx
     rwa [relativeMap] at h
@@ -113,12 +123,12 @@ theorem stage_graphs_from_self (γ : Ordinal V) (closed : Turing.SetTheory.Rank.
       change w ∈ X
       rwa [carrier]
     let f : Point := ⟨w, class_mem base.property insideBase⟩
-    let index : Point := ⟨i, class_mem (class_ordinal X (Ordinal.ω (V := V)))
+    let index : Point := ⟨i, class_mem (Turing.SetTheory.Classes.ordinal_in_class X (Ordinal.ω (V := V)))
       ((show IsTransitive (ω : V) from inferInstance).transitive (lh word) wf.2.1 i ih)⟩
     have indexFixed : j index = index := by
       apply fixNatural
       change index.val ∈ (ω : Point).val
-      rw [class_omega_val]
+      rw [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
       exact (show IsTransitive (ω : V) from inferInstance).transitive (lh word) wf.2.1 i ih
     have wordFixed : j f = f := fixes_numeric_word elementary fixNatural f shape numerical
     have arityNat := (wf.2.2 i ih).1

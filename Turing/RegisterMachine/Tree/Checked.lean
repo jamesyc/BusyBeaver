@@ -6,7 +6,9 @@ public import Turing.RegisterMachine.Tree
 
 namespace Turing.RegisterMachine.ProgramTree
 
-variable {R : Nat} {Reg : Type*} {tree : ProgramTree R} {selected : Fin tree.size → Bool}
+universe u
+
+variable {R : Nat} {Reg : Type u} {tree : ProgramTree R} {selected : Fin tree.size → Bool}
 
 /-- Successful resolution of the selected sites of a structured program. -/
 structure Checked (tree : ProgramTree R) (selected : Fin tree.size → Bool := fun _ => true) : Type where
@@ -62,7 +64,7 @@ theorem CheckedFrom.run_resolves [DecidableEq Reg] {mapReg : Fin R → Reg}
     {fallback : Program Reg (Fin tree.size)} {entry : Fin tree.size}
     (checked : CheckedFrom tree selected mapReg fallback entry) (regs : Reg → Nat)
     {n : Nat} {finish : State Reg (Fin tree.size)}
-    (ran : run (tree.programWithFallback mapReg fallback) n ⟨entry, regs⟩ = some finish) :
+    (ran : Turing.PartialRun.advance (Turing.RegisterMachine.step (tree.programWithFallback mapReg fallback)) ⟨entry, regs⟩ n = some finish) :
     tree.instruction? mapReg finish.pc.val = some (tree.programWithFallback mapReg fallback finish.pc) := by
   have active : selected finish.pc = true :=
     Turing.PartialRun.invariant (P := fun state => selected state.pc = true)

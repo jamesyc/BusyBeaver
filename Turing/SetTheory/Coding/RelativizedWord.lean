@@ -1,14 +1,17 @@
 module
 public import Turing.SetTheory.Coding.SetSequencePrepend
+public import Turing.SetTheory.Coding.FormulaArguments
 
+/-! Relativize internal formula words by adding a named domain parameter. -/
 @[expose] public section
 
-open Turing.SetTheory.Recursion (sequenceFromFunction)
-namespace Turing.SetTheory.Coding.SetFormulaPrograms
+open Turing.SetTheory.Coding.FormulaWords
+
+namespace Turing.SetTheory.Coding.FormulaWords
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.ZFModel
-open Turing.OmegaInterpretation (omega_succ_lt_succ)
+open Turing.OmegaInterpretation
+open Turing.SetTheory.Recursion
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -162,4 +165,4 @@ theorem RelativizedWord.wellFormed {word result : V} (compiled : RelativizedWord
     refine .inr (.inr (.inr (.inr (.inr ⟨tag, left.symm ▸ x, right.symm ▸ moveSlot _ y, ?_⟩))))
     rw [left, stages _ x, arityX, arity]
 
-end Turing.SetTheory.Coding.SetFormulaPrograms
+end Turing.SetTheory.Coding.FormulaWords

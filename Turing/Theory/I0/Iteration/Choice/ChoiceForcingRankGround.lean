@@ -4,6 +4,9 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectingCardinals
 
 @[expose] public section
 
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory Turing.SetTheory.Choice
 open Turing.SetTheory.Classes (TransitiveClass)
 namespace Turing.Theory.I0.Iteration.RankGround
@@ -12,7 +15,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 
 open Turing.SetTheory.Rank (cumulativeLevel)
 
-open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
+open Turing.Theory.I0.Iteration Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

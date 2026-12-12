@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.SevenHead.Standard.History
+public import Turing.Calculus.SevenHead.Standard.HistoryRules
 @[expose] public section
 /-! # Derivation trees for the seven-head calculus
 
@@ -67,49 +67,26 @@ theorem wn_strict (a : Nat) : a < wn a := by
 
 /-! ## Trees give accepted histories -/
 
-theorem history_append {xs ys : List Nat} (hx : ExactHistory xs) (hy : ExactHistory ys) :
-    ExactHistory (xs ++ ys) := by
-  induction hx with
-  | nil => simpa using hy
-  | axRule n xs _ hax ih => exact ExactHistory.axRule n _ ih hax
-  | mp b c xs _ hb hi ih =>
-    exact ExactHistory.mp b c _ ih (List.mem_append_left _ hb) (List.mem_append_left _ hi)
-  | gen i b xs _ hb ih => exact ExactHistory.gen i b _ ih (List.mem_append_left _ hb)
-
-theorem provable_ax {n : Nat} (h : ExactAxiom n) : ExactProvable n :=
-  ⟨[n], ExactHistory.axRule n [] ExactHistory.nil h, List.mem_singleton_self n⟩
-
-theorem provable_mp {b c : Nat} (hb : ExactProvable b) (hbc : ExactProvable (impCode b c)) :
-    ExactProvable c := by
-  obtain ⟨xs, hx, hbx⟩ := hb
-  obtain ⟨ys, hy, hcy⟩ := hbc
-  refine ⟨c :: (xs ++ ys), ExactHistory.mp b c _ (history_append hx hy)
-    (List.mem_append_left _ hbx) (List.mem_append_right _ hcy), List.mem_cons_self⟩
-
-theorem provable_gen {b : Nat} (i : Nat) (hb : ExactProvable b) : ExactProvable (allCode i b) := by
-  obtain ⟨xs, hx, hbx⟩ := hb
-  exact ⟨allCode i b :: xs, ExactHistory.gen i b xs hx hbx, List.mem_cons_self⟩
-
 /-- Every derivation tree yields a history accepted by the machine's checker. -/
 theorem Derivation.provable {n : Nat} (d : Derivation n) : ExactProvable n := by
   induction d with
-  | mp _ _ ih₁ ih₂ => exact provable_mp ih₁ ih₂
-  | all a _ ih => exact provable_gen a ih
+  | mp _ _ ih₁ ih₂ => exact HistoryRules.proved_mp ih₁ ih₂
+  | all a _ ih => exact HistoryRules.proved_gen a ih
   | h1 d h =>
-    exact provable_ax (Or.inr ⟨0, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨0, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))⟩)
   | h2 d a h =>
-    exact provable_ax (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))⟩)
   | h3 h d a =>
-    exact provable_ax (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inl rfl))))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inr (Or.inl rfl))))⟩)
   | h4 h d a =>
-    exact provable_ax (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inl rfl)))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨a, d, h, 0, (Or.inr (Or.inr (Or.inl rfl)))⟩)
   | h5 d h =>
-    exact provable_ax (Or.inr ⟨0, d, h, 0, (Or.inr (Or.inl rfl))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨0, d, h, 0, (Or.inr (Or.inl rfl))⟩)
   | h6 d a h =>
-    exact provable_ax (Or.inr ⟨a, d, h, 0, (Or.inl rfl)⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨a, d, h, 0, (Or.inl rfl)⟩)
   | r8 a b c u hu =>
-    exact provable_ax (Or.inr ⟨b, a, c, u, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hu, rfl⟩)))))))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨b, a, c, u, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hu, rfl⟩)))))))⟩)
   | gate a b c hca hcb =>
-    exact provable_ax (Or.inr ⟨c, b, a, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hcb, hca, rfl⟩)))))))⟩)
+    exact HistoryRules.proved_axiom (Or.inr ⟨c, b, a, 0, (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hcb, hca, rfl⟩)))))))⟩)
 
 end Turing.Calculus.SevenHead

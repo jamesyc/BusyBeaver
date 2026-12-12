@@ -1,6 +1,6 @@
 module
 
-public import Turing.Theory.ZF.Nonprovability
+public import Turing.Logic.Membership.SecondIncompleteness
 public import ZF171.Logic.Status
 public import ZF171.Logic.FoundationOmega
 public import Turing.Theory.ZF.FoundationModels
@@ -30,22 +30,22 @@ theorem provable_orear_refutation_implies_H171 : Provable (.imp orearRefutation 
 
 /-- Ordinary ZF with an O'Rear refutation adjoined suffices as a
 consistency witness for two-sided independence of the ZF171 halting sentence. -/
-theorem independence_of_consistentWith_orear (h : ConsistentWith orearRefutation) :
+theorem independence_of_consistentWith_orear (h : Turing.Logic.Membership.Theory.Consistent (Turing.Logic.AxiomSet.adjoin Axiom orearRefutation)) :
     IndependenceGoal := by
   apply independenceGoal_iff_consistentWith.mpr
-  apply (consistentWith_iff H171).mpr
+  apply (Theory.consistent_adjoin_iff_not_derives_neg (T := Axiom) (p := H171)).mpr
   intro hneg
-  exact (consistentWith_iff orearRefutation).mp h
-    (provable_imp_trans provable_orear_refutation_implies_H171 hneg)
+  exact (Theory.consistent_adjoin_iff_not_derives_neg (T := Axiom) (p := orearRefutation)).mp h
+    ((Theory.deduction Axiom).compose provable_orear_refutation_implies_H171 hneg)
 
 /-- An ordinary provability predicate satisfying the derivability conditions
 gives a second-incompleteness reduction whenever ordinary ZF proves its
 refutations translate into the O'Rear predicate. -/
-theorem independence_of_internal_refutation_translation (D : DerivabilityData)
+theorem independence_of_internal_refutation_translation (D : Turing.Logic.DerivabilityData (Theory.deduction Axiom))
     (compile : Provable (.imp (D.box .bot) orearRefutation)) : IndependenceGoal := by
   apply independenceGoal_iff_consistentWith.mpr
-  apply (consistentWith_iff H171).mpr
-  exact no_negative_of_refutation_implications D standard_consistency compile
+  apply (Theory.consistent_adjoin_iff_not_derives_neg (T := Axiom) (p := H171)).mpr
+  exact D.no_negative_of_refutation_implications standard_consistency compile
     provable_orear_refutation_implies_H171
 
 end ZF171.Logic

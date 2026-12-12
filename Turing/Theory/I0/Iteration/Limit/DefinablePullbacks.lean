@@ -4,11 +4,19 @@ public import Turing.Theory.I0.Iteration.Limit.LimitDescent
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint class_zf)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.MembershipFormula
-open Turing.SetTheory.Coding.ZFModel (RelativeConstructible)
+open Turing.SetTheory.RelativeHierarchy Turing.FirstOrder.MembershipFragment
+
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 /-- The subset of the carrier specified by a fixed formula over L(X),
@@ -47,7 +55,7 @@ private theorem sepFormula_eval (φ : SetTheorySemisentence 2) (B C p : V) :
 
 private theorem pullback_inside {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (φ : SetTheorySemisentence 2) (p : ConstructiblePoint X) :
-    ∃ b : ConstructiblePoint X, b.val = pullbackSet X φ p.val ∧ (sepFormula φ).Evalb ![b,carrierPoint X,p] := by
+    ∃ b : ConstructiblePoint X, b.val = pullbackSet X φ p.val ∧ (sepFormula φ).Evalb ![b,basePoint X,p] := by
   let Point := ConstructiblePoint X
   let args : Fin 2 → SetTheorySemiterm Point 1 := ![#0,&p]
   have d : ℒₛₑₜ-predicate[Point] (fun z => φ.Evalb ![z,p]) := by
@@ -55,8 +63,8 @@ private theorem pullback_inside {X : V} [(ConstructiblePoint X)↓[ℒₛₑₜ]
     rw [Semiformula.eval_embSubsts]
     have env : Semiterm.val v id ∘ args = ![v 0,p] := by funext i; fin_cases i <;> rfl
     rw [env]
-  let b := sep (carrierPoint X) (fun z => φ.Evalb ![z,p]) d
-  have member (z : Point) : z ∈ b ↔ z ∈ carrierPoint X ∧ φ.Evalb ![z,p] := mem_sep_iff
+  let b := sep (basePoint X) (fun z => φ.Evalb ![z,p]) d
+  have member (z : Point) : z ∈ b ↔ z ∈ basePoint X ∧ φ.Evalb ![z,p] := mem_sep_iff
   refine ⟨b,mem_ext_iff.mpr (fun z => ?_),(sepFormula_eval φ b _ _).mpr member⟩
   rw [pullback_mem]
   have law (t : Point) : InConstructible X φ ![t.val,p.val] ↔ φ.Evalb ![t,p] := by
@@ -86,7 +94,7 @@ theorem Witness.subset_from_uniform_definition {height κ W X U graph history sq
       (InConstructible X φ ![a,param i] ↔ y ∈ S)) : AmbientCollapsed X history S := by
   letI := class_zf X
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let F (i : V) := pullbackSet X φ (param i)
   have defF : ℒₛₑₜ-function₁[V] F :=
     letI := pullbackSet_definable X φ

@@ -1,16 +1,24 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Ultrapower.ClassRestrictions
 public import Turing.Theory.I0.Iteration.InverseReflection.Core
 
 public section
 
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Coding.ZFModel (elementary_preserves_subset)
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy
+open Turing.SetTheory.Coding.SetElementarity (elementary_preserves_subset)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary at_iff_mem_kpair at_defines)
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -43,7 +51,7 @@ theorem lift_reads (W J A b : V) : b ∈ carrierLift W J A ↔ b ∈ W ∧
   have law := (carrierLift_defines (V := V)).iff ![carrierLift W J A,W,J,A]
   have holds := law.mpr rfl
   have reads : ∀ b, b ∈ carrierLift W J A ↔ b ∈ W ∧ ∃ d ∈ W, ∃ z, (⟨A ∩ d,z⟩ₖ : V) ∈ J ∧ b ∈ z := by
-    simpa [carrierLiftDef,inter.defined.iff,at_defines.iff,at_iff_mem_kpair,Matrix.comp_vecCons',Function.comp_def,
+    simpa [carrierLiftDef,inter.defined.iff,Turing.SetTheory.Coding.SetAssignments.at_defines.iff,at_iff_mem_kpair,Matrix.comp_vecCons',Function.comp_def,
       Matrix.vec_single_eq_const] using holds
   exact reads b
 

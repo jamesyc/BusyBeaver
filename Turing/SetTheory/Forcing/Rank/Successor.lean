@@ -4,12 +4,16 @@ public import Turing.SetTheory.Forcing.Rank.Factorization
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing
 open Turing.SetTheory
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Formula)
-open Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Graphs
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 private theorem condition_def (Q order A : V) : ℒₛₑₜ-relation[V] (fun p x =>
@@ -43,13 +47,13 @@ theorem successorPoset_subset (Q order A : V) :
     successorPoset Q order A ⊆ Q ×ˢ (℘ (nameEntries Q A)) := fun _ h => (mem_boundedRelationGraph.mp h).1
 
 private def extendsForm : SetTheorySemisentence 2 := “x y. ∀ z ∈ y, z ∈ x”
-private def extendsExpr : Formula 2 := MembershipFormula.lower extendsForm id Empty.elim
+private def extendsExpr : Formula 2 := Turing.FirstOrder.MembershipFragment.lower extendsForm id Empty.elim
 
 private theorem extends_eval {M : Type} [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (x y : M) :
     extendsExpr.eval (· ∈ ·) ![x,y] ↔ y ⊆ x := by
   have law : extendsExpr.eval (· ∈ ·) ![x,y] ↔ extendsForm.Evalb ![x,y] := by
     simpa only [extendsExpr,Semiformula.Evalb.eq_1,Function.comp_id,Empty.eq_elim] using
-      MembershipFormula.lower_eval (V := M) extendsForm id Empty.elim ![x,y]
+      Turing.FirstOrder.MembershipFragment.lower_eval (V := M) extendsForm id Empty.elim ![x,y]
   exact law.trans (by simp [extendsForm,Subset])
 
 private def Extends (Q order u v : V) : Prop :=
@@ -72,7 +76,9 @@ noncomputable def successorOrder (Q order A : V) : V :=
 theorem successorOrder_subset (Q order A : V) :
     successorOrder Q order A ⊆ successorPoset Q order A ×ˢ successorPoset Q order A := by
   intro z hz
-  exact (mem_boundedRelationGraph.mp hz).1
+  exact (mem_boundedRelationGraph (A := successorPoset Q order A)
+    (B := successorPoset Q order A) (R := Extends Q order)
+    (defined := extends_def Q order) |>.mp hz).1
 
 theorem mem_bounded_graph_iff {X Y e : V} {S : V → V → Prop} {d : ℒₛₑₜ-relation[V] S} :
     e ∈ boundedRelationGraph X Y S d ↔ ∃ p ∈ X, ∃ q ∈ Y, e = (⟨p,q⟩ₖ : V) ∧ S p q := by
@@ -131,7 +137,9 @@ theorem successorOrder_reads [Countable V] {u v : V}
       ∀ H : GroundGeneric Q (Refines order), H.holds (kpair.π₁ u) →
         letI := generic_extension_zf trans H refl topIn top
         (genericNameModel trans H refl).val (kpair.π₂ v) ⊆ (genericNameModel trans H refl).val (kpair.π₂ u) := by
-  change (⟨u,v⟩ₖ : V) ∈ boundedRelationGraph _ _ _ _ ↔ _
+  change (⟨u,v⟩ₖ : V) ∈ boundedRelationGraph
+    (successorPoset Q order A) (successorPoset Q order A)
+    (Extends Q order) (extends_def Q order) ↔ _
   rw [boundedRelationGraph_reads]
   simp only [hu,hv,true_and,Extends]
   apply and_congr_right

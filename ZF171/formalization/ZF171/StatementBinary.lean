@@ -31,6 +31,13 @@ def execute {Q : Type} (δ : Transition Q) (start : Configuration Q) :
 theorem execute_succ {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     execute δ start (n + 1) = (execute δ start n).bind (step δ) := rfl
 
+/-- The published recursion and the shared partial runner describe the same execution. -/
+theorem execute_eq_advance {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
+    execute δ start n = Turing.PartialRun.advance (step δ) start n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [execute_succ, Turing.PartialRun.advance_succ, ih]
+
 /-- Interpret the published transition table in the reusable binary semantics. -/
 def Transition.toBinary {Q : Type} (δ : Transition Q) : Turing.Machine.Binary.Transition Q :=
   fun q read => (δ q read).map fun a => ⟨a.write, a.direction, a.next⟩
@@ -45,15 +52,16 @@ theorem step_toBinary {Q : Type} (δ : Transition Q) (c : Configuration Q) :
 
 theorem execute_toBinary {Q : Type} (δ : Transition Q) (c : Configuration Q) (n : Nat) :
     (execute δ c n).map Configuration.toBinary =
-      Turing.Machine.Binary.execute δ.toBinary c.toBinary n :=
-  Turing.PartialRun.advance_map Configuration.toBinary (step_toBinary δ) c n
+      Turing.PartialRun.advance (Turing.Machine.Binary.step δ.toBinary) c.toBinary n := by
+  rw [execute_eq_advance]
+  exact Turing.PartialRun.advance_map Configuration.toBinary (step_toBinary δ) c n
 
 theorem execute_none_iff {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     execute δ start n = none ↔ ∃ m < n, ∃ c, execute δ start m = some c ∧
       δ c.state c.tape.head = none := by
   have mapped (k : Nat) := execute_toBinary δ start k
   rw [← Option.map_eq_none_iff (f := Configuration.toBinary), mapped,
-    Turing.Machine.Binary.execute_none_iff]
+    Turing.Machine.Binary.advance_none_iff]
   constructor
   · rintro ⟨m, hm, b, hb, stopped⟩
     rw [← mapped] at hb

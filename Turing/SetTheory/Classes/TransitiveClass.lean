@@ -76,30 +76,34 @@ section Basic
 
 variable [Nonempty (Subtype P)]
 
-theorem empty_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] : (∅ : Subtype P).val = (∅ : V) := by
+theorem val_eq_empty (a : Subtype P) (empty : ∀ z : Subtype P, z ∉ a) : a.val = (∅ : V) := by
   apply mem_ext_iff.mpr
   intro z
-  constructor
-  · intro h
-    let point : Subtype P := ⟨z, TransitiveClass.mem (∅ : Subtype P).property h⟩
-    exact (not_mem_empty (show point ∈ (∅ : Subtype P) from h)).elim
-  · exact fun h => (not_mem_empty h).elim
+  exact ⟨fun member => (empty ⟨z, TransitiveClass.mem a.property member⟩ member).elim,
+    fun member => (not_mem_empty member).elim⟩
 
-theorem succ_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭] (a : Subtype P) :
-    (SetTheory.succ a).val = SetTheory.succ a.val := by
+theorem val_eq_succ (a b : Subtype P)
+    (successor : ∀ z : Subtype P, z ∈ b ↔ z = a ∨ z ∈ a) :
+    b.val = SetTheory.succ a.val := by
   apply mem_ext_iff.mpr
   intro z
   rw [mem_succ_iff]
   constructor
   · intro inside
-    let point : Subtype P := ⟨z, TransitiveClass.mem (SetTheory.succ a).property inside⟩
-    rcases mem_succ_iff.mp (show point ∈ SetTheory.succ a from inside) with same | earlier
+    let point : Subtype P := ⟨z, TransitiveClass.mem b.property inside⟩
+    rcases (successor point).mp inside with same | earlier
     · exact .inl (congrArg Subtype.val same)
     · exact .inr earlier
   · rintro (rfl | earlier)
-    · exact (mem_succ_self a : a ∈ SetTheory.succ a)
-    · exact (mem_succ_iff.mpr (.inr earlier) :
-        (⟨z, TransitiveClass.mem a.property earlier⟩ : Subtype P) ∈ SetTheory.succ a)
+    · exact (successor a).mpr (.inl rfl)
+    · exact (successor ⟨z, TransitiveClass.mem a.property earlier⟩).mpr (.inr earlier)
+
+theorem empty_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] : (∅ : Subtype P).val = (∅ : V) :=
+  val_eq_empty _ (by simp)
+
+theorem succ_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭] (a : Subtype P) :
+    (SetTheory.succ a).val = SetTheory.succ a.val :=
+  val_eq_succ a _ (fun _ => mem_succ_iff)
 
 theorem ofNat_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭] (n : Nat) :
     (SetTheory.ofNat n : Subtype P).val = (SetTheory.ofNat n : V) := by
@@ -137,6 +141,30 @@ theorem omega_val [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (hasOmega : P (ω
     inductiveAmbient.ω_subset
 
 variable [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
+
+omit [(Subtype P)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] in
+theorem subset_iff (a b : Subtype P) : a ⊆ b ↔ a.val ⊆ b.val :=
+  ⟨fun h x hx => h ⟨x, TransitiveClass.mem a.property hx⟩ hx, fun h x hx => h x.val hx⟩
+
+/-- Internal power sets contain exactly the ambient subsets that belong
+to the class. -/
+theorem power_mem_iff (a : Subtype P) (x : V) :
+    x ∈ (℘ a).val ↔ x ⊆ a.val ∧ P x := by
+  constructor
+  · intro hx
+    let y : Subtype P := ⟨x, TransitiveClass.mem (℘ a).property hx⟩
+    exact ⟨(subset_iff y a).mp (mem_power_iff.mp (show y ∈ ℘ a from hx)), y.property⟩
+  · rintro ⟨subset, known⟩
+    let y : Subtype P := ⟨x, known⟩
+    exact mem_power_iff.mpr ((subset_iff y a).mpr subset)
+
+theorem power_transitive (a : Subtype P) (transitive : IsTransitive a.val) :
+    IsTransitive (℘ a).val := by
+  constructor
+  intro y hy z hz
+  obtain ⟨sub, known⟩ := (power_mem_iff a y).mp hy
+  exact (power_mem_iff a z).mpr
+    ⟨transitive.transitive z (sub z hz), TransitiveClass.mem known hz⟩
 
 theorem transitive_iff (a : Subtype P) : IsTransitive a ↔ IsTransitive a.val := by
   constructor

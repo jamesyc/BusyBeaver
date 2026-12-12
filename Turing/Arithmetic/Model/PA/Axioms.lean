@@ -8,7 +8,7 @@ public import Turing.Arithmetic.Model.Theory
 /-! Full Peano arithmetic is the specialization admitting every induction formula. -/
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open _root_.FirstOrder _root_.FirstOrder.Language
 
 /-- Elementary arithmetic laws together with induction for every first-order formula. -/
 def PA : L_arith.Theory := withInduction (fun _ _ => True)

@@ -45,22 +45,6 @@ theorem functionGraphOver_function (A B : V) (F : V → V) (defined : ℒₛₑ�
     exact ⟨F t, (functionGraphOver_apply A F defined t _).mpr ⟨member, rfl⟩,
       fun y pair => ((functionGraphOver_apply A F defined t y).mp pair).2⟩
 
-/-- A definable total, single-valued relation on a set yields a graph
-in the model, with the specified domain and codomain. -/
-theorem relation_graph_exists (A B : V) (R : V → V → Prop) (defined : ℒₛₑₜ-relation[V] R)
-    (total : ∀ x ∈ A, ∃! y, R x y) (bounded : ∀ x ∈ A, ∀ y, R x y → y ∈ B) :
-    ∃ g ∈ B ^ A, ∀ x ∈ A, ∀ y, (⟨x, y⟩ₖ : V) ∈ g ↔ R x y := by
-  let g := boundedRelationGraph A B R defined
-  have reads (x y : V) : (⟨x, y⟩ₖ : V) ∈ g ↔ x ∈ A ∧ y ∈ B ∧ R x y := by
-    exact boundedRelationGraph_reads
-  have agrees (x : V) (inside : x ∈ A) (y : V) : (⟨x, y⟩ₖ : V) ∈ g ↔ R x y :=
-    ⟨fun found => ((reads x y).mp found).2.2,
-      fun found => (reads x y).mpr ⟨inside, bounded x inside y found, found⟩⟩
-  refine ⟨g, mem_function.intro (fun _ h => (mem_boundedRelationGraph.mp h).1) ?_, agrees⟩
-  intro x inside
-  simpa only [agrees x inside] using total x inside
-
-
 /-- A directed union of partial functions is a function on the union of
 their domains, including when that domain is empty. -/
 theorem directed_union_function {D Y F : V}

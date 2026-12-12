@@ -31,12 +31,13 @@ including the machine, halting sentence, Berkeley axiom and arithmetic
 soundness predicate. The permitted Lean axioms are `propext`,
 `Classical.choice` and `Quot.sound`.
 
-The decoder-sharing revision passed the standalone Lean 4.36.0 build on Linux
-ARM64. The axiom audit checked 3,566 declarations across 275 project and library
+The historical decoder-sharing revision had a standalone Lean 4.36.0 build on
+Linux ARM64. The axiom audit checked 3,566 declarations across 275 project and library
 modules. Comparator matched both theorems and all six configured definitions.
 NanoDa and Lean’s kernel accepted the same Solution export (SHA-256
 `569a4ad12fe969fa2f38ae9ebb21f4054468fbcf582e8c23b7ae1a83e260305f`).
 Replay peaked at 1.69 GiB under a 4 GiB limit with swap disabled.
+These results refer to the export identified above.
 
 ## Standalone build
 

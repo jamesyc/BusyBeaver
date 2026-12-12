@@ -2,7 +2,8 @@ module
 public import I3_276.Literal
 public import Turing.Logic.History
 public import Turing.Theory.I3.ArithmeticSoundness
-public import Turing.Machine.Packed.Simulation
+public import Turing.Machine.Packed
+public import Turing.Machine.Simulation
 
 open Turing.Logic.Membership
 @[expose] public section
@@ -30,7 +31,7 @@ abbrev ArithmeticSigma1Sound := Turing.Theory.I3.ArithmeticSigma1Sound.{0}
 
 end Theory
 
-open Turing.Machine.Packed (HaltsFrom blank)
+open Turing.Machine.Packed (blank)
 open Turing.Logic.FirstOrder
 
 namespace Internal
@@ -67,7 +68,7 @@ def RepresentsHalting (H : Formula) : Prop :=
 /-- Conditional independence for the literal 276-state machine on a blank tape. -/
 def ExactClaim : Prop :=
   ∃ H : Formula, RepresentsHalting H ∧
-    (Theory.Consistent → ¬ HaltsFrom machine blank ∧ ¬ Theory.Provable (Neg H)) ∧
+    (Theory.Consistent → ¬ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ∧ ¬ Theory.Provable (Neg H)) ∧
     (Theory.ArithmeticSigma1Sound → ¬ Theory.Provable H ∧ ¬ Theory.Provable (Neg H))
 
 /-- The conditional independence proposition for the literal I3-276 machine. -/

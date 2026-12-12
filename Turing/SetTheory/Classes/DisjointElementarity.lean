@@ -8,7 +8,7 @@ namespace Turing.Equational.Disjoint
 
 open Turing.Logic.FirstOrder
 
-variable {V W : Type} (R : V → V → Prop) (S : W → W → Prop)
+variable {V : Type u} {W : Type v} (R : V → V → Prop) (S : W → W → Prop)
 
 /-- A disjoint sum of two binary relational structures. -/
 def relation : Sum V W → Sum V W → Prop

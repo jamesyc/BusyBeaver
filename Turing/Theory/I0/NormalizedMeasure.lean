@@ -7,7 +7,11 @@ public import Turing.Theory.I0.UltrapowerRealization
 proper lower restriction. -/
 @[expose] public section
 
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (atDef)
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint TransitiveClass)
 
 namespace Turing.Theory.I0
 
@@ -33,7 +37,7 @@ private def eventDef (φ : SetTheorySemisentence 2) : SetTheorySemisentence 4 :=
 variable {height κ lower X U graph : V} [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "W" => ConstructiblePoint X
-local notation "C" => carrierPoint X
+local notation "C" => basePoint X
 
 private theorem event_read (φ : SetTheorySemisentence 2) (A carrier f g : W) :
     (eventDef φ).Evalb ![A, carrier, f, g] ↔ ∀ t, t ∈ A ↔ t ∈ carrier ∧
@@ -74,7 +78,7 @@ private theorem Witness.compare_seed_events (w : Witness height κ lower X U gra
       (DefinableFunction₂.comp (F := value) (DefinableFunction.const g.graph) (DefinableFunction.projection 0))
   let A := sep (C : W) P defined
   have read (t : W) : t ∈ A ↔ t ∈ C ∧ P t := mem_sep_iff
-  have classBound : A.val ⊆ X := (class_subset_iff A C).mp (fun t ht => ((read t).mp ht).1)
+  have classBound : A.val ⊆ X := (TransitiveClass.subset_iff A C).mp (fun t ht => ((read t).mp ht).1)
   have measureIff : A.val ∈ μ ↔ s ∈ w.classMap A := by
     constructor
     · intro h

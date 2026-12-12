@@ -4,19 +4,27 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankCapture
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory.Rank (SuccClosed)
 
 open Turing.SetTheory
 open Turing.SetTheory.Classes (TransitiveClass)
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint)
+
 namespace Turing.Theory.I0.Iteration
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevelDef cumulativeLevel_defines cumulativeLevel_mono)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at at_iff_mem_kpair)
-open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.RankStatement Turing.SetTheory.RelativeHierarchy Turing.SetTheory.Graphs
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -57,20 +65,20 @@ theorem class_orbit_data (γ κ : Ordinal V) (closed : SuccClosed γ) (below : �
     [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {j : ConstructiblePoint X → ConstructiblePoint X}
     (elementary : Elementary (· ∈ ·) j)
     (agrees : ∀ x : ConstructiblePoint X, x.val ∈ X → ∀ y, At (fun a b : V => a ∈ b) code x.val y ↔ y = (j x).val) :
-    let height : ConstructiblePoint X := ⟨γ,class_ordinal X γ⟩
-    let critical : ConstructiblePoint X := ⟨κ,class_ordinal X κ⟩
+    let height : ConstructiblePoint X := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class X γ⟩
+    let critical : ConstructiblePoint X := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X κ⟩
     let sequence : ConstructiblePoint X := ⟨s,class_mem (base_in_class X) sIn⟩
     ClassOrbit height critical sequence j := by
   let Point := ConstructiblePoint X
-  let C := carrierPoint X
+  let C := basePoint X
   let W := cumulativeLevel γ.val
-  let h : Point := ⟨γ,class_ordinal X γ⟩
-  let k : Point := ⟨κ,class_ordinal X κ⟩
-  let H := ((class_ordinal_iff h).mpr γ.ordinal).toOrdinal
-  let K := ((class_ordinal_iff k).mpr κ.ordinal).toOrdinal
-  let lower : Point := ⟨W,class_mem C.property (show W ∈ X from carrier.symm ▸ level_in_level γ.succ γ.lt_succ)⟩
-  have ranks (a : Ordinal V) (le : a ≤ γ.succ) : (cumulativeLevel (⟨a,class_ordinal X a⟩ : Point)).val = cumulativeLevel a.val :=
-    TransitiveClass.cumulativeLevel_val γ.succ (by rw [← carrier]; exact base_in_class X) (class_ordinal X) a le
+  let h : Point := ⟨γ,Turing.SetTheory.Classes.ordinal_in_class X γ⟩
+  let k : Point := ⟨κ,Turing.SetTheory.Classes.ordinal_in_class X κ⟩
+  let H := ((TransitiveClass.ordinal_iff h).mpr γ.ordinal).toOrdinal
+  let K := ((TransitiveClass.ordinal_iff k).mpr κ.ordinal).toOrdinal
+  let lower : Point := ⟨W,class_mem C.property (show W ∈ X from carrier.symm ▸ Turing.SetTheory.Rank.level_in_level γ.succ γ.lt_succ)⟩
+  have ranks (a : Ordinal V) (le : a ≤ γ.succ) : (cumulativeLevel (⟨a,Turing.SetTheory.Classes.ordinal_in_class X a⟩ : Point)).val = cumulativeLevel a.val :=
+    TransitiveClass.cumulativeLevel_val γ.succ (by rw [← carrier]; exact base_in_class X) (Turing.SetTheory.Classes.ordinal_in_class X) a le
   have lv : lower = cumulativeLevel h := Subtype.ext (ranks γ (le_of_lt γ.lt_succ)).symm
   have widen : W ⊆ X := by rw [carrier]; exact cumulativeLevel_mono (le_of_lt γ.lt_succ)
   obtain ⟨basic,seedIn⟩ := derived_seed γ closed coded
@@ -96,37 +104,37 @@ theorem class_orbit_data (γ κ : Ordinal V) (closed : SuccClosed γ) (below : �
   let seq : Point := ⟨s,class_mem C.property sIn⟩
   have first : znth seq (0 : Point) = k := by
     apply Subtype.ext
-    rw [class_znth_val seq (0 : Point),show (0 : Point).val = (0 : V) from class_empty_val]
+    rw [class_znth_val seq (0 : Point),show (0 : Point).val = (0 : V) from TransitiveClass.empty_val]
     exact orbit.starts
   have modelSeq : Seq s := ⟨IsFunction.of_mem orbit.indexed,ω,domain_eq_of_mem_function orbit.indexed,inferInstance⟩
   have len := modelSeq.lh_eq_of (domain_eq_of_mem_function orbit.indexed)
   have shift (n : Point) (hn : n ∈ (ω : Point)) : j (znth seq n) = znth seq (SetTheory.succ n) := by
-    have ni : n.val ∈ (ω : V) := (class_omega_val (X := X)) ▸ (show n.val ∈ (ω : Point).val from hn)
+    have ni : n.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show n.val ∈ (ω : Point).val from hn)
     have inHeight := (mem_of_mem_functions orbit.indexed (modelSeq.znth (len.symm ▸ ni))).2
     have raw : (znth seq n).val ∈ X := (class_znth_val seq n).symm ▸ widen _ (Turing.SetTheory.Rank.ordinal_subset_level γ _ inHeight)
     apply Subtype.ext
     have hit := (agrees (znth seq n) raw _).mp ((class_znth_val seq n).symm ▸ orbit.follows n.val ni)
-    rw [class_znth_val seq (SetTheory.succ n),class_succ_val]
+    rw [class_znth_val seq (SetTheory.succ n),TransitiveClass.succ_val]
     exact hit.symm
   have cofinal (b : Point) (hb : b ∈ h) : ∃ n ∈ (ω : Point), b ∈ znth seq n := by
     obtain ⟨a,ha,ba⟩ := mem_sUnion_iff.mp (sup.symm ▸ (show b.val ∈ γ.val from hb))
     obtain ⟨i,entry⟩ := mem_range_iff.mp ha
     have hi := (mem_of_mem_functions orbit.indexed entry).1
-    have ni : i ∈ (ω : Point).val := (class_omega_val (X := X)).symm ▸ hi
+    have ni : i ∈ (ω : Point).val := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hi
     let n : Point := ⟨i,class_mem (ω : Point).property ni⟩
     refine ⟨n,ni,?_⟩
     change b.val ∈ (znth seq n).val
     rw [class_znth_val,show znth seq.val n.val = a from modelSeq.znth_eq_of_mem entry]
     exact ba
   have stages (n : Point) (hn : n ∈ (ω : Point)) : znth seq n ∈ h := by
-    have ni : n.val ∈ (ω : V) := class_omega_val (X := X) ▸ (show n.val ∈ (ω : Point).val from hn)
+    have ni : n.val ∈ (ω : V) := (TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem) ▸ (show n.val ∈ (ω : Point).val from hn)
     change (znth seq n).val ∈ γ.val
     rw [class_znth_val]
     exact (mem_of_mem_functions orbit.indexed (modelSeq.znth (len.symm ▸ ni))).2
   have rise : k ∈ j k := by
     rw [← first,shift _ zero_mem_ω]
     change (znth seq (0 : Point)).val ∈ (znth seq (SetTheory.succ (0 : Point))).val
-    rw [class_znth_val,class_znth_val,class_succ_val,show (0 : Point).val = (0 : V) from class_empty_val]
+    rw [class_znth_val,class_znth_val,TransitiveClass.succ_val,show (0 : Point).val = (0 : V) from TransitiveClass.empty_val]
     exact orbit.increasing 0 zero_mem_ω
   exact ⟨H.ordinal,K.ordinal,below,rise,⟨g,lv ▸ fn,lv ▸ cc.2,lv ▸ rep⟩,fixes,fixH,first,shift,stages,cofinal⟩
 

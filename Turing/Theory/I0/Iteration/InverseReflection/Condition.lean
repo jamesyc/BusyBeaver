@@ -8,16 +8,24 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Tower
 
 public section
 
+open Turing.SetTheory.Classes (relativeConstructibleStage stages_transitive)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.SetTheory.Recursion
+
 open Turing.SetTheory.Graphs (function_value_entry)
 
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono cumulativeLevel_defines mem_cumulativeLevel)
-open Turing.SetTheory.Forcing Turing.SetTheory.MembershipFormula Turing.SetTheory.RelativeHierarchy
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.Forcing Turing.FirstOrder.MembershipFragment Turing.SetTheory.RelativeHierarchy
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 open Turing.OmegaInterpretation (add add_mem_omega)
 attribute [local instance] stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -463,7 +471,7 @@ theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels
     (tower : SupportedTower W C H orbit levels locks cuts names seed)
     (ωD : (ω : V) ∈ cumulativeLevel δ.val) (γCut : γ ∈ znth cuts 0)
     (cS : C ∈ znth levels 1) (γS : γ ∈ znth levels 1)
-    (bad : (lower locatedBadDef id Empty.elim).eval (Turing.SetTheory.Coding.ZFModel.domainMem (znth levels 1))
+    (bad : (lower locatedBadDef id Empty.elim).eval (Turing.SetTheory.Coding.SetElementarity.domainMem (znth levels 1))
       (![⟨C,cS⟩,⟨γ,γS⟩] : Fin 2 → Domain (fun a b : V => a ∈ b) (znth levels 1))) :
     ∃ ξ : Ordinal V, StageHasBadRule (cumulativeLevel δ.val) (℘ (cumulativeLevel δ.val)) γ
       (relativeConstructibleStage (℘ (cumulativeLevel δ.val)) ξ.val) := by

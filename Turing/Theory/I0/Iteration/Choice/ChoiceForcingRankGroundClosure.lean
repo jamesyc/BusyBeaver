@@ -1,14 +1,19 @@
 module
+public import Turing.SetTheory.FoundationSchemas
 public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundSyntax
 
 @[expose] public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.RankGround
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (Domain)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel)
-open Turing.SetTheory.RankStage Turing.SetTheory.Graphs.DefinableClosure
+open Turing.SetTheory.RankStage Turing.SetTheory.Graphs
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 abbrev Points (α : Ordinal V) := Domain (fun x y : V => x ∈ y) (cumulativeLevel α.val)
@@ -125,7 +130,7 @@ theorem zf_of_ranges (α : Ordinal V) [Nonempty (Points α)] (cl : Turing.SetThe
   let T := cumulativeLevel α.val
   let W := Points α
   have tr := Turing.SetTheory.Rank.level_transitive α
-  apply models_zf (basic α cl infinite)
+  apply Turing.SetTheory.models_zf_of_schemas (basic α cl infinite)
   · intro A P defP
     obtain ⟨R,d,reads⟩ := lift_definable (fun v : Fin 1 → W => P (v 0)) defP
     have dec : ℒₛₑₜ-predicate[V] (fun a => R ![a]) :=

@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Order.DefinableOrder
 public import Turing.Arithmetic.OmegaZFC
 public import Turing.SetTheory.Classes.ClassFormulaInterpretation
 public import Turing.SetTheory.Forcing.UniformDensity
@@ -42,7 +43,7 @@ theorem forced_binary_def (L : (K).OrderForcingLanguage) {p : Fragment V} (scope
     cases j with
     | zero => rfl
     | succ j => cases j <;> rfl
-  exact (Expanded.eval_rename _ _ _ _ _).trans (by rw [envEq]; exact L.translation_eval p _ _)
+  exact (Expanded.eval_rename _ _ id _ _ _).trans (by rw [envEq]; exact L.translation_eval p _ _)
 
 theorem unary_parameter {P : (Nat → V) → Prop} (descr : (K).square.Definable 2 P) (value : V) :
     (K).GroundUnary (fun x => P (arguments x value)) := by
@@ -56,10 +57,10 @@ theorem unary_parameter {P : (Nat → V) → Prop} (descr : (K).square.Definable
     | zero => exact Nat.zero_lt_succ _
     | succ _ => trivial
   refine ⟨f.substitute args,Expanded.substitute_bound f spec scope,fun env => ?_⟩
-  have eq : (fun i => (args i).value env) = arguments (env 0) value := by
+  have eq : (fun i => (args i).value id env) = arguments (env 0) value := by
     funext i
     cases i <;> rfl
-  exact (Expanded.eval_substitute _ _ _ _ _).trans (by rw [eq]; exact meaning _)
+  exact (Expanded.eval_substitute _ _ id _ _ _).trans (by rw [eq]; exact meaning _)
 
 def Answered (p : Fragment V) (x q : V) : Prop :=
   (∃ y, (K).Forces p q (arguments x y)) ∨
@@ -132,7 +133,7 @@ theorem generic_separation (L : (K).OrderForcingLanguage) (G : GenericOrder K)
   have scope : p.bound 2 := Expanded.fragment_scope body bodyScope
   have actual (x y : V) : p.eval E G.order (arguments x y) ↔ R x anchor := by
     exact (Expanded.fragment_eval E G.order body _).trans
-      ((Expanded.eval_substitute E G.order formula arg _).trans (meaning _))
+      ((Expanded.eval_substitute E G.order id formula arg _).trans (meaning _))
   obtain ⟨q,qIn,decision⟩ := answered_set h inh L G omega regular scope source
   have predicate := Definable.ex (forced_binary_def h inh L scope (n := 3) (c := 2) (x := 1) (y := 0)
     (by decide) (by decide) (by decide))

@@ -4,13 +4,18 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.PowerPresentation
 
 public section
 
+
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Rank (cumulativeLevel)
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice RankForcing
+open Turing.SetTheory.Graphs Turing.SetTheory.RelativeHierarchy Turing.SetTheory.OrdinalChoice RankForcing
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
 variable {cuts widths ranks : V} {height : Ordinal V} (h : History cuts widths ranks height.val)
 variable (full : OrderLaws (limitPoset (posets h.graph) cuts height.val)

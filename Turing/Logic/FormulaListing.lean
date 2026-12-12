@@ -7,13 +7,13 @@ open Turing.Logic.Membership
 
 namespace Turing.Logic.FirstOrder.Expanded
 
-structure Listing (V : Type) where
+structure Listing (V : Type u) where
   get : Nat → V
   contains : ∀ x, ∃ i, get i = x
 
 namespace Listing
 
-variable {V : Type}
+variable {V : Type u}
 
 def argument (base : Listing V) (code : Nat) : Argument V :=
   let pair := Turing.Encoding.Pairing.Cantor.unpair code

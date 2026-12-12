@@ -3,13 +3,15 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See Turing/NOTICE.md.
 -/
 module
-public import Turing.Arithmetic.Model.Parameters
+public import Turing.FirstOrder.FiniteParameters
+public import Turing.Arithmetic.Model.Semantics
 
 /-! First-order induction for a caller-selected family of arithmetic formulas. -/
 
 @[expose] public section
 namespace Turing.Arithmetic.Model
-open FirstOrder FirstOrder.Language
+open Turing.FirstOrder
+open _root_.FirstOrder _root_.FirstOrder.Language
 open ParameterVector
 
 /-- Index map for replacing induction variable `n` with `n + 1` in `axInd`. -/
@@ -43,7 +45,7 @@ theorem realize_axInd_iff {A : Type*} [L_arith.Structure A] {n : ℕ}
       φ.Realize default (Fin.snoc ps (zeroA A)) := by
     constructor
     · rintro ⟨z, hz, hφ⟩
-      rw [snoc_last] at hz
+      rw [Fin.snoc_last] at hz
       rwa [← hz]
     · intro hφ
       exact ⟨zeroA A, by simp, hφ⟩
@@ -61,21 +63,21 @@ theorem realize_axInd_iff {A : Type*} [L_arith.Structure A] {n : ℕ}
         by
         funext i; refine Fin.lastCases ?_ (fun j => ?_) i
         · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_last]
-          rw [snoc_last, snoc_eq _ _ _ rfl]
+          rw [Fin.snoc_last, snoc_eq _ _ _ rfl]
         · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_castSucc]
-          rw [snoc_castSucc, snoc_lt _ _ _ (by omega), snoc_lt _ _ _ j.isLt]
+          rw [Fin.snoc_castSucc, snoc_lt _ _ _ (by omega), snoc_lt _ _ _ j.isLt]
       rwa [hcomp] at h'
     · intro h y hy
-      rw [snoc_last] at hy
+      rw [Fin.snoc_last] at hy
       have hcast : (Fin.snoc (Fin.snoc ps x) y : Fin (n + 2) → A) ⟨n, by omega⟩ = x := by
         simp [snoc_apply']
       rw [hcast] at hy
       have hcomp : Fin.snoc (Fin.snoc ps x) y ∘ indStepIdx n = Fin.snoc ps y := by
         funext i; refine Fin.lastCases ?_ (fun j => ?_) i
         · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_last]
-          rw [snoc_last, snoc_eq _ _ _ rfl]
+          rw [Fin.snoc_last, snoc_eq _ _ _ rfl]
         · simp only [Function.comp_apply, indStepIdx, Fin.lastCases_castSucc]
-          rw [snoc_castSucc, snoc_lt _ _ _ (by omega), snoc_lt _ _ _ j.isLt]
+          rw [Fin.snoc_castSucc, snoc_lt _ _ _ (by omega), snoc_lt _ _ _ j.isLt]
       rw [hcomp, hy]
       exact h
   rw [hbase, hstep]

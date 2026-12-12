@@ -1,6 +1,7 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Limit.CollapseClassIdentification
-public import Turing.SetTheory.Classes.Coded.Replacement
+public import Turing.SetTheory.Classes.RelativeConstructibleModel
 public import Turing.SetTheory.Classes.Coded.StageRecursion
 public import Turing.Theory.I0.Iteration.DerivedCompleteness
 public import Turing.Theory.I0.Iteration.Rank.RankCarrierCollapse
@@ -8,22 +9,33 @@ public import Turing.Theory.I0.Iteration.Rank.RankGraphFunctions
 
 public section
 
+open Turing.SetTheory.Classes (base_in_class class_mem relativeConstructibleStage stage_in_class)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory Turing.SetTheory.Choice
+open Turing.SetTheory.Graphs
+
+open Turing.SetTheory.Classes (ConstructiblePoint basePoint includeStage)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
 open Turing.SetTheory.Coding.AssignmentCode (At)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at)
-open Turing.SetTheory.Coding.ZFModel (relativeConstructibleStage)
+
 open Turing.SetTheory.Rank (cumulativeLevel)
 open Turing.SetTheory.RelativeHierarchy
-open Turing.SetTheory.Graphs.DefinableClosure (value_of_entry boundedRelationGraph boundedRelationGraph_reads)
+open Turing.SetTheory.Graphs (value_of_entry)
+open Turing.SetTheory.Graphs (boundedRelationGraph boundedRelationGraph_reads)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {X U : V}
 variable [(ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
 local notation "Point" => ConstructiblePoint X
-local notation "Carrier" => carrierPoint X
+local notation "Carrier" => basePoint X
 
 private theorem bounded_witness (filter : UltrafilterOn X U)
     (select : ∀ R : Point, Large U (fun t : Point => ∃ x ∈ Carrier, (⟨t, x⟩ₖ : Point) ∈ R) →
@@ -147,7 +159,7 @@ theorem canonical_collapse_rank (γ : Ordinal V) (limit : Turing.SetTheory.Rank.
     MapAt X U X X ∧ MapAt X U (γ : V) (γ : V) ∧
       ∀ x ∈ X, ∀ y, MapAt X U x y ↔ At (fun (a b : V) => a ∈ b) code x y := by
   let X := cumulativeLevel (γ.succ : V)
-  letI := RelativeHierarchy.class_zf X
+  letI := Turing.SetTheory.Classes.class_zf X
   have witnesses := derived_measure_has_witnesses γ limit coded moved
   have values := canonical_measure_has_values γ limit coded moved dc
   have fixed := rank_collapse_fixes_carrier γ limit coded moved witnesses values
@@ -161,10 +173,10 @@ theorem canonical_collapse_identifies (γ : Ordinal V) (limit : Turing.SetTheory
     (dc : Turing.SetTheory.Choice.PointedDC V) :
     let X := cumulativeLevel (γ.succ : V)
     let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
-    ∀ x : V, (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ Turing.SetTheory.Coding.ZFModel.RelativeConstructible X x := by
+    ∀ x : V, (∃ a, Admissible X a ∧ ValueAt X U a x) ↔ Turing.SetTheory.Classes.RelativeConstructible X x := by
   let X := cumulativeLevel (γ.succ : V)
   let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
-  letI := RelativeHierarchy.class_zf X
+  letI := Turing.SetTheory.Classes.class_zf X
   have filter : UltrafilterOn X U := (ultrafilter_eval X U).mp (ultrafilter_from_rank_embedding γ limit coded)
   exact identify_collapse_class (Turing.SetTheory.Rank.level_transitive γ.succ) filter (derived_measure_has_witnesses γ limit coded moved)
     (canonical_measure_has_values γ limit coded moved dc) (canonical_collapse_rank γ limit coded moved dc).1
@@ -178,7 +190,7 @@ theorem canonical_realizes_ultrapower (γ : Ordinal V) (limit : Turing.SetTheory
     Turing.Theory.I0.realizesUltrapowerDef.Evalb ![X, U] := by
   let X := cumulativeLevel (γ.succ : V)
   let U := derivedMeasure X code (restrictedGraph code (cumulativeLevel (γ : V)))
-  letI := RelativeHierarchy.class_zf X
+  letI := Turing.SetTheory.Classes.class_zf X
   have filter : UltrafilterOn X U := (ultrafilter_eval X U).mp (ultrafilter_from_rank_embedding γ limit coded)
   have witnesses := derived_measure_has_witnesses γ limit coded moved
   have values := canonical_measure_has_values γ limit coded moved dc
@@ -199,7 +211,7 @@ theorem canonical_proper_restriction (γ : Ordinal V) (limit : Turing.SetTheory.
     let X := cumulativeLevel (γ.succ : V)
     let seed := restrictedGraph code W
     let U := derivedMeasure X code seed
-    Restricts X U W W seed ∧ Turing.SetTheory.Coding.ZFModel.RelativeConstructible X seed := by
+    Restricts X U W W seed ∧ Turing.SetTheory.Classes.RelativeConstructible X seed := by
   let W := cumulativeLevel (γ : V)
   let X := cumulativeLevel (γ.succ : V)
   let seed := restrictedGraph code W

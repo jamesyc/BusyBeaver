@@ -1,4 +1,5 @@
 module
+public import Turing.SetTheory.Recursion.FoundationSequences
 public import Turing.Theory.I0.Iteration.Limit.FiniteTails
 public import Turing.Theory.I0.Iteration.InverseReflection.Core
 public import Turing.Theory.I0.Iteration.InverseReflection.Agreement
@@ -6,10 +7,15 @@ public import Turing.Theory.I0.Iteration.InverseReflection.Continuity
 
 public section
 
+
+open Turing.SetTheory.Recursion (seq_function_into)
+
 open Turing.SetTheory.Graphs (function_value_entry)
+open Turing.SetTheory.Graphs
+
 namespace Turing.Theory.I0.Iteration.InverseReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.Language FFL.FirstOrder.SetTheory
-open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs.DefinableClosure
+open Turing.Theory.I0.Iteration Turing.SetTheory.Graphs
 open Turing.OmegaInterpretation (add add_succ succ_add add_mem_omega)
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

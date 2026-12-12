@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.Classes.FoundationSatisfaction
+public import Turing.SetTheory.Coding.FormulaSyntax
 public import Turing.SetTheory.Coding.SetAssignments
 public import Turing.SetTheory.Recursion.FoundationSequences
 
@@ -7,11 +7,12 @@ public import Turing.SetTheory.Recursion.FoundationSequences
 
 open Turing.SetTheory.Recursion (sequenceFromRelation)
 
-open Turing.SetTheory.Classes (readsTupleDef)
+
+open Turing.SetTheory.Coding.FormulaWords (readsTupleDef)
 namespace Turing.SetTheory.Coding.SetAssignments
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Coding.AssignmentCode Turing.SetTheory.Coding.ZFModel
+open Turing.SetTheory.Coding.AssignmentCode
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -31,7 +32,7 @@ theorem readsTuple_defines :
 
 theorem lookup_unique {d g label : V} (gU : g ∈ assignments d) (labelD : label ∈ d) :
     ∃! x, x ∈ d ∧ At E g label x := by
-  let ops := ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   obtain ⟨f, code⟩ := (is_map_iff_encodes ops).mp ((mem_universe d _).mp gU)
   let index : Domain E d := ⟨label, labelD⟩
   refine ⟨(f index).val, ⟨(f index).property, (code.at_iff index _).mpr rfl⟩, fun x value => ?_⟩
@@ -62,7 +63,7 @@ theorem ReadsTuple.unique {d g labels values other : V} (gU : g ∈ assignments 
   have yHit := second.each i index
   rw [first.sequence.znth_eq_of_mem xAt] at xHit
   rw [second.sequence.znth_eq_of_mem yAt] at yHit
-  let ops := ZFModel.setOperations (V := V)
+  let ops := Turing.SetTheory.Coding.FoundationOperations.setOperations (V := V)
   obtain ⟨f, code⟩ := (is_map_iff_encodes ops).mp ((mem_universe d _).mp gU)
   let label : Domain E d := ⟨znth labels i, inDomain _ (mem_range_iff.mpr ⟨i, sequence.znth index⟩)⟩
   exact ((code.at_iff label x).mp xHit).symm.trans ((code.at_iff label y).mp yHit)

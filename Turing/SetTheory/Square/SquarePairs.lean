@@ -2,13 +2,15 @@ module
 public import Turing.SetTheory.Square.SquareStages
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
 
 open Manifest
 
-variable {A Point : Type} {M : Algebra A}
+variable {A : Type u} {Point : Type v} {M : Algebra A}
 
 theorem every_named (S : SquareRepresentation M Point) (hM : M.Models preceding)
     (p : {x : Point // S.Named x}) : (S.namedSquare hM).Named p := by

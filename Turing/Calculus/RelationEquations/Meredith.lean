@@ -2,9 +2,11 @@ module
 import Std
 @[expose] public section
 
+universe u v w
+
 namespace Turing.Calculus.RelationEquations
 
-structure MeredithLaws {A : Type} (meet : A → A → A) (neg : A → A) : Prop where
+structure MeredithLaws {A : Type u} (meet : A → A → A) (neg : A → A) : Prop where
   involution : ∀ x, neg (neg x) = x
   idempotent : ∀ x, meet x x = x
   commutative : ∀ x y, meet x y = meet y x
@@ -14,7 +16,7 @@ structure MeredithLaws {A : Type} (meet : A → A → A) (neg : A → A) : Prop 
 
 /-- Equational consequences of the Meredith basis. The calculation follows
 Truszkowska and Grabowski, ROBBINS2, Lm4. -/
-theorem meredithLaws {A : Type} (meet : A → A → A) (neg : A → A)
+theorem meredithLaws {A : Type u} (meet : A → A → A) (neg : A → A)
     (b1 : ∀ x y, meet (neg (meet (neg x) y)) x = x)
     (b2 : ∀ x y z, meet (neg (meet (neg x) y)) (meet z y) = meet y (meet z x)) :
     MeredithLaws meet neg := by
@@ -138,7 +140,7 @@ theorem meredithLaws {A : Type} (meet : A → A → A) (neg : A → A)
       _ = meet a (meet b c) := comm _ _
   exact ⟨inv, idem, comm, assoc, complementMeet, absorbFirstNeg⟩
 
-theorem complement_involution {A : Type} (meet : A → A → A) (neg : A → A)
+theorem complement_involution {A : Type u} (meet : A → A → A) (neg : A → A)
     (b1 : ∀ x y, meet (neg (meet (neg x) y)) x = x)
     (b2 : ∀ x y z, meet (neg (meet (neg x) y)) (meet z y) = meet y (meet z x))
     (x : A) : neg (neg x) = x :=

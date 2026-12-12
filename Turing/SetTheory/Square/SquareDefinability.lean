@@ -4,6 +4,8 @@ public import Turing.SetTheory.Square.SquareTuples
 open Turing.Logic.Membership
 @[expose] public section
 
+universe u v
+
 namespace Turing.SquareRepresentation
 
 open Turing.Calculus.RelationEquations
@@ -12,7 +14,7 @@ open Turing.Logic.Membership (pushValue)
 
 /-- First-order syntax with equality and any fixed represented binary
 relations as extra predicates. -/
-inductive RelationFormula (A : Type) where
+inductive RelationFormula (A : Type u) where
   | bot
   | eq (i j : Nat)
   | atom (label : A) (i j : Nat)
@@ -24,9 +26,9 @@ inductive RelationFormula (A : Type) where
 
 namespace RelationFormula
 
-variable {A Point : Type} {M : Algebra A} {S : SquareRepresentation M Point}
+variable {A : Type u} {Point : Type v} {M : Algebra A} {S : SquareRepresentation M Point}
 
-def Bound {A : Type} : RelationFormula A → Nat → Prop
+def Bound {A : Type u} : RelationFormula A → Nat → Prop
   | .bot, _ => True
   | .eq i j, n | .atom _ i j, n => i < n ∧ j < n
   | .and p q, n | .or p q, n | .imp p q, n => p.Bound n ∧ q.Bound n

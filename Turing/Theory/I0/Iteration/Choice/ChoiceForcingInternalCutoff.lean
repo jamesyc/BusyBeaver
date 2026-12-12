@@ -5,6 +5,8 @@ public import Turing.Theory.I0.Iteration.Choice.ChoiceForcingReflectionInRank
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
 namespace Turing.SetTheory.Forcing.RankForcing
 open Turing.SetTheory (MembershipEndEmbedding)
@@ -18,10 +20,10 @@ private theorem zf_of_membership_equiv [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (E : V
     (member : ∀ x y, x ∈ y ↔ E x ∈ E y) : W↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := by
   constructor
   intro σ hσ
-  let φ := MembershipFormula.lower σ id Empty.elim
-  have src := (MembershipFormula.closed_eval σ).mpr (Theory.models V 𝗭𝗙 hσ)
+  let φ := Turing.FirstOrder.MembershipFragment.lower σ id Empty.elim
+  have src := (Turing.FirstOrder.MembershipFragment.closed_eval σ).mpr (Theory.models V 𝗭𝗙 hσ)
   have moved := (Turing.FirstOrder.MembershipFragment.Formula.eval_equiv E (· ∈ ·) (· ∈ ·) member φ ![]).mp src
-  apply (MembershipFormula.closed_eval σ).mp
+  apply (Turing.FirstOrder.MembershipFragment.closed_eval σ).mp
   exact (Subsingleton.elim (E ∘ (![] : Fin 0 → V)) (![] : Fin 0 → W)) ▸ moved
 
 variable [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
@@ -40,11 +42,11 @@ theorem reflectsAll_defined : ℒₛₑₜ-predicate[V] ReflectsAllRanks via all
 
 private theorem iso_preserves_reflection [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (E : V ≃ W) (member : ∀ x y, x ∈ y ↔ E x ∈ E y)
     (x : V) : ReflectsAllRanks x ↔ ReflectsAllRanks (E x) := by
-  let φ := MembershipFormula.lower allRanksDef id Empty.elim
+  let φ := Turing.FirstOrder.MembershipFragment.lower allRanksDef id Empty.elim
   have test {T : Type} [SetStructure T] [Nonempty T] [T↓[ℒₛₑₜ] ⊧* 𝗭𝗙] (v : Fin 1 → T) :
       φ.eval (· ∈ ·) v ↔ ReflectsAllRanks (v 0) := by
     have lower : φ.eval (· ∈ ·) v ↔ allRanksDef.Evalb v := by
-      simpa only [φ,Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1] using MembershipFormula.lower_eval allRanksDef id Empty.elim v
+      simpa only [φ,Function.comp_id,Empty.eq_elim,Semiformula.Evalb.eq_1] using Turing.FirstOrder.MembershipFragment.lower_eval allRanksDef id Empty.elim v
     exact lower.trans (reflectsAll_defined.iff _)
   exact (test ![x]).symm.trans ((Turing.FirstOrder.MembershipFragment.Formula.eval_equiv E (· ∈ ·) (· ∈ ·) member φ ![x]).trans (test _))
 

@@ -1,20 +1,29 @@
 module
+public import Turing.SetTheory.Coding.DecodedElementarity
 public import Turing.Theory.I0.Iteration.Limit.StageMaps
 public import Turing.Theory.I0.Iteration.Rank.RankCriticalOrbit
 
 public section
 
+open Turing.SetTheory.Classes (RelativeConstructible base_in_class class_mem)
+
+open Turing.SetTheory.Recursion
+
+open Turing.SetTheory.Coding.FormulaWords Turing.OmegaInterpretation Turing.SetTheory.Recursion
+
 open Turing.SetTheory
+open Turing.SetTheory.Classes (ConstructiblePoint TransitiveClass)
+
 namespace Turing.Theory.I0.Iteration
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Turing.FirstOrder.MembershipFragment (Elementary)
 open Turing.SetTheory.Coding.AssignmentCode (At Domain)
 open Turing.SetTheory.Coding.SetAssignments (CodedElementary restrictedGraph restrictedGraph_at)
-open Turing.SetTheory.Coding.ZFModel (elementary_preserves_successor)
+open Turing.SetTheory.Coding.SetElementarity (elementary_preserves_successor)
 open Turing.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
 open Turing.SetTheory.RelativeHierarchy Turing.SetTheory.RankStage
-open Turing.SetTheory.RankStatement (level_in_level)
+open Turing.SetTheory.Rank (level_in_level)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -51,17 +60,17 @@ theorem rank_critical_sup_fixed (γ : Ordinal V) {code κ s : V}
   have ambientLength : lh s = (ω : V) := ambientSeq.lh_eq_of (domain_eq_of_mem_function orbit.indexed)
   have localSeq : Seq p := (class_seq_iff p).mpr ambientSeq
   have localLength : lh p = (ω : Point) := Subtype.ext
-    ((class_lh_val p).trans (ambientLength.trans (class_omega_val (X := X)).symm))
+    ((class_lh_val p).trans (ambientLength.trans ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm))
   have omegaFixed : j (ω : Point) = (ω : Point) :=
     SetTheoryMap.preservesFunction elementary ω.defined (![] : Fin 0 → Point)
   have domainFixed : j (lh p) = lh p := localLength.symm ▸ omegaFixed
   obtain ⟨imageSeq, imageLen, imageAt⟩ := SetTheoryMap.sequence elementary localSeq domainFixed
     (fun i hi => natural i (localLength ▸ hi))
   have shifted (i : V) (hi : i ∈ (ω : V)) : znth (j p).val i = znth s (SetTheory.succ i) := by
-    let slot : Point := ⟨i, class_mem (ω : Point).property ((class_omega_val (X := X)).symm ▸ hi)⟩
+    let slot : Point := ⟨i, class_mem (ω : Point).property (((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)).symm ▸ hi)⟩
     have inOmega : slot ∈ (ω : Point) := by
       change slot.val ∈ (ω : Point).val
-      rw [class_omega_val]
+      rw [(TransitiveClass.omega_val TransitiveClass.ContainsOmega.omega_mem)]
       exact hi
     have inSlot : slot ∈ lh p := localLength.symm ▸ inOmega
     have pointVal := class_znth_val p slot

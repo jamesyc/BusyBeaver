@@ -6,12 +6,16 @@ public import Turing.Theory.I0.Iteration.Forcing.Rank.ResidualClosure
 
 public section
 
+open Turing.OmegaInterpretation
+
 open Turing.SetTheory
+open Turing.SetTheory.Graphs
+
 namespace Turing.SetTheory.Forcing.Iteration
 open Turing.Theory.I0.Iteration
 open Turing.SetTheory (MembershipEndEmbedding)
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graphs.DefinableClosure Turing.SetTheory.OrdinalChoice RankGround Turing.Theory.I0.Iteration
+open Turing.SetTheory.Graphs Turing.SetTheory.OrdinalChoice RankGround Turing.Theory.I0.Iteration
 
 attribute [local instance] Turing.Theory.I0.Iteration.stageSetStructure
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] [Countable V]
