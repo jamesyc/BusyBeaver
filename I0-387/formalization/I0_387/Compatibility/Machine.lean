@@ -54,7 +54,7 @@ def blankHalts : Prop := I0451.Halts machine blank
 private def toOffset (c : I0451.Config) : Turing.Machine.Offset.Config := ⟨c.state, c.left, c.right⟩
 
 private theorem step_toOffset (m : Nat) (c : I0451.Config) :
-    (I0451.step m c).map toOffset = Turing.Machine.Offset.step ⟨m⟩ (toOffset c) := by
+    (I0451.step m c).map toOffset = Turing.Machine.Offset.step (format := .standard) ⟨m⟩ (toOffset c) := by
   unfold I0451.step Turing.Machine.Offset.step
   change _ = match I0451.row m c.state (I0451.bit c.right) with
     | 0 => none
@@ -70,7 +70,8 @@ private theorem step_toOffset (m : Nat) (c : I0451.Config) :
         h, toOffset, I0451.push, Turing.Machine.Offset.push]
 
 private theorem run_toOffset (m n : Nat) (c : I0451.Config) :
-    (I0451.run m n c).map toOffset = Turing.PartialRun.advance (Turing.Machine.Offset.step ⟨m⟩) (toOffset c) n := by
+    (I0451.run m n c).map toOffset =
+      Turing.PartialRun.advance (Turing.Machine.Offset.step (format := .standard) ⟨m⟩) (toOffset c) n := by
   induction n generalizing c with
   | zero => rfl
   | succ n ih =>
